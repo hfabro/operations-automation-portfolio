@@ -137,6 +137,18 @@ try {
       await plain.waitForURL('**/demos/digital-kanban/');
     } finally { await fallback.close(); }
   });
+  await check('Legacy homepage deep links reach the current Methods and Contact headings',async()=>{
+    for(const [fragment,heading] of [['perspective-title','Design for the decision.'],['contact-title','Contact'],['method-title','Design for the decision.']]){
+      await go('/#'+fragment);
+      const target=page.locator('#'+fragment);
+      assert.equal(await target.textContent(),heading);
+      await page.waitForFunction(id=>{
+        const box=document.getElementById(id).getBoundingClientRect();
+        return box.top>=document.querySelector('[data-header]').getBoundingClientRect().bottom
+          && box.bottom<=innerHeight;
+      },fragment);
+    }
+  });
   await check('Theme persists, invalid preference falls back, and malformed hash is safe',async()=>{
     await page.setViewportSize({width:1440,height:1000});
     await go('/#%E0%A4%A');
