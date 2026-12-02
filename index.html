@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-k80cwvlhAm3oQlRuUstotQZzqNRNb74zFLx9J3kC3bo='; connect-src 'none'; media-src 'none'; worker-src 'none'">
-  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#eef2ed">
+  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff">
   <title>David H. Fabro | Operations Automation &amp; Digital Transformation</title>
   <meta name="description" content="Manufacturing, facilities, and reliability experience translated into governed operational systems. Explore David H. Fabro’s implemented work, analytics, and clearly labeled prototypes.">
   <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="David H. Fabro | Operations Automation &amp; Digital Transformation"><meta name="twitter:description" content="Proof of work: operational problems structured into governed digital systems."><meta name="twitter:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
 <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="scripts/theme.js?v=20261031.1"></script><link rel="stylesheet" href="styles.css?v=20260926.3"><link rel="stylesheet" href="assets/hubs.css?v=20261031.2">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"David H. Fabro","url":"https://hfabro.github.io/operations-automation-portfolio/","jobTitle":"Operations Automation & Digital Transformation Professional","description":"Designer of traceable operational systems and Smart Factory strategy spanning connected manufacturing, inspections, compliance workflows, analytics, maintenance architecture, and responsible automation."}</script>
-  <script src="scripts/site-config.js" defer></script><script src="scripts/app.js?v=20261115.1" defer></script>
+  <script src="scripts/site-config.js" defer></script><script src="scripts/app.js?v=20261202.1" defer></script>
 <link rel="stylesheet" href="assets/polish.css?v=20261103.2">
 <link rel="stylesheet" href="assets/showcase.css?v=20261201.3">
 <link rel="stylesheet" href="assets/home.css?v=20261201.3">
@@ -47,10 +47,15 @@
           <h2 id="machine-preview-title">Cooling circulation pump</h2>
           <div class="machine-preview" hidden>
             <div class="machine-readout"><strong data-run-minutes></strong><span>minutes running</span></div>
-            <p class="machine-attribution">PUMP-04 · Observed operating state</p>
+            <p class="machine-attribution">PUMP-04 · Vibration, mm/s RMS. Hollow bars mark excluded readings.</p>
+            <div class="machine-signal">
+              <span aria-hidden="true"><b>8</b><b>4</b><b>0</b></span>
+              <svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Vibration readings"></svg>
+            </div>
             <div class="machine-timeline" aria-hidden="true"></div>
             <div class="machine-times" aria-hidden="true"><span>08:00</span><span>08:15</span><span>08:30 UTC</span></div>
             <div class="machine-legend" aria-label="Minutes by operating state"></div>
+            <button class="machine-preset" type="button">Jump to first detection</button>
             <label class="machine-control" for="machine-minute">Replay to <span data-cutoff></span></label>
             <input type="range" id="machine-minute" min="0" max="30" value="30" step="1">
             <p class="machine-result" data-episodes></p>
@@ -88,7 +93,14 @@
               <tr><th scope="row">Unpaid</th><td><data value="5000">$50</data></td></tr>
             </tbody>
           </table>
-          <p>Guided management snapshot SYN-MANAGEMENT-1. Each segment is a share of posted net invoices in USD. Held invoices remain outside this total.</p>
+          <details class="invoice-sources">
+            <summary>Trace the two posted invoices</summary>
+            <dl>
+              <dt>Cooling pump · MGMT-PUMP</dt><dd>The $1,250 invoice was posted, authorized and paid.</dd>
+              <dt>Air-handler filter · MGMT-FILTER-POSTED</dt><dd>The $50 invoice was posted and remains unpaid.</dd>
+            </dl>
+          </details>
+          <p>Source: guided snapshot SYN-MANAGEMENT-1. Each segment represents a share of posted net invoices in USD. Held invoices stay outside this total.</p>
         </figure>
       </div>
     </section>

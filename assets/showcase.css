@@ -1,5 +1,5 @@
 /* Shared editorial components for portfolio discovery. */
-body.showcase-page {
+body:is(.showcase-page, [data-bi-page="index.html"]) {
   --bg: #ffffff;
   --surface: #f3f5f8;
   --surface-strong: #ffffff;
@@ -11,12 +11,14 @@ body.showcase-page {
   --accent: #2457e6;
   --accent-dark: #2457e6;
   --accent-soft: var(--green-soft);
+  --paper: var(--surface-strong);
+  --soft: var(--surface);
   --inverse-bg: #111e34;
   --inverse-muted: #c1cde1;
   --inverse-ink: #ffffff;
   --container: min(1220px, calc(100% - clamp(2.25rem, 7vw, 6rem)));
 }
-[data-theme="dark"] body.showcase-page {
+[data-theme="dark"] body:is(.showcase-page, [data-bi-page="index.html"]) {
   --bg: #0d1422;
   --surface: #152134;
   --surface-strong: #1a283e;

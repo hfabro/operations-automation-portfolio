@@ -107,10 +107,16 @@ try {
     await page.getByRole('button',{name:'Previous systems'}).click();
     await page.waitForFunction(()=>document.querySelector('[data-direction="-1"]').getAttribute('aria-disabled')==='true');
     const replay=page.locator('#machine-minute');
+    const savedJournals=await page.evaluate(()=>JSON.stringify(sessionStorage));
+    await page.getByRole('button',{name:'Jump to first detection'}).click();
+    assert.equal(await replay.inputValue(),'10');
+    assert.equal(await page.locator('.machine-signal rect').count(),10);
+    assert.equal(await page.locator('.signal-excluded').count(),1);
     await replay.fill('9');
     assert.match(await page.locator('[data-episodes]').textContent(),/^0 condition episodes/);
     await replay.press('ArrowRight');
     assert.match(await page.locator('[data-episodes]').textContent(),/^1 condition episode /);
+    assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),savedJournals);
     const evidence=items.first().locator('summary');
     await evidence.focus();
     await page.keyboard.press('Space');

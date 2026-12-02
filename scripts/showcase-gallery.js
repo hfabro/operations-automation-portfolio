@@ -90,10 +90,42 @@
   }
   const index = document.querySelector('.home-index');
   const small = matchMedia('(max-width: 700px)');
-  function setIndex() { index.open = !small.matches; }
+  const summary = index.querySelector('summary');
+  const links = [...index.querySelectorAll('a')];
+  const sections = links.map(link => document.querySelector(link.hash));
+  let sectionFrame = 0;
+  function updateSection() {
+    sectionFrame = 0;
+    const edge = index.getBoundingClientRect().top + summary.offsetHeight + 88;
+    let current = -1;
+    for (const [i, section] of sections.entries()) {
+      const box = section.getBoundingClientRect();
+      if (box.top <= edge && box.bottom > edge) current = i;
+    }
+    for (const [i, link] of links.entries()) {
+      if (i === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    summary.textContent = current < 0 ? 'Jump to a section' : 'On this page · ' + links[current].textContent;
+  }
+  function setIndex() { index.open = !small.matches; updateSection(); }
   setIndex();
   small.addEventListener('change', setIndex);
+  addEventListener('scroll', () => {
+    if (!sectionFrame) sectionFrame = requestAnimationFrame(updateSection);
+  }, {passive: true});
+  index.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && small.matches && index.open) {
+      index.open = false;
+      summary.focus();
+    }
+  });
   index.addEventListener('click', event => {
-    if (small.matches && event.target.closest('a')) index.open = false;
+    const link = event.target.closest('a');
+    if (!small.matches || !link) return;
+    index.open = false;
+    const target = document.querySelector(link.hash);
+    target.setAttribute('tabindex', '-1');
+    target.focus({preventScroll: true});
   });
 })();

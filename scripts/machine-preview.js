@@ -9,8 +9,34 @@
   const legend = preview.querySelector('.machine-legend');
   const duration = Date.parse(snapshot.end) - Date.parse(snapshot.start);
   const clock = timestamp => timestamp.slice(11, 16) + ' UTC';
+  const signal = preview.querySelector('svg');
+  const preset = preview.querySelector('.machine-preset');
+  const firstCase = Machines.analyze(snapshot, Number(minute.max)).cases.find(row => row.asset === asset);
+  const start = Date.parse(snapshot.start);
+  // The analyzer includes observations strictly before the replay cutoff.
+  const detectionMinute = firstCase && Math.floor((Date.parse(firstCase.firstDetectedAt) - start) / 60000) + 1;
+  preset.hidden = !firstCase;
+  function drawSignal(model) {
+    const readings = model.visible.filter(row => row.asset === asset && row.tag === 'vibration');
+    const good = readings.filter(row => row.quality === 'Good');
+    const bars = readings.map(row => {
+      const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      const height = row.value * 10; // The plot spans 0–8 mm/s RMS.
+      bar.setAttribute('x', 300 * (Date.parse(row.timestamp) - start) / duration + 1);
+      bar.setAttribute('width', '7');
+      bar.setAttribute('height', height);
+      bar.setAttribute('y', 80 - height);
+      bar.setAttribute('class', row.quality === 'Good' ? 'signal-good' : 'signal-excluded');
+      return bar;
+    });
+    signal.replaceChildren(...bars);
+    const peak = good.length ? ' Peak good reading ' + Math.max(...good.map(row => row.value)) + ' mm/s RMS.' : '';
+    signal.setAttribute('aria-label', good.length + ' good vibration readings through ' + clock(model.cutoff) +
+      '. Outlined readings have excluded quality.' + peak);
+  }
   function draw() {
     const model = Machines.analyze(snapshot, Number(minute.value));
+    drawSignal(model);
     const measures = model.measures.find(row => row.asset === asset);
     const episodes = model.cases.find(row => row.asset === asset)?.episodes.length || 0;
     const segments = model.intervals.filter(row => row.asset === asset).map(interval => {
@@ -35,4 +61,9 @@
   preview.hidden = false;
   preview.nextElementSibling.hidden = true;
   minute.addEventListener('input', draw);
+  preset.addEventListener('click', () => {
+    minute.value = detectionMinute;
+    draw();
+    minute.focus();
+  });
 })();
