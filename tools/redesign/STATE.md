@@ -87,3 +87,9 @@ The Smart Factory page now exposes the read-only canonical replay, first-detecti
 Validation: site validator passed (62 HTML pages and 15 demos). Run `node tools/test-smart-factory-evidence.cjs` in the existing Playwright QA environment. Edge, Firefox and WebKit passed each at 390 px light and 1440 px dark with reduced motion. Covered script-free navigation, keyboard interaction, first detection at minute 10, cutoff reconciliation and exclusions. Desktop and mobile Edge renders were inspected, and anchor clearance was refined. Local evidence is `tmp/factory-390.png` and `tmp/factory-1440.png`. Physical device, screen reader, hosted CI and complete pilot acceptance remain open.
 
 Five-hour usage reached 5% remaining at consolidation, with 70% weekly remaining. Verified resets December 2 21:16 CST and December 8 22:47 CST. Next: implement the animated map and validate the paired experience before the separate capital and facility experiments. No release activity.
+
+### Pilot increment 2 · compact replay and hosted test wiring
+
+Reduced the replay introduction height so the range and first-detection control sit closer to the claim. Wired the scoped replay test into the normal Chromium job and the Firefox/WebKit matrix using the existing pinned Playwright install. Ran all three engine selections locally and refreshed the 390 px and 1440 px Edge captures in `tmp/`. Hosted execution is pending the integrated pilot draft PR. The architecture map and Amazon Ergo comparison remain open; compare the complete experience before beginning either separate experiment.
+
+Five-hour allowance reached 4%; weekly 69%. Verified resets December 2 21:16 CST and December 8 22:47 CST. Next session starts with the map and paired evidence flow. Keep test wiring, compact layout and production baseline.

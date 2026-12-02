@@ -1,11 +1,13 @@
-const { chromium, firefox, webkit } = require('playwright');
+const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engines = process.env.BROWSER_ENGINE ? [process.env.BROWSER_ENGINE] : ['chromium', 'firefox', 'webkit'];
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { join } = require('node:path');
 const entry = pathToFileURL(join(__dirname, '../smart-factory/index.html')).href;
 (async () => {
-  for (const engine of [chromium, firefox, webkit]) {
-    const browser = await engine.launch(engine === chromium && process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
+  for (const name of engines) {
+    const engine = playwright[name];
+    const browser = await engine.launch(name === 'chromium' && process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
     try {
       for (const [width, colorScheme] of [[390,'light'],[1440,'dark']]) {
         const page = await browser.newPage({ viewport: {width,height:900}, colorScheme, reducedMotion:'reduce' });
@@ -31,7 +33,7 @@ const entry = pathToFileURL(join(__dirname, '../smart-factory/index.html')).href
         assert.ok(await replay.locator('li').count()>1);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
         assert.deepEqual(errors,[]);
-        if (engine === chromium && process.env.CAPTURE_FACTORY) {
+        if (name === 'chromium' && process.env.CAPTURE_FACTORY) {
           await replay.locator('summary').click();
           await page.goto(entry + '#factory-evidence');
           await page.screenshot({ path: 'tmp/factory-'+width+'.png' });
