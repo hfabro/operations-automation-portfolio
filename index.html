@@ -46,6 +46,7 @@
           <div class="home-feature-top"><span>Machine intelligence</span><span>Fictional replay</span></div>
           <h2 id="machine-preview-title">Cooling circulation pump</h2>
           <div class="machine-preview" hidden>
+            <button class="machine-preset" type="button">Jump to first detection</button>
             <div class="machine-readout"><strong data-run-minutes></strong><span>minutes running</span></div>
             <p class="machine-attribution">PUMP-04 · Vibration, mm/s RMS. Hollow bars mark excluded readings.</p>
             <div class="machine-signal">
@@ -55,7 +56,6 @@
             <div class="machine-timeline" aria-hidden="true"></div>
             <div class="machine-times" aria-hidden="true"><span>08:00</span><span>08:15</span><span>08:30 UTC</span></div>
             <div class="machine-legend" aria-label="Minutes by operating state"></div>
-            <button class="machine-preset" type="button">Jump to first detection</button>
             <label class="machine-control" for="machine-minute">Replay to <span data-cutoff></span></label>
             <input type="range" id="machine-minute" min="0" max="30" value="30" step="1">
             <p class="machine-result" data-episodes></p>
