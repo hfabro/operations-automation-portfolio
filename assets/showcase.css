@@ -1,28 +1,32 @@
 /* Shared editorial components for portfolio discovery. */
 body.showcase-page {
-  --bg: #f6f5ee;
-  --surface: #eeeee5;
-  --surface-strong: #fffef8;
-  --ink: #14231b;
-  --muted: #47584d;
-  --line: #c9cfc1;
-  --green: #285341;
-  --green-soft: #e0e9dc;
-  --accent: #285341;
-  --accent-dark: #285341;
+  --bg: #ffffff;
+  --surface: #f3f5f8;
+  --surface-strong: #ffffff;
+  --ink: #151b26;
+  --muted: #506079;
+  --line: #c9d1df;
+  --green: #2457e6;
+  --green-soft: #e6eeff;
+  --accent: #2457e6;
+  --accent-dark: #2457e6;
+  --accent-soft: var(--green-soft);
+  --inverse-bg: #111e34;
+  --inverse-muted: #c1cde1;
+  --inverse-ink: #ffffff;
   --container: min(1220px, calc(100% - clamp(2.25rem, 7vw, 6rem)));
 }
 [data-theme="dark"] body.showcase-page {
-  --bg: #151e18;
-  --surface: #202b23;
-  --surface-strong: #25332a;
-  --ink: #f3f5ea;
-  --muted: #bacbbd;
-  --line: #4b5b4e;
-  --green: #b8dbc0;
-  --green-soft: #35483a;
-  --accent: #b8dbc0;
-  --accent-dark: #b8dbc0;
+  --bg: #0d1422;
+  --surface: #152134;
+  --surface-strong: #1a283e;
+  --ink: #f2f6ff;
+  --muted: #bdc9dc;
+  --line: #40506b;
+  --green: #9cbaff;
+  --green-soft: #253956;
+  --accent: #9cbaff;
+  --accent-dark: #9cbaff;
 }
 .showcase-section { padding-block: clamp(3.25rem, 7.5vw, 6.5rem); }
 .showcase-label {
@@ -102,11 +106,6 @@ body.showcase-page {
 .showcase-filter button:hover { background: var(--green-soft); }
 .showcase-filter button[aria-pressed="true"] { color: var(--bg); background: var(--green); }
 .showcase-filter p { margin: 0; color: var(--muted); font-size: .875rem; }
-.showcase-projects {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.5vw, 2rem);
-}
 .showcase-preview {
   display: block;
   width: 100%;
@@ -116,13 +115,10 @@ body.showcase-page {
   object-position: left top;
   background: var(--green-soft);
 }
-@media (max-width: 910px) {
-  .showcase-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+
 @media (max-width: 620px) {
   .showcase-heading-row { flex-direction: column; align-items: start; gap: .5rem; }
   .showcase-filter { flex-wrap: wrap; }
-  .showcase-projects { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Discovery and case studies share the homepage palette and type scale. */

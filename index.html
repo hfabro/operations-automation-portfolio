@@ -13,9 +13,12 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"David H. Fabro","url":"https://hfabro.github.io/operations-automation-portfolio/","jobTitle":"Operations Automation & Digital Transformation Professional","description":"Designer of traceable operational systems and Smart Factory strategy spanning connected manufacturing, inspections, compliance workflows, analytics, maintenance architecture, and responsible automation."}</script>
   <script src="scripts/site-config.js" defer></script><script src="scripts/app.js?v=20261115.1" defer></script>
 <link rel="stylesheet" href="assets/polish.css?v=20261103.2">
-<link rel="stylesheet" href="assets/showcase.css?v=20261201.2">
-<link rel="stylesheet" href="assets/home.css?v=20261201.2">
-<script src="scripts/showcase-gallery.js?v=20261201.2" defer></script>
+<link rel="stylesheet" href="assets/showcase.css?v=20261201.3">
+<link rel="stylesheet" href="assets/home.css?v=20261201.3">
+<script src="business-intelligence/machine-samples.js" defer></script>
+<script src="business-intelligence/machine-rules.js" defer></script>
+<script src="scripts/machine-preview.js?v=1" defer></script>
+<script src="scripts/showcase-gallery.js?v=20261201.3" defer></script>
 </head>
 <body class="hub-page home-page showcase-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -33,25 +36,35 @@
         <div>
           <p class="showcase-label">Manufacturing · Facilities · Reliability</p>
           <h1 id="home-title">Practical systems for <em>better operations.</em></h1>
-          <p class="home-intro-lead">I’m David Fabro. I build workflows, analytics and automation that help operations teams see what needs attention, act on it and verify what happened.</p>
+          <p class="home-intro-lead">I build systems that connect a signal on the plant floor to the person, decision and record that follow.</p>
           <div class="hero-actions home-actions">
             <a class="showcase-button" href="#selected-demos">Explore working systems</a>
             <a class="showcase-link" href="work/">View selected work</a>
           </div>
         </div>
-        <figure class="home-feature">
-          <div class="home-feature-top"><span>Machine intelligence</span><span>Simulation</span></div>
-          <img src="assets/showcase/machine.webp" width="1024" height="560" fetchpriority="high" alt="Machine intelligence workspace showing operating-state intervals, vibration readings and a maintenance review">
-          <figcaption>
-            <span>Replay a machine condition and inspect the evidence behind a maintenance decision.</span>
-            <a href="business-intelligence/machine-intelligence.html">Open demo <span class="sr-only">for machine intelligence</span></a>
+        <figure class="home-feature" aria-labelledby="machine-preview-title">
+          <div class="home-feature-top"><span>Machine intelligence</span><span>Fictional replay</span></div>
+          <h2 id="machine-preview-title">Cooling circulation pump</h2>
+          <div class="machine-preview" hidden>
+            <div class="machine-readout"><strong data-run-minutes></strong><span>minutes running</span></div>
+            <p class="machine-attribution">PUMP-04 · Observed operating state</p>
+            <div class="machine-timeline" aria-hidden="true"></div>
+            <div class="machine-times" aria-hidden="true"><span>08:00</span><span>08:15</span><span>08:30 UTC</span></div>
+            <div class="machine-legend" aria-label="Minutes by operating state"></div>
+            <label class="machine-control" for="machine-minute">Replay to <span data-cutoff></span></label>
+            <input type="range" id="machine-minute" min="0" max="30" value="30" step="1">
+            <p class="machine-result" data-episodes></p>
+          </div>
+          <img src="assets/showcase/machine.webp" width="1024" height="560" alt="Machine intelligence workspace showing operating-state intervals, vibration readings and a maintenance review">
+          <figcaption><span>Inspect the vibration records behind the maintenance decision.</span>
+            <a href="business-intelligence/machine-intelligence.html">Open demo <span class="sr-only">for machine intelligence</span><span aria-hidden="true">↗</span></a>
           </figcaption>
         </figure>
       </div>
     </section>
 
     <nav class="home-contents" aria-label="On this page">
-      <div class="container"><a href="#evidence">Evidence</a><a href="#selected-demos">Systems at work</a><a href="#connected-bi">Connected BI</a><a href="#operating-model">Methods</a></div>
+      <details class="container home-index" open><summary>Jump to a section</summary><div><a href="#evidence">Evidence</a><a href="#selected-demos">Systems at work</a><a href="#connected-bi">Connected BI</a><a href="#operating-model">Methods</a></div></details>
     </nav>
 
     <section class="showcase-section home-evidence" id="evidence" aria-labelledby="evidence-title">
@@ -93,9 +106,13 @@
             <button type="button" data-showcase-filter="reliability" aria-pressed="false">Reliability</button>
             <button type="button" data-showcase-filter="analytics" aria-pressed="false">Analytics</button>
           </div>
-          <p role="status" data-showcase-count>6 systems</p>
+          <div class="gallery-navigation">
+            <p role="status" data-showcase-count>6 systems</p>
+            <button type="button" data-direction="-1" aria-label="Previous systems" aria-controls="showcase-projects">←</button>
+            <button type="button" data-direction="1" aria-label="Next systems" aria-controls="showcase-projects">→</button>
+          </div>
         </div>
-        <div class="showcase-projects" id="showcase-projects">
+        <div class="showcase-projects" id="showcase-projects" tabindex="0" role="region" aria-labelledby="selected-title">
           <article class="home-project" id="manufacturing-platform" data-showcase-kind="operations">
             <img class="showcase-preview" src="assets/showcase/facilities.webp" width="888" height="444" alt="" loading="lazy" decoding="async">
             <div class="showcase-project-copy">
