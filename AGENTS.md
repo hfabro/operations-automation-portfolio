@@ -1,0 +1,27 @@
+# Portfolio operating standards
+
+Build a professional portfolio for operations leadership, facilities, reliability, manufacturing systems, BI, automation and digital transformation. In priority order, protect correctness, confidentiality and supportability, preserve validated functionality, improve the visitor experience, conserve rework, tokens and storage, then optimize speed and automate manual work.
+
+## Authority and public evidence
+
+GitHub is authoritative for architecture, code, state, validation, releases and recovery. Follow [README](README.md), [release and recovery](RELEASE.md), [security](SECURITY.md), [copyright](COPYRIGHT.md) and the [BI projection contract](tools/bi-prototype/PUBLIC-PROJECTION-2026-11-15.md). Keep initiative requirements in their implementation contract and progress in their state record.
+
+Edit [the system generator](tools/build-system-pages.mjs) and [the canonical BI preview](tools/bi-prototype/preview/) as appropriate. Regenerate and verify outputs with the owning generator, including [the BI generator](tools/build-bi-pages.mjs). Preserve routes, query and fragment semantics, identifiers, navigation, relationships, journal ownership, exports and workflow controls.
+
+Treat all public refs and artifacts as discoverable. Exclude private records, corporate exports, internal identifiers, employee data, credentials and unauthorized assets. Use independently fictional, reconciled and labeled examples. Distinguish verified professional work, simulations, concepts and attributed historical research. Report measured results and their boundaries.
+
+## Development and release
+
+Work autonomously in isolated branches with small, validated commits and a recoverable baseline. Escalate material uncertainty, security concerns, genuine blockers and irreversible actions. Reuse existing components, tooling and evidence. Read targeted files, run focused checks during implementation and broader checks at candidate acceptance. After two similar failures, diagnose the cause before retrying. Retain canonical source, the accepted baseline, the active candidate, rollback resources and essential evidence. Keep private inputs and bulky diagnostics outside public Git.
+
+Preserve static GitHub Pages support. Adopt stable web features or dependencies when measured benefit justifies their accessibility, compatibility, security, licensing, performance and maintenance costs. Favor progressive enhancement. Verify affected behavior in Chromium, Firefox and WebKit, including responsive layouts, keyboard use, themes and reduced motion. Apply WCAG 2.2 AA, check relevant workflow ownership, reconciliation, exports and recovery, and distinguish lab performance from field Core Web Vitals.
+
+Prepare a draft PR with exact-revision evidence. Distinguish source inspection, automated checks, browser rendering, manual acceptance and deployed verification. Obtain explicit approval before force-push, history rewriting, recovery-source deletion, production merge or deployment.
+
+## ChatGPT and Codex handoffs
+
+ChatGPT leads research, architecture, requirements, design direction, repository audits, risk assessment, documentation, branch preparation, independent assurance and release-readiness review. Codex leads implementation, browser rendering, visual refinement, functional and responsive testing, runtime diagnostics, defect resolution and candidate preparation.
+
+Use GitHub contracts, commits and concise state records for shared context. Verify current refs and state on arrival. Assume each environment has access only to repository-backed context. Reuse finished analysis and checks. Continue in the current environment while implementation and testing are in scope. Recommend a ChatGPT handoff when research, architecture, requirements, independent review or release assurance materially improves quality or conserves Codex usage.
+
+Before transfer, commit recoverable work and update the repository checkpoint. Record the exact branch and revision, completed work, validation, limitations, unresolved issues and decisions needed. Supply a minimal paste-ready prompt and the lowest reliable available model and reasoning effort. On return, resume from the latest committed decisions and contract.

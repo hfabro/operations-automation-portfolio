@@ -8,7 +8,7 @@ const port=Number(process.env.PORT || 4173);
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT must be an integer from 1 to 65535');
 const mount=process.env.BASE_PATH||'';
 if(mount&&!/^\/[A-Za-z0-9_-]+$/.test(mount))throw Error('BASE_PATH must be empty or one absolute project-directory name');
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.pdf':'application/pdf','.xml':'application/xml','.txt':'text/plain','.csv':'text/csv; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.pdf':'application/pdf','.xml':'application/xml','.txt':'text/plain','.csv':'text/csv; charset=utf-8'};
 createServer(async(req,res)=>{
  try{
   let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
