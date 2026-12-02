@@ -1,5 +1,6 @@
 /* Shared editorial components for portfolio discovery. */
-body:is(.showcase-page, [data-bi-page="index.html"]) {
+body.showcase-page,
+:root:has(> body[data-bi-page="index.html"]) {
   --bg: #ffffff;
   --surface: #f3f5f8;
   --surface-strong: #ffffff;
@@ -18,7 +19,8 @@ body:is(.showcase-page, [data-bi-page="index.html"]) {
   --inverse-ink: #ffffff;
   --container: min(1220px, calc(100% - clamp(2.25rem, 7vw, 6rem)));
 }
-[data-theme="dark"] body:is(.showcase-page, [data-bi-page="index.html"]) {
+[data-theme="dark"] body.showcase-page,
+:root[data-theme="dark"]:has(> body[data-bi-page="index.html"]) {
   --bg: #0d1422;
   --surface: #152134;
   --surface-strong: #1a283e;
