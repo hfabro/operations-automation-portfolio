@@ -86,6 +86,87 @@ try {
     assert.equal(bounds.overflow,'auto');
     await page.keyboard.press('Escape');
   });
+  await check('Home showcase: reconciled evidence, filters, disclosure, and native destinations',async()=>{
+    await page.setViewportSize({width:390,height:900});
+    await go('/');
+    await page.getByRole('link',{name:'Explore working systems'}).click();
+    await page.waitForURL('**/#selected-demos');
+    const items=page.locator('[data-showcase-kind]:visible');
+    assert.equal(await items.count(),6);
+    const analytics=page.getByRole('button',{name:'Analytics',exact:true});
+    await analytics.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await analytics.getAttribute('aria-pressed'),'true');
+    assert.equal(await items.count(),2);
+    assert.equal(await page.locator('[data-showcase-count]').textContent(),'1 of 2 systems');
+    const track=page.locator('#showcase-projects');
+    await track.focus();
+    await page.keyboard.press('End');
+    await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
+    assert.equal(await page.locator('[data-showcase-count]').textContent(),'2 of 2 systems');
+    await page.getByRole('button',{name:'Previous systems'}).click();
+    await page.waitForFunction(()=>document.querySelector('[data-direction="-1"]').getAttribute('aria-disabled')==='true');
+    const replay=page.locator('#machine-minute');
+    const savedJournals=await page.evaluate(()=>JSON.stringify(sessionStorage));
+    await page.getByRole('button',{name:'Jump to first detection'}).click();
+    assert.equal(await replay.inputValue(),'10');
+    assert.equal(await page.locator('.machine-signal rect').count(),10);
+    assert.equal(await page.locator('.signal-excluded').count(),1);
+    await replay.fill('9');
+    assert.match(await page.locator('[data-episodes]').textContent(),/^0 condition episodes/);
+    await replay.press('ArrowRight');
+    assert.match(await page.locator('[data-episodes]').textContent(),/^1 condition episode /);
+    assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),savedJournals);
+    const evidence=items.first().locator('summary');
+    await evidence.focus();
+    await page.keyboard.press('Space');
+    assert.equal(await items.first().locator('details').getAttribute('open'),'');
+    await items.first().getByRole('link',{name:/Launch demo/}).click();
+    await page.waitForURL('**/demos/electrical-analytics/');
+    await page.goBack();
+    await page.waitForURL('**/#selected-demos');
+    assert.equal(await analytics.getAttribute('aria-pressed'),'true');
+    assert.equal(await items.count(),2);
+
+    const scenarios=require('./bi-prototype/preview/management-scenarios.js');
+    const model=require('./bi-prototype/preview/management-model.js');
+    const {invoiced,paid,unpaid}=model.compile(scenarios.example()).finance.totals;
+    const card=page.locator('.home-invoice');
+    const amounts=await card.locator('data').evaluateAll(nodes=>nodes.map(node=>Number(node.value)));
+    assert.deepEqual(amounts,[invoiced,paid,unpaid]);
+    assert.equal(amounts[1]+amounts[2],amounts[0]);
+    const shares=await card.locator('.home-invoice-bar span').evaluateAll(nodes=>{
+      const sizes=nodes.map(node=>node.getBoundingClientRect().width);
+      return sizes.map(size=>size/sizes.reduce((sum,width)=>sum+width,0));
+    });
+    assert.ok(Math.abs(shares[0]-paid/invoiced)<.001);
+    await page.getByRole('link',{name:'Inspect the guided management review'}).click();
+    await page.waitForURL('**/management-overview.html?review=1#management-review-guide');
+    assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');
+
+    const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});
+    try {
+      const plain=await fallback.newPage();
+      await plain.goto(base+'/#selected-demos');
+      assert.equal(await plain.locator('[data-showcase-kind]:visible').count(),6);
+      assert.equal(await plain.locator('[data-showcase-filters]').isVisible(),false);
+      await plain.getByRole('link',{name:'Launch demo for QR Digital Kanban'}).focus();
+      await plain.keyboard.press('Enter');
+      await plain.waitForURL('**/demos/digital-kanban/');
+    } finally { await fallback.close(); }
+  });
+  await check('Legacy homepage deep links reach the current Methods and Contact headings',async()=>{
+    for(const [fragment,heading] of [['perspective-title','Design for the decision.'],['contact-title','Contact'],['method-title','Design for the decision.']]){
+      await go('/#'+fragment);
+      const target=page.locator('#'+fragment);
+      assert.equal(await target.textContent(),heading);
+      await page.waitForFunction(id=>{
+        const box=document.getElementById(id).getBoundingClientRect();
+        return box.top>=document.querySelector('[data-header]').getBoundingClientRect().bottom
+          && box.bottom<=innerHeight;
+      },fragment);
+    }
+  });
   await check('Theme persists, invalid preference falls back, and malformed hash is safe',async()=>{
     await page.setViewportSize({width:1440,height:1000});
     await go('/#%E0%A4%A');

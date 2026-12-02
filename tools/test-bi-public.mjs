@@ -69,7 +69,16 @@ try{
   const checked=name=>report.checks.push({theme,name});
   if(!journeysOnly)for(const width of [320,375,768,1024,1440]){
    await page.setViewportSize({width,height:1000});
-   for(const route of BI_PAGES){const url=prefix+(route.output==='index.html'?'':route.output),response=await page.goto(url);assert.equal(response.status(),200,url);await page.locator('.bi-breadcrumbs').waitFor();await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,theme:document.documentElement.dataset.theme,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));const expectedBackground=theme==='dark'?'rgb(19, 35, 31)':'rgb(244, 245, 241)';assert.equal(layout.canvas,expectedBackground,route.output+' canvas');assert.equal(layout.bodyBackground,expectedBackground,route.output+' body');assert.equal(layout.bodyInk,theme==='dark'?'rgb(237, 244, 238)':'rgb(25, 46, 42)',route.output+' text');assert.equal(layout.overflow,false,`${route.output} ${width} ${theme}`);assert.equal(layout.h1,1);assert.equal(layout.main,1);assert.equal(layout.theme,theme);let violations=[];
+   for(const route of BI_PAGES){const url=prefix+(route.output==='index.html'?'':route.output),response=await page.goto(url);assert.equal(response.status(),200,url);await page.locator('.bi-breadcrumbs').waitFor();await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,theme:document.documentElement.dataset.theme,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));
+    const isHub = route.output === 'index.html';
+    const palette = isHub
+      ? {light: ['rgb(255, 255, 255)', 'rgb(21, 27, 38)'], dark: ['rgb(13, 20, 34)', 'rgb(242, 246, 255)']}
+      : {light: ['rgb(244, 245, 241)', 'rgb(25, 46, 42)'], dark: ['rgb(19, 35, 31)', 'rgb(237, 244, 238)']};
+    const [background, ink] = palette[theme];
+    assert.equal(layout.canvas,background,route.output+' canvas');
+    assert.equal(layout.bodyBackground,background,route.output+' body');
+    assert.equal(layout.bodyInk,ink,route.output+' text');
+    assert.equal(layout.overflow,false,`${route.output} ${width} ${theme}`);assert.equal(layout.h1,1);assert.equal(layout.main,1);assert.equal(layout.theme,theme);let violations=[];
     if(width===375||width===1440){await page.evaluate(axe);violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target),details:v.nodes.slice(0,3).map(n=>({target:n.target,checks:n.any.map(c=>({id:c.id,data:c.data}))}))})));if(violations.length){report.auditFailure={route:route.output,width,theme,violations,colors:await page.evaluate(()=>({html:getComputedStyle(document.documentElement).backgroundColor,body:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color,rootBackground:getComputedStyle(document.documentElement).getPropertyValue('--bg'),scrollY,bodyBounds:document.body.getBoundingClientRect().toJSON()}))};}assert.deepEqual(violations,[],`${route.output} ${width} ${theme}`);}
     report.layouts.push({route:route.output,width,theme,...layout,violations});
    }
@@ -126,12 +135,17 @@ const journalBeforeMethods=await page.evaluate(()=>sessionStorage.getItem('portf
  await page.goto(prefix);const nativeReviewSaved=await page.evaluate(()=>['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','portfolio-phase2-work-v1'].map(key=>sessionStorage.getItem(key))),reviewEntry=page.locator('.review-entry');await reviewEntry.scrollIntoViewIfNeeded();const reviewBounds=await reviewEntry.boundingBox();await page.touchscreen.tap(reviewBounds.x+10,reviewBounds.y+reviewBounds.height-10);await page.waitForURL('**/management-overview.html?review=1#management-review-guide');
  report.nativeReview={phase:'entered',url:page.url()};
  try{
-  report.nativeReview.initialOpen=await page.locator('#management-review-guide').getAttribute('open');
+  // The URL can update before the browser applies the native fragment jump.
+  await page.waitForLoadState('load');
+  const guide=page.locator('#management-review-guide');
+  report.nativeReview.initialOpen=await guide.getAttribute('open');
   if(report.nativeReview.initialOpen===null){
-   await page.locator('#management-review-guide summary').focus();
-   report.nativeReview.activation='Enter';await page.keyboard.press('Enter');
+   const summary=guide.locator('summary');
+   await summary.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
+   report.nativeReview.activation='Enter';
+   await summary.press('Enter');
   }
-  report.nativeReview.observedOpen=await page.locator('#management-review-guide').getAttribute('open');
+  report.nativeReview.observedOpen=await guide.getAttribute('open');
   assert.equal(report.nativeReview.observedOpen,'');
   report.nativeReview.phase='verified';
  }catch(failure){

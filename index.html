@@ -3,19 +3,24 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-k80cwvlhAm3oQlRuUstotQZzqNRNb74zFLx9J3kC3bo='; connect-src 'none'; media-src 'none'; worker-src 'none'">
-  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#eef2ed">
+  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff">
   <title>David H. Fabro | Operations Automation &amp; Digital Transformation</title>
   <meta name="description" content="Manufacturing, facilities, and reliability experience translated into governed operational systems. Explore David H. Fabro’s implemented work, analytics, and clearly labeled prototypes.">
   <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
   <meta property="og:title" content="David H. Fabro | Operations Automation &amp; Digital Transformation"><meta property="og:description" content="Operational problems structured into governed digital systems—working demonstrations, architecture, controls, and outcomes."><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="David H. Fabro — Operations Automation &amp; Digital Transformation">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="David H. Fabro | Operations Automation &amp; Digital Transformation"><meta name="twitter:description" content="Proof of work: operational problems structured into governed digital systems."><meta name="twitter:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
-<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="scripts/theme.js?v=20261031.1"></script><link rel="stylesheet" href="styles.css?v=20260926.3"><link rel="stylesheet" href="assets/hubs.css?v=20261031.2"><link rel="stylesheet" href="assets/home.css?v=20261112.1">
+<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="scripts/theme.js?v=20261031.1"></script><link rel="stylesheet" href="styles.css?v=20260926.3"><link rel="stylesheet" href="assets/hubs.css?v=20261031.2">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"David H. Fabro","url":"https://hfabro.github.io/operations-automation-portfolio/","jobTitle":"Operations Automation & Digital Transformation Professional","description":"Designer of traceable operational systems and Smart Factory strategy spanning connected manufacturing, inspections, compliance workflows, analytics, maintenance architecture, and responsible automation."}</script>
-  <script src="scripts/site-config.js" defer></script><script src="scripts/app.js?v=20261115.1" defer></script>
+  <script src="scripts/site-config.js" defer></script><script src="scripts/app.js?v=20261202.1" defer></script>
 <link rel="stylesheet" href="assets/polish.css?v=20261103.2">
-<link rel="stylesheet" href="assets/bi-discovery.css?v=20261115.1">
+<link rel="stylesheet" href="assets/showcase.css?v=20261201.3">
+<link rel="stylesheet" href="assets/home.css?v=20261201.3">
+<script src="business-intelligence/machine-samples.js" defer></script>
+<script src="business-intelligence/machine-rules.js" defer></script>
+<script src="scripts/machine-preview.js?v=1" defer></script>
+<script src="scripts/showcase-gallery.js?v=20261201.3" defer></script>
 </head>
-<body class="hub-page home-page">
+<body class="hub-page home-page showcase-page">
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header" data-header><div class="container header-inner">
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a>
@@ -24,44 +29,223 @@
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button>
   </div></header>
 
+
   <main id="main">
     <section class="home-intro" id="top" aria-labelledby="home-title">
       <div class="container home-intro-grid">
-        <div class="home-intro-copy">
-          <p class="home-kicker"><span aria-hidden="true"></span> MANUFACTURING · FACILITIES · DIGITAL SYSTEMS</p>
+        <div>
+          <p class="showcase-label">Manufacturing · Facilities · Reliability</p>
           <h1 id="home-title">Practical systems for <em>better operations.</em></h1>
-          <p class="home-intro-lead">I’m David Fabro. I bring manufacturing and facilities experience to workflows, analytics, and automation that help people see what needs attention and act on it.</p>
-          <div class="hero-actions home-actions"><a class="home-button home-button-primary" href="demos/">Explore interactive demos <span aria-hidden="true">↗</span></a><a class="home-text-link" href="work/">View selected work <span aria-hidden="true">→</span></a></div>
-          <p class="home-location">Based in the Chicago metropolitan area</p>
+          <p class="home-intro-lead">I build systems that connect a signal on the plant floor to the person, decision and record that follow.</p>
+          <div class="hero-actions home-actions">
+            <a class="showcase-button" href="#selected-demos">Explore working systems</a>
+            <a class="showcase-link" href="work/">View selected work</a>
+          </div>
         </div>
-        <aside class="home-perspective" aria-labelledby="perspective-title">
-          <div class="perspective-top"><span>THE PERSPECTIVE</span><span aria-hidden="true">✳</span></div>
-          <h2 id="perspective-title">Start with the work.<br>Build for the people.</h2>
-          <p>Good systems make the next action clear—and the record behind it useful.</p>
-          <div class="perspective-line"><span>01</span><strong>Understand the operation</strong></div>
-          <div class="perspective-line"><span>02</span><strong>Connect information and action</strong></div>
-          <div class="perspective-line"><span>03</span><strong>Design for ownership and follow-through</strong></div>
-          <a href="approach/">How I work <span aria-hidden="true">↗</span></a>
-        </aside>
+        <figure class="home-feature" aria-labelledby="machine-preview-title">
+          <div class="home-feature-top"><span>Machine intelligence</span><span>Fictional replay</span></div>
+          <h2 id="machine-preview-title">Cooling circulation pump</h2>
+          <div class="machine-preview" hidden>
+            <button class="machine-preset" type="button">Jump to first detection</button>
+            <div class="machine-readout"><strong data-run-minutes></strong><span>minutes running</span></div>
+            <p class="machine-attribution">PUMP-04 · Vibration, mm/s RMS. Hollow bars mark excluded readings.</p>
+            <div class="machine-signal">
+              <span aria-hidden="true"><b>8</b><b>4</b><b>0</b></span>
+              <svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Vibration readings"></svg>
+            </div>
+            <div class="machine-timeline" aria-hidden="true"></div>
+            <div class="machine-times" aria-hidden="true"><span>08:00</span><span>08:15</span><span>08:30 UTC</span></div>
+            <div class="machine-legend" aria-label="Minutes by operating state"></div>
+            <label class="machine-control" for="machine-minute">Replay to <span data-cutoff></span></label>
+            <input type="range" id="machine-minute" min="0" max="30" value="30" step="1">
+            <p class="machine-result" data-episodes></p>
+          </div>
+          <img src="assets/showcase/machine.webp" width="1024" height="560" alt="Machine intelligence workspace showing operating-state intervals, vibration readings and a maintenance review">
+          <figcaption><span>Inspect the vibration records behind the maintenance decision.</span>
+            <a href="business-intelligence/machine-intelligence.html">Open demo <span class="sr-only">for machine intelligence</span><span aria-hidden="true">↗</span></a>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-<section class="bi-discovery " id="connected-bi" aria-labelledby="connected-bi-title"><div class="container"><a class="bi-feature-card" href="business-intelligence/"><div><p class="eyebrow">CONNECTED BUSINESS INTELLIGENCE / INTERACTIVE SHOWCASE</p><h2 id="connected-bi-title">From machine signal to governed business action.</h2><p>Review a fictional condition, carry approved coding through purchasing and invoices, verify completed work, and inspect the records behind the dashboard.</p><span class="bi-feature-link">Explore the connected BI showcase <span aria-hidden="true">→</span></span></div><div class="bi-feature-path" aria-hidden="true"><span><b>Observe</b>Machine and quality evidence</span><span><b>Govern</b>Owned review and cost coding</span><span><b>Execute</b>Purchasing and verified work</span><span><b>Explain</b>BI and source-record lineage</span></div></a></div></section>
-    <section class="home-work" id="selected-work" aria-labelledby="selected-title">
+    <nav class="home-contents" aria-label="On this page">
+      <details class="container home-index" open><summary>Jump to a section</summary><div><a href="#evidence">Evidence</a><a href="#selected-demos">Systems at work</a><a href="#connected-bi">Connected BI</a><a href="#operating-model">Methods</a></div></details>
+    </nav>
+
+    <section class="showcase-section home-evidence" id="evidence" aria-labelledby="evidence-title">
+      <div class="container home-evidence-grid">
+        <div class="showcase-heading">
+          <p class="showcase-label">Evidence from the guided review</p>
+          <h2 id="evidence-title">What has been paid?</h2>
+          <p>Posted invoices show what was recognized. Payments show what was settled. The management example reconciles the two and keeps held documents in their own review queue.</p>
+          <a class="showcase-link" href="business-intelligence/management-overview.html?review=1#management-review-guide">Inspect the guided management review</a>
+        </div>
+        <figure class="home-invoice">
+          <figcaption><strong>Posted invoices</strong><span>USD · Fictional management scenario</span></figcaption>
+          <div class="home-invoice-total"><data value="130000">$1,300</data><span>Total invoiced</span></div>
+          <div class="home-invoice-bar" aria-hidden="true">
+            <span style="--amount:125000"></span><span style="--amount:5000"></span>
+          </div>
+          <table class="home-invoice-table">
+            <caption class="sr-only">Components of the $1,300 invoiced total</caption>
+            <tbody>
+              <tr><th scope="row">Paid</th><td><data value="125000">$1,250</data></td></tr>
+              <tr><th scope="row">Unpaid</th><td><data value="5000">$50</data></td></tr>
+            </tbody>
+          </table>
+          <details class="invoice-sources">
+            <summary>Trace the two posted invoices</summary>
+            <dl>
+              <dt>Cooling pump · MGMT-PUMP</dt><dd>The $1,250 invoice was posted, authorized and paid.</dd>
+              <dt>Air-handler filter · MGMT-FILTER-POSTED</dt><dd>The $50 invoice was posted and remains unpaid.</dd>
+            </dl>
+          </details>
+          <p>Source: guided snapshot SYN-MANAGEMENT-1. Each segment represents a share of posted net invoices in USD. Held invoices stay outside this total.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="showcase-section home-work" id="selected-work" aria-labelledby="selected-title">
+      <div class="container" id="selected-demos" data-showcase-gallery>
+        <div class="showcase-heading showcase-heading-row">
+          <div><h2 id="selected-title">Systems at work.</h2><p>Try a workflow with fictional records, then inspect the controls behind it.</p></div>
+          <a class="showcase-link" href="demos/">Explore interactive demos</a>
+        </div>
+        <div class="showcase-filter" data-showcase-filters hidden>
+          <div role="group" aria-label="Filter working systems" aria-controls="showcase-projects">
+            <button type="button" data-showcase-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-showcase-filter="operations" aria-pressed="false">Operations</button>
+            <button type="button" data-showcase-filter="reliability" aria-pressed="false">Reliability</button>
+            <button type="button" data-showcase-filter="analytics" aria-pressed="false">Analytics</button>
+          </div>
+          <div class="gallery-navigation">
+            <p role="status" data-showcase-count>6 systems</p>
+            <button type="button" data-direction="-1" aria-label="Previous systems" aria-controls="showcase-projects">←</button>
+            <button type="button" data-direction="1" aria-label="Next systems" aria-controls="showcase-projects">→</button>
+          </div>
+        </div>
+        <div class="showcase-projects" id="showcase-projects" tabindex="0" role="region" aria-labelledby="selected-title">
+          <article class="home-project" id="manufacturing-platform" data-showcase-kind="operations">
+            <img class="showcase-preview" src="assets/showcase/facilities.webp" width="888" height="444" alt="" loading="lazy" decoding="async">
+            <div class="showcase-project-copy">
+              <p class="showcase-label">Operations · Implemented workflow recreation</p>
+              <h3>Plant Operations Hub</h3>
+              <p>Find the right facilities workflow, checklist or operational report from one campus portal.</p>
+              <a class="showcase-link project-primary" href="demos/plant-operations-hub/">Launch demo <span class="sr-only">for Plant Operations Hub</span></a>
+              <a class="project-case" href="work/facilities-digital-operations/">Case study <span class="sr-only">for Plant Operations Hub</span></a>
+              <details><summary>Inspect the evidence</summary><p>The portal groups employee tasks and facilities workflows by purpose. The public recreation illustrates navigation and handoffs.</p></details>
+            </div>
+          </article>
+          <article class="home-project" data-showcase-kind="operations">
+            <img class="showcase-preview" src="assets/showcase/ladder.webp?v=20261201.2" width="880" height="440" alt="" loading="lazy" decoding="async">
+            <div class="showcase-project-copy">
+              <p class="showcase-label">Operations · Implemented workflow recreation</p>
+              <h3>Digital Ladder Inspection</h3>
+              <p>Record a critical ladder exception and see the removal decision, corrective action and simulated notice.</p>
+              <a class="showcase-link project-primary" href="demos/ladder-inspection/">Launch demo <span class="sr-only">for Digital Ladder Inspection</span></a>
+              <a class="project-case" href="work/ladder-inspection/">Case study <span class="sr-only">for Digital Ladder Inspection</span></a>
+              <details><summary>Inspect the evidence</summary><p>The scan and manual paths resolve the same asset. A missing asset stays visible as an exception instead of counting as inspected.</p></details>
+            </div>
+          </article>
+          <article class="home-project" data-showcase-kind="operations reliability">
+            <img class="showcase-preview" src="assets/showcase/kanban.webp?v=20261201.2" width="880" height="440" alt="" loading="lazy" decoding="async">
+            <div class="showcase-project-copy">
+              <p class="showcase-label">Operations · Implemented workflow recreation</p>
+              <h3>QR Digital Kanban</h3>
+              <p>Scan a stock point, request replenishment and confirm the refill in the browser audit trail.</p>
+              <a class="showcase-link project-primary" href="demos/digital-kanban/">Launch demo <span class="sr-only">for QR Digital Kanban</span></a>
+              <a class="project-case" href="work/digital-kanban/">Case study <span class="sr-only">for QR Digital Kanban</span></a>
+              <details><summary>Inspect the evidence</summary><p>The selected stock point carries into the request and the restocker’s fulfillment record.</p></details>
+            </div>
+          </article>
+          <article class="home-project" data-showcase-kind="analytics">
+            <img class="showcase-preview" src="assets/showcase/energy.webp" width="888" height="444" alt="" loading="lazy" decoding="async">
+            <div class="showcase-project-copy">
+              <p class="showcase-label">Analytics · Implemented workflow recreation</p>
+              <h3>Electrical Usage Analytics</h3>
+              <p>Filter energy and interval demand by date, meter and weather conditions before drawing a conclusion.</p>
+              <a class="showcase-link project-primary" href="demos/electrical-analytics/">Launch demo <span class="sr-only">for Electrical Usage Analytics</span></a>
+              <a class="project-case" href="work/facilities-decision-support/">Case study <span class="sr-only">for Electrical Usage Analytics</span></a>
+              <details><summary>Inspect the evidence</summary><p>The report separates interval readings from modeled delivery cost, estimated emissions and unavailable billing evidence.</p></details>
+            </div>
+          </article>
+          <article class="home-project" data-showcase-kind="analytics reliability">
+            <img class="showcase-preview" src="assets/showcase/telemetry.webp" width="638" height="319" alt="" loading="lazy" decoding="async">
+            <div class="showcase-project-copy">
+              <p class="showcase-label">Analytics · Supporting technical model</p>
+              <h3>Telemetry Model Explorer</h3>
+              <p>Compare forklift profiles and inspect state of charge and charging demand in 30-minute intervals.</p>
+              <a class="showcase-link project-primary" href="demos/telemetry-explorer/">Launch demo <span class="sr-only">for Telemetry Model Explorer</span></a>
+              <a class="project-case" href="work/telemetry-energy/">Case study <span class="sr-only">for Telemetry Model Explorer</span></a>
+              <details><summary>Inspect the evidence</summary><p>The chart provides keyboard interval inspection and a data table. Fixture reference metrics are labeled separately from the chart.</p></details>
+            </div>
+          </article>
+          <article class="home-project" data-showcase-kind="reliability">
+            <img class="showcase-preview" src="assets/showcase/maintenance.webp?v=20261201.2" width="856" height="428" alt="" loading="lazy" decoding="async">
+            <div class="showcase-project-copy">
+              <p class="showcase-label">Reliability · Architecture prototype</p>
+              <h3>CMMS Lifecycle Control</h3>
+              <p>Review a submitted maintenance packet, request corrective work and see the locked disposition.</p>
+              <a class="showcase-link project-primary" href="demos/cmms-lifecycle/">Launch demo <span class="sr-only">for CMMS Lifecycle Control</span></a>
+              <a class="project-case" href="work/#additional-systems">Architecture context <span class="sr-only">for CMMS Lifecycle Control</span></a>
+              <details><summary>Inspect the evidence</summary><p>A generated occurrence carries its own task snapshot. The work record and template have separate lifecycles.</p></details>
+            </div>
+          </article>
+        </div>
+        <p class="home-library-link"><a class="showcase-link" href="work/">Browse the complete Work library</a></p>
+      </div>
+    </section>
+
+    <section class="showcase-section home-bi" id="connected-bi" aria-labelledby="connected-bi-title">
       <div class="container">
-        <div class="home-section-heading"><div><p class="home-kicker">SELECTED WORK</p><h2 id="selected-title">A closer look at the work.</h2><p>Operational challenges, thoughtful controls, and systems designed around the people using them.</p></div><a class="home-text-link" href="work/">View all projects <span aria-hidden="true">→</span></a></div>
-        <div class="home-projects">
-          <article class="home-project" id="manufacturing-platform"><div class="project-top"><span>IMPLEMENTED WORKFLOWS · FACILITIES</span><span>01</span></div><div><h3>Facilities Digital Operations</h3><p>A connected entry point for facilities workflows, reporting, and the handoffs behind day-to-day work.</p></div><p class="project-evidence">Documented workflows; implementation scope varies.</p><div class="home-project-actions"><a class="project-primary" href="demos/plant-operations-hub/">Try the facilities hub <span aria-hidden="true">↗</span></a><a class="project-case" href="work/facilities-digital-operations/">Case study <span class="sr-only">: Facilities Digital Operations</span><span aria-hidden="true">→</span></a></div></article>
-          <article class="home-project"><div class="project-top"><span>IMPLEMENTED WORKFLOW · SAFETY</span><span>02</span></div><div><h3>QR-Based Ladder Inspection</h3><p>Asset identification, inspection records, and exception follow-up brought into one clear workflow.</p></div><p class="project-evidence">Functional application built; broader rollout not asserted.</p><div class="home-project-actions"><a class="project-primary" href="demos/ladder-inspection/">Try an inspection <span aria-hidden="true">↗</span></a><a class="project-case" href="work/ladder-inspection/">Case study <span class="sr-only">: QR-Based Ladder Inspection</span><span aria-hidden="true">→</span></a></div></article>
-          <article class="home-project"><div class="project-top"><span>ANALYTICS · DECISION SUPPORT</span><span>03</span></div><div><h3>Facilities, Energy &amp; Capital Decisions</h3><p>A practical look at evidence, uncertainty, and lifecycle tradeoffs in facilities decisions.</p></div><p class="project-evidence">Analytical decision support; public values are fictional.</p><div class="home-project-actions"><a class="project-primary" href="demos/electrical-analytics/">Explore energy analytics <span aria-hidden="true">↗</span></a><a class="project-case" href="work/facilities-decision-support/">Case study <span class="sr-only">: Facilities, Energy &amp; Capital Decisions</span><span aria-hidden="true">→</span></a></div></article>
+        <a class="bi-feature-card home-bi-heading" href="business-intelligence/">
+          <p class="showcase-label">Connected business intelligence</p>
+          <h2 id="connected-bi-title">From machine signal to reviewed work.</h2>
+          <p>A fictional maintenance condition can lead to governed purchasing and work execution. Finance traces what was posted and paid. A separate verifier records whether the work evidence supports closure.</p>
+          <span class="showcase-link">Explore the connected BI showcase</span>
+        </a>
+        <ol class="home-bi-path">
+          <li><a href="business-intelligence/machine-intelligence.html"><strong>Review a condition</strong><span>Inspect readings, quality gaps and the maintenance decision.</span></a></li>
+          <li><a href="business-intelligence/connected-journey.html"><strong>Follow purchasing</strong><span>Trace approved coding, the order and receipt against the journal.</span></a></li>
+          <li><a href="business-intelligence/document-inbox.html"><strong>Inspect source invoices</strong><span>Review matching, exceptions and source-document evidence.</span></a></li>
+          <li><a href="business-intelligence/business-report.html?source=current&amp;measure=paid"><strong>Reconcile payments</strong><span>Read the paid measure from the current purchasing journal.</span></a></li>
+          <li><a href="business-intelligence/work-execution.html"><strong>Verify completed work</strong><span>Inspect completion and the independent verification decision.</span></a></li>
+        </ol>
+        <div class="home-bi-context">
+          <p>The <a href="business-intelligence/management-overview.html?review=1#management-review-guide">four-stop management review</a> opens a read-only guided example. <a href="business-intelligence/management-overview.html?source=current&amp;review=1#management-review-guide">Review your saved journals</a> to inspect your own session. Financial, machine and work evidence retain separate source boundaries.</p>
         </div>
-        <div class="home-demo-note" id="selected-demos"><p><strong>See how the workflows work.</strong> The interactive demonstrations use fictional data and do not connect to an employer’s systems.</p><a class="home-text-link" href="demos/">Explore interactive demos <span aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
-    <section class="home-background" id="operating-model" aria-labelledby="background-title"><div class="container home-background-grid"><div><p class="home-kicker">A PRACTICAL PERSPECTIVE</p><h2 id="background-title">Experience that starts on the floor.</h2></div><div><p class="home-background-lead">20 years in manufacturing and operations inform how I approach reliability, facilities, and digital improvement.</p><p>I focus on the full path from an operating problem to a supportable solution: the process, the people, the information, and what happens next.</p><div class="home-capabilities" id="results"><span>Facilities &amp; reliability</span><span>Operational analytics</span><span>Automation &amp; process design</span></div><a class="home-text-link" href="about/">More about my background <span aria-hidden="true">→</span></a></div></div></section>
+    <section class="showcase-section home-method" id="operating-model" aria-labelledby="perspective-title">
+      <div class="container">
+        <a class="home-perspective showcase-heading" href="approach/">
+          <p class="showcase-label">Methods</p>
+          <h2 id="perspective-title"><span id="method-title">Design for the decision.</span></h2>
+          <p>Start with the operating problem, assign ownership and make the evidence inspectable at the point of decision.</p>
+          <span class="showcase-link">Read the approach</span>
+        </a>
+        <ol class="home-method-path" aria-label="Operating system design sequence"><li>Problem</li><li>Requirement</li><li>Control</li><li>Execution</li><li>Evidence</li><li>Decision</li></ol>
+        <nav class="home-method-links" aria-label="Methods and evidence"><a class="showcase-link" href="work/">Work and case studies</a><a class="showcase-link" href="business-intelligence/data-and-methods.html">Data model and methods</a><a class="showcase-link" href="business-intelligence/historical-analysis.html">Attributed historical research</a><a class="showcase-link" href="smart-factory/">Smart Factory strategy</a></nav>
+      </div>
+    </section>
 
-    <section class="home-contact" id="contact" aria-labelledby="contact-title"><div class="container home-contact-inner"><div><p class="home-kicker">LET’S CONNECT</p><h2 id="contact-title">Let’s talk about the work.</h2><p>Interested in operations, facilities, or digital transformation? I’d welcome a conversation.</p></div><div class="home-contact-actions"><a class="home-button home-button-primary" data-contact-link="linkedin" href="https://www.linkedin.com/in/david-f-20b2121b3/" target="_blank" rel="noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a><a class="home-text-link" href="resume/">View résumé <span aria-hidden="true">→</span></a></div></div></section>
+    <section class="showcase-section home-background" id="results" aria-labelledby="background-title">
+      <div class="container home-background-grid">
+        <div class="showcase-heading">
+          <p class="showcase-label">Professional background</p>
+          <h2 id="background-title">Experience that starts on the floor.</h2>
+          <p>Twenty years in manufacturing and operations inform how I approach facilities, reliability and digital improvement.</p>
+          <a class="showcase-link" href="about/">About David Fabro</a>
+        </div>
+        <section class="home-contact" id="contact" aria-labelledby="contact-title">
+          <h3 id="contact-title">Contact</h3>
+          <p>Based in the Chicago metropolitan area.</p>
+          <a class="showcase-button" data-contact-link="linkedin" href="https://www.linkedin.com/in/david-f-20b2121b3/" target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+          <a class="showcase-link" href="resume/">View résumé</a>
+        </section>
+      </div>
+    </section>
   </main>
 
   <a class="back-to-top hub-back-to-top" data-back-to-top href="#top" aria-label="Back to top">↑</a>
