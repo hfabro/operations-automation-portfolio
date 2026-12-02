@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="../assets/polish.css?v=20261103.2">
 <link rel="stylesheet" href="../assets/bi-discovery.css?v=20261115.1">
 <link rel="stylesheet" href="../assets/showcase.css?v=20261201.3">
+<link rel="stylesheet" href="evidence.css">
+<script src="../business-intelligence/machine-samples.js" defer></script>
+<script src="../business-intelligence/machine-rules.js" defer></script>
+<script src="evidence.js" defer></script>
 </head>
 <body class="hub-page showcase-page showcase-route">
   <a class="skip-link" href="#main">Skip to main content</a><header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../work/">Work</a><a href="../demos/">Demos</a><a href="../smart-factory/" aria-current="page">Smart Factory</a><a href="../business-intelligence/">Business Intelligence</a><a href="../about/">About</a><a href="../resume/">Resume</a><a href="../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
@@ -23,10 +27,36 @@
 
       <section class="content-block" id="governance"><p class="eyebrow">Program governance</p><h2>Technology, value, and adoption in one control loop.</h2><div class="capability-columns"><article><h3>Architecture</h3><ul><li>Enterprise and plant standards</li><li>Integration patterns</li><li>Data ownership and semantics</li><li>Security and reliability requirements</li><li>Lifecycle and technical debt</li></ul></article><article><h3>Portfolio</h3><ul><li>Use-case backlog</li><li>Value/readiness scoring</li><li>Dependencies and resource capacity</li><li>Stage gates and acceptance criteria</li><li>Benefit realization</li></ul></article><article><h3>Adoption</h3><ul><li>Plant leadership alignment</li><li>Operator and maintainer involvement</li><li>Role and workflow redesign</li><li>Training and support</li><li>Feedback and continuous improvement</li></ul></article></div></section>
 
+      <section class="factory-replay" id="factory-evidence" aria-labelledby="factory-evidence-title">
+        <div class="factory-replay-intro">
+          <p class="eyebrow">Fictional machine replay / SYN-MACHINE-1</p>
+          <h2 id="factory-evidence-title">When does a signal become evidence?</h2>
+          <p>Replay a cooling pump observation window. A qualifying vibration episode gives the maintenance reviewer evidence to investigate before any work is released.</p>
+          <a href="../business-intelligence/machine-intelligence.html">Open the full machine workflow →</a>
+        </div>
+        <div class="factory-replay-data" hidden>
+          <div class="factory-replay-controls">
+            <label for="factory-cutoff">Observation cutoff <output id="factory-minute" for="factory-cutoff">Minute 10</output></label>
+            <input id="factory-cutoff" type="range" min="0" max="30" value="10">
+            <button type="button" id="factory-detection">Go to first detection</button>
+            <p id="factory-interpretation" role="status"></p>
+          </div>
+          <table class="factory-replay-table">
+            <caption>Cooling pump operation and condition evidence</caption>
+            <thead><tr><th scope="col">Evidence</th><th scope="col">Minute 9</th><th scope="col">Selected</th></tr></thead>
+            <tbody id="factory-readings"></tbody>
+          </table>
+          <details class="factory-replay-exclusions">
+            <summary>Inspect excluded observations</summary>
+            <p>The intake ledger covers the entire fictional snapshot, including records beyond the observation cutoff.</p>
+            <ul id="factory-exclusions"></ul>
+          </details>
+        </div>
+      </section>
 <section class="bi-discovery bi-discovery--factory" id="connected-bi" aria-labelledby="connected-bi-title"><div><a class="bi-feature-card" href="../business-intelligence/"><div><p class="eyebrow">CONNECTED BUSINESS INTELLIGENCE / INTERACTIVE SHOWCASE</p><h2 id="connected-bi-title">From machine signal to governed business action.</h2><p>Review a fictional condition, carry approved coding through purchasing and invoices, verify completed work, and inspect the records behind the dashboard.</p><span class="bi-feature-link">Explore the connected BI showcase <span aria-hidden="true">→</span></span></div><div class="bi-feature-path" aria-hidden="true"><span><b>Observe</b>Machine and quality evidence</span><span><b>Govern</b>Owned review and cost coding</span><span><b>Execute</b>Purchasing and verified work</span><span><b>Explain</b>BI and source-record lineage</span></div></a></div></section>
       <section class="content-block" id="boundaries"><p class="eyebrow">Positioning boundary</p><h2>What I can demonstrate—and where specialists still matter.</h2><p class="lead">This portfolio demonstrates operations leadership, digital-system architecture, workflow and analytics development, and Smart Factory strategy. It does not claim unsupported production ownership of enterprise MES, SCADA, PLC, digital twin, robotics, or autonomous AI deployments.</p><div class="narrative-grid"><article><span>Demonstrated</span><h3>What is visible here</h3><p>Manufacturing and facilities context, operational improvement, data modeling, APIs, analytics, controlled workflows, system lifecycle thinking, IT/OT architecture concepts, prioritization, and adoption-aware transformation.</p></article><article><span>Collaborative delivery</span><h3>What enterprise execution requires</h3><p>Operations, IT, controls/OT engineering, cybersecurity, enterprise architecture, data, Quality, Safety, finance, procurement, vendors, and site leadership aligned around clear ownership and stage gates.</p></article></div></section>
       <div class="section-actions"><a class="button button-primary" href="../demos/smart-factory-roadmap/">Operate the roadmap studio</a><a class="button button-secondary" href="../work/">Review selected work</a></div>
-    </div><details class="page-toc" open><summary>On this page</summary><nav aria-label="On this page" data-section-nav><strong>On this page</strong><a href="#roadmap">Roadmap</a><a href="#lifecycle">Use-case lifecycle</a><a href="#it-ot">IT/OT convergence</a><a href="#governance">Program governance</a><a href="#boundaries">Positioning boundary</a></nav></details></div></section>
+    </div><details class="page-toc" open><summary>On this page</summary><nav aria-label="On this page" data-section-nav><strong>On this page</strong><a href="#roadmap">Roadmap</a><a href="#lifecycle">Use-case lifecycle</a><a href="#it-ot">IT/OT convergence</a><a href="#governance">Program governance</a><a href="#factory-evidence">Machine evidence</a><a href="#boundaries">Positioning boundary</a></nav></details></div></section>
   </main>
   <a class="back-to-top hub-back-to-top" data-back-to-top href="#top" aria-label="Back to top">↑</a><footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../work/">Work</a><a href="../demos/">Demos</a><a href="../smart-factory/" aria-current="page">Smart Factory</a><a href="../business-intelligence/">Business Intelligence</a><a href="../about/">About</a><a href="../resume/">Resume</a></nav><div class="footer-note"><p>Operations-first digital manufacturing strategy.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
 </body></html>
