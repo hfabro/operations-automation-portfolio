@@ -126,14 +126,13 @@ const journalBeforeMethods=await page.evaluate(()=>sessionStorage.getItem('portf
  await page.goto(prefix);const nativeReviewSaved=await page.evaluate(()=>['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','portfolio-phase2-work-v1'].map(key=>sessionStorage.getItem(key))),reviewEntry=page.locator('.review-entry');await reviewEntry.scrollIntoViewIfNeeded();const reviewBounds=await reviewEntry.boundingBox();await page.touchscreen.tap(reviewBounds.x+10,reviewBounds.y+reviewBounds.height-10);await page.waitForURL('**/management-overview.html?review=1#management-review-guide');
  report.nativeReview={phase:'entered',url:page.url()};
  try{
-  // Let native fragment focus settle before moving focus to the summary.
+  // The URL can update before the browser applies the native fragment jump.
   await page.waitForLoadState('load');
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const guide=page.locator('#management-review-guide');
   report.nativeReview.initialOpen=await guide.getAttribute('open');
   if(report.nativeReview.initialOpen===null){
    const summary=guide.locator('summary');
-   await summary.scrollIntoViewIfNeeded();
+   await summary.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
    report.nativeReview.activation='Enter';
    await summary.press('Enter');
   }
