@@ -126,12 +126,18 @@ const journalBeforeMethods=await page.evaluate(()=>sessionStorage.getItem('portf
  await page.goto(prefix);const nativeReviewSaved=await page.evaluate(()=>['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','portfolio-phase2-work-v1'].map(key=>sessionStorage.getItem(key))),reviewEntry=page.locator('.review-entry');await reviewEntry.scrollIntoViewIfNeeded();const reviewBounds=await reviewEntry.boundingBox();await page.touchscreen.tap(reviewBounds.x+10,reviewBounds.y+reviewBounds.height-10);await page.waitForURL('**/management-overview.html?review=1#management-review-guide');
  report.nativeReview={phase:'entered',url:page.url()};
  try{
-  report.nativeReview.initialOpen=await page.locator('#management-review-guide').getAttribute('open');
+  // Let native fragment focus settle before moving focus to the summary.
+  await page.waitForLoadState('load');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const guide=page.locator('#management-review-guide');
+  report.nativeReview.initialOpen=await guide.getAttribute('open');
   if(report.nativeReview.initialOpen===null){
-   await page.locator('#management-review-guide summary').focus();
-   report.nativeReview.activation='Enter';await page.keyboard.press('Enter');
+   const summary=guide.locator('summary');
+   await summary.scrollIntoViewIfNeeded();
+   report.nativeReview.activation='Enter';
+   await summary.press('Enter');
   }
-  report.nativeReview.observedOpen=await page.locator('#management-review-guide').getAttribute('open');
+  report.nativeReview.observedOpen=await guide.getAttribute('open');
   assert.equal(report.nativeReview.observedOpen,'');
   report.nativeReview.phase='verified';
  }catch(failure){

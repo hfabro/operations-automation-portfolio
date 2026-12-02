@@ -133,3 +133,11 @@
 }
 @media(prefers-reduced-motion:reduce) { .gallery-card { transition: none!important; } }
 @media print { .gallery-page .gallery-card { break-inside: avoid; } .gallery-page .work-controls { display: none; } }
+
+/* Keep the first card in place while the deferred Work filters initialize. */
+@media (scripting: enabled) {
+  .gallery-page [data-work-library] .work-controls[hidden] {
+    display: grid !important;
+    visibility: hidden;
+  }
+}
