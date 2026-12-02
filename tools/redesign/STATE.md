@@ -71,3 +71,11 @@ Minimum owner procedure, recording device/browser, assistive technology, result 
 A temporary private-LAN preview command was rejected by automatic approval review without a specific reason. Physical-device access is blocked pending an approved serving method. The existing loopback preview remains the supported local method. No firewall or public hosting changes were applied.
 
 Usage at initialization: five-hour 10%, weekly 86%; resets December 2 10:47:06 CST and December 8 22:47:08 CST. Next environment owner acceptance, then Codex GPT-6.1 Sol low for concrete findings or acceptance recording.
+
+## Phase 2 comparative investigation · December 2, 2026
+
+Production baseline and recovery source verified on main and Pages at `302101d7ccd35b6fbea1f8995ae713a5f7918f8e`. Isolated review branch `research/phase2-experience`. The [decision contract](../experience-lab/IMPLEMENTATION.md) and [comparative audit](../experience-lab/RESEARCH.md) describe a working architecture map, canonical read-only replay, excluded-record inspection and independent fictional cost simulator. Only the research lab and this checkpoint change. The draft PR identifies its exact head.
+
+Browser evidence covers three engines, desktop/mobile, both themes, selected automated accessibility checks and three no-script checks. The comparison sheet and interaction video are local review aids. Owner usability, native assistive technology, physical-device and field-performance acceptance remain open. This phase proposes no production release. Usage at consolidation was 16% five-hour and 71% weekly, resetting December 2 at 21:16 CST and December 8 at 22:47 CST respectively.
+
+Next environment: ChatGPT independent design review, GPT-6.2 Sol with medium reasoning if available. Prompt: Review the head of research/phase2-experience and tools/experience-lab/IMPLEMENTATION.md. Decide which case should pilot the evidence map and whether the fictional cost model merits a public case. Record decisions before integration.

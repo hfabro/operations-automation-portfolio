@@ -1,0 +1,81 @@
+<!doctype html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="description" content="Explore a fictional operations evidence map and compare five-year equipment costs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operations evidence lab · David H. Fabro</title>
+<link rel="stylesheet" href="lab.css">
+<script src="../../business-intelligence/machine-samples.js" defer></script>
+<script src="../../business-intelligence/machine-rules.js" defer></script>
+<script src="lab.js" defer></script>
+<noscript><style>.map,.panel,#theme{display:none}</style></noscript>
+</head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header><a href="#main">Operations evidence lab</a>
+<nav><a href="#architecture">System map</a><a href="#decision">Cost decision</a><button id="theme" type="button">Switch theme</button></nav>
+</header>
+<main id="main">
+<section id="architecture">
+<p class="kicker">Manufacturing systems · fictional demonstration</p>
+<h1>Follow a pump signal<br> to a business decision.</h1>
+<p class="lead">Select a layer to inspect the evidence it receives, the decision it supports and the person who owns the next step.</p>
+<div class="map">
+<nav id="layers" aria-label="System layers">
+<svg class="wiring" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+<path data-to="quality" d="M50 30H150"/>
+<path data-to="review" d="M150 30V90"/>
+<path data-to="purchase" d="M150 90V150"/>
+<path data-to="finance" d="M150 150V210"/>
+<path data-to="work" d="M150 90H50V150"/>
+<path data-to="energy" d="M50 210V270"/></svg><a id="source" href="#source">Pump &amp; sensor</a><a id="quality" href="#quality">Capture &amp; quality</a><a id="review" href="#review">Maintenance review</a><a id="purchase" href="#purchase">Purchasing &amp; receipt</a><a id="finance" href="#finance">Invoice &amp; reporting</a><a id="work" href="#work">Work verification</a><a id="meter" href="#meter">Utility meter</a><a id="energy" href="#energy">Demand analysis</a></nav>
+<article id="node" aria-live="polite">
+<h2>Physical observation</h2>
+<p>A fictional pump emits timestamped vibration and state observations.</p></article></div>
+<noscript>
+<p>Browse the underlying <a href="https://hfabro.github.io/operations-automation-portfolio/business-intelligence/machine-intelligence.html">machine workflow</a> and <a href="https://hfabro.github.io/operations-automation-portfolio/business-intelligence/connected-journey.html">purchasing workflow</a>.</p></noscript>
+<div class="panel">
+<div>
+<p class="kicker">Read-only replay · SYN-MACHINE-1</p>
+<h2>What did the reviewer know?</h2>
+<label for="minute">Compare minute 9 with minute <output id="cutoff" for="minute">10</output></label>
+<input id="minute" type="range" min="0" max="30" value="10">
+<p id="interpret"></p><a href="https://hfabro.github.io/operations-automation-portfolio/business-intelligence/machine-intelligence.html">Open the full machine workflow ↗</a></div>
+<div>
+<table>
+<caption>Cooling pump · canonical replay</caption>
+<thead><tr><th>Evidence</th><th>Minute 9</th><th>Selected</th></tr></thead>
+<tbody id="metrics"></tbody></table>
+<details>
+<summary>Inspect excluded source records</summary>
+<p>Snapshot-wide intake ledger, including records beyond the replay cutoff. Identifiers belong to the fictional fixture.</p><ul id="excluded"></ul></details></div></div>
+</section>
+<section id="decision">
+<p class="kicker">Independent fictional planning exercise</p>
+<h2>Repair or replace?</h2>
+<p class="lead">How much recurring downtime would justify the extra capital over five years?</p>
+<noscript>
+<p>At $250 per lost hour, the five-year options break even at 42 repair downtime hours per year. Enable JavaScript to explore other fictional assumptions.</p></noscript>
+<div class="panel">
+<div>
+<label for="hours">Annual downtime after repair · <output id="annual-hours" for="hours">36</output> hours</label>
+<input id="hours" type="range" min="0" max="120" value="36">
+<label for="rate">Lost contribution per hour · USD</label>
+<select id="rate"><option>100</option><option selected>250</option><option>500</option></select>
+<details open>
+<summary>Cost assumptions</summary>
+<p>Repair costs $15,000 today and $6,000 per year to maintain. Replacement costs $80,000 today and $2,000 per year to maintain, with six downtime hours per year. Constant dollars, no discounting, tax, salvage or safety valuation.</p></details></div>
+<div>
+<p id="result" role="status"></p>
+<div class="cost-bars" aria-hidden="true">
+<div>Repair<i id="repair-bar"></i></div>
+<div>Replace<i id="replace-bar"></i></div></div>
+<table>
+<caption>Five-year modeled cost · USD</caption>
+<thead><tr><th>Option</th><th>Upfront</th><th>Upkeep + lost contribution</th><th>Total</th></tr></thead>
+<tbody id="costs"></tbody></table>
+<p id="breakEven"></p></div></div>
+</section>
+</main>
+</body>
+</html>
