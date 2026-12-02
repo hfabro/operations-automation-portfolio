@@ -1,29 +1,4 @@
 /* Home uses the shared editorial components and the established portfolio shell. */
-body.home-page {
-  --bg: #f6f5ee;
-  --surface: #eeeee5;
-  --surface-strong: #fffef8;
-  --ink: #14231b;
-  --muted: #47584d;
-  --line: #c9cfc1;
-  --green: #285341;
-  --green-soft: #e0e9dc;
-  --accent: #285341;
-  --accent-dark: #285341;
-  --container: min(1220px, calc(100% - clamp(2.25rem, 7vw, 6rem)));
-}
-[data-theme="dark"] body.home-page {
-  --bg: #151e18;
-  --surface: #202b23;
-  --surface-strong: #25332a;
-  --ink: #f3f5ea;
-  --muted: #bacbbd;
-  --line: #4b5b4e;
-  --green: #b8dbc0;
-  --green-soft: #35483a;
-  --accent: #b8dbc0;
-  --accent-dark: #b8dbc0;
-}
 .home-page .home-intro { padding-block: clamp(2.6rem, 6vw, 5.75rem); background: var(--bg); }
 .home-intro-grid {
   display: grid;

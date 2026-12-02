@@ -16,3 +16,47 @@
 .evidence-review{margin-top:24px}.evidence-review>p{font-size:14px}.evidence-review label{display:block;margin:18px 0 8px;font-size:14px;font-weight:600}.evidence-review input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:inherit;margin-bottom:14px}.evidence-review dl{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,3fr);gap:10px;font-size:14px}.evidence-review dd{margin:0;overflow-wrap:anywhere}.evidence-review table{width:100%;font-size:14px}.evidence-review li+li{margin-top:8px}@media(max-width:500px){.evidence-review dl{grid-template-columns:1fr}}
 
 #evidence-review-status{overflow-wrap:anywhere}
+
+/* Editorial hub only. Workflow pages keep their existing workspace styles. */
+.intro.showcase-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 5rem);
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+.showcase-intro h1 {
+  max-width: 16ch;
+  margin: 0;
+  line-height: 1.02;
+  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+  text-wrap: balance;
+}
+.showcase-intro .lead { max-width: 48ch; margin: 1rem 0; }
+.showcase-intro-boundary { max-width: 54ch; margin: 0; color: var(--muted); font-size: .9375rem; }
+.showcase-starts { display: grid; align-content: start; min-width: 0; border-block: 1px solid var(--line); }
+.showcase-starts .review-entry, .bi-public-page .showcase-starts .review-entry {
+  max-width: none;
+  margin: 0;
+  padding: 1rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.showcase-starts .review-entry strong { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; font-size: 1.2rem; }
+.showcase-starts .review-entry:hover strong { text-decoration-thickness: 2px; }
+.showcase-starts .review-entry > span { color: var(--muted); font-size: .9375rem; }
+.showcase-starts .review-entry-current {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: .55rem 0;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+@media (max-width: 780px) {
+  .intro.showcase-intro { grid-template-columns: minmax(0, 1fr); }
+}

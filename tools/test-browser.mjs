@@ -107,6 +107,8 @@ try {
     await page.waitForURL('**/demos/electrical-analytics/');
     await page.goBack();
     await page.waitForURL('**/#selected-demos');
+    assert.equal(await analytics.getAttribute('aria-pressed'),'true');
+    assert.equal(await items.count(),2);
 
     const scenarios=require('./bi-prototype/preview/management-scenarios.js');
     const model=require('./bi-prototype/preview/management-model.js');

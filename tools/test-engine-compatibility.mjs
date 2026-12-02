@@ -27,6 +27,26 @@ try{
     const context=await browser.newContext({viewport:{width,height:900},locale:'en-US',reducedMotion:'reduce'});const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
     async function check(name,fn){await fn();report.checks.push({width,name});console.log('PASS '+selection.name+' '+width+' '+name);}
     await check('Card surface and independent case study',async()=>{await page.goto(base+'/');const heading=page.locator('.home-project h3').first();await heading.scrollIntoViewIfNeeded();const box=await heading.boundingBox();assert.ok(box);await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await page.waitForURL('**/demos/plant-operations-hub/');await page.goto(base+'/');await page.locator('.project-case').first().click();await page.waitForURL('**/work/facilities-digital-operations/');});
+    await check('Homepage filter and native demo return',async()=>{
+      await page.goto(base+'/#selected-demos');
+      const button=page.getByRole('button',{name:'Reliability',exact:true});
+      await button.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
+      const previewWidth=await page.locator('.home-feature img').evaluate(async image=>{
+        await image.decode();
+        return image.naturalWidth;
+      });
+      assert.equal(previewWidth,1024);
+      assert.equal(await page.locator('.home-project:visible').first().evaluate(element=>getComputedStyle(element).transitionDuration),'0s');
+      await page.getByRole('link',{name:'Launch demo for CMMS Lifecycle Control'}).click();
+      await page.waitForURL('**/demos/cmms-lifecycle/');
+      await page.goBack();
+      await page.waitForURL('**/#selected-demos');
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
+    });
     await check('Work filters and empty-state recovery',async()=>{await page.goto(base+'/work/');await page.getByRole('button',{name:'Analytics',exact:true}).click();assert.equal(await page.locator('[data-work-kind]:visible').count(),2);await page.getByRole('searchbox').fill('unmatched-engine-test');assert.equal(await page.locator('[data-work-kind]:visible').count(),0);await page.getByRole('button',{name:'Reset filters',exact:true}).click();assert.equal(await page.locator('[data-work-kind]:visible').count(),13);});
     await check('Inspection draft, cancellation, and saved exception',async()=>{await page.goto(base+'/demos/ladder-inspection/');const record=async()=>JSON.parse(await page.locator('[data-record-json]').textContent());await page.locator('[data-qr-scan]').click();await page.locator('[data-scenario="exception"]').click();assert.equal((await record()).notificationGenerated,false);await page.locator('[data-certify]').check();await page.locator('[data-inspection-form] button[type=submit]').click();await page.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal((await record()).notificationGenerated,false);await page.locator('[data-inspection-form] button[type=submit]').click();await page.locator('[data-canvas-confirm]:visible').click();await page.locator('[data-screen=result]:visible').waitFor();assert.equal((await record()).status,'Removed from service');assert.equal((await record()).notificationGenerated,true);});
     await check('Maintenance exception and locked disposition',async()=>{await page.goto(base+'/demos/cmms-lifecycle/');await page.getByRole('button',{name:'Load exception scenario',exact:true}).click();await page.getByRole('button',{name:'Validate and submit',exact:true}).click();await page.getByRole('button',{name:'Create corrective action',exact:true}).click();assert.match(await page.locator('main').innerText(),/Corrective work requested/);assert.match(await page.locator('main').innerText(),/packet is locked/);});
