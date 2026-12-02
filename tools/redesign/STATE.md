@@ -51,8 +51,23 @@ Pinned browser tools are development-only. Buildless HTML/CSS and a small filter
 
 ## Accepted direction and mobile replay refinement
 
-- Owner's independent review accepts Direction A, gallery architecture, canonical replay, scoped confidentiality and comparative visual direction at 411fa7a580649e2cc8160ac300a9b2c0022d0237.
+- ChatGPT independent review accepts Direction A, gallery architecture, canonical replay, scoped confidentiality and comparative visual direction at 411fa7a580649e2cc8160ac300a9b2c0022d0237. Owner acceptance remains pending.
 - Moved the existing first-detection button to the beginning of the replay component, before the readout and chart. DOM and keyboard order match. The slider and canonical analyzer retain their behavior.
 - Focused Chromium checks passed at 320, 390, 768 and 1440 px in both themes. The 44 px control ends at y=657 on the 390 px opening viewport and y=744 at 320 px. Activating it selects minute 10 and reveals one episode. No page overflow or scoped axe WCAG violations. Local captures: tmp/redesign/mobile-replay-light.jpg and mobile-replay-dark.jpg. Static validation passed.
 - Physical iOS/Android touch and orientation, screen readers, private identifier matching and field performance remain manual acceptance gates. Exact-candidate CI evidence is on draft PR #41.
 - Usage at initialization: 14% five-hour, 87% weekly; resets December 2 10:47:06 CST and December 8 22:47:08 CST. Next environment ChatGPT, GPT-6.1 Sol low, for final bounded mobile acceptance.
+
+## Owner acceptance boundary
+
+Design development is closed at b7da578cdccc786e2539411eca54a64ac50d3104. ChatGPT independently verified all six exact-head CI jobs, reviewed the final diff and accepted the mobile refinement. This is independent AI acceptance; owner acceptance is pending. Reuse existing evidence without repeating successful tests.
+
+Minimum owner procedure, recording device/browser, assistive technology, result and any blocker against b7da578:
+- Touch on physical iOS Safari and Android Chrome: first detection selects minute 10 and one episode; drag the slider; swipe/filter the gallery; launch a demo and return.
+- Rotate portrait/landscape and zoom to 200%; verify reading, controls and focus remain usable.
+- VoiceOver/TalkBack: navigate headings, replay and filters; check names, range values, reading order and result announcements. Include desktop keyboard/screen-reader focus.
+- Confidentiality: review the public diff and visible fictional examples for unauthorized employer material or identifiers. Organization-specific private denylist matching remains unavailable.
+- Record owner acceptance or concrete findings with explicit limitations. Field performance and separate release approval remain open.
+
+A temporary private-LAN preview command was rejected by automatic approval review without a specific reason. Physical-device access is blocked pending an approved serving method. The existing loopback preview remains the supported local method. No firewall or public hosting changes were applied.
+
+Usage at initialization: five-hour 10%, weekly 86%; resets December 2 10:47:06 CST and December 8 22:47:08 CST. Next environment owner acceptance, then Codex GPT-6.1 Sol low for concrete findings or acceptance recording.
