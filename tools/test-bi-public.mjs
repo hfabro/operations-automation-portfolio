@@ -70,10 +70,7 @@ try{
   if(!journeysOnly)for(const width of [320,375,768,1024,1440]){
    await page.setViewportSize({width,height:1000});
    for(const route of BI_PAGES){const url=prefix+(route.output==='index.html'?'':route.output),response=await page.goto(url);assert.equal(response.status(),200,url);await page.locator('.bi-breadcrumbs').waitFor();await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,theme:document.documentElement.dataset.theme,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));
-    const isHub = route.output === 'index.html';
-    const palette = isHub
-      ? {light: ['rgb(255, 255, 255)', 'rgb(21, 27, 38)'], dark: ['rgb(13, 20, 34)', 'rgb(242, 246, 255)']}
-      : {light: ['rgb(244, 245, 241)', 'rgb(25, 46, 42)'], dark: ['rgb(19, 35, 31)', 'rgb(237, 244, 238)']};
+    const palette = {light: ['rgb(255, 255, 255)', 'rgb(21, 27, 38)'], dark: ['rgb(13, 20, 34)', 'rgb(242, 246, 255)']};
     const [background, ink] = palette[theme];
     assert.equal(layout.canvas,background,route.output+' canvas');
     assert.equal(layout.bodyBackground,background,route.output+' body');
