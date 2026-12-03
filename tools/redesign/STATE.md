@@ -183,3 +183,7 @@ Production and recovery remain `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`. Prese
 
 
 Final release preflight reproduced missing recovery guidance when the primary Aster Works module failed. The scoped successor adds dependency-free startup guidance inside the reserved workbench space. See the [preflight evidence](../ux-acceptance/ASSESSMENT.md#final-preflight--primary-module-failure) and PR #47 for the exact head and CI run. Production release authorization remains pending.
+
+### Corrective release closed · 2026-12-03
+
+PR #47 deployed `70e0b7e3835595d3c1ab35e650af001eaaa994a7` with the exact owner-authorized tree from `71a228fdec10311fa3acb505dbd77461caac613f`. Recovery remains `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`. [Release evidence](../ux-acceptance/RELEASE-70e0b7e.md) records the production smoke, Pages and exact post-merge CI, remaining manual acceptance, and normal-revert instructions. Transition to controlled maintenance. This continuity record lives on a documentation-only branch so the verified production revision remains exact.
