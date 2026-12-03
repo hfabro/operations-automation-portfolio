@@ -34,11 +34,6 @@ try{
       await page.keyboard.press('Enter');
       assert.equal(await button.getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
-      const previewWidth=await page.locator('.home-feature img').evaluate(async image=>{
-        await image.decode();
-        return image.naturalWidth;
-      });
-      assert.equal(previewWidth,1024);
       assert.equal(await page.locator('.home-project:visible').first().evaluate(element=>getComputedStyle(element).transitionDuration),'0s');
       const track=page.locator('#showcase-projects');
       await track.focus();
@@ -54,6 +49,19 @@ try{
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
       await page.getByRole('button',{name:'Previous systems'}).click();
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='false');
+    });
+    await check('Homepage machine fallback without JavaScript',async()=>{
+      const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width,height:900}});
+      try{
+        const imageResponse=plain.waitForResponse(response=>response.url().endsWith('/assets/showcase/machine.webp'));
+        await plain.goto(base+'/#connected-bi');
+        const preview=plain.locator('.home-feature img');
+        await preview.evaluate(image=>image.scrollIntoView({block:"center"}));
+        const response=await imageResponse;
+        assert.equal(response.status(),200);
+        assert.equal(await response.finished(),null);
+        assert.equal(await preview.evaluate(image=>image.naturalWidth),1024);
+      }finally{await plain.close();}
     });
     await check('Work filters and empty-state recovery',async()=>{await page.goto(base+'/work/');await page.getByRole('button',{name:'Analytics',exact:true}).click();assert.equal(await page.locator('[data-work-kind]:visible').count(),2);await page.getByRole('searchbox').fill('unmatched-engine-test');assert.equal(await page.locator('[data-work-kind]:visible').count(),0);await page.getByRole('button',{name:'Reset filters',exact:true}).click();assert.equal(await page.locator('[data-work-kind]:visible').count(),15);});
     await check('Inspection draft, cancellation, and saved exception',async()=>{await page.goto(base+'/demos/ladder-inspection/');const record=async()=>JSON.parse(await page.locator('[data-record-json]').textContent());await page.locator('[data-qr-scan]').click();await page.locator('[data-scenario="exception"]').click();assert.equal((await record()).notificationGenerated,false);await page.locator('[data-certify]').check();await page.locator('[data-inspection-form] button[type=submit]').click();await page.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal((await record()).notificationGenerated,false);await page.locator('[data-inspection-form] button[type=submit]').click();await page.locator('[data-canvas-confirm]:visible').click();await page.locator('[data-screen=result]:visible').waitFor();assert.equal((await record()).status,'Removed from service');assert.equal((await record()).notificationGenerated,true);});
