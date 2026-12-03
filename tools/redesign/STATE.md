@@ -117,3 +117,13 @@ ChatGPT inspected the supplied matched renders, the six-path Smart Factory sourc
 - **Integration boundary:** preserve the isolated research sources; do not merge PR #42 or experiment branches wholesale. Recommend selectively integrate the two decision cases into the existing public portfolio structure after owner authorizes integration, with shared Direction A tokens, navigation, evidence labels, project-path links, CSP/metadata and existing validation. Keep these independent of Smart Factory and operational journals. A unified discovery entry can link the cases without forcing their models into one dataset. No publication authorization inferred from the existing approval for isolated prototype development.
 - **Remaining gates:** confirm the scoped new public diff and experiment inputs are public-safe before release, preserve accepted baseline and rollback; owner comparative acceptance, native AT/device checks, field performance and participant comprehension remain open. Use the existing approved release procedure; do not claim all checks or tests on a successor revision from evidence at the reviewed head.
 
+
+### Independent-review refinements
+
+The reference map now distinguishes the time-limited condition readout from release, verification and payment. The new disclosure presents the analyzer's rule and cited vibration and RUN observations, paired at the selected cutoff. The full-snapshot intake exclusions retain their own scope. Mobile branch labels, replay jump and the existing native destinations stay in place.
+
+The scoped suite uses the loopback server under the actual GitHub Pages project path. Chromium, Firefox and WebKit passed at 320, 390 and 1440 CSS px across both themes. Tests exercised zero and first detection, both downstream stage selections, replay jump and Back, source rows, storage invariance, cutoff duration reconciliation and the no-script paths. Static validation passed.
+
+Throttled Edge lab comparison used 390 px, 4× CPU, 150 ms latency and 200 kB/s down, three cold runs per revision. Production baseline HTML was fulfilled from the verified local Git object on the same project-path server. Median encoded transfer: 150,037 bytes baseline and 182,094 bytes refined; load event completion 1,941 and 2,640 ms. Common contents navigation to two animation frames took 53 and 78 ms. Pilot replay update to two frames took 53 ms. These are local synthetic samples, with no field INP or improvement claim.
+
+Next: exact-head PR #43 validation and independent review of the bounded change. Physical-device and native AT review remain open. No release authorization.

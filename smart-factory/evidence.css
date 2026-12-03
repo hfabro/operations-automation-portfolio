@@ -174,3 +174,11 @@
     animation: none !important;
   }
 }
+
+.factory-map-scope {
+  margin: 0 0 .7rem;
+  max-width: 68ch;
+  color: #dce8ff;
+  font-size: .875rem;
+}
+#factory-qualified { overflow-wrap: anywhere; }

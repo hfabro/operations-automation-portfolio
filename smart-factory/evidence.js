@@ -5,6 +5,7 @@
   const packets = Array.from(map.querySelectorAll('.factory-packet'));
 
   function selectStage() {
+    if (location.hash === '#factory-window' && map.hasAttribute('data-stage')) return;
     const active = packets.find(packet => '#' + packet.id === location.hash) || get('factory-review');
     const index = packets.indexOf(active);
     map.dataset.stage = index;
@@ -40,6 +41,7 @@
 
   const baseline = Machines.analyze(snapshot, 9);
   const before = readings(baseline);
+  get('factory-rule').textContent = baseline.policy.version + ' · ' + baseline.policy.description;
   const fragment = document.createDocumentFragment();
   for (const { observation, reason } of baseline.quarantine) {
     const item = document.createElement('li');
@@ -49,7 +51,20 @@
   get('factory-exclusions').append(fragment);
 
   function render() {
-    const selected = readings(Machines.analyze(snapshot, cutoff.valueAsNumber));
+    const model = Machines.analyze(snapshot, cutoff.valueAsNumber);
+    const selected = readings(model);
+    const condition = model.cases.find(item => item.asset === 'PUMP-04');
+    const byId = new Map(model.visible.map(observation => [observation.id, observation]));
+    const cited = (condition?.episodes || []).flatMap(episode => episode.sourceIds.map((id, index) => {
+      const vibration = byId.get(id);
+      const state = byId.get(episode.stateSourceIds[index]);
+      const row = document.createElement('li');
+      row.textContent = vibration.timestamp.slice(11, 16) + ' · ' + vibration.value + ' ' + vibration.unit +
+        ' (' + vibration.id + ') · ' + state.value + ' (' + state.id + ')';
+      return row;
+    }));
+    get('factory-qualified').replaceChildren(...cited);
+    get('factory-no-qualified').hidden = cited.length > 0;
     get('factory-episode-value').textContent = before[3] + ' → ' + selected[3];
     get('factory-minute').value = 'Minute ' + cutoff.value;
     cutoff.setAttribute('aria-valuetext', 'Minute ' + cutoff.value);
