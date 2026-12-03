@@ -2,7 +2,11 @@
 
 ## Scope
 
-This repository publishes a static professional portfolio. It has no backend, authentication system, production database, payment flow, analytics service, or connection to employer systems. All interactive records are synthetic and remain in the visitor's browser session.
+This repository publishes a static professional portfolio. It has no backend, authentication system, production database, payment flow, analytics service, or connection to employer systems. Interactive scenario records are synthetic. Some demonstrations keep their state for the open session, while connected BI and purchasing, maintenance and work workflows can retain journals in browser-local storage across visits. Those journals and user-initiated local exports remain under browser/user control. [Journal ownership and recovery](README.md#saved-journal-ownership-and-recovery)
+
+Each route declares its own HTML content policy. Business Trends permits a same-origin worker. Aster Works blocks workers. Inspect the affected route when reviewing policy changes.
+
+The local preview is loopback-only and excludes developer tools, Git metadata, temporary files and private inputs. GitHub Pages serves the tracked repository root on the production branch and can expose developer files such as `README.md` and `tools/validate-site.mjs`. Treat all tracked files and public refs as public. Keep private source and recovery materials outside public Git.
 
 Security reports are welcome for issues in the published portfolio or its delivery workflow, including:
 

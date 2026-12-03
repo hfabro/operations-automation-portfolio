@@ -1,21 +1,29 @@
 # Release and recovery
 
-The public repository contains the reviewed static portfolio. Keep private source records, historical development material, and unapproved data outside the public release. Review claims, downloadable files, metadata, synthetic-data provenance, and the complete proposed diff before publication.
+[Current state](tools/redesign/STATE.md) indexes the accepted application release, exact evidence and known-good rollback. Use a fresh clone or fetch the protected remote `main`. Confirm the repository ID, remote branch, open changes and latest GitHub Pages build before treating a checkout as release authority. GitHub Pages publishes the root of `main` over HTTPS. An authorized maintainer needs repository and Pages access.
 
-## Release
+## Prepare and validate
 
-1. Prepare a scoped change on a branch based on the current public `main`. Review the diff and confirm that company examples remain fictional and clearly identified; separately admitted historical public data must retain its source/license and measurement boundaries.
-2. Run `node tools/validate-site.mjs`, `node tools/test-system-data.mjs`, `node tools/test-bi-page-build.mjs`, and the documented browser, gallery, and accessibility checks. Review their limitations and perform appropriate manual checks.
-3. Obtain the required review and confirm passing checks for the exact revision. Publish only after authorization under the repository's effective release controls.
-4. Verify the deployed revision, important routes, responsive behavior, and browser errors on GitHub Pages. Retain the prior known-good public revision and release evidence.
+1. Branch from verified `origin/main`. Review the entire public diff under [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md) and [COPYRIGHT.md](COPYRIGHT.md), including developer files, metadata and downloads. Keep private sources and recovery materials outside public Git. Preserve simulated-data boundaries, attribution and license notices.
+2. Follow the [fresh-machine prerequisites and local commands](README.md#fresh-machine-prerequisites). Validate scope and links. For application changes, run the static and relevant canonical generator, model, browser and accessibility checks. Reuse existing evidence when the affected files have identical bytes. For documentation-only changes, explicitly verify the changed-file list and unchanged application blobs.
+3. Open a draft PR with exact head and base SHAs, evidence, recovery revision and remaining acceptance limitations. Use the [validation workflow](.github/workflows/validate.yml) on the PR. Confirm all six jobs pass and verify the tested integration tree. With the candidate based on current main, the PR test-merge tree should match the candidate tree. If main moves or the integration tree differs, reconcile and revalidate the resulting candidate. Branch protection enforces two required checks. The release standard includes the complete six-job suite.
+
+## Authorize, publish and verify
+
+1. Obtain independent review and explicit owner authorization for the exact candidate. Immediately before merging, recheck the head SHA, protected main, Pages baseline, test-merge tree, check run, and rollback. Ready the draft only after authorization. Use a normal merge commit with protection enabled. With GitHub CLI, use `gh pr merge PR_NUMBER --merge --match-head-commit CANDIDATE_SHA`, replacing the placeholders.
+2. Record the resulting merge SHA, first parent and tree. Confirm the tree matches the reviewed integration tree. Verify the Pages deployment reached success for the merge SHA and all six post-merge CI jobs passed on that exact SHA. For the Pages check, use:
+
+   ```text
+   gh api repos/hfabro/operations-automation-portfolio/pages/builds/latest --jq '{commit,status}'
+   ```
+3. Verify affected live files against committed bytes after HTTP decoding. Smoke-test the affected public routes under the Pages project path and check for browser errors. For application releases, exercise relevant responsive layouts, navigation, workflows and journal boundaries. For documentation-only releases, verify the affected published documents and representative unchanged application routes. Record the exact deployed SHA, Pages and CI run links, smoke results, limitations and rollback in the release PR or linked immutable evidence. Keep the state index current when the application baseline or recovery scope changes.
 
 ## Recovery
 
-For a regression, identify the last verified public revision and prepare a normal revert or a reviewed corrective commit. Run the same checks and use the authorized deployment process; verify the deployed result. The sanitized public root is `1d999b64babcafc7829700098b3d83309a732bfc`; it is a starting point, not a substitute for the last verified release. Do not force-push or publish historical private content to recover the site.
+Start from current remote main on a recovery branch. Identify the specific regression, the release merge to revert and its verified first parent. Prepare and review a normal revert with `git revert -m 1 RELEASE_MERGE_SHA`, replacing the placeholder. With no intervening changes, verify the revert tree against the known-good tree before publication. With intervening changes, review the revert diff and confirm that it preserves unrelated work. A narrowly scoped corrective commit is also an option under the same review and authorization requirements.
 
-Historical repository and development backups are private recovery resources, not public deployment artifacts. Restore copies in an isolated location and verify objects and references before use. Some ZIP extractors omit empty Git directories; recreate `refs/heads` and `refs/tags` in an extracted bare mirror if needed before running `git fsck --full`. Preserve the original archives.
-
+Run the applicable checks and use the same authorized release procedure. Verify the recovered deployment SHA, live bytes and smoke routes. The sanitized public root `1d999b64babcafc7829700098b3d83309a732bfc` remains a historical recovery reference. Publish from reviewed public history and retain the originals of all private backups. Restore private backup copies in an isolated location, verify objects and references with `git fsck --full`, and keep historical private content separate from the public release. Some ZIP extractors omit empty `refs/heads` and `refs/tags` directories in bare mirrors. Recreate those empty directories in the extracted copy when necessary.
 
 ## BI projection release checks
 
-Regenerate with `node tools/build-bi-pages.mjs` after canonical simulation changes. Verify check mode and public project-path acceptance before release. The CI build check rejects edited/stale generated artifacts and unrecognized output; it does not delete them. Retain the research-data license exception and notice when publishing the historical analysis. Verify the deployed `/business-intelligence/` routes, downloads, navigation, shared theme and a representative journal handoff after any authorized publication. Source approval and a passing draft run do not themselves establish deployed behavior.
+Regenerate with `node tools/build-bi-pages.mjs` after canonical simulation changes. Verify check mode and public project-path acceptance. The CI build check rejects edited or stale generated artifacts and unrecognized output. Retain the historical research-data license exception and notice. During an authorized BI release, verify the deployed routes, downloads, navigation, shared theme and a representative journal handoff.
