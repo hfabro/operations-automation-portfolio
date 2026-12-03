@@ -1,4 +1,4 @@
-import { assets, aisles, selection, site, tray, zones } from './model.js';
+import { assets, aisles, selection, serviceOf, site, tray, zones } from './model.js';
 
 const ns = 'http://www.w3.org/2000/svg';
 function add(parent, tag, attributes, text) {
@@ -8,6 +8,10 @@ function add(parent, tag, attributes, text) {
   parent.append(node);
   return node;
 }
+const labels = {
+  'aster:crossing': [-9,16,'end'], 'aster:cell': [9,-8,'start'],
+  'aster:switchgear': [9,16,'start'], 'aster:packaging': [-8,16,'end']
+};
 const points = (list, project) => list.map(point => project(point).join(',')).join(' ');
 
 export function paintPlan(svg, { angled, active, layer, result, path }) {
@@ -40,23 +44,24 @@ export function paintPlan(svg, { angled, active, layer, result, path }) {
     }
     polygon(top, 'plan-machine' + (active === asset.id ? ' plan-picked' : ''));
   }
-  if (layer === 'cooling') {
+  if (layer !== 'floor') {
     for (const edge of result.edges) {
       if (angled) line([edge.points[0],...edge.points.slice(1)].map(([x,,z]) => [x,0,z]), 'plan-shadow');
       line(edge.points, 'plan-route' + (path.has(edge.to) ? ' plan-trace' : '') + (edge.supplied ? '' : ' plan-offline'));
     }
-    line(tray, 'plan-tray');
-    if (angled && active === selection.crossing) {
+    if (layer === 'cooling') line(tray, 'plan-tray');
+    if (layer === 'cooling' && angled && active === selection.crossing) {
       const [x,y,z] = assets.find(asset => asset.id === active).at;
       line([[x,y,z],[x,tray[0][1],z]], 'plan-tray plan-offline');
     }
   }
   for (const asset of assets) {
-    if (layer === 'floor' && (asset.shape === 'crossing' || asset.shape === 'header')) continue;
+    if (['header','crossing'].includes(asset.shape) && layer !== serviceOf(asset)) continue;
     const [x,y] = p(asset.at.map((value,index) => angled && index === 1 ? value + asset.size[1] : value));
     const group = add(plot,'g',{ class: 'plan-marker' + (asset.id === active ? ' is-picked' : ''), 'data-pick':asset.id });
-    const right = asset.id === selection.crossing || asset.id === selection.cell;
+    const offset = !angled && labels[asset.id] ? labels[asset.id] : [9,-8,'start'];
+    add(group,'circle',{ cx:x,cy:y,r:13,class:'plan-touch' });
     add(group,'circle',{ cx:x,cy:y,r:asset.id === active ? 6 : 4 });
-    add(group,'text',{ x:x + (right ? -9 : 9),y:y-8, 'text-anchor':right ? 'end' : 'start' },asset.tag);
+    add(group,'text',{ x:x+offset[0],y:y+offset[1], 'text-anchor':offset[2] },asset.tag);
   }
 }

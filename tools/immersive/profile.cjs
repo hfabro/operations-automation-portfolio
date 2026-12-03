@@ -1,0 +1,114 @@
+const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { createServer }=require('node:http');
+const { spawn }=require('node:child_process');
+const { randomInt }=require('node:crypto');
+const { gzipSync }=require('node:zlib');
+const { join }=require('node:path');
+const { once }=require('node:events');
+
+const mount='/operations-automation-portfolio';
+const originPort=randomInt(5910,6290);
+const proxyPort=randomInt(6300,6500);
+const origin='http://127.0.0.1:'+originPort;
+const target='http://127.0.0.1:'+proxyPort+mount+'/work/industrial-facility/';
+const encodedFiles=new Map();
+
+(async()=>{
+  const backend=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{
+    env:{...process.env,PORT:String(originPort),BASE_PATH:mount},stdio:['ignore','pipe','inherit']
+  });
+  const proxy=createServer(async(req,res)=>{
+    try {
+      let value=encodedFiles.get(req.url);
+      if (!value) {
+        const response=await fetch(origin+req.url);
+        const type=response.headers.get('content-type');
+        const body=gzipSync(Buffer.from(await response.arrayBuffer()));
+        value={ status:response.status,type,body };
+        encodedFiles.set(req.url,value);
+      }
+      res.writeHead(value.status,{'Content-Type':value.type,'Content-Encoding':'gzip',
+        'Content-Length':value.body.length,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});
+      res.end(value.body);
+    } catch {res.writeHead(502);res.end();}
+  });
+  let browser;
+  try {
+    await once(backend.stdout,'data');
+    proxy.listen(proxyPort,'127.0.0.1');
+    await once(proxy,'listening');
+    browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{});
+    const results=[];
+    for (let run=0;run<3;run++) {
+      const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+      const page=await context.newPage();
+      const session=await context.newCDPSession(page);
+      await session.send('Network.enable');
+      await session.send('Network.setCacheDisabled',{cacheDisabled:true});
+      await session.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});
+      await session.send('Emulation.setCPUThrottlingRate',{rate:4});
+      await page.addInitScript(()=>{
+        window.labData={lcp:0,cls:0};
+        new PerformanceObserver(obs=>{
+          for(const entry of obs.getEntries()) window.labData.lcp=entry.startTime;
+        }).observe({type:'largest-contentful-paint',buffered:true});
+        new PerformanceObserver(obs=>{
+          for(const entry of obs.getEntries()) if(!entry.hadRecentInput) window.labData.cls+=entry.value;
+        }).observe({type:'layout-shift',buffered:true});
+      });
+      await page.goto(target,{waitUntil:'load'});
+      await page.waitForFunction(()=>window.labData.lcp>0);
+      const initial=await page.evaluate(()=>{
+        const entries=performance.getEntriesByType('resource');
+        entries.push(performance.getEntriesByType('navigation')[0]);
+        return {...window.labData,requests:entries.length,encoded:entries.reduce((sum,item)=>sum+item.encodedBodySize,0),
+          transfer:entries.reduce((sum,item)=>sum+item.transferSize,0),sceneRequests:entries.filter(item=>item.name.includes('scene.bundle.js')).length};
+      });
+      const activation=await page.evaluate(async()=>{
+        const trigger=document.querySelector('[data-mode="scene"]');
+        trigger.scrollIntoView({block:'center'});
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        const start=performance.now();
+        trigger.click();
+        return new Promise((resolve,reject)=>{
+          const check=()=>{
+            const canvas=document.querySelector('canvas[data-frames]');
+            if(canvas) requestAnimationFrame(()=>resolve(performance.now()-start));
+            else if(performance.now()-start>12000) reject(Error('Scene did not render'));
+            else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        });
+      });
+      const frame=await page.evaluate(async()=>{
+        const result=[];
+        const canvas=document.querySelector('canvas');
+        for(let i=0;i<5;i++) {
+          const previous=canvas.dataset.frames;
+          const start=performance.now();
+          document.querySelector('[data-camera="right"]').click();
+          await new Promise((resolve,reject)=>{
+            const check=()=>{
+              if (canvas.dataset.frames!==previous) requestAnimationFrame(resolve);
+              else if (performance.now()-start>5000) reject(Error('Orbit did not render'));
+              else requestAnimationFrame(check);
+            };
+            requestAnimationFrame(check);
+          });
+          result.push(performance.now()-start);
+        }
+        const resources=performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/scene.bundle.js'));
+        const gl=canvas.getContext('webgl2');
+        const gpu=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+        return {samples:result,stats:{...canvas.dataset},gpu,requests:resources.length,encoded:resources[0].encodedBodySize,transfer:resources[0].transferSize};
+      });
+      results.push({initial,activation,frame});
+      await context.close();
+    }
+    console.log(JSON.stringify({browser:browser.version(),results},null,2));
+  } finally {
+    await browser?.close();
+    proxy.close();
+    backend.kill();
+  }
+})().catch(error=>{console.error(error);process.exitCode=1});

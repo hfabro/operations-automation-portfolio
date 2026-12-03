@@ -82,13 +82,13 @@ function makeFactory(scene, model) {
     box('frame',x,5.5,-4.4,.19,.25,7.6);
     for (const z of [-7,-5,-3]) box('white',x,5.34,z,.55,.065,.13);
   }
-  for (const z of [-8.2,8.05]) box('frame',0,5.57,z,26.5,.22,.22);
+  box('frame',0,5.57,-8.2,26.5,.22,.22);
   box('wall',0,.67,-8.39,26.48,1.35,.16);
   box('wall',0,4.93,-8.39,26.48,1.05,.16);
   for (let x = -12.6; x < 13.1; x += 2.2) box('sky',x+.55,2.8,-8.41,2.12,2.72,.11);
   for (const y of [1.45,2.28,3.32,4.2]) box('frame',0,y,-8.3,26.45,.065,.14);
-  box('frame',-13.2,5.56,-.1,.24,.24,16.2);
-  box('frame',13.2,5.56,-.1,.24,.24,16.2);
+  box('frame',-13.2,5.56,-4.22,.24,.24,8);
+  box('frame',13.2,5.56,-4.22,.24,.24,8);
   box('wall',0,5.67,-7.6,26.65,.10,1.45);
   for (let x=-13; x<13.3; x+=.44) box('steel',x,5.74,-7.58,.035,.065,1.47);
   for (const z of [-6.8,-4.78]) {
@@ -100,6 +100,38 @@ function makeFactory(scene, model) {
   for (let y=.25; y < 2.94; y+=.17) box('door',-12.99,y,5.03,.12,.145,2.92);
   for (const z of [3.35,6.7]) drum('yellow',-12.83,.43,z,.14,.85);
   for (let x=-12.4; x<-9.7; x+=.45) box('yellow',x,.05,7.67,.25,.02,.57,-.42);
+
+  // High-wall air distribution and a service spine, as architectural context only.
+  rod('steel',v(-12.8,4.68,-7.6),v(12.75,4.68,-7.6),.46);
+  for (const x of [-12,-8,-4,0,4,8,12]) {
+    rod('iron',v(x,4.68,-7.6),v(x,4.68,-6.7),.21);
+    box('vents',x,4.68,-6.71,.30,.21,.13);
+    box('yellow',x,4.68,-7.6,.064,.48,.48);
+  }
+  for (const x of [-13.12,13.12]) {
+    box('wall',x,1.02,-5.18,.14,2.02,5.68);
+    box('steel',x,2.05,-5.18,.19,.075,5.68);
+  }
+  for (const x of [-6.8,-5.38,-3.96]) {
+    box('teal',x,.54,6.27,1.12,1.03,1.06);
+    box('iron',x,1.07,6.27,1.14,.065,1.09);
+    box('white',x,.71,6.81,.33,.095,.03);
+  }
+  for (const x of [2.66,10.6]) {
+    box('iron',x,.10,-5.7,1.54,.15,1.49);
+    box('panel',x,.53,-5.7,1.42,.77,1.35);
+    box('teal',x,.95,-5.7,1.51,.085,1.44);
+    box('steel',x,.58,-5.01,.47,.065,.045);
+  }
+  for (const x of [3.88,11.58]) {
+    box('steel',x,.51,5.62,1.4,.14,.73);
+    for (const side of [-1,1]) {
+      box('iron',x+side*.47,.26,5.62,.085,.50,.5);
+      box('parcel',x+side*.36,.77,5.65,.45,.35,.39);
+    }
+  }
+  for (const x of [1.29,12.34]) for (let z=-6.55;z<.3;z+=1.1) box('yellow',x,.054,z,.068,.012,.55);
+  for (const x of [3.54,6.6,9.58]) for (let stripe=0;stripe<5;stripe++) box('white',x+stripe*.16,.06,1.24,.066,.012,.70);
 
   function console(x,z,height=1.25) {
     box('iron',x,.14,z,.43,.24,.38);
@@ -260,12 +292,13 @@ export function createScene(host, model, onPick, onLoss) {
   let disposed = false;
   let canvas;
   let badge;
-  let controller = new AbortController();
+  const elevationLabels = [];
+  const controller = new AbortController();
   const scene = new Scene();
   const camera = new OrthographicCamera(-18,18,10,-10,.1,120);
   let visible = true;
   let angle = -.42, pitch = .62, scale = 1;
-  let target = v(0,.5,0);
+  let target = v(0,1.12,0);
   let active;
   const vector = new Vector3();
   function dispose() {
@@ -287,6 +320,7 @@ export function createScene(host, model, onPick, onLoss) {
     renderer?.forceContextLoss();
     canvas?.remove();
     badge?.remove();
+    elevationLabels.forEach(label=>label.remove());
   }
   try {
     renderer = new WebGLRenderer({antialias:true,alpha:false,powerPreference:'default'});
@@ -314,6 +348,7 @@ export function createScene(host, model, onPick, onLoss) {
     scene.add(new HemisphereLight(0xdff4ff,0x73716e,1.8),sunlight,rim);
     const { objects, cylinder, round, solid } = makeFactory(scene, model);
     const pipes = new Map();
+    const offline = new MeshBasicMaterial({color:0x5b4e59});
     const reference = new MeshBasicMaterial({color:0xf6be62});
     const indicator = new MeshBasicMaterial({color:0xffe89c});
     const pipeColors = {cooling:0x398eff,air:0x37d9b4,power:0xf5b958};
@@ -328,6 +363,8 @@ export function createScene(host, model, onPick, onLoss) {
       return mesh;
     }
     const trayParts = [];
+    const selectedMarker = v(...model.byId[model.selection.crossing].at);
+    let showElevation = false;
     const [trayA,trayB] = model.tray.map(point=>v(...point));
     const rail = new MeshStandardMaterial({color:0xce9d54,roughness:.66,metalness:.32});
     for (const x of [-.18,.18]) {
@@ -340,6 +377,18 @@ export function createScene(host, model, onPick, onLoss) {
     mark.scale.setScalar(.26);
     mark.position.set(...model.byId[model.selection.crossing].at);
     scene.add(mark);
+    const dimension = [];
+    for (let y=selectedMarker.y+.14; y<trayA.y; y+=.20) {
+      dimension.push(segment(v(selectedMarker.x,y,selectedMarker.z),v(selectedMarker.x,y+.09,selectedMarker.z),reference,.08));
+    }
+    for (const height of [trayA.y,selectedMarker.y]) {
+      const label=document.createElement('span');
+      label.className='scene-label scene-level';
+      label.setAttribute('aria-hidden','true');
+      label.textContent=height.toFixed(2)+' m';
+      host.append(label);
+      elevationLabels.push(label);
+    }
     const focus = new Mesh(solid, indicator);
     scene.add(focus);
     canvas.addEventListener('webglcontextlost', event => {
@@ -361,19 +410,27 @@ export function createScene(host, model, onPick, onLoss) {
       camera.position.set(Math.sin(angle)*Math.cos(pitch)*radius,Math.sin(pitch)*radius,Math.cos(angle)*Math.cos(pitch)*radius).add(target);
       camera.lookAt(target);
       const pixels = Math.min(window.devicePixelRatio, width<720 ? 1.25 : 1.5);
-      renderer.setPixelRatio(pixels);
+      if (renderer.getPixelRatio() !== pixels) renderer.setPixelRatio(pixels);
       if(canvas.width!==Math.floor(width*pixels) || canvas.height!==Math.floor(height*pixels)) renderer.setSize(width,height,false);
       renderer.setClearColor(getComputedStyle(host).getPropertyValue('--scene-backdrop').trim() || '#b6ced5');
       renderer.render(scene,camera);
+      function positionLabel(label, at) {
+        at.project(camera);
+        label.hidden = Math.abs(at.x)>.89 || Math.abs(at.y)>.88;
+        label.style.left = (at.x+1)*50+'%';
+        label.style.top = (1-at.y)*50+'%';
+      }
       if (active) {
         vector.set(...active.at);
         vector.y += active.size[1]+.4;
-        vector.project(camera);
-        badge.hidden = Math.abs(vector.x)>.89 || Math.abs(vector.y)>.88;
-        badge.style.left = (vector.x+1)*50+'%';
-        badge.style.top = (1-vector.y)*50+'%';
+        positionLabel(badge,vector);
+        if (showElevation) badge.hidden=true;
         badge.textContent = active.tag;
       }
+      elevationLabels.forEach((label,index)=>{
+        label.hidden=!showElevation;
+        if (showElevation) positionLabel(label,selectedMarker.clone().setY(index===0?trayA.y:selectedMarker.y));
+      });
       canvas.dataset.drawCalls = renderer.info.render.calls;
       canvas.dataset.triangles = renderer.info.render.triangles;
       canvas.dataset.geometries = renderer.info.memory.geometries;
@@ -417,31 +474,57 @@ export function createScene(host, model, onPick, onLoss) {
       if(movement>8) return;
       const rect=canvas.getBoundingClientRect();
       ray.setFromCamera(new Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);
-      const hit = ray.intersectObjects(objects)[0];
-      const key = hit?.object.userData.ids[hit.instanceId];
+      const hit = ray.intersectObjects(trayParts[0].visible ? [...objects,...trayParts] : objects)[0];
+      const key = trayParts.includes(hit?.object) ? model.selection.crossing : hit?.object.userData.ids?.[hit.instanceId];
       if (key) onPick(key);
     },{signal:controller.signal});
     function update({layer,result,path,active: key}) {
       active = model.byId[key];
-      for (const nodes of pipes.values()) for (const node of nodes) node.visible=false;
+      for (const entry of pipes.values()) {
+        entry.nodes.forEach(node=>node.visible=false);
+        entry.dashes.visible=false;
+      }
       for (const edge of result.edges) {
         if (layer === 'floor') break;
-        const id = layer+':'+edge.to;
-        let nodes = pipes.get(id);
-        if (!nodes) {
+        let entry = pipes.get(edge.id);
+        if (!entry) {
           const surface = new MeshBasicMaterial();
           const points = edge.points.map(point=>v(...point));
-          nodes = points.slice(1).map((end,index)=>segment(points[index],end,surface,.115)).filter(Boolean);
-          if (nodes.length) pipes.set(id,nodes);
-          else surface.dispose();
+          const nodes = points.slice(1).map((end,index)=>segment(points[index],end,surface,.127)).filter(Boolean);
+          const sections = [];
+          for (let index=1; index<points.length; index++) {
+            const start=points[index-1], end=points[index];
+            const length=start.distanceTo(end);
+            for (let offset=0;offset<length-.005;offset+=.46) {
+              sections.push([start.clone().lerp(end,offset/length),start.clone().lerp(end,Math.min(offset+.29,length)/length)]);
+            }
+          }
+          const dashes=new InstancedMesh(cylinder,offline,sections.length);
+          const transform=new Object3D();
+          sections.forEach(([a,b],index)=>{
+            const direction=b.clone().sub(a);
+            transform.position.copy(a).lerp(b,.5);
+            transform.scale.set(.125,direction.length(),.125);
+            transform.quaternion.setFromUnitVectors(up,direction.normalize());
+            transform.updateMatrix();
+            dashes.setMatrixAt(index,transform.matrix);
+          });
+          scene.add(dashes);
+          entry={nodes,dashes,surface};
+          pipes.set(edge.id,entry);
         }
-        for (const node of nodes) {
-          node.visible=true;
-          node.material.color.setHex(edge.supplied ? path.has(edge.to) ? pipeColors[layer] : new Color(pipeColors[layer]).multiplyScalar(.48).getHex() : 0x545d63);
+        entry.surface.color.setHex(path.has(edge.to) ? pipeColors[layer] : new Color(pipeColors[layer]).multiplyScalar(.53).getHex());
+        const diameter=path.has(edge.to)?.164:.116;
+        for (const node of entry.nodes) {
+          node.visible=edge.supplied;
+          node.scale.x=node.scale.z=diameter;
         }
+        entry.dashes.visible=!edge.supplied;
       }
       trayParts.forEach(part=>part.visible=layer==='cooling');
       mark.visible=key===model.selection.crossing && layer==='cooling';
+      if (!mark.visible) showElevation=false;
+      dimension.forEach(part=>part.visible=showElevation);
       const [x,y,z] = active.at;
       const [w,,d] = active.size;
       focus.visible=w>1;
@@ -455,6 +538,8 @@ export function createScene(host, model, onPick, onLoss) {
       elev(delta) { pitch = Math.max(.16,Math.min(1.30,pitch+delta*.16)); requestPaint(); },
       zoom(delta) { scale = Math.max(.27,Math.min(1.55,scale*delta)); requestPaint(); },
       focus(crossing) {
+        showElevation = crossing && mark.visible;
+        dimension.forEach(part=>part.visible=showElevation);
         target = v(...active.at);
         target.y += active.size[1]*.38;
         angle = crossing ? -.63 : -.47;
@@ -462,7 +547,12 @@ export function createScene(host, model, onPick, onLoss) {
         scale = crossing ? .34 : .36;
         requestPaint();
       },
-      reset() { target = v(0,.5,0); angle = -.42; pitch = .62; scale = 1; requestPaint(); },
+      reset() {
+        showElevation=false;
+        dimension.forEach(part=>part.visible=false);
+        target = v(0,1.12,0); angle = -.42; pitch = .62; scale = 1;
+        requestPaint();
+      },
       dispose
     };
   } catch (error) {

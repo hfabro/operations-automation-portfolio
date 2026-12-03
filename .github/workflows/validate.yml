@@ -28,6 +28,10 @@ jobs:
 
       - name: Run the dependency-free site validator
         run: node ./tools/validate-site.mjs
+      - name: Verify Aster Works topology and deterministic scene bundle
+        run: |
+          node tools/immersive/verify.cjs --model-only
+          node tools/immersive/build-scene.mjs --check
       - name: Verify synthetic report fixtures
         run: node ./tools/test-system-data.mjs
       - name: Verify generated-page consistency and rebuild safety
@@ -88,6 +92,13 @@ jobs:
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: chromium
         run: node tools/test-decision-cases.cjs
+      - name: Verify Aster Works with WebGL 2 and failure states
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+          REQUIRE_IMMERSIVE_GPU: '1'
+        run: node tools/immersive/verify.cjs
 
       - name: Verify gallery discovery and accessible presentation
         env:
@@ -168,6 +179,12 @@ jobs:
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
         run: node tools/test-decision-cases.cjs
+      - name: Verify Aster Works progressive enhancement
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/immersive/verify.cjs
       - name: Screen demo entry and expanded-help states
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

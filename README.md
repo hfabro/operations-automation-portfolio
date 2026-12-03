@@ -173,6 +173,7 @@ The hub also links to the intentionally simple `/demos/service-intake/` form. Su
 - `/demos/telemetry-explorer/`
 - `/demos/connected-operations/`
 - `/demos/building-operations/`
+- `/work/industrial-facility/` — Aster Works, a fictional manufacturing facility with a semantic dependency table, plan, angled map and explicitly activated 3D. See the [scene build and model verification](tools/immersive/VALIDATION.md).
 - `/demos/smart-factory-roadmap/`
 
 The original eight demos retain optional guided runs. The shared `scripts/demo-guide.js` configuration points to real interactive controls and advances on confirmed state signals where required. The new platform recreations use direct, labeled task steps instead of an additional guide overlay.

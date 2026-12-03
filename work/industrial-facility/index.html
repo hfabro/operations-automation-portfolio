@@ -21,13 +21,13 @@
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
 <main id="main">
-  <section class="plant-intro">
+  <section class="plant-intro" id="top">
     <div class="plant-width">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Aster Works</li></ol></nav>
       <div class="plant-lead">
         <div>
           <p class="plant-overline">Aster Works <span>Fictional manufacturing facility</span></p>
-          <h1>Trace what keeps the plant running.</h1>
+          <h1>What keeps the plant running?</h1>
           <p>Follow utilities across the shop floor. Compare the reach of a modeled outage, then inspect the overhead crossing where two routes overlap in plan.</p>
         </div>
         <div class="plant-outcome" aria-label="Example machining cooling outage">
@@ -42,8 +42,8 @@
   <section class="plant-width plant-workspace" id="workbench" aria-labelledby="work-title">
     <noscript>
       <div class="plant-card"><h2>Facility and cooling dependencies</h2>
-      <p>The west utility plant supplies the east machining and wash area and the southeast packaging line. The north-east crossing places the independent tray at 4.00 m and Cell A cooling at 2.64 m.</p>
-      <ul><li>Cell A and the wash skid depend on the machining branch (32 and 18 kWth).</li><li>Line B depends on the packaging branch (24 kWth).</li><li>All branches available, machining unavailable, packaging unavailable and central unavailable affect 0, 50, 24 and 74 kWth respectively.</li></ul>
+      <p>The west utility plant serves machining and wash to the east and packaging to the southeast. At Crossing A, the independent tray is at 4.00 m and Cell A cooling at 2.64 m.</p>
+      <ul><li>Cell A and the wash skid depend on the machining branch (32 and 18 kWth).</li><li>Line B depends on the packaging branch (24 kWth).</li><li>All branches available, machining unavailable, packaging unavailable and central unavailable affect 0, 50, 24 and 74 kWth respectively.</li><li>The separate air model connects 50 Nm³/h across two branches. Electrical connected nameplate power is 114 kW across two feeders.</li></ul>
       <p><a href="../facility-utility-tracing/#workbench">Read the original cooling case</a> · <a href="../../demos/building-operations/">Explore the separate Building Operations concept</a></p></div>
     </noscript>
     <div id="plant-app" hidden>
@@ -62,6 +62,8 @@
             <div class="plant-switch plant-layers" role="group" aria-label="Utility layer">
               <button type="button" data-layer="floor" aria-pressed="false">Floor</button>
               <button type="button" data-layer="cooling" aria-pressed="true">Cooling</button>
+              <button type="button" data-layer="air" aria-pressed="false">Compressed air</button>
+              <button type="button" data-layer="power" aria-pressed="false">Electrical</button>
             </div>
             <span class="plant-map-title">Aster Works · Floor 01</span>
           </div>
@@ -85,20 +87,27 @@
             <span><i class="legend-trace"></i>Selected path</span>
             <span><i class="legend-supply"></i>Supplied</span>
             <span><i class="legend-off"></i>Unavailable</span>
-            <span><i class="legend-tray"></i>Independent tray</span>
+            <span id="tray-key"><i class="legend-tray"></i>Independent tray</span>
           </div>
         </div>
 
         <aside class="plant-inspector" aria-labelledby="inspect-title">
           <h3 id="inspect-title">Asset inspector</h3>
-          <label for="asset-choice">Find equipment or a crossing</label>
+          <label for="asset-search">Search by tag or name</label>
+          <input type="search" id="asset-search" autocomplete="off" maxlength="70" placeholder="e.g. MC-A">
+          <label for="asset-choice">Equipment or crossing</label>
           <select id="asset-choice"></select>
+          <p id="search-result" class="plant-sr" role="status"></p>
           <div class="plant-reading" id="asset-reading" aria-live="polite" aria-atomic="true"></div>
           <button id="show-crossing" class="plant-text-button" type="button" hidden>Show the crossing in profile</button>
+          <details id="asset-evidence" class="plant-evidence" hidden>
+            <summary>Condition and decision evidence</summary>
+            <div id="asset-record"></div>
+          </details>
         </aside>
       </div>
 
-      <section class="plant-impact" aria-labelledby="impact-title">
+      <section class="plant-impact" id="outage-comparison" aria-labelledby="impact-title">
         <div class="plant-impact-side">
           <p class="plant-overline">Outage comparison</p>
           <h2 id="impact-title">Which loads lose service?</h2>
@@ -117,15 +126,15 @@
 
     <section class="plant-next" aria-labelledby="next-title">
       <h2 id="next-title">From a location to a decision</h2>
-      <p>Aster Works is independently fictional. Outage results describe modeled reachability and connected loads. The crossing compares route reference elevations, which cannot establish field clearance.</p>
+      <p>Aster Works is independently fictional. Each outage changes one utility network at a time. Totals report connected loads in that network. The crossing reports modeled route reference elevations.</p>
       <div class="plant-links">
         <a href="../facility-utility-tracing/#workbench"><strong>Cooling decision case</strong><span>Review the source cooling graph and its four comparison cases.</span></a>
         <a href="../../demos/building-operations/"><strong>Building Operations Command Center</strong><span>Open a separate scenario for locating, routing and verifying a facilities report.</span></a>
         <a href="../../demos/cmms-lifecycle/"><strong>Maintenance lifecycle</strong><span>Open a separate scenario for requesting work and verifying corrective action.</span></a>
       </div>
-      <p class="plant-scope">Illustrative models only. Aster Works has no operating plant, live telemetry or control connections.</p>
+      <p class="plant-scope">Portfolio simulation. Results describe service reachability. Field clearance, operating capacity and cross-utility cascades require separate evidence.</p>
     </section>
   </section>
 </main>
-<footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Independent fictional decision case.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
+<footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Fictional manufacturing facility.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
 </body></html>
