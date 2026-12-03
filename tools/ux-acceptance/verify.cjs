@@ -85,7 +85,13 @@ async function primaryModuleFailure(browser) {
   await page.waitForURL(base+'/work/facility-utility-tracing/#workbench');
   await page.unroute(modulePath,fail);
   await page.goBack({waitUntil:'domcontentloaded'});
-  await page.reload({waitUntil:'domcontentloaded'});
+  let release;
+  const pending = new Promise(resolve=>{release=resolve;});
+  await page.route(modulePath,async route=>{await pending;await route.continue();});
+  await page.reload({waitUntil:'commit'});
+  await recovery.focus();
+  release();
+  await page.waitForFunction(()=>document.activeElement?.dataset.mode==='plan');
   await page.locator('#plant-app:not([inert])').waitFor();
   assert.equal(await recovery.count(),0);
   assert.ok(await page.locator('#plant-plan g > *').count()>0);
