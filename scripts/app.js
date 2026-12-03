@@ -9,7 +9,7 @@
   var navLabel = document.querySelector("[data-nav-label]");
   var backToTop = document.querySelector("[data-back-to-top]");
   var quickNav = document.querySelector("[data-quick-nav]");
-  var themeColor = document.querySelector('meta[name="theme-color"]');
+  var themeColor = document.querySelectorAll('meta[name="theme-color"]');
   // Initial preference is applied by theme.js before the stylesheet renders.
 
   function syncThemeControl() {
@@ -17,9 +17,9 @@
     var isDark = root.dataset.theme === "dark";
     toggle.setAttribute("aria-pressed", String(isDark));
     toggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
-    if (themeColor) {
+    if (themeColor.length) {
       var palette = getComputedStyle(document.body).getPropertyValue("--bg").trim();
-      themeColor.setAttribute("content", palette || (isDark ? "#101714" : "#eef2ed"));
+      if (palette) themeColor.forEach(function (entry) { entry.content = palette; });
     }
   }
 

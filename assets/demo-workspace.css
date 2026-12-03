@@ -1,3 +1,40 @@
+/* Generated brand block from styles.css. Edit tokens there. */
+/* BEGIN portfolio brand */
+:root {
+  --brand-canvas: #ffffff;
+  --brand-surface: #f3f5f8;
+  --brand-raised: #ffffff;
+  --brand-ink: #151b26;
+  --brand-muted: #506079;
+  --brand-line: #c9d1df;
+  --brand-accent: #2457e6;
+  --brand-tint: #e6eeff;
+  --brand-inverse: #111e34;
+  --brand-inverse-ink: #ffffff;
+  --brand-inverse-muted: #c1cde1;
+  --brand-control-line: color-mix(in srgb, var(--brand-muted) 74%, var(--brand-line));
+  --brand-editorial: radial-gradient(ellipse at 86% 3%, var(--brand-tint), transparent 70%);
+  --brand-workspace: linear-gradient(180deg, var(--brand-surface), var(--brand-canvas) 34rem);
+  --brand-depth: linear-gradient(145deg, #1c3460, var(--brand-inverse) 72%);
+  --brand-grid-line: color-mix(in srgb, var(--brand-accent) 10%, transparent);
+  --brand-grid: linear-gradient(to right, var(--brand-grid-line) 1px, transparent 1px) 50% 0 / 32px 32px,
+                linear-gradient(to bottom, var(--brand-grid-line) 1px, transparent 1px) 50% 0 / 32px 32px;
+}
+:root:is([data-theme="dark"], [data-brand-theme="dark"]) {
+  --brand-canvas: #0d1422;
+  --brand-surface: #152134;
+  --brand-raised: #1a283e;
+  --brand-ink: #f2f6ff;
+  --brand-muted: #bdc9dc;
+  --brand-line: #40506b;
+  --brand-accent: #9cbaff;
+  --brand-tint: #253956;
+}
+@media (forced-colors: active) {
+  :root { --brand-editorial: none; --brand-workspace: none; --brand-depth: none; --brand-grid: none; }
+}
+/* END portfolio brand */
+
 /* Shared workspace framing for the demo collection.
    Local application layouts, workflow selectors, and semantic status colors stay owned by each demo. */
 .demo-workspace-page {
@@ -95,4 +132,35 @@
   .demo-workspace-page .ops-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 4px; scrollbar-width: thin; }
   .demo-workspace-page .ops-tabs button { flex: 0 0 auto; white-space: nowrap; }
   .demo-workspace-page .ops-tabs button:focus-visible { outline-offset: -3px; }
+}
+
+/* Only the portfolio frame follows the brand preference. Product UI stays scoped. */
+.demo-workspace-page[data-brand-shell] {
+  --demo-backdrop: var(--brand-canvas);
+  --demo-ink: var(--brand-ink);
+  --demo-muted: var(--brand-muted);
+  --demo-line: var(--brand-line);
+  --demo-surface: var(--brand-raised);
+  background: var(--brand-editorial) no-repeat top center / 100% 26rem, var(--brand-workspace), var(--brand-canvas);
+  color: var(--brand-ink);
+}
+[data-brand-shell] > .ops-header { background: var(--brand-raised); }
+[data-brand-shell] > .ops-header a { color: var(--brand-ink); }
+[data-brand-shell] .ops-eyebrow,
+[data-brand-shell] > .ops-footer a { color: var(--brand-accent); }
+[data-brand-shell] > .ops-footer { color: var(--brand-muted); }
+[data-brand-shell] .ops-disclosure {
+  background: var(--brand-surface);
+  color: var(--brand-ink);
+  border-color: var(--brand-accent);
+}
+[data-brand-shell] .ops-app {
+  color-scheme: light;
+  color: var(--o-text);
+  border-color: var(--brand-line);
+}
+[data-brand-shell] .ops-app .ops-report-title { background: var(--o-blue); }
+[data-brand-shell] .demo-support > button { border-color: var(--brand-control-line); }
+[data-brand-shell] :is(.ops-header,.ops-intro,.ops-footer,.demo-support) :focus-visible {
+  outline-color: var(--brand-accent);
 }

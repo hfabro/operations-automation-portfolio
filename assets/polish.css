@@ -17,7 +17,7 @@ body.hub-page, body.resume-page {
 }
 .home-page .home-perspective {
   border-radius: 24px;
-  background: linear-gradient(145deg, #294c40, #1a342b);
+  background: var(--brand-depth), var(--brand-inverse);
   box-shadow: 0 22px 50px rgba(23, 33, 30, .13);
 }
 .home-page .home-projects { gap: 16px; border: 0; background: transparent; }
