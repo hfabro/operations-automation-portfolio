@@ -1,0 +1,24 @@
+.facility-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: .5rem;
+}
+.facility-controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 750;
+}
+.facility-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.facility-path[data-outage] { stroke: var(--muted); stroke-dasharray: 6 5; }
+.facility-floor { fill: var(--paper); stroke: var(--line); }
+.facility-node { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+.facility-node[data-outage] { stroke: var(--muted); stroke-dasharray: 4 3; }
+.facility-side { fill: var(--line); stroke: var(--muted); }
+.facility-label { font-weight: 750; text-anchor: middle; paint-order: stroke; stroke: var(--panel); stroke-width: 4; stroke-linejoin: round; fill: var(--ink); }
+.facility-path-label { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; }
+#loads th { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  #network { min-height: 180px; }
+  #loads { font-size: .8rem; }
+}
