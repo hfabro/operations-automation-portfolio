@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   var tasks = {
-    'plant-operations-hub': 'Choose an employee tool or a facilities report. The destination opens its own fictional workflow.',
     'facility-leaks': 'Choose a map cell, describe a condition, then use the Facilities queue to assign and verify its response.',
     'ladder-inspection': 'Choose an inspection cycle and resolve a ladder. Complete the checks or load the safety-exception scenario, then certify and submit.',
     'digital-kanban': 'Scan a synthetic stock point, select an eligible item, submit a request, and switch to the restocker role to confirm refill.',
@@ -18,6 +17,15 @@
     'building-operations': 'Choose a building or machine view. Select a report, assign a response, and record verification before resolving work.',
     'service-intake': 'Use fictional location, category, and description details to submit a request. The attachment control adds only a simulated reference.'
   };
+  function restartDemo() {
+    if(window.confirm('Restart this demo? Current entries and session history will be cleared.')) window.location.reload();
+  }
+  var staticRestart=document.querySelector('.demo-support [data-demo-restart]');
+  if(staticRestart) {
+    staticRestart.addEventListener('click',restartDemo);
+    staticRestart.disabled=false;
+    return;
+  }
   var parts=window.location.pathname.split('/').filter(Boolean);
   var slug=parts[parts.length-1]==='index.html'?parts[parts.length-2]:parts[parts.length-1];
   var intro=document.querySelector('.demo-intro, .ops-intro, main > .hero');
@@ -30,8 +38,6 @@
   var boundary=document.createElement('p'); boundary.textContent='Use fictional information. Restart clears this demonstration’s session; it does not contact an employer system.';
   help.append(summary,instructions,boundary);
   var restart=document.createElement('button'); restart.type='button'; restart.textContent='Restart demo';
-  restart.addEventListener('click',function(){
-    if(window.confirm('Restart this demo? Current entries and session history will be cleared.')) window.location.reload();
-  });
+  restart.addEventListener('click',restartDemo);
   tools.append(help,restart); mount.appendChild(tools);
 })();

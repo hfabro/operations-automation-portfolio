@@ -13,7 +13,7 @@ try{
   mkdirSync(join(temporary,'tools'));const generator=join(temporary,'tools/build-system-pages.mjs');copyFileSync(source,generator);
   mkdirSync(join(temporary,'tools/design-system'));
   mkdirSync(join(temporary,'scripts'));
-  for(const input of ['styles.css','scripts/theme.js','tools/design-system/brand.mjs']){
+  for(const input of ['styles.css','scripts/theme.js','tools/design-system/brand.mjs','tools/plant-hub-markup.mjs']){
     copyFileSync(fileURLToPath(new URL('../'+input,import.meta.url)),join(temporary,input));
   }
   const run=(...args)=>spawnSync(process.execPath,[generator,...args],{encoding:'utf8'});
