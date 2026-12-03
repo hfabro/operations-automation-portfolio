@@ -45,7 +45,7 @@ function renderDiagram(nodes) {
   const tray = crossing.tray.map(point => project(point).join(',')).join(' ');
   draw('polyline', { points: tray, class: 'facility-tray' });
   const [labelX, labelY] = project(crossing.tray[0]);
-  draw('text', { x: labelX, y: labelY - 8, class: 'facility-label facility-crossing' }, 'Crossing A');
+  draw('text', { x: labelX - 6, y: labelY - 16, class: 'facility-label facility-crossing' }, 'Crossing A');
   for (const node of nodes) {
     const [x, y, z] = node.at;
     const [left, top] = project(node.at);

@@ -24,7 +24,7 @@
 }
 
 .facility-tray { fill: none; stroke: #a16521; stroke-width: 3; stroke-dasharray: 2 4; }
-.facility-crossing { text-anchor: start; }
+.facility-crossing { text-anchor: end; }
 .facility-node[data-selected] { stroke-width: 5; }
 .facility-network-hidden { display: none; }
 #facility-canvas { height: clamp(220px, 38vw, 395px); background: #142743; border-radius: .3rem; overflow: hidden; }
