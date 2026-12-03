@@ -2,6 +2,8 @@
 
 ## Start here
 
+For release status, evidence, recovery references and maintenance scope, see the [current state](tools/redesign/STATE.md).
+
 The portfolio is a working, browser-only presentation. Company scenarios use fictional records; historical public-data research has its own attribution and measurement boundaries. The connected workflows, financial rules and evidence checks execute in HTML, CSS and JavaScript.
 
 | Review goal | Public entry point |
@@ -51,6 +53,12 @@ Numerical scenario inputs and demonstration workload sizes are independently inv
 
 The checked-in site runs on a static host without installing packages or running a build.
 
+## Fresh-machine prerequisites
+
+- The checked-in public runtime serves directly from a static host. Use Git with a fresh clone or verified remote refs. Node.js 24.22.1 on Windows x64 is the verified fresh-clone baseline for preview, static checks, generators and renderer reproduction. The CI Node environment is defined by its runners and container.
+- Optional renderer reproduction uses Three.js 0.187.0 and build-only esbuild 0.28.2. Use Windows or Linux x64, `tar`, and access to the npm registry or an integrity-checked local tarball cache. The builder pins SHA-512 values and compares the bundle and MIT notice byte for byte. [Build and dependency record](tools/immersive/VALIDATION.md)
+- Browser checks use the development-only Playwright 1.62.1 and axe-core 4.14.0 package pins. Install them in a temporary or ignored tools directory and install the matching browser executables, or use the exact CI environment. The Firefox/WebKit jobs use the Playwright noble image pinned by digest in the [validation workflow](.github/workflows/validate.yml). Use GitHub CLI or the equivalent GitHub UI for authorized release operations.
+
 ## Run locally
 
 Because the site uses clean directory routes, run it through the included local static server from this project folder:
@@ -67,7 +75,7 @@ http://127.0.0.1:4173/
 
 Stop the server with `Ctrl+C`.
 
-The preview binds only to loopback and denies private inputs, Git metadata, temporary files, and tooling. No installation or package download is needed when Node.js is available.
+The included preview binds to loopback and blocks private inputs, Git metadata, temporary files and tooling. It requires Node.js and runs without package installation. The preview restrictions apply locally. GitHub Pages publishes the root of protected main and can serve tracked developer files including README.md and tools/validate-site.mjs. Keep private inputs and recovery materials outside public Git.
 
 ## Build instructions
 
@@ -265,7 +273,7 @@ All project descriptions are sanitized. Company interface previews, records, ass
 
 Interactive demonstrations must follow the same rule. Demo data should remain visibly synthetic, require no production credentials, and avoid camera, upload, or external-system permissions unless a future version has a documented and privacy-reviewed reason for them.
 
-The public site is intentionally static and uses a restrictive Content Security Policy: scripts and assets are limited to the site itself, network connections are disabled, forms cannot submit, and embedded frames, objects, media, and workers are blocked. This reduces browser-side attack surface, but it does not replace dependency review if third-party services are added later.
+The HTML applies route-specific Content Security Policy and a referrer policy. Application scripts and assets are generally same-origin, network connections and form submission are disabled, and the pages restrict frames and objects. Routes such as Aster Works block workers. Business Trends explicitly permits a same-origin worker for its fictional cohort. Review the applicable page policy when maintaining a route. [Security boundaries](SECURITY.md)
 
 `SECURITY.md` defines a bounded vulnerability-reporting policy, and `/.well-known/security.txt` publishes the canonical reporting route. Neither document represents a bug-bounty program, security-service offering, or authorization to test third-party systems.
 

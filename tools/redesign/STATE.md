@@ -1,12 +1,35 @@
-# Enterprise showcase checkpoint
+# Portfolio state
 
-## Baseline and candidate
+## Current state
+
+**Controlled maintenance.** Active application development is complete. Review production availability, release and recovery refs, and pinned dependency advisories quarterly and before any release. Address material defects, documentation drift, dependency risks or newly verified acceptance findings within approved scope.
+
+| Authority | Verified record |
+| --- | --- |
+| Repository and site | `hfabro/operations-automation-portfolio`, ID `1443678560`. [Production site](https://hfabro.github.io/operations-automation-portfolio/) |
+| Last verified application release | `70e0b7e3835595d3c1ab35e650af001eaaa994a7`, merged from authorized candidate `71a228fdec10311fa3acb505dbd77461caac613f`. [Release closeout](https://github.com/hfabro/operations-automation-portfolio/blob/1b065b358c033e6578e681c08ce60caaaa974ee8/tools/ux-acceptance/RELEASE-70e0b7e.md) |
+| Known-good application rollback | `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`, first parent of that application release. Confirm the current Pages revision and select the rollback for the actual release under [RELEASE.md](../../RELEASE.md). |
+| Production UX and owner acceptance | [Independent audit](https://github.com/hfabro/operations-automation-portfolio/blob/51a1ae7c3f0f524ad7a06eee8e675911381aa840/tools/acceptance-audit/ASSESSMENT.md) and [owner acceptance matrix](https://github.com/hfabro/operations-automation-portfolio/blob/45dca4afab4c1663152168ecd21bb7cacc2d0b41/tools/owner-acceptance/ACCEPTANCE-70e0b7e.md). Signed-in LinkedIn verification is closed. |
+| Deferred positioning findings | PRO-01 and UX-01 remain on the existing design pending observed human evidence. [Executive assessment](https://github.com/hfabro/operations-automation-portfolio/blob/86f92892c0b6268c0f91dc754d0c94305e583e46/tools/executive-positioning/ASSESSMENT.md) |
+| Retention and recovery | [Lifecycle audit](https://github.com/hfabro/operations-automation-portfolio/blob/c237ada2c8be4eb8851b18008a182ea46fb678b5/tools/lifecycle-audit/ASSESSMENT.md) and [exact reference register](https://github.com/hfabro/operations-automation-portfolio/blob/c237ada2c8be4eb8851b18008a182ea46fb678b5/tools/lifecycle-audit/REFERENCES.md). Retirement eligibility requires separate authorization. |
+
+Open acceptance items are physical iOS/Android usability and graphics recovery, full native assistive-technology coverage, human participant comprehension, and field performance. Partial Windows Narrator observations and the owner-accepted limits of the scoped confidentiality review are recorded in the owner and release records. Organization-specific denylist clearance and comprehensive secret auditing remain unverified.
+
+Use the release PR and GitHub Pages for the published commit and evidence of any later maintenance release. A documentation-only publication can advance the deployed commit while leaving the verified application files identical.
+
+## Historical development record
+
+The checkpoints and instructions below describe their original development phases. Branch names, candidate statuses, approvals, pending checks and next actions in this archive apply to those checkpoints. Use the current state above and [RELEASE.md](../../RELEASE.md) for new work.
+
+### Enterprise showcase checkpoint
+
+### Baseline and candidate
 
 - Public baseline and rollback source is main at ee79214386ed042667f684f9283684fd1c30b648. Handoff 264c50ffa898032083e92b8fd7c6f17ebd91339e is its descendant. Homepage and governance checkpoint is 25d5aaf51c0e5c7ca6a67717e9fb2cd8a2ec5591. Discovery checkpoint is c2daee736bedfc7b6ba46966949adb0d04510cdf. Independent review used 76db6ea9de3d01c5b35b9dddf47c48fe849b7cd2. This follow-up checkpoint accompanies [draft PR #41](https://github.com/hfabro/operations-automation-portfolio/pull/41) on improve/enterprise-showcase-20261201.
 - The homepage has real demo previews, a reconciled management-fixture chart and table, six filterable native demos, inspectable evidence, and session-safe BI entry points. Work and Demos lead with their own libraries. Smart Factory, Approach, About and seven case studies share the editorial shell. The canonical BI showcase separates the guided review, saved journals and machine workflow. Generated changes are limited to the BI landing page, its stylesheet and manifest.
 - Accepted route, query, fragment, filter, simulation and journal contracts remain in their existing sources. No new runtime dependencies, models, releases or external requests. Seven WebP previews now total 169,306 bytes. Source views are Machine Intelligence analysis grid, Plant Operations employee tools, Ladder and Kanban system modes, Electrical Usage daily electricity, Telemetry system chart and CMMS system workspace, all rendered from fresh fictional demo contexts.
 
-## Render comparison
+### Render comparison
 
 Viewed Amazon Ergo and the prior portfolio at identical 1440 and 390 px viewports, then candidate desktop and mobile layouts in both themes. The reference supplied a focused reading hierarchy, explicit quantitative evidence and category-based discovery. The portfolio baseline deferred evidence behind the front-page framing and the full discovery libraries behind a large BI promotion.
 
@@ -20,13 +43,13 @@ Viewed Amazon Ergo and the prior portfolio at identical 1440 and 390 px viewport
 
 Pinned browser tools are development-only. Buildless HTML/CSS and a small filter script retain project-path hosting and offline independence. The measured payload cost is local workflow imagery. Screenshots and timing logs remain in ignored local QA output. Use the draft PR for exact-revision test and performance evidence.
 
-## Validation and next action
+### Validation and next action
 
 - Source gates run with `node tools/validate-site.mjs`, `node tools/test-system-data.mjs`, `node tools/test-system-page-build.mjs` and `node tools/test-bi-page-build.mjs`.
 - Browser coverage includes the existing gallery, navigation, accessibility, compatibility and BI contracts. New checks cover management-fixture reconciliation, gallery history, keyboard filter and disclosure, native no-script launch, WebP decoding and reduced-motion. Work reserves the contents and filter geometry before deferred initialization. Six narrow cold loads after the filter fix showed zero layout shift. With scripting disabled, all case and demo links remain available. A prior hosted BI check showed fragment focus taking precedence over the test keyboard action. The test now waits for the loaded fragment and exercises the same native summary and four destinations.
 - Candidate review uses the draft PR's exact-head evidence. Complete independent confidentiality and visual acceptance before any separately authorized production action. Restore via a reviewed normal revert to the verified baseline as documented in RELEASE.md.
 
-## Independent review follow-up
+### Independent review follow-up
 
 - Restored homepage `#perspective-title` and `#contact-title` at the current headings and retained `#method-title`. The browser suite asserts that each direct URL reaches a visible heading below the sticky header.
 - Refreshed three previews from asserted outcomes in fresh native demo sessions. Ladder shows removal, corrective action and a synthetic notice. Kanban shows submitted and refilled events in the browser audit trail. CMMS shows the locked disposition after corrective work was requested. Copy conveys each outcome at narrow widths. Workflows, canonical sources and generated outputs retain their established contracts.
@@ -36,7 +59,7 @@ Pinned browser tools are development-only. Buildless HTML/CSS and a small filter
 - Reviewed the changed public text, preview pixels and identifier provenance against the fictional demo sources. All seven WebPs contain only image data and the same generic sRGB profile. The standard leakage scan passed. A private identifier denylist was unavailable locally, so organization-specific denylist matching could not be run; the prior scoped independent confidentiality review applies to its reviewed revision.
 - Before production approval, review the sheet and verify touch, orientation and zoom on physical iOS Safari and Android Chrome. Exercise native fragments, filters, demo links and disclosure with VoiceOver or TalkBack and a desktop screen reader. Check focus order, result announcements, zoom/reflow and high contrast. See draft PR #41 for exact-head CI.
 
-## Reopened Direction A implementation
+### Reopened Direction A implementation
 
 - Contract head `d2d9e8d74b2f2e59fd5f845f42c5664a79f7c08c`. Retain `d653f47d2dc9d12445ea9157550deab80b1c3f69` as the pre-revision recovery point. Prior release and lab evidence above describe earlier commits.
 - Homepage milestone replaces the grid with a native scroll-snap gallery, controls and position reporting, adds a responsive section index, and introduces a read-only machine replay. It calls the projected machine fixture and analyzer directly. It neither reads nor writes journals. Discovery and case surfaces share the white/cobalt and navy/slate palette.
@@ -49,7 +72,7 @@ Pinned browser tools are development-only. Buildless HTML/CSS and a small filter
 - Remaining: independent comparative design and confidentiality review; physical device, assistive technology and field checks described above. The standard public leakage check passed. New content uses the existing fictional machine and management fixtures. The scoped private identifier list remains unavailable. Local comparison and diagnostics stay outside Git. Next environment: ChatGPT for independent visual and release-readiness review; keep this PR in draft pending owner acceptance.
 - CI on `1d83a2614096fb3183bec6d833d46269ca513178` exposed the old BI hub canvas color beneath the new body color. The shared stylesheet now applies the hub tokens to its document root. The BI layout test requires the exact root, body and text colors for both themes on the hub and on the fifteen native routes. Focused browser measurements verified both the hub and machine workspace. At 390 and 1440 px every gallery item became fully visible with the navigation arrows, and axe reported zero violations with the filtered gallery and invoice disclosure expanded.
 
-## Accepted direction and mobile replay refinement
+### Accepted direction and mobile replay refinement
 
 - ChatGPT independent review accepts Direction A, gallery architecture, canonical replay, scoped confidentiality and comparative visual direction at 411fa7a580649e2cc8160ac300a9b2c0022d0237. Owner acceptance remains pending.
 - Moved the existing first-detection button to the beginning of the replay component, before the readout and chart. DOM and keyboard order match. The slider and canonical analyzer retain their behavior.
@@ -57,7 +80,7 @@ Pinned browser tools are development-only. Buildless HTML/CSS and a small filter
 - Physical iOS/Android touch and orientation, screen readers, private identifier matching and field performance remain manual acceptance gates. Exact-candidate CI evidence is on draft PR #41.
 - Usage at initialization: 14% five-hour, 87% weekly; resets December 2 10:47:06 CST and December 8 22:47:08 CST. Next environment ChatGPT, GPT-6.1 Sol low, for final bounded mobile acceptance.
 
-## Owner acceptance boundary
+### Owner acceptance boundary
 
 Design development is closed at b7da578cdccc786e2539411eca54a64ac50d3104. ChatGPT independently verified all six exact-head CI jobs, reviewed the final diff and accepted the mobile refinement. This is independent AI acceptance; owner acceptance is pending. Reuse existing evidence without repeating successful tests.
 
@@ -72,7 +95,7 @@ A temporary private-LAN preview command was rejected by automatic approval revie
 
 Usage at initialization: five-hour 10%, weekly 86%; resets December 2 10:47:06 CST and December 8 22:47:08 CST. Next environment owner acceptance, then Codex GPT-6.1 Sol low for concrete findings or acceptance recording.
 
-## Smart Factory evidence pilot · owner-approved
+### Smart Factory evidence pilot · owner-approved
 
 - Baseline and rollback: production main and Pages at `302101d7ccd35b6fbea1f8995ae713a5f7918f8e`. Implementation branch `improve/smart-factory-evidence`. Independent review contract: [research revision 5d02fe7](https://github.com/hfabro/operations-automation-portfolio/blob/5d02fe730ccd09afd5f829e9e9d88e6b48df1976/tools/experience-lab/IMPLEMENTATION.md#independent-design-and-architecture-review--2026-12-02). PR #42 remains a research reference. The owner authorized the Smart Factory pilot and continued isolated development of the approved fictional capital model. Production release requires separate authorization.
 - First implementation increment: place the evidence experience on the authored `smart-factory/index.html` while retaining the current strategy, navigation, fragments and connected-BI card. Use a responsive system illustration with keyboard-addressable, namespaced stage links, animated handoffs with a static reduced-motion equivalent, and a concise evidence/owner/next-action panel. Compare a guided mobile sequence with desktop geometry. Load the public machine projection through project-relative URLs and call its read-only analyzer. Keep the minute-9/10 evidence comparison and snapshot-wide exclusions together. Distinguish authority to release work, verification of completion and settlement. Include numeric text and native launches.
@@ -80,7 +103,7 @@ Usage at initialization: five-hour 10%, weekly 86%; resets December 2 10:47:06 C
 - Later: develop the capital case in isolation with sensitivity, break-even and the approved model limitations. After the Smart Factory pilot, compare a fictional utility-isolation task in annotated 2D and optional 3D with an accessible equivalent. Keep both separate from the pilot.
 - Checkpoint validation: deterministic BI projection suite passed on the baseline. No application changes or new browser evidence in this checkpoint. Five-hour allowance was 7% at scope selection, weekly 70%; verified resets December 2 at 21:16 CST and December 8 at 22:47 CST. Reserved this window for the recoverable checkpoint. Resume in Codex with sufficient verified allowance, GPT-6.2 Sol medium if available.
 
-### Pilot increment 1 · comparative replay
+#### Pilot increment 1 · comparative replay
 
 The Smart Factory page now exposes the read-only canonical replay, first-detection jump, numeric comparison, snapshot-wide exclusion ledger and native workflow link at `#factory-evidence`. Only the authored hub, its local assets, this checkpoint and the scoped test changed. Keep the replay and original Smart Factory routes when adding the animated architecture map and evidence handoffs.
 
@@ -88,13 +111,13 @@ Validation: site validator passed (62 HTML pages and 15 demos). Run `node tools/
 
 Five-hour usage reached 5% remaining at consolidation, with 70% weekly remaining. Verified resets December 2 21:16 CST and December 8 22:47 CST. Next: implement the animated map and validate the paired experience before the separate capital and facility experiments. No release activity.
 
-### Pilot increment 2 · compact replay and hosted test wiring
+#### Pilot increment 2 · compact replay and hosted test wiring
 
 Reduced the replay introduction height so the range and first-detection control sit closer to the claim. Wired the scoped replay test into the normal Chromium job and the Firefox/WebKit matrix using the existing pinned Playwright install. Ran all three engine selections locally and refreshed the 390 px and 1440 px Edge captures in `tmp/`. Hosted execution is pending the integrated pilot draft PR. The architecture map and Amazon Ergo comparison remain open; compare the complete experience before beginning either separate experiment.
 
 Five-hour allowance reached 4%; weekly 69%. Verified resets December 2 21:16 CST and December 8 22:47 CST. Next session starts with the map and paired evidence flow. Keep test wiring, compact layout and production baseline.
 
-### Pilot increment 3 · integrated evidence map
+#### Pilot increment 3 · integrated evidence map
 
 The Smart Factory pilot now pairs the cooling-pump replay with five linked stages, animated evidence dependencies on desktop, a compact mobile stage selector, a live episode comparison and separate native work-verification and expenditure journeys. The read-only analyzer, snapshot-wide exclusions and original Smart Factory routes remain in use. Reduced motion suppresses connector animation. Native stage anchors and evidence packets also work without script.
 
@@ -102,12 +125,12 @@ Validation: scoped Chromium, Firefox and WebKit passed at 390 px light and 1440 
 
 Next: use the pilot draft PR for exact-head validation and independent review. Develop capital and facility concepts on an independent research branch. Physical-device, native screen-reader and owner acceptance remain open. No production merge or deployment.
 
-### Phase 2 development checkpoint
+#### Phase 2 development checkpoint
 
 Refined the desktop fork so both downstream stages visibly connect to the released-work dependency. Re-ran the three-engine scoped suite. Matched mobile/desktop comparison contact sheet: `tmp/factory-comparison.jpg`. Draft PR #43 supplies exact-head hosted checks. A separate branch holds the [capital and facility prototypes, validation and measured 2D/3D comparison](https://github.com/hfabro/operations-automation-portfolio/tree/376c59d461aa8f209e1f14175267155e1b967e41/tools/decision-experiments). The research files are outside the Smart Factory candidate. Independent review should assess the complete pilot and whether optional 3D answers a spatial question; no release is authorized.
 
 
-### Independent review of Phase 2 candidates · 2026-12-02
+#### Independent review of Phase 2 candidates · 2026-12-02
 
 ChatGPT inspected the supplied matched renders, the six-path Smart Factory source diff, stage markup, replay/map scripts and styles, scoped test, and the isolated capital/facility source and research methods. PR #43 head `49def06a5f66fa9e486d2259309ef91ef3126444` passed all six jobs in run 47028087582; its merge ref and head share tree `1ec74e1c2286609aaaf3572b4ff4edb3907ec5c3`. Main remains `302101d7ccd35b6fbea1f8995ae713a5f7918f8e`. Experiments reviewed at `376c59d461aa8f209e1f14175267155e1b967e41`. Independent source/render review is not an independent browser rerun, physical-device, AT, participant or field-performance test.
 
@@ -118,7 +141,7 @@ ChatGPT inspected the supplied matched renders, the six-path Smart Factory sourc
 - **Remaining gates:** confirm the scoped new public diff and experiment inputs are public-safe before release, preserve accepted baseline and rollback; owner comparative acceptance, native AT/device checks, field performance and participant comprehension remain open. Use the existing approved release procedure; do not claim all checks or tests on a successor revision from evidence at the reviewed head.
 
 
-### Independent-review refinements
+#### Independent-review refinements
 
 The reference map now distinguishes the time-limited condition readout from release, verification and payment. The new disclosure presents the analyzer's rule and cited vibration and RUN observations, paired at the selected cutoff. The full-snapshot intake exclusions retain their own scope. Mobile branch labels, replay jump and the existing native destinations stay in place.
 
@@ -129,7 +152,7 @@ Throttled Edge lab comparison used 390 px, 4× CPU, 150 ms latency and 200 kB/s 
 Next: exact-head PR #43 validation and independent review of the bounded change. Physical-device and native AT review remain open. No release authorization.
 
 
-### Independent acceptance and integration recommendation · 2026-12-02
+#### Independent acceptance and integration recommendation · 2026-12-02
 
 Reviewed exact Smart Factory revision `a910e57fc14d103329c78df9af7c1b1ee9b35c77` and experiments `3608f0b9549e542ff2b32073e17aca4d3de03201`, including supplied renders, relevant source, model equations, 3D lifecycle and preparation scripts, integration proposal and recorded laboratory evidence. Run 47030791830 passed six jobs at the exact Smart Factory head; head and PR merge-ref trees both equal `71b2b4b2e5a1e5a7efea2570c845424fb9c1e428`. Production main remains `302101d7ccd35b6fbea1f8995ae713a5f7918f8e`. Indicator scan of all available added diff lines (6 pilot paths and 15 experiment paths) found no matches to scoped employer-name, email, credential-assignment, private-key, local-path or SSN patterns; private denylist matching and full release clearance are distinct. Browser and performance measurements are recorded Codex evidence, not independently rerun by ChatGPT.
 
@@ -140,18 +163,18 @@ Reviewed exact Smart Factory revision `a910e57fc14d103329c78df9af7c1b1ee9b35c77`
 
 Remaining gates: owner integration decision, integrated candidate review, release-specific confidentiality and authorization, physical-device/native AT, participant comprehension and field performance. No further research iteration required before owner decides whether to authorize integration.
 
-### Owner-approved Phase 2 integration candidate
+#### Owner-approved Phase 2 integration candidate
 
 Integration branch `improve/phase2-decision-cases` builds on independent acceptance `475420a0bc9b360cc10d98658c00c2ddbb694a2b`. Accepted Smart Factory application `a910e57fc14d103329c78df9af7c1b1ee9b35c77` and production recovery `302101d7ccd35b6fbea1f8995ae713a5f7918f8e` remain recoverable. Review source `3608f0b9549e542ff2b32073e17aca4d3de03201`. Transferred only the fictional capital and facility models, relevant controls and styles. Work and Demos open one authored route per case. The facility defaults to 2D and includes the reviewed angled SVG. No vendor package or WebGL requests are present. WebGL stays in research pending optimized production packaging, license/advisory evidence and physical-device recovery and usability. No production release activity.
 
 Local checks: static validation, deterministic system/BI generation, Work gallery regression and project-path Edge/Firefox/WebKit case suite at 320/390/1440 CSS px. Model fixtures, both discovery paths, keyboard controls, no-script summaries, selected WCAG A/AA checks and session storage invariance passed. Exact-head CI recorded in the integration draft. Local comparative renders are in ignored `tmp/`. Added/modified public paths reviewed for fictional source provenance and private-data indicators. No private employer denylist was used. Physical-device, native assistive-technology and owner release acceptance remain open.
 
 
-## Phase 3 — Immersive industrial intelligence · 2026-12-02
+### Phase 3 — Immersive industrial intelligence · 2026-12-02
 
 Phase 2 closed at production `568393acb764eb386dd4ca344a08bb07df6e0f84`; Pages and all six exact post-merge checks passed (47035731322 / 47035733034). Physical device, native AT and field performance remain outstanding. Owner authorized isolated Phase 3 continuation. Branch `improve/immersive-industrial-intelligence` starts from that release. Authoritative [Phase 3 implementation contract](../immersive/IMPLEMENTATION.md) established in `20f529ac38b450f3381c98cc9ea5690f021506e6`; prior WebGL research retained at `3608f0b9549e542ff2b32073e17aca4d3de03201`. Preserve existing facility case and building-operations demo boundaries. First milestone: canonical spatial model and polished, runnable visual slice with an actual spatial task, useful 2D fallback, measured dependency admission and rendered evidence. No application code or new runtime tests in this checkpoint. Production merge/deployment requires separate owner approval. Verify usage and local environment before implementation; proceed autonomously through substantial validated increments.
 
-### Aster Works integration candidate
+#### Aster Works integration candidate
 
 Foundation `246e9e370014e1f8ce5bdec4de9ebff61d2b70dc` proved the spatial task before adding utilities. Runnable application and CI wiring at `2637b63d4a54afb47d52deb96d000aed1357d829`. The app adds one authored, linked flagship route at `work/industrial-facility/`. Work and Demos retain the established catalog structure and the original decision case. The route imports that case's cooling source and adds independent air and power overlays. Its default plan, angled projection, 3D scene and semantic dependency table share asset identity and directed routes. Fictional condition evidence leads to independent native facilities, reliability or maintenance workflows. No journals or canonical workflow engines changed.
 
@@ -159,16 +182,16 @@ Cooling reproduces 0/50/24/74 kWth affected. Air reconciles to 0/26/24/50 Nm³/h
 
 Local static, generator, topology, deterministic bundle and browser validation exercised the project path. Chromium, Firefox and WebKit rendered the scene at desktop and phone widths, with accessible plan and evidence controls, repeat activation and simulated loss. Regression coverage caught a stretched-link conflict when the discovery cards gained a second action. The original action owns the card hit area and the Aster Works link has its own hit target. Draft PR #45 records the exact hosted revision. Production and rollback stay at `568393acb764eb386dd4ca344a08bb07df6e0f84`. Next review compares the crossing and outage tasks against the contract and checks physical-device, native assistive-technology and owner acceptance. Release approval is a separate gate.
 
-### Phase 3 independent review follow-up · 2026-12-03
+#### Phase 3 independent review follow-up · 2026-12-03
 
 Independent review [comment 7376936741](https://github.com/hfabro/operations-automation-portfolio/pull/45#issuecomment-7376936741) accepted the direction and identified three bounded refinements. Preserve reviewed head `29291185442f25fa6fd88aad6960d67eb9086701`, its six successful checks in run 47040824570, and rollback `568393acb764eb386dd4ca344a08bb07df6e0f84`. The successor places the single outage selector and live impact above the map, recovers keyboard focus on graphics loss when a focused camera control disappears, and clarifies the optional runtime and compiler in README. See the [matched rendering and validation evidence](../immersive/VALIDATION.md#independent-review-follow-up). PR #45 tracks successor exact-head checks. Owner release authorization, physical-device and native AT remain open.
 
 
-## Phase 4 — Professional positioning and portfolio effectiveness · 2026-12-03
+### Phase 4 — Professional positioning and portfolio effectiveness · 2026-12-03
 
 Phase 3 released through PR #45 at `a39219c3e7cf4ad12754d2904e55565c46bc253e`; approved candidate and deployed trees match. Pages run 47104455753 and all six post-merge checks in run 47104457409 passed. Recovery is a normal revert; first parent `568393ac`. Physical-device/native AT and field performance remain outstanding. Owner authorized isolated Phase 4 continuation. Branch `improve/professional-positioning` starts from Phase 3 production. [Phase 4 implementation contract](../positioning/IMPLEMENTATION.md) committed at `1c1ef2457fcf5c25a2248f997bacff18874889ee`. Initial source review found opportunities to foreground leadership and business value, curate flagship discovery and make recruiter/executive/technical review paths easier. First milestone: actual browser audience-task audit and bounded rendered improvements grounded in already approved public evidence; preserve existing functionality and proof-of-work purpose. No application changes or new runtime tests at this checkpoint. Resume in Codex with verified usage; no production authorization.
 
-### Phase 4 positioning candidate
+#### Phase 4 positioning candidate
 
 Application checkpoint `a27f39cdb3964d7c4e21631ee86e8be24aa27f59` at the authorized Phase 4 branch. The opening now leads with facilities and maintenance leadership grounded in approved manufacturing experience. The résumé, credentials and contact are direct; the existing read-only management guide and Aster Works are first-screen destinations. The decision index routes to Smart Factory, capital and an implemented inspection recreation. The original replay remains in Connected BI and all catalogs and business engines retain their source and route contracts.
 
@@ -177,7 +200,7 @@ Application checkpoint `a27f39cdb3964d7c4e21631ee86e8be24aa27f59` at the authori
 Independent review prompt: Review the Phase 4 draft head, matched homepage and About renders, and task and claim evidence in `tools/positioning/ASSESSMENT.md`. Check that the professional proposition stays grounded in the approved résumé, each example retains its maturity boundary, and native evidence remains direct. Assess the draft for owner review. Release requires separate authorization.
 
 
-## Post-release corrective maintenance — NAV-01 and PERF-01
+### Post-release corrective maintenance — NAV-01 and PERF-01
 
 Production and recovery remain `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`. Preserve the independent audit checkpoint `51a1ae7c3f0f524ad7a06eee8e675911381aa840` on `audit/production-experience-9ca4658`. Branch `fix/production-ux-acceptance` corrects contextual landings for three existing Plant Operations Hub views and stabilizes Aster Works at startup. UX-01 and PRO-01 are deferred. The [corrective assessment](../ux-acceptance/ASSESSMENT.md) records causes, affected sources, local three-engine verification, paired cold performance evidence and outstanding gates. The draft PR records the exact hosted candidate and check status. Preserve the audit branch and normal-revert recovery under RELEASE.md. Owner deployment authorization is pending.
 
