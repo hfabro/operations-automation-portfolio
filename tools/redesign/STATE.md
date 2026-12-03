@@ -180,3 +180,6 @@ Independent review prompt: Review the Phase 4 draft head, matched homepage and A
 ## Post-release corrective maintenance — NAV-01 and PERF-01
 
 Production and recovery remain `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`. Preserve the independent audit checkpoint `51a1ae7c3f0f524ad7a06eee8e675911381aa840` on `audit/production-experience-9ca4658`. Branch `fix/production-ux-acceptance` corrects contextual landings for three existing Plant Operations Hub views and stabilizes Aster Works at startup. UX-01 and PRO-01 are deferred. The [corrective assessment](../ux-acceptance/ASSESSMENT.md) records causes, affected sources, local three-engine verification, paired cold performance evidence and outstanding gates. The draft PR records the exact hosted candidate and check status. Preserve the audit branch and normal-revert recovery under RELEASE.md. Owner deployment authorization is pending.
+
+
+Final release preflight reproduced missing recovery guidance when the primary Aster Works module failed. The scoped successor adds dependency-free startup guidance inside the reserved workbench space. See the [preflight evidence](../ux-acceptance/ASSESSMENT.md#final-preflight--primary-module-failure) and PR #47 for the exact head and CI run. Production release authorization remains pending.

@@ -67,6 +67,32 @@ async function navigation(browser,action) {
   assert.deepEqual(errors,[]);
   await page.close();
 }
+async function primaryModuleFailure(browser) {
+  const page = await browser.newPage({viewport:{width:390,height:844}});
+  const modulePath = '**/plant.js*';
+  let blocked = 0;
+  const fail = route => { blocked++; return route.abort('failed'); };
+  const requests = [];
+  page.on('request',request=>requests.push(request.url()));
+  await page.route(modulePath,fail);
+  await page.goto(base+'/work/industrial-facility/#workbench');
+  const recovery = page.getByRole('link',{name:'open the original cooling case'});
+  assert.equal(blocked,1);
+  assert.equal(await page.locator('#plant-app').getAttribute('inert'),'');
+  assert.equal(await page.locator('#plant-app').isVisible(),false);
+  assert.ok(await recovery.isVisible());
+  await recovery.press('Enter');
+  await page.waitForURL(base+'/work/facility-utility-tracing/#workbench');
+  await page.unroute(modulePath,fail);
+  await page.goBack({waitUntil:'domcontentloaded'});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#plant-app:not([inert])').waitFor();
+  assert.equal(await recovery.count(),0);
+  assert.ok(await page.locator('#plant-plan g > *').count()>0);
+  assert.ok(requests.every(url=>!url.includes('scene.bundle.js')));
+  await page.close();
+}
+
 async function workbench(browser) {
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,colorScheme:'dark',reducedMotion:'reduce'});
   const requested = [];
@@ -120,6 +146,7 @@ async function workbench(browser) {
     try {
       for (const action of ['click','keyboard','tap']) await navigation(browser,action);
       await workbench(browser);
+      await primaryModuleFailure(browser);
       console.log(name+' contextual landing, focus, history, isolation, and workbench entry passed');
     } finally {await browser.close();}
   } finally {server.kill();}

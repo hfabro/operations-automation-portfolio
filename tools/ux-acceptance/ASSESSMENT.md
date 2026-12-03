@@ -48,3 +48,12 @@ The settled baseline and candidate viewport captures were byte-identical at each
 - The scoped diff review covers the changed canonical sources, generated wrappers, CI, documentation, and the numeric browser evidence. It introduces no employer data, professional claims, dependencies or new use of persistence. The scene bundle and model files retain their baseline bytes. The private organization-specific denylist and an exhaustive secret audit remain outside this review.
 - Physical-device usability, native assistive technology, participant comprehension and field performance remain unverified. Separate owner authorization is required before merge and deployment.
 - Keep the audit checkpoint and production baseline. If a future authorized deployment regresses, use a normal revert of the release merge under [RELEASE.md](../../RELEASE.md), re-run required checks, use the authorized Pages process, and verify the resulting revision and smoke paths.
+
+
+## Final preflight · Primary module failure
+
+With JavaScript enabled and the primary `plant.js` request blocked, candidate `dd467f5ca8d09a10c0f7b8e91cbca341a94c3325` left a visible, inert shell and no startup recovery guidance. Disabling JavaScript entirely showed the separate static summary as designed. Failure of the optional renderer occurs after the primary module starts and continues to use its existing 2D recovery path.
+
+The successor keeps the shell's reserved dimensions while showing a static recovery message and a link to the original cooling case. It requires only the page and its existing stylesheet. On successful startup the message disappears and the interactive shell becomes visible. A focused recovery link hands focus to the 2D control if startup completes while the link is focused. No-script behavior continues to use the existing static facilities summary.
+
+The targeted browser regression aborts the primary request, verifies the recovery link and unavailable controls, follows the link via keyboard, reloads with the module restored, verifies the rendered plan, and observes zero optional renderer requests. It passed in Edge, Firefox and WebKit. Three fresh constrained Edge entries per width confirmed zero observed startup CLS and zero optional bundle requests at 390 and 1440 CSS px. LCP observations in ms were 1848, 1800, 1784 at 390 px and 1820, 1816, 1816 at 1440 px. These are local samples under the same viewport height and CPU/network profile as above. Independent review and explicit authorization apply to the successor reported in PR #47.

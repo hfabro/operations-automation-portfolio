@@ -310,4 +310,6 @@ window.addEventListener('pagehide', () => {
 });
 readURL();
 refresh();
+const focusOnRecovery = document.activeElement.closest('.plant-startup');
 app.inert = false;
+if (focusOnRecovery) document.querySelector('[data-mode="plan"]').focus({preventScroll:true});
