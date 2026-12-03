@@ -85,7 +85,8 @@ const readStorage = page => page.evaluate(() => [localStorage, sessionStorage].m
       await plain.goto(entry+'#factory-evidence');
       assert.equal(await plain.getByText('Open the full machine workflow').isVisible(),true);
       assert.equal(await plain.locator('#factory-cutoff').isVisible(),false);
+      await plain.close();
       console.log(engine.name(), '3 project-path layouts, keyboard, replay and no-script passed');
     } finally { await browser.close(); }
   }
-})().catch(error => { console.error(error); process.exitCode=1; });
+})().catch(error => { console.error(error); process.exitCode=1; }).finally(() => server.kill());
