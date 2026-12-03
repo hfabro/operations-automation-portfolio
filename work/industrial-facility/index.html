@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff">
+<title>Aster Works · Industrial facility explorer | David H. Fabro</title>
+<meta name="description" content="Explore an original fictional manufacturing facility and trace the operating consequences of a cooling outage.">
+<meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
+<meta property="og:title" content="Aster Works · Industrial facility explorer"><meta property="og:description" content="Trace fictional manufacturing assets, utility routes and outage exposure."><meta property="og:type" content="article"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/industrial-facility/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/industrial-facility/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<script src="../../scripts/theme.js?v=20261031.1"></script>
+<link rel="stylesheet" href="../../styles.css?v=20260926.3">
+<link rel="stylesheet" href="../../assets/hubs.css?v=20261031.2">
+<link rel="stylesheet" href="../../assets/showcase.css?v=20261201.3">
+<link rel="stylesheet" href="plant.css">
+<script src="../../scripts/site-config.js" defer></script>
+<script src="../../scripts/app.js?v=20261202.1" defer></script>
+<script type="module" src="plant.js"></script>
+</head><body class="hub-page showcase-page showcase-route plant-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
+<main id="main">
+  <section class="plant-intro">
+    <div class="plant-width">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Aster Works</li></ol></nav>
+      <div class="plant-lead">
+        <div>
+          <p class="plant-overline">Aster Works <span>Fictional manufacturing facility</span></p>
+          <h1>Trace what keeps the plant running.</h1>
+          <p>Follow utilities across the shop floor. Compare the reach of a modeled outage, then inspect the overhead crossing where two routes overlap in plan.</p>
+        </div>
+        <div class="plant-outcome" aria-label="Example machining cooling outage">
+          <p class="plant-overline">Machining cooling branch offline</p>
+          <p class="plant-figure"><strong>50</strong><span> / 74 kWth</span></p>
+          <p>Cell A and the wash skid lose cooling. Packaging keeps its modeled supply.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plant-width plant-workspace" id="workbench" aria-labelledby="work-title">
+    <noscript>
+      <div class="plant-card"><h2>Facility and cooling dependencies</h2>
+      <p>The west utility plant supplies the east machining and wash area and the southeast packaging line. The north-east crossing places the independent tray at 4.00 m and Cell A cooling at 2.64 m.</p>
+      <ul><li>Cell A and the wash skid depend on the machining branch (32 and 18 kWth).</li><li>Line B depends on the packaging branch (24 kWth).</li><li>All branches available, machining unavailable, packaging unavailable and central unavailable affect 0, 50, 24 and 74 kWth respectively.</li></ul>
+      <p><a href="../facility-utility-tracing/#workbench">Read the original cooling case</a> · <a href="../../demos/building-operations/">Explore the separate Building Operations concept</a></p></div>
+    </noscript>
+    <div id="plant-app" hidden>
+      <div class="plant-workhead">
+        <h2 id="work-title">Facility explorer</h2>
+        <div class="plant-switch" role="group" aria-label="Facility view">
+          <button type="button" data-mode="plan" aria-pressed="true">2D plan</button>
+          <button type="button" data-mode="angled" aria-pressed="false">Angled</button>
+          <button type="button" data-mode="scene" aria-pressed="false">Activate 3D</button>
+        </div>
+      </div>
+
+      <div class="plant-grid">
+        <div class="plant-survey">
+          <div class="plant-toolbar">
+            <div class="plant-switch plant-layers" role="group" aria-label="Utility layer">
+              <button type="button" data-layer="floor" aria-pressed="false">Floor</button>
+              <button type="button" data-layer="cooling" aria-pressed="true">Cooling</button>
+            </div>
+            <span class="plant-map-title">Aster Works · Floor 01</span>
+          </div>
+          <div class="plant-viewport" id="plant-viewport" data-view="plan">
+            <svg id="plant-plan" viewBox="0 0 640 372" role="img" aria-label="Facility plan. The asset selector and dependency table provide the same locations and utility information."><g></g></svg>
+            <div id="plant-scene" hidden></div>
+            <span class="plant-orient" aria-hidden="true">N ↑</span>
+          </div>
+          <div id="camera-tools" class="plant-camera" role="group" aria-label="3D camera" hidden>
+            <button type="button" data-camera="left" aria-label="Orbit left">↶</button>
+            <button type="button" data-camera="right" aria-label="Orbit right">↷</button>
+            <button type="button" data-camera="lower" aria-label="Lower camera elevation">↓</button>
+            <button type="button" data-camera="higher" aria-label="Raise camera elevation">↑</button>
+            <button type="button" data-camera="in" aria-label="Zoom in">+</button>
+            <button type="button" data-camera="out" aria-label="Zoom out">−</button>
+            <button type="button" data-camera="focus">Focus asset</button>
+            <button type="button" data-camera="reset">Reset</button>
+          </div>
+          <p id="plant-message" class="plant-message" role="status">Choose an asset by tag on the plan or in the inspector.</p>
+          <div id="plant-legend" class="plant-legend" aria-label="Map legend">
+            <span><i class="legend-trace"></i>Selected path</span>
+            <span><i class="legend-supply"></i>Supplied</span>
+            <span><i class="legend-off"></i>Unavailable</span>
+            <span><i class="legend-tray"></i>Independent tray</span>
+          </div>
+        </div>
+
+        <aside class="plant-inspector" aria-labelledby="inspect-title">
+          <h3 id="inspect-title">Asset inspector</h3>
+          <label for="asset-choice">Find equipment or a crossing</label>
+          <select id="asset-choice"></select>
+          <div class="plant-reading" id="asset-reading" aria-live="polite" aria-atomic="true"></div>
+          <button id="show-crossing" class="plant-text-button" type="button" hidden>Show the crossing in profile</button>
+        </aside>
+      </div>
+
+      <section class="plant-impact" aria-labelledby="impact-title">
+        <div class="plant-impact-side">
+          <p class="plant-overline">Outage comparison</p>
+          <h2 id="impact-title">Which loads lose service?</h2>
+          <label for="outage-choice">Hypothetical availability</label>
+          <select id="outage-choice"></select>
+          <p id="impact-result" class="plant-impact-value" role="status"></p>
+          <p id="impact-measure"></p>
+        </div>
+        <div class="plant-table-wrap">
+          <table class="plant-table"><caption id="table-caption">Cooling dependencies</caption>
+          <thead><tr><th scope="col">Asset and supply path</th><th scope="col">Connected load</th><th scope="col">Availability</th></tr></thead>
+          <tbody id="plant-loads"></tbody></table>
+        </div>
+      </section>
+    </div>
+
+    <section class="plant-next" aria-labelledby="next-title">
+      <h2 id="next-title">From a location to a decision</h2>
+      <p>Aster Works is independently fictional. Outage results describe modeled reachability and connected loads. The crossing compares route reference elevations, which cannot establish field clearance.</p>
+      <div class="plant-links">
+        <a href="../facility-utility-tracing/#workbench"><strong>Cooling decision case</strong><span>Review the source cooling graph and its four comparison cases.</span></a>
+        <a href="../../demos/building-operations/"><strong>Building Operations Command Center</strong><span>Open a separate scenario for locating, routing and verifying a facilities report.</span></a>
+        <a href="../../demos/cmms-lifecycle/"><strong>Maintenance lifecycle</strong><span>Open a separate scenario for requesting work and verifying corrective action.</span></a>
+      </div>
+      <p class="plant-scope">Illustrative models only. Aster Works has no operating plant, live telemetry or control connections.</p>
+    </section>
+  </section>
+</main>
+<footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Independent fictional decision case.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
+</body></html>
