@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="../../styles.css?v=20260926.3">
 <link rel="stylesheet" href="../../assets/hubs.css?v=20261031.2">
 <link rel="stylesheet" href="../../assets/showcase.css?v=20261201.3">
-<link rel="stylesheet" href="plant.css">
+<link rel="stylesheet" href="plant.css?v=20261203.2">
 <script src="../../scripts/site-config.js" defer></script>
 <script src="../../scripts/app.js?v=20261202.1" defer></script>
-<script type="module" src="plant.js"></script>
+<script type="module" src="plant.js?v=20261203.2"></script>
 </head><body class="hub-page showcase-page showcase-route plant-page">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
@@ -39,14 +39,16 @@
     </div>
   </section>
 
-  <section class="plant-width plant-workspace" id="workbench" aria-labelledby="work-title">
+  <section class="plant-width plant-workspace" id="workbench" aria-label="Facility explorer">
     <noscript>
+      <style>#plant-app, .plant-startup { display: none; }</style>
       <div class="plant-card"><h2>Facility and cooling dependencies</h2>
       <p>The west utility plant serves machining and wash to the east and packaging to the southeast. At Crossing A, the independent tray is at 4.00 m and Cell A cooling at 2.64 m.</p>
       <ul><li>Cell A and the wash skid depend on the machining branch (32 and 18 kWth).</li><li>Line B depends on the packaging branch (24 kWth).</li><li>All branches available, machining unavailable, packaging unavailable and central unavailable affect 0, 50, 24 and 74 kWth respectively.</li><li>The separate air model connects 50 Nm³/h across two branches. Electrical connected nameplate power is 114 kW across two feeders.</li></ul>
       <p><a href="../facility-utility-tracing/#workbench">Read the original cooling case</a> · <a href="../../demos/building-operations/">Explore the separate Building Operations concept</a></p></div>
     </noscript>
-    <div id="plant-app" hidden>
+    <div class="plant-startup-frame">
+    <div id="plant-app" inert>
       <div class="plant-workhead">
         <h2 id="work-title">Facility explorer</h2>
         <div class="plant-switch" role="group" aria-label="Facility view">
@@ -123,6 +125,12 @@
           <tbody id="plant-loads"></tbody></table>
         </div>
       </section>
+    </div>
+
+      <div class="plant-startup plant-card">
+        <h2>Facility explorer</h2>
+        <p>If the controls do not appear, reload this page or <a href="../facility-utility-tracing/#workbench">open the original cooling case</a>.</p>
+      </div>
     </div>
 
     <section class="plant-next" aria-labelledby="next-title">

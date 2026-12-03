@@ -1,0 +1,412 @@
+[
+  {
+    "kind": "baseline",
+    "width": 390,
+    "slow": true,
+    "cls": 0.34852136752136753,
+    "lcp": 1712,
+    "shifts": [
+      {
+        "time": 1919.6000001430511,
+        "value": 0.34852136752136753,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 43
+  },
+  {
+    "kind": "candidate",
+    "width": 390,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1776,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 44
+  },
+  {
+    "kind": "baseline",
+    "width": 390,
+    "slow": true,
+    "cls": 0.34852136752136753,
+    "lcp": 1708,
+    "shifts": [
+      {
+        "time": 1881.8999998569489,
+        "value": 0.34852136752136753,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 41
+  },
+  {
+    "kind": "candidate",
+    "width": 390,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1780,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 45
+  },
+  {
+    "kind": "baseline",
+    "width": 390,
+    "slow": true,
+    "cls": 0.34852136752136753,
+    "lcp": 1776,
+    "shifts": [
+      {
+        "time": 1975.7000000476837,
+        "value": 0.34852136752136753,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "candidate",
+    "width": 390,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1780,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 43
+  },
+  {
+    "kind": "baseline",
+    "width": 390,
+    "slow": false,
+    "cls": 0.34852136752136753,
+    "lcp": 128,
+    "shifts": [
+      {
+        "time": 160.79999995231628,
+        "value": 0.34852136752136753,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 15,
+    "bytes": 183637,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 30
+  },
+  {
+    "kind": "candidate",
+    "width": 390,
+    "slow": false,
+    "cls": 0,
+    "lcp": 120,
+    "shifts": [],
+    "resources": 15,
+    "bytes": 183757,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 21
+  },
+  {
+    "kind": "baseline",
+    "width": 1440,
+    "slow": true,
+    "cls": 0.2667874440887828,
+    "lcp": 1688,
+    "shifts": [
+      {
+        "time": 1855.0999999046326,
+        "value": 0.2667874440887828,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 41
+  },
+  {
+    "kind": "candidate",
+    "width": 1440,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1784,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "baseline",
+    "width": 1440,
+    "slow": true,
+    "cls": 0.2667874440887828,
+    "lcp": 1716,
+    "shifts": [
+      {
+        "time": 1912.2000000476837,
+        "value": 0.2667874440887828,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 38
+  },
+  {
+    "kind": "candidate",
+    "width": 1440,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1804,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "baseline",
+    "width": 1440,
+    "slow": true,
+    "cls": 0.2667874440887828,
+    "lcp": 1720,
+    "shifts": [
+      {
+        "time": 1889.5999999046326,
+        "value": 0.2667874440887828,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "candidate",
+    "width": 1440,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1812,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 37
+  },
+  {
+    "kind": "baseline",
+    "width": 1440,
+    "slow": false,
+    "cls": 0.2667874440887828,
+    "lcp": 124,
+    "shifts": [
+      {
+        "time": 150.60000014305115,
+        "value": 0.2667874440887828,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 15,
+    "bytes": 183637,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 29
+  },
+  {
+    "kind": "candidate",
+    "width": 1440,
+    "slow": false,
+    "cls": 0,
+    "lcp": 168,
+    "shifts": [],
+    "resources": 15,
+    "bytes": 183757,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 20
+  },
+  {
+    "kind": "baseline",
+    "width": 320,
+    "slow": true,
+    "cls": 0.29910416666666667,
+    "lcp": 1796,
+    "shifts": [
+      {
+        "time": 2012.5,
+        "value": 0.29910416666666667,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 47
+  },
+  {
+    "kind": "candidate",
+    "width": 320,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1772,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "baseline",
+    "width": 768,
+    "slow": true,
+    "cls": 0.4541218171296296,
+    "lcp": 1740,
+    "shifts": [
+      {
+        "time": 1914.2999999523163,
+        "value": 0.4541218171296296,
+        "nodes": [
+          "plant-next",
+          "site-footer"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "candidate",
+    "width": 768,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1776,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 35
+  },
+  {
+    "kind": "baseline",
+    "width": 1024,
+    "slow": true,
+    "cls": 0.3775368923611111,
+    "lcp": 1708,
+    "shifts": [
+      {
+        "time": 1886.3999998569489,
+        "value": 0.3775368923611111,
+        "nodes": [
+          "plant-next",
+          "site-footer"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 43
+  },
+  {
+    "kind": "candidate",
+    "width": 1024,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1800,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 39
+  },
+  {
+    "kind": "baseline",
+    "width": 1920,
+    "slow": true,
+    "cls": 0.14139053956490977,
+    "lcp": 1736,
+    "shifts": [
+      {
+        "time": 1903,
+        "value": 0.14139053956490977,
+        "nodes": [
+          "plant-next"
+        ]
+      }
+    ],
+    "resources": 14,
+    "bytes": 183319,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 41
+  },
+  {
+    "kind": "candidate",
+    "width": 1920,
+    "slow": true,
+    "cls": 0,
+    "lcp": 1812,
+    "shifts": [],
+    "resources": 14,
+    "bytes": 183439,
+    "bundle": false,
+    "overflow": false,
+    "interaction": 40
+  }
+]

@@ -309,5 +309,14 @@ window.addEventListener('pagehide', () => {
   if (scene || loading) setMode('plan',false);
 });
 readURL();
-app.hidden = false;
 refresh();
+const focusOnRecovery = document.activeElement.closest('.plant-startup');
+app.inert = false;
+if (focusOnRecovery) {
+  // Complete the initial fragment navigation before restoring startup focus.
+  window.addEventListener('load', () => requestAnimationFrame(() => {
+    if (document.activeElement === document.body || focusOnRecovery.contains(document.activeElement)) {
+      document.querySelector('[data-mode="plan"]').focus({preventScroll:true});
+    }
+  }), {once:true});
+}
