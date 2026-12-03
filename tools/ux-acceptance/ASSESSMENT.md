@@ -4,7 +4,7 @@ Production and recovery baseline `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`. The
 
 ## NAV-01 · Contextual workflow landing
 
-From Plant Operations Hub, activate each listed card. On production the hash selects the intended view internally, but lacks a rendered target and leaves the visitor at scroll position zero. The canonical view control is now the fragment destination. The startup handler scrolls the view controls into view and focuses the advertised selection. Same-document changes select the view again and preserve in-memory form drafts where applicable. The original links and default views keep their existing URLs.
+From Plant Operations Hub, activate each listed card. On production the hash selects the intended view internally, but lacks a rendered target and leaves the visitor at scroll position zero. The canonical view control is now the fragment destination. The landing runs on the next rendering frame, after native fragment processing, and focuses and scrolls the advertised selection together. Hosted WebKit exposed a timing gap in the earlier candidate when the test observed focus before scrolling. Same-document changes select the view again and preserve in-memory form drafts where applicable. The original links and default views keep their existing URLs.
 
 | Hub card | Destination | Before | Candidate |
 | --- | --- | --- | --- |

@@ -18,12 +18,11 @@ async function landing(page,id,label,content,{initial=false}={}) {
   const control = page.getByRole('button',{name:label,exact:true});
   await page.waitForFunction(({expected,initial}) => {
     const node = document.activeElement;
-    return node.id===expected && node.matches('[aria-pressed="true"]') && (!initial || node.matches(':target'));
+    const bounds = node.getBoundingClientRect();
+    return node.id===expected && node.matches('[aria-pressed="true"]') && (!initial || node.matches(':target')) &&
+      scrollY>0 && bounds.top>=-1 && bounds.bottom<=innerHeight+1;
   },{expected:id,initial});
   assert.equal(await control.getAttribute('id'),id);
-  const bounds = await control.boundingBox();
-  assert.ok(bounds.y >= -1 && bounds.y+bounds.height <= page.viewportSize().height+1);
-  assert.ok(await page.evaluate(() => scrollY>0));
   assert.ok(await page.getByText(content,{exact:true}).first().isVisible());
 }
 async function navigation(browser,action) {

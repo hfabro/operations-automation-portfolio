@@ -31,11 +31,13 @@
    const control=document.getElementById(id);
    if(!control)return;
    control.focus({preventScroll:true});
-   control.closest('.ops-tabs').scrollIntoView({block:'start'});
+   control.closest('.ops-tabs').scrollIntoView({block:'start',behavior:'instant'});
   }
-  document.addEventListener('DOMContentLoaded',land,{once:true});
+  // Let the browser finish its own fragment navigation before focusing and scrolling.
+  const scheduleLanding=()=>requestAnimationFrame(land);
+  document.addEventListener('DOMContentLoaded',scheduleLanding,{once:true});
   window.addEventListener('hashchange',event=>{
-   if(location.hash===hash){selectEntry(true);land();}
+   if(location.hash===hash){selectEntry(true);scheduleLanding();}
    else if(!location.hash&&new URL(event.oldURL).hash===hash)selectEntry(false);
   });
  }
