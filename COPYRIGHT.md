@@ -8,6 +8,10 @@ Most demonstrations use synthetic data and generalized operating patterns. Separ
 
 Contact David H. Fabro for written permission before reusing substantial portions of the original code, content, diagrams, or visual presentation.
 
+## Third-party software
+
+The Aster Works opt-in bundle incorporates Three.js r187 (0.187.0) under MIT. The [original license and notice](work/industrial-facility/THREE-LICENSE.txt) accompany the bundle. The restrictions on original portfolio material do not limit rights granted by the MIT license.
+
 ## Third-party research data
 
 The BPI Challenge 2019 source-derived data in `tools/bi-prototype/preview/p2p-data.js`, its generated public counterpart `business-intelligence/p2p-data.js`, and the historical profile/schema retain their CC BY 4.0 license. See [the data attribution and transformation notice](tools/bi-prototype/THIRD-PARTY-DATA.md). The restrictions on original portfolio material do not limit rights granted by that data license.

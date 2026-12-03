@@ -23,6 +23,10 @@ Please avoid destructive testing, denial-of-service activity, automated traffic 
 
 No bug-bounty program, payment, response-time guarantee, or authorization to test third-party systems is offered. Good-faith reports will be reviewed and addressed in proportion to their demonstrated risk.
 
+## Aster Works rendering dependency
+
+The optional scene loads one same-origin, version-pinned Three.js build after explicit activation. The area uses the existing static CSP with no network connections, workers, external textures or runtime package installs. The build checks registry tarball integrity before extraction and compares the generated bundle and MIT notice byte for byte. Review dependency advisories and [the scoped verification record](tools/immersive/VALIDATION.md) before updating the pin.
+
 ## Supported version
 
 Only the version currently published from the repository's default branch is supported.

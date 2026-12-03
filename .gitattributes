@@ -16,3 +16,7 @@ tools/bi-public-manifest.json text eol=lf
 
 # Authored business-time fixture projection has stable portable text bytes.
 tools/bi-prototype/fixtures/*.json text eol=lf
+
+# Reproducible opt-in scene includes verbatim upstream shader literal whitespace.
+work/industrial-facility/scene.bundle.js whitespace=-blank-at-eol,-space-before-tab
+work/industrial-facility/THREE-LICENSE.txt text eol=lf
