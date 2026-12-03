@@ -1,0 +1,123 @@
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const {randomInt,createHash}=require('node:crypto');
+const {join}=require('node:path');
+const {readFile}=require('node:fs/promises');
+const {once}=require('node:events');
+const playwright=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const mount='/operations-automation-portfolio';
+const port=randomInt(7300,7600);
+const base='http://127.0.0.1:'+port+mount+'/';
+
+const review='business-intelligence/management-overview.html?review=1#management-review-guide';
+const pdfHash='c478358f914b53292a240a3a2438173380872d328ec55c64de923d0a4a995acc';
+const links={
+  'Evaluate a Smart Factory pilot':'smart-factory/',
+  'Compare repair and replacement':'work/repair-or-replace/#workbench',
+  'Verify an inspection exception':'demos/ladder-inspection/'
+};
+const snapshots=page=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
+
+async function screen(page) {
+  if(!process.env.AXE_CORE_PATH)return;
+  await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));
+  const violations=await page.evaluate(async()=>(await axe.run(document,{
+    runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}
+  })).violations.map(({id,nodes})=>[id,nodes.map(node=>node.target)]));
+  assert.deepEqual(violations,[]);
+}
+const fits=page=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+const top=loc=>loc.evaluate(node=>node.getBoundingClientRect().top);
+async function verifyWidth(browser,width) {
+  const page=await browser.newPage({viewport:{width,height:width<500?844:900},
+    reducedMotion:'reduce',colorScheme:width===320||width===768?'dark':'light',hasTouch:width<=390});
+  const errors=[],requests=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>requests.push(request.url()));
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  const home=page.locator('.home-position');
+  const aster=page.locator('.home-aster');
+  assert.match(await page.locator('h1').textContent(),/plant-floor risk.*accountable decisions/);
+  assert.match(await home.innerText(),/20 years in manufacturing and operations.*15 years in direct production operations/s);
+  for(const item of [home.getByRole('link',{name:'Start management review'}),
+    home.getByRole('link',{name:'View résumé'}),aster.locator('h2')]) {
+    assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
+  }
+  assert.equal(await fits(page),true);
+  await screen(page);
+  if(width===390 || width===1440){
+    await home.getByRole('link',{name:'Start management review'}).press('Enter');
+    await page.waitForURL(base+review);
+    assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');
+    assert.match(await page.locator('#management-status').innerText(),/Guided management example.*Read-only/);
+    await page.locator('#management-finance [data-measure="paid"]').click();
+    await page.locator('#management-allocations button').first().click();
+    assert.match(await page.locator('#management-record-detail').innerText(),/Allocation source evidence.*Originating request/s);
+    await page.goBack();
+    await aster.click();
+    await page.waitForURL(base+'work/industrial-facility/#workbench');
+    assert.equal(await page.locator('[data-mode="plan"]').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('#impact-result').textContent(),/50 of 74 kWth/);
+    assert.equal(await page.locator('canvas').count(),0);
+    await page.goBack();
+    const before=await snapshots(page);
+    for(const [label,path] of Object.entries(links)) {
+      await page.getByRole('link',{name:label,exact:true}).click();
+      await page.waitForURL(base+path);
+      await page.goBack();
+    }
+    assert.deepEqual(await snapshots(page),before);
+    await home.getByRole('link',{name:'Education and credentials'}).click();
+    await page.waitForURL(base+'about/#credentials');
+    assert.match(await page.locator('#credentials').innerText(),/Lean Six Sigma Green Belt/);
+    await screen(page);
+    await page.goBack();
+    await home.getByRole('link',{name:'View résumé'}).click();
+    await page.waitForURL(base+'resume/');
+    const response=await page.request.get(base+'resume/david-h-fabro-resume.pdf');
+    assert.equal(response.status(),200);
+    assert.equal(createHash('sha256').update(await response.body()).digest('hex'),pdfHash);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
+    await screen(page);
+    await page.goBack();
+    await home.getByRole('link',{name:'Contact',exact:true}).click();
+    await page.waitForURL(base+'#contact');
+    const channel=page.locator('#contact [data-contact-link]');
+    assert.match(await channel.getAttribute('href'),/^https:\/\/www\.linkedin\.com\/in\//);
+    assert.equal(await channel.getAttribute('rel'),'noreferrer');
+    assert.equal(await fits(page),true);
+  }
+  assert.deepEqual(errors,[]);
+  assert.ok(requests.every(url=>url.startsWith(base) && !/scene\.bundle|\/vendor\/|three\.(module|core)/.test(url)));
+  await page.close();
+  console.log(width+' CSS px positioning checks passed');
+}
+
+async function withoutScript(browser) {
+  const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  await page.goto(base);
+  assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
+  await page.locator('.home-position').getByRole('link',{name:'Start management review'}).click();
+  await page.waitForURL(base+review);
+  await page.goBack();
+  await page.locator('.home-position').getByRole('link',{name:'View résumé'}).click();
+  await page.waitForURL(base+'resume/');
+  await page.close();
+}
+
+(async()=>{
+  const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{
+    env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']
+  });
+  try {
+    await once(server.stdout,'data');
+    const engine=process.env.BROWSER_ENGINE||'chromium';
+    const browser=await playwright[engine].launch(engine==='chromium' && process.env.BROWSER_CHANNEL?
+      {channel:process.env.BROWSER_CHANNEL}:{});
+    try {
+      for(const width of [320,390,720,768,1440])await verifyWidth(browser,width);
+      await withoutScript(browser);
+      console.log(engine+' positioning paths and no-script access passed');
+    } finally {await browser.close();}
+  } finally {server.kill();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
