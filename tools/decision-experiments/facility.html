@@ -16,7 +16,7 @@
     <header>
       <p class="eyebrow">Independent fictional case / Utility tracing</p>
       <h1>Which operations lose cooling?</h1>
-      <p>A fault is reported on the machining branch. Trace its upstream dependencies, compare simulated isolation points, and identify which loads keep cooling.</p>
+      <p>A fault is reported on the machining branch. Trace its upstream dependencies, compare simulated isolation points, and identify which loads keep cooling. At Crossing A, determine which service runs above the cooling branch for Cell A.</p>
     </header>
     <noscript><p>The central station supplies both machining and packaging. Machining supplies Cell A and the wash skid; the packaging branch supplies Line B. In this fictional scenario, isolating the machining branch leaves Line B supplied.</p></noscript>
     <section class="grid" id="workbench" hidden aria-label="Utility tracing and scenario model">
@@ -42,20 +42,37 @@
         <h2>Follow the modeled supply path</h2>
         <div class="facility-controls" aria-label="View options">
           <button type="button" id="plan" aria-pressed="true">2D plan</button>
-          <button type="button" id="spatial" aria-pressed="false">3D view</button>
+          <button type="button" id="spatial" aria-pressed="false">Angled schematic</button>
+          <button type="button" id="webgl" aria-pressed="false">Explore 3D scene</button>
           <button type="button" id="rotate" hidden>Rotate view</button>
+        </div>
+        <p id="spatial-status" class="muted" role="status" hidden></p>
+        <div id="spatial-scene" hidden>
+          <div class="facility-controls" aria-label="3D camera">
+            <button type="button" id="camera-left">Orbit left</button>
+            <button type="button" id="camera-right">Orbit right</button>
+            <button type="button" id="camera-near">Zoom in</button>
+            <button type="button" id="camera-far">Zoom out</button>
+            <button type="button" id="camera-reset">Reset view</button>
+          </div>
+          <div id="facility-canvas"></div>
+        </div>
+        <div id="facility-inspector">
+          <label for="inspect-asset">Inspect equipment or utility crossing</label>
+          <select id="inspect-asset"><option value="crossing">Crossing A · Cell A cooling and overhead tray</option></select>
+          <p id="asset-detail" aria-live="polite"></p>
         </div>
         <svg id="network" viewBox="0 0 610 395" role="img" aria-labelledby="network-title network-desc">
           <title id="network-title">Fictional cooling supply dependencies</title>
           <desc id="network-desc"></desc>
           <g id="scene"></g>
         </svg>
-        <p class="muted">Solid paths are supplied. Dashed paths are downstream of the selected isolation. In the 3D view, elevated headers descend to floor-level equipment.</p>
+        <p id="facility-key" class="muted">Blue shows supplied paths. Dashed cooling paths are downstream of the selected isolation. Amber marks the separate overhead tray.</p>
       </div>
     </section>
     <section class="assumptions">
       <h2>Model boundary</h2>
-      <p>The utility graph shows one cooling supply source and three independent process loads. Demand is a fictional connected load in kW. The model follows supply reachability and assumes each station isolates its downstream branch. Pressure, return piping, redundancy, interlocks, restart and procedure sequencing are outside its scope. This experience is for portfolio evaluation only.</p>
+      <p>Connected cooling loads use kW thermal (kWth). The values describe synthetic thermal loads. The utility graph shows one cooling supply source and three independent process loads. The model follows supply reachability and assumes each station isolates its downstream branch. Pressure, return piping, redundancy, interlocks, restart and procedure sequencing are outside its scope. This experience is for portfolio evaluation only.</p>
     </section>
   </main>
 </body>

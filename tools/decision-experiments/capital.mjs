@@ -1,4 +1,4 @@
-import { compare, maxHours, rates } from './capital-model.mjs';
+import { compare, costComponents, maxHours, rates } from './capital-model.mjs';
 
 const get = id => document.getElementById(id);
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -29,7 +29,7 @@ function draw(selectedHours, selectedRate, selected) {
   for (const scenario of rates) {
     mark('path', {
       d: 'M ' + x(0) + ' ' + y(compare(0, scenario).delta) + ' L ' + x(maxHours) + ' ' + y(compare(maxHours, scenario).delta),
-      class: scenario === selectedRate ? 'plot-series plot-active' : 'plot-series'
+      class: 'plot-series series-' + scenario + (scenario === selectedRate ? ' plot-active' : '')
     });
   }
   mark('circle', { cx: x(selected.breakEven), cy: y(0), r: 5, class: 'plot-mark' });
@@ -37,6 +37,39 @@ function draw(selectedHours, selectedRate, selected) {
   mark('circle', { cx: x(selectedHours), cy: y(selected.delta), r: 8, class: 'plot-mark' });
   get('chart-desc').textContent = 'At ' + format(selectedRate) + ' per hour the highlighted line crosses zero at ' +
     selected.breakEven + ' hours. The selected repair minus replacement cost is ' + format(selected.delta) + '.';
+}
+
+function renderComponents(selectedHours, selectedRate, selected) {
+  const components = costComponents(selectedHours, selectedRate);
+  const labels = ['Upfront', 'Upkeep', 'Lost contribution'];
+  const table = get('cost-components');
+  const bars = get('component-bars');
+  table.replaceChildren();
+  bars.replaceChildren();
+  labels.forEach((label, index) => {
+    const row = table.insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.className = 'component-' + index;
+    heading.textContent = label;
+    row.append(heading);
+    row.insertCell().textContent = format(components.repair[index]);
+    row.insertCell().textContent = format(components.replacement[index]);
+  });
+  const maximum = Math.max(selected.repairCost, selected.replacementCost);
+  for (const [name, values] of Object.entries(components)) {
+    const label = document.createElement('span');
+    label.textContent = name === 'repair' ? 'Repair' : 'Replace';
+    const bar = document.createElement('div');
+    bar.className = 'component-bar';
+    values.forEach((value, index) => {
+      const segment = document.createElement('i');
+      segment.className = 'component-' + index;
+      segment.style.width = value / maximum * 100 + '%';
+      bar.append(segment);
+    });
+    bars.append(label, bar);
+  }
 }
 
 function render() {
@@ -50,10 +83,17 @@ function render() {
   get('decision').textContent = selected.delta === 0
     ? 'The two options break even at this setting.'
     : (selected.delta > 0 ? 'Replacement' : 'Repair') + ' costs ' + format(Math.abs(selected.delta)) + ' less.';
+  renderComponents(selectedHours, selectedRate, selected);
+  const legend = get('series-legend');
+  legend.replaceChildren();
   const table = get('scenarios');
   table.replaceChildren();
   for (const scenario of rates) {
     const row = table.insertRow();
+    const key = document.createElement('li');
+    key.className = 'series-' + scenario;
+    key.textContent = format(scenario) + '/h' + (scenario === selectedRate ? ' · selected' : '');
+    legend.append(key);
     if (scenario === selectedRate) row.setAttribute('aria-current', 'true');
     const heading = document.createElement('th');
     heading.scope = 'row';

@@ -8,6 +8,15 @@ export const network = [
   { id: 'line', label: 'Line B', at: [495, 224, 0], upstream: 'packaging', demand: 24 }
 ];
 
+export const crossing = { tray: [[433, 17, 100], [433, 113, 100]], asset: 'cell' };
+
+export function routeFor(node) {
+  const parent = node.path.at(-2);
+  const [x, y, z] = node.at;
+  const middle = (x + parent.at[0]) / 2;
+  return [parent.at, [middle, parent.at[1], parent.at[2]], [middle, y, parent.at[2]], [x, y, parent.at[2]], [x, y, z]];
+}
+
 export function simulate(isolation) {
   if (isolation && !['header', 'machining', 'packaging'].includes(isolation)) {
     throw new RangeError('Select a modeled isolation station.');

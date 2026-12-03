@@ -1,11 +1,7 @@
 const assert = require('node:assert/strict');
-const { createServer } = require('node:http');
-const { readFile } = require('node:fs/promises');
-const { join, basename, extname } = require('node:path');
+const { start } = require('./preview.cjs');
 const { performance } = require('node:perf_hooks');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const assets = new Set(['capital.html', 'capital.mjs', 'capital-model.mjs', 'experiment.css',
-  'facility.html', 'facility.mjs', 'facility-model.mjs', 'facility.css']);
 
 async function verifyModels() {
   const { compare, rates } = await import('./capital-model.mjs');
@@ -23,23 +19,14 @@ async function verifyModels() {
   for (const input of [-1, 121, NaN, Infinity]) assert.throws(() => compare(input, 250), RangeError);
   assert.throws(() => compare(42, 251), RangeError);
   assert.equal(rates.length, 3);
+  const { costComponents } = await import('./capital-model.mjs');
+  assert.deepEqual(costComponents(42, 250), { repair: [15000, 30000, 52500], replacement: [80000, 10000, 7500] });
   const { simulate } = await import('./facility-model.mjs');
   for (const [station, expected] of [['', 0], ['machining', 50], ['packaging', 24], ['header', 74]]) {
     const lost = simulate(station).filter(n => n.demand && !n.supplied);
     assert.equal(lost.reduce((total, n) => total + n.demand, 0), expected);
   }
   assert.throws(() => simulate('cell'), RangeError);
-}
-
-async function serve(request, response) {
-  const file = basename(request.url);
-  if (!assets.has(file) || request.url !== '/' + file) {
-    response.writeHead(404).end();
-    return;
-  }
-  const mime = { '.css': 'text/css', '.html': 'text/html', '.mjs': 'text/javascript' };
-  response.writeHead(200, { 'Content-Type': mime[extname(file)] + '; charset=utf-8' });
-  response.end(await readFile(join(__dirname, file)));
 }
 
 async function verifyLayout(page, base, capture) {
@@ -49,6 +36,7 @@ async function verifyLayout(page, base, capture) {
   await page.locator('#workbench').waitFor();
   assert.equal(await page.locator('#repair').textContent(), '$97,500');
   assert.equal(await page.locator('#replace').textContent(), '$97,500');
+  assert.deepEqual(await page.locator('#series-legend li').allTextContents(), ['$100/h', '$250/h · selected', '$500/h']);
   await page.locator('#rate').selectOption('500');
   assert.match(await page.locator('#decision').textContent(), /Replacement costs \$45,000 less/);
   await page.locator('#hours').press('ArrowLeft');
@@ -65,6 +53,7 @@ async function verifyLayout(page, base, capture) {
   assert.equal(await page.locator('#loads tr').filter({ hasText: 'Line B' }).locator('td').last().textContent(), 'Supplied');
   assert.equal(await page.locator('#scenario-fit').textContent(), 'Machining is isolated and packaging stays supplied.');
   await screen(page);
+  assert.match(await page.locator('#asset-detail').textContent(), /4.0 m.*2.64 m/);
   const plan = await page.locator('#scene').innerHTML();
   if (capture) await page.screenshot({ path: capture + '-facility-2d.jpg', quality: 80, fullPage: true });
   await page.locator('#spatial').press('Enter');
@@ -83,6 +72,76 @@ async function verifyLayout(page, base, capture) {
     await page.locator('#station').selectOption('machining');
     await page.screenshot({ path: capture + '-facility-3d.jpg', quality: 80, fullPage: true });
   }
+}
+
+async function inspectWebgl(page, capture) {
+  await page.locator('#plan').click();
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry =>
+    entry.name.endsWith('three.module.js'))), false);
+  const start = performance.now();
+  await page.locator('#webgl').press('Enter');
+  const canvas = page.locator('#facility-canvas canvas');
+  await canvas.locator('xpath=self::*[@data-draw-calls]').waitFor({ timeout: 15000 });
+  const readyMs = Math.round(performance.now() - start);
+  assert.ok(Number(await canvas.getAttribute('data-draw-calls')) > 30);
+  await page.locator('#station').selectOption('machining');
+  await page.locator('#inspect-asset').selectOption('cell');
+  assert.match(await page.locator('#asset-detail').textContent(), /Chiller → Central station → Machining → Cell A.*Cooling unavailable.*32 kWth/);
+  const prior = await canvas.screenshot();
+  await page.locator('#camera-right').press('Enter');
+  const rotated = await canvas.screenshot();
+  assert.notDeepEqual(prior, rotated);
+  await page.locator('#inspect-asset').selectOption('crossing');
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = await canvas.boundingBox();
+  let selectedByPointer = false;
+  for (const [x, y] of [[.20,.59],[.22,.58],[.24,.58],[.22,.60],[.70,.53],[.70,.58],[.80,.52],[.78,.60]]) {
+    const point = [bounds.x + x * bounds.width, bounds.y + y * bounds.height];
+    if (page.viewportSize().width < 500) await page.touchscreen.tap(...point);
+    else await page.mouse.click(...point);
+    if (await page.locator('#inspect-asset').inputValue() !== 'crossing') {
+      selectedByPointer = true;
+      break;
+    }
+  }
+  assert.equal(selectedByPointer, true, 'Equipment is selectable in the scene');
+  await page.locator('#inspect-asset').selectOption('crossing');
+  assert.match(await page.locator('#asset-detail').textContent(), /separate service/);
+  const stats = await canvas.evaluate(element => {
+    const gl = element.getContext('webgl2');
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    const resources = performance.getEntriesByType('resource').filter(entry => /facility-webgl|\/vendor\//.test(entry.name));
+    return {
+      renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      bytes: resources.reduce((total, entry) => total + entry.transferSize, 0),
+      draws: Number(element.dataset.drawCalls), triangles: Number(element.dataset.triangles)
+    };
+  });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const motion = await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const times = [];
+    for (let i = 0; i < 13; i += 1) {
+      await frame();
+      const start = performance.now();
+      document.getElementById(i % 2 === 0 ? 'camera-right' : 'camera-left').click();
+      const submit = performance.now() - start;
+      await frame();
+      await frame();
+      if (i >= 3) times.push([submit, performance.now() - start]);
+    }
+    const median = column => Number(times.map(row => row[column]).sort((a, b) => a - b)[5].toFixed(1));
+    return { submitMs: median(0), twoFramesMs: median(1) };
+  });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  console.log('WebGL ready', readyMs, 'ms', JSON.stringify({ ...stats, ...motion }));
+  if (capture) await page.screenshot({ path: capture + '-facility-webgl.jpg', quality: 83, fullPage: true });
+  await screen(page);
+  await canvas.evaluate(element => element.dispatchEvent(new WebGLContextEvent('webglcontextlost', { cancelable: true })));
+  await page.getByText(/The 3D context was lost/).waitFor();
+  assert.equal(await page.locator('#plan').getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('#impact').textContent(), /2 loads lose cooling \(50 kWth/);
 }
 
 async function screen(page) {
@@ -135,8 +194,7 @@ async function viewportFits(page) {
 async function main() {
   await verifyModels();
   if (process.argv.includes('--models-only')) return;
-  const server = createServer((request, response) => serve(request, response).catch(error => response.destroy(error)));
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const server = await start();
   const base = 'http://127.0.0.1:' + server.address().port;
   try {
     for (const name of (process.env.BROWSER_ENGINE ? [process.env.BROWSER_ENGINE] : ['chromium', 'firefox', 'webkit'])) {
@@ -144,12 +202,21 @@ async function main() {
       const browser = await playwright[name].launch(channel ? { channel } : {});
       try {
         for (const [width, colorScheme] of [[390, 'light'], [1440, 'dark']]) {
-          const page = await browser.newPage({ viewport: { width, height: 950 }, colorScheme, reducedMotion: 'reduce' });
+          const page = await browser.newPage({ viewport: { width, height: 950 }, colorScheme, hasTouch: width < 500, reducedMotion: 'reduce' });
           const start = performance.now();
-          await verifyLayout(page, base, name === 'chromium' && process.env.CAPTURE_LAB ? 'tmp/lab-' + width : '');
+          const capture = name === 'chromium' && process.env.CAPTURE_LAB ? 'tmp/lab-' + width : '';
+          await verifyLayout(page, base, capture);
+          if (name === 'chromium' && process.env.LAB_WEBGL) await inspectWebgl(page, capture);
           console.log(name, width, colorScheme, 'passed in', Math.round(performance.now() - start), 'ms');
           await page.close();
         }
+        const fallback = await browser.newPage();
+        await fallback.route('**/vendor/three.module.js', route => route.abort());
+        await fallback.goto(base + '/facility.html');
+        await fallback.locator('#webgl').click();
+        await fallback.getByText(/The 3D scene is unavailable/).waitFor();
+        assert.equal(await fallback.locator('#network').isVisible(), true);
+        await fallback.close();
         const plain = await browser.newPage({ javaScriptEnabled: false });
         await plain.goto(base + '/facility.html');
         assert.equal(await plain.getByText(/isolating the machining branch/).isVisible(), true);

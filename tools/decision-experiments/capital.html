@@ -30,10 +30,17 @@
           <option value="500">USD 500</option>
         </select>
         <p class="decision" id="decision" role="status"></p>
+        <p class="muted">Modeled undiscounted five-year cost · USD</p>
         <dl class="totals">
           <div><dt>Repair, 5 years</dt><dd id="repair"></dd></div>
           <div><dt>Replace, 5 years</dt><dd id="replace"></dd></div>
         </dl>
+        <div id="component-bars" aria-hidden="true"></div>
+        <table>
+          <caption>Modeled cost components · USD</caption>
+          <thead><tr><th scope="col">Component</th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead>
+          <tbody id="cost-components"></tbody>
+        </table>
       </div>
       <div class="panel">
         <h2>Where the decision changes</h2>
@@ -43,6 +50,7 @@
           <desc id="chart-desc"></desc>
           <g id="plot"></g>
         </svg>
+        <ul id="series-legend" class="series-legend" aria-label="Sensitivity rates"></ul>
         <table>
           <caption>Sensitivity at the selected downtime</caption>
           <thead><tr><th scope="col">Hourly loss</th><th scope="col">Break-even</th><th scope="col">Repair − replace</th></tr></thead>
@@ -53,7 +61,7 @@
     <section class="assumptions">
       <h2>What the model counts</h2>
       <p>Repair costs $15,000 upfront and $6,000 per year in upkeep. Replacement costs $80,000 upfront and $2,000 per year in upkeep, with six downtime hours per year. Both options use the selected lost contribution per hour.</p>
-      <p class="muted">Five years in constant USD. The model excludes discounting, tax, salvage, safety valuation, uncertainty and costs beyond year five. These fictional assumptions illustrate a decision method and carry no connection to the portfolio’s operating journals.</p>
+      <p class="muted">Five years in constant USD. The model excludes discounting, tax, salvage, safety valuation, uncertainty and costs beyond year five. A full lifecycle decision requires failure and repair uncertainty, feasibility, safety, projected service life and financing assumptions. These fictional assumptions illustrate a decision method and carry no connection to the portfolio’s operating journals.</p>
     </section>
   </main>
 </body>

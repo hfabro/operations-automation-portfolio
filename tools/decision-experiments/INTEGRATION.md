@@ -1,0 +1,15 @@
+# Proposed portfolio integration
+
+Independent experiments to review: [previews and measurement record](README.md). The current production recovery point is `302101d7ccd35b6fbea1f8995ae713a5f7918f8e`. The Smart Factory pilot remains separately under draft PR #43. This proposal records no publication decision.
+
+## Discovery and ownership
+
+- Add **Repair or replace?** and **Trace a cooling outage** to the existing Demos architecture and strategy collection. Each card opens directly to its task using a project-relative link. Give each a corresponding **Work** case summary classified as a fictional model or prototype, with the existing reliability or facilities filter. Preserve existing cards and their destinations, and adjust the catalog assertions to include the two intended entries.
+- Keep one case route per tool, proposed `work/repair-or-replace/` and `work/facility-utility-tracing/`. The Demos cards can open the same case at its workbench fragment. Each case leads with the operating decision, provides the control and result immediately, and places assumptions and methods alongside the workbench. Reuse Direction A tokens, native shared navigation, focus handling, theme and canonical metadata.
+- Treat capital as the first candidate for selective transfer. Keep components, units, sensitivity patterns, the crossover table and the exact quotient visible. Preserve the independently fictional operating assumptions and identify prerequisites for a real investment decision.
+- Make the facility plan and dependency table the default and retain the same structured geometry for any alternate view. The optional 3D proof earns further consideration for the crossing or access task if side-by-side user testing shows a net benefit in identifying routes and understanding elevation without mobile friction. It is unnecessary for basic reachability. Keep the tray separate from the cooling model.
+- Keep both models independent of the canonical BI and system engines, journals, datasets and exports. Share presentation tokens, not a business model. Transfer reviewed files selectively. The repository preview scripts, raw screenshots, downloaded packages, experiments and profiling traces are research-only.
+
+## Candidate gates
+
+Verify public-safe independent inputs, project-path routes and direct discovery, model fixtures, reduced-motion, no-script and error states, both themes, WCAG 2.2 AA, keyboard and assistive-technology equivalents, phone portrait and landscape, and preservation of the original portfolio flows. Validate native AT with the chart and 3D controls. For an optional WebGL admission proposal, reproduce a pinned, self-hosted build with MIT notices and dependency review. Compare compressed transfer and cold mobile activation against the measured default, keep initial page cost independent of the 3D package, and test context loss and recovery on physical devices. Present the candidate as a draft with exact-revision CI and release through the existing portfolio process only after owner authorization.

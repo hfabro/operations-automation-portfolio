@@ -56,3 +56,18 @@ tr[aria-current] { color: var(--accent); font-weight: 750; }
 @media (max-width: 750px) {
   .grid:not([hidden]) { grid-template-columns: minmax(0,1fr); }
 }
+
+.plot-series, .series-legend li { --series-ink: var(--muted); }
+.series-100 { --stroke-pattern: 2 4; --swatch-style: dotted; }
+.series-250 { --stroke-pattern: 8 5; --swatch-style: dashed; }
+.series-500 { --stroke-pattern: none; --swatch-style: solid; }
+.plot-series { stroke: var(--series-ink); stroke-dasharray: var(--stroke-pattern); }
+.plot-active { stroke: var(--accent); }
+.series-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; padding: 0; list-style: none; font-size: .85rem; }
+.series-legend li::before { content: ""; display: inline-block; width: 1.4rem; margin-right: .35rem; border-top: 2px var(--swatch-style) var(--series-ink); vertical-align: middle; }
+.component-bar { display: flex; height: .8rem; margin-bottom: .5rem; background: var(--paper); }
+.component-0 { --component-ink: #5588ef; }
+.component-1 { --component-ink: #6d7e99; }
+.component-2 { --component-ink: #b7803e; }
+.component-bar i { background: var(--component-ink); }
+#cost-components th::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; background: var(--component-ink); }

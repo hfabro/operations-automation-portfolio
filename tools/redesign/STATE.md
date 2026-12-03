@@ -71,3 +71,11 @@ Minimum owner procedure, recording device/browser, assistive technology, result 
 A temporary private-LAN preview command was rejected by automatic approval review without a specific reason. Physical-device access is blocked pending an approved serving method. The existing loopback preview remains the supported local method. No firewall or public hosting changes were applied.
 
 Usage at initialization: five-hour 10%, weekly 86%; resets December 2 10:47:06 CST and December 8 22:47:08 CST. Next environment owner acceptance, then Codex GPT-6.1 Sol low for concrete findings or acceptance recording.
+
+## Phase 2 isolated capital and facility review
+
+Owner-approved research follows `8f2159b1cc0fbf51a40f83d5b1717ff34b8f50f2`. Retain experiment baseline `376c59d461aa8f209e1f14175267155e1b967e41` and production recovery `302101d7ccd35b6fbea1f8995ae713a5f7918f8e`. This worktree tracks `research/phase2-decision-experiments`. The Smart Factory candidate remains on its own branch and draft PR.
+
+Capital now exposes cost components, all three sensitivity rates and full model boundaries. Facility now labels kWth and supplies a shared 2D, angled SVG and opt-in Three.js/WebGL comparison built on the same fictional graph. The [experiment record](../decision-experiments/README.md) contains the working preview, browser evidence and measured tradeoffs. The [integration proposal](../decision-experiments/INTEGRATION.md) identifies discovery routes, ownership and candidate gates.
+
+Next: independent comparative review and owner decision about a future case integration. Physical device and native AT checks, participant testing and release remain open. No prototype files are part of the Smart Factory candidate or deployed tree.
