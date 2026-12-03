@@ -1,0 +1,642 @@
+{
+  "production": "9ca46583ea7214940615b15d9b2a9bbe44bd5b56",
+  "discovery": {
+    "routeCount": 49,
+    "renderedAnchorOccurrences": 1136,
+    "unresolvedFragments": [
+      {
+        "route": "demos/plant-operations-hub/",
+        "href": "https://hfabro.github.io/operations-automation-portfolio/demos/facility-leaks/#admin",
+        "label": "⌖Open leak reportsAssign, respond, verify →"
+      },
+      {
+        "route": "demos/plant-operations-hub/",
+        "href": "https://hfabro.github.io/operations-automation-portfolio/demos/toolbox-talks/#admin",
+        "label": "▤Toolbox talks adminCompletion records and reporting →"
+      },
+      {
+        "route": "demos/plant-operations-hub/",
+        "href": "https://hfabro.github.io/operations-automation-portfolio/demos/ehs-control/#report",
+        "label": "▦Compliance managementCompletion, evidence and exceptions →"
+      }
+    ],
+    "routeInventory": [
+      {
+        "route": "404.html",
+        "title": "That page is not part of this system.",
+        "width": 390
+      },
+      {
+        "route": "about/",
+        "title": "From production to facilities leadership.",
+        "width": 390
+      },
+      {
+        "route": "approach/",
+        "title": "The operating process comes first.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/business-report.html",
+        "title": "Know what is committed. See what needs attention.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/business-trends.html",
+        "title": "See what changed. Follow what’s outstanding.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/connected-journey.html",
+        "title": "One request. One coding trail.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/data-and-methods.html",
+        "title": "A dashboard should explain its numbers.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/document-inbox.html",
+        "title": "Start with the document. Keep the evidence.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/erp-controls.html",
+        "title": "Every cost has context. Every payment has a trail.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/finance-resolution.html",
+        "title": "Resolve the mapping. Keep the original decision.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/guided-entry.html",
+        "title": "Choose the work. The coding follows.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/historical-analysis.html",
+        "title": "Purchasing intelligence. Evidence behind the insight.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/",
+        "title": "Make the action traceable.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/invoice-batch.html",
+        "title": "Sort the batch. Keep the coding.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/invoice-intake.html",
+        "title": "One intake. The right review queue.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/machine-intelligence.html",
+        "title": "From machine signal. To governed action.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/management-overview.html",
+        "title": "Know the position. See what needs attention.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/policy-review.html",
+        "title": "Change the rule. Keep the original decision.",
+        "width": 390
+      },
+      {
+        "route": "business-intelligence/work-execution.html",
+        "title": "Finish the work. Then verify the outcome.",
+        "width": 390
+      },
+      {
+        "route": "demos/building-operations/",
+        "title": "Building Operations Command Center",
+        "width": 390
+      },
+      {
+        "route": "demos/cmms-lifecycle/",
+        "title": "CMMS Lifecycle Control",
+        "width": 390
+      },
+      {
+        "route": "demos/compliance-workflow/",
+        "title": "Requirement Lifecycle Architecture",
+        "width": 390
+      },
+      {
+        "route": "demos/connected-operations/",
+        "title": "Connected Operations Console",
+        "width": 390
+      },
+      {
+        "route": "demos/digital-kanban/",
+        "title": "QR Digital Kanban",
+        "width": 390
+      },
+      {
+        "route": "demos/ehs-control/",
+        "title": "EHS Compliance Control",
+        "width": 390
+      },
+      {
+        "route": "demos/electrical-analytics/",
+        "title": "Electrical Usage Analytics",
+        "width": 390
+      },
+      {
+        "route": "demos/facility-leaks/",
+        "title": "Facility Leak Management",
+        "width": 390
+      },
+      {
+        "route": "demos/forklift-fleet/",
+        "title": "Forklift Fleet & Battery Decision Support",
+        "width": 390
+      },
+      {
+        "route": "demos/",
+        "title": "See the work in action.",
+        "width": 390
+      },
+      {
+        "route": "demos/ladder-inspection/",
+        "title": "Digital Ladder Inspection System",
+        "width": 390
+      },
+      {
+        "route": "demos/plant-operations-hub/",
+        "title": "Plant Operations Hub",
+        "width": 390
+      },
+      {
+        "route": "demos/service-intake/",
+        "title": "Service Issue Report",
+        "width": 390
+      },
+      {
+        "route": "demos/smart-factory-roadmap/",
+        "title": "Smart Factory Roadmap Studio",
+        "width": 390
+      },
+      {
+        "route": "demos/telemetry-explorer/",
+        "title": "Telemetry Model Explorer",
+        "width": 390
+      },
+      {
+        "route": "demos/toolbox-talks/",
+        "title": "Toolbox Talks",
+        "width": 390
+      },
+      {
+        "route": "",
+        "title": "From plant-floor risk to accountable decisions.",
+        "width": 390
+      },
+      {
+        "route": "resume/",
+        "title": "Professional résumé.",
+        "width": 390
+      },
+      {
+        "route": "smart-factory/",
+        "title": "Connect strategy to the plant floor.",
+        "width": 390
+      },
+      {
+        "route": "work/compliance-automation/",
+        "title": "Facilities & Compliance Automation",
+        "width": 390
+      },
+      {
+        "route": "work/digital-kanban/",
+        "title": "QR Digital Kanban & Replenishment",
+        "width": 390
+      },
+      {
+        "route": "work/facilities-decision-support/",
+        "title": "Facilities Financial, Energy & Capital Decisions",
+        "width": 390
+      },
+      {
+        "route": "work/facilities-digital-operations/",
+        "title": "Facilities Digital Operations",
+        "width": 390
+      },
+      {
+        "route": "work/facility-utility-tracing/",
+        "title": "Which operations lose cooling?",
+        "width": 390
+      },
+      {
+        "route": "work/",
+        "title": "Selected work.",
+        "width": 390
+      },
+      {
+        "route": "work/industrial-facility/",
+        "title": "What keeps the plant running?",
+        "width": 390
+      },
+      {
+        "route": "work/ladder-inspection/",
+        "title": "QR-Based Digital Ladder Inspection",
+        "width": 390
+      },
+      {
+        "route": "work/repair-or-replace/",
+        "title": "When does downtime justify replacement?",
+        "width": 390
+      },
+      {
+        "route": "work/telemetry-energy/",
+        "title": "Forklift Telemetry & Energy Analytics",
+        "width": 390
+      },
+      {
+        "route": "work/toolbox-talks/",
+        "title": "Bilingual Toolbox Talks & Completion Management",
+        "width": 390
+      }
+    ]
+  },
+  "routedDemos": [
+    {
+      "route": "demos/building-operations/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/cmms-lifecycle/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/compliance-workflow/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/connected-operations/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/digital-kanban/",
+      "actions": 2,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/ehs-control/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/electrical-analytics/",
+      "actions": 2,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/facility-leaks/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/forklift-fleet/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/ladder-inspection/",
+      "actions": 2,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/plant-operations-hub/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/service-intake/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/smart-factory-roadmap/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/telemetry-explorer/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    },
+    {
+      "route": "demos/toolbox-talks/",
+      "actions": 3,
+      "help": true,
+      "back": true
+    }
+  ],
+  "journeys": [
+    {
+      "role": "executive",
+      "label": "Start management review",
+      "top": 462,
+      "actions": 1,
+      "landed": "/business-intelligence/management-overview.html?review=1#management-review-guide",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "facilities",
+      "label": "Open the facility explorer",
+      "top": 571,
+      "actions": 1,
+      "landed": "/work/industrial-facility/#workbench",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "manufacturing",
+      "label": "Verify an inspection exception",
+      "top": 1788,
+      "actions": 1,
+      "landed": "/demos/ladder-inspection/",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "technology",
+      "label": "Evaluate a Smart Factory pilot",
+      "top": 1438,
+      "actions": 1,
+      "landed": "/smart-factory/",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "BI and automation",
+      "label": "Review maintenance and spend",
+      "top": 1253,
+      "actions": 1,
+      "landed": "/business-intelligence/management-overview.html?review=1#management-review-guide",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "recruiter",
+      "label": "View résumé",
+      "top": 464,
+      "actions": 1,
+      "landed": "/resume/",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "prospective client",
+      "label": "Contact",
+      "top": 510,
+      "actions": 1,
+      "landed": "/#contact",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "capital",
+      "label": "Compare repair and replacement",
+      "top": 1604,
+      "actions": 1,
+      "landed": "/work/repair-or-replace/#workbench",
+      "back": true,
+      "forward": true
+    },
+    {
+      "role": "credentials",
+      "label": "Education and credentials",
+      "top": 510,
+      "actions": 1,
+      "landed": "/about/#credentials",
+      "back": true,
+      "forward": true
+    }
+  ],
+  "layout": {
+    "observations": 120,
+    "overflows": []
+  },
+  "automatedAccessibility": [
+    {
+      "route": "",
+      "violations": []
+    },
+    {
+      "route": "work/",
+      "violations": []
+    },
+    {
+      "route": "demos/",
+      "violations": []
+    },
+    {
+      "route": "business-intelligence/",
+      "violations": []
+    },
+    {
+      "route": "work/industrial-facility/",
+      "violations": []
+    }
+  ],
+  "benchmark": [
+    {
+      "width": 390,
+      "pressed": "true"
+    },
+    {
+      "width": 1440,
+      "pressed": "true"
+    }
+  ],
+  "findings": {
+    "links": [
+      {
+        "href": "../facility-leaks/#admin",
+        "label": "⌖\nOpen leak reports\nAssign, respond, verify →",
+        "destination": "https://hfabro.github.io/operations-automation-portfolio/demos/facility-leaks/#admin",
+        "actual": {
+          "target": false,
+          "y": 0,
+          "heading": "Facility Leak Management"
+        }
+      },
+      {
+        "href": "../toolbox-talks/#admin",
+        "label": "▤\nToolbox talks admin\nCompletion records and reporting →",
+        "destination": "https://hfabro.github.io/operations-automation-portfolio/demos/toolbox-talks/#admin",
+        "actual": {
+          "target": false,
+          "y": 0,
+          "heading": "Toolbox Talks"
+        }
+      },
+      {
+        "href": "../ehs-control/#report",
+        "label": "▦\nCompliance management\nCompletion, evidence and exceptions →",
+        "destination": "https://hfabro.github.io/operations-automation-portfolio/demos/ehs-control/#report",
+        "actual": {
+          "target": false,
+          "y": 0,
+          "heading": "EHS Compliance Control"
+        }
+      }
+    ],
+    "shifts": [
+      {
+        "width": 390,
+        "rows": [
+          {
+            "value": 0.3098888078745899,
+            "targets": [
+              "plant-next"
+            ]
+          }
+        ]
+      },
+      {
+        "width": 1440,
+        "rows": [
+          {
+            "value": 0.23610650095873512,
+            "targets": [
+              "plant-next"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "diagnostics": {
+    "browser": "158.0.4370.45",
+    "loads": [
+      {
+        "width": 390,
+        "route": "",
+        "lcp": 1084,
+        "cls": 0,
+        "requests": 15,
+        "encoded": 90463,
+        "scene": 0
+      },
+      {
+        "width": 390,
+        "route": "business-intelligence/",
+        "lcp": 396,
+        "cls": 0,
+        "requests": 25,
+        "encoded": 78048,
+        "scene": 0
+      },
+      {
+        "width": 390,
+        "route": "work/industrial-facility/",
+        "lcp": 276,
+        "cls": 0.3098888078745899,
+        "requests": 14,
+        "encoded": 45000,
+        "scene": 0
+      },
+      {
+        "width": 1440,
+        "route": "",
+        "lcp": 352,
+        "cls": 0,
+        "requests": 15,
+        "encoded": 90463,
+        "scene": 0
+      },
+      {
+        "width": 1440,
+        "route": "business-intelligence/",
+        "lcp": 504,
+        "cls": 0,
+        "requests": 25,
+        "encoded": 78048,
+        "scene": 0
+      },
+      {
+        "width": 1440,
+        "route": "work/industrial-facility/",
+        "lcp": 312,
+        "cls": 0.23610650095873512,
+        "requests": 14,
+        "encoded": 45000,
+        "scene": 0
+      }
+    ],
+    "recovery": {
+      "abortFallback": true,
+      "cycles": 4,
+      "orbitSamples": [
+        11,
+        16,
+        16,
+        15,
+        12,
+        15,
+        16,
+        15,
+        16,
+        15,
+        17,
+        16,
+        16,
+        16,
+        15,
+        16,
+        15,
+        17,
+        15,
+        16,
+        17,
+        16,
+        15,
+        16
+      ],
+      "heapBefore": 10752620,
+      "heapAfter": 7015852,
+      "activeCanvas": 1
+    },
+    "zoomProxy": {
+      "width": 720,
+      "height": 450,
+      "visual": 1,
+      "dpr": 2,
+      "overflow": false,
+      "hash": "#main",
+      "firstFocus": "skip-link"
+    }
+  },
+  "harnessIssues": []
+}
