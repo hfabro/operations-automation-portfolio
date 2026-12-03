@@ -104,11 +104,11 @@
 .plant-evidence dd {margin:0;color:var(--plant-muted)}
 .plant-evidence a {color:var(--plant-accent);font-weight:720}
 .plant-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.plant-impact {scroll-margin-top:92px;display:grid;grid-template-columns:minmax(220px,.36fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(14px,2.6vw,32px);margin-top:23px}
-.plant-impact .plant-overline {margin:0 0 4px}
-.plant-impact h2 {margin-bottom:12px}
-.plant-impact p:last-child {margin:.25rem 0 0;color:var(--plant-muted);font-size:.89rem}
-.plant-impact-value {margin:14px 0 0;font-weight:810;color:var(--plant-accent);font-size:clamp(1.45rem,2.7vw,2.18rem);letter-spacing:-.04em;line-height:1.13}
+.plant-scenario {display:flex;flex-wrap:wrap;align-items:end;gap:8px 22px;padding:8px 13px 12px;border-top:1px solid var(--plant-rule);scroll-margin-top:92px}
+.plant-scenario > div {flex:0 1 20rem;min-width:0}
+.plant-impact-value {margin:0 0 5px;font-weight:810;color:var(--plant-accent);font-size:clamp(1.16rem,2.2vw,1.75rem);letter-spacing:-.035em;line-height:1.2}
+.plant-impact {padding:clamp(14px,2.6vw,32px);margin-top:23px}
+.plant-impact > p {margin:.35rem 0 .8rem;color:var(--plant-muted);font-size:.89rem}
 .plant-table {width:100%;border-collapse:collapse;text-align:start}
 .plant-table caption {text-align:start;font-weight:740;margin-bottom:8px}
 .plant-table th,.plant-table td {text-align:start;padding:.62rem .48rem;border-bottom:1px solid var(--plant-rule);font-size:.9rem;vertical-align:top}
@@ -125,12 +125,14 @@
 .plant-next .plant-scope {font-size:.86rem}
 @media(max-width:940px) {.plant-grid {grid-template-columns:minmax(0,1fr) minmax(225px,.4fr)} .plant-viewport {aspect-ratio:1.54} }
 @media(max-width:730px) {
-  .plant-lead,.plant-grid,.plant-impact,.plant-links {grid-template-columns:1fr}
+  .plant-lead,.plant-grid,.plant-links {grid-template-columns:1fr}
   .plant-intro {padding-block:16px 24px}
   .plant-lead {gap:17px}
   .plant-outcome {padding-left:12px}
   .plant-figure strong {font-size:3.65rem}
   .plant-toolbar,.plant-message,.plant-camera,.plant-legend {padding-inline:9px}
+  .plant-scenario {padding-inline:9px}
+  .plant-scenario > div {flex-basis:100%}
   .plant-map-title {display:none}
   .plant-layers {width:100%}
   #plant-app .plant-layers button {flex:1 0 auto;padding-inline:6px}

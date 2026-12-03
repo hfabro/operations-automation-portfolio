@@ -110,6 +110,21 @@ async function checkViews(browser,name,width) {
   console.log(name,width,'default view ready');
   assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
   assert.equal(requests.filter(url=>url.endsWith('/scene.bundle.js')).length,0);
+  if (width<=390) {
+    const scenario=page.getByLabel('Hypothetical availability');
+    assert.equal(await scenario.count(),1);
+    await layer(page,'power').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await scenario.evaluate(node=>node===document.activeElement),true);
+    await scenario.selectOption('packaging');
+    assert.match(await page.locator('#impact-result').textContent(),/24 of 74 kWth/);
+    const [selector,result,map]=await Promise.all(
+      ['#outage-choice','#impact-result','#plant-viewport'].map(id=>page.locator(id).boundingBox())
+    );
+    assert.ok(selector.y<result.y && result.y<map.y && map.y-selector.y<130);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('#asset-search').evaluate(node=>node===document.activeElement),true);
+  }
   await page.locator('#show-crossing').press('Enter');
   assert.equal(await mode(page,'angled').getAttribute('aria-pressed'),'true');
   assert.match(await page.locator('#asset-reading').textContent(),/4\.00 m.*2\.64 m.*1\.36 m/);
@@ -166,12 +181,22 @@ async function checkViews(browser,name,width) {
       assert.equal(await page.locator('canvas').count(),0);
       await activate(page);
       assert.equal(await detect3D(page),true);
+      const cameraControl=page.locator('[data-camera="left"]');
+      await cameraControl.focus();
+      assert.equal(await cameraControl.evaluate(node=>node===document.activeElement),true);
       await canvas(page).dispatchEvent('webglcontextlost');
+      assert.equal(await mode(page,'plan').evaluate(node=>node===document.activeElement),true);
       assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
       assert.match(await page.locator('#plant-message').textContent(),/graphics context was lost/);
       await activate(page);
       assert.equal(await detect3D(page),true);
-      console.log(name,width,'3D rendered, switched, lost and recovered');
+      const outside=page.locator('#outage-choice');
+      await outside.focus();
+      await canvas(page).dispatchEvent('webglcontextlost');
+      assert.equal(await outside.evaluate(node=>node===document.activeElement),true);
+      await activate(page);
+      assert.equal(await detect3D(page),true);
+      console.log(name,width,'3D rendered, switched, lost and recovered with keyboard focus');
     } else {
       assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('canvas').count(),0);

@@ -108,7 +108,10 @@ async function activate() {
     const { createScene } = await loadSceneModule();
     if (ticket !== attempt) return;
     scene = createScene(sceneHost, model, choose, () => {
+      const focused = document.activeElement;
+      const restoreFocus = sceneHost.contains(focused) || el('camera-tools').contains(focused);
       setMode('plan', false);
+      if (restoreFocus) app.querySelector('[data-mode="plan"]').focus();
       note('The graphics context was lost. The plan is ready and 3D can be activated again.');
     });
     loading = false;

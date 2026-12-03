@@ -43,12 +43,13 @@ Numerical scenario inputs and demonstration workload sizes are independently inv
 
 - Semantic HTML5
 - Modern CSS with responsive, dark/light, reduced-motion, and print styles
-- Small, dependency-free vanilla JavaScript layer
+- Vanilla JavaScript for the default site, including the Aster Works 2D plan and angled view
 - Synthetic HTML/CSS product visuals and architecture diagrams
 - Restrictive browser content policy and no-referrer policy on every page
-- No backend, tracking, analytics, package manager, or external runtime dependency
+- Static hosting with no backend, tracking, analytics, or runtime requests to a package registry
+- Aster Works loads a self-hosted Three.js 0.187.0 (MIT) bundle only when a visitor activates 3D. esbuild 0.28.2 is used only to reproduce the checked-in bundle. See the [dependency and build record](tools/immersive/VALIDATION.md).
 
-This dependency-free static architecture avoids an unnecessary package and build lifecycle while remaining easy to maintain and portable across common static hosts.
+The checked-in site runs on a static host without installing packages or running a build.
 
 ## Run locally
 

@@ -31,7 +31,7 @@
           <p>Follow utilities across the shop floor. Compare the reach of a modeled outage, then inspect the overhead crossing where two routes overlap in plan.</p>
         </div>
         <div class="plant-outcome" aria-label="Example machining cooling outage">
-          <p class="plant-overline">Machining cooling branch offline</p>
+          <p class="plant-overline">Example · machining cooling branch offline</p>
           <p class="plant-figure"><strong>50</strong><span> / 74 kWth</span></p>
           <p>Cell A and the wash skid lose cooling. Packaging keeps its modeled supply.</p>
         </div>
@@ -66,6 +66,13 @@
               <button type="button" data-layer="power" aria-pressed="false">Electrical</button>
             </div>
             <span class="plant-map-title">Aster Works · Floor 01</span>
+          </div>
+          <div class="plant-scenario" id="outage-comparison" role="group" aria-label="Outage comparison">
+            <div>
+              <label for="outage-choice">Hypothetical availability</label>
+              <select id="outage-choice"></select>
+            </div>
+            <p id="impact-result" class="plant-impact-value" role="status"></p>
           </div>
           <div class="plant-viewport" id="plant-viewport" data-view="plan">
             <svg id="plant-plan" viewBox="0 0 640 372" role="img" aria-label="Facility plan. The asset selector and dependency table provide the same locations and utility information."><g></g></svg>
@@ -107,15 +114,9 @@
         </aside>
       </div>
 
-      <section class="plant-impact" id="outage-comparison" aria-labelledby="impact-title">
-        <div class="plant-impact-side">
-          <p class="plant-overline">Outage comparison</p>
-          <h2 id="impact-title">Which loads lose service?</h2>
-          <label for="outage-choice">Hypothetical availability</label>
-          <select id="outage-choice"></select>
-          <p id="impact-result" class="plant-impact-value" role="status"></p>
-          <p id="impact-measure"></p>
-        </div>
+      <section class="plant-impact" aria-labelledby="impact-title">
+        <h2 id="impact-title">Which loads lose service?</h2>
+        <p id="impact-measure"></p>
         <div class="plant-table-wrap">
           <table class="plant-table"><caption id="table-caption">Cooling dependencies</caption>
           <thead><tr><th scope="col">Asset and supply path</th><th scope="col">Connected load</th><th scope="col">Availability</th></tr></thead>
