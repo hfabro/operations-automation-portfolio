@@ -187,3 +187,7 @@ Final release preflight reproduced missing recovery guidance when the primary As
 ### Corrective release closed · 2026-12-03
 
 PR #47 deployed `70e0b7e3835595d3c1ab35e650af001eaaa994a7` with the exact owner-authorized tree from `71a228fdec10311fa3acb505dbd77461caac613f`. Recovery remains `9ca46583ea7214940615b15d9b2a9bbe44bd5b56`. [Release evidence](../ux-acceptance/RELEASE-70e0b7e.md) records the production smoke, Pages and exact post-merge CI, remaining manual acceptance, and normal-revert instructions. Transition to controlled maintenance. This continuity record lives on a documentation-only branch so the verified production revision remains exact.
+
+### Owner acceptance in controlled maintenance
+
+[Owner acceptance matrix and evidence](../owner-acceptance/ACCEPTANCE-70e0b7e.md) covers the unchanged production revision `70e0b7e3835595d3c1ab35e650af001eaaa994a7`. The acceptance-only branch descends from release closeout `1b065b358c033e6578e681c08ce60caaaa974ee8`. Keep the recorded acceptance boundaries for physical mobile hardware and mobile assistive technology, complete native speech, human audience evidence, public field metrics and comprehensive confidentiality. No corrective change is pending from these checks.
