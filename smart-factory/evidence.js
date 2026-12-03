@@ -1,5 +1,30 @@
 (() => {
   const get = id => document.getElementById(id);
+  const map = document.querySelector('.factory-map');
+  const stages = Array.from(map.querySelectorAll('.factory-stages a'));
+  const packets = Array.from(map.querySelectorAll('.factory-packet'));
+
+  function selectStage() {
+    const active = packets.find(packet => '#' + packet.id === location.hash) || get('factory-review');
+    const index = packets.indexOf(active);
+    map.dataset.stage = index;
+    stages.forEach((stage, position) => {
+      if (position === index) stage.setAttribute('aria-current', 'step');
+      else stage.removeAttribute('aria-current');
+    });
+    packets.forEach(packet => { packet.hidden = packet !== active; });
+  }
+
+  map.querySelector('.factory-stages').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    selectStage();
+  });
+  window.addEventListener('hashchange', selectStage);
+  selectStage();
+
   if (!window.MachineSamples || !window.Machines) return;
 
   const snapshot = MachineSamples.snapshot();
@@ -25,6 +50,7 @@
 
   function render() {
     const selected = readings(Machines.analyze(snapshot, cutoff.valueAsNumber));
+    get('factory-episode-value').textContent = before[3] + ' → ' + selected[3];
     get('factory-minute').value = 'Minute ' + cutoff.value;
     cutoff.setAttribute('aria-valuetext', 'Minute ' + cutoff.value);
     get('factory-interpretation').textContent = selected[3]
@@ -56,4 +82,5 @@
   });
   render();
   document.querySelector('.factory-replay-data').hidden = false;
+  document.querySelector('.factory-episode').hidden = false;
 })();

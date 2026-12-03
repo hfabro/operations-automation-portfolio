@@ -16,6 +16,17 @@ const entry = pathToFileURL(join(__dirname, '../smart-factory/index.html')).href
         await page.goto(entry + '#factory-evidence');
         const replay = page.locator('.factory-replay');
         assert.equal(await replay.locator('.factory-replay-data').isVisible(), true);
+        const stages = replay.getByRole('navigation', { name: 'Machine evidence stages' });
+        const current = () => stages.locator('[aria-current="step"]').getAttribute('href');
+        assert.equal(await current(), '#factory-review');
+        await stages.getByRole('link', { name: /Verify work/ }).press('Enter');
+        assert.equal(await current(), '#factory-verify');
+        assert.equal(await replay.getByRole('link', { name: /Open work verification/ }).isVisible(), true);
+        await page.goBack();
+        await stages.locator('[aria-current="step"][href="#factory-review"]').waitFor();
+        await page.goto(entry + '#factory-settle');
+        await stages.locator('[aria-current="step"][href="#factory-settle"]').waitFor();
+        assert.equal(await replay.getByRole('link', { name: /purchasing and invoice journey/ }).isVisible(), true);
         const range = page.locator('#factory-cutoff');
         const episodes = replay.locator('tbody tr').last().locator('td');
         for (const minute of [0,9,10,30]) {
@@ -26,6 +37,7 @@ const entry = pathToFileURL(join(__dirname, '../smart-factory/index.html')).href
         await range.fill('9');
         await range.press('ArrowRight');
         assert.deepEqual(await episodes.allTextContents(), ['0','1']);
+        assert.equal(await page.locator('#factory-episode-value').textContent(), '0 → 1');
         await range.fill('0');
         await page.locator('#factory-detection').press('Enter');
         assert.equal(await range.inputValue(),'10');

@@ -31,21 +31,60 @@
         <div class="factory-replay-intro">
           <p class="eyebrow">Fictional machine replay / SYN-MACHINE-1</p>
           <h2 id="factory-evidence-title">When does a signal become evidence?</h2>
-          <p>Replay a cooling pump observation window. A qualifying vibration episode gives the maintenance reviewer evidence to investigate before any work is released.</p>
-          <a href="../business-intelligence/machine-intelligence.html">Open the full machine workflow →</a>
+          <p>Follow a fictional cooling pump signal from intake to a maintenance decision, then trace the work and spending it can trigger.</p>
+          <p class="factory-episode" hidden><strong id="factory-episode-value"></strong><span>Qualifying episodes<br><small>Minute 9 → selected cutoff</small></span><a href="#factory-window">Replay window ↓</a></p>
+        </div>
+        <div class="factory-map">
+          <nav class="factory-stages" aria-label="Machine evidence stages">
+            <a href="#factory-capture"><small>Plant floor</small>Capture<span>Tagged observation</span></a>
+            <a href="#factory-quality"><small>Intake gate</small>Validate<span>Accepted record</span></a>
+            <a href="#factory-review"><small>Maintenance</small>Review<span>Released work package</span></a>
+            <a href="#factory-verify"><small>Released work →</small>Verify work<span>Execution evidence</span></a>
+            <a href="#factory-settle"><small>Released work →</small>Settle spend<span>Receipt and invoice</span></a>
+          </nav>
+          <div class="factory-packets" aria-live="polite">
+            <article id="factory-capture" class="factory-packet">
+              <h3>Capture a pump observation</h3>
+              <p>Operations supplies asset context. The fictional pump emits timestamped state and vibration readings tagged with units.</p>
+              <a href="../business-intelligence/machine-intelligence.html">Inspect the machine inputs →</a>
+            </article>
+            <article id="factory-quality" class="factory-packet">
+              <h3>Separate accepted observations from rejected inputs</h3>
+              <p>The analyzer checks identity, units and quality. Open the intake ledger below to inspect the exclusions in the full snapshot.</p>
+              <a href="../business-intelligence/data-and-methods.html">Read the data and methods →</a>
+            </article>
+            <article id="factory-review" class="factory-packet">
+              <h3>Qualify a condition for maintenance review</h3>
+              <p>The reviewer inspects the qualifying interval and its supporting records. A separate planner can stage a released work package for purchasing.</p>
+              <a href="../business-intelligence/machine-intelligence.html">Open the full machine workflow →</a>
+                </article>
+            <article id="factory-verify" class="factory-packet">
+              <h3>Verify execution independently</h3>
+              <p>A verifier reviews the completion packet in the work journal. Closure requires accepted work evidence.</p>
+              <a href="../business-intelligence/work-execution.html">Open work verification →</a>
+            </article>
+            <article id="factory-settle" class="factory-packet">
+              <h3>Trace authorized spend to settlement</h3>
+              <p>Purchasing records order and receipt. Finance matches and posts the invoice and records payment in the purchasing journal.</p>
+              <a href="../business-intelligence/connected-journey.html">Open the purchasing and invoice journey →</a>
+            </article>
+          </div>
         </div>
         <div class="factory-replay-data" hidden>
-          <div class="factory-replay-controls">
+          <div class="factory-replay-controls" id="factory-window">
             <label for="factory-cutoff">Observation cutoff <output id="factory-minute" for="factory-cutoff">Minute 10</output></label>
             <input id="factory-cutoff" type="range" min="0" max="30" value="10">
             <button type="button" id="factory-detection">Go to first detection</button>
             <p id="factory-interpretation" role="status"></p>
           </div>
-          <table class="factory-replay-table">
+          <div class="factory-replay-comparison">
+
+            <table class="factory-replay-table">
             <caption>Cooling pump operation and condition evidence</caption>
             <thead><tr><th scope="col">Evidence</th><th scope="col">Minute 9</th><th scope="col">Selected</th></tr></thead>
             <tbody id="factory-readings"></tbody>
-          </table>
+            </table>
+          </div>
           <details class="factory-replay-exclusions">
             <summary>Inspect excluded observations</summary>
             <p>The intake ledger covers the entire fictional snapshot, including records beyond the observation cutoff.</p>

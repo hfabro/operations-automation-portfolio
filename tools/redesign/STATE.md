@@ -93,3 +93,11 @@ Five-hour usage reached 5% remaining at consolidation, with 70% weekly remaining
 Reduced the replay introduction height so the range and first-detection control sit closer to the claim. Wired the scoped replay test into the normal Chromium job and the Firefox/WebKit matrix using the existing pinned Playwright install. Ran all three engine selections locally and refreshed the 390 px and 1440 px Edge captures in `tmp/`. Hosted execution is pending the integrated pilot draft PR. The architecture map and Amazon Ergo comparison remain open; compare the complete experience before beginning either separate experiment.
 
 Five-hour allowance reached 4%; weekly 69%. Verified resets December 2 21:16 CST and December 8 22:47 CST. Next session starts with the map and paired evidence flow. Keep test wiring, compact layout and production baseline.
+
+### Pilot increment 3 · integrated evidence map
+
+The Smart Factory pilot now pairs the cooling-pump replay with five linked stages, animated evidence dependencies on desktop, a compact mobile stage selector, a live episode comparison and separate native work-verification and expenditure journeys. The read-only analyzer, snapshot-wide exclusions and original Smart Factory routes remain in use. Reduced motion suppresses connector animation. Native stage anchors and evidence packets also work without script.
+
+Validation: scoped Chromium, Firefox and WebKit passed at 390 px light and 1440 px dark with reduced motion, including keyboard stage selection, Back, direct entry, first detection, reconciliation and no-script native links. Static validation passed. Compared actual 1440 px and 390 px Edge renders with Amazon Ergo's benchmark section. Moved the numeric outcome beside the headline after the first comparison and added a jump to the replay. The local evidence files are `tmp/factory-pilot-{1440,390}.jpg` and `tmp/factory-ergo-{1440,390}.jpg`; reference images stay out of Git.
+
+Next: use the pilot draft PR for exact-head validation and independent review. Develop capital and facility concepts on an independent research branch. Physical-device, native screen-reader and owner acceptance remain open. No production merge or deployment.
