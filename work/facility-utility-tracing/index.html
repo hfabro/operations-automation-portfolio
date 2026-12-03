@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff">
+  <title>Facility utility tracing | David H. Fabro</title><meta name="description" content="Trace fictional cooling dependencies and compare the impact of modeled service outages."><meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow"><meta property="og:title" content="Facility utility tracing"><meta property="og:description" content="Trace fictional cooling dependencies and compare the impact of modeled service outages."><meta property="og:type" content="article"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/facility-utility-tracing/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/facility-utility-tracing/"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><script src="../../scripts/theme.js?v=20261031.1"></script><link rel="stylesheet" href="../../styles.css?v=20260926.3"><link rel="stylesheet" href="../../assets/hubs.css?v=20261031.2"><script src="../../scripts/site-config.js" defer></script><script src="../../scripts/app.js?v=20261202.1" defer></script>
+<link rel="stylesheet" href="../../assets/polish.css?v=20261103.2">
+<link rel="stylesheet" href="../../assets/bi-discovery.css?v=20261115.1">
+<link rel="stylesheet" href="../../assets/showcase.css?v=20261201.3">
+<link rel="stylesheet" href="../../assets/decision-cases.css">
+<link rel="stylesheet" href="facility.css">
+<script type="module" src="facility.js"></script>
+</head><body class="hub-page showcase-page showcase-route showcase-case"><a class="skip-link" href="#main">Skip to main content</a><header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
+<main id="main" class="decision-case"><section class="hub-hero" id="top"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Facility utility tracing</li></ol></nav>
+      <p class="eyebrow">Independent fictional case / Utility tracing</p>
+      <h1>Which operations lose cooling?</h1>
+      <p class="hub-lead">A fault is reported on the machining branch. Trace its upstream dependencies, compare simulated isolation points, and identify which loads keep cooling. At Crossing A, determine which service runs above the cooling branch for Cell A.</p>
+    </div></section>
+<section id="workbench" class="container decision-body" aria-label="Decision workbench">
+    <noscript><p>The central station supplies both machining and packaging. Machining supplies Cell A and the wash skid; the packaging branch supplies Line B. In this fictional scenario, isolating the machining branch leaves Line B supplied.</p></noscript>
+    <section class="grid" id="decision-controls" hidden aria-label="Utility tracing and scenario model">
+      <div class="panel">
+        <h2>Choose an isolation scenario</h2>
+        <label for="station">Modeled isolation point</label>
+        <select id="station">
+          <option value="">All branches available</option>
+          <option value="machining">Machining branch</option>
+          <option value="packaging">Packaging branch</option>
+          <option value="header">Central station</option>
+        </select>
+        <p id="impact" class="decision" role="status"></p>
+        <p id="scenario-fit" class="muted"></p>
+        <a href="#facility-view">Jump to the supply diagram ↓</a>
+        <table>
+          <caption>Downstream load dependencies</caption>
+          <thead><tr><th scope="col">Load and supply path</th><th scope="col">Demand</th><th scope="col">Cooling</th></tr></thead>
+          <tbody id="loads"></tbody>
+        </table>
+      </div>
+      <div class="panel" id="facility-view">
+        <h2>Follow the modeled supply path</h2>
+        <div class="facility-controls" aria-label="View options">
+          <button type="button" id="plan" aria-pressed="true">2D plan</button>
+          <button type="button" id="spatial" aria-pressed="false">Angled schematic</button>
+          <button type="button" id="rotate" hidden>Rotate view</button>
+        </div>
+        <div id="facility-inspector">
+          <label for="inspect-asset">Inspect equipment or utility crossing</label>
+          <select id="inspect-asset"><option value="crossing">Crossing A · Cell A and tray</option></select>
+          <p id="asset-detail" aria-live="polite"></p>
+        </div>
+        <svg id="network" viewBox="0 0 610 395" role="img" aria-labelledby="network-title network-desc">
+          <title id="network-title">Fictional cooling supply dependencies</title>
+          <desc id="network-desc"></desc>
+          <g id="scene"></g>
+        </svg>
+        <p id="facility-key" class="muted">Blue shows supplied paths. Dashed cooling paths are downstream of the selected isolation. Amber marks the separate overhead tray.</p>
+      </div>
+    </section>
+    <section class="assumptions">
+      <h2>Model boundary</h2>
+      <p>Connected cooling loads use kW thermal (kWth). The values describe synthetic thermal loads. The utility graph shows one cooling supply source and three independent process loads. The model follows supply reachability and assumes each station isolates its downstream branch. Pressure, return piping, redundancy, interlocks, restart and procedure sequencing are outside its scope. This experience is for portfolio evaluation only.</p>
+    </section>
+  </section></main>
+<a class="back-to-top hub-back-to-top" data-back-to-top href="#top" aria-label="Back to top">↑</a><footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Independent fictional decision case.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer></body></html>

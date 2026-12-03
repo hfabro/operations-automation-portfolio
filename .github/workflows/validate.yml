@@ -77,6 +77,17 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
         run: node tools/test-browser.mjs
+      - name: Verify Smart Factory evidence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: chromium
+        run: node tools/test-smart-factory-evidence.cjs
+      - name: Verify Decision case discovery and model boundaries
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+        run: node tools/test-decision-cases.cjs
 
       - name: Verify gallery discovery and accessible presentation
         env:
@@ -146,6 +157,17 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           BROWSER_ENGINE: ${{ matrix.engine }}
         run: node tools/test-engine-compatibility.mjs
+      - name: Verify Smart Factory evidence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/test-smart-factory-evidence.cjs
+      - name: Verify Decision case discovery and model boundaries
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/test-decision-cases.cjs
       - name: Screen demo entry and expanded-help states
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

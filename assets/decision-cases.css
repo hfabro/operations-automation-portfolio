@@ -1,0 +1,42 @@
+.decision-case #workbench { padding-block: 1.25rem 3rem; scroll-margin-top: 104px; }
+.decision-case .grid:not([hidden]) { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1rem; }
+.decision-case .panel, .decision-case .assumptions { background: var(--surface-strong); border: 1px solid var(--line); padding: clamp(1rem, 2.4vw, 2rem); border-radius: .55rem; }
+.decision-case .assumptions { margin-top: 1rem; }
+.decision-case label { display: block; font-weight: 650; }
+.decision-case label output { display: block; color: var(--accent); font-size: 2rem; }
+.decision-case input[type=range] { width: 100%; height: 44px; margin: 0 0 1rem; accent-color: var(--accent); }
+.decision-case select, .decision-case button { min-height: 44px; max-width: 100%; font: inherit; color: inherit; background: var(--surface-strong); border: 1px solid var(--line); padding: .45rem .7rem; border-radius: .35rem; }
+.decision-case :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.decision-case .decision { font-weight: 750; border-top: 1px solid var(--line); padding-top: .75rem; }
+.decision-case .totals { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.decision-case .totals dd { margin: 0; font-size: clamp(1.35rem,3vw,2.3rem); color: var(--accent); font-weight: 750; }
+.decision-case svg { display: block; width: 100%; height: auto; }
+.decision-case svg text { fill: var(--muted); font-size: 16px; }
+.decision-case .plot-axis { stroke: var(--muted); }
+.decision-case .plot-guide { stroke: var(--line); stroke-dasharray: 5 4; }
+.decision-case .plot-series { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.decision-case .plot-active { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.decision-case .plot-mark { fill: var(--accent); }
+.decision-case table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.decision-case caption { text-align: left; font-weight: 750; }
+.decision-case th, .decision-case td { border-bottom: 1px solid var(--line); padding: .4rem .2rem; text-align: right; }
+.decision-case th:first-child { text-align: left; }
+.decision-case tr[aria-current] { color: var(--accent); font-weight: 750; }
+@media (max-width: 750px) {
+.decision-case .grid:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+}
+
+.decision-case .plot-series, .decision-case .series-legend li { --series-ink: var(--muted); }
+.decision-case .series-100 { --stroke-pattern: 2 4; --swatch-style: dotted; }
+.decision-case .series-250 { --stroke-pattern: 8 5; --swatch-style: dashed; }
+.decision-case .series-500 { --stroke-pattern: none; --swatch-style: solid; }
+.decision-case .plot-series { stroke: var(--series-ink); stroke-dasharray: var(--stroke-pattern); }
+.decision-case .plot-active { stroke: var(--accent); }
+.decision-case .series-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; padding: 0; list-style: none; font-size: .85rem; }
+.decision-case .series-legend li::before { content: ""; display: inline-block; width: 1.4rem; margin-right: .35rem; border-top: 2px var(--swatch-style) var(--series-ink); vertical-align: middle; }
+.decision-case .component-bar { display: flex; height: .8rem; margin-bottom: .5rem; background: var(--surface); }
+.decision-case .component-0 { --component-ink: #5588ef; }
+.decision-case .component-1 { --component-ink: #6d7e99; }
+.decision-case .component-2 { --component-ink: #b7803e; }
+.decision-case .component-bar i { background: var(--component-ink); }
+.decision-case #cost-components th::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; background: var(--component-ink); }
