@@ -1,22 +1,6 @@
 /* Shared editorial components for portfolio discovery. */
 body.showcase-page,
 :root:has(> body[data-bi-page="index.html"]) {
-  --bg: var(--brand-canvas);
-  --surface: var(--brand-surface);
-  --surface-strong: var(--brand-raised);
-  --ink: var(--brand-ink);
-  --muted: var(--brand-muted);
-  --line: var(--brand-line);
-  --accent: var(--brand-accent);
-  --accent-dark: var(--brand-accent);
-  --accent-soft: var(--brand-tint);
-  --green: var(--brand-accent);
-  --green-soft: var(--brand-tint);
-  --paper: var(--brand-raised);
-  --soft: var(--brand-tint);
-  --inverse-bg: var(--brand-inverse);
-  --inverse-muted: var(--brand-inverse-muted);
-  --inverse-ink: var(--brand-inverse-ink);
   --container: min(1220px, calc(100% - clamp(2.25rem, 7vw, 6rem)));
 }
 .showcase-section { padding-block: clamp(3.25rem, 7.5vw, 6.5rem); }

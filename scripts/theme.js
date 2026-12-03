@@ -7,9 +7,6 @@
   var theme = stored === "light" || stored === "dark" ? stored : preferred;
   var shellOnly = document.currentScript && document.currentScript.dataset.themeScope === "brand";
   document.documentElement.dataset[shellOnly ? "brandTheme" : "theme"] = theme;
-  var chrome = document.querySelectorAll('meta[name="theme-color"]');
-  if (chrome.length === 2) {
-    var color = chrome[theme === "dark" ? 0 : 1].content;
-    chrome.forEach(function (entry) { entry.content = color; });
-  }
+  var chrome = document.querySelector('meta[name="theme-color"][data-dark]');
+  if (chrome && theme === "dark") chrome.content = chrome.dataset.dark;
 })();

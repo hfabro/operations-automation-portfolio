@@ -19,6 +19,7 @@ The portfolio is a working, browser-only presentation. Company scenarios use fic
 | Responsibility | Authoritative source or procedure |
 | --- | --- |
 | Shared portfolio navigation, theme and interactions | [scripts/app.js](scripts/app.js), [styles.css](styles.css) and the page-specific assets described below |
+| Portfolio visual design | The brand tokens in [styles.css](styles.css), [design projection](tools/design-system/brand.mjs) and [design validation](tools/design-system/VALIDATION.md) |
 | Seven generated system pages | [tools/build-system-pages.mjs](tools/build-system-pages.mjs); preserve each system's application logic when regenerating its framing |
 | BI interfaces, rules and scenario fixtures | [tools/bi-prototype/preview/](tools/bi-prototype/preview/); [tools/build-bi-pages.mjs](tools/build-bi-pages.mjs) generates the public BI pages |
 | BI source/output boundaries and route catalog | [Projection contract](tools/bi-prototype/PUBLIC-PROJECTION-2026-11-15.md), the generator's `BI_PAGES`, and generated [manifest](tools/bi-public-manifest.json) |
