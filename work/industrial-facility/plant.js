@@ -309,5 +309,5 @@ window.addEventListener('pagehide', () => {
   if (scene || loading) setMode('plan',false);
 });
 readURL();
-app.hidden = false;
 refresh();
+app.inert = false;
