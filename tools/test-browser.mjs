@@ -184,7 +184,8 @@ try {
     const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
     const fallback=await noJs.newPage();
     await fallback.goto(base+'/work/');
-    assert.equal(await fallback.locator('[data-work-kind]:visible').count(),15);
+    assert.equal(await fallback.locator('[data-work-kind]:visible').count(),16);
+    assert.ok(await fallback.getByRole('link',{name:'Open planning studio'}).isVisible());
     assert.equal(await fallback.locator('[data-work-controls]').isVisible(),false);
     await fallback.goto(base+'/work/facilities-decision-support/');
     assert.equal(await fallback.locator('.decision-lab details').count(),3);
