@@ -22,3 +22,4 @@ work/industrial-facility/scene.bundle.js whitespace=-blank-at-eol,-space-before-
 work/industrial-facility/THREE-LICENSE.txt text eol=lf
 work/workplace-planning/scene.bundle.js whitespace=-blank-at-eol,-space-before-tab
 work/workplace-planning/THREE-LICENSE.txt text eol=lf
+work/workplace-planning/layout-*.json text eol=lf
