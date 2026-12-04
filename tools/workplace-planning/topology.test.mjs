@@ -165,3 +165,54 @@ test('The real draft evaluator applies conceptual count gates, no price and fixe
   assert.ok(floor.financial);
   assert.equal(analysis.next.id, 'relocate');
 });
+
+test('V3 canonical bytes, geometry-only edits and verified legacy and architectural parents', async () => {
+  const { architecturalVersion, createArchitecturalLayoutDocument: create, createLayoutDocument: legacy,
+    getAnchor, readArchitecturalLayoutDocument: read, readLayoutDocument, serializeLayout } =
+    await import('../../work/workplace-planning/exchange.js');
+  const anchor = await getAnchor(floor.id, architecturalVersion);
+  const inputs = [floor.id, floor.objects, fixture.scenario, { title: 'Architectural concept' }];
+  const parent = await legacy(...inputs);
+  const original = await create(...inputs, baselineTopology, parent);
+  assert.equal(original.parentFingerprint, parent.fingerprint);
+  assert.notEqual(original.baseFingerprint, parent.baseFingerprint);
+  assert.equal(original.baseFingerprint, anchor.baseFingerprint);
+  assert.deepEqual(original.lockedContext.spaces, parent.lockedContext.spaces);
+  const lookup = fingerprint => [parent, original].find(item => item.fingerprint === fingerprint);
+  const parsed = await read(serializeLayout(original), lookup);
+  assert.equal(parsed.ancestry, 'verified');
+  assert.equal(serializeLayout(parsed.document), serializeLayout(original));
+  assert.equal((await read(serializeLayout(original))).ancestry, 'unverified');
+
+  const external = JSON.parse(serializeLayout(original));
+  delete external.fingerprint;
+  external.parentFingerprint = original.fingerprint;
+  external.topology.divider.xMm = 23500;
+  external.topology.spineOpenings.reverse();
+  const edited = await read(JSON.stringify(external), lookup);
+  assert.equal(edited.ancestry, 'verified');
+  assert.notEqual(edited.document.fingerprint, original.fingerprint);
+  assert.deepEqual(edited.document.objects, original.objects);
+  assert.deepEqual(edited.document.topology, moved);
+  assert.equal((await create(...inputs, moved, edited.document)).fingerprint, edited.document.fingerprint);
+  const restored = await create(...inputs, baselineTopology, edited.document);
+  assert.equal(restored.schemaVersion, architecturalVersion);
+  assert.equal(restored.parentFingerprint, edited.document.fingerprint);
+  await assert.rejects(() => legacy(...inputs, edited.document), /retain its topology/);
+  await assert.rejects(() => readLayoutDocument(serializeLayout(original)), /version 1 or 2/);
+
+  const altered = structuredClone(original);
+  altered.topology.divider.xMm = 23500;
+  await assert.rejects(() => read(JSON.stringify(altered)), /Content differs/);
+  delete altered.fingerprint;
+  altered.topology.divider.thicknessMm = 200;
+  await assert.rejects(() => read(JSON.stringify(altered)), /divider/);
+  delete altered.topology.divider.thicknessMm;
+  altered.lockedContext.structuralProfile.wallHeightMm = 3000;
+  await assert.rejects(() => read(JSON.stringify(altered)), /lockedContext/);
+  await assert.rejects(() => read(serializeLayout(original), () => ({ ...parent, proposal: { title: 'Tampered' } })),
+    /Content differs/);
+  await assert.rejects(() => read(serializeLayout(original).replace('"topology": {', '"topology": null, "topology": {')),
+    /duplicate/i);
+  assert.throws(() => getAnchor('relocate', architecturalVersion), /only on Reconfigure/);
+});

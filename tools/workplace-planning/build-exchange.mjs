@@ -1,8 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fixture } from '../../work/workplace-planning/fixture.js';
 import { allowsCatalog, applyCommand, catalog, isDeskZone, legacyCatalog, referenceDesks, rotations } from '../../work/workplace-planning/spatial.js';
-import { conventions, createLayoutDocument, dataset, expandedVersion, getAnchor, limits, objectFields, objectLimit,
-  readLayoutDocument, serializeLayout, version } from '../../work/workplace-planning/exchange.js';
+import { architecturalVersion, conventions, createArchitecturalLayoutDocument, createLayoutDocument, dataset, expandedVersion, getAnchor, limits, objectFields, objectLimit,
+  readArchitecturalLayoutDocument, readLayoutDocument, serializeLayout, version } from '../../work/workplace-planning/exchange.js';
 
 const root = new URL('../../work/workplace-planning/', import.meta.url);
 const entries = await Promise.all(fixture.layouts.map(layout => getAnchor(layout.id)));
@@ -71,8 +71,49 @@ const example = await createLayoutDocument('reconfigure', objects, fixture.scena
 const sample = serializeLayout(example);
 await readLayoutDocument(sample);
 
+const { identity: identityV3, baseFingerprint: baseV3, objects: baselineObjects } = await getAnchor('reconfigure', architecturalVersion);
+const propertiesV3 = {
+  ...expandedSchema.properties,
+  ...consts({ ...identityV3, baseFingerprint: baseV3 }),
+  topology: record({
+    divider: { anyOf: [{ type: 'null' }, record({ xMm: integer(20000, 27000) })] },
+    spineOpenings: { type: 'array', minItems: 1, maxItems: 2, items: record({
+      id: { enum: identityV3.lockedContext.structuralProfile.spineOpeningSlots },
+      startXMm: integer(17000, 30000), widthMm: integer(900, 1200)
+    }) }
+  })
+};
+const schemaV3 = {
+  $schema: schema.$schema,
+  title: 'Larkspur portable workplace layout v3',
+  description: 'Fictional Reconfigure architecture. The Studio checks final room coverage, door setbacks and overlap, wall and furniture clearance, and exact revision integrity beyond this schema.',
+  ...record(propertiesV3, Object.keys(propertiesV3).filter(key => key !== 'fingerprint')),
+  $defs: structuredClone(expandedSchema.$defs)
+};
+schemaV3.$defs.workstation.properties.spaceId.enum.push('s2-meeting-ab');
+for (const rule of schemaV3.$defs.workstation.allOf) {
+  if (catalog[rule.if.properties.catalogId.const].kind === 'meeting') {
+    rule.then.properties.spaceId.enum.push('s2-meeting-ab');
+  }
+}
+// Explicit independent sample coordinates in whole mm, using the released 136 desks.
+const topologyExample = {
+  divider: { xMm: 23500 },
+  spineOpenings: [
+    { id: 'spine-a', startXMm: 20500, widthMm: 1000 },
+    { id: 'spine-b', startXMm: 26500, widthMm: 1000 }
+  ]
+};
+const exampleV3 = await createArchitecturalLayoutDocument('reconfigure', baselineObjects, fixture.scenario,
+  { title: 'Move the meeting divider 500 mm west' }, topologyExample);
+const sampleV3 = serializeLayout(exampleV3);
+await readArchitecturalLayoutDocument(sampleV3);
+
+
+
 for (const [name, text] of [['layout-schema.json', JSON.stringify(schema, null, 2) + '\n'], ['layout-example.json', sample],
-  ['layout-schema-v2.json', JSON.stringify(expandedSchema, null, 2) + '\n']]) {
+  ['layout-schema-v2.json', JSON.stringify(expandedSchema, null, 2) + '\n'],
+  ['layout-schema-v3.json', JSON.stringify(schemaV3, null, 2) + '\n'], ['layout-example-v3.json', sampleV3]]) {
   const url = new URL(name, root);
   if (process.argv.includes('--check')) {
     if (await readFile(url, 'utf8') !== text) throw new Error('Stale layout exchange projection: ' + name);

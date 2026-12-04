@@ -6,7 +6,7 @@ export const topologyRevision = 'larkspur-reconfigure-topology-r1';
 const base = fixture.layouts.find(layout => layout.id === 'reconfigure');
 const roomIds = Object.freeze(['meeting-a', 'meeting-b']);
 const mergedId = 's2-meeting-ab';
-const openingIds = Object.freeze(['spine-a', 'spine-b']);
+export const openingIds = Object.freeze(['spine-a', 'spine-b']);
 const band = Object.freeze({ left: 17000, right: 30000, top: 16000, bottom: 30000 });
 const halfWallMm = 60;
 const wallHeightMm = 2700;
@@ -54,6 +54,12 @@ export const baselineTopology = Object.freeze({
   spineOpenings: Object.freeze(roomSource.map((space, index) => Object.freeze(sourceOpening(space, index))))
 });
 
+export const structuralProfile = Object.freeze({
+  revision: topologyRevision, units: 'mm', band, wallThicknessMm: 120, wallHeightMm,
+  dividerRangeXMm: Object.freeze([20000, 27000]), spineOpeningSlots: openingIds,
+  openingWidthRangeMm: Object.freeze([900, 1200]), openingSetbackMm: jambMm,
+  baseline: baselineTopology
+});
 function roomBounds(divider) {
   if (!divider) return [{ ...band, id: mergedId }];
   return [{ ...band, right: divider.xMm, id: roomIds[0] }, { ...band, left: divider.xMm, id: roomIds[1] }];
