@@ -14,13 +14,13 @@ const { company, sites, workflow, roles, levels } = catalog;
 const hall = sites.find(site => site.key === 'hall');
 
 const siteCards = sites.map(site => `<li>
-          <a class="enterprise-site" href="${href(site.link.url)}" aria-labelledby="${site.key}-title ${site.key}-action">
+          <a class="enterprise-site" href="${href(site.link.url)}">
             <span class="showcase-label">${text(site.role)}</span>
-            <h3 id="${site.key}-title">${text(site.name)}</h3>
+            <h3>${text(site.name)}</h3>
             <span class="enterprise-place">${text(site.place)}</span>
             <span>${text(site.task)}</span>
             <span class="enterprise-proof">${text(site.evidence)}</span>
-            <span class="enterprise-action" id="${site.key}-action">${text(site.link.label)} <span aria-hidden="true">↗</span></span>
+            <span class="enterprise-action">${text(site.link.label)} <span aria-hidden="true">↗</span></span>
           </a>
         </li>`).join('\n        ');
 
