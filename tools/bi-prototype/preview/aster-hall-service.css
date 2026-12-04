@@ -1,3 +1,4 @@
+:root { background-color: var(--brand-canvas); }
 .hall-service { max-width: 70rem; margin: auto; padding: 0 1rem 3rem; }
 .hall-intro { padding: clamp(1.5rem, 5vw, 4rem) 0 1rem; max-width: 55rem; }
 .hall-intro h1 { font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.08; margin-block: .35em; }
@@ -8,7 +9,13 @@
 .hall-panel dt { font-weight: 650; }
 .hall-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
 .hall-service button, .hall-service select { min-height: 44px; max-width: 100%; }
-.hall-service button { overflow-wrap: anywhere; }
+.hall-service button {
+  border: 1px solid var(--brand-control-line); border-radius: .35rem; padding: .4rem .8rem;
+  background: var(--brand-raised); color: var(--brand-ink); font: inherit; overflow-wrap: anywhere;
+}
+.hall-service button:enabled:hover { border-color: var(--brand-accent); background: var(--brand-tint); cursor: pointer; }
+.hall-service button:disabled { color: var(--brand-muted); background: var(--brand-surface); }
+.hall-service select { background: var(--brand-raised); color: var(--brand-ink); }
 .hall-service button:focus-visible, .hall-service summary:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 #hall-preview { width: min(34rem, calc(100% - 2rem)); border: 1px solid var(--brand-line); border-radius: .6rem; padding: 1.25rem; background: var(--brand-raised); color: var(--brand-ink); }
 #hall-preview::backdrop { background: rgb(0 0 0 / .55); }

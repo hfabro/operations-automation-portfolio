@@ -302,7 +302,7 @@ Phone/tablet modes use a bounded, keyboard-focusable main scrollport in `assets/
 
 ## Connected Business Intelligence
 
-The published Business Intelligence collection has sixteen generated routes: the `/business-intelligence/` landing page and fifteen related views. `BI_PAGES` in `tools/build-bi-pages.mjs` is the authoritative route catalog; the generated `tools/bi-public-manifest.json` records its projection. Public pages are generated from the validated canonical simulation source; do not maintain a separate copy of their business rules. `node tools/test-bi-page-build.mjs` verifies output/source consistency and safe rebuild behavior.
+The published Business Intelligence collection has seventeen generated routes, including the separate Aster Works CA-01 service case. `BI_PAGES` in `tools/build-bi-pages.mjs` is the authoritative route catalog. The generated `tools/bi-public-manifest.json` records its projection. `node tools/test-bi-page-build.mjs` verifies output/source consistency and safe rebuild behavior.
 
 Home, Demos, Work and Smart Factory provide native discovery cards, and shared navigation includes Business Intelligence. The existing Work library and demo URLs remain intact. Shared theme preferences and project-relative routes are verified by `node tools/test-bi-public.mjs` through the restricted loopback server, using an existing Playwright/axe installation configured through the documented environment variables.
 

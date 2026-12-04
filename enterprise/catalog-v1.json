@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e2a-r1",
+  "revision": "e2-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -253,7 +253,7 @@
         "ASTER-HALL-CA01-20261014-R1",
         "ASTER-HALL-CA01-POLICY-1"
       ],
-      "grain": "Reviewed condition, requisition, approved purchase and source allocation.",
+      "grain": "Reviewed condition, requisition, purchase, receipt, invoice, work version and independent verification.",
       "measures": [
         "Discharge temperature in °C",
         "USD net cents and accepted whole units"

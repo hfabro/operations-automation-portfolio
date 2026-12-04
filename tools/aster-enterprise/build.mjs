@@ -98,7 +98,7 @@ const html = `<!doctype html>
       <ul class="enterprise-sites" aria-label="Site directory">
         ${siteCards}
       </ul>
-      <p>Manufacturing hall · Governed handoff. ${link(hallService, 'showcase-link')} for a separate inspected condition, requisition and approved purchase.</p>
+      <p>Manufacturing hall · Governed handoff. ${link(hallService, 'showcase-link')} to trace a scoped purchase, independent service verification and reconciled evidence.</p>
     </section>
 
     <section class="enterprise-workflow" id="workflow" aria-labelledby="workflow-title">

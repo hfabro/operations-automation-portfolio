@@ -67,7 +67,7 @@ const families = [
     {siteId:sites[0].id,mapping:'confirmed',controls:['asset, layer, service, outage, view query on the hall','Plan, angled and optional 3D views','Utility isolation and crossing selection']}),
   family('hall-service','CA-01 governed service journey',['aster-hall-policy.js','aster-hall-service.js','journey-rules.js','report-model.js'].map(bi),
     'One fictional compressor service package at the Aster manufacturing hall.',
-    ['ASTER-HALL-CA01-20261014-R1','ASTER-HALL-CA01-POLICY-1'],'Reviewed condition, requisition, approved purchase and source allocation.',
+    ['ASTER-HALL-CA01-20261014-R1','ASTER-HALL-CA01-POLICY-1'],'Reviewed condition, requisition, purchase, receipt, invoice, work version and independent verification.',
     ['Discharge temperature in °C','USD net cents and accepted whole units'],
     {siteId:sites[0].id,mapping:'confirmed',journals:['hall-service'],dependencies:['facility-model'],
       controls:['Explicit role, revision preview and confirmation']}),
@@ -256,7 +256,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e2a-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e2-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   policy:'Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable.',

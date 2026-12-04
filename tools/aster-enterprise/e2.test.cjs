@@ -10,6 +10,8 @@ const M = require(prefix + 'management-scenarios.js');
 const sha = value => createHash('sha256').update(value).digest('hex');
 const act = (state, action) => S.dispatch(state, S.preview(state, action, S.roles[action]).command);
 const flow = (...actions) => actions.reduce(act, S.create());
+const accepted = ['release','stage','approve','receive-first','invoice','receive-second'];
+const observations = version => S.workEvidence[version - 1].samples.map(row => row.id);
 
 test('Released Lakeside empty and management bytes retain their legacy checkpoints and projection', () => {
   const checkpoint = J.serialize(M.example().purchasing);
@@ -68,4 +70,73 @@ test('Duplicate, stale and failed writes preserve confirmed state and unrelated 
   assert.throws(() => S.commit({ ...storage, setItem: () => { throw Error('storage quota'); } }, confirmed, stage), /quota/);
   assert.deepEqual(S.load(storage), confirmed);
   assert.equal(values.get('portfolio-phase2-connected-v1'), 'unchanged');
+});
+
+test('Independent CA-01 receipt, posting, payment and work oracles reconcile at each stage', () => {
+  let current = flow(...accepted.slice(0,3));
+  const totals = () => {
+    const row = S.report(current).costRows[0];
+    return [row.openCommitment,row.receivedUninvoiced,row.invoiced,row.unpaid,row.paid];
+  };
+  assert.deepEqual(totals(), [48000,0,0,0,0]);
+  current = act(current,'receive-first');
+  assert.deepEqual(totals(), [48000,24000,0,0,0]);
+  current = act(current,'invoice');
+  assert.equal(current.purchasing.documents[0].status,'Held');
+  assert.match(current.purchasing.documents[0].evaluations.at(-1).reasons.join(' '),/receipt|acceptance/i);
+  assert.throws(() => act(current,'post'), /prerequisites/);
+  assert.throws(() => act(current,'pay'), /prerequisites/);
+  assert.throws(() => act(current,'perform'), /prerequisites/);
+  current = act(current,'receive-second');
+  assert.equal(current.purchasing.documents[0].status,'Ready');
+  assert.deepEqual(totals(),[48000,48000,0,0,0]);
+  assert.equal(act(current,'perform').work.length,1);
+  current = act(current,'post');
+  assert.deepEqual(totals(),[0,0,48000,48000,0]);
+  current = act(current,'authorize');
+  assert.deepEqual(totals(),[0,0,48000,48000,0]);
+  current = act(current,'pay');
+  assert.deepEqual(totals(),[0,0,48000,0,48000]);
+  assert.equal(S.evidenceReport(current).latestVerified,0);
+  current = act(current,'perform');
+  assert.equal(S.evidenceReport(current).latestVerified,0);
+  current = S.dispatch(current,S.preview(current,'verify',S.roles.verify,observations(1)).command);
+  const report = S.evidenceReport(current);
+  assert.equal(report.latestVerified,1);
+  assert.deepEqual(totals(),[0,0,48000,0,48000]);
+  assert.equal(report.work[0].poLineId,report.finances.costRows[0].lineId);
+  assert.deepEqual(report.work[0].receiptIds, report.receipts.map(receipt=>receipt.id));
+  assert.deepEqual(report.verificationSources.map(row=>row.celsius),[85,86]);
+  assert.deepEqual(S.restore(S.serialize(current)),current);
+});
+
+test('Verifier role and evidence gates remain independent and rework appends a work version', () => {
+  const first = flow(...accepted,'perform');
+  for (const ids of [[],[observations(1)[0],observations(1)[0]], ...[
+    'CA01-WATCH-02','CA01-UNQUALIFIED','CA01-OTHER-DUTY','CA01-ABOVE-WATCH','CA01-TOO-LATE',
+  ].map(id=>[observations(1)[0],id])]) {
+    assert.throws(()=>S.preview(first,'verify',S.roles.verify,ids), /verification|observations/i);
+  }
+  assert.throws(()=>S.preview(first,'verify',S.roles.perform,observations(1)),/actor/);
+  const returned = act(first,'return'), replay = act(returned,'perform');
+  assert.equal(replay.work[0].status,'returned');
+  assert.throws(()=>S.preview(replay,'verify',S.roles.verify,observations(1)),/post-work/);
+  const done = S.dispatch(replay,S.preview(replay,'verify',S.roles.verify,observations(2)).command);
+  assert.deepEqual(done.work.map(work=>work.status),['returned','verified']);
+  assert.equal(S.evidenceReport(done).latestVerified,1);
+  assert.throws(()=>act(done,'return'),/prerequisites/);
+});
+
+test('Native matching holds unsupported supplier, price and currency and rejects receipt overrun', () => {
+  const engine = J.forProfile(H.id);
+  const base = flow(...accepted.slice(0,4)).purchasing;
+  const line = base.erp.lines[0];
+  const issue = { poLineId:line.id,documentId:'ASTER-CA01-BAD',supplierId:H.supplier,number:'ASTER-CA01-TEST',quantity:1,priceCents:24000,currency:'USD' };
+  for (const change of [{supplierId:'SYN-SUP-01'},{priceCents:25000},{currency:'CAD'}]) {
+    const next = engine.dispatch(base,{id:'mismatch',type:'import',actor:'AP',payload:{...issue,...change}});
+    assert.equal(next.documents[0].status,'Held');
+  }
+  for (const [quantity,receiptReference] of [[2,'NEW'],[1,'ASTER-CA01-ACCEPT-01'],[.5,'FRACTIONAL']]) {
+    assert.throws(()=>engine.dispatch(base,{id:'receipt',type:'receive',actor:'Receiving',payload:{poLineId:line.id,quantity,receiptReference}}), /quantity|already recorded/);
+  }
 });

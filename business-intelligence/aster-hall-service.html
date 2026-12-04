@@ -32,13 +32,20 @@
   <section class="hall-intro">
     <p class="eyebrow">Aster manufacturing hall · Fictional service case</p>
     <h1>CA-01 compressor service</h1>
-    <p>Review a discharge temperature watch, decide whether to release a service package, and trace the approved purchase from the asset to its cost allocation.</p>
+    <p>Review the temperature watch, follow the purchase through receipt and payment, then verify the fictional service work independently.</p>
     <p><a href="../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a> · <a href="../enterprise/">Aster Works overview</a></p>
     <label for="hall-role">Demonstration role</label>
     <select id="hall-role">
       <option>Maintenance reviewer</option><option>Requester</option><option>Purchasing approver</option>
+      <option>Receiving</option><option>AP</option><option>Payment approver</option><option>Treasury</option>
+      <option>Service technician</option><option>Maintenance verifier</option>
     </select>
     <p id="hall-status" role="status">Loading the service workspace.</p>
+    <p id="hall-next"></p>
+    <nav class="hall-actions" aria-label="CA-01 case sections">
+      <a href="#condition-heading">Condition</a><a href="#purchase-heading">Purchase</a><a href="#receipt-heading">Receipt and invoice</a>
+      <a href="#work-heading">Work</a><a href="#report-heading">Evidence</a><a href="#session-heading">Recovery</a>
+    </nav>
   </section>
   <section class="hall-panel" aria-labelledby="condition-heading">
     <h2 id="condition-heading">Condition and disposition</h2>
@@ -64,12 +71,47 @@
       <button type="button" data-action="stage" disabled>Preview service requisition</button>
       <button type="button" data-action="approve" disabled>Review PO approval</button>
     </div>
+  </section>
+  <section class="hall-panel" aria-labelledby="receipt-heading">
+    <h2 id="receipt-heading">Receiving and invoice controls</h2>
+    <p>Accept one unit and capture the two-unit invoice. Its missing receipt holds posting. Accept the second unit to release the hold. Posting, payment authorization and settlement each require confirmation.</p>
+    <div class="hall-actions">
+      <button type="button" data-action="receive-first" disabled>Accept first unit</button>
+      <button type="button" data-action="invoice" disabled>Capture two-unit invoice</button>
+      <button type="button" data-action="receive-second" disabled>Accept second unit</button>
+      <button type="button" data-action="post" disabled>Post invoice</button>
+      <button type="button" data-action="authorize" disabled>Authorize payment</button>
+      <button type="button" data-action="pay" disabled>Record settlement</button>
+    </div>
+    <p id="hall-hold" role="status"></p>
+  </section>
+  <section class="hall-panel" aria-labelledby="work-heading">
+    <h2 id="work-heading">Service and independent verification</h2>
+    <p>The technician can record work once both units are accepted. A separate verifier can accept the comparable observations or return the work. Paying the invoice leaves this work decision open.</p>
+    <p id="hall-observations">Post-work observations appear after the technician records a work version.</p>
+    <div class="hall-actions">
+      <button type="button" data-action="perform" disabled>Record performed work</button>
+      <button type="button" data-action="verify" disabled>Accept verification</button>
+      <button type="button" data-action="return" disabled>Return for rework</button>
+    </div>
+  </section>
+  <section class="hall-panel" aria-labelledby="report-heading">
+    <h2 id="report-heading">Reconciled CA-01 evidence</h2>
+    <p>These are scoped net USD measures for this fictional work package. Received, not invoiced is already part of open commitment. Posted value equals unpaid plus settled.</p>
     <dl id="hall-totals" aria-label="CA-01 cost and workflow evidence"></dl>
+    <p id="hall-lineage"></p>
+    <button id="hall-report" type="button" disabled>Download evidence report</button>
   </section>
   <section class="hall-panel" aria-labelledby="session-heading">
     <h2 id="session-heading">Service journal</h2>
     <p>Choose the simulated role for each action. This tab keeps a journal dedicated to the CA-01 case.</p>
     <ol id="hall-trail" aria-label="Confirmed service actions"></ol>
+    <div class="hall-actions">
+      <button id="hall-download" type="button" disabled>Download checkpoint</button>
+      <button id="hall-reset" type="button" disabled>Reset this service case</button>
+    </div>
+    <label for="hall-file">Restore an exact CA-01 checkpoint</label>
+    <input id="hall-file" type="file" accept=".json,application/json" disabled>
   </section>
   <dialog id="hall-preview" aria-labelledby="hall-preview-heading">
     <h2 id="hall-preview-heading">Confirm service action</h2>
