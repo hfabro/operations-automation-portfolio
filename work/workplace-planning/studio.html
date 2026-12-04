@@ -87,7 +87,7 @@
               </figure>
               <figure class="scene-figure" id="scene-view" hidden>
                 <div id="spatial-canvas" class="spatial-canvas"></div>
-                <figcaption>Architectural concept · wall heights are illustrative.</figcaption>
+                <figcaption id="scene-caption">Architectural concept · wall heights are illustrative.</figcaption>
                 <div class="scene-tools">
                   <div class="layout-actions" role="group" aria-label="Camera framing">
                     <button type="button" class="plan-secondary" data-camera="frame">Frame floor</button>
@@ -124,19 +124,26 @@
           </section>
           <aside class="layout-inspectors" aria-label="Layout inspection">
             <section class="plan-surface" aria-labelledby="desk-title">
-              <h3 id="desk-title">Workstations</h3>
-              <div class="plan-field"><label for="desk-object">Select a workstation</label><select id="desk-object"></select></div>
+              <h3 id="desk-title">Furniture editor</h3>
+              <div class="plan-field"><label for="desk-object">Select a layout object</label><select id="desk-object"></select></div>
+              <div class="layout-actions" id="selection-actions" hidden>
+                <button type="button" class="plan-secondary" id="group-mode" aria-pressed="false">Build a group</button>
+              </div>
               <dl id="desk-detail" class="plan-zone-detail" hidden></dl>
+              <div class="catalog-control" id="catalog-control" hidden>
+                <div class="plan-field"><label for="furniture-catalog">Furniture catalog</label><select id="furniture-catalog"></select></div>
+                <p class="layout-note" id="catalog-dimensions"></p>
+              </div>
               <div class="layout-actions" id="desk-actions" hidden>
                 <button type="button" class="plan-secondary" id="add-desk">Add workstation</button>
-                <button type="button" class="plan-secondary" id="copy-desk">Duplicate desk</button>
+                <button type="button" class="plan-secondary" id="copy-desk">Duplicate selected</button>
                 <button type="button" class="plan-secondary" id="rotate-desk">Rotate 90°</button>
-                <button type="button" class="plan-secondary" id="remove-desk">Remove desk</button>
+                <button type="button" class="plan-secondary" id="remove-desk">Remove selected</button>
               </div>
               <form id="desk-form" hidden novalidate>
                 <p id="placement-title"></p>
                 <div class="placement-fields">
-                  <div class="plan-field"><label for="desk-zone">Desk zone</label><select id="desk-zone"></select></div>
+                  <div class="plan-field"><label for="desk-zone">Placement zone</label><select id="desk-zone"></select></div>
                   <div class="plan-field"><label for="desk-rotation">Rotation</label><select id="desk-rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
                   <div class="plan-field"><label for="desk-x">Center X (mm)</label><input id="desk-x" type="number" step="1" required></div>
                   <div class="plan-field"><label for="desk-y">Center Y (mm)</label><input id="desk-y" type="number" step="1" required></div>
@@ -146,6 +153,27 @@
                   <button type="button" class="plan-secondary" id="cancel-placement" hidden>Cancel placement</button>
                 </div>
               </form>
+              <section class="group-editor" id="group-editor" aria-labelledby="group-title" hidden>
+                <h4 id="group-title">Group selection</h4>
+                <p class="layout-note" id="group-count"></p>
+                <details id="group-members"><summary>Selected objects</summary><ul id="group-list"></ul></details>
+                <div id="group-transforms" hidden>
+                  <div class="plan-field"><label for="group-pivot">Rotation pivot</label><select id="group-pivot">
+                    <option value="bounds">Center of selection bounds</option><option value="active">Active object center</option>
+                  </select></div>
+                  <p class="layout-note" id="group-pivot-position"></p>
+                  <div class="placement-fields">
+                    <div class="plan-field"><label for="group-x">X offset (mm)</label><input id="group-x" type="number" step="1" value="0"></div>
+                    <div class="plan-field"><label for="group-y">Y offset (mm)</label><input id="group-y" type="number" step="1" value="0"></div>
+                  </div>
+                  <div class="layout-actions">
+                    <button class="plan-primary" type="button" id="group-move">Move group</button>
+                    <button class="plan-secondary" type="button" id="group-rotate">Rotate group 90°</button>
+                    <button class="plan-secondary" type="button" id="group-copy">Duplicate group</button>
+                    <button class="plan-secondary" type="button" id="group-remove">Remove group</button>
+                  </div>
+                </div>
+              </section>
               <p id="edit-status" class="layout-note" role="status" aria-atomic="true"></p>
             </section>
             <section class="plan-surface plan-inspector" aria-labelledby="inspector-title">
@@ -159,7 +187,7 @@
         <section id="draft-comparison" class="plan-surface draft-review" aria-labelledby="draft-heading" hidden>
           <h3 id="draft-heading">Draft compared with built-in layout</h3>
           <div id="draft-metrics" class="draft-metrics"></div>
-          <details><summary>Workstation changes</summary><div id="draft-diff"></div></details>
+          <details><summary>Object changes</summary><div id="draft-diff"></div></details>
         </section>
         <details id="layout-exchange" class="plan-surface layout-guide">
           <summary>Portable layout exchange</summary>
@@ -168,8 +196,10 @@
             <button id="export-layout" class="plan-primary" type="button">Export layout JSON</button>
             <button id="import-layout" class="plan-secondary" type="button" aria-haspopup="dialog">Import alternative</button>
             <a class="plan-secondary" href="layout-schema.json" download>Download JSON schema</a>
+            <a class="plan-secondary" href="layout-schema-v2.json" download>Download v2 furniture schema</a>
             <a class="plan-secondary" href="layout-example.json" download>Download six-desk example</a>
           </div>
+          <p id="exchange-format" class="layout-note"></p>
           <p id="exchange-revision" class="layout-note" hidden></p>
           <details id="assistant-guide">
             <summary>Instructions for ChatGPT or Copilot</summary>

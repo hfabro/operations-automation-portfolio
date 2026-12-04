@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fixture } from '../../work/workplace-planning/fixture.js';
-import { applyCommand, catalog, isDeskZone, referenceDesks, rotations } from '../../work/workplace-planning/spatial.js';
-import { conventions, createLayoutDocument, dataset, getAnchor, limits, objectFields, objectLimit,
+import { allowsCatalog, applyCommand, catalog, isDeskZone, legacyCatalog, referenceDesks, rotations } from '../../work/workplace-planning/spatial.js';
+import { conventions, createLayoutDocument, dataset, expandedVersion, getAnchor, limits, objectFields, objectLimit,
   readLayoutDocument, serializeLayout, version } from '../../work/workplace-planning/exchange.js';
 
 const root = new URL('../../work/workplace-planning/', import.meta.url);
@@ -33,7 +33,7 @@ const schema = {
   ...record(properties, Object.keys(properties).filter(key => key !== 'fingerprint')),
   $defs: { sha256: hash, workstation: record({
     id: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,63}$' },
-    catalogId: { enum: Object.keys(catalog) },
+    catalogId: { enum: Object.keys(legacyCatalog) },
     spaceId: { enum: [...new Set(fixture.layouts.flatMap(layout => layout.spaces.filter(isDeskZone).map(space => space.id)))] },
     x: coordinate, y: coordinate, rotation: { enum: rotations }
   }, objectFields) },
@@ -42,6 +42,23 @@ const schema = {
     then: { properties: consts({ baseLayoutRevision: identity.baseLayoutRevision, baseFingerprint, lockedContext: identity.lockedContext }) }
   }))
 };
+const expandedEntries = await Promise.all(fixture.layouts.map(layout => getAnchor(layout.id, expandedVersion)));
+const expandedSchema = structuredClone(schema);
+expandedSchema.title = 'Larkspur portable workplace layout v2';
+expandedSchema.description = 'Fictional S1 furniture catalog. The Studio verifies exact anchors, record identities, allowed zones, fit and clearance before import.';
+expandedSchema.properties.schemaVersion.const = expandedVersion;
+const zones = fixture.layouts.flatMap(layout => layout.spaces);
+const propertiesV2 = expandedSchema.$defs.workstation.properties;
+propertiesV2.catalogId.enum = Object.keys(catalog);
+propertiesV2.spaceId.enum = [...new Set(zones.filter(zone => Object.keys(catalog).some(id => allowsCatalog(zone, id))).map(zone => zone.id))];
+expandedSchema.$defs.workstation.allOf = Object.keys(catalog).map(id => ({
+  if: { properties: { catalogId: { const: id } } },
+  then: { properties: { spaceId: { enum: [...new Set(zones.filter(zone => allowsCatalog(zone, id)).map(zone => zone.id))] } } }
+}));
+expandedSchema.allOf = expandedEntries.map(({ identity, baseFingerprint }) => ({
+  if: { properties: { baseLayoutId: { const: identity.baseLayoutId } }, required: ['baseLayoutId'] },
+  then: { properties: consts({ baseLayoutRevision: identity.baseLayoutRevision, baseFingerprint, lockedContext: identity.lockedContext }) }
+}));
 
 const base = entries.find(entry => entry.identity.baseLayoutId === 'reconfigure');
 const parent = await createLayoutDocument('reconfigure', base.objects, fixture.scenario, { title: 'Reconfigure layout' });
@@ -54,7 +71,8 @@ const example = await createLayoutDocument('reconfigure', objects, fixture.scena
 const sample = serializeLayout(example);
 await readLayoutDocument(sample);
 
-for (const [name, text] of [['layout-schema.json', JSON.stringify(schema, null, 2) + '\n'], ['layout-example.json', sample]]) {
+for (const [name, text] of [['layout-schema.json', JSON.stringify(schema, null, 2) + '\n'], ['layout-example.json', sample],
+  ['layout-schema-v2.json', JSON.stringify(expandedSchema, null, 2) + '\n']]) {
   const url = new URL(name, root);
   if (process.argv.includes('--check')) {
     if (await readFile(url, 'utf8') !== text) throw new Error('Stale layout exchange projection: ' + name);

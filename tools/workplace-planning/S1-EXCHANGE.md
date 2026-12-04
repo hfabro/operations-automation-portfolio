@@ -15,6 +15,8 @@ Catalog revision `larkspur-furniture-r1` is immutable for this format. These are
 
 Group selection is temporary and stays outside portable files. Translation and duplication use integer millimetre offsets. Rotation uses a shared explicit pivot, either the active object's center or the center of the selected clearance bounds. Round a half-millimetre center once with `Math.round` before the common rotation, so member offsets remain exact. An operation preserves zone assignments, member IDs and classifications. Duplication allocates new IDs. Every final proposed member is checked against the final set, including inter-member conflicts and total desk area. A successful operation makes one undo record, including group selection. The editor preserves the active set on failure and restores the recorded set on undo/redo.
 
+The fixed 3D views retain their illustrative furnishings. Drafts show canonical furniture in editable meeting and support zones, so rendered context cannot duplicate or obscure a proposed object. The conceptual core remains protected.
+
 ## Version 1 and version 2 interoperability
 
 - The existing `workplace-layout/1` parser, strict object whitelist, published schema and sample, locked catalog shape, base anchors, canonical serialization and fingerprints remain identical. Desk-only edits and groups remain v1 when their ancestry is v1.

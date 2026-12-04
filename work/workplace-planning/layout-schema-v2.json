@@ -1,0 +1,1469 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Larkspur portable workplace layout v2",
+  "description": "Fictional S1 furniture catalog. The Studio verifies exact anchors, record identities, allowed zones, fit and clearance before import.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "datasetRevision",
+    "units",
+    "axes",
+    "origin",
+    "orientation",
+    "position",
+    "baseLayoutId",
+    "baseLayoutRevision",
+    "baseFingerprint",
+    "parentFingerprint",
+    "lockedContext",
+    "planning",
+    "proposal",
+    "objects"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "workplace-layout/2"
+    },
+    "datasetId": {
+      "const": "larkspur"
+    },
+    "datasetRevision": {
+      "const": "workplace-p0.1"
+    },
+    "units": {
+      "const": "m"
+    },
+    "axes": {
+      "const": "x-right/y-down"
+    },
+    "origin": {
+      "const": "floor-top-left"
+    },
+    "orientation": {
+      "const": "clockwise-degrees"
+    },
+    "position": {
+      "const": "center"
+    },
+    "baseLayoutId": {
+      "enum": [
+        "existing",
+        "reconfigure",
+        "relocate",
+        "expand"
+      ]
+    },
+    "baseLayoutRevision": {
+      "enum": [
+        "existing-r1",
+        "reconfigure-r1",
+        "relocate-r1",
+        "expand-r1"
+      ]
+    },
+    "baseFingerprint": {
+      "$ref": "#/$defs/sha256"
+    },
+    "parentFingerprint": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/sha256"
+        }
+      ]
+    },
+    "fingerprint": {
+      "$ref": "#/$defs/sha256"
+    },
+    "lockedContext": {
+      "type": "object",
+      "description": "Exact read-only fictional context resolved against baseLayoutId."
+    },
+    "planning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "department",
+        "growth",
+        "attendance",
+        "loading"
+      ],
+      "properties": {
+        "department": {
+          "enum": [
+            "admin",
+            "engineering",
+            "services"
+          ]
+        },
+        "growth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "attendance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "loading": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 100
+        }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "not": {
+            "pattern": "[<>\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f]|[A-Za-z][A-Za-z0-9+.-]*://|(?:^|\\s)//"
+          },
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "not": {
+            "pattern": "[<>\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f]|[A-Za-z][A-Za-z0-9+.-]*://|(?:^|\\s)//"
+          }
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/workstation"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "workstation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "catalogId",
+        "spaceId",
+        "x",
+        "y",
+        "rotation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "catalogId": {
+          "enum": [
+            "generic-desk",
+            "meeting-table",
+            "meeting-chair",
+            "storage-cabinet"
+          ]
+        },
+        "spaceId": {
+          "enum": [
+            "admin",
+            "engineering",
+            "studio",
+            "commons",
+            "meeting-a",
+            "meeting-b",
+            "support"
+          ]
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "multipleOf": 0.001
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "multipleOf": 0.001
+        },
+        "rotation": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "catalogId": {
+                "const": "generic-desk"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "spaceId": {
+                "enum": [
+                  "admin",
+                  "engineering",
+                  "studio",
+                  "commons"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "catalogId": {
+                "const": "meeting-table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "spaceId": {
+                "enum": [
+                  "meeting-a",
+                  "meeting-b"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "catalogId": {
+                "const": "meeting-chair"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "spaceId": {
+                "enum": [
+                  "meeting-a",
+                  "meeting-b"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "catalogId": {
+                "const": "storage-cabinet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "spaceId": {
+                "enum": [
+                  "meeting-b",
+                  "support"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "baseLayoutId": {
+            "const": "existing"
+          }
+        },
+        "required": [
+          "baseLayoutId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "baseLayoutRevision": {
+            "const": "existing-r1"
+          },
+          "baseFingerprint": {
+            "const": "7dbb496379683de2db85780e8862c77879765def02587ed72d22d21ad8d89166"
+          },
+          "lockedContext": {
+            "const": {
+              "campus": {
+                "id": "larkspur",
+                "label": "Larkspur Campus"
+              },
+              "building": {
+                "id": "north",
+                "label": "North Building",
+                "campus": "larkspur"
+              },
+              "floor": {
+                "id": "north-01",
+                "label": "Level 01",
+                "building": "north"
+              },
+              "referenceDate": "2026-04-30",
+              "layoutSource": {
+                "id": "larkspur-2026-04-r1",
+                "revision": "r1",
+                "effective": "2026-04-30",
+                "status": "synthetic reconciled",
+                "grain": "One dimensioned zone rectangle and one proposed seat position per layout revision"
+              },
+              "observationSource": {
+                "id": "larkspur-slots-r1",
+                "revision": "r1",
+                "effective": "2026-04-21",
+                "status": "synthetic sample",
+                "grain": "Three one-hour snapshots on one day, counted by zone and department; values held for the sampled interval"
+              },
+              "width": 40,
+              "depth": 30,
+              "effective": "2026-04-30",
+              "criteria": {
+                "revision": "planning-r1",
+                "circulationM": 2,
+                "doorM": 0.9,
+                "workstationM2": 2.5,
+                "meetingRooms": 2,
+                "meetingSeats": 16,
+                "supportM2": 80,
+                "maxSnapshotDays": 180
+              },
+              "stripDepth": 1.2,
+              "catalog": {
+                "generic-desk": {
+                  "label": "Generic workstation",
+                  "width": 1,
+                  "depth": 0.6,
+                  "clearanceWidth": 1.2,
+                  "clearanceDepth": 1.4,
+                  "kind": "workstation",
+                  "height": 0.75
+                },
+                "meeting-table": {
+                  "label": "Meeting table",
+                  "kind": "meeting",
+                  "width": 2,
+                  "depth": 1,
+                  "height": 0.74,
+                  "clearanceWidth": 2.6,
+                  "clearanceDepth": 1.6
+                },
+                "meeting-chair": {
+                  "label": "Meeting chair",
+                  "kind": "meeting",
+                  "width": 0.55,
+                  "depth": 0.55,
+                  "height": 0.86,
+                  "clearanceWidth": 0.75,
+                  "clearanceDepth": 0.8
+                },
+                "storage-cabinet": {
+                  "label": "Storage cabinet",
+                  "kind": "support",
+                  "width": 1.2,
+                  "depth": 0.5,
+                  "height": 1.1,
+                  "clearanceWidth": 1.4,
+                  "clearanceDepth": 0.95
+                }
+              },
+              "departments": [
+                {
+                  "id": "admin",
+                  "label": "Administration",
+                  "headcount": 42,
+                  "dedicated": 20,
+                  "eligible": 22,
+                  "peak": 18
+                },
+                {
+                  "id": "engineering",
+                  "label": "Engineering",
+                  "headcount": 70,
+                  "dedicated": 30,
+                  "eligible": 40,
+                  "peak": 32
+                },
+                {
+                  "id": "services",
+                  "label": "Business Services",
+                  "headcount": 50,
+                  "dedicated": 0,
+                  "eligible": 50,
+                  "peak": 30
+                }
+              ],
+              "spaces": [
+                {
+                  "id": "admin",
+                  "name": "Admin desks",
+                  "x": 0,
+                  "y": 0,
+                  "w": 10,
+                  "h": 14,
+                  "kind": "dedicated",
+                  "access": [
+                    "admin"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 5,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "engineering",
+                  "name": "Engineering desks",
+                  "x": 10,
+                  "y": 0,
+                  "w": 13,
+                  "h": 14,
+                  "kind": "dedicated",
+                  "access": [
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 7,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "studio",
+                  "name": "Project studio",
+                  "x": 23,
+                  "y": 0,
+                  "w": 17,
+                  "h": 14,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 9,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "spine",
+                  "name": "Main circulation",
+                  "x": 0,
+                  "y": 14,
+                  "w": 40,
+                  "h": 2,
+                  "kind": "circulation",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "door": null
+                },
+                {
+                  "id": "commons",
+                  "name": "Shared commons",
+                  "x": 0,
+                  "y": 16,
+                  "w": 17,
+                  "h": 14,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 9,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "meeting-a",
+                  "name": "Meeting A",
+                  "x": 17,
+                  "y": 16,
+                  "w": 7,
+                  "h": 14,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 4,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "meeting-b",
+                  "name": "File room",
+                  "x": 24,
+                  "y": 16,
+                  "w": 6,
+                  "h": 14,
+                  "kind": "support",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "support",
+                  "name": "Print & storage",
+                  "x": 30,
+                  "y": 16,
+                  "w": 6,
+                  "h": 14,
+                  "kind": "support",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "core",
+                  "name": "Building core",
+                  "x": 36,
+                  "y": 16,
+                  "w": 4,
+                  "h": 14,
+                  "kind": "core",
+                  "access": [],
+                  "doorEdge": "north",
+                  "door": null
+                }
+              ],
+              "catalogRevision": "larkspur-furniture-r1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "baseLayoutId": {
+            "const": "reconfigure"
+          }
+        },
+        "required": [
+          "baseLayoutId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "baseLayoutRevision": {
+            "const": "reconfigure-r1"
+          },
+          "baseFingerprint": {
+            "const": "d43136ccd932a6329ebd2b65ab9e2d49c57cbcc1a5b1ac1ba2fd7e52f1ce1c46"
+          },
+          "lockedContext": {
+            "const": {
+              "campus": {
+                "id": "larkspur",
+                "label": "Larkspur Campus"
+              },
+              "building": {
+                "id": "north",
+                "label": "North Building",
+                "campus": "larkspur"
+              },
+              "floor": {
+                "id": "north-01",
+                "label": "Level 01",
+                "building": "north"
+              },
+              "referenceDate": "2026-04-30",
+              "layoutSource": {
+                "id": "larkspur-2026-04-r1",
+                "revision": "r1",
+                "effective": "2026-04-30",
+                "status": "synthetic reconciled",
+                "grain": "One dimensioned zone rectangle and one proposed seat position per layout revision"
+              },
+              "observationSource": {
+                "id": "larkspur-slots-r1",
+                "revision": "r1",
+                "effective": "2026-04-21",
+                "status": "synthetic sample",
+                "grain": "Three one-hour snapshots on one day, counted by zone and department; values held for the sampled interval"
+              },
+              "width": 40,
+              "depth": 30,
+              "effective": "2026-04-30",
+              "criteria": {
+                "revision": "planning-r1",
+                "circulationM": 2,
+                "doorM": 0.9,
+                "workstationM2": 2.5,
+                "meetingRooms": 2,
+                "meetingSeats": 16,
+                "supportM2": 80,
+                "maxSnapshotDays": 180
+              },
+              "stripDepth": 1.2,
+              "catalog": {
+                "generic-desk": {
+                  "label": "Generic workstation",
+                  "width": 1,
+                  "depth": 0.6,
+                  "clearanceWidth": 1.2,
+                  "clearanceDepth": 1.4,
+                  "kind": "workstation",
+                  "height": 0.75
+                },
+                "meeting-table": {
+                  "label": "Meeting table",
+                  "kind": "meeting",
+                  "width": 2,
+                  "depth": 1,
+                  "height": 0.74,
+                  "clearanceWidth": 2.6,
+                  "clearanceDepth": 1.6
+                },
+                "meeting-chair": {
+                  "label": "Meeting chair",
+                  "kind": "meeting",
+                  "width": 0.55,
+                  "depth": 0.55,
+                  "height": 0.86,
+                  "clearanceWidth": 0.75,
+                  "clearanceDepth": 0.8
+                },
+                "storage-cabinet": {
+                  "label": "Storage cabinet",
+                  "kind": "support",
+                  "width": 1.2,
+                  "depth": 0.5,
+                  "height": 1.1,
+                  "clearanceWidth": 1.4,
+                  "clearanceDepth": 0.95
+                }
+              },
+              "departments": [
+                {
+                  "id": "admin",
+                  "label": "Administration",
+                  "headcount": 42,
+                  "dedicated": 20,
+                  "eligible": 22,
+                  "peak": 18
+                },
+                {
+                  "id": "engineering",
+                  "label": "Engineering",
+                  "headcount": 70,
+                  "dedicated": 30,
+                  "eligible": 40,
+                  "peak": 32
+                },
+                {
+                  "id": "services",
+                  "label": "Business Services",
+                  "headcount": 50,
+                  "dedicated": 0,
+                  "eligible": 50,
+                  "peak": 30
+                }
+              ],
+              "spaces": [
+                {
+                  "id": "admin",
+                  "name": "Admin desks",
+                  "x": 0,
+                  "y": 0,
+                  "w": 10,
+                  "h": 14,
+                  "kind": "dedicated",
+                  "access": [
+                    "admin"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 5,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "engineering",
+                  "name": "Engineering desks",
+                  "x": 10,
+                  "y": 0,
+                  "w": 13,
+                  "h": 14,
+                  "kind": "dedicated",
+                  "access": [
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 7,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "studio",
+                  "name": "Project studio",
+                  "x": 23,
+                  "y": 0,
+                  "w": 17,
+                  "h": 14,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 9,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "spine",
+                  "name": "Main circulation",
+                  "x": 0,
+                  "y": 14,
+                  "w": 40,
+                  "h": 2,
+                  "kind": "circulation",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "door": null
+                },
+                {
+                  "id": "commons",
+                  "name": "Shared commons",
+                  "x": 0,
+                  "y": 16,
+                  "w": 17,
+                  "h": 14,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 9,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "meeting-a",
+                  "name": "Meeting A",
+                  "x": 17,
+                  "y": 16,
+                  "w": 7,
+                  "h": 14,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 4,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "meeting-b",
+                  "name": "Meeting B",
+                  "x": 24,
+                  "y": 16,
+                  "w": 6,
+                  "h": 14,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "support",
+                  "name": "Print & storage",
+                  "x": 30,
+                  "y": 16,
+                  "w": 6,
+                  "h": 14,
+                  "kind": "support",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "core",
+                  "name": "Building core",
+                  "x": 36,
+                  "y": 16,
+                  "w": 4,
+                  "h": 14,
+                  "kind": "core",
+                  "access": [],
+                  "doorEdge": "north",
+                  "door": null
+                }
+              ],
+              "catalogRevision": "larkspur-furniture-r1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "baseLayoutId": {
+            "const": "relocate"
+          }
+        },
+        "required": [
+          "baseLayoutId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "baseLayoutRevision": {
+            "const": "relocate-r1"
+          },
+          "baseFingerprint": {
+            "const": "9d1ddf4ac4feeefa8e8f097f94d52dead71a298556a6d7d9f6f605ad5b90d415"
+          },
+          "lockedContext": {
+            "const": {
+              "campus": {
+                "id": "larkspur",
+                "label": "Larkspur Campus"
+              },
+              "building": {
+                "id": "north",
+                "label": "North Building",
+                "campus": "larkspur"
+              },
+              "floor": {
+                "id": "north-01",
+                "label": "Level 01",
+                "building": "north"
+              },
+              "referenceDate": "2026-04-30",
+              "layoutSource": {
+                "id": "larkspur-2026-04-r1",
+                "revision": "r1",
+                "effective": "2026-04-30",
+                "status": "synthetic reconciled",
+                "grain": "One dimensioned zone rectangle and one proposed seat position per layout revision"
+              },
+              "observationSource": {
+                "id": "larkspur-slots-r1",
+                "revision": "r1",
+                "effective": "2026-04-21",
+                "status": "synthetic sample",
+                "grain": "Three one-hour snapshots on one day, counted by zone and department; values held for the sampled interval"
+              },
+              "width": 44,
+              "depth": 30,
+              "effective": "2026-04-30",
+              "criteria": {
+                "revision": "planning-r1",
+                "circulationM": 2,
+                "doorM": 0.9,
+                "workstationM2": 2.5,
+                "meetingRooms": 2,
+                "meetingSeats": 16,
+                "supportM2": 80,
+                "maxSnapshotDays": 180
+              },
+              "stripDepth": 1.2,
+              "catalog": {
+                "generic-desk": {
+                  "label": "Generic workstation",
+                  "width": 1,
+                  "depth": 0.6,
+                  "clearanceWidth": 1.2,
+                  "clearanceDepth": 1.4,
+                  "kind": "workstation",
+                  "height": 0.75
+                },
+                "meeting-table": {
+                  "label": "Meeting table",
+                  "kind": "meeting",
+                  "width": 2,
+                  "depth": 1,
+                  "height": 0.74,
+                  "clearanceWidth": 2.6,
+                  "clearanceDepth": 1.6
+                },
+                "meeting-chair": {
+                  "label": "Meeting chair",
+                  "kind": "meeting",
+                  "width": 0.55,
+                  "depth": 0.55,
+                  "height": 0.86,
+                  "clearanceWidth": 0.75,
+                  "clearanceDepth": 0.8
+                },
+                "storage-cabinet": {
+                  "label": "Storage cabinet",
+                  "kind": "support",
+                  "width": 1.2,
+                  "depth": 0.5,
+                  "height": 1.1,
+                  "clearanceWidth": 1.4,
+                  "clearanceDepth": 0.95
+                }
+              },
+              "departments": [
+                {
+                  "id": "admin",
+                  "label": "Administration",
+                  "headcount": 42,
+                  "dedicated": 20,
+                  "eligible": 22,
+                  "peak": 18
+                },
+                {
+                  "id": "engineering",
+                  "label": "Engineering",
+                  "headcount": 70,
+                  "dedicated": 30,
+                  "eligible": 40,
+                  "peak": 32
+                },
+                {
+                  "id": "services",
+                  "label": "Business Services",
+                  "headcount": 50,
+                  "dedicated": 0,
+                  "eligible": 50,
+                  "peak": 30
+                }
+              ],
+              "spaces": [
+                {
+                  "id": "admin",
+                  "name": "Admin desks",
+                  "x": 0,
+                  "y": 0,
+                  "w": 10,
+                  "h": 14,
+                  "kind": "dedicated",
+                  "access": [
+                    "admin"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 5,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "engineering",
+                  "name": "Engineering desks",
+                  "x": 10,
+                  "y": 0,
+                  "w": 13,
+                  "h": 14,
+                  "kind": "dedicated",
+                  "access": [
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 7,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "studio",
+                  "name": "Project studio",
+                  "x": 23,
+                  "y": 0,
+                  "w": 21,
+                  "h": 14,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 11,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "spine",
+                  "name": "Main circulation",
+                  "x": 0,
+                  "y": 14,
+                  "w": 44,
+                  "h": 2,
+                  "kind": "circulation",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "door": null
+                },
+                {
+                  "id": "commons",
+                  "name": "Shared commons",
+                  "x": 0,
+                  "y": 16,
+                  "w": 21,
+                  "h": 14,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 11,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "meeting-a",
+                  "name": "Meeting A",
+                  "x": 21,
+                  "y": 16,
+                  "w": 7,
+                  "h": 14,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 4,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "meeting-b",
+                  "name": "Meeting B",
+                  "x": 28,
+                  "y": 16,
+                  "w": 6,
+                  "h": 14,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "support",
+                  "name": "Print & storage",
+                  "x": 34,
+                  "y": 16,
+                  "w": 6,
+                  "h": 14,
+                  "kind": "support",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "core",
+                  "name": "Building core",
+                  "x": 40,
+                  "y": 16,
+                  "w": 4,
+                  "h": 14,
+                  "kind": "core",
+                  "access": [],
+                  "doorEdge": "north",
+                  "door": null
+                }
+              ],
+              "catalogRevision": "larkspur-furniture-r1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "baseLayoutId": {
+            "const": "expand"
+          }
+        },
+        "required": [
+          "baseLayoutId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "baseLayoutRevision": {
+            "const": "expand-r1"
+          },
+          "baseFingerprint": {
+            "const": "86777312571b2314079bea2eb4d9f6d122fb83328fe7d8e02d696dee4c52a154"
+          },
+          "lockedContext": {
+            "const": {
+              "campus": {
+                "id": "larkspur",
+                "label": "Larkspur Campus"
+              },
+              "building": {
+                "id": "north",
+                "label": "North Building",
+                "campus": "larkspur"
+              },
+              "floor": {
+                "id": "north-01",
+                "label": "Level 01",
+                "building": "north"
+              },
+              "referenceDate": "2026-04-30",
+              "layoutSource": {
+                "id": "larkspur-2026-04-r1",
+                "revision": "r1",
+                "effective": "2026-04-30",
+                "status": "synthetic reconciled",
+                "grain": "One dimensioned zone rectangle and one proposed seat position per layout revision"
+              },
+              "observationSource": {
+                "id": "larkspur-slots-r1",
+                "revision": "r1",
+                "effective": "2026-04-21",
+                "status": "synthetic sample",
+                "grain": "Three one-hour snapshots on one day, counted by zone and department; values held for the sampled interval"
+              },
+              "width": 48,
+              "depth": 32,
+              "effective": "2026-04-30",
+              "criteria": {
+                "revision": "planning-r1",
+                "circulationM": 2,
+                "doorM": 0.9,
+                "workstationM2": 2.5,
+                "meetingRooms": 2,
+                "meetingSeats": 16,
+                "supportM2": 80,
+                "maxSnapshotDays": 180
+              },
+              "stripDepth": 1.2,
+              "catalog": {
+                "generic-desk": {
+                  "label": "Generic workstation",
+                  "width": 1,
+                  "depth": 0.6,
+                  "clearanceWidth": 1.2,
+                  "clearanceDepth": 1.4,
+                  "kind": "workstation",
+                  "height": 0.75
+                },
+                "meeting-table": {
+                  "label": "Meeting table",
+                  "kind": "meeting",
+                  "width": 2,
+                  "depth": 1,
+                  "height": 0.74,
+                  "clearanceWidth": 2.6,
+                  "clearanceDepth": 1.6
+                },
+                "meeting-chair": {
+                  "label": "Meeting chair",
+                  "kind": "meeting",
+                  "width": 0.55,
+                  "depth": 0.55,
+                  "height": 0.86,
+                  "clearanceWidth": 0.75,
+                  "clearanceDepth": 0.8
+                },
+                "storage-cabinet": {
+                  "label": "Storage cabinet",
+                  "kind": "support",
+                  "width": 1.2,
+                  "depth": 0.5,
+                  "height": 1.1,
+                  "clearanceWidth": 1.4,
+                  "clearanceDepth": 0.95
+                }
+              },
+              "departments": [
+                {
+                  "id": "admin",
+                  "label": "Administration",
+                  "headcount": 42,
+                  "dedicated": 20,
+                  "eligible": 22,
+                  "peak": 18
+                },
+                {
+                  "id": "engineering",
+                  "label": "Engineering",
+                  "headcount": 70,
+                  "dedicated": 30,
+                  "eligible": 40,
+                  "peak": 32
+                },
+                {
+                  "id": "services",
+                  "label": "Business Services",
+                  "headcount": 50,
+                  "dedicated": 0,
+                  "eligible": 50,
+                  "peak": 30
+                }
+              ],
+              "spaces": [
+                {
+                  "id": "admin",
+                  "name": "Admin desks",
+                  "x": 0,
+                  "y": 0,
+                  "w": 10,
+                  "h": 15,
+                  "kind": "dedicated",
+                  "access": [
+                    "admin"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 5,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "engineering",
+                  "name": "Engineering desks",
+                  "x": 10,
+                  "y": 0,
+                  "w": 13,
+                  "h": 15,
+                  "kind": "dedicated",
+                  "access": [
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 7,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "studio",
+                  "name": "Project studio",
+                  "x": 23,
+                  "y": 0,
+                  "w": 25,
+                  "h": 15,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering"
+                  ],
+                  "doorEdge": "south",
+                  "door": {
+                    "offset": 13,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "spine",
+                  "name": "Main circulation",
+                  "x": 0,
+                  "y": 15,
+                  "w": 48,
+                  "h": 2,
+                  "kind": "circulation",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "door": null
+                },
+                {
+                  "id": "commons",
+                  "name": "Shared commons",
+                  "x": 0,
+                  "y": 17,
+                  "w": 25,
+                  "h": 15,
+                  "kind": "shared",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 13,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "meeting-a",
+                  "name": "Meeting A",
+                  "x": 25,
+                  "y": 17,
+                  "w": 7,
+                  "h": 15,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 4,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "meeting-b",
+                  "name": "Meeting B",
+                  "x": 32,
+                  "y": 17,
+                  "w": 6,
+                  "h": 15,
+                  "kind": "meeting",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  },
+                  "meetingSeats": 8
+                },
+                {
+                  "id": "support",
+                  "name": "Print & storage",
+                  "x": 38,
+                  "y": 17,
+                  "w": 6,
+                  "h": 15,
+                  "kind": "support",
+                  "access": [
+                    "admin",
+                    "engineering",
+                    "services"
+                  ],
+                  "doorEdge": "north",
+                  "door": {
+                    "offset": 3,
+                    "width": 1
+                  }
+                },
+                {
+                  "id": "core",
+                  "name": "Building core",
+                  "x": 44,
+                  "y": 17,
+                  "w": 4,
+                  "h": 15,
+                  "kind": "core",
+                  "access": [],
+                  "doorEdge": "north",
+                  "door": null
+                }
+              ],
+              "catalogRevision": "larkspur-furniture-r1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

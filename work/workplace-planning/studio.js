@@ -1,6 +1,6 @@
 import { fixture } from './fixture.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
-import { catalog, changesFrom, isDeskZone, stripDepth, stripY } from './spatial.js';
+import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
 import { connectExchange, lineageLabel } from './exchange-ui.js';
 
@@ -65,17 +65,22 @@ function draw(layout, target = map, highlighted = new Set()) {
   const zoneShapes = layout.spaces.map(s => {
     const cy = s.y + s.h / 2;
     const yDoor = s.doorEdge === 'north' ? s.y : s.y + s.h;
-    const seats = s.seats.map(p => {
+    const seats = layout.objects.filter(p => p.spaceId === s.id).map(p => {
       const { width, depth, clearanceWidth, clearanceDepth } = catalog[p.catalogId];
-      return '<g class="workstation' + (highlighted.has(p.id) ? ' changed-desk' : '') + '" data-desk="' +
-        esc(p.id) + '" data-x="' + p.x + '" data-y="' + p.y +
+      const desk = isWorkstation(p);
+      return '<g class="floor-object ' + (desk ? 'workstation' : 'catalog-object') +
+        (highlighted.has(p.id) ? ' changed-desk' : '') + '" data-object="' + esc(p.id) + '" data-catalog="' +
+        esc(p.catalogId) + '"' + (desk ? ' data-desk="' + esc(p.id) + '"' : '') + ' data-x="' + p.x + '" data-y="' + p.y +
         '" data-rotation="' + p.rotation + '" transform="translate(' + p.x + ' ' + p.y + ') rotate(' + p.rotation + ')">' +
         '<rect class="desk-envelope" x="' + -clearanceWidth / 2 + '" y="' + -clearanceDepth / 2 +
-        '" width="' + clearanceWidth + '" height="' + clearanceDepth + '"/><rect class="desk-hit" x="-.6" y="-.69" width="1.2" height="1.38"/>' +
+        '" width="' + clearanceWidth + '" height="' + clearanceDepth + '"/><rect class="desk-hit" x="' + -clearanceWidth / 2 +
+        '" y="' + -(desk ? .69 : clearanceDepth / 2) + '" width="' + clearanceWidth +
+        '" height="' + (desk ? 1.38 : clearanceDepth) + '"/>' +
         '<rect class="desk-top" x="' + -width / 2 + '" y="' + -depth / 2 +
-        '" width="' + width + '" height="' + depth + '" rx=".055"/><path class="desk-chair" d="M-.19 .4h.38v.18h-.38z"/></g>';
+        '" width="' + width + '" height="' + depth + '" rx=".055"/>' +
+        (desk ? '<path class="desk-chair" d="M-.19 .4h.38v.18h-.38z"/>' : '') + '</g>';
     }).join('');
-    const strip = isDeskZone(s) ? '<rect class="desk-strip" x="' + s.x + '" y="' + stripY(s) +
+    const strip = s.door ? '<rect class="desk-strip" x="' + s.x + '" y="' + stripY(s) +
       '" width="' + s.w + '" height="' + stripDepth + '"/>' : '';
     const text = s.id === 'meeting-b' && !s.capacity ? 'Files' : short[s.id];
     const labelY = seats ? s.y + 1.35 : cy;
@@ -102,7 +107,9 @@ function showLayout(id) {
   layoutControl.value = id;
   draw(selected);
   put('floor-caption', selected.label + ' · ' + selected.revision + ' · ' + n(selected.gross) +
-    ' m² gross · Select a desk here or in Workstations.');
+    ' m² gross · Select an object here or in the Furniture editor.');
+  put('scene-caption', selected.base ? 'Draft geometry · editable meeting and support furniture. Walls are illustrative.' :
+    'Architectural concept · wall heights and room furnishings are illustrative.');
   put('layout-note', selected.note);
   zoneControl.innerHTML = options(selected.spaces.map(s => ({ id: s.id, label: s.name })));
   showZone(zoneId);
@@ -122,6 +129,7 @@ function showLayout(id) {
       c.flow.map(f => [String(f.year), money(f.amount)])));
   showDraftComparison();
   editor.present(selected);
+  refreshExchange();
   const origin = draft?.imported;
   get('exchange-revision').hidden = !origin;
   put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
@@ -148,15 +156,17 @@ function showDraftComparison() {
     ['Dedicated short', delta(base.dedicatedGap, selected.dedicatedGap)],
     ['Gross area', n(base.gross) + ' m² unchanged']
   ];
+  if (selected.objects.length > selected.total) metrics.push(['Other furniture', selected.objects.length - selected.total]);
   html('draft-metrics', metrics.map(([label, value]) => '<div><span>' + esc(label) + '</span><strong>' +
     esc(value) + '</strong></div>').join(''));
-  const rows = workstationChanges(base.objects, changes);
-  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Workstation', 'Edit', 'Before', 'Draft'], rows)
+  const rows = objectChanges(base.objects, changes);
+  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Object', 'Edit', 'Before', 'Draft'], rows)
     : '<p>Furniture matches the built-in layout.</p>');
 }
 
-function workstationChanges(before, changes) {
-  const point = o => o.spaceId + ' · ' + Math.round(o.x * 1000) + ' / ' + Math.round(o.y * 1000) + ' mm · ' + o.rotation + '°';
+function objectChanges(before, changes) {
+  const point = o => (isWorkstation(o) ? '' : catalog[o.catalogId].label + ' · ') + o.spaceId +
+    ' · ' + Math.round(o.x * 1000) + ' / ' + Math.round(o.y * 1000) + ' mm · ' + o.rotation + '°';
   const prior = new Map(before.map(object => [object.id, object]));
   return [
     ...changes.added.map(o => [o.id, 'Added', '—', point(o)]),
@@ -186,15 +196,15 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
   const changedPlanning = Object.keys(active).some(key => active[key] !== document.planning[key]);
   get('import-planning-choice').hidden = !changedPlanning;
   put('import-review-title', document.proposal.title);
-  put('import-lineage', lineageLabel[ancestry] + ' · Revision ' + document.fingerprint.slice(0, 12));
+  put('import-lineage', lineageLabel[ancestry] + ' · ' + document.schemaVersion + ' · Revision ' + document.fingerprint.slice(0, 12));
   get('import-notes').hidden = !document.proposal.notes;
   put('import-notes', document.proposal.notes ?? '');
   const beforeName = parent ? 'Session parent · ' + parent.fingerprint.slice(0, 12) : 'Built-in ' + base.label + ' · ' + base.revision;
   const moved = [...changes.moved, ...changes.rotated];
   const previous = new Set([...changes.removed, ...moved].map(item => item.id));
   const next = new Set([...changes.added, ...moved].map(item => item.id));
-  put('import-before-caption', beforeName + (previous.size ? ' · Removed or changed desks highlighted' : ''));
-  put('import-after-caption', 'Proposed layout' + (next.size ? ' · Added or changed desks highlighted' : ''));
+  put('import-before-caption', beforeName + (previous.size ? ' · Removed or changed objects highlighted' : ''));
+  put('import-after-caption', 'Proposed layout' + (next.size ? ' · Added or changed objects highlighted' : ''));
   draw(reference, get('import-before'), previous);
   draw(proposed, get('import-after'), next);
   html('import-assumptions', table('Demand assumptions', ['Input', 'Active workspace', 'JSON file'], assumed));
@@ -203,6 +213,9 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
       ['Workstations', reference.total, proposed.total],
       ['Dedicated supply', reference.dedicated, proposed.dedicated],
       ['Shared supply', reference.shared, proposed.shared],
+      ...(reference.objects.length > reference.total || proposed.objects.length > proposed.total ? [
+        ['Other furniture', reference.objects.length - reference.total, proposed.objects.length - proposed.total]
+      ] : []),
       ['Dedicated short (target ' + demand.dedicated + ')', reference.dedicatedGap, proposed.dedicatedGap],
       ['Shared short (target ' + demand.requiredShared + ')', reference.sharedGap, proposed.sharedGap],
       ['Gross area', n(reference.gross) + ' m²', n(proposed.gross) + ' m²'],
@@ -210,10 +223,10 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
     ]));
   put('import-cost', proposed.edited ? 'Draft cost, local electrical load and affected specialist approvals are unresolved. The built-in present cost is ' +
     money(base.financial.pv) + ' for reference.' : 'Furniture matches the built-in option. Cost and feasibility evidence come from the local fixture.');
-  put('import-changes-summary', 'Workstation changes · ' + Object.entries(changes).map(([label, items]) => items.length + ' ' + label).join(' · '));
-  const rows = workstationChanges(reference.objects, changes);
-  html('import-diff', rows.length ? table('Workstation changes', ['Workstation', 'Edit', 'Before', 'Proposal'], rows)
-    : '<p>Workstation geometry matches the comparison layout.</p>');
+  put('import-changes-summary', 'Object changes · ' + Object.entries(changes).map(([label, items]) => items.length + ' ' + label).join(' · '));
+  const rows = objectChanges(reference.objects, changes);
+  html('import-diff', rows.length ? table('Object changes', ['Object', 'Edit', 'Before', 'Proposal'], rows)
+    : '<p>Object geometry matches the comparison layout.</p>');
   const gateRows = proposed.gates.flatMap((gate, i) =>
     gate.status !== reference.gates[i].status || gate.evidence !== reference.gates[i].evidence
       ? [[gate.label, statuses[reference.gates[i].status], gate.status, gate.evidence]] : []);
@@ -336,7 +349,7 @@ get('download-brief').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   put('export-status', 'Decision brief prepared: ' + selected.label + '.');
 });
-connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
+const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
 get('jump-exchange').onclick = () => { get('layout-exchange').open = true; };
 reset();
 if (location.hash === '#layout-exchange') get('layout-exchange').open = true;

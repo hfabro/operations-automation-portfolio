@@ -118,10 +118,13 @@
 .desk-hit { fill: transparent; }
 .desk-top { fill: #dbe5f2; stroke: #253e52; stroke-width: .05; }
 .desk-chair { fill: #86a9c9; pointer-events: none; }
+.catalog-object[data-catalog="meeting-table"] .desk-top { fill: #ddbf93; }
+.catalog-object[data-catalog="meeting-chair"] .desk-top { fill: #96c2b7; }
+.catalog-object[data-catalog="storage-cabinet"] .desk-top { fill: #b4c3dd; }
 .desk-envelope, .desk-strip { display: none; pointer-events: none; }
 .show-clearance .desk-envelope { display: block; fill: none; stroke: #c1ebea; stroke-width: .075; stroke-dasharray: .13 .1; }
 .show-clearance .desk-strip { display: block; fill: #9bb9cc; fill-opacity: .26; stroke: #c1ebea; stroke-width: .06; stroke-dasharray: .22 .16; }
-.workstation:hover .desk-top, .selected-desk .desk-top { fill: #ffcf75; stroke: #3b2b08; stroke-width: .09; }
+.floor-object:hover .desk-top, .floor-object.selected-desk .desk-top { fill: #ffcf75; stroke: #3b2b08; stroke-width: .09; }
 .selected-desk .desk-envelope { display: block; fill: none; stroke: #ffd581; stroke-width: .16; }
 .placement-ghost { fill: #5be7c1; fill-opacity: .46; stroke: #b6ffeb; stroke-width: .14; stroke-dasharray: .24 .16; pointer-events: none; }
 .placement-ghost.blocked { fill: #f77368; stroke: #ffbeb7; }
@@ -251,6 +254,12 @@
 #desk-actions { margin-top: .7rem; }
 #edit-status:not(:empty) { margin: .65rem 0 0; font-weight: 650; }
 #desk-detail dd { overflow-wrap: anywhere; }
+#selection-actions { margin-top: .45rem; }
+.catalog-control, .group-editor { margin-top: .75rem; padding-top: .7rem; border-top: 1px solid var(--brand-line); }
+.group-editor h4 { margin: 0; }
+.group-editor ul { font-size: .875rem; overflow-wrap: anywhere; }
+.group-editor .layout-actions { margin-top: .65rem; }
+#group-mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 .draft-review, .layout-guide { margin-top: .85rem; }
 .draft-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
 .draft-metrics div { background: var(--brand-surface); padding: .6rem; border-inline-start: 2px solid var(--brand-control-line); }
