@@ -156,6 +156,58 @@
           <div id="draft-metrics" class="draft-metrics"></div>
           <details><summary>Workstation changes</summary><div id="draft-diff"></div></details>
         </section>
+        <details id="layout-exchange" class="plan-surface layout-guide">
+          <summary>Portable layout exchange</summary>
+          <p>Work with fictional Larkspur layouts only. Download your committed layout to restore it after reload. The studio reads files locally.</p>
+          <div class="layout-actions">
+            <button id="export-layout" class="plan-primary" type="button">Export layout JSON</button>
+            <button id="import-layout" class="plan-secondary" type="button" aria-haspopup="dialog">Import alternative</button>
+            <a class="plan-secondary" href="layout-schema.json" download>Download JSON schema</a>
+            <a class="plan-secondary" href="layout-example.json" download>Download six-desk example</a>
+          </div>
+          <p id="exchange-revision" class="layout-note" hidden></p>
+          <details id="assistant-guide">
+            <summary>Instructions for ChatGPT or Copilot</summary>
+            <div class="plan-field">
+              <label for="assistant-instructions">Assistant instructions</label>
+              <textarea id="assistant-instructions" rows="7" readonly></textarea>
+            </div>
+            <button id="copy-assistant-instructions" class="plan-secondary" type="button">Copy assistant instructions</button>
+          </details>
+          <p id="exchange-status" class="layout-note" role="status" aria-atomic="true"></p>
+        </details>
+        <dialog id="import-dialog" aria-labelledby="import-title">
+          <header class="exchange-dialog-header"><h3 id="import-title">Import a Larkspur alternative</h3></header>
+          <div class="exchange-dialog-body">
+            <p id="import-help">Choose a fictional layout JSON file, up to 256 KiB. Review it before creating a session draft.</p>
+            <div class="plan-field">
+              <label for="import-file">Layout JSON file</label>
+              <input type="file" id="import-file" accept=".json,application/json" aria-describedby="import-help">
+            </div>
+            <p id="import-status" role="status" aria-atomic="true"></p>
+            <section id="import-review" aria-labelledby="import-review-title" hidden>
+              <h4 id="import-review-title" tabindex="-1"></h4>
+              <p id="import-lineage"></p>
+              <p id="import-notes" hidden></p>
+              <div id="import-metrics"></div>
+              <p id="import-cost"></p>
+              <div id="import-assumptions"></div>
+              <label class="layout-check" id="import-planning-choice"><input type="checkbox" id="import-planning"> Apply the file’s demand assumptions when confirming</label>
+              <details><summary id="import-changes-summary">Workstation changes</summary><div id="import-diff"></div></details>
+              <details><summary>Feasibility gate changes</summary><div id="import-gates"></div></details>
+              <details id="import-plan-compare"><summary>Compare the floor plans</summary>
+                <div class="exchange-plans">
+                  <figure class="plan-figure"><svg id="import-before" aria-hidden="true"></svg><figcaption id="import-before-caption"></figcaption></figure>
+                  <figure class="plan-figure"><svg id="import-after" aria-hidden="true"></svg><figcaption id="import-after-caption"></figcaption></figure>
+                </div>
+              </details>
+            </section>
+          </div>
+          <div class="exchange-dialog-actions layout-actions">
+            <button id="confirm-import" class="plan-primary" type="button" disabled>Confirm as draft</button>
+            <button id="cancel-import" class="plan-secondary" type="button">Cancel import</button>
+          </div>
+        </dialog>
         <details class="plan-surface layout-guide">
           <summary>Try six additional shared desks</summary>
           <p>Create a Reconfigure draft with six workstations placed in Project studio. With the default demand inputs, compare shared supply and the planning shortfall. Undo returns the draft to its starting geometry.</p>

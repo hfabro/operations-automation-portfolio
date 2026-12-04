@@ -191,6 +191,42 @@
 #export-status, .plan-case-link { margin-top: .75rem; }
 .plan-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .layout-inspectors { display: grid; gap: .85rem; min-width: 0; align-items: start; }
+#layout-exchange { scroll-margin-top: 6rem; }
+#layout-exchange a.plan-secondary { text-decoration: none; }
+#exchange-revision, #exchange-status:not(:empty) { margin-top: .65rem; }
+#assistant-instructions {
+  width: 100%; resize: vertical; padding: .65rem; border: 1px solid var(--brand-control-line);
+  border-radius: .4rem; color: var(--brand-ink); background: var(--brand-surface); font: inherit; line-height: 1.45;
+}
+#assistant-instructions:focus-visible { outline: 3px solid var(--brand-accent); outline-offset: 3px; }
+#copy-assistant-instructions { margin-top: .55rem; }
+#import-dialog {
+  width: min(58rem, calc(100% - 1.25rem)); max-width: none;
+  max-height: calc(100dvh - 1.25rem); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  scroll-padding-block: 4.25rem 4.75rem;
+  background: var(--brand-raised); color: var(--brand-ink); border: 1px solid var(--brand-control-line); border-radius: .75rem;
+  box-shadow: 0 1.2rem 4rem #0006;
+}
+#import-dialog::backdrop { background: #081222b8; }
+.exchange-dialog-header {
+  position: sticky; top: 0; z-index: 1; padding: .8rem clamp(.8rem, 3vw, 1.5rem);
+  background: var(--brand-raised); border-bottom: 1px solid var(--brand-line);
+}
+.exchange-dialog-body { padding: clamp(.8rem, 3vw, 1.5rem); }
+.exchange-dialog-body :is(h3, h4, p) { margin-bottom: .65rem; }
+#import-review-title { margin-top: 1rem; scroll-margin: .75rem; line-height: 1.25; overflow-wrap: anywhere; }
+#import-status:not(:empty) { margin: .6rem 0; font-weight: 700; overflow-wrap: anywhere; }
+#import-help, #import-lineage { color: var(--brand-muted); }
+#import-file { cursor: pointer; }
+#import-cost { margin-top: .75rem; }
+.exchange-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.exchange-plans svg { display: block; width: 100%; aspect-ratio: 50 / 38; pointer-events: none; }
+.exchange-plans .changed-desk .desk-top { fill: #ffcf75; stroke: #3b2b08; stroke-width: .09; }
+.exchange-dialog-actions {
+  position: sticky; bottom: 0; padding: .65rem clamp(.8rem, 3vw, 1.5rem);
+  background: var(--brand-raised); border-top: 1px solid var(--brand-line);
+}
+#confirm-import:disabled { opacity: .6; cursor: default; }
 .layout-actions, .spatial-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .layout-toolbar { border-top: 1px solid #506586; padding-top: .7rem; }
 .spatial-toolbar { margin: .55rem 0 .65rem; }
@@ -251,6 +287,7 @@
   .plan-map-head { grid-template-columns: minmax(0, 1fr); }
   .plan-blueprint { padding: .75rem; }
   .workspace-planning :is(td, th) { padding-inline: .22rem; }
+  .exchange-plans { grid-template-columns: minmax(0, 1fr); }
 }
 @media (forced-colors: active) {
   .map-zone .zone-floor { fill: Canvas; stroke: CanvasText; }

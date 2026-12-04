@@ -6,6 +6,7 @@ const { join } = require('node:path');
 const { once } = require('node:events');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const editor = require('./editor-browser.cjs');
+const exchange = require('./exchange-browser.cjs');
 
 const port = randomInt(8700, 9000);
 const mount = '/operations-automation-portfolio';
@@ -131,8 +132,13 @@ async function layouts(browser) {
     if (width === 390 && colorScheme === 'dark') {
       await page.goto(base + studio);
       await editor.mobile(page, output);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(base + studio);
+      await exchange.mobile(page, audit, output);
     } else if (width === 1440 && colorScheme === 'light') {
       await editor.journey(page, audit, output);
+      await page.goto(base + studio);
+      await exchange.journey(page, audit, output);
     } else if (!process.env.WORKPLACE_FOCUSED) {
       const webgl = await editor.activate(page, process.env.REQUIRE_WORKPLACE_GPU === '1');
       await fits(page);

@@ -1,0 +1,181 @@
+import { assistantInstructions, createLayoutDocument, fileLimit, readLayoutDocument, serializeLayout } from './exchange.js';
+
+const get = id => document.getElementById(id);
+const registryLimit = 128;
+
+export const lineageLabel = {
+  base: 'Built-in source verified · no parent supplied',
+  verified: 'Built-in source and session parent verified',
+  unverified: 'Built-in source verified · parent unavailable in this session'
+};
+
+export function connectExchange({ editor, snapshot, preview, accept }) {
+  const dialog = get('import-dialog');
+  const opener = get('import-layout');
+  const download = get('export-layout');
+  const field = get('import-file');
+  const confirm = get('confirm-import');
+  const applyPlanning = get('import-planning');
+  const review = get('import-review');
+  const registry = new Map();
+  let generation = 0;
+  let staged;
+
+  const status = message => { get('exchange-status').textContent = message; };
+  const importStatus = message => { get('import-status').textContent = message; };
+  const pendingEditMessage = 'Apply or cancel the current workstation edit before using layout exchange.';
+
+  function remember(document) {
+    registry.delete(document.fingerprint);
+    registry.set(document.fingerprint, document);
+    if (registry.size > registryLimit) registry.delete(registry.keys().next().value);
+  }
+
+  function draftMessage() {
+    return editor.canImport(staged.document) ? 'Ready to confirm.' :
+      'All 12 draft slots are occupied. Cancel, then export and explicitly discard a draft to make room.';
+  }
+
+  function invalidate() {
+    generation++;
+    staged = undefined;
+    review.hidden = true;
+    confirm.disabled = true;
+    applyPlanning.checked = false;
+  }
+
+  function dismiss(focus = opener) {
+    invalidate();
+    field.value = '';
+    importStatus('');
+    dialog.close();
+    if (focus) focus.focus();
+  }
+
+  opener.onclick = () => {
+    if (editor.hasPending()) {
+      status(pendingEditMessage);
+      return;
+    }
+    invalidate();
+    importStatus('');
+    status('');
+    dialog.showModal();
+    field.focus();
+  };
+
+  async function stage(file) {
+    invalidate();
+    const attempt = generation;
+    if (!file) return importStatus('Choose a Larkspur layout JSON file.');
+    if (file.size > fileLimit) return importStatus('File exceeds 256 KiB.');
+    const context = snapshot();
+    importStatus('Reading and validating the local file.');
+    try {
+      let bytes;
+      try { bytes = await file.arrayBuffer(); }
+      catch { throw new Error('The browser could not read the local file. Choose it again or try another file.'); }
+      if (attempt !== generation || !dialog.open) return;
+      let source;
+      try { source = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch { throw new Error('File must use valid UTF-8 encoding.'); }
+      const candidate = await readLayoutDocument(source, id => registry.get(id));
+      if (attempt !== generation || !dialog.open) return;
+      staged = { ...candidate, context };
+      preview(staged, false);
+      review.hidden = false;
+      confirm.disabled = !editor.canImport(staged.document);
+      importStatus(draftMessage());
+      get('import-review-title').focus();
+    } catch (error) {
+      if (attempt === generation && dialog.open) {
+        invalidate();
+        importStatus(error.message);
+      }
+    }
+  }
+
+  field.onchange = () => {
+    const file = field.files[0];
+    field.value = '';
+    stage(file);
+  };
+  applyPlanning.onchange = () => {
+    if (staged) preview(staged, applyPlanning.checked);
+  };
+  get('cancel-import').onclick = () => {
+    dismiss();
+    status('Import canceled. Your layout and demand inputs are unchanged.');
+  };
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    get('cancel-import').click();
+  });
+  window.addEventListener('pagehide', () => {
+    if (dialog.open) dismiss(null);
+  });
+  confirm.onclick = () => {
+    if (!dialog.open || !staged || confirm.disabled) return;
+    if (editor.hasPending() || snapshot().analysis !== staged.context.analysis ||
+        snapshot().layout !== staged.context.layout) {
+      invalidate();
+      importStatus('The workspace changed. Choose the file again to review it against the current layout and demand.');
+      field.focus();
+      return;
+    }
+    try {
+      const item = staged;
+      const result = accept(item, applyPlanning.checked);
+      remember(item.document);
+      dismiss(get('layout'));
+      status(result.reused ? 'Opened the existing session copy of this portable revision.' :
+        'Imported as a separate draft. Download its JSON to keep a recoverable copy.');
+    } catch (error) {
+      importStatus(error.message);
+    }
+  };
+
+  download.onclick = async () => {
+    if (editor.hasPending()) {
+      status(pendingEditMessage);
+      return;
+    }
+    const { layout, analysis } = snapshot();
+    const draft = editor.find(layout.id);
+    const base = layout.base ?? layout;
+    const previous = draft?.portable;
+    download.disabled = true;
+    try {
+      const portable = await createLayoutDocument(base.id, layout.objects, analysis.scenario,
+        previous?.proposal ?? { title: base.label + ' layout' }, previous);
+      const blob = new Blob([serializeLayout(portable)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'larkspur-' + base.id + '-' + portable.fingerprint.slice(0, 12) + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      remember(portable);
+      if (draft?.history.present.objects === layout.objects && editor.find(draft.id) === draft) draft.portable = portable;
+      status('Downloaded ' + link.download + '. Reopen this file after reload to restore the committed layout.');
+    } catch (error) {
+      status('Layout download could not be prepared. ' + error.message);
+    } finally {
+      download.disabled = false;
+    }
+  };
+
+  const instructions = get('assistant-instructions');
+  instructions.value = assistantInstructions;
+  get('copy-assistant-instructions').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(instructions.value);
+      status('Assistant instructions copied.');
+    } catch {
+      get('assistant-guide').open = true;
+      instructions.focus();
+      instructions.select();
+      status('The instructions are selected. Use your device’s Copy command.');
+    }
+  };
+}

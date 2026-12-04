@@ -1,7 +1,8 @@
 import { fixture } from './fixture.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
-import { catalog, isDeskZone, stripDepth, stripY } from './spatial.js';
+import { catalog, changesFrom, isDeskZone, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
+import { connectExchange, lineageLabel } from './exchange-ui.js';
 
 const get = id => document.getElementById(id);
 const form = get('scenario-form');
@@ -58,15 +59,16 @@ function showZone(value) {
   ].join(''));
 }
 
-function draw(layout) {
+function draw(layout, target = map, highlighted = new Set()) {
   const { width, depth } = layout;
-  map.setAttribute('viewBox', '-3 -3 ' + (width + 6) + ' ' + (depth + 7));
+  target.setAttribute('viewBox', '-3 -3 ' + (width + 6) + ' ' + (depth + 7));
   const zoneShapes = layout.spaces.map(s => {
     const cy = s.y + s.h / 2;
     const yDoor = s.doorEdge === 'north' ? s.y : s.y + s.h;
     const seats = s.seats.map(p => {
       const { width, depth, clearanceWidth, clearanceDepth } = catalog[p.catalogId];
-      return '<g class="workstation" data-desk="' + esc(p.id) + '" data-x="' + p.x + '" data-y="' + p.y +
+      return '<g class="workstation' + (highlighted.has(p.id) ? ' changed-desk' : '') + '" data-desk="' +
+        esc(p.id) + '" data-x="' + p.x + '" data-y="' + p.y +
         '" data-rotation="' + p.rotation + '" transform="translate(' + p.x + ' ' + p.y + ') rotate(' + p.rotation + ')">' +
         '<rect class="desk-envelope" x="' + -clearanceWidth / 2 + '" y="' + -clearanceDepth / 2 +
         '" width="' + clearanceWidth + '" height="' + clearanceDepth + '"/><rect class="desk-hit" x="-.6" y="-.69" width="1.2" height="1.38"/>' +
@@ -87,10 +89,10 @@ function draw(layout) {
   const left = 'M-2 0H-1 M-1.5 0V' + depth + ' M-2 ' + depth + 'H-1';
   const bottom = 'M0 ' + (depth + 1.2) + 'v1 M0 ' + (depth + 1.7) + 'H' + width +
     ' M' + width + ' ' + (depth + 1.2) + 'v1';
-  map.innerHTML = zoneShapes + '<path class="map-dimension" d="' + left + ' ' + bottom +
+  target.innerHTML = zoneShapes + '<path class="map-dimension" d="' + left + ' ' + bottom +
     '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
     ') rotate(-90)">' + depth + ' m</text><text class="map-measure" x="' + width / 2 +
-    '" y="' + (depth + 3.1) + '">' + width + ' m</text><g id="plan-ghost"></g>';
+    '" y="' + (depth + 3.1) + '">' + width + ' m</text>' + (target === map ? '<g id="plan-ghost"></g>' : '');
 }
 
 function showLayout(id) {
@@ -119,6 +121,9 @@ function showLayout(id) {
       c.flow.map(f => [String(f.year), money(f.amount)])));
   showDraftComparison();
   editor.present(selected);
+  const origin = draft?.imported;
+  get('exchange-revision').hidden = !origin;
+  put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
   put('brief-preview', brief(fixture, analysis, selected));
   put('export-status', '');
   for (const card of document.querySelectorAll('[data-option]')) {
@@ -144,19 +149,87 @@ function showDraftComparison() {
   ];
   html('draft-metrics', metrics.map(([label, value]) => '<div><span>' + esc(label) + '</span><strong>' +
     esc(value) + '</strong></div>').join(''));
+  const rows = workstationChanges(base.objects, changes);
+  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Workstation', 'Edit', 'Before', 'Draft'], rows)
+    : '<p>Furniture matches the built-in layout.</p>');
+}
+
+function workstationChanges(before, changes) {
   const point = o => o.spaceId + ' · ' + Math.round(o.x * 1000) + ' / ' + Math.round(o.y * 1000) + ' mm · ' + o.rotation + '°';
-  const prior = new Map(base.objects.map(object => [object.id, object]));
-  const rows = [
+  const prior = new Map(before.map(object => [object.id, object]));
+  return [
     ...changes.added.map(o => [o.id, 'Added', '—', point(o)]),
     ...changes.removed.map(o => [o.id, 'Removed', point(o), '—']),
     ...changes.moved.map(o => [o.id, 'Moved', point(prior.get(o.id)), point(o)]),
     ...changes.rotated.map(o => [o.id, 'Rotated', point(prior.get(o.id)), point(o)])
   ];
-  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Workstation', 'Edit', 'Before', 'Draft'], rows)
-    : '<p>Furniture matches the built-in layout.</p>');
 }
 
-function update() {
+function previewImport({ document, parent, ancestry, context }, adopt) {
+  const active = context.analysis.scenario;
+  const result = adopt ? evaluate(fixture, document.planning) : context.analysis;
+  const base = result.options.find(option => option.id === document.baseLayoutId);
+  const overlay = (data, id) => evaluateDraft(fixture, result, {
+    id, label: data.proposal.title, baseId: data.baseLayoutId, history: { present: { objects: data.objects } }
+  });
+  const proposed = overlay(document, 'import-preview');
+  const reference = parent ? overlay(parent, 'import-parent') : base;
+  const changes = changesFrom(reference.objects, proposed.objects);
+  const demand = result.demand;
+  const assumed = [
+    ['Growth department', labelFor(active.department), labelFor(document.planning.department)],
+    ['Additional staff', active.growth, document.planning.growth],
+    ['Peak attendance', active.attendance + '%', document.planning.attendance + '%'],
+    ['Shared loading target', active.loading + '%', document.planning.loading + '%']
+  ];
+  const changedPlanning = Object.keys(active).some(key => active[key] !== document.planning[key]);
+  get('import-planning-choice').hidden = !changedPlanning;
+  put('import-review-title', document.proposal.title);
+  put('import-lineage', lineageLabel[ancestry] + ' · Revision ' + document.fingerprint.slice(0, 12));
+  get('import-notes').hidden = !document.proposal.notes;
+  put('import-notes', document.proposal.notes ?? '');
+  const beforeName = parent ? 'Session parent · ' + parent.fingerprint.slice(0, 12) : 'Built-in ' + base.label + ' · ' + base.revision;
+  const moved = [...changes.moved, ...changes.rotated];
+  const previous = new Set([...changes.removed, ...moved].map(item => item.id));
+  const next = new Set([...changes.added, ...moved].map(item => item.id));
+  put('import-before-caption', beforeName + (previous.size ? ' · Removed or changed desks highlighted' : ''));
+  put('import-after-caption', 'Proposed layout' + (next.size ? ' · Added or changed desks highlighted' : ''));
+  draw(reference, get('import-before'), previous);
+  draw(proposed, get('import-after'), next);
+  html('import-assumptions', table('Demand assumptions', ['Input', 'Active workspace', 'JSON file'], assumed));
+  html('import-metrics', table('Comparison with ' + (adopt ? 'file' : 'active') + ' demand assumptions',
+    ['Measure', 'Reference', 'Proposed'], [
+      ['Workstations', reference.total, proposed.total],
+      ['Dedicated supply', reference.dedicated, proposed.dedicated],
+      ['Shared supply', reference.shared, proposed.shared],
+      ['Dedicated short (target ' + demand.dedicated + ')', reference.dedicatedGap, proposed.dedicatedGap],
+      ['Shared short (target ' + demand.requiredShared + ')', reference.sharedGap, proposed.sharedGap],
+      ['Gross area', n(reference.gross) + ' m²', n(proposed.gross) + ' m²'],
+      ['Mandatory gates', statuses[reference.status], statuses[proposed.status]]
+    ]));
+  put('import-cost', proposed.edited ? 'Draft cost, local electrical load and affected specialist approvals are unresolved. The built-in present cost is ' +
+    money(base.financial.pv) + ' for reference.' : 'Furniture matches the built-in option. Cost and feasibility evidence come from the local fixture.');
+  put('import-changes-summary', 'Workstation changes · ' + Object.entries(changes).map(([label, items]) => items.length + ' ' + label).join(' · '));
+  const rows = workstationChanges(reference.objects, changes);
+  html('import-diff', rows.length ? table('Workstation changes', ['Workstation', 'Edit', 'Before', 'Proposal'], rows)
+    : '<p>Workstation geometry matches the comparison layout.</p>');
+  const gateRows = proposed.gates.flatMap((gate, i) =>
+    gate.status !== reference.gates[i].status || gate.evidence !== reference.gates[i].evidence
+      ? [[gate.label, statuses[reference.gates[i].status], gate.status, gate.evidence]] : []);
+  html('import-gates', gateRows.length ? table('Changed feasibility evidence', ['Gate', 'Reference', 'Status', 'Proposal evidence'], gateRows)
+    : '<p>Gate status and evidence match the comparison layout at these demand assumptions.</p>');
+}
+
+function acceptImport(staged, adopt) {
+  const result = editor.importDraft(staged);
+  if (adopt) {
+    for (const [name, value] of Object.entries(staged.document.planning)) form.elements[name].value = value;
+    update(result.id);
+  } else showLayout(result.id);
+  return result;
+}
+
+function update(id = layoutControl.value || 'existing') {
   for (const control of form.querySelectorAll('input')) control.removeAttribute('aria-invalid');
   try {
     const invalid = [...form.querySelectorAll('input')].find(control => !control.validity.valid);
@@ -199,7 +272,7 @@ function update() {
       ', ' + o.vacancyAtPeak + ' vacant at peak. Separate fictional sample; unsampled hours are excluded.');
     html('observation-table', table('Existing configuration, sampled hours', ['Interval', 'Occupied', 'Shared'],
       o.slots.map(s => [schedule(s.hour) + '–' + schedule(s.hour + s.duration), s.total, s.shared])));
-    showLayout(layoutControl.value || 'existing');
+    showLayout(id);
     get('scenario-error').hidden = true;
     get('studio-results').hidden = false;
     put('scenario-status', d.total + ' desks required. ' + recommendation.action + '.');
@@ -240,7 +313,7 @@ html('sources', '<dl>' + fixture.snapshots.map(source => '<div><dt>' + esc(sourc
   fixture.criteria.maxSnapshotDays + '-day snapshots invalidate the calculation.</p>');
 
 form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', update);
+form.addEventListener('input', () => update());
 form.addEventListener('reset', event => { event.preventDefault(); if (editor.reset()) reset(); });
 layoutControl.addEventListener('change', () => showLayout(layoutControl.value));
 zoneControl.addEventListener('change', () => showZone(zoneControl.value));
@@ -260,6 +333,8 @@ get('download-brief').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   put('export-status', 'Decision brief prepared: ' + selected.label + '.');
 });
+connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
 reset();
+if (location.hash === '#layout-exchange') get('layout-exchange').open = true;
 get('studio-app').hidden = false;
 get('studio-startup').hidden = true;

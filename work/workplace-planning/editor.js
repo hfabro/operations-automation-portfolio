@@ -1,6 +1,7 @@
 import {
-  advance, applyCommand, catalog, envelope, isDeskZone, placementIssue, referenceDesks, stepHistory
+  advance, applyCommand, catalog, changesFrom, envelope, isDeskZone, placementIssue, referenceDesks, stepHistory
 } from './spatial.js';
+import { objectLimit } from './exchange.js';
 
 const get = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -16,11 +17,10 @@ export function createEditor({ onLayout, onZone, access }) {
   const drafts = new Map();
   let sequence = 0;
   let objectNumber = 0;
-  let layout, selection = '', pending, ghost, scene, cancelSceneGesture;
+  let layout, selection = '', pending, ghost, scene, sceneGesture;
   let dragging = false;
   let loading = false;
   let generation = 0;
-  let detachSceneGesture;
   const draft = () => drafts.get(layout?.id);
   const object = () => layout.objects.find(item => item.id === selection);
   const feedback = message => { get('edit-status').textContent = message; };
@@ -107,7 +107,7 @@ export function createEditor({ onLayout, onZone, access }) {
 
   function present(next) {
     if (layout?.id !== next.id) {
-      cancelSceneGesture?.();
+      sceneGesture?.cancel();
       cancelPlanGesture();
       pending = ghost = undefined;
       selection = drafts.get(next.id)?.history.present.selection ?? '';
@@ -148,12 +148,39 @@ export function createEditor({ onLayout, onZone, access }) {
     paint();
   }
 
-  function newDraft(baseId, name, objects, selected = '') {
+  function newDraft(baseId, name, objects, selected = '', previous) {
     const id = 'draft-' + ++sequence;
     const item = { id, baseId, label: name + ' · ' + sequence,
-      history: { past: [], present: { objects, selection: selected }, future: [] } };
+      history: { past: [], present: { objects, selection: selected }, future: [] },
+      usedIds: new Set(previous?.usedIds ?? objects.map(object => object.id)),
+      portable: previous?.portable };
     drafts.set(id, item);
     return item;
+  }
+
+  function availableId(item) {
+    let id;
+    do { id = 'added-desk-' + ++objectNumber; } while (item.usedIds.has(id));
+    item.usedIds.add(id);
+    return id;
+  }
+
+  function matchingImport(document) {
+    for (const item of drafts.values()) {
+      if (item.imported?.document.fingerprint !== document.fingerprint) continue;
+      const changes = changesFrom(document.objects, item.history.present.objects);
+      if (Object.values(changes).every(list => !list.length)) return item;
+    }
+  }
+
+  function importDraft(staged) {
+    const { document, ancestry } = staged;
+    const match = matchingImport(document);
+    if (!match && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Export and discard a draft before importing this revision.');
+    const item = match ?? newDraft(document.baseLayoutId, 'Imported · ' + document.proposal.title, document.objects);
+    item.imported = { document, ancestry };
+    item.portable = document;
+    return { id: item.id, reused: !!match };
   }
 
   function commit(commands, label) {
@@ -161,7 +188,16 @@ export function createEditor({ onLayout, onZone, access }) {
     if (!d) return;
     const before = d.history.present.objects;
     try {
-      const objects = commands.reduce((current, command) => applyCommand(layout, current, command), before);
+      const objects = commands.reduce((current, command) => {
+        const exists = current.some(object => object.id === command.id);
+        if (command.type === 'add') {
+          if (exists) throw new Error('A workstation already uses ' + command.id + '.');
+          if (current.length >= objectLimit) throw new Error('This layout already has 500 workstations.');
+          return applyCommand(layout, current, { ...command, type: 'place' });
+        }
+        if (!exists) throw new Error('Select an existing workstation to edit.');
+        return applyCommand(layout, current, command);
+      }, before);
       const last = commands.at(-1);
       selection = last.type === 'remove' ? '' : last.id;
       d.history = advance(d.history, objects, selection);
@@ -175,7 +211,8 @@ export function createEditor({ onLayout, onZone, access }) {
   }
 
   function preview(candidate, guidance = 'Ready to apply.') {
-    const issue = placementIssue(layout, layout.objects, candidate);
+    const issue = pending && layout.objects.length >= objectLimit
+      ? 'This layout already has 500 workstations.' : placementIssue(layout, layout.objects, candidate);
     ghost = { ...candidate, issue };
     feedback(issue || guidance);
     paint();
@@ -184,8 +221,8 @@ export function createEditor({ onLayout, onZone, access }) {
 
   function fromFields() {
     const item = pending?.placement ?? object();
-    return { ...item, spaceId: controls.spaceId.value, x: controls.x.valueAsNumber / 1000,
-      y: controls.y.valueAsNumber / 1000, rotation: Number(controls.rotation.value) };
+    const mm = field => Number.isInteger(controls[field].valueAsNumber) ? controls[field].valueAsNumber / 1000 : NaN;
+    return { ...item, spaceId: controls.spaceId.value, x: mm('x'), y: mm('y'), rotation: Number(controls.rotation.value) };
   }
 
   function beginPlacement(copy) {
@@ -193,7 +230,7 @@ export function createEditor({ onLayout, onZone, access }) {
     const zone = layout.spaces.find(space => space.id === (source?.spaceId ?? get('zone').value) && isDeskZone(space))
       ?? layout.spaces.find(isDeskZone);
     const placement = {
-      id: 'added-desk-' + ++objectNumber, catalogId: source?.catalogId ?? 'generic-desk',
+      id: availableId(draft()), catalogId: source?.catalogId ?? 'generic-desk',
       spaceId: zone.id, x: source?.x ?? snap(zone.x + zone.w / 2),
       y: source?.y ?? snap(zone.y + zone.h / 2), rotation: source?.rotation ?? 0
     };
@@ -287,7 +324,7 @@ export function createEditor({ onLayout, onZone, access }) {
     });
     listen('pointercancel', cancel);
     listen('lostpointercapture', cancel);
-    return { cancel, dispose() { cancel(); signal.abort(); } };
+    return { cancel, active: () => !!gesture, dispose() { cancel(); signal.abort(); } };
   }
 
   const planGesture = bindViewport(map, event => {
@@ -307,8 +344,8 @@ export function createEditor({ onLayout, onZone, access }) {
     const focusInside = get('scene-view').contains(document.activeElement);
     ++generation;
     loading = false;
-    detachSceneGesture?.();
-    detachSceneGesture = cancelSceneGesture = undefined;
+    sceneGesture?.dispose();
+    sceneGesture = undefined;
     scene?.dispose();
     scene = undefined;
     get('spatial-stage').classList.remove('has-scene');
@@ -334,9 +371,7 @@ export function createEditor({ onLayout, onZone, access }) {
       if (attempt !== generation) return;
       scene = createOfficeScene(get('spatial-canvas'),
         () => leaveScene('3D graphics context was lost. Continue in Plan or choose 3D to reconnect.'));
-      const interaction = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation);
-      cancelSceneGesture = interaction.cancel;
-      detachSceneGesture = interaction.dispose;
+      sceneGesture = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation);
       get('scene-view').hidden = false;
       get('spatial-stage').classList.add('has-scene');
       get('view-plan').setAttribute('aria-pressed', 'false');
@@ -366,7 +401,8 @@ export function createEditor({ onLayout, onZone, access }) {
   get('desk-object').onchange = event => select(event.target.value);
   get('duplicate-layout').onclick = () => {
     if (drafts.size >= maxDrafts) return;
-    const d = newDraft(draft()?.baseId ?? layout.id, (layout.base?.label ?? layout.label) + ' draft', layout.objects, selection);
+    const previous = draft();
+    const d = newDraft(previous?.baseId ?? layout.id, (layout.base?.label ?? layout.label) + ' draft', layout.objects, selection, previous);
     onLayout(d.id);
     feedback('Independent draft created. Select a workstation or add one.');
   };
@@ -376,7 +412,7 @@ export function createEditor({ onLayout, onZone, access }) {
     onLayout(base);
     const d = newDraft(base, 'Reconfigure · Six shared desks', layout.objects);
     onLayout(d.id);
-    commit(referenceDesks.map(placement => ({ type: 'place', id: 'added-desk-' + ++objectNumber, placement })),
+    commit(referenceDesks.map(placement => ({ type: 'add', id: availableId(d), placement })),
       'Six shared workstations placed in Project studio. Undo reverts all six.');
     get('layout').focus();
   };
@@ -413,20 +449,22 @@ export function createEditor({ onLayout, onZone, access }) {
     const placement = fromFields();
     const staged = !!pending;
     if (!preview(placement)) {
-      commit([{ type: 'place', id: placement.id, placement }], 'Placed ' + placement.id + '.');
+      commit([{ type: staged ? 'add' : 'place', id: placement.id, placement }], 'Placed ' + placement.id + '.');
       if (staged) get('desk-object').focus();
     }
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    cancelSceneGesture?.();
+    sceneGesture?.cancel();
     cancelPlanGesture();
     cancelPlacement();
   });
   window.addEventListener('pagehide', () => leaveScene());
 
   return {
-    present, layouts, find: id => drafts.get(id),
+    present, layouts, importDraft, find: id => drafts.get(id),
+    hasPending: () => !!(pending || ghost || planGesture.active() || sceneGesture?.active()),
+    canImport: document => drafts.size < maxDrafts || !!matchingImport(document),
     reset() {
       if (drafts.size && !window.confirm('Reset the studio and discard all session drafts?')) return false;
       drafts.clear();
