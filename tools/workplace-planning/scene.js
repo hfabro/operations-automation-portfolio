@@ -1,0 +1,415 @@
+import {
+  BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight,
+  InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  Object3D, OrthographicCamera, PCFShadowMap, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer
+} from 'three';
+import { catalog, envelope, isDeskZone, stripDepth, stripY, toPlan, toScene } from '../../work/workplace-planning/spatial.js';
+
+const wallHeight = 2.7;
+const zoneColors = { dedicated: 0xa9bdc9, shared: 0x8eb7ac, meeting: 0xbcb0c5,
+  circulation: 0xe2e6e9, support: 0xb8c3cf, core: 0x85949e };
+const shortNames = { admin: 'Admin', engineering: 'Engineering', spine: 'Circulation', support: 'Support', core: 'Core' };
+const angle = -.39;
+const tilt = .71;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export function createOfficeScene(host, onLoss) {
+  const scene = new Scene();
+  const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 200);
+  const target = new Vector3();
+  const projected = new Vector3(), scale = new Vector3(), shift = new Vector3();
+  const matrix = new Object3D();
+  const pointer = new Vector2();
+  const ray = new Raycaster();
+  const floorPlane = new Plane(new Vector3(0, 1, 0), 0);
+  const input = new AbortController();
+  const box = new BoxGeometry();
+  const surfaces = new Map();
+  const meshList = [];
+  let renderer, canvas, resize, intersection, theme, raf, frameCount = 0;
+  let floor, objects, walls, selected, pickables = [], ids = [], furniture;
+  let wallMode, visible = true, stopped = false;
+  const labels = [];
+  let yaw = angle, pitch = tilt, zoom = 1;
+  let first = true;
+  const light = new DirectionalLight(0xfff5e7, 2.2);
+  light.position.set(-16, 25, 13);
+  light.castShadow = true;
+  light.shadow.camera.left = light.shadow.camera.bottom = -34;
+  light.shadow.camera.top = light.shadow.camera.right = 34;
+  light.shadow.camera.far = 75;
+  light.shadow.mapSize.set(1024, 1024);
+  light.shadow.normalBias = .035;
+  scene.add(new HemisphereLight(0xeaf4ff, 0x737986, 1.45), light);
+  const clearanceLines = new LineSegments(new BufferGeometry(), material(0x285f57, true));
+  const activeLines = new LineSegments(new BufferGeometry(), material(0xffa622, true));
+  scene.add(clearanceLines, activeLines);
+  const ghostMesh = new Mesh(box, new MeshBasicMaterial({ color: 0x2c9276, transparent: true,
+    opacity: .63, depthTest: false, depthWrite: false }));
+  ghostMesh.visible = false;
+  ghostMesh.renderOrder = 4;
+  scene.add(ghostMesh);
+
+  function material(color, line = false) {
+    const key = line ? -color : color;
+    if (!surfaces.has(key)) {
+      surfaces.set(key, line ? new LineBasicMaterial({ color, depthTest: false })
+        : new MeshStandardMaterial({ color, roughness: .88 }));
+    }
+    return surfaces.get(key);
+  }
+
+  function dropMeshes(meshes) {
+    for (const mesh of meshes) {
+      scene.remove(mesh);
+      mesh.dispose();
+      meshList.splice(meshList.indexOf(mesh), 1);
+    }
+  }
+
+  function dispose() {
+    if (stopped) return;
+    stopped = true;
+    input.abort();
+    cancelAnimationFrame(raf);
+    resize?.disconnect();
+    intersection?.disconnect();
+    theme?.disconnect();
+    dropMeshes([...meshList]);
+    box.dispose();
+    for (const surface of surfaces.values()) surface.dispose();
+    clearanceLines.geometry.dispose();
+    activeLines.geometry.dispose();
+    ghostMesh.material.dispose();
+    light.shadow.dispose();
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+    canvas?.remove();
+    for (const { node } of labels) node.remove();
+  }
+
+  function dimensions(block) {
+    matrix.position.set(block.x, block.y, block.z);
+    matrix.scale.set(block.w, block.h, block.d);
+    matrix.rotation.set(0, block.yaw ?? 0, 0);
+    matrix.updateMatrix();
+    return matrix.matrix;
+  }
+
+  function batches(specs) {
+    return specs.map(([color, blocks]) => {
+      const mesh = new InstancedMesh(box, material(color), blocks.length);
+      blocks.forEach((block, index) => mesh.setMatrixAt(index, dimensions(block)));
+      mesh.castShadow = blocks.some(block => block.y > 0);
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      meshList.push(mesh);
+      return mesh;
+    });
+  }
+
+  function architecture(layout, fullWalls) {
+    const groups = new Map();
+    const originX = layout.width / 2, originZ = layout.depth / 2;
+    const add = (color, x, y, z, w, h, d) => {
+      if (!groups.has(color)) groups.set(color, []);
+      groups.get(color).push({ x: x - originX, y, z: z - originZ, w, h, d });
+    };
+    const height = fullWalls ? wallHeight : .86;
+    const wall = (x, z, w, d) => add(0xe3e7e9, x, height / 2, z, w, height, d);
+    add(0x8397a6, originX, -.44, originZ, layout.width + .52, .5, layout.depth + .52);
+    add(0x31485e, originX, -.72, originZ, layout.width + .45, .12, layout.depth + .45);
+    wall(originX, 0, layout.width, .15);
+    wall(originX, layout.depth, layout.width, .15);
+    wall(0, originZ, .15, layout.depth);
+    wall(layout.width, originZ, .15, layout.depth);
+    for (const zone of layout.spaces) {
+      const x = zone.x + zone.w / 2, z = zone.y + zone.h / 2;
+      add(zoneColors[zone.kind], x, -.07, z, zone.w - .045, .14, zone.h - .045);
+      if (zone.kind === 'circulation') continue;
+      if (zone.x > 0) wall(zone.x, z, .12, zone.h);
+      const edge = zone.doorEdge === 'north' ? zone.y : zone.y + zone.h;
+      const segments = zone.door
+        ? [[zone.x, zone.x + zone.door.offset - zone.door.width / 2],
+           [zone.x + zone.door.offset + zone.door.width / 2, zone.x + zone.w]]
+        : [[zone.x, zone.x + zone.w]];
+      for (const [a, b] of segments) wall((a + b) / 2, edge, b - a, .12);
+      if (zone.door) {
+        add(0x54716f, zone.x + zone.door.offset, .016, edge, zone.door.width, .035, .28);
+        for (const side of [-1, 1]) {
+          add(0x637687, zone.x + zone.door.offset + zone.door.width * side / 2, height / 2, edge, .08, height, .15);
+        }
+        if (fullWalls) add(0xe3e7e9, zone.x + zone.door.offset, 2.43, edge, zone.door.width, .54, .12);
+      }
+      if (zone.kind === 'meeting') {
+        add(0xbe946c, x, .77, z, 2.15, .075, 3.05);
+        for (const end of [-1, 1]) add(0x445364, x, .37, z + end, 1.45, .74, .12);
+        for (const side of [-1, 1]) for (const offset of [-1.1, 0, 1.1]) {
+          add(0x65758b, x + side * 1.53, .43, z + offset, .51, .12, .48);
+          add(0x586b80, x + side * 1.77, .66, z + offset, .09, .43, .48);
+        }
+        for (const end of [-1, 1]) {
+          add(0x65758b, x, .43, z + end * 2, .51, .12, .48);
+          add(0x586b80, x, .66, z + end * 2.23, .51, .43, .09);
+        }
+      }
+      if (zone.kind === 'support' || zone.kind === 'core') {
+        for (let i = 0; i < 3; i++) add(0x738692, x - .7 + i * .7, .55, z + 1.5, .62, 1.1, .55);
+      }
+    }
+    return batches([...groups]);
+  }
+
+  function labelZones(layout) {
+    for (const { node } of labels.splice(0)) node.remove();
+    for (const zone of layout.spaces) {
+      const node = document.createElement('span');
+      node.className = 'scene-zone-label';
+      node.textContent = shortNames[zone.id] ?? zone.name;
+      node.setAttribute('aria-hidden', 'true');
+      const x = zone.x + zone.w / 2 - layout.width / 2;
+      const z = (isDeskZone(zone) ? zone.y + zone.h - 2.4 : zone.y + zone.h * .76) - layout.depth / 2;
+      host.append(node);
+      labels.push({ node, x, z, width: node.offsetWidth, height: node.offsetHeight,
+        secondary: ['core', 'support', 'circulation'].includes(zone.kind) });
+    }
+    labels.sort((a, b) => Number(a.secondary) - Number(b.secondary));
+  }
+
+  function desks(layout) {
+    const parts = [];
+    const spec = catalog['generic-desk'];
+    const partsFor = (color, width, height, depth, lx, y, lz, pick = false) => {
+      const blocks = layout.objects.map(item => {
+        const { x, z, yaw } = toScene(item, layout);
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        return { x: x + lx * c + lz * s, z: z - lx * s + lz * c, y, yaw, w: width, h: height, d: depth };
+      });
+      parts.push({ color, blocks, pick });
+    };
+    partsFor(0xd3ac81, spec.width, .065, spec.depth, 0, .76, 0, true);
+    partsFor(0x495661, .08, .72, .47, -.42, .36, 0);
+    partsFor(0x495661, .08, .72, .47, .42, .36, 0);
+    partsFor(0x35495c, .44, .10, .36, 0, .46, .49, true);
+    partsFor(0x35495c, .44, .36, .085, 0, .65, .63, true);
+    partsFor(0x475662, .12, .46, .12, 0, .23, .49);
+    partsFor(0x243848, .43, .27, .05, 0, .98, -.19);
+    partsFor(0x3f5365, .15, .10, .09, 0, .84, -.19);
+    const meshes = batches(parts.map(({ color, blocks }) => [color, blocks]));
+    pickables = meshes.filter((_, index) => parts[index].pick);
+    ids = layout.objects.map(item => item.id);
+    return meshes;
+  }
+
+  function lines(mesh, items) {
+    const vertices = [];
+    for (const item of items) {
+      const { left, right, top, bottom } = envelope(item);
+      addLoop(left / 1000, top / 1000, right / 1000, bottom / 1000);
+    }
+    if (mesh === clearanceLines) {
+      for (const zone of floor.spaces.filter(isDeskZone)) {
+        addLoop(zone.x, stripY(zone), zone.x + zone.w, stripY(zone) + stripDepth);
+      }
+    }
+    mesh.geometry.dispose();
+    mesh.geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(vertices, 3));
+    mesh.visible = vertices.length > 0;
+    function addLoop(left, top, right, bottom) {
+      const corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
+      for (let i = 0; i < 4; i++) for (const [x, y] of [corners[i], corners[(i + 1) % 4]]) {
+        vertices.push(x - floor.width / 2, .04, y - floor.depth / 2);
+      }
+    }
+  }
+
+  function requestPaint() {
+    if (!stopped && !raf && visible && !document.hidden) raf = requestAnimationFrame(paint);
+  }
+
+  function updateCamera() {
+    const aspect = host.clientWidth / Math.max(1, host.clientHeight);
+    const w = floor.width, d = floor.depth;
+    const horiz = (w * Math.abs(Math.cos(yaw)) + d * Math.abs(Math.sin(yaw))) / 2;
+    const vertical = (w * Math.abs(Math.sin(yaw)) + d * Math.abs(Math.cos(yaw))) / 2 * Math.sin(pitch);
+    const halfHeight = Math.max((horiz + 1.5) / Math.max(.1, aspect), vertical + 2.8) * zoom;
+    camera.left = -halfHeight * aspect;
+    camera.right = halfHeight * aspect;
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
+    camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+      .multiplyScalar(75).add(target);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+
+  function paint() {
+    raf = 0;
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!floor || stopped || !visible || document.hidden || !w || !h) return;
+    const dpr = Math.min(devicePixelRatio, w < 650 ? 1.25 : 1.5);
+    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) renderer.setSize(w, h, false);
+    renderer.setClearColor(getComputedStyle(host).getPropertyValue('--office-backdrop').trim() || '#deebf2');
+    updateCamera();
+    const start = performance.now();
+    renderer.render(scene, camera);
+    const labelBounds = [];
+    for (const { node, x, z, width, height, secondary } of labels) {
+      projected.set(x, 1.03, z).project(camera);
+      const left = (projected.x + 1) * w / 2;
+      const top = (1 - projected.y) * h / 2;
+      const bounds = { left: left - width / 2 - 3, right: left + width / 2 + 3,
+        top: top - height / 2 - 2, bottom: top + height / 2 + 2 };
+      node.hidden = zoom < .44 || bounds.left < 0 || bounds.right > w || bounds.top < 0 || bounds.bottom > h ||
+        (secondary && w < 430) || labelBounds.some(used =>
+          bounds.left < used.right && bounds.right > used.left && bounds.top < used.bottom && bounds.bottom > used.top);
+      if (!node.hidden) {
+        labelBounds.push(bounds);
+        node.style.left = left + 'px';
+        node.style.top = top + 'px';
+      }
+    }
+    const { calls, triangles } = renderer.info.render;
+    const { geometries, textures } = renderer.info.memory;
+    Object.assign(canvas.dataset, { frames: ++frameCount, drawCalls: calls, triangles, geometries, textures,
+      submissionMs: (performance.now() - start).toFixed(2) });
+    if (selected && ids.includes(selected)) {
+      pickables[0].getMatrixAt(ids.indexOf(selected), matrix.matrix);
+      const actual = matrix.position.setFromMatrixPosition(matrix.matrix);
+      canvas.dataset.deskCenter = [actual.x, actual.z].map(n => Math.round(n * 1000) / 1000).join(',');
+      projected.setFromMatrixColumn(matrix.matrix, 0);
+      canvas.dataset.deskXAxis = [projected.x, projected.z].map(n => Math.round(n * 1000) / 1000).join(',');
+    } else {
+      delete canvas.dataset.deskCenter;
+      delete canvas.dataset.deskXAxis;
+    }
+  }
+
+  function update({ layout, selection, ghost, clearance, walls: fullWalls }) {
+    const shellChanged = first || layout.width !== floor.width || layout.depth !== floor.depth ||
+      (layout.base?.id ?? layout.id) !== (floor.base?.id ?? floor.id) || wallMode !== fullWalls;
+    const desksChanged = first || layout.objects !== objects;
+    if (shellChanged) {
+      if (walls) dropMeshes(walls);
+      walls = architecture(layout, fullWalls);
+      labelZones(layout);
+      wallMode = fullWalls;
+      if (!floor || layout.width !== floor.width || layout.depth !== floor.depth) control('frame');
+    }
+    floor = layout;
+    if (desksChanged) {
+      if (furniture) dropMeshes(furniture);
+      furniture = desks(layout);
+      objects = layout.objects;
+    }
+    if (shellChanged || desksChanged) renderer.shadowMap.needsUpdate = true;
+    if (clearance && (desksChanged || !clearanceLines.visible)) lines(clearanceLines, objects);
+    clearanceLines.visible = clearance;
+    if (selected !== selection || desksChanged) {
+      selected = selection;
+      lines(activeLines, objects.filter(item => item.id === selected));
+    }
+    ghostMesh.visible = !!ghost && Number.isFinite(ghost.x) && Number.isFinite(ghost.y);
+    if (ghostMesh.visible) {
+      const { left, right, top, bottom } = envelope(ghost);
+      ghostMesh.position.set((left + right) / 2000 - layout.width / 2, .045, (top + bottom) / 2000 - layout.depth / 2);
+      ghostMesh.scale.set((right - left) / 1000, .05, (bottom - top) / 1000);
+      ghostMesh.material.color.setHex(ghost.issue ? 0xc34135 : 0x26b184);
+    }
+    first = false;
+    requestPaint();
+  }
+
+  function cast(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+    ray.setFromCamera(pointer, camera);
+  }
+
+  function point(event) {
+    if (!floor || !frameCount) return null;
+    cast(event);
+    const world = ray.ray.intersectPlane(floorPlane, projected);
+    return world && toPlan(world, floor);
+  }
+
+  function pick(event) {
+    if (!frameCount) return undefined;
+    cast(event);
+    const hit = ray.intersectObjects(pickables)[0];
+    return hit && ids[hit.instanceId];
+  }
+
+  function pan(start, dx, dy) {
+    const factor = 2 * camera.top / Math.max(1, host.clientHeight);
+    const right = scale.setFromMatrixColumn(camera.matrixWorld, 0);
+    const up = shift.setFromMatrixColumn(camera.matrixWorld, 1);
+    target.copy(start).addScaledVector(right, -dx * factor).addScaledVector(up, dy * factor);
+    target.set(clamp(target.x, -35, 35), 0, clamp(target.z, -35, 35));
+  }
+
+  function control(action) {
+    switch (action) {
+      case 'frame': yaw = angle; pitch = tilt; zoom = 1; target.set(0, 0, 0); break;
+      case 'top': yaw = 0; pitch = Math.PI / 2 - .0001; break;
+      case 'angled': yaw = angle; pitch = tilt; break;
+      case 'left': yaw -= .24; break;
+      case 'right': yaw += .24; break;
+      case 'up': pitch = clamp(pitch + .15, .25, Math.PI / 2 - .0001); break;
+      case 'down': pitch = clamp(pitch - .15, .25, Math.PI / 2 - .0001); break;
+      case 'in': zoom = clamp(zoom * .8, .22, 2); break;
+      case 'out': zoom = clamp(zoom / .8, .22, 2); break;
+      case 'pan-left': pan(target.clone(), 40, 0); break;
+      case 'pan-right': pan(target.clone(), -40, 0); break;
+      case 'pan-up': pan(target.clone(), 0, -40); break;
+      case 'pan-down': pan(target.clone(), 0, 40); break;
+    }
+    requestPaint();
+  }
+
+  try {
+    renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'default' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.type = PCFShadowMap;
+    canvas = renderer.domElement;
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.dataset.renderer = 'webgl2';
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      onLoss();
+    }, { signal: input.signal });
+    canvas.addEventListener('wheel', event => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      control(event.deltaY < 0 ? 'in' : 'out');
+    }, { passive: false, signal: input.signal });
+    host.append(canvas);
+    resize = new ResizeObserver(requestPaint);
+    resize.observe(host);
+    intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) requestPaint();
+    });
+    intersection.observe(host);
+    theme = new MutationObserver(requestPaint);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('visibilitychange', requestPaint, { signal: input.signal });
+    return { canvas, update, dispose, point, pick, control, navigation: {
+      begin: event => ({ yaw, pitch, start: target.clone(), pan: event.shiftKey }),
+      move(state, dx, dy) {
+        if (state.pan) pan(state.start, dx, dy);
+        else {
+          yaw = state.yaw - dx * .009;
+          pitch = clamp(state.pitch + dy * .006, .25, Math.PI / 2 - .0001);
+        }
+        requestPaint();
+      }
+    } };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}

@@ -1,0 +1,248 @@
+import { fixture } from './fixture.js';
+import { catalog, initialDesks, stripDepth, validateObjects } from './spatial.js';
+
+export const version = 'workplace-layout/1';
+export const fileLimit = 256 * 1024;
+export const objectLimit = 500;
+export const conventions = Object.freeze({ units: 'm', axes: 'x-right/y-down', origin: 'floor-top-left',
+  orientation: 'clockwise-degrees', position: 'center' });
+export const dataset = Object.freeze({ datasetId: fixture.campus.id, datasetRevision: fixture.schema });
+export const limits = Object.freeze({ title: 100, notes: 500 });
+export const objectFields = Object.freeze(['id', 'catalogId', 'spaceId', 'x', 'y', 'rotation']);
+const hashPattern = /^[a-f0-9]{64}$/u;
+const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
+const unsafeText = /[<>\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ud800-\udfff]|[a-z][a-z0-9+.-]*:\/\/|(?:file|mailto|data|vbscript|javascript)\s*:|(?:^|\s)\/\/|www\./iu;
+const encoder = new TextEncoder();
+
+function reject(path, reason) { throw new Error(path + ' · ' + reason); }
+
+export function parseLayoutJSON(source) {
+  if (typeof source !== 'string' || source.length > fileLimit || encoder.encode(source).length > fileLimit) {
+    reject('File', 'Use a UTF-8 JSON file of at most 256 KiB.');
+  }
+  const number = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  const whitespace = /[ \r\n\t]*/y;
+  let i = 0;
+  function skip() { whitespace.lastIndex = i; whitespace.exec(source); i = whitespace.lastIndex; }
+  function invalid(path) { reject(path, 'Invalid JSON at character ' + (i + 1) + '.'); }
+  function quoted(path) {
+    const start = i++;
+    while (i < source.length) {
+      const ch = source[i++];
+      if (ch === '"') {
+        try { return JSON.parse(source.slice(start, i)); }
+        catch { invalid(path); }
+      }
+      if (ch === '\\') i++;
+    }
+    invalid(path);
+  }
+  function value(path, depth) {
+    skip();
+    if (depth > 16) reject(path, 'JSON nesting exceeds 16 levels.');
+    const token = source[i];
+    if (token === '"') return quoted(path);
+    if (token === '{' || token === '[') {
+      const array = token === '[';
+      const end = array ? ']' : '}';
+      const result = array ? [] : Object.create(null);
+      i++;
+      skip();
+      if (source[i] === end) { i++; return result; }
+      while (i < source.length) {
+        if (array) {
+          if (result.length >= objectLimit) reject(path, 'An array exceeds 500 records.');
+          result.push(value(path + '[' + result.length + ']', depth + 1));
+        } else {
+          if (source[i] !== '"') invalid(path);
+          const key = quoted(path);
+          if (!/^[A-Za-z0-9_$-]{1,64}$/.test(key) || unsafeKeys.has(key)) reject(path, 'Unsupported member name.');
+          const member = path + '.' + key;
+          if (Object.hasOwn(result, key)) reject(member, 'Duplicate JSON member.');
+          if (Object.keys(result).length >= 64) reject(path, 'An object exceeds 64 members.');
+          skip();
+          if (source[i++] !== ':') invalid(member);
+          result[key] = value(member, depth + 1);
+        }
+        skip();
+        if (source[i] === end) { i++; return result; }
+        if (source[i++] !== ',') invalid(path);
+        skip();
+      }
+      invalid(path);
+    }
+    for (const [word, literal] of [['true', true], ['false', false], ['null', null]]) {
+      if (source.startsWith(word, i)) { i += word.length; return literal; }
+    }
+    number.lastIndex = i;
+    const match = number.exec(source);
+    if (!match) invalid(path);
+    i = number.lastIndex;
+    const result = Number(match[0]);
+    if (!Number.isFinite(result)) reject(path, 'Numbers must be finite.');
+    return result;
+  }
+  const data = value('$', 1);
+  skip();
+  if (i !== source.length) invalid('$');
+  return data;
+}
+
+function shape(value, path, required, optional = []) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) reject(path, 'Expected an object.');
+  for (const key of Object.keys(value)) {
+    if (!required.includes(key) && !optional.includes(key)) reject(path + '.' + key, 'Unexpected field.');
+  }
+  for (const key of required) {
+    if (!Object.hasOwn(value, key)) reject(path + '.' + key, 'Required field missing.');
+  }
+}
+
+function match(value, trusted, path) {
+  if (Array.isArray(trusted)) {
+    if (!Array.isArray(value) || value.length !== trusted.length) reject(path, 'Locked list differs from the built-in source.');
+    trusted.forEach((item, index) => match(value[index], item, path + '[' + index + ']'));
+  } else if (trusted && typeof trusted === 'object') {
+    shape(value, path, Object.keys(trusted));
+    for (const [key, item] of Object.entries(trusted)) match(value[key], item, path + '.' + key);
+  } else if (value !== trusted) reject(path, 'Value differs from the supported source or convention.');
+}
+
+function planningInput(value) {
+  shape(value, '$.planning', ['department', 'growth', 'attendance', 'loading']);
+  if (!fixture.departments.some(d => d.id === value.department)) reject('$.planning.department', 'Unknown department ID.');
+  for (const [key, low, high] of [['growth', 0, 40], ['attendance', 0, 100], ['loading', 50, 100]]) {
+    if (!Number.isInteger(value[key]) || value[key] < low || value[key] > high) {
+      reject('$.planning.' + key, 'Expected a whole number from ' + low + ' to ' + high + '.');
+    }
+  }
+  return { ...value };
+}
+
+function proposalInput(value) {
+  shape(value, '$.proposal', ['title'], ['notes']);
+  for (const [key, text] of Object.entries(value)) {
+    if (typeof text !== 'string' || text.length > limits[key] || unsafeText.test(text) || (key === 'title' && !text.trim())) {
+      reject('$.proposal.' + key, 'Use plain single-line text of at most ' + limits[key] + ' characters without markup or links.');
+    }
+  }
+  return { ...value };
+}
+
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === 'object') {
+    const ordered = Object.create(null);
+    for (const key of Object.keys(value).sort()) ordered[key] = sortKeys(value[key]);
+    return ordered;
+  }
+  return value;
+}
+
+const orderedWorkstations = objects => objects.map(item =>
+  Object.fromEntries(objectFields.map(key => [key, item[key]])))
+  .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+function validateWorkstations(layout, objects) {
+  if (!Array.isArray(objects) || objects.length > objectLimit) reject('$.objects', 'Expected up to 500 workstations.');
+  for (const [index, item] of objects.entries()) {
+    const path = '$.objects[' + index + ']';
+    shape(item, path, objectFields);
+    for (const axis of ['x', 'y']) {
+      const value = item[axis];
+      if (!Number.isFinite(value) || value !== Math.round(value * 1000) / 1000) {
+        reject(path + '.' + axis, 'Use finite metre coordinates with millimetre precision.');
+      }
+    }
+  }
+  validateObjects(layout, objects);
+}
+
+export function serializeLayout(document) {
+  return JSON.stringify(sortKeys({ ...document, objects: orderedWorkstations(document.objects) }), null, 2) + '\n';
+}
+
+export async function digest(value) {
+  const bytes = await crypto.subtle.digest('SHA-256', encoder.encode(JSON.stringify(sortKeys(value))));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const anchors = new Map();
+
+export function getAnchor(id) {
+  if (anchors.has(id)) return anchors.get(id);
+  const layout = fixture.layouts.find(item => item.id === id);
+  if (!layout) reject('$.baseLayoutId', 'Choose a supported built-in layout.');
+  const pending = (async () => {
+    const lockedContext = {
+      campus: fixture.campus, building: fixture.building, floor: fixture.floor, referenceDate: fixture.referenceDate,
+      layoutSource: fixture.snapshots.find(item => item.id === layout.snapshot),
+      observationSource: fixture.snapshots.find(item => item.id === fixture.observation.snapshot),
+      width: layout.width, depth: layout.depth, effective: layout.effective, criteria: fixture.criteria,
+      stripDepth, catalog, departments: fixture.departments,
+      spaces: layout.spaces.map(({ capacity, ...zone }) => zone.kind === 'meeting' ? { ...zone, meetingSeats: capacity } : zone)
+    };
+    const objects = orderedWorkstations(layout.spaces.flatMap(initialDesks));
+    const identity = { schemaVersion: version, ...dataset, ...conventions, baseLayoutId: layout.id,
+      baseLayoutRevision: layout.revision, lockedContext: structuredClone(lockedContext) };
+    return { identity, baseFingerprint: await digest({ ...identity, objects }),
+      layout: { ...layout, workstationM2: fixture.criteria.workstationM2 }, objects };
+  })();
+  anchors.set(id, pending);
+  return pending;
+}
+
+const normalize = ({ fingerprint, ...document }) => ({ ...document, objects: orderedWorkstations(document.objects) });
+
+async function seal(document) {
+  const payload = normalize(document);
+  return { ...payload, fingerprint: await digest(payload) };
+}
+
+export async function createLayoutDocument(baseId, objects, planning, proposal, previous) {
+  const { identity, baseFingerprint, layout } = await getAnchor(baseId);
+  validateWorkstations(layout, objects);
+  const payload = { ...structuredClone(identity), baseFingerprint, objects, planning: planningInput(planning),
+    proposal: proposalInput(proposal), parentFingerprint: previous?.parentFingerprint ?? null };
+  const unchanged = previous?.baseFingerprint === baseFingerprint &&
+    JSON.stringify(sortKeys(normalize(payload))) === JSON.stringify(sortKeys(normalize(previous)));
+  if (!unchanged) payload.parentFingerprint = previous?.fingerprint ?? null;
+  return seal(payload);
+}
+
+export async function readLayoutDocument(source, known = () => undefined) {
+  const raw = parseLayoutJSON(source);
+  shape(raw, '$', ['schemaVersion', 'datasetId', 'datasetRevision', ...Object.keys(conventions), 'baseLayoutId', 'baseLayoutRevision',
+    'baseFingerprint', 'parentFingerprint', 'lockedContext', 'objects', 'planning', 'proposal'], ['fingerprint']);
+  match(raw.schemaVersion, version, '$.schemaVersion');
+  const anchor = await getAnchor(raw.baseLayoutId);
+  for (const [key, value] of Object.entries(anchor.identity)) match(raw[key], value, '$.' + key);
+  match(raw.baseFingerprint, anchor.baseFingerprint, '$.baseFingerprint');
+  if (raw.parentFingerprint !== null && (typeof raw.parentFingerprint !== 'string' || !hashPattern.test(raw.parentFingerprint))) {
+    reject('$.parentFingerprint', 'Use null or a lowercase SHA-256 fingerprint.');
+  }
+  if (Object.hasOwn(raw, 'fingerprint') && (typeof raw.fingerprint !== 'string' || !hashPattern.test(raw.fingerprint))) {
+    reject('$.fingerprint', 'Use a lowercase SHA-256 fingerprint or omit this field for an edited proposal.');
+  }
+  validateWorkstations(anchor.layout, raw.objects);
+  const document = await seal({ ...raw, lockedContext: structuredClone(anchor.identity.lockedContext),
+    proposal: proposalInput(raw.proposal), planning: planningInput(raw.planning) });
+  if (raw.fingerprint !== undefined && raw.fingerprint !== document.fingerprint) {
+    reject('$.fingerprint', 'Content differs from the recorded revision. For a proposed edit, move the original fingerprint to parentFingerprint and omit fingerprint.');
+  }
+  const parent = document.parentFingerprint ? known(document.parentFingerprint) : undefined;
+  if (parent && (parent.fingerprint !== document.parentFingerprint || parent.baseFingerprint !== document.baseFingerprint)) {
+    reject('$.parentFingerprint', 'The known parent revision belongs to a different base or fingerprint.');
+  }
+  return { document, parent, ancestry: parent ? 'verified' : document.parentFingerprint ? 'unverified' : 'base' };
+}
+
+export const assistantInstructions = [
+  'Edit the attached fictional Larkspur workplace-layout/1 document. Return one UTF-8 JSON file only.',
+  'Keep schemaVersion, dataset, base layout identity, baseFingerprint, lockedContext and coordinate conventions exactly as supplied.',
+  'Objects have only id, catalogId, spaceId, x, y and rotation. Keep IDs when moving or rotating desks. Give additions unique IDs of 1–64 lowercase letters, digits or hyphens, starting with a letter or digit. Use the generic-desk catalog and dedicated/shared zones only.',
+  'Center x and y are in metres at millimetre precision, with x right and y down from the top left. Rotation is clockwise 0, 90, 180 or 270 degrees. Fit each 1.20 × 1.40 m envelope entirely within its zone, swapping width/depth for 90 or 270 degrees. Avoid overlap and the full-width 1.20 m strip at each desk zone’s spine-facing edge. Edge touching is allowed. Keep the locked area-per-desk threshold.',
+  'Keep planning inputs unless asked to propose different demand assumptions. Use plain text for proposal.title and optional proposal.notes. Include no URLs or markup.',
+  'For changes, set parentFingerprint to the supplied fingerprint and remove the fingerprint field. The studio validates the file and computes the new fingerprint. Preserve the fingerprint if returning the exact same revision.',
+  'Capacity, cost, utilization, approvals and feasibility are calculated locally. Include no fields for derived or approved results.'
+].join('\n\n');

@@ -29,7 +29,7 @@ try {
   async function check(label,fn){await fn();report.checks.push(label);console.log('PASS '+label);}
   await page.goto(base+'/work/');
   await check('All projects and seven illustrated cases are present; platform leads',async()=>{
-    assert.equal(await visible(),15);
+    assert.equal(await visible(),16);
     assert.equal(await page.locator('.gallery-preview').count(),7);
     assert.match(await page.locator('.gallery-card h3').first().innerText(),/Facilities Digital Operations/);
     const links=await page.locator('.gallery-card h3 a,.gallery-card .card-links a').evaluateAll(nodes=>nodes.map(n=>n.href));
@@ -56,7 +56,7 @@ try {
     assert.equal(await first.locator('dt').first().isVisible(),false);
   });
   await check('Operational focus intersects maturity and text; reset restores all projects',async()=>{
-    for(const [focus,count] of [['facilities',9],['assurance',4],['analytics',4],['reliability',10]]){
+    for(const [focus,count] of [['facilities',10],['assurance',4],['analytics',4],['reliability',10]]){
       await page.locator('[data-work-focus]').selectOption(focus);
       assert.equal(await visible(),count,focus);
       assert.match(page.url(),new RegExp('focus='+focus));
@@ -76,7 +76,7 @@ try {
     await page.goto(base+'/about/');await page.goBack();
     assert.equal(await visible(),1);
     await page.locator('[data-work-reset]').click();
-    assert.equal(await visible(),15);
+    assert.equal(await visible(),16);
     assert.equal(await page.locator('[data-work-focus]').inputValue(),'all');
     assert.equal(await page.locator('[data-work-search]').evaluate(el=>el===document.activeElement),true);
     assert.equal(new URL(page.url()).search,'');
@@ -85,11 +85,11 @@ try {
     await page.goto(base+'/work/?focus=assurance&maturity=implemented');
     assert.equal(await visible(),4);
     await page.goto(base+'/work/?focus=unknown&maturity=unknown');
-    assert.equal(await visible(),15);
+    assert.equal(await visible(),16);
     await page.locator('[data-work-focus]').focus();
     await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
     assert.equal(await page.locator('[data-work-focus]').inputValue(),'facilities');
-    assert.equal(await visible(),9);
+    assert.equal(await visible(),10);
     await page.setViewportSize({width:375,height:812});
     await page.locator('[data-nav-toggle]').click();
     assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'),'true');
@@ -104,7 +104,7 @@ try {
         await page.setViewportSize({width,height:1000});await page.goto(base+'/work/');
         await page.evaluate(()=>document.fonts.ready);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${theme} ${width}`);
-        assert.equal(await visible(),15);
+        assert.equal(await visible(),16);
         if(width===375 || width===1440) {
           await page.screenshot({path:resolve(output,`gallery-${width}-${theme}.png`)});
           await page.locator('.gallery-card-lead').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -126,7 +126,7 @@ try {
   await check('No-JavaScript gallery retains every case and functional links',async()=>{
     const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
     const p=await nojs.newPage();await p.goto(base+'/work/?focus=analytics');
-    assert.equal(await p.locator('[data-work-kind]:visible').count(),15);
+    assert.equal(await p.locator('[data-work-kind]:visible').count(),16);
     assert.equal(await p.locator('[data-work-controls]').isVisible(),false);
     await p.locator('.gallery-card details.gallery-proof summary').first().click();
     assert.equal(await p.locator('.gallery-card details.gallery-proof dt').first().isVisible(),true);

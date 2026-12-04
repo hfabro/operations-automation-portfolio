@@ -50,7 +50,7 @@ Numerical scenario inputs and demonstration workload sizes are independently inv
 - Synthetic HTML/CSS product visuals and architecture diagrams
 - Restrictive browser content policy and no-referrer policy on every page
 - Static hosting with no backend, tracking, analytics, or runtime requests to a package registry
-- Aster Works loads a self-hosted Three.js 0.187.0 (MIT) bundle only when a visitor activates 3D. esbuild 0.28.2 is used only to reproduce the checked-in bundle. See the [dependency and build record](tools/immersive/VALIDATION.md).
+- Aster Works and Workplace Planning Studio load their own self-hosted Three.js 0.187.0 (MIT) bundles only when a visitor activates 3D. esbuild 0.28.2 reproduces the checked-in bundles. [Aster Works dependency record](tools/immersive/VALIDATION.md) · [Workplace Planning Studio validation](tools/workplace-planning/VALIDATION.md)
 
 The checked-in site runs on a static host without installing packages or running a build.
 
