@@ -3,7 +3,8 @@
 | Authority | Revision |
 | --- | --- |
 | Repository | hfabro/operations-automation-portfolio, ID 1443678560 |
-| Verified P0 production and E1 rollback | `632bc168d35f9a1a206eb39caf3f5aad89efa891`, tree `5670054487525c2218a24a18e6159e944a32a8a2`. [P0 release and recovery](https://github.com/hfabro/operations-automation-portfolio/pull/50) |
+| Verified E1 production | `8e6958e6256f93ac26fe693a3df4191b7fdd4242`, tree `97b60bba265d186ebbdaaf1e793edc34fd8ca95b`. [Release, acceptance, live checks and recovery rehearsal](https://github.com/hfabro/operations-automation-portfolio/pull/51) |
+| Verified P0 release and E1 rollback | `632bc168d35f9a1a206eb39caf3f5aad89efa891`, tree `5670054487525c2218a24a18e6159e944a32a8a2`. [P0 release and recovery](https://github.com/hfabro/operations-automation-portfolio/pull/50) |
 | Pre-P0 recovery | `9bdf6ee1df103ec964a27723e73ee3bba606dd18`, tree `8a1e051bf0d13c4e9bd842a1c8ff841e7d9a2315` |
 | Architecture checkpoint | `cc0be4e579e1af6ff8cf4d0a611a20c6d71550d3` |
 | Reconciled architecture | `9d964131c72f5eda846493669da495cb162ec178`, ordinary merge retaining both histories |
@@ -19,4 +20,4 @@
 
 Enter from Home, Work or Demos, or open [the overview](../../enterprise/index.html). The generated landing page and versioned catalog come from `node tools/aster-enterprise/build.mjs`. Native links preserve direct site and role entry without loading the applications on the overview. The site directory is a navigation model. Physical plans and service diagrams remain in their source applications.
 
-[Validation evidence](VALIDATION.md) records browser, measurement and scope checks. The draft pull request is the authority for the exact candidate SHA, integration tree, hosted run and recovery rehearsal. Verify these again if the base advances. Stop at E1. Owner authorization is pending for production publication.
+[Validation evidence](VALIDATION.md) records the pre-release browser, measurement and scope checks. The [E1 production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/51) records acceptance and publication. The separate [S1 compatibility contract](../workplace-planning/S1-EXCHANGE.md) governs spatial work on top of this baseline.

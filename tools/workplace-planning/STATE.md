@@ -4,6 +4,7 @@ Repository 1443678560 · [Production release and owner acceptance in PR #50](htt
 
 | Scope | Revision and disposition |
 | --- | --- |
+| Current E1 production and S1 base | `8e6958e6256f93ac26fe693a3df4191b7fdd4242`, same P0 runtime bytes. [E1 release and recovery](https://github.com/hfabro/operations-automation-portfolio/pull/51) |
 | Verified P0 deployment | `632bc168d35f9a1a206eb39caf3f5aad89efa891`, tree `5670054487525c2218a24a18e6159e944a32a8a2` |
 | Pre-P0 rollback | `9bdf6ee1df103ec964a27723e73ee3bba606dd18`, tree `8a1e051bf0d13c4e9bd842a1c8ff841e7d9a2315`. Rehearsed against the deployed merge. |
 | Original studio | `eeb552e121606183ed41459ba598a706f071f970` |
@@ -17,4 +18,4 @@ The independent six-desk example changes Reconfigure from 136 to 142 desks, incl
 
 [Integrated validation](VALIDATION.md#p0-x-portable-layout-exchange-validation) records real file receipts and uploads, source identity, regression, recovery, local WebGL and lab evidence. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47376692340), [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47376691290) and [PR #50](https://github.com/hfabro/operations-automation-portfolio/pull/50) record verified production evidence.
 
-The owner accepted the exact assurance successor before the protected merge. Physical devices, native assistive technology, field performance and specialist facilities acceptance remain open. P1/P2 require a separate handoff.
+The owner accepted the exact assurance successor before the protected merge. Physical devices, native assistive technology, field performance and specialist facilities acceptance remain open. The [S1 compatibility contract](S1-EXCHANGE.md) defines the separate S1 branch scope. S2 and later increments remain outside this checkpoint.
