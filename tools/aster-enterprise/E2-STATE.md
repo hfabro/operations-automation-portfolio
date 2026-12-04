@@ -1,6 +1,6 @@
 # Aster Works E2 implementation state
 
-Production and rollback remain `3e11c507acbe8e2851dac2da2350de03dcb86456` (S1). Architecture checkpoint `efa99b23a96d65ae15b69cce83841501d9c65615` is the parent planning baseline on `initiative/aster-e2`. See [the service contract](E2-SERVICE-JOURNEY.md).
+E2 is deployed at `1a55be9ce24baac905928b95e5d01df73d131576`, tree `0adda5e6dfab9bb016678f4b1d1291b5abe180fc`. The verified immediate rollback is S1 `3e11c507acbe8e2851dac2da2350de03dcb86456`. Architecture checkpoint `efa99b23a96d65ae15b69cce83841501d9c65615` is the parent planning baseline on `initiative/aster-e2`. See [the service contract](E2-SERVICE-JOURNEY.md).
 
 E2a admits one immutable purchasing profile. The original default purchasing API remains the Lakeside profile. The CA-01 inspector and enterprise catalog open a separate native workspace without recording a command. A reviewed release, coded request and PO approval require individual role, preview and confirmation. An isolated, bounded command stream replays into the native engine and writes one stored value after verification. The three legacy checkpoint and report hash oracles reproduce the released bytes.
 
@@ -12,4 +12,4 @@ E2b adds the two receipts, native document matching and accounting, separate set
 
 Use `node --test tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/catalog.test.mjs`, the canonical projection checks, and `node tools/aster-enterprise/e2-browser.cjs` with the existing Playwright and axe paths. The fixture oracles cover the $480 open commitment, $240 receipt proxy, held and ready invoice, $480 posted/unpaid and $480 settled. Settlement leaves verification open. The latest accepted work version contributes exactly one count. Legacy Lakeside baseline checkpoint and report hashes are fixed regression oracles.
 
-The exact candidate integration tree, release gate and rollback rehearsal are recorded in the E2 pull request. Physical devices, native assistive technology, field performance and specialist acceptance remain open. S1 remains production and the immediate E2 recovery target.
+[PR #53](https://github.com/hfabro/operations-automation-portfolio/pull/53) records owner acceptance, exact integration and production evidence, live file integrity and the recovery rehearsal. Physical devices, native assistive technology, field performance and specialist acceptance remain open.
