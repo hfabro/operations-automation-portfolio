@@ -14,6 +14,7 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
   const opener = get('import-layout');
   const download = get('export-layout');
   const field = get('import-file');
+  const fieldLabel = get('import-file-label');
   const confirm = get('confirm-import');
   const applyPlanning = get('import-planning');
   const review = get('import-review');
@@ -42,6 +43,7 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
     review.hidden = true;
     confirm.disabled = true;
     applyPlanning.checked = false;
+    fieldLabel.textContent = 'Layout JSON file';
   }
 
   function dismiss(focus = opener) {
@@ -85,7 +87,9 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
       preview(staged, false);
       review.hidden = false;
       confirm.disabled = !editor.canImport(staged.document);
-      importStatus(draftMessage());
+      const filename = file.name.replace(/[\p{Cc}\p{Cf}]/gu, '').slice(0, 120);
+      fieldLabel.textContent = 'Replace the reviewed layout file';
+      importStatus('Validated ' + (filename ? '“' + filename + '”' : 'the local file') + '. ' + draftMessage());
       get('import-review-title').focus();
     } catch (error) {
       if (attempt === generation && dialog.open) {

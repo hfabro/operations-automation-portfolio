@@ -113,6 +113,7 @@ function checkLayout(layout, f, departments, demand, fresh) {
     ((s.doorEdge === 'south' && near(s.y + s.h, spine.y)) ||
      (s.doorEdge === 'north' && near(s.y, spine.y + spine.h))));
   const meeting = spaces.filter(s => s.kind === 'meeting');
+  const meetingSeats = sum(meeting.map(s => s.capacity));
   const support = sum(spaces.filter(s => s.kind === 'support').map(s => s.area));
   const [supply, load] = layout.power;
   amount(supply, 0, 1000, 'Electrical supply', false);
@@ -127,8 +128,9 @@ function checkLayout(layout, f, departments, demand, fresh) {
     geometry: result(geometryFits, allocatedArea + ' m² allocated across mutually exclusive zones; ' + width * depth + ' m² gross.'),
     access: result(geometryFits && entryFits, 'Concept check: continuous ' + f.criteria.circulationM +
       ' m spine and correctly oriented doors at least ' + f.criteria.doorM + ' m wide.'),
-    meeting: result(meeting.length >= f.criteria.meetingRooms && sum(meeting.map(s => s.capacity)) >= f.criteria.meetingSeats,
-      meeting.length + ' meeting rooms with ' + sum(meeting.map(s => s.capacity)) + ' seats; separate from desks.'),
+    meeting: result(meeting.length >= f.criteria.meetingRooms && meetingSeats >= f.criteria.meetingSeats,
+      meeting.length + (meeting.length === 1 ? ' meeting room' : ' meeting rooms') + ' with ' + meetingSeats +
+      ' seats. Minimum ' + f.criteria.meetingRooms + ' rooms and ' + f.criteria.meetingSeats + ' seats, separate from desks.'),
     support: result(support >= f.criteria.supportM2, support + ' m² support; minimum ' + f.criteria.supportM2 + ' m².'),
     electrical: result(load <= supply, load + ' kW estimated local load vs ' + supply + ' kW assumed allowance; specialist verification outstanding.')
   });
@@ -288,7 +290,7 @@ export function brief(f, analysis, selected) {
     f.request.id + ' · ' + f.request.revision + ' · ' + f.request.title,
     'Sponsor: ' + f.request.sponsor + '. ' + f.request.decision.status + '.',
     '',
-    'DECISION',
+    selected.base ? 'DECISION FOR BUILT-IN OPTIONS' : 'DECISION',
     next ? (next.status === 'UNKNOWN' ? 'Advance investigation: ' : 'Model meets documented gates: ') + next.label +
       '. No project authorization.' : 'No option clears the modeled failures. Revisit the brief before advancing.',
     '',

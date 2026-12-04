@@ -154,6 +154,8 @@ async function journey(page, audit, output) {
   const validationMs = await review(page, modified);
   await page.evaluate(() => { window.releaseWorkplaceFile(); delete window.releaseWorkplaceFile; });
   assert.equal(await text(page, 'import-review-title'), 'Six externally placed desks');
+  assert.match(await text(page, 'import-status'), /Validated “larkspur-alternative\.json”/);
+  assert.equal(await text(page, 'import-file-label'), 'Replace the reviewed layout file');
   assert.equal(await id(page, 'import-review-title').evaluate(node => node === document.activeElement), true);
   assert.match(await text(page, 'import-lineage'), /session parent verified/);
   assert.match(await text(page, 'import-metrics'), /Shared short \(target 96\)126/);
@@ -195,6 +197,10 @@ async function journey(page, audit, output) {
   assert.match(await text(page, 'cash-flow'), /Draft cost is unresolved/);
   assert.match(await text(page, 'observed-summary'), /275 occupied of 360 available/);
   assert.match(await text(page, 'recommendation'), /Investigate: Consolidate/);
+  assert.match(await text(page, 'recommendation'), /Recommendation for built-in options/);
+  assert.match(await text(page, 'brief-preview'), /DECISION FOR BUILT-IN OPTIONS/);
+  assert.equal(await id(page, 'draft-cost-scope').isVisible(), true);
+  assert.match(await page.locator('[data-option="expand"]').innerText(), /61 kW estimated local load vs 54 kW/);
   assert.equal(await desk(page, 'added-desk-1').getAttribute('data-x'), '36.15');
   const reexport = await download(page, id(page, 'export-layout'));
   const confirmed = JSON.parse(reexport.bytes);
@@ -273,7 +279,10 @@ async function journey(page, audit, output) {
 }
 
 async function mobile(page, audit, output) {
-  await exchange(page);
+  await page.getByRole('navigation', { name: 'Planning studio sections' }).getByRole('link', { name: 'Layout exchange' }).tap();
+  await page.waitForURL('**/studio.html#layout-exchange');
+  assert.equal(new URL(page.url()).hash, '#layout-exchange');
+  assert.equal(await id(page, 'import-layout').isVisible(), true);
   const example = await download(page, page.getByRole('link', { name: 'Download six-desk example' }));
   await open(page);
   await review(page, example.bytes);

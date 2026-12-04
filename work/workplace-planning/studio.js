@@ -113,6 +113,7 @@ function showLayout(id) {
     selected.gates.map(g => [g.label, g.status, g.evidence])));
   const c = selected.financial;
   const a = fixture.assumptions;
+  get('draft-cost-scope').hidden = !selected.edited;
   html('cash-flow', selected.edited ? '<p>Draft cost is unresolved. Built-in present cost for reference: ' +
     money(selected.base.financial.pv) + '.</p>' : '<p>Year 0: ' + money(c.build) + ' build, ' + money(c.move) + ' move, ' +
     money(c.contingency) + ' contingency. At ' + n(a.low * 100) + '% / ' + n(a.high * 100) +
@@ -254,12 +255,14 @@ function update(id = layoutControl.value || 'existing') {
       ['Total desks required', d.total, d.requiredShared + ' shared at ' + d.loading + '% loading']
     ].map(([label, amount, caption]) => '<div class="plan-stat"><span>' + esc(label) +
       '</span><strong>' + amount + '</strong><small>' + esc(caption) + '</small></div>').join(''));
-    html('recommendation', '<div><p class="plan-kicker">Recommended next step</p><h3>' + esc(recommendation.action) +
+    html('recommendation', '<div><p class="plan-kicker">Recommendation for built-in options</p><h3>' + esc(recommendation.action) +
       '</h3><p>' + esc(recommendation.reason) + '</p></div><a href="#handoff">Review the handoff <span aria-hidden="true">↓</span></a>');
     html('option-cards', analysis.options.map(l => '<article class="plan-surface plan-option" data-option="' + l.id +
       '"><div>' + tag(l.status) + '<h3>' + esc(l.label) + '</h3></div><p><strong>' + l.total +
       '</strong> desks <small>' + l.dedicated + ' dedicated · ' + l.shared + ' shared</small></p><p>' +
-      esc(deskResult(l, d)) + '</p><button type="button" class="plan-secondary" data-layout="' + l.id +
+      esc(deskResult(l, d)) + '</p>' + l.gates.filter(g => g.status === 'FAIL' && g.id !== 'dedicated' && g.id !== 'shared')
+        .map(g => '<p><b>' + esc(g.label) + '</b> · ' + esc(g.evidence) + '</p>').join('') +
+      '<button type="button" class="plan-secondary" data-layout="' + l.id +
       '">Show in floor plan</button></article>').join(''));
     put('finance-assumptions', a.years + '-year present cost in USD, discounted at ' + n(a.rate * 100) +
       '%. ' + a.boundary);
@@ -334,6 +337,7 @@ get('download-brief').addEventListener('click', () => {
   put('export-status', 'Decision brief prepared: ' + selected.label + '.');
 });
 connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
+get('jump-exchange').onclick = () => { get('layout-exchange').open = true; };
 reset();
 if (location.hash === '#layout-exchange') get('layout-exchange').open = true;
 get('studio-app').hidden = false;

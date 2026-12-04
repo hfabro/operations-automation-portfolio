@@ -39,6 +39,11 @@
     <div class="plan-section-title"><h2 id="studio-heading">Planning studio</h2><p>Concept geometry · Use specialist review before committing space or budget.</p></div>
     <p id="studio-startup" class="plan-surface" role="status">The planner has not loaded. Enable JavaScript or reload this page. The <a href="./#decision">case study</a> explains how the example decision was made.</p>
     <div id="studio-app" hidden>
+      <nav class="studio-sections" aria-label="Planning studio sections">
+        <a href="#comparison">Compare</a>
+        <a href="#layout-exchange" id="jump-exchange">Layout exchange</a>
+        <a href="#export-heading">Decision brief</a>
+      </nav>
       <form id="scenario-form" class="plan-surface plan-inputs" aria-labelledby="scenario-title">
         <div class="plan-input-header"><h3 id="scenario-title">Demand scenario</h3><button class="plan-secondary" type="reset">Reset studio</button></div>
         <div class="plan-fields">
@@ -106,7 +111,7 @@
                       <button type="button" class="plan-secondary" data-camera="pan-up">Pan up</button>
                       <button type="button" class="plan-secondary" data-camera="pan-down">Pan down</button>
                     </div>
-                    <p class="layout-note">Drag to orbit. Shift-drag to pan. Use the zoom buttons or Control + wheel.</p>
+                    <p class="layout-note">Use the camera buttons on touch screens. With a mouse, drag to orbit, Shift-drag to pan, or use Control + wheel to zoom.</p>
                   </details>
                 </div>
               </figure>
@@ -181,7 +186,7 @@
           <div class="exchange-dialog-body">
             <p id="import-help">Choose a fictional layout JSON file, up to 256 KiB. Review it before creating a session draft.</p>
             <div class="plan-field">
-              <label for="import-file">Layout JSON file</label>
+              <label for="import-file" id="import-file-label">Layout JSON file</label>
               <input type="file" id="import-file" accept=".json,application/json" aria-describedby="import-help">
             </div>
             <p id="import-status" role="status" aria-atomic="true"></p>
@@ -222,7 +227,7 @@
             <section class="plan-surface" aria-labelledby="gate-heading"><h3 id="gate-heading">Feasibility evidence</h3>
               <p id="gate-scope"></p><div id="gate-table"></div></section>
             <section class="plan-surface" aria-labelledby="financial-heading"><h3 id="financial-heading">Lifecycle cost</h3>
-              <p id="finance-assumptions"></p><div id="finance-table"></div>
+              <p id="finance-assumptions"></p><p id="draft-cost-scope" hidden>Selected draft cost is unresolved.</p><div id="finance-table"></div>
               <details><summary>Selected layout cash flow and discount sensitivity</summary><div id="cash-flow"></div></details></section>
           </div>
         </section>
@@ -252,5 +257,5 @@
     </div>
   </section>
 </main>
-<footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Fictional manufacturing facility.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
+<footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Fictional workplace planning scenario.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
 </body></html>
