@@ -45,8 +45,9 @@
       const action = button.dataset.action;
       button.disabled = actor !== S.roles[action] || !S.available(state, action);
     }
-    const next = actions.find(button => S.available(state, button.dataset.action));
-    put('hall-next', next ? 'Available next: ' + next.textContent + ' · ' + S.roles[next.dataset.action] + '.' :
+    const next = actions.filter(button => S.available(state, button.dataset.action));
+    put('hall-next', next.length ? 'Available actions include ' + next.map(button =>
+      button.textContent + ' (' + S.roles[button.dataset.action] + ')').join(', ') + '.' :
       'The case has no pending action at this revision.');
     get('hall-download').disabled = get('hall-report').disabled = false;
   }

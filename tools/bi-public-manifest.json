@@ -116,8 +116,8 @@
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.css",
       "output": "business-intelligence/aster-hall-service.css",
-      "sourceSha256": "95b3d260ce5280eafb6cebd2baeace1068b699334704aace9679ac338ea73609",
-      "sha256": "95b3d260ce5280eafb6cebd2baeace1068b699334704aace9679ac338ea73609"
+      "sourceSha256": "3fc1c4065babfc1a983105816e48d8332299b1338ab68987c1efeea785916d11",
+      "sha256": "3fc1c4065babfc1a983105816e48d8332299b1338ab68987c1efeea785916d11"
     },
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.html",
@@ -134,8 +134,8 @@
     {
       "source": "tools/bi-prototype/preview/aster-hall-workspace.js",
       "output": "business-intelligence/aster-hall-workspace.js",
-      "sourceSha256": "14435d0a8763d5c34f236aeb39d51b76eb82eca0df3b33d4732f363159962018",
-      "sha256": "14435d0a8763d5c34f236aeb39d51b76eb82eca0df3b33d4732f363159962018"
+      "sourceSha256": "0eaede502a090d2af2eea48245d90a266411877fbaffc71eea4b6feab9d8db6f",
+      "sha256": "0eaede502a090d2af2eea48245d90a266411877fbaffc71eea4b6feab9d8db6f"
     },
     {
       "source": "tools/bi-prototype/preview/batch-rules.js",
