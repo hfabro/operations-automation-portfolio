@@ -1,5 +1,5 @@
-import { assistantInstructions, createLayoutDocument, expandedInstructions, expandedVersion, fileLimit, layoutVersion,
-  readLayoutDocument, serializeLayout } from './exchange.js';
+import { architecturalVersion, assistantInstructions, createArchitecturalLayoutDocument, createLayoutDocument, expandedInstructions, expandedVersion, fileLimit, layoutVersion,
+  readStudioLayoutDocument, serializeLayout } from './exchange.js';
 
 const get = id => document.getElementById(id);
 const registryLimit = 128;
@@ -82,7 +82,7 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
       let source;
       try { source = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
       catch { throw new Error('File must use valid UTF-8 encoding.'); }
-      const candidate = await readLayoutDocument(source, id => registry.get(id));
+      const candidate = await readStudioLayoutDocument(source, id => registry.get(id));
       if (attempt !== generation || !dialog.open) return;
       staged = { ...candidate, context };
       preview(staged, false);
@@ -151,8 +151,15 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
     const previous = draft?.portable;
     download.disabled = true;
     try {
-      const portable = await createLayoutDocument(base.id, layout.objects, analysis.scenario,
-        previous?.proposal ?? { title: base.label + ' layout' }, previous);
+      const title = previous?.proposal ?? { title: base.label + ' layout' };
+      const portable = layout.topology ? await createArchitecturalLayoutDocument(base.id, layout.objects, analysis.scenario, title, layout.topology, previous) :
+        await createLayoutDocument(base.id, layout.objects, analysis.scenario, title, previous);
+      const current = snapshot();
+      if (current.layout !== layout || current.analysis !== analysis || editor.hasPending()) {
+        status('The layout or demand changed during export. Download the current design again.');
+        return;
+      }
+
       const blob = new Blob([serializeLayout(portable)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -161,7 +168,10 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       remember(portable);
-      if (draft?.history.present.objects === layout.objects && editor.find(draft.id) === draft) draft.portable = portable;
+      if (draft && editor.find(draft.id) === draft) {
+        draft.portable = portable;
+        editor.refreshUndo();
+      }
       status('Downloaded ' + link.download + '. Reopen this file after reload to restore the committed layout.');
     } catch (error) {
       status('Layout download could not be prepared. ' + error.message);
@@ -173,8 +183,10 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
   const instructions = get('assistant-instructions');
   function refreshInstructions() {
     const { layout } = snapshot();
-    const revision = layoutVersion(layout.objects, editor.find(layout.id)?.portable);
-    instructions.value = revision === expandedVersion ? expandedInstructions : assistantInstructions;
+    const revision = layout.topology ? architecturalVersion : layoutVersion(layout.objects, editor.find(layout.id)?.portable);
+        instructions.value = revision === architecturalVersion
+      ? 'Edit the fictional Reconfigure v3 JSON locally. Keep its locked context, base and catalog. Set the divider x in whole mm or null for a merge. Keep at least one admitted spine opening per room. Keep furniture envelopes clear and update spaceId only for objects wholly contained in a resulting compatible room. Preserve object IDs and catalog identities. Set parentFingerprint to the original fingerprint and omit fingerprint on edits. Include no derived results.'
+      : revision === expandedVersion ? expandedInstructions : assistantInstructions;
     get('exchange-format').textContent = 'Selected layout exports as ' + revision + '.';
   }
   get('copy-assistant-instructions').onclick = async () => {

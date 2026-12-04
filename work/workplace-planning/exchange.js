@@ -276,8 +276,13 @@ async function validateKnownArchitectureParent(baseId, fingerprint, parent) {
   }
 }
 
+export function readStudioLayoutDocument(source, known = () => undefined) {
+  return readDocument(source, known, null);
+}
+
 async function readDocument(source, known, architectural = false) {
   const raw = parseLayoutJSON(source);
+  if (architectural === null) architectural = raw?.schemaVersion === architecturalVersion;
   if (architectural !== (raw?.schemaVersion === architecturalVersion)) {
     reject('$.schemaVersion', architectural ? 'Expected a version 3 architectural layout.' : 'This reader accepts version 1 or 2.');
   }

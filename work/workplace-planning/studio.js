@@ -1,4 +1,5 @@
 import { fixture } from './fixture.js';
+import { connectArchitecture } from './architecture-ui.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
@@ -47,10 +48,10 @@ function statement() {
 }
 
 function showZone(value) {
-  const zone = selected.spaces.find(s => s.id === value);
+  const zone = selected.spaces.find(s => s.id === value) ?? selected.spaces.find(s => s.id === 'commons');
   zoneId = zone.id;
   zoneControl.value = zone.id;
-  for (const group of map.querySelectorAll('[data-zone]')) group.classList.toggle('selected-zone', group.dataset.zone === value);
+  for (const group of map.querySelectorAll('[data-zone]')) group.classList.toggle('selected-zone', group.dataset.zone === zone.id);
   html('zone-detail', [
     span('Use', labels[zone.kind]), span('Dimensions', dims(zone)), span('Area', n(zone.area) + ' m²'),
     span('Seats', zone.capacity ? zone.capacity + (zone.kind === 'meeting' ? ' meeting' : ' desks') : 'None'),
@@ -82,19 +83,25 @@ function draw(layout, target = map, highlighted = new Set()) {
     }).join('');
     const strip = s.door ? '<rect class="desk-strip" x="' + s.x + '" y="' + stripY(s) +
       '" width="' + s.w + '" height="' + stripDepth + '"/>' : '';
-    const text = s.id === 'meeting-b' && !s.capacity ? 'Files' : short[s.id];
+    const text = s.id === 'meeting-b' && s.kind === 'support' ? 'Files' : (short[s.id] ?? 'Combined meeting');
     const labelY = seats ? s.y + 1.35 : cy;
     return '<g data-zone="' + esc(s.id) + '" class="map-zone map-' + esc(s.kind) + '"><title>' +
       esc(s.name + ' · ' + dims(s)) + '</title><rect x="' + s.x + '" y="' + s.y +
       '" width="' + s.w + '" height="' + s.h + '" class="zone-floor"/>' + strip + seats +
-      (s.door ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
+      (s.door && !layout.architecture?.rooms.some(room => room.id === s.id) ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
         '" y1="' + yDoor + '" x2="' + (s.x + s.door.offset + s.door.width / 2) + '" y2="' + yDoor + '"/>' : '') +
       '<text x="' + (s.x + s.w / 2) + '" y="' + labelY + '">' + esc(text) + '</text></g>';
   }).join('');
   const left = 'M-2 0H-1 M-1.5 0V' + depth + ' M-2 ' + depth + 'H-1';
   const bottom = 'M0 ' + (depth + 1.2) + 'v1 M0 ' + (depth + 1.7) + 'H' + width +
     ' M' + width + ' ' + (depth + 1.2) + 'v1';
-  target.innerHTML = zoneShapes + '<path class="map-dimension" d="' + left + ' ' + bottom +
+  const solids = layout.architecture?.partitionSolids.map(solid =>
+    '<rect class="architecture-divider" x="' + solid.left / 1000 + '" y="' + solid.top / 1000 +
+    '" width="' + (solid.right - solid.left) / 1000 + '" height="' + (solid.bottom - solid.top) / 1000 + '"/>').join('') ?? '';
+  const openings = layout.architecture?.topology.spineOpenings.map(door =>
+    '<line class="zone-door architecture-opening" x1="' + door.startXMm / 1000 + '" y1="16" x2="' +
+    (door.startXMm + door.widthMm) / 1000 + '" y2="16"/>').join('') ?? '';
+  target.innerHTML = zoneShapes + solids + openings + '<path class="map-dimension" d="' + left + ' ' + bottom +
     '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
     ') rotate(-90)">' + depth + ' m</text><text class="map-measure" x="' + width / 2 +
     '" y="' + (depth + 3.1) + '">' + width + ' m</text>' + (target === map ? '<g id="plan-ghost"></g>' : '');
@@ -130,6 +137,7 @@ function showLayout(id) {
   showDraftComparison();
   editor.present(selected);
   refreshExchange();
+  refreshArchitecture(selected);
   const origin = draft?.imported;
   get('exchange-revision').hidden = !origin;
   put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
@@ -176,12 +184,25 @@ function objectChanges(before, changes) {
   ];
 }
 
+function architectureRows(reference, proposed) {
+  if (!reference.architecture && !proposed.architecture) return [];
+  const metrics = layout => {
+    const a = layout.architecture;
+    return a ? [a.rooms.length, a.topology.spineOpenings.length,
+      a.topology.divider ? a.topology.divider.xMm + ' mm' : 'Merged',
+      (a.areaAfterPartitionMm2 / 1e6).toFixed(2) + ' m²', a.meetingSeats] :
+      [2, 2, '24,000 mm (built-in boundary)', '182 m² gross band', '16 inherited seats'];
+  };
+  const labels = ['Meeting rooms', 'Spine openings', 'Divider X', 'Area after modeled partition', 'Physical meeting chairs'];
+  const prior = metrics(reference), next = metrics(proposed);
+  return labels.map((label, i) => [label, prior[i], next[i]]);
+}
 function previewImport({ document, parent, ancestry, context }, adopt) {
   const active = context.analysis.scenario;
   const result = adopt ? evaluate(fixture, document.planning) : context.analysis;
   const base = result.options.find(option => option.id === document.baseLayoutId);
   const overlay = (data, id) => evaluateDraft(fixture, result, {
-    id, label: data.proposal.title, baseId: data.baseLayoutId, history: { present: { objects: data.objects } }
+    id, label: data.proposal.title, baseId: data.baseLayoutId, history: { present: { objects: data.objects, topology: data.topology } }
   });
   const proposed = overlay(document, 'import-preview');
   const reference = parent ? overlay(parent, 'import-parent') : base;
@@ -219,6 +240,7 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
       ['Dedicated short (target ' + demand.dedicated + ')', reference.dedicatedGap, proposed.dedicatedGap],
       ['Shared short (target ' + demand.requiredShared + ')', reference.sharedGap, proposed.sharedGap],
       ['Gross area', n(reference.gross) + ' m²', n(proposed.gross) + ' m²'],
+      ...architectureRows(reference, proposed),
       ['Mandatory gates', statuses[reference.status], statuses[proposed.status]]
     ]));
   put('import-cost', proposed.edited ? 'Draft cost, local electrical load and affected specialist approvals are unresolved. The built-in present cost is ' +
@@ -349,6 +371,7 @@ get('download-brief').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   put('export-status', 'Decision brief prepared: ' + selected.label + '.');
 });
+const refreshArchitecture = connectArchitecture({ editor, snapshot: () => ({ analysis, layout: selected }), draw });
 const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
 get('jump-exchange').onclick = () => { get('layout-exchange').open = true; };
 reset();
