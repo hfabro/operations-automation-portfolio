@@ -1,9 +1,9 @@
 /* Document-level checks for a simulated invoice with multiple lines. No external system access. */
-(function(root,factory){const api=typeof module==='object'&&module.exports?factory(require('./erp-rules.js'),require('./invoice-rules.js')):factory(root.ERP,root.InvoiceIntake);if(typeof module==='object'&&module.exports)module.exports=api;else root.InvoiceDocuments=api;})(typeof window!=='undefined'?window:globalThis,function(E,I){
+(function(root,factory){const api=typeof module==='object'&&module.exports?factory(require('./erp-rules.js'),require('./invoice-rules.js'),require('./aster-hall-policy.js')):factory(root.ERP,root.InvoiceIntake,root.AsterHallPolicy);if(typeof module==='object'&&module.exports)module.exports=api;else root.InvoiceDocuments=api;})(typeof window!=='undefined'?window:globalThis,function(E,I,H){
  'use strict';const copy=x=>JSON.parse(JSON.stringify(x)),norm=x=>String(x||'').trim().replace(/\s+/g,' ').toUpperCase();
  const queues={ready:'Ready for AP review',data:'Invoice total / data review',identity:'Supplier identity review',reference:'PO reference review',duplicate:'Duplicate document review',receipt:'Receipt or acceptance review',price:'Price variance review',combined:'Combined quantity review',correction:'Correction approval'};
  function validLines(lines){if(!Array.isArray(lines)||!lines.length||lines.length>20)throw Error('Use 1–20 invoice lines.');for(const l of lines)if(!l||Object.keys(l).some(k=>!['poLineId','quantity','priceCents'].includes(k))||typeof l.poLineId!=='string'||!l.poLineId||l.poLineId.length>80||!Number.isSafeInteger(l.quantity)||l.quantity<=0||!Number.isSafeInteger(l.priceCents)||l.priceCents<=0||!Number.isSafeInteger(l.quantity*l.priceCents))throw Error('Invoice lines require a PO reference, positive whole quantity and exact-cent price.');const total=lines.reduce((s,l)=>s+l.quantity*l.priceCents,0);if(!Number.isSafeInteger(total))throw Error('Invoice total exceeds exact-cent limits.');return total;}
- function evaluate(s){const pending=s.documents.filter(d=>!d.postedInvoiceId&&d.status!=='Withdrawn'),snap=I.snapshot();
+ function evaluateScoped(s,snap){const pending=s.documents.filter(d=>!d.postedInvoiceId&&d.status!=='Withdrawn');
  const results=pending.map(d=>{const reasons=[],lineResults=[],hold=(queue,owner,reason)=>reasons.push({queue,owner,reason});let total=0;
   if(d.header.currency!=='USD'||!snap.suppliers.some(v=>v.id===d.header.supplierId&&v.approved))hold('identity','AP intake','Supplier or currency is not supported by the fictional invoice snapshot.');
   for(const l of d.lines){const line=s.erp.lines.find(p=>p.id===l.poLineId),r={lineId:l.id,poLineId:l.poLineId,queue:'ready',reasons:[],coding:null};total+=l.quantity*l.priceCents;
@@ -25,9 +25,19 @@
  for(const [id,rows] of candidates){const p=s.erp.lines.find(p=>p.id===id),available=Math.min(p.quantity,p.received)-p.invoices.reduce((sum,i)=>sum+i.quantity,0);if(rows.reduce((sum,x)=>sum+x.quantity,0)>available)for(const r of new Set(rows.map(x=>x.r))){r.queue='combined';r.owner='AP / Receiving';r.reasons.push('Eligible documents jointly exceed available accepted quantity for '+id+'. All competing documents are held.');}}
  return results;
  }
- function post(s,document){const result=evaluate(s).find(r=>r.documentId===document.id);if(!result||result.queue!=='ready')throw Error('Invoice is held: '+(result?.reasons.join(' ')||'Document is not eligible.'));
-  const erp=copy(s.erp),links=[];for(const line of document.lines){const po=erp.lines.find(p=>p.id===line.poLineId),id='SYN-INV-'+erp.nextInvoice++;po.invoices.push({id,documentId:document.id,documentLineId:line.id,number:document.header.number,quantity:line.quantity,priceCents:line.priceCents,netCents:line.quantity*line.priceCents,authorized:false,paidCents:0,postedBy:'AP'});links.push({invoiceId:id,poLineId:po.id,documentLineId:line.id});}
+ function postScoped(s,document,read,prefix){const result=read(s).find(r=>r.documentId===document.id);if(!result||result.queue!=='ready')throw Error('Invoice is held: '+(result?.reasons.join(' ')||'Document is not eligible.'));
+  const erp=copy(s.erp),links=[];for(const line of document.lines){const po=erp.lines.find(p=>p.id===line.poLineId),id=prefix+erp.nextInvoice++;po.invoices.push({id,documentId:document.id,documentLineId:line.id,number:document.header.number,quantity:line.quantity,priceCents:line.priceCents,netCents:line.quantity*line.priceCents,authorized:false,paidCents:0,postedBy:'AP'});links.push({invoiceId:id,poLineId:po.id,documentLineId:line.id});}
   for(const p of erp.lines)E.validateLine(p);return {erp,links};
  }
- return {queues,validLines,evaluate,post};
+ function evaluate(s){return evaluateScoped(s,I.snapshot());}
+ function post(s,document){return postScoped(s,document,evaluate,'SYN-INV-');}
+ function forProfile(id){
+  if(!H||id!==H.id)throw Error('Unsupported document profile.');
+  const master=H.master();
+  const snapshot={accounts:master.accounts,centers:master.centers,
+   suppliers:Object.entries(master.suppliers).map(([id,status])=>({id,approved:status==='Approved'}))};
+  const read=s=>evaluateScoped(s,snapshot);
+  return {evaluate:read,post:(s,document)=>postScoped(s,document,read,H.scope+'-INV-')};
+ }
+ return {queues,validLines,evaluate,post,forProfile};
 });

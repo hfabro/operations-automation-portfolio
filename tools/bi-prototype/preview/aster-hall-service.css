@@ -1,0 +1,33 @@
+:root { background-color: var(--brand-canvas); }
+.hall-service { max-width: 70rem; margin: auto; padding: 0 1rem 3rem; }
+.bi-public-page .bi-breadcrumbs { max-width: 70rem; margin-inline: auto; padding-inline: 1rem; }
+.hall-intro { padding: clamp(1.5rem, 5vw, 4rem) 0 1rem; max-width: 55rem; }
+.hall-intro h1 { font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.08; margin-block: .35em; }
+.hall-intro p { max-width: 65ch; }
+.hall-panel { padding: clamp(1rem, 3vw, 2rem); margin: 1rem 0; border: 1px solid var(--brand-line); border-radius: .75rem; background: var(--brand-raised); }
+.hall-panel h2 { margin-top: 0; }
+.hall-panel dd { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.hall-panel dt { font-weight: 650; }
+.hall-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
+.hall-service button, #hall-file { min-height: 44px; max-width: 100%; }
+#hall-file { display: block; width: min(100%, 28rem); min-width: 0; }
+#hall-lineage, #hall-trail { overflow-wrap: anywhere; }
+.hall-service button {
+  border: 1px solid var(--brand-control-line); border-radius: .35rem; padding: .4rem .8rem;
+  background: var(--brand-raised); color: var(--brand-ink); font: inherit; overflow-wrap: anywhere;
+}
+.hall-service button:enabled:hover { border-color: var(--brand-accent); background: var(--brand-tint); cursor: pointer; }
+.hall-service button:disabled { color: var(--brand-muted); background: var(--brand-surface); }
+.hall-role-control { max-width: 38rem; }
+.hall-role-control summary {
+  width: fit-content; min-height: 44px; padding: .45em .75em; cursor: pointer;
+  border: 1px solid var(--brand-control-line); border-radius: .35rem; background: var(--brand-raised);
+}
+#hall-role {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  min-width: 0; border: 1px solid var(--brand-line); margin: .4rem 0 0;
+}
+#hall-role label { display: flex; align-items: center; gap: .4em; min-height: 44px; cursor: pointer; }
+.hall-service button:focus-visible, .hall-service summary:focus-visible, #hall-role input:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+#hall-preview { width: min(34rem, calc(100% - 2rem)); border: 1px solid var(--brand-line); border-radius: .6rem; padding: 1.25rem; background: var(--brand-raised); color: var(--brand-ink); }
+#hall-preview::backdrop { background: rgb(0 0 0 / .55); }

@@ -31,6 +31,7 @@ jobs:
       - name: Verify the Aster enterprise catalog and projections
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
+          node --test tools/aster-enterprise/e2.test.cjs
           node tools/aster-enterprise/build.mjs --check
       - name: Verify workplace planning reference calculations
         run: |
@@ -96,7 +97,9 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/aster-enterprise/browser.mjs
+        run: |
+          node tools/aster-enterprise/browser.mjs
+          node tools/aster-enterprise/e2-browser.cjs
       - name: Verify workplace planning studio
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
@@ -211,7 +214,9 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: node tools/aster-enterprise/browser.mjs
+        run: |
+          node tools/aster-enterprise/browser.mjs
+          node tools/aster-enterprise/e2-browser.cjs
       - name: Verify workplace planning studio
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

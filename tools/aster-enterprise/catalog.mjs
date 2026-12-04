@@ -45,6 +45,7 @@ const entities = [
   entity('aster-enterprise:larkspur-north-01','floor','aster-enterprise:larkspur-north','workplace','north-01','larkspur-2026-04-r1','2026-04-30'),
   entity('aster-enterprise:lakeside-pump-04','asset',sites[2].id,'lakeside-workflow','PUMP-04','SYN-MASTER-1','2026-11-15'),
   entity('aster-enterprise:lakeside-wo-413','work-order',sites[2].id,'lakeside-workflow','WO-413','SYN-MASTER-1','2026-11-15'),
+  entity('aster-enterprise:hall-ca-01','asset',sites[0].id,'hall-service','aster:compressor','ASTER-HALL-CA01-20261014-R1','2026-10-14'),
 ];
 
 const family = (id,name,authority,scope,scenarios,grain,measures,options={}) => ({
@@ -64,6 +65,12 @@ const families = [
     ['aster:works','Cooling graph: source → header → machining / packaging'],'Model asset, service edge, load or pipe/tray crossing.',
     ['m (model reference dimensions and elevations)','74 kWth connected cooling','50 Nm³/h connected compressed air','114 kW connected electrical'],
     {siteId:sites[0].id,mapping:'confirmed',controls:['asset, layer, service, outage, view query on the hall','Plan, angled and optional 3D views','Utility isolation and crossing selection']}),
+  family('hall-service','CA-01 governed service journey',['aster-hall-policy.js','aster-hall-service.js','journey-rules.js','report-model.js'].map(bi),
+    'One fictional compressor service package at the Aster manufacturing hall.',
+    ['ASTER-HALL-CA01-20261014-R1','ASTER-HALL-CA01-POLICY-1'],'Reviewed condition, requisition, purchase, receipt, invoice, work version and independent verification.',
+    ['Discharge temperature in °C','USD net cents and accepted whole units'],
+    {siteId:sites[0].id,mapping:'confirmed',journals:['hall-service'],dependencies:['facility-model'],
+      controls:['Explicit role, revision preview and confirmation']}),
   family('workplace','Workplace planning and exchange',
     ['work/workplace-planning/fixture.js','work/workplace-planning/spatial.js','work/workplace-planning/model.js','work/workplace-planning/editor.js','work/workplace-planning/exchange.js'],
     'North Building, north-01, plus independent fixed alternatives and user-edited session copies.',
@@ -185,6 +192,7 @@ const routeGroups = {
   portfolio:['404.html','about/','approach/','demos/','','resume/','work/','work/facilities-digital-operations/'],
   enterprise:['enterprise/'],
   'facility-model':[core.hall,'work/facility-utility-tracing/'],
+  'hall-service':['business-intelligence/aster-hall-service.html'],
   workplace:['work/workplace-planning/',core.studio],
   'lakeside-workflow':['business-intelligence/',core.machine,core.purchase,core.report,core.work,core.management],
   'connected-finance':['business-intelligence/finance-resolution.html','business-intelligence/policy-review.html'],
@@ -208,6 +216,7 @@ const routeGroups = {
 const routes = Object.entries(routeGroups).flatMap(([family,urls])=>urls.map(url=>({family,url})));
 
 const journals = [
+  {id:'hall-service',type:'sessionStorage',key:'portfolio-aster-hall-service-v1',owner:bi('aster-hall-service.js'),writes:'Explicitly confirmed CA-01 commands in one case journal.'},
   {id:'maintenance',type:'sessionStorage',key:'portfolio-phase2-machines-v1',owner:bi('machine-rules.js'),writes:'Native reviewed condition/release or recovery controls.'},
   {id:'purchasing',type:'sessionStorage',key:'portfolio-phase2-connected-v1',owner:bi('journey-rules.js'),writes:'Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery.'},
   {id:'work',type:'sessionStorage',key:'portfolio-phase2-work-v1',owner:bi('work-rules.js'),writes:'Native performance, verifier and recovery controls.'},
@@ -247,6 +256,8 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e1-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e2-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
+    url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   policy:'Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable.',
 };

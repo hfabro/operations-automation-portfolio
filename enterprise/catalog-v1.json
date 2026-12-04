@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e1-r1",
+  "revision": "e2-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -147,6 +147,21 @@
           "effectiveFrom": "2026-11-15"
         }
       ]
+    },
+    {
+      "id": "aster-enterprise:hall-ca-01",
+      "kind": "asset",
+      "parentId": "aster-enterprise:hall",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "hall-service",
+          "localId": "aster:compressor",
+          "snapshot": "ASTER-HALL-CA01-20261014-R1",
+          "effectiveFrom": "2026-10-14"
+        }
+      ]
     }
   ],
   "families": [
@@ -222,6 +237,37 @@
         "asset, layer, service, outage, view query on the hall",
         "Plan, angled and optional 3D views",
         "Utility isolation and crossing selection"
+      ]
+    },
+    {
+      "id": "hall-service",
+      "name": "CA-01 governed service journey",
+      "authority": [
+        "tools/bi-prototype/preview/aster-hall-policy.js",
+        "tools/bi-prototype/preview/aster-hall-service.js",
+        "tools/bi-prototype/preview/journey-rules.js",
+        "tools/bi-prototype/preview/report-model.js"
+      ],
+      "scope": "One fictional compressor service package at the Aster manufacturing hall.",
+      "scenarios": [
+        "ASTER-HALL-CA01-20261014-R1",
+        "ASTER-HALL-CA01-POLICY-1"
+      ],
+      "grain": "Reviewed condition, requisition, purchase, receipt, invoice, work version and independent verification.",
+      "measures": [
+        "Discharge temperature in °C",
+        "USD net cents and accepted whole units"
+      ],
+      "siteId": "aster-enterprise:hall",
+      "mapping": "confirmed",
+      "journals": [
+        "hall-service"
+      ],
+      "dependencies": [
+        "facility-model"
+      ],
+      "controls": [
+        "Explicit role, revision preview and confirmation"
       ]
     },
     {
@@ -809,6 +855,10 @@
       "url": "work/facility-utility-tracing/"
     },
     {
+      "family": "hall-service",
+      "url": "business-intelligence/aster-hall-service.html"
+    },
+    {
       "family": "workplace",
       "url": "work/workplace-planning/"
     },
@@ -975,6 +1025,13 @@
   ],
   "journals": [
     {
+      "id": "hall-service",
+      "type": "sessionStorage",
+      "key": "portfolio-aster-hall-service-v1",
+      "owner": "tools/bi-prototype/preview/aster-hall-service.js",
+      "writes": "Explicitly confirmed CA-01 commands in one case journal."
+    },
+    {
       "id": "maintenance",
       "type": "sessionStorage",
       "key": "portfolio-phase2-machines-v1",
@@ -1119,5 +1176,12 @@
       "url": "smart-factory/"
     }
   ],
+  "hallService": {
+    "assetId": "aster-enterprise:hall-ca-01",
+    "siteId": "aster-enterprise:hall",
+    "level": "governed",
+    "url": "business-intelligence/aster-hall-service.html",
+    "label": "Review the CA-01 service journey"
+  },
   "policy": "Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable."
 }

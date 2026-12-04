@@ -10,7 +10,7 @@ const description = 'Explore Aster Works, the fictional manufacturing enterprise
 const text = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const href = path => '../' + text(path);
 const link = (entry, css) => `<a class="${css}" href="${href(entry.url)}">${text(entry.label)}</a>`;
-const { company, sites, workflow, roles, levels } = catalog;
+const { company, sites, workflow, roles, levels, hallService } = catalog;
 const hall = sites.find(site => site.key === 'hall');
 
 const siteCards = sites.map(site => `<li>
@@ -98,6 +98,7 @@ const html = `<!doctype html>
       <ul class="enterprise-sites" aria-label="Site directory">
         ${siteCards}
       </ul>
+      <p>Manufacturing hall · Governed handoff. ${link(hallService, 'showcase-link')} to trace a scoped purchase, independent service verification and reconciled evidence.</p>
     </section>
 
     <section class="enterprise-workflow" id="workflow" aria-labelledby="workflow-title">
