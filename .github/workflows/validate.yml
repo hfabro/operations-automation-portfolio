@@ -31,6 +31,7 @@ jobs:
       - name: Verify the Aster enterprise catalog and projections
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
+          node --test tools/aster-enterprise/e2.test.cjs
           node tools/aster-enterprise/build.mjs --check
       - name: Verify workplace planning reference calculations
         run: |

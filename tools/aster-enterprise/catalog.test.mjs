@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { catalog } from './catalog.mjs';
-import { evaluate as facility, services, site } from '../../work/industrial-facility/model.js';
+import { byId, evaluate as facility, services, site } from '../../work/industrial-facility/model.js';
 import { fixture } from '../../work/workplace-planning/fixture.js';
 import { evaluate as plan } from '../../work/workplace-planning/model.js';
 
@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e1-r1']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e2a-r1']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   const references = [company, ...sites, ...entities, workflow];
   const familyIds = ids(families);
@@ -109,5 +109,8 @@ test('Source oracles retain hall utilities, workplace identity and occupancy, an
     [lakeside.localId,'WO-413','ITEM-PUMP','WORK-REPAIR']);
   assert.deepEqual([master.version, master.evaluationDate], [lakeside.snapshot,lakeside.effectiveFrom]);
   assert.equal(master.assets[pump.id], lakeside.localId);
-  assert.deepEqual(catalog.entities.slice(2).map(item=>item.sourceRefs[0].localId), [pump.id,pump.workOrder]);
+  assert.deepEqual(catalog.entities.filter(item=>item.parentId===catalog.sites[2].id).map(item=>item.sourceRefs[0].localId), [pump.id,pump.workOrder]);
+  const compressor = catalog.entities.find(item => item.id === catalog.hallService.assetId);
+  assert.equal(compressor.parentId, catalog.sites[0].id);
+  assert.equal(byId[compressor.sourceRefs[0].localId].tag, 'CA-01');
 });

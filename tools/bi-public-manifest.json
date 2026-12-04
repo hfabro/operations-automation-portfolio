@@ -4,6 +4,12 @@
   "normalization": "UTF-8 without BOM; LF line endings",
   "pages": [
     {
+      "source": "aster-hall-service.html",
+      "output": "aster-hall-service.html",
+      "label": "Aster Works CA-01 service",
+      "title": "Aster Works · CA-01 service journey"
+    },
+    {
       "source": "showcase.html",
       "output": "index.html",
       "label": "Business Intelligence",
@@ -101,6 +107,36 @@
     }
   ],
   "files": [
+    {
+      "source": "tools/bi-prototype/preview/aster-hall-policy.js",
+      "output": "business-intelligence/aster-hall-policy.js",
+      "sourceSha256": "e78b9b0fcd045c02efa8ce63523585fb28049b72676e22a5a6c9503fc8801ba1",
+      "sha256": "e78b9b0fcd045c02efa8ce63523585fb28049b72676e22a5a6c9503fc8801ba1"
+    },
+    {
+      "source": "tools/bi-prototype/preview/aster-hall-service.css",
+      "output": "business-intelligence/aster-hall-service.css",
+      "sourceSha256": "d98389bdaa2119f6f9fc4efb0417c8bdd6f1be37a97b2b2864d95d1ccb66613a",
+      "sha256": "d98389bdaa2119f6f9fc4efb0417c8bdd6f1be37a97b2b2864d95d1ccb66613a"
+    },
+    {
+      "source": "tools/bi-prototype/preview/aster-hall-service.html",
+      "output": "business-intelligence/aster-hall-service.html",
+      "sourceSha256": "207bfda4e738faa1af9e9c17c4a04cb56fc8923b06506af447cddf849851e1ab",
+      "sha256": "16637c03cea8c7e2f92f04d2d2b40338fd4eacdabc9886e7d418e5ad4d191a17"
+    },
+    {
+      "source": "tools/bi-prototype/preview/aster-hall-service.js",
+      "output": "business-intelligence/aster-hall-service.js",
+      "sourceSha256": "92dcfa59304ebe7b647e51447375ecd5315c4343af8cb42be35cfe81c40b052a",
+      "sha256": "92dcfa59304ebe7b647e51447375ecd5315c4343af8cb42be35cfe81c40b052a"
+    },
+    {
+      "source": "tools/bi-prototype/preview/aster-hall-workspace.js",
+      "output": "business-intelligence/aster-hall-workspace.js",
+      "sourceSha256": "9ff36bf90ee7fa84be4fb4a1d315571ffb3c9e9a276ad583188fbd45c602b972",
+      "sha256": "9ff36bf90ee7fa84be4fb4a1d315571ffb3c9e9a276ad583188fbd45c602b972"
+    },
     {
       "source": "tools/bi-prototype/preview/batch-rules.js",
       "output": "business-intelligence/batch-rules.js",
@@ -284,8 +320,8 @@
     {
       "source": "tools/bi-prototype/preview/erp-rules.js",
       "output": "business-intelligence/erp-rules.js",
-      "sourceSha256": "563f969bcf242c94098bb61fb8fed4c13fc9b31f5029deb5aaf581d246ae9919",
-      "sha256": "563f969bcf242c94098bb61fb8fed4c13fc9b31f5029deb5aaf581d246ae9919"
+      "sourceSha256": "5d084a24d69fdae33e097452f5b32fc26e50dc0ecfcc7e20ef904989c3e0d3bc",
+      "sha256": "5d084a24d69fdae33e097452f5b32fc26e50dc0ecfcc7e20ef904989c3e0d3bc"
     },
     {
       "source": "tools/bi-prototype/preview/evidence-review-rules.js",
@@ -440,8 +476,8 @@
     {
       "source": "tools/bi-prototype/preview/journey-rules.js",
       "output": "business-intelligence/journey-rules.js",
-      "sourceSha256": "a737e8cff78d60c6e01872dc2462aa9e7ef3101e5889d67e6f99033b8b8d9566",
-      "sha256": "a737e8cff78d60c6e01872dc2462aa9e7ef3101e5889d67e6f99033b8b8d9566"
+      "sourceSha256": "ad6a6a5cb2f0e1700201cf0cb1421a3426bea27c5416eb176cd2eee88753d825",
+      "sha256": "ad6a6a5cb2f0e1700201cf0cb1421a3426bea27c5416eb176cd2eee88753d825"
     },
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.css",
@@ -548,8 +584,8 @@
     {
       "source": "tools/bi-prototype/preview/report-model.js",
       "output": "business-intelligence/report-model.js",
-      "sourceSha256": "42e1b294ecc8d36a5d133d11cf066c37d173c5af05cb4046f5c4065e239714d3",
-      "sha256": "42e1b294ecc8d36a5d133d11cf066c37d173c5af05cb4046f5c4065e239714d3"
+      "sourceSha256": "95999b0dc4c0ea8cdb8391b0ea9b16f6cd60cde5acc81b95bd4da3efc5c59ba6",
+      "sha256": "95999b0dc4c0ea8cdb8391b0ea9b16f6cd60cde5acc81b95bd4da3efc5c59ba6"
     },
     {
       "source": "tools/bi-prototype/preview/report-scenarios.js",

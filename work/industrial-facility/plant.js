@@ -196,6 +196,11 @@ function renderEvidence() {
   const link = element('a',label);
   link.href = href;
   body.append(list,link,element('p',scope));
+  if (active === 'aster:compressor') {
+    const journey = element('a','Open the CA-01 service journey');
+    journey.href = '../../business-intelligence/aster-hall-service.html';
+    body.append(journey,element('p','Review this fictional condition and confirm each governed service action in a separate journal.'));
+  }
 }
 function renderImpact(state) {
   const service = model.services[state.service];

@@ -16,7 +16,7 @@ const mount = '/operations-automation-portfolio';
 const port = randomInt(9100, 9400);
 const base = `http://127.0.0.1:${port}${mount}/`;
 const enterprise = base + 'enterprise/';
-const keys = catalog.journals.filter(entry => entry.type === 'sessionStorage').map(entry => entry.key);
+const keys = ['maintenance','purchasing','work'].map(id => catalog.journals.find(entry => entry.id === id).key);
 const capture = process.env.ASTER_E1_CAPTURE_DIR;
 
 async function audit(page) {

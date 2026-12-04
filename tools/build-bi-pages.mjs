@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 
 export const BI_PAGES=[
+ {source:'aster-hall-service.html',output:'aster-hall-service.html',label:'Aster Works CA-01 service',title:'Aster Works · CA-01 service journey'},
  {source:'showcase.html',output:'index.html',label:'Business Intelligence',title:'Connected Business Intelligence'},
  {source:'policy-review.html',output:'policy-review.html',label:'Finance policy review',title:'Finance policy review — controlled coding changes'},
  {source:'finance-resolution.html',output:'finance-resolution.html',label:'Resolve a coding hold',title:'Resolve a coding hold — reviewed mapping to purchasing'},
@@ -62,6 +63,10 @@ export function buildPlan(root){
   for(const [,ref]of original.matchAll(/(?:href|src)="([^\"]+\.(?:js|css|csv))"/g)){if(!/^[a-z0-9-]+\.(?:js|css)$/.test(ref)&&ref!=='invoice-sample.csv')throw Error('Unexpected simulation asset: '+ref);assets.add(ref);}
   if((original.match(/<header>/g)||[]).length!==1||(original.match(/<footer>/g)||[]).length!==1)throw Error('Unexpected simulation framing: '+page.source);
   let html=original.replace(/\b(href|src)="([^\"]+)"/g,(_,attribute,ref)=>`${attribute}="${rewriteRoute(ref)}"`);
+  if(page.output==='aster-hall-service.html'){
+   html=html.replace(/href="\.\.\/\.\.\/\.\.\/(?=work\/industrial-facility\/|enterprise\/)/g,'href="../')
+    .replace(/^[ \t]*(?:<link rel="canonical"[^>]+>|<meta property="og:(?:url|image)"[^>]+>)\n/gm,'');
+  }
   html=html.replace(/<meta name="robots"[^>]+>/,'').replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(page.title)} | David H. Fabro</title>`);
   html=html.replace('<link rel="stylesheet"',`${paletteMeta}<script src="../scripts/theme.js?v=20261203.4"></script><link rel="stylesheet" href="../styles.css?v=20261203.4"><link rel="stylesheet"`);
   const canonical=origin+'business-intelligence/'+(page.output==='index.html'?'':page.output),description=html.match(/<meta name="description" content="([^\"]+)"/)?.[1];
