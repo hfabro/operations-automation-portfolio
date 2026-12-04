@@ -187,6 +187,6 @@ body:has(.roadmap-canvas-suite) .hero .eyebrow{color:#f08a64}
 .opportunity-medium{color:#765017!important}
 /* Portfolio relationships live outside the fixed-light application surface. */
 .system-context{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}.system-context a{color:#115ea3;text-decoration:underline;text-underline-offset:3px;font:600 14px/1.5 "Segoe UI",sans-serif}
-.system-relationship{max-width:1240px;margin:20px auto;padding:16px 20px;background:#f3f2f1;color:#323130;border:1px solid #d2d0ce;font:16px/1.5 "Segoe UI",sans-serif}.system-relationship p{color:#323130!important;margin:0 0 10px}
+.system-relationship{max-width:1240px;margin:20px auto;padding:16px 20px;background:#f3f2f1;color:#323130;border:1px solid #d2d0ce;font:16px/1.5 "Segoe UI",sans-serif}.system-relationship p{color:inherit;margin:0 0 10px}
 .system-context a:focus-visible{outline:3px solid #0f6cbd;outline-offset:3px}.system-context a:hover{color:#243a5e}
 @media(max-width:600px){.demo-header .header-inner{flex-wrap:wrap;gap:16px;padding-block:16px}.system-relationship{margin-inline:16px}.system-context{gap:12px}}

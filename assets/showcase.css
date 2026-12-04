@@ -1,36 +1,7 @@
 /* Shared editorial components for portfolio discovery. */
 body.showcase-page,
 :root:has(> body[data-bi-page="index.html"]) {
-  --bg: #ffffff;
-  --surface: #f3f5f8;
-  --surface-strong: #ffffff;
-  --ink: #151b26;
-  --muted: #506079;
-  --line: #c9d1df;
-  --green: #2457e6;
-  --green-soft: #e6eeff;
-  --accent: #2457e6;
-  --accent-dark: #2457e6;
-  --accent-soft: var(--green-soft);
-  --paper: var(--surface-strong);
-  --soft: var(--surface);
-  --inverse-bg: #111e34;
-  --inverse-muted: #c1cde1;
-  --inverse-ink: #ffffff;
   --container: min(1220px, calc(100% - clamp(2.25rem, 7vw, 6rem)));
-}
-[data-theme="dark"] body.showcase-page,
-:root[data-theme="dark"]:has(> body[data-bi-page="index.html"]) {
-  --bg: #0d1422;
-  --surface: #152134;
-  --surface-strong: #1a283e;
-  --ink: #f2f6ff;
-  --muted: #bdc9dc;
-  --line: #40506b;
-  --green: #9cbaff;
-  --green-soft: #253956;
-  --accent: #9cbaff;
-  --accent-dark: #9cbaff;
 }
 .showcase-section { padding-block: clamp(3.25rem, 7.5vw, 6.5rem); }
 .showcase-label {

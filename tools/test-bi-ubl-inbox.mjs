@@ -134,8 +134,8 @@ try {
  for (const theme of ['light','dark']) {
   if (await page.evaluate(() => document.documentElement.dataset.theme) !== theme) await page.locator('[data-theme-toggle]').click();
   await page.evaluate(async () => {await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));});
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), theme === 'dark' ? 'rgb(237, 244, 238)' : 'rgb(25, 46, 42)', 'Native theme foreground');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#inbox-queue-heading')).color), theme === 'dark' ? 'rgb(237, 244, 238)' : 'rgb(25, 46, 42)', 'Native inherited heading color');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), theme === 'dark' ? 'rgb(242, 246, 255)' : 'rgb(21, 27, 38)', 'Native theme foreground');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#inbox-queue-heading')).color), theme === 'dark' ? 'rgb(242, 246, 255)' : 'rgb(21, 27, 38)', 'Native inherited heading color');
   for (const width of [320,375,768,1024,1440]) {
    await page.setViewportSize({width, height: 1000});
    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, theme + ' ' + width);

@@ -19,6 +19,9 @@
   function setTheme(theme, persist) {
     const next = theme === "light" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    const canvas = getComputedStyle(document.documentElement).getPropertyValue("--brand-canvas").trim();
+    const chrome = document.querySelector('meta[name="theme-color"]');
+    if (canvas && chrome) chrome.content = canvas;
     const toggle = $('[data-theme-toggle]');
     if (toggle) toggle.setAttribute("aria-label", `Switch to ${next === "dark" ? "light" : "dark"} theme`);
     if (persist) {

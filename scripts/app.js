@@ -18,8 +18,8 @@
     toggle.setAttribute("aria-pressed", String(isDark));
     toggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
     if (themeColor) {
-      var palette = getComputedStyle(document.body).getPropertyValue("--bg").trim();
-      themeColor.setAttribute("content", palette || (isDark ? "#101714" : "#eef2ed"));
+      var palette = getComputedStyle(root).getPropertyValue("--brand-canvas").trim();
+      if (palette) themeColor.content = palette;
     }
   }
 

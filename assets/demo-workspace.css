@@ -1,3 +1,40 @@
+/* Generated brand block from styles.css. Edit tokens there. */
+/* BEGIN portfolio brand */
+:root {
+  --brand-canvas: #ffffff;
+  --brand-surface: #f3f5f8;
+  --brand-raised: #ffffff;
+  --brand-ink: #151b26;
+  --brand-muted: #506079;
+  --brand-line: #c9d1df;
+  --brand-accent: #2457e6;
+  --brand-tint: #e6eeff;
+  --brand-inverse: #111e34;
+  --brand-inverse-ink: #ffffff;
+  --brand-inverse-muted: #c1cde1;
+  --brand-control-line: color-mix(in srgb, var(--brand-muted) 74%, var(--brand-line));
+  --brand-editorial: radial-gradient(ellipse at 86% 3%, var(--brand-tint), transparent 70%);
+  --brand-workspace: linear-gradient(180deg, var(--brand-surface), var(--brand-canvas) 34rem);
+  --brand-depth: linear-gradient(145deg, #1c3460, var(--brand-inverse) 72%);
+  --brand-grid-line: color-mix(in srgb, var(--brand-accent) 10%, transparent);
+  --brand-grid: linear-gradient(to right, var(--brand-grid-line) 1px, transparent 1px) 50% 0 / 32px 32px,
+                linear-gradient(to bottom, var(--brand-grid-line) 1px, transparent 1px) 50% 0 / 32px 32px;
+}
+:root:is([data-theme="dark"], [data-brand-theme="dark"]) {
+  --brand-canvas: #0d1422;
+  --brand-surface: #152134;
+  --brand-raised: #1a283e;
+  --brand-ink: #f2f6ff;
+  --brand-muted: #bdc9dc;
+  --brand-line: #40506b;
+  --brand-accent: #9cbaff;
+  --brand-tint: #253956;
+}
+@media (forced-colors: active) {
+  :root { --brand-editorial: none; --brand-workspace: none; --brand-depth: none; --brand-grid: none; }
+}
+/* END portfolio brand */
+
 /* Shared workspace framing for the demo collection.
    Local application layouts, workflow selectors, and semantic status colors stay owned by each demo. */
 .demo-workspace-page {
@@ -16,7 +53,7 @@
   --demo-surface: var(--panel);
   --demo-backdrop: var(--bg);
 }
-.demo-workspace-page[data-demo-theme="adaptive"] .demo-guide { background: #fff; }
+.demo-workspace-page[data-demo-theme="adaptive"] .demo-guide { background: var(--brand-raised, #fff); }
 .demo-workspace-page > main > .hero { padding-block: 28px 22px; background: var(--demo-backdrop); color: var(--demo-ink); }
 .demo-workspace-page .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .demo-workspace-page .hero h1 { font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.15; letter-spacing: -.035em; color: var(--demo-ink); }
@@ -77,7 +114,7 @@
 .demo-workspace-page .ops-intro .ops-caption { font-size: .78rem; }
 .demo-workspace-page .ops-disclosure { margin-top: 12px; font-size: .8rem; }
 .demo-workspace-page .ops-app { border-radius: var(--demo-radius); border-color: var(--demo-line); box-shadow: 0 6px 22px #19372e08; }
-.demo-workspace-page .ops-report-title { background: var(--demo-ink); }
+.demo-workspace-page .ops-report-title { background: #19372e; }
 .demo-workspace-page .ops-kpi { border-color: var(--demo-line); box-shadow: none; font-variant-numeric: tabular-nums; }
 .demo-workspace-page .demo-series-nav { position: static; margin-top: 28px; box-shadow: none; border-top: 1px solid var(--demo-line); }
 @media (max-width: 640px) {
@@ -95,4 +132,79 @@
   .demo-workspace-page .ops-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 4px; scrollbar-width: thin; }
   .demo-workspace-page .ops-tabs button { flex: 0 0 auto; white-space: nowrap; }
   .demo-workspace-page .ops-tabs button:focus-visible { outline-offset: -3px; }
+}
+
+/* Only the portfolio frame follows the brand preference. Product UI stays scoped. */
+.demo-workspace-page[data-brand-shell] {
+  --demo-backdrop: var(--brand-canvas);
+  --demo-ink: var(--brand-ink);
+  --demo-muted: var(--brand-muted);
+  --demo-line: var(--brand-line);
+  --demo-surface: var(--brand-raised);
+  background: var(--brand-editorial) no-repeat top center / 100% 26rem, var(--brand-workspace), var(--brand-canvas);
+}
+[data-brand-shell] > .ops-header { background: var(--brand-raised); }
+[data-brand-shell] > .ops-header a { color: var(--brand-ink); }
+[data-brand-shell] .ops-eyebrow,
+[data-brand-shell] .demo-intro .eyebrow,
+[data-brand-shell] .hero .eyebrow,
+[data-brand-shell] > .ops-footer a { color: var(--brand-accent); }
+[data-brand-shell] > .ops-footer { color: var(--brand-muted); }
+[data-brand-shell] .ops-disclosure {
+  background: var(--brand-surface);
+  color: var(--brand-ink);
+  border-color: var(--brand-accent);
+}
+[data-brand-shell] .ops-app {
+  color-scheme: light;
+  color: var(--o-text);
+  border-color: var(--brand-line);
+}
+[data-brand-shell] .demo-support > button { border-color: var(--brand-control-line); }
+[data-brand-shell] :is(.ops-header,.ops-intro,.ops-footer,.demo-support) :focus-visible {
+  outline-color: var(--brand-accent);
+}
+
+/* Frame the workspace while keeping its application and chart colors local. */
+[data-brand-shell] > .demo-header,
+[data-brand-shell] > .topbar { background: var(--brand-raised); border-bottom-color: var(--brand-line); }
+[data-brand-shell] > .topbar :is(a, button) { color: var(--brand-ink); }
+[data-brand-shell] > .topbar button { background: var(--brand-surface); border-color: var(--brand-control-line); }
+[data-brand-shell] > main > :is(.demo-intro,.hero,.demo-workspace) { background: transparent; }
+[data-brand-shell] .ops-intro,
+[data-brand-shell] :is(.workspace-heading,.section-heading) { color: var(--brand-ink); }
+[data-brand-shell] > main > .hero::before,
+[data-brand-shell] > main > .hero::after { display: none; }
+[data-brand-shell] > main > .hero .boundary-card { background: var(--brand-surface); color: var(--brand-ink); }
+[data-brand-shell] .demo-guide { color: var(--brand-ink); background: var(--brand-raised); }
+[data-brand-shell] > footer:not(.site-footer) {
+  background: var(--brand-surface); color: var(--brand-muted); border-color: var(--brand-line);
+}
+[data-brand-shell] > footer a { color: var(--brand-accent); }
+[data-brand-shell] :is(.demo-header,.topbar,.demo-intro,.demo-guide,footer) :focus-visible {
+  outline-color: var(--brand-accent);
+}
+
+/* Frame labels remain legible beside intentionally light product surfaces. */
+.demo-workspace-page[data-brand-shell] .demo-header .brand > span:first-child {
+  color: var(--brand-canvas);
+}
+.demo-workspace-page[data-brand-shell] .demo-guide-copy :is(h2, h3) {
+  color: var(--brand-ink);
+}
+.demo-workspace-page[data-brand-shell] .system-relationship {
+  background: var(--brand-raised);
+  color: var(--brand-muted);
+  border-color: var(--brand-line);
+}
+.demo-workspace-page[data-brand-shell] .system-relationship > p { color: var(--brand-muted); }
+.demo-workspace-page[data-brand-shell] .system-context a { color: var(--brand-accent); }
+.demo-workspace-page[data-brand-shell] > footer p { color: var(--brand-muted); }
+.demo-workspace-page[data-brand-shell] > footer a { color: var(--brand-accent); }
+.demo-workspace-page[data-brand-shell] .explorer-section { background: var(--brand-workspace), var(--brand-canvas); }
+.demo-workspace-page[data-brand-shell] .demo-guide-copy :is(.demo-guide-kicker, p:not(.demo-guide-kicker)),
+.demo-workspace-page[data-brand-shell] .demo-guide-meta { color: var(--brand-muted); }
+.demo-workspace-page[data-brand-shell] .explorer-section > .shell > .section-heading h2,
+.demo-workspace-page[data-brand-shell] .explorer-section > .shell > .section-heading p {
+  color: var(--brand-ink);
 }

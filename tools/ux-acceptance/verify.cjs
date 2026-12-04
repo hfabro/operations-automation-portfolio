@@ -32,6 +32,14 @@ async function navigation(browser,action) {
   const errors = [];
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(hub);
+  const restart=page.getByRole('button',{name:'Restart demo',exact:true});
+  const dismissed=page.waitForEvent('dialog').then(async dialog=>{
+    assert.match(dialog.message(),/Restart this demo/);
+    await dialog.dismiss();
+  });
+  await restart.click();
+  await dismissed;
+  assert.equal(page.url(),hub);
   await page.evaluate(()=>sessionStorage.setItem('ux-audit-sentinel','keep'));
   const before = await storage(page);
   for (const [route,id,label,content,standard] of entries) {
@@ -135,6 +143,13 @@ async function workbench(browser) {
     await plain.goto(base+'/demos/'+route+'/#'+id);
     assert.match(await plain.locator(':target').textContent(),/JavaScript is needed/);
   }
+  await plain.goto(hub);
+  assert.ok(await plain.getByRole('link',{name:/Open leak reports/}).isVisible());
+  assert.ok(await plain.getByText('How to try this demo',{exact:true}).isVisible());
+  assert.equal(await plain.locator('[data-demo-restart]').isVisible(),false);
+  await plain.getByRole('link',{name:/Open leak reports/}).click();
+  await plain.waitForURL(base+'/demos/facility-leaks/#admin');
+  assert.match(await plain.locator(':target').textContent(),/JavaScript is needed/);
   await plain.close();
 }
 (async()=>{

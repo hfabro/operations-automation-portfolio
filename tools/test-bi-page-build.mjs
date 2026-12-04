@@ -14,6 +14,7 @@ try{
  cpSync(join(root,'tools/bi-prototype/preview'),join(temporary,'tools/bi-prototype/preview'),{recursive:true});
  copyFileSync(join(root,'tools/bi-prototype/THIRD-PARTY-DATA.md'),join(temporary,'tools/bi-prototype/THIRD-PARTY-DATA.md'));
  copyFileSync(join(root,'tools/bi-shell.css'),join(temporary,'tools/bi-shell.css'));
+ copyFileSync(join(root,'styles.css'),join(temporary,'styles.css'));
  const plan=buildPlan(temporary);assert.deepEqual([...plan],[...expected]);writePlan(temporary,plan);assert.deepEqual(checkPlan(temporary,plan),[]);
  for(const page of BI_PAGES){const html=readFileSync(join(temporary,'business-intelligence',page.output),'utf8');assert.match(html,/name="robots" content="index, follow"/);assert.match(html,/rel="canonical"/);assert.match(html,/primary-nav/);assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/(?:href|src)="[^\"]*tools\//);if(page.output!=='index.html')assert.match(html,/<noscript>/);}
  for(const step of BI_STORY){const html=readFileSync(join(temporary,'business-intelligence',step.route.split('?')[0]),'utf8');assert.match(html,/aria-label="Connected story steps"/);assert.equal((html.match(/aria-current="step"/g)||[]).length,1);assert.match(html,/Step [1-4] of 4/);assert.match(html,/workflows?|workflow/i);assert.match(html,/business-report\.html\?source=current&amp;measure=paid|business-report\.html\?source=current&measure=paid/);}

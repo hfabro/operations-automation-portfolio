@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-CCOGBpcqKgxLTnNGR8QCDgTjQpEUiZbu05vTm0M3ekA='; connect-src 'none'; media-src 'none'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#f3f2f1">
+
   <meta name="description" content="A synthetic interactive prototype demonstrating preventive-maintenance planning, controlled execution, exception review, and historically accurate records.">
   <meta name="robots" content="index,follow">
   <meta property="og:title" content="CMMS Lifecycle Control — David H. Fabro">
@@ -26,11 +26,23 @@
   <link rel="stylesheet" href="../../assets/canvas-sim.css?v=20260925.10">
   <link rel="stylesheet" href="../../assets/demo-guide.css?v=20260924.5">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
-  <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20260926.3">
-<link rel="stylesheet" href="../../assets/demo-polish.css?v=20261103.4">
-<link rel="stylesheet" href="../../assets/demo-workspace.css?v=20261112.2">
+  <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
+<link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
+<link rel="stylesheet" href="../../assets/demo-workspace.css?v=20261203.4">
+<!-- portfolio theme start --><meta name="theme-color" content="#ffffff" data-dark="#0d1422"><script>// Apply the preference before styles render to avoid an incorrect-theme flash.
+(function () {
+  "use strict";
+  var stored = null;
+  try { stored = window.localStorage.getItem("portfolio-theme"); } catch (error) { /* Storage is optional. */ }
+  var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  var theme = stored === "light" || stored === "dark" ? stored : preferred;
+  var shellOnly = document.currentScript && document.currentScript.dataset.themeScope === "brand";
+  document.documentElement.dataset[shellOnly ? "brandTheme" : "theme"] = theme;
+  var chrome = document.querySelector('meta[name="theme-color"][data-dark]');
+  if (chrome && theme === "dark") chrome.content = chrome.dataset.dark;
+})();</script><!-- portfolio theme end -->
 </head>
-<body class="demo-workspace-page" data-series-position="footer" data-demo-theme="adaptive">
+<body class="demo-workspace-page" data-brand-shell data-series-position="footer" data-demo-theme="adaptive">
   <a class="skip-link" href="#main">Skip to system</a>
   <header class="topbar">
     <a class="back-link" href="../../work/#additional-systems">Selected work</a>

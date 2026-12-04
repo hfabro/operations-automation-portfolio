@@ -1,6 +1,6 @@
 /* Home uses the shared editorial components and the established portfolio shell. */
 .home-page .home-intro {
-  background: var(--bg);
+  background: var(--brand-editorial), var(--brand-canvas);
   padding-block: clamp(1.65rem, 3.8vw, 3.65rem);
 }
 .home-intro-grid {
