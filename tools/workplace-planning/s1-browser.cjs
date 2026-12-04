@@ -48,7 +48,8 @@ async function scenario(browser, route, capture, requireGPU, audit) {
   await showExchange(page);
   const legacy = await download(page, control(page, 'export-layout'));
   assert.equal(JSON.parse(legacy).schemaVersion, 'workplace-layout/1');
-  await press('duplicate-layout');
+  await importFile(page,'desk-v1-source.json',legacy);
+  await press('confirm-import');
   await add(page,'storage-cabinet',33000,22000,press);
   await add(page,'meeting-table',20000,23000,press);
   await add(page,'meeting-chair',22000,23000,press);
@@ -59,7 +60,15 @@ async function scenario(browser, route, capture, requireGPU, audit) {
   const webgl = await editor.activate(page, requireGPU);
   if (webgl) await page.waitForFunction(() => document.querySelector('#spatial-canvas canvas')?.dataset.deskCenter === '2,8');
   await press('group-mode');
-  await plan(page).locator('[data-catalog="meeting-table"] .desk-top').click();
+  if (webgl) {
+    await editor.nextFrame(page, () => page.locator('[data-camera="top"]').click());
+    await canvas(page).scrollIntoViewIfNeeded();
+    const position = await editor.screen(page,20,23);
+    await page.mouse.click(position.x,position.y);
+    await editor.nextFrame(page, () => page.locator('[data-camera="angled"]').click());
+  } else {
+    await plan(page).locator('[data-catalog="meeting-table"] .desk-top').click();
+  }
   assert.equal(await plan(page).locator('.selected-desk').count(),2);
   await control(page,'group-x').fill('800');
   await control(page,'group-y').fill('1000');
@@ -111,6 +120,7 @@ async function scenario(browser, route, capture, requireGPU, audit) {
   const outgoing = JSON.parse(expanded);
   assert.equal(outgoing.schemaVersion,'workplace-layout/2');
   assert.equal(outgoing.lockedContext.catalogRevision,'larkspur-furniture-r1');
+  assert.equal(outgoing.parentFingerprint, JSON.parse(legacy).fingerprint);
   assert.equal(outgoing.objects.length,141);
   assert.equal(outgoing.objects.filter(item=>item.catalogId==='generic-desk').length,136);
   if (webgl) await press('view-plan');
@@ -118,6 +128,7 @@ async function scenario(browser, route, capture, requireGPU, audit) {
   await control(page,'studio-app').waitFor();
   await importFile(page,'furniture-s1.json',expanded);
   assert.match(await control(page,'import-status').innerText(),/Validated.*furniture-s1/);
+  assert.match(await control(page,'import-lineage').innerText(),/parent unavailable/);
   assert.equal(await page.locator('#import-after .catalog-object').count(),5);
   await press('confirm-import');
   const order = list => list.slice().sort((a,b)=>a.id.localeCompare(b.id));
@@ -173,6 +184,8 @@ async function mobile(browser, route, capture, audit) {
     await control(page,'group-editor').evaluate(element=>element.scrollIntoView({block:'center'}));
     await page.screenshot({path:join(capture,'s1-group-mobile.png')});
   }
+  await page.setViewportSize({width:320,height:844});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
   await context.close();
 }
 

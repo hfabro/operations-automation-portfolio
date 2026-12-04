@@ -19,3 +19,7 @@ The independent six-desk example changes Reconfigure from 136 to 142 desks, incl
 [Integrated validation](VALIDATION.md#p0-x-portable-layout-exchange-validation) records real file receipts and uploads, source identity, regression, recovery, local WebGL and lab evidence. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47376692340), [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47376691290) and [PR #50](https://github.com/hfabro/operations-automation-portfolio/pull/50) record verified production evidence.
 
 The owner accepted the exact assurance successor before the protected merge. Physical devices, native assistive technology, field performance and specialist facilities acceptance remain open. The [S1 compatibility contract](S1-EXCHANGE.md) defines the separate S1 branch scope. S2 and later increments remain outside this checkpoint.
+
+## S1 review checkpoint
+
+Branch `initiative/workplace-spatial-s1` starts at the verified E1 production merge. The Studio exposes the immutable furniture catalog, separate workstation capacity and group transactions in the Furniture editor. Build the projections with `node tools/workplace-planning/build-exchange.mjs` and `node tools/immersive/build-scene.mjs --workplace`. Use the [S1 validation section](VALIDATION.md#s1-furniture-and-atomic-group-editing) and the draft PR for exact integration-tree evidence. E1 remains the recovery target for any future S1 release.

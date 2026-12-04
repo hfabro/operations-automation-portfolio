@@ -170,7 +170,9 @@ export function createOfficeScene(host, onLoss) {
       node.textContent = shortNames[zone.id] ?? zone.name;
       node.setAttribute('aria-hidden', 'true');
       const x = zone.x + zone.w / 2 - layout.width / 2;
-      const z = (isDeskZone(zone) ? zone.y + zone.h - 2.4 : zone.y + zone.h * .76) - layout.depth / 2;
+      const labelDepth = isDeskZone(zone) ? zone.y + zone.h - 2.4 : layout.base && zone.door
+        ? stripY(zone) + stripDepth / 2 : zone.y + zone.h * .76;
+      const z = labelDepth - layout.depth / 2;
       host.append(node);
       labels.push({ node, x, z, width: node.offsetWidth, height: node.offsetHeight,
         secondary: ['core', 'support', 'circulation'].includes(zone.kind) });

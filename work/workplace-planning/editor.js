@@ -163,7 +163,7 @@ export function createEditor({ onLayout, onZone, access }) {
       pending = ghost = undefined;
       restoreSelection(drafts.get(next.id)?.history.present);
       feedback('');
-      if (!drafts.has(next.id)) setDrag(false);
+      if (grouping || !drafts.has(next.id)) setDrag(false);
     }
     layout = next;
     const d = draft();
