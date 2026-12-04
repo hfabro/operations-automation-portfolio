@@ -5,6 +5,7 @@ const { mkdir, readFile } = require('node:fs/promises');
 const { join } = require('node:path');
 const { once } = require('node:events');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const editor = require('./editor-browser.cjs');
 
 const port = randomInt(8700, 9000);
 const mount = '/operations-automation-portfolio';
@@ -52,7 +53,7 @@ async function journey(page) {
   assert.match(await page.locator('#gate-table').innerText(), /61 kW estimated local load vs 54 kW/);
   await zone.selectOption('meeting-a');
   assert.match(await page.locator('#zone-detail').innerText(), /8 meeting/);
-  await page.locator('#floor-plan [data-zone="engineering"] rect').click();
+  await page.locator('#floor-plan [data-zone="engineering"] > .zone-floor').click({ position: { x: 4, y: 4 } });
   assert.equal(await zone.inputValue(), 'engineering');
   assert.match(await page.locator('#zone-detail').innerText(), /33 desks/);
   await page.getByText('All zone dimensions and access', { exact: true }).click();
@@ -87,7 +88,8 @@ async function journey(page) {
 }
 
 async function layouts(browser) {
-  for (const width of [320, 390, 768, 1440]) for (const colorScheme of ['light', 'dark']) {
+  const widths = process.env.WORKPLACE_FOCUSED ? [390, 1440] : [320, 390, 768, 1440];
+  for (const width of widths) for (const colorScheme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce',
       hasTouch: width <= 390, acceptDownloads: true });
     const errors = [];
@@ -125,6 +127,18 @@ async function layouts(browser) {
       await page.screenshot({ path: name + '-plan.jpg', quality: 82 });
     }
     if (width === 390 && colorScheme === 'dark') await journey(page);
+    assert.ok(!requests.some(url => url.endsWith('/scene.bundle.js')), 'Initial plan must stay free of the 3D bundle.');
+    if (width === 390 && colorScheme === 'dark') {
+      await page.goto(base + studio);
+      await editor.mobile(page, output);
+    } else if (width === 1440 && colorScheme === 'light') {
+      await editor.journey(page, audit, output);
+    } else if (!process.env.WORKPLACE_FOCUSED) {
+      const webgl = await editor.activate(page, process.env.REQUIRE_WORKPLACE_GPU === '1');
+      await fits(page);
+      if (webgl) await page.locator('#view-plan').click();
+      console.log(JSON.stringify({ width, colorScheme, webgl: webgl?.backend ?? 'Plan fallback' }));
+    }
     await page.goto(base + story);
     await fits(page);
     if (width === 390 || width === 1440) await audit(page);
@@ -171,11 +185,13 @@ async function main() {
     await Promise.race([once(server.stdout, 'data'), once(server, 'exit').then(([code]) => {
       throw Error('Preview exited ' + code);
     })]);
-    const config = engine === 'chromium' && process.platform === 'win32' ? { channel: 'msedge' } : {};
+    const config = engine !== 'chromium' ? {} : process.platform === 'win32' ? { channel: 'msedge' }
+      : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
     const browser = await playwright[engine].launch(config);
     try {
       await layouts(browser);
       await discovery(browser);
+      await editor.fallback(browser, base + studio);
       console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and download checks passed.');
     } finally {
       await browser.close();

@@ -1,5 +1,7 @@
 import { fixture } from './fixture.js';
-import { brief, evaluate, money } from './model.js';
+import { brief, evaluate, evaluateDraft, money } from './model.js';
+import { catalog, isDeskZone, stripDepth, stripY } from './spatial.js';
+import { createEditor } from './editor.js';
 
 const get = id => document.getElementById(id);
 const form = get('scenario-form');
@@ -32,6 +34,7 @@ const span = (name, value) => '<div><dt>' + esc(name) + '</dt><dd>' + esc(value)
 let analysis;
 let selected;
 let zoneId = 'commons';
+const editor = createEditor({ onLayout: showLayout, onZone: showZone, access });
 
 function statement() {
   if (!analysis.next) return { action: 'Revise the brief', reason: 'Every option fails at least one mandatory gate.' };
@@ -61,12 +64,22 @@ function draw(layout) {
   const zoneShapes = layout.spaces.map(s => {
     const cy = s.y + s.h / 2;
     const yDoor = s.doorEdge === 'north' ? s.y : s.y + s.h;
-    const seats = s.seats.map(p => '<circle cx="' + p.x + '" cy="' + p.y + '" r=".22"/>').join('');
+    const seats = s.seats.map(p => {
+      const { width, depth, clearanceWidth, clearanceDepth } = catalog[p.catalogId];
+      return '<g class="workstation" data-desk="' + esc(p.id) + '" data-x="' + p.x + '" data-y="' + p.y +
+        '" data-rotation="' + p.rotation + '" transform="translate(' + p.x + ' ' + p.y + ') rotate(' + p.rotation + ')">' +
+        '<rect class="desk-envelope" x="' + -clearanceWidth / 2 + '" y="' + -clearanceDepth / 2 +
+        '" width="' + clearanceWidth + '" height="' + clearanceDepth + '"/><rect class="desk-hit" x="-.6" y="-.69" width="1.2" height="1.38"/>' +
+        '<rect class="desk-top" x="' + -width / 2 + '" y="' + -depth / 2 +
+        '" width="' + width + '" height="' + depth + '" rx=".055"/><path class="desk-chair" d="M-.19 .4h.38v.18h-.38z"/></g>';
+    }).join('');
+    const strip = isDeskZone(s) ? '<rect class="desk-strip" x="' + s.x + '" y="' + stripY(s) +
+      '" width="' + s.w + '" height="' + stripDepth + '"/>' : '';
     const text = s.id === 'meeting-b' && !s.capacity ? 'Files' : short[s.id];
     const labelY = seats ? s.y + 1.35 : cy;
     return '<g data-zone="' + esc(s.id) + '" class="map-zone map-' + esc(s.kind) + '"><title>' +
       esc(s.name + ' · ' + dims(s)) + '</title><rect x="' + s.x + '" y="' + s.y +
-      '" width="' + s.w + '" height="' + s.h + '"/>' + seats +
+      '" width="' + s.w + '" height="' + s.h + '" class="zone-floor"/>' + strip + seats +
       (s.door ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
         '" y1="' + yDoor + '" x2="' + (s.x + s.door.offset + s.door.width / 2) + '" y2="' + yDoor + '"/>' : '') +
       '<text x="' + (s.x + s.w / 2) + '" y="' + labelY + '">' + esc(text) + '</text></g>';
@@ -77,15 +90,17 @@ function draw(layout) {
   map.innerHTML = zoneShapes + '<path class="map-dimension" d="' + left + ' ' + bottom +
     '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
     ') rotate(-90)">' + depth + ' m</text><text class="map-measure" x="' + width / 2 +
-    '" y="' + (depth + 3.1) + '">' + width + ' m</text>';
+    '" y="' + (depth + 3.1) + '">' + width + ' m</text><g id="plan-ghost"></g>';
 }
 
 function showLayout(id) {
-  selected = analysis.options.find(l => l.id === id);
+  const draft = editor.find(id);
+  selected = draft ? evaluateDraft(fixture, analysis, draft) : analysis.options.find(l => l.id === id);
+  editor.layouts(fixture.layouts);
   layoutControl.value = id;
   draw(selected);
   put('floor-caption', selected.label + ' · ' + selected.revision + ' · ' + n(selected.gross) +
-    ' m² gross. Dots mark individual desks; the zone selector and table provide equivalent access.');
+    ' m² gross · Select a desk here or in Workstations.');
   put('layout-note', selected.note);
   zoneControl.innerHTML = options(selected.spaces.map(s => ({ id: s.id, label: s.name })));
   showZone(zoneId);
@@ -96,11 +111,14 @@ function showLayout(id) {
     selected.gates.map(g => [g.label, g.status, g.evidence])));
   const c = selected.financial;
   const a = fixture.assumptions;
-  html('cash-flow', '<p>Year 0: ' + money(c.build) + ' build, ' + money(c.move) + ' move, ' +
+  html('cash-flow', selected.edited ? '<p>Draft cost is unresolved. Built-in present cost for reference: ' +
+    money(selected.base.financial.pv) + '.</p>' : '<p>Year 0: ' + money(c.build) + ' build, ' + money(c.move) + ' move, ' +
     money(c.contingency) + ' contingency. At ' + n(a.low * 100) + '% / ' + n(a.high * 100) +
     '% discount, present cost is ' + money(c.low) + ' / ' + money(c.high) + '.</p>' +
     table('Undiscounted cash flows in USD', ['Year', 'Cost'],
       c.flow.map(f => [String(f.year), money(f.amount)])));
+  showDraftComparison();
+  editor.present(selected);
   put('brief-preview', brief(fixture, analysis, selected));
   put('export-status', '');
   for (const card of document.querySelectorAll('[data-option]')) {
@@ -109,6 +127,33 @@ function showLayout(id) {
     button.textContent = card.dataset.option === id ? 'Showing this layout' : 'Show in floor plan';
     button.setAttribute('aria-label', button.textContent + ': ' + card.querySelector('h3').textContent);
   }
+}
+
+function showDraftComparison() {
+  get('draft-comparison').hidden = !selected.base;
+  if (!selected.base) return;
+  const { base, changes } = selected;
+  const delta = (before, after) => before + ' → ' + after;
+  const metrics = [
+    ['Total desks', delta(base.total, selected.total)],
+    ['Dedicated desks', delta(base.dedicated, selected.dedicated)],
+    ['Shared desks', delta(base.shared, selected.shared)],
+    ['Shared short at target', delta(base.sharedGap, selected.sharedGap)],
+    ['Dedicated short', delta(base.dedicatedGap, selected.dedicatedGap)],
+    ['Gross area', n(base.gross) + ' m² unchanged']
+  ];
+  html('draft-metrics', metrics.map(([label, value]) => '<div><span>' + esc(label) + '</span><strong>' +
+    esc(value) + '</strong></div>').join(''));
+  const point = o => o.spaceId + ' · ' + Math.round(o.x * 1000) + ' / ' + Math.round(o.y * 1000) + ' mm · ' + o.rotation + '°';
+  const prior = new Map(base.objects.map(object => [object.id, object]));
+  const rows = [
+    ...changes.added.map(o => [o.id, 'Added', '—', point(o)]),
+    ...changes.removed.map(o => [o.id, 'Removed', point(o), '—']),
+    ...changes.moved.map(o => [o.id, 'Moved', point(prior.get(o.id)), point(o)]),
+    ...changes.rotated.map(o => [o.id, 'Rotated', point(prior.get(o.id)), point(o)])
+  ];
+  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Workstation', 'Edit', 'Before', 'Draft'], rows)
+    : '<p>Furniture matches the built-in layout.</p>');
 }
 
 function update() {
@@ -177,13 +222,13 @@ function deskResult(l, d) {
 
 function reset() {
   for (const [name, value] of Object.entries(fixture.scenario)) form.elements[name].value = value;
+  editor.layouts(fixture.layouts);
   layoutControl.value = 'existing';
   zoneId = 'commons';
   update();
 }
 
 get('department').innerHTML = options(fixture.departments);
-layoutControl.innerHTML = options(fixture.layouts);
 const request = fixture.request;
 put('handoff-scope', request.id + ' · ' + request.scope + ' ' + request.decision.status + '.');
 html('milestones', '<ol class="plan-milestones">' + request.milestones.map(m =>
@@ -196,13 +241,9 @@ html('sources', '<dl>' + fixture.snapshots.map(source => '<div><dt>' + esc(sourc
 
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', update);
-form.addEventListener('reset', event => { event.preventDefault(); reset(); });
+form.addEventListener('reset', event => { event.preventDefault(); if (editor.reset()) reset(); });
 layoutControl.addEventListener('change', () => showLayout(layoutControl.value));
 zoneControl.addEventListener('change', () => showZone(zoneControl.value));
-map.addEventListener('click', event => {
-  const hit = event.target.closest('[data-zone]');
-  if (hit) showZone(hit.dataset.zone);
-});
 get('option-cards').addEventListener('click', event => {
   const button = event.target.closest('[data-layout]');
   if (!button) return;

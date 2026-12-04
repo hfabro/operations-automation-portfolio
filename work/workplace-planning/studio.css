@@ -107,15 +107,24 @@
 #floor-plan { display: block; width: 100%; aspect-ratio: 50 / 38; }
 .plan-figure figcaption { padding: .6rem .8rem; font-size: .8rem; color: #d3def1; border-top: 1px solid #536b8f; }
 .map-zone { cursor: pointer; }
-.map-zone rect { stroke: #91a7cd; stroke-width: .09; fill: var(--zone-color); }
-.map-zone.selected-zone rect { stroke: #e3edff; stroke-width: .22; }
-.map-zone:hover rect { stroke: #fff; stroke-width: .2; }
+.map-zone .zone-floor { stroke: #91a7cd; stroke-width: .09; fill: var(--zone-color); }
+.map-zone.selected-zone .zone-floor { stroke: #e3edff; stroke-width: .22; }
+.map-zone:hover .zone-floor { stroke: #fff; stroke-width: .2; }
 .map-dedicated, .plan-key.dedicated { --zone-color: #294b7b; }
 .map-shared, .plan-key.shared { --zone-color: #235361; }
 .map-meeting, .plan-key.meeting { --zone-color: #574775; }
 .map-support, .map-core, .plan-key.support { --zone-color: #3e4b62; }
 .map-circulation, .plan-key.circulation { --zone-color: #172b48; }
-.map-zone circle { fill: #c6dbff; opacity: .74; }
+.desk-hit { fill: transparent; }
+.desk-top { fill: #dbe5f2; stroke: #253e52; stroke-width: .05; }
+.desk-chair { fill: #86a9c9; pointer-events: none; }
+.desk-envelope, .desk-strip { display: none; pointer-events: none; }
+.show-clearance .desk-envelope { display: block; fill: none; stroke: #c1ebea; stroke-width: .075; stroke-dasharray: .13 .1; }
+.show-clearance .desk-strip { display: block; fill: #9bb9cc; fill-opacity: .26; stroke: #c1ebea; stroke-width: .06; stroke-dasharray: .22 .16; }
+.workstation:hover .desk-top, .selected-desk .desk-top { fill: #ffcf75; stroke: #3b2b08; stroke-width: .09; }
+.selected-desk .desk-envelope { display: block; fill: none; stroke: #ffd581; stroke-width: .16; }
+.placement-ghost { fill: #5be7c1; fill-opacity: .46; stroke: #b6ffeb; stroke-width: .14; stroke-dasharray: .24 .16; pointer-events: none; }
+.placement-ghost.blocked { fill: #f77368; stroke: #ffbeb7; }
 .map-zone text, .map-measure {
   fill: #f5f8ff; text-anchor: middle; dominant-baseline: central; font-size: 1.06px; font-weight: 720;
   pointer-events: none; paint-order: stroke; stroke: #17263c; stroke-width: .14px;
@@ -181,6 +190,56 @@
 #brief-preview { white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.55 ui-monospace, monospace; }
 #export-status, .plan-case-link { margin-top: .75rem; }
 .plan-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.layout-inspectors { display: grid; gap: .85rem; min-width: 0; align-items: start; }
+.layout-actions, .spatial-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.layout-toolbar { border-top: 1px solid #506586; padding-top: .7rem; }
+.spatial-toolbar { margin: .55rem 0 .65rem; }
+.layout-actions .plan-secondary, .spatial-toolbar .plan-secondary { min-height: 44px; }
+.plan-secondary:disabled { cursor: default; opacity: .58; }
+.spatial-toolbar button[aria-pressed="true"] { background: #dce9ff; color: #102645; border-color: #c4d5f4; }
+.layout-note { font-size: .875rem; }
+.layout-toolbar .layout-note { color: #d3def1; margin-top: .4rem; }
+#scene-status { margin-bottom: .5rem; color: #fff; }
+.layout-check { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .875rem; cursor: pointer; }
+.workspace-planning .layout-check input { width: 1.08rem; min-height: auto; height: 1.08rem; padding: 0; margin: 0; accent-color: #466efa; }
+.plan-blueprint :is(button, input, summary):focus-visible { outline-color: #c0d1ff; }
+.placement-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-bottom: .65rem; }
+#desk-form { border-top: 1px solid var(--brand-line); margin-top: .75rem; padding-top: .7rem; }
+#desk-actions { margin-top: .7rem; }
+#edit-status:not(:empty) { margin: .65rem 0 0; font-weight: 650; }
+#desk-detail dd { overflow-wrap: anywhere; }
+.draft-review, .layout-guide { margin-top: .85rem; }
+.draft-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
+.draft-metrics div { background: var(--brand-surface); padding: .6rem; border-inline-start: 2px solid var(--brand-control-line); }
+.draft-metrics span { display: block; font-size: .82rem; color: var(--brand-muted); }
+.draft-metrics strong { font-variant-numeric: tabular-nums; }
+.scene-figure { min-width: 0; background: #102139; border: 1px solid #536b8f; border-radius: .55rem; overflow: hidden; }
+.scene-figure figcaption { padding: .55rem .7rem; color: #dce7ff; font-size: .82rem; }
+.spatial-canvas {
+  --office-backdrop: #dbe5ed;
+  position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 460px;
+  background: var(--office-backdrop); overflow: hidden;
+}
+[data-theme="dark"] .spatial-canvas { --office-backdrop: #121e30; }
+.spatial-canvas canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.scene-zone-label {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  color: #fff; background: #192e40; padding: .2rem .36rem; border-radius: .2rem;
+  font-size: clamp(.62rem, 1vw, .76rem); font-weight: 720; white-space: nowrap;
+}
+#floor-plan { touch-action: pan-y; }
+.is-moving :is(#floor-plan, canvas) { touch-action: none; cursor: move; }
+.scene-tools { padding: .55rem .65rem; border-top: 1px solid #536b8f; }
+.scene-tools details { margin-top: .25rem; }
+.scene-tools details .layout-actions { margin-bottom: .45rem; }
+.scene-tools summary, .scene-tools p { color: #dce7ff; }
+@media (min-width: 1200px) {
+  .plan-workbench:has(.has-scene) { grid-template-columns: minmax(0, 1fr); }
+  .has-scene, .plan-workbench:has(.has-scene) .layout-inspectors {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .8rem;
+  }
+}
+@media (max-width: 1199px) { .has-scene #plan-view { display: none; } }
 @media (max-width: 840px) {
   .plan-intro, .plan-workbench, .plan-evidence-grid { grid-template-columns: minmax(0, 1fr); }
   .plan-desktop { display: none; }
@@ -194,8 +253,9 @@
   .workspace-planning :is(td, th) { padding-inline: .22rem; }
 }
 @media (forced-colors: active) {
-  .map-zone rect { fill: Canvas; stroke: CanvasText; }
-  .map-zone.selected-zone rect { stroke: Highlight; stroke-width: .44; }
-  .map-zone :is(circle, text), .map-measure { fill: CanvasText; stroke: none; }
+  .map-zone .zone-floor { fill: Canvas; stroke: CanvasText; }
+  .map-zone.selected-zone .zone-floor { stroke: Highlight; stroke-width: .44; }
+  .map-zone :is(.desk-top, .desk-chair, text), .map-measure { fill: CanvasText; stroke: none; }
+  .selected-desk :is(.desk-top, .desk-envelope), .placement-ghost { stroke: Highlight; }
   .map-dimension, .zone-door { stroke: CanvasText; }
 }

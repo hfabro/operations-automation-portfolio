@@ -10,7 +10,7 @@ Contact David H. Fabro for written permission before reusing substantial portion
 
 ## Third-party software
 
-The Aster Works opt-in bundle incorporates Three.js r187 (0.187.0) under MIT. The [original license and notice](work/industrial-facility/THREE-LICENSE.txt) accompany the bundle. The restrictions on original portfolio material do not limit rights granted by the MIT license.
+The Aster Works and Workplace Planning Studio opt-in bundles incorporate Three.js r187 (0.187.0) under MIT. The original license and notice accompany each bundle. The restrictions on original portfolio material do not limit rights granted by the MIT license. [Aster Works license](work/industrial-facility/THREE-LICENSE.txt) · [Workplace Planning Studio license](work/workplace-planning/THREE-LICENSE.txt)
 
 ## Third-party research data
 
