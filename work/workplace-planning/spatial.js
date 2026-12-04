@@ -73,6 +73,9 @@ export function placementIssue(floor, objects, candidate) {
   if (box.top < top + mm(stripDepth) && box.bottom > top) {
     return 'The clearance envelope enters the 1.20 m circulation strip in ' + zone.name + '.';
   }
+  if (floor.editablePartitionSolids?.some(solid => intersects(box, solid))) {
+    return 'The clearance envelope intersects the editable partition.';
+  }
   const conflict = objects.find(other => other.id !== candidate.id && intersects(box, envelope(other)));
   if (conflict) return 'The clearance envelope overlaps ' + conflict.id + '.';
   if (isWorkstation(candidate)) {
@@ -182,9 +185,10 @@ export function changesFrom(base, objects) {
 
 const historyLimit = 40;
 
-export function advance(history, objects, selection, group) {
-  if (history.present.objects === objects) return history;
+export function advance(history, objects, selection, group, topology = history.present.topology) {
+  if (history.present.objects === objects && history.present.topology === topology) return history;
   const present = group ? { objects, selection, group } : { objects, selection };
+  if (topology !== undefined) present.topology = topology;
   return { past: [...history.past, history.present].slice(-historyLimit), present, future: [] };
 }
 

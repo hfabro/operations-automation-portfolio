@@ -1,3 +1,4 @@
+import { reconcileTopology } from './topology.js';
 import { changesFrom, initialDesks, isDeskZone as desk, isWorkstation, validateObjects } from './spatial.js';
 
 const DAY = 86400000;
@@ -166,19 +167,20 @@ function assess(floor, demand, entries) {
   };
 }
 
-// A session alternative only supplies furniture. All policy comes from its fixed option.
+// The fixed option owns planning policy and specialist boundaries for session alternatives.
 export function evaluateDraft(f, analysis, draft) {
   const base = analysis.options.find(option => option.id === draft.baseId);
   yes(base, 'Unknown built-in layout.');
-  const { objects } = draft.history.present;
-  validateObjects(base, objects);
+  const { objects, topology } = draft.history.present;
+  const architectural = topology == null ? null : reconcileTopology(base, topology, objects);
+  if (!architectural) validateObjects(base, objects);
   const changes = changesFrom(base.objects, objects);
-  const edited = Object.values(changes).some(list => list.length > 0);
+  const edited = !!architectural || Object.values(changes).some(list => list.length > 0);
   const context = { ...base, id: draft.id, label: draft.label, revision: draft.id, objects, changes,
     note: 'Session alternative from ' + base.label + ' · ' + base.revision + '.', base, edited };
   if (!edited) return context;
 
-  const spaces = base.spaces.map(space => {
+  const spaces = (architectural?.floor ?? base).spaces.map(space => {
     if (!desk(space)) return space;
     const seats = objects.filter(object => object.spaceId === space.id && isWorkstation(object));
     return { ...space, capacity: seats.length, seats };
@@ -188,7 +190,17 @@ export function evaluateDraft(f, analysis, draft) {
   const [allowance, parentLoad] = f.layouts.find(layout => layout.id === base.id).power;
   entries.electrical = { status: 'UNKNOWN', evidence: 'Draft load unverified. Assumed allowance ' + allowance +
     ' kW. Built-in load of ' + parentLoad + ' kW shown for reference.' };
-  return assess({ ...context, spaces, financial: null }, analysis.demand, entries);
+  if (!architectural) return assess({ ...context, spaces, financial: null }, analysis.demand, entries);
+  const { floor, rooms, meetingSeats, inheritedSeats, ...geometry } = architectural;
+  entries.geometry = result(true, '1,200 m² gross across disjoint zones. Editable partition area is reported separately.');
+  entries.access = result(true, 'Each edited room has a modeled spine opening. Path clearance and egress require specialist review.');
+  entries.meeting = result(rooms.length >= f.criteria.meetingRooms && meetingSeats >= f.criteria.meetingSeats,
+    rooms.length + ' modeled meeting rooms and ' + meetingSeats + ' physical meeting chairs. Inherited reference ' +
+    inheritedSeats + ' seats. Concept minimum ' + f.criteria.meetingRooms + ' rooms and ' + f.criteria.meetingSeats +
+    ' chairs. Occupancy, privacy and acoustics require review.');
+  return assess({ ...context, spaces, financial: null, topology: geometry.topology,
+    editablePartitionSolids: floor.editablePartitionSolids, architecture: { ...geometry, rooms, meetingSeats, inheritedSeats }
+  }, analysis.demand, entries);
 }
 
 function observe(o, existing, departments, fresh) {

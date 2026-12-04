@@ -1,5 +1,5 @@
 import { fixture } from './fixture.js';
-import { envelope, validateObjects } from './spatial.js';
+import { advance, envelope, validateObjects } from './spatial.js';
 
 // Canonical editable geometry uses integer millimetres. Existing furniture and zone APIs use metres.
 export const topologyRevision = 'larkspur-reconfigure-topology-r1';
@@ -135,27 +135,14 @@ function projectedFloor(floor, geometry) {
   });
   const spaces = floor.spaces.flatMap(space => space.id === roomIds[0] ? meetingSpaces :
     space.id === roomIds[1] ? [] : [space]);
-  return { ...floor, spaces };
-}
-
-function overlaps(a, b) {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-}
-
-function validateProjected(floor, geometry, objects) {
-  validateObjects(floor, objects);
-  if (!geometry.partitionSolids.length) return;
-  for (const object of objects) {
-    requireGeometry(!geometry.partitionSolids.some(solid => overlaps(solid, envelope(object))),
-      object.id + ' · The clearance envelope intersects the editable partition.');
-  }
+  return { ...floor, spaces, editablePartitionSolids: geometry.partitionSolids };
 }
 
 export function reconcileTopology(floor, input, objects) {
   requireFloor(floor);
   const geometry = deriveTopology(input);
   const projected = projectedFloor(floor, geometry);
-  validateProjected(projected, geometry, objects);
+  validateObjects(projected, objects);
   const counts = new Map(geometry.rooms.map(room => [room.id, 0]));
   for (const object of objects) {
     if (object.catalogId === 'meeting-chair' && counts.has(object.spaceId)) {
@@ -188,4 +175,15 @@ export function stageTopology(floor, present, input) {
   const result = reconcileTopology(floor, next.topology, reassignments.length ? objects : present.objects);
   return { changed, before, after: result, reassignments,
     present: changed ? { ...present, topology: result.topology, objects: result.floor.objects } : present };
+}
+
+export function previewArchitecture(floor, history, demand, proposal) {
+  return { ...stageTopology(floor, history.present, proposal), source: history, demand };
+}
+
+export function confirmArchitecture(floor, history, demand, preview) {
+  requireGeometry(history === preview.source && demand === preview.demand,
+    'This architecture preview is stale. Review the current design and demand again.');
+  const { changed, present } = stageTopology(floor, history.present, preview.after.topology);
+  return changed ? advance(history, present.objects, present.selection, present.group, present.topology) : history;
 }

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fixture } from '../../work/workplace-planning/fixture.js';
-import { evaluate } from '../../work/workplace-planning/model.js';
-import { baselineTopology, deriveTopology, normalizeTopology, reconcileTopology, stageTopology }
+import { evaluate, evaluateDraft } from '../../work/workplace-planning/model.js';
+import { advance, stepHistory, transformGroup } from '../../work/workplace-planning/spatial.js';
+import { baselineTopology, confirmArchitecture, previewArchitecture, deriveTopology, normalizeTopology, reconcileTopology, stageTopology }
   from '../../work/workplace-planning/topology.js';
 
 const analysis = evaluate(fixture, fixture.scenario);
@@ -100,4 +101,67 @@ test('Room edits invalidate inherited evidence and preserve desk pools, support 
   assert.deepEqual(floor.spaces.filter(space => space.kind === 'meeting').map(space => space.capacity), [8, 8]);
   const ineligible = analysis.options.find(option => option.id === 'relocate');
   assert.throws(() => reconcileTopology(ineligible, moved, ineligible.objects), /released Reconfigure/);
+});
+
+test('Confirmed architecture is one bounded history entry and stale previews cannot commit', () => {
+  const objects = [...floor.objects, chair('chair-a', 22, 23)];
+  const initial = { past: [], present: { objects, selection: 'chair-a', group: ['chair-a'] }, future: [] };
+  const preview = previewArchitecture(floor, initial, analysis.demand, baselineTopology);
+  assert.equal(initial.past.length, 0);
+  assert.equal(initial.present.topology, undefined);
+  assert.throws(() => confirmArchitecture(floor, initial, { ...analysis.demand }, preview), /stale/);
+  const furniture = advance(initial, objects.slice(0, -1), '', []);
+  assert.throws(() => confirmArchitecture(floor, furniture, analysis.demand, preview), /stale/);
+  assert.throws(() => confirmArchitecture(floor, stepHistory(furniture, 'undo'), analysis.demand, preview), /stale/);
+  const active = confirmArchitecture(floor, initial, analysis.demand, preview);
+  assert.equal(active.present.objects, objects);
+  assert.equal(active.past.length, 1);
+  assert.equal(stepHistory(active, 'undo').present, initial.present);
+  assert.equal(stepHistory(stepHistory(active, 'undo'), 'redo').present, active.present);
+  const request = proposal => previewArchitecture(floor, active, analysis.demand, proposal);
+  assert.equal(confirmArchitecture(floor, active, analysis.demand, request(baselineTopology)), active);
+  const merge = confirmArchitecture(floor, active, analysis.demand, request(merged));
+  assert.equal(merge.present.objects.at(-1).spaceId, 's2-meeting-ab');
+  assert.deepEqual(merge.present.group, ['chair-a']);
+  assert.equal(stepHistory(merge, 'undo').present, active.present);
+  assert.throws(() => confirmArchitecture(floor, merge, analysis.demand, request(moved)), /stale/);
+  const removed = advance(merge, floor.objects, '', []);
+  assert.equal(removed.present.topology, merge.present.topology);
+
+  let bounded = active;
+  for (let step = 0; step < 45; step++) {
+    const proposal = step % 2 ? baselineTopology : moved;
+    bounded = confirmArchitecture(floor, bounded, analysis.demand,
+      previewArchitecture(floor, bounded, analysis.demand, proposal));
+  }
+  assert.equal(bounded.past.length, 40);
+});
+
+test('The real draft evaluator applies conceptual count gates, no price and fixed desk demand', () => {
+  const draft = (topology, objects) => evaluateDraft(fixture, analysis, {
+    id: 'draft-1', baseId: floor.id, label: 'Topology test', history: { present: { topology, objects } }
+  });
+  const initial = draft(baselineTopology, floor.objects);
+  const gate = (layout, id) => layout.gates.find(entry => entry.id === id).status;
+  assert.deepEqual([initial.total, initial.dedicated, initial.shared, initial.sharedGap, initial.financial],
+    [136, 52, 84, 5, null]);
+  assert.deepEqual([gate(initial, 'meeting'), initial.architecture.inheritedSeats, initial.architecture.meetingSeats],
+    ['FAIL', 16, 0]);
+  assert.deepEqual(['electrical', 'structure', 'hvac', 'accessibility', 'egress', 'fire'].map(id => gate(initial, id)),
+    Array(6).fill('UNKNOWN'));
+
+  const meetingChairs = Array.from({ length: 16 }, (_, i) => chair('chair-' + i,
+    (i < 8 ? 19 : 25) + i % 2, 20 + Math.floor(i % 8 / 2), i < 8 ? 'meeting-a' : 'meeting-b'));
+  const filled = draft(moved, [...floor.objects, ...meetingChairs]);
+  assert.deepEqual([filled.architecture.meetingSeats, gate(filled, 'meeting')], [16, 'PASS']);
+  const grouped = transformGroup(filled, filled.objects, ['chair-6', 'chair-7'],
+    { type: 'move', dx: 0, dy: 1000 });
+  assert.deepEqual(grouped.objects.filter(item => grouped.selection.includes(item.id)).map(item => item.y), [24, 24]);
+
+  const mergedDraft = draft(merged, [...floor.objects, ...meetingChairs.map(item => ({ ...item, spaceId: 's2-meeting-ab' }))]);
+  assert.deepEqual([mergedDraft.architecture.rooms.length, mergedDraft.architecture.meetingSeats, gate(mergedDraft, 'meeting')],
+    [1, 16, 'FAIL']);
+  assert.equal(gate(floor, 'meeting'), 'PASS');
+  assert.ok(floor.financial);
+  assert.equal(analysis.next.id, 'relocate');
 });
