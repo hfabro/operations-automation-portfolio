@@ -14,3 +14,9 @@
 - Company/site affiliation is fictional reference metadata. The hall, Larkspur and Lakeside retain `aster:works`, `larkspur / north / north-01` and `Lakeside / PUMP-04 / WO-413`. The catalog leaves other cohorts unmapped. It owns no operating facts, layout geometry, policy or source storage. The model's air load reconciles to 50 Nm³/h from 18 + 8 + 24. The early planning table misstated 83 Nm³/h. The actual hall model remained unchanged.
 - Existing Lakeside releases, approvals, inventory acceptance, invoice controls, separate payment and work verification belong to the native journals. Current, guided and dated reporting have different scopes. The E1 route navigates to these controls with the existing query/fragment contract. Location and role labels supply context to the visitor and grant no permissions. Historical BPI Challenge research remains a separately attributed external dataset.
 - Keep the [workplace layout/1 contract](../workplace-planning/JSON-EXCHANGE.md) intact. The site overlay lives outside locked context and fingerprints. [The spatial roadmap](SPATIAL-P1.md) and E2–E4 remain outside this draft.
+
+## Review checkpoint
+
+Enter from Home, Work or Demos, or open [the overview](../../enterprise/index.html). The generated landing page and versioned catalog come from `node tools/aster-enterprise/build.mjs`. Native links preserve direct site and role entry without loading the applications on the overview. The site directory is a navigation model. Physical plans and service diagrams remain in their source applications.
+
+[Validation evidence](VALIDATION.md) records browser, measurement and scope checks. The draft pull request is the authority for the exact candidate SHA, integration tree, hosted run and recovery rehearsal. Verify these again if the base advances. Stop at E1. Owner authorization is pending for production publication.

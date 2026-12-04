@@ -1,6 +1,6 @@
 # Aster Works — integrated fictional enterprise initiative
 
-Status: proposed architecture and requirements only. Owner direction: unify the portfolio around Aster Works, retain personal portfolio branding, and prepare next work without spending the remaining Codex allowance. Planning branch only; no runtime, production, or PR #50 changes. Base main 9bdf6ee1df103ec964a27723e73ee3bba606dd18; inspected integrated workplace candidate f9d083d76be45ee31212d781fd319e01518c540a (PR #50, passing run 47342055507). P0 must be separately accepted, merged, deployed and verified first. Reconcile this planning branch with the actual released main before implementation, using ordinary recoverable commits/merge; do not blindly cherry-pick or rewrite history. Follow AGENTS.md, README.md, RELEASE.md, SECURITY.md, COPYRIGHT.md and generator contracts.
+Status: E1 draft implementation after the verified P0 production release. Owner direction: unify the portfolio around Aster Works and retain personal portfolio branding. [State](STATE.md) records the architecture checkpoint, its normal reconciliation with P0 and the authoritative implementation. E2–E4 remain proposals. Follow AGENTS.md, README.md, RELEASE.md, SECURITY.md, COPYRIGHT.md and generator contracts.
 
 ## Product direction
 
@@ -55,4 +55,4 @@ Inventory and map first; validate uniqueness, type-safe foreign keys, effective-
 
 ## State and next action
 
-This branch contains planning only. Do not start E1 while P0 release remains pending. After release verify exact main, reconcile branch and reread current contracts. First produce a compact route/source/reference audit and initial catalog plus test oracles, then a minimal enterprise entry and Lakeside journey. Draft PR for E1 only, no release without owner approval. Parallel P1 spatial planning contract is separate and may be implemented after P0 acceptance; avoid simultaneous edits to the same studio. Keep implementation phases small and measured. No need for additional private files.
+The [E1 state](STATE.md) tracks the route/source audit, catalog, overview, workflow navigation and acceptance. Keep the E1 pull request in draft until a separate owner decision. The P1 spatial planning contract has a separate authorization boundary.

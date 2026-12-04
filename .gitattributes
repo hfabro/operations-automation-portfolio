@@ -23,3 +23,6 @@ work/industrial-facility/THREE-LICENSE.txt text eol=lf
 work/workplace-planning/scene.bundle.js whitespace=-blank-at-eol,-space-before-tab
 work/workplace-planning/THREE-LICENSE.txt text eol=lf
 work/workplace-planning/layout-*.json text eol=lf
+
+# Aster Works E1 reference projection has stable portable bytes.
+enterprise/catalog-v1.json text eol=lf
