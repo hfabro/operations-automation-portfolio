@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixture } from '../../demos/workplace-planning/fixture.js';
-import { brief, evaluate, gateSummary } from '../../demos/workplace-planning/model.js';
+import { fixture } from '../../work/workplace-planning/fixture.js';
+import { brief, evaluate, gateSummary } from '../../work/workplace-planning/model.js';
 
 const baseline = () => evaluate(fixture, fixture.scenario);
 const change = values => evaluate(fixture, { ...fixture.scenario, ...values });
@@ -109,7 +109,8 @@ test('Invalid, blank, stale, broken, duplicate, or overfilled source records sur
     [f => { f.observation.slots[0].counts.pop(); }, /Incomplete occupancy/],
     [f => { f.observation.slots[0].counts[3] = 36; }, /Observation exceeds/],
     [f => { f.observation.allocations[0][1] = 'services'; }, /Broken observation/],
-    [f => { f.layouts[2].costs.move = null; }, /Year-zero cost/]
+    [f => { f.layouts[2].costs.move = null; }, /Year-zero cost/],
+    [f => { f.layouts[2].costs.secondMove = 25000; }, /duplicate cost category/]
   ];
   for (const [edit, error] of cases) assert.throws(() => altered(edit), error);
 });
@@ -119,7 +120,7 @@ test('Readable brief reconciles selected revision, recommendation, costs and out
   const text = brief(fixture, calc, calc.options[0]);
   for (const value of ['Advance investigation: Consolidate / relocate', 'Total planned desks: 139',
     '275/360 desk-hours', 'larkspur-2026-04-r1', 'Existing · existing-r1', 'capital $180,000',
-    '$622,298', 'OUTSTANDING FOR RECOMMENDED INVESTIGATION', 'Facilities engineering lead', 'No project authorization']) {
+    '$622,298', 'Next: Workplace planner', 'OUTSTANDING FOR RECOMMENDED INVESTIGATION', 'Facilities engineering lead', 'No project authorization']) {
     assert.ok(text.includes(value), value);
   }
 });

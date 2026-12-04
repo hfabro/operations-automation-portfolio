@@ -42,7 +42,7 @@ export function gateSummary(entries) {
     yes(['PASS', 'FAIL', 'UNKNOWN', 'NA'].includes(item.status) && typeof item.evidence === 'string' &&
       item.evidence.trim(), 'Invalid gate record: ' + id);
     if (item.status === 'NA') yes(id === 'structure', 'Required gate cannot be N/A: ' + id);
-    return { id, label, ...item };
+    return { id, label, status: item.status, evidence: item.evidence };
   });
   const status = gates.some(g => g.status === 'FAIL') ? 'FAIL' :
     gates.some(g => g.status === 'UNKNOWN') ? 'UNKNOWN' : 'PASS';
@@ -67,7 +67,7 @@ function positions(space, departments) {
   const cols = Math.floor((space.w - 1.2) / 1.35);
   const rows = Math.floor((space.h - 3.2) / 1.5);
   if (cols <= 0 || rows <= 0 || space.capacity > cols * rows) return [];
-  const startY = space.y + (space.doorEdge === 'north' ? 2.5 : 1.3);
+  const startY = space.y + 2.5;
   return Array.from({ length: space.capacity }, (_, i) => ({
     id: space.id + '-seat-' + (i + 1),
     x: space.x + 1 + (i % cols) * 1.35,
@@ -78,6 +78,8 @@ function positions(space, departments) {
 
 function cost(layout, a) {
   const { build, move, contingency, annual } = layout.costs;
+  yes(Object.keys(layout.costs).every(key => ['build', 'move', 'contingency', 'annual'].includes(key)),
+    'Unrecognized or duplicate cost category.');
   const capital = sum([build, move, contingency].map(v => amount(v, 0, 10000000, 'Year-zero cost')));
   amount(annual, 0, 10000000, 'Annual operating cost');
   amount(a.years, 1, 30, 'Cost horizon');
@@ -241,7 +243,10 @@ export function evaluate(f, scenario) {
   const ranked = options.filter(l => l.status !== 'FAIL').sort((a, b) =>
     Number(a.status === 'UNKNOWN') - Number(b.status === 'UNKNOWN') || a.financial.pv - b.financial.pv);
   const next = ranked[0] || null;
-  return { demand, observation, options, next, scenario: { ...scenario } };
+  const survey = f.request.milestones.find(m => m.id === 'survey');
+  const handoff = next ? { owner: survey.owner, action: survey.label, evidence: survey.evidence } :
+    { owner: f.request.sponsor, action: 'Reconcile scope and constraints', evidence: 'Revised demand assumptions or an option that resolves modeled failures' };
+  return { demand, observation, options, next, handoff, scenario: { ...scenario } };
 }
 
 export const money = amount => new Intl.NumberFormat('en-US', {
@@ -284,6 +289,7 @@ export function brief(f, analysis, selected) {
     '',
     'RENOVATION / MOVE HANDOFF | ' + f.request.decision.id,
     f.request.scope,
+    'Next: ' + analysis.handoff.owner + ' | ' + analysis.handoff.action + ' | Required: ' + analysis.handoff.evidence,
     ...f.request.milestones.map((m, i) => (i + 1) + '. ' + m.label + ' | ' + m.owner + ' | Required: ' + m.evidence),
     '',
     'Conceptual planning only. Specialist review and project authority are required before commitment.'

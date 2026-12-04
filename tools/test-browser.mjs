@@ -33,7 +33,7 @@ try {
 
   await check('Work discovery: maturity, search, empty state, reset, URL, and browser history',async()=>{
     await go('/work/');
-    assert.equal(await visibleCards(),15);
+    assert.equal(await visibleCards(),16);
     await page.locator('[data-work-filter="implemented"]').click();
     assert.equal(await visibleCards(),5);
     await page.locator('[data-work-filter="analytics"]').click();
@@ -43,7 +43,7 @@ try {
     assert.equal(await visibleCards(),0);
     assert.equal(await page.locator('[data-work-empty]').isVisible(),true);
     await page.locator('[data-work-reset]').click();
-    assert.equal(await visibleCards(),15);
+    assert.equal(await visibleCards(),16);
     assert.equal(await page.locator('[data-work-search]').evaluate(el=>el===document.activeElement),true);
     await page.locator('[data-work-search]').fill('forklift');
     assert.equal(await visibleCards(),1);
@@ -54,9 +54,9 @@ try {
     await page.goBack();
     assert.equal(await visibleCards(),1);
     await go('/work/?maturity=architecture');
-    assert.equal(await visibleCards(),8);
+    assert.equal(await visibleCards(),9);
     await go('/work/?maturity=invalid');
-    assert.equal(await visibleCards(),15);
+    assert.equal(await visibleCards(),16);
   });
   await check('Contents navigation returns after mobile-to-desktop resize',async()=>{
     await page.setViewportSize({width:375,height:812});

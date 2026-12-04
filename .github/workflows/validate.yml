@@ -28,6 +28,8 @@ jobs:
 
       - name: Run the dependency-free site validator
         run: node ./tools/validate-site.mjs
+      - name: Verify workplace planning reference calculations
+        run: node --test tools/workplace-planning/model.test.mjs
       - name: Verify shared brand projections
         run: node tools/design-system/brand.mjs --check
       - name: Verify Aster Works topology and deterministic scene bundle
@@ -83,6 +85,12 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
         run: node tools/test-browser.mjs
+      - name: Verify workplace planning studio
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+        run: node tools/workplace-planning/browser.cjs
       - name: Verify professional positioning and direct audience paths
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
@@ -185,6 +193,12 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           BROWSER_ENGINE: ${{ matrix.engine }}
         run: node tools/test-engine-compatibility.mjs
+      - name: Verify workplace planning studio
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/workplace-planning/browser.cjs
       - name: Verify professional positioning and direct audience paths
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

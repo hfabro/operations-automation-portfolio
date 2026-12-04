@@ -1,0 +1,224 @@
+import { fixture } from './fixture.js';
+import { brief, evaluate, money } from './model.js';
+
+const get = id => document.getElementById(id);
+const form = get('scenario-form');
+const map = get('floor-plan');
+const layoutControl = get('layout');
+const zoneControl = get('zone');
+const labels = { dedicated: 'Dedicated', shared: 'Shared', meeting: 'Meeting', support: 'Support',
+  circulation: 'Circulation', core: 'Building core' };
+const statuses = { PASS: 'Pass', FAIL: 'Blocked', UNKNOWN: 'Review needed', NA: 'Not applicable' };
+const short = { admin: 'Admin', engineering: 'Engineering', studio: 'Project studio', commons: 'Shared commons',
+  'meeting-a': 'Meet A', 'meeting-b': 'Meet B', support: 'Support', core: 'Core', spine: 'Circulation' };
+const n = value => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value);
+const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const put = (id, value) => { get(id).textContent = value; };
+const html = (id, value) => { get(id).innerHTML = value; };
+const tag = state => '<span class="plan-state state-' + state.toLowerCase() + '">' + statuses[state] + '</span>';
+const options = items => items.map(({ id, label }) => '<option value="' + esc(id) + '">' + esc(label) + '</option>').join('');
+const table = (caption, heading, rows) => '<table><caption>' + esc(caption) + '</caption><thead><tr>' +
+  heading.map(h => '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+  rows.map(row => '<tr><th scope="row">' + esc(row[0]) + '</th>' +
+    row.slice(1).map((cell, i) => '<td>' + (heading[i + 1] === 'Status' ? tag(cell) : esc(cell)) + '</td>').join('') +
+    '</tr>').join('') + '</tbody></table>';
+const labelFor = id => fixture.departments.find(d => d.id === id).label;
+const access = zone => zone.access.length === fixture.departments.length ? 'All departments' :
+  zone.access.map(labelFor).join(', ') || 'Service access only';
+const dims = zone => n(zone.w) + ' × ' + n(zone.h) + ' m';
+const schedule = hour => String(hour).padStart(2, '0') + ':00';
+const span = (name, value) => '<div><dt>' + esc(name) + '</dt><dd>' + esc(value) + '</dd></div>';
+
+let analysis;
+let selected;
+let zoneId = 'commons';
+
+function statement() {
+  if (!analysis.next) return { action: 'Revise the brief', reason: 'Every option fails at least one mandatory gate.' };
+  const next = analysis.next;
+  return { action: next.status === 'UNKNOWN' ? 'Investigate: ' + next.label : 'Review: ' + next.label,
+    reason: next.status === 'UNKNOWN'
+      ? 'This option clears the modeled failures. Resolve the outstanding specialist reviews before any project approval.'
+      : 'This option clears the recorded model gates. Project approval still requires the responsible authority.' };
+}
+
+function showZone(value) {
+  const zone = selected.spaces.find(s => s.id === value);
+  zoneId = zone.id;
+  zoneControl.value = zone.id;
+  for (const group of map.querySelectorAll('[data-zone]')) group.classList.toggle('selected-zone', group.dataset.zone === value);
+  html('zone-detail', [
+    span('Use', labels[zone.kind]), span('Dimensions', dims(zone)), span('Area', n(zone.area) + ' m²'),
+    span('Seats', zone.capacity ? zone.capacity + (zone.kind === 'meeting' ? ' meeting' : ' desks') : 'None'),
+    span('Access', access(zone)),
+    span('Concept entry', zone.door ? (zone.doorEdge === 'north' ? 'North' : 'South') + ' · ' + n(zone.door.width) + ' m' : 'No modeled door')
+  ].join(''));
+}
+
+function draw(layout) {
+  const { width, depth } = layout;
+  map.setAttribute('viewBox', '-3 -3 ' + (width + 6) + ' ' + (depth + 7));
+  const zoneShapes = layout.spaces.map(s => {
+    const cy = s.y + s.h / 2;
+    const yDoor = s.doorEdge === 'north' ? s.y : s.y + s.h;
+    const seats = s.seats.map(p => '<circle cx="' + p.x + '" cy="' + p.y + '" r=".22"/>').join('');
+    const text = s.id === 'meeting-b' && !s.capacity ? 'Files' : short[s.id];
+    const labelY = seats ? s.y + 1.35 : cy;
+    return '<g data-zone="' + esc(s.id) + '" class="map-zone map-' + esc(s.kind) + '"><title>' +
+      esc(s.name + ' · ' + dims(s)) + '</title><rect x="' + s.x + '" y="' + s.y +
+      '" width="' + s.w + '" height="' + s.h + '"/>' + seats +
+      (s.door ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
+        '" y1="' + yDoor + '" x2="' + (s.x + s.door.offset + s.door.width / 2) + '" y2="' + yDoor + '"/>' : '') +
+      '<text x="' + (s.x + s.w / 2) + '" y="' + labelY + '">' + esc(text) + '</text></g>';
+  }).join('');
+  const left = 'M-2 0H-1 M-1.5 0V' + depth + ' M-2 ' + depth + 'H-1';
+  const bottom = 'M0 ' + (depth + 1.2) + 'v1 M0 ' + (depth + 1.7) + 'H' + width +
+    ' M' + width + ' ' + (depth + 1.2) + 'v1';
+  map.innerHTML = zoneShapes + '<path class="map-dimension" d="' + left + ' ' + bottom +
+    '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
+    ') rotate(-90)">' + depth + ' m</text><text class="map-measure" x="' + width / 2 +
+    '" y="' + (depth + 3.1) + '">' + width + ' m</text>';
+}
+
+function showLayout(id) {
+  selected = analysis.options.find(l => l.id === id);
+  layoutControl.value = id;
+  draw(selected);
+  put('floor-caption', selected.label + ' · ' + selected.revision + ' · ' + n(selected.gross) +
+    ' m² gross. Dots mark individual desks; the zone selector and table provide equivalent access.');
+  put('layout-note', selected.note);
+  zoneControl.innerHTML = options(selected.spaces.map(s => ({ id: s.id, label: s.name })));
+  showZone(zoneId);
+  html('zone-table', table('Zone dimensions and access', ['Zone', 'Dimensions', 'Area', 'Access'],
+    selected.spaces.map(s => [s.name, dims(s), n(s.area) + ' m²', access(s)])));
+  put('gate-scope', selected.label + ' · ' + selected.revision + ' · Planning criteria ' + fixture.criteria.revision);
+  html('gate-table', table('Mandatory gates for the selected layout', ['Gate', 'Status', 'Evidence'],
+    selected.gates.map(g => [g.label, g.status, g.evidence])));
+  const c = selected.financial;
+  const a = fixture.assumptions;
+  html('cash-flow', '<p>Year 0: ' + money(c.build) + ' build, ' + money(c.move) + ' move, ' +
+    money(c.contingency) + ' contingency. At ' + n(a.low * 100) + '% / ' + n(a.high * 100) +
+    '% discount, present cost is ' + money(c.low) + ' / ' + money(c.high) + '.</p>' +
+    table('Undiscounted cash flows in USD', ['Year', 'Cost'],
+      c.flow.map(f => [String(f.year), money(f.amount)])));
+  put('brief-preview', brief(fixture, analysis, selected));
+  put('export-status', '');
+  for (const card of document.querySelectorAll('[data-option]')) {
+    card.classList.toggle('inspected', card.dataset.option === id);
+    const button = card.querySelector('button');
+    button.textContent = card.dataset.option === id ? 'Showing this layout' : 'Show in floor plan';
+    button.setAttribute('aria-label', button.textContent + ': ' + card.querySelector('h3').textContent);
+  }
+}
+
+function update() {
+  for (const control of form.querySelectorAll('input')) control.removeAttribute('aria-invalid');
+  try {
+    const invalid = [...form.querySelectorAll('input')].find(control => !control.validity.valid);
+    if (invalid) {
+      invalid.setAttribute('aria-invalid', 'true');
+      throw new Error(invalid.labels[0].textContent + ' requires a whole number from ' + invalid.min + ' to ' + invalid.max + '.');
+    }
+    analysis = evaluate(fixture, {
+      growth: get('growth').valueAsNumber, attendance: get('attendance').valueAsNumber,
+      loading: get('loading').valueAsNumber, department: get('department').value
+    });
+    const d = analysis.demand;
+    const o = analysis.observation;
+    const a = fixture.assumptions;
+    const recommendation = statement();
+    const handoff = analysis.handoff;
+    put('next-handoff', 'Next handoff · ' + handoff.owner + ': ' + handoff.action + '. Required evidence: ' + handoff.evidence + '.');
+    html('demand-strip', [
+      ['Forecast staff', d.headcount, 'Across three departments'],
+      ['Reserved desks', d.dedicated, 'Dedicated requirements'],
+      ['Concurrent shared peak', d.peak, 'Simultaneous forecast'],
+      ['Total desks required', d.total, d.requiredShared + ' shared at ' + d.loading + '% loading']
+    ].map(([label, amount, caption]) => '<div class="plan-stat"><span>' + esc(label) +
+      '</span><strong>' + amount + '</strong><small>' + esc(caption) + '</small></div>').join(''));
+    html('recommendation', '<div><p class="plan-kicker">Recommended next step</p><h3>' + esc(recommendation.action) +
+      '</h3><p>' + esc(recommendation.reason) + '</p></div><a href="#handoff">Review the handoff <span aria-hidden="true">↓</span></a>');
+    html('option-cards', analysis.options.map(l => '<article class="plan-surface plan-option" data-option="' + l.id +
+      '"><div>' + tag(l.status) + '<h3>' + esc(l.label) + '</h3></div><p><strong>' + l.total +
+      '</strong> desks <small>' + l.dedicated + ' dedicated · ' + l.shared + ' shared</small></p><p>' +
+      esc(deskResult(l, d)) + '</p><button type="button" class="plan-secondary" data-layout="' + l.id +
+      '">Show in floor plan</button></article>').join(''));
+    put('finance-assumptions', a.years + '-year present cost in USD, discounted at ' + n(a.rate * 100) +
+      '%. ' + a.boundary);
+    html('finance-table', table('Cost comparison in USD', ['Option', 'Capital', 'Present cost', 'Δ existing'],
+      analysis.options.map(l => [l.label, money(l.financial.capital), money(l.financial.pv), money(l.financial.delta)])));
+    html('demand-table', table('Forecast at current scenario', ['Department', 'Staff', 'Reserved', 'Shared eligible', 'Peak'],
+      d.departments.map(dept => [dept.label, dept.headcount, dept.dedicated, dept.eligible, dept.peak])));
+    put('observed-summary', o.date + ' · ' + o.occupiedHours + ' occupied of ' + o.availableHours +
+      ' available desk-hours (' + n(o.utilization * 100) + '%). Peak ' + o.peak + ', average ' + n(o.average) +
+      ', ' + o.vacancyAtPeak + ' vacant at peak. Separate fictional sample; unsampled hours are excluded.');
+    html('observation-table', table('Existing configuration, sampled hours', ['Interval', 'Occupied', 'Shared'],
+      o.slots.map(s => [schedule(s.hour) + '–' + schedule(s.hour + s.duration), s.total, s.shared])));
+    showLayout(layoutControl.value || 'existing');
+    get('scenario-error').hidden = true;
+    get('studio-results').hidden = false;
+    put('scenario-status', d.total + ' desks required. ' + recommendation.action + '.');
+  } catch (error) {
+    put('scenario-error', error.message);
+    get('scenario-error').hidden = false;
+    get('studio-results').hidden = true;
+  }
+}
+
+function deskResult(l, d) {
+  if (l.dedicatedGap || l.sharedGap) {
+    const gaps = [];
+    if (l.dedicatedGap) gaps.push(l.dedicatedGap + ' dedicated short');
+    if (l.sharedGap) gaps.push(l.sharedGap + ' shared short at target');
+    return gaps.join('; ') + '.';
+  }
+  return '+' + (l.dedicated - d.dedicated) + ' dedicated, +' + (l.shared - d.requiredShared) + ' shared at target.';
+}
+
+function reset() {
+  for (const [name, value] of Object.entries(fixture.scenario)) form.elements[name].value = value;
+  layoutControl.value = 'existing';
+  zoneId = 'commons';
+  update();
+}
+
+get('department').innerHTML = options(fixture.departments);
+layoutControl.innerHTML = options(fixture.layouts);
+const request = fixture.request;
+put('handoff-scope', request.id + ' · ' + request.scope + ' ' + request.decision.status + '.');
+html('milestones', '<ol class="plan-milestones">' + request.milestones.map(m =>
+  '<li><strong>' + esc(m.label) + '</strong><p>' + esc(m.owner) + '</p><details><summary>Required handoff evidence</summary><p>' +
+  esc(m.evidence) + '</p></details></li>').join('') + '</ol>');
+html('sources', '<dl>' + fixture.snapshots.map(source => '<div><dt>' + esc(source.id) + '</dt><dd>' +
+  esc(source.revision + ' · ' + source.effective + ' · ' + source.status + '. ' + source.grain) + '</dd></div>').join('') +
+  '</dl><p>Reference date ' + esc(fixture.referenceDate) + '. Missing, invalid, duplicate or older-than-' +
+  fixture.criteria.maxSnapshotDays + '-day snapshots invalidate the calculation.</p>');
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', update);
+form.addEventListener('reset', event => { event.preventDefault(); reset(); });
+layoutControl.addEventListener('change', () => showLayout(layoutControl.value));
+zoneControl.addEventListener('change', () => showZone(zoneControl.value));
+map.addEventListener('click', event => {
+  const hit = event.target.closest('[data-zone]');
+  if (hit) showZone(hit.dataset.zone);
+});
+get('option-cards').addEventListener('click', event => {
+  const button = event.target.closest('[data-layout]');
+  if (!button) return;
+  showLayout(button.dataset.layout);
+  layoutControl.focus();
+});
+get('download-brief').addEventListener('click', () => {
+  const blob = new Blob([brief(fixture, analysis, selected)], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'larkspur-decision-' + selected.revision + '.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  put('export-status', 'Decision brief prepared: ' + selected.label + '.');
+});
+reset();
+get('studio-app').hidden = false;
+get('studio-startup').hidden = true;
