@@ -1,0 +1,1402 @@
+{
+  "axes": "x-right/y-down",
+  "baseFingerprint": "e507edda593b850b9a4981bce3c65e5eba16b065c545077e242e5215df1472e9",
+  "baseLayoutId": "reconfigure",
+  "baseLayoutRevision": "reconfigure-r1",
+  "datasetId": "larkspur",
+  "datasetRevision": "workplace-p0.1",
+  "fingerprint": "fcfe0750d5e1395ce811fd5ba98f3aa17e7352c3a079c3232d1afcea43788564",
+  "lockedContext": {
+    "building": {
+      "campus": "larkspur",
+      "id": "north",
+      "label": "North Building"
+    },
+    "campus": {
+      "id": "larkspur",
+      "label": "Larkspur Campus"
+    },
+    "catalog": {
+      "generic-desk": {
+        "clearanceDepth": 1.4,
+        "clearanceWidth": 1.2,
+        "depth": 0.6,
+        "label": "Generic workstation",
+        "width": 1
+      }
+    },
+    "criteria": {
+      "circulationM": 2,
+      "doorM": 0.9,
+      "maxSnapshotDays": 180,
+      "meetingRooms": 2,
+      "meetingSeats": 16,
+      "revision": "planning-r1",
+      "supportM2": 80,
+      "workstationM2": 2.5
+    },
+    "departments": [
+      {
+        "dedicated": 20,
+        "eligible": 22,
+        "headcount": 42,
+        "id": "admin",
+        "label": "Administration",
+        "peak": 18
+      },
+      {
+        "dedicated": 30,
+        "eligible": 40,
+        "headcount": 70,
+        "id": "engineering",
+        "label": "Engineering",
+        "peak": 32
+      },
+      {
+        "dedicated": 0,
+        "eligible": 50,
+        "headcount": 50,
+        "id": "services",
+        "label": "Business Services",
+        "peak": 30
+      }
+    ],
+    "depth": 30,
+    "effective": "2026-04-30",
+    "floor": {
+      "building": "north",
+      "id": "north-01",
+      "label": "Level 01"
+    },
+    "layoutSource": {
+      "effective": "2026-04-30",
+      "grain": "One dimensioned zone rectangle and one proposed seat position per layout revision",
+      "id": "larkspur-2026-04-r1",
+      "revision": "r1",
+      "status": "synthetic reconciled"
+    },
+    "observationSource": {
+      "effective": "2026-04-21",
+      "grain": "Three one-hour snapshots on one day, counted by zone and department; values held for the sampled interval",
+      "id": "larkspur-slots-r1",
+      "revision": "r1",
+      "status": "synthetic sample"
+    },
+    "referenceDate": "2026-04-30",
+    "spaces": [
+      {
+        "access": [
+          "admin"
+        ],
+        "door": {
+          "offset": 5,
+          "width": 1
+        },
+        "doorEdge": "south",
+        "h": 14,
+        "id": "admin",
+        "kind": "dedicated",
+        "name": "Admin desks",
+        "w": 10,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "access": [
+          "engineering"
+        ],
+        "door": {
+          "offset": 7,
+          "width": 1
+        },
+        "doorEdge": "south",
+        "h": 14,
+        "id": "engineering",
+        "kind": "dedicated",
+        "name": "Engineering desks",
+        "w": 13,
+        "x": 10,
+        "y": 0
+      },
+      {
+        "access": [
+          "admin",
+          "engineering"
+        ],
+        "door": {
+          "offset": 9,
+          "width": 1
+        },
+        "doorEdge": "south",
+        "h": 14,
+        "id": "studio",
+        "kind": "shared",
+        "name": "Project studio",
+        "w": 17,
+        "x": 23,
+        "y": 0
+      },
+      {
+        "access": [
+          "admin",
+          "engineering",
+          "services"
+        ],
+        "door": null,
+        "h": 2,
+        "id": "spine",
+        "kind": "circulation",
+        "name": "Main circulation",
+        "w": 40,
+        "x": 0,
+        "y": 14
+      },
+      {
+        "access": [
+          "admin",
+          "engineering",
+          "services"
+        ],
+        "door": {
+          "offset": 9,
+          "width": 1
+        },
+        "doorEdge": "north",
+        "h": 14,
+        "id": "commons",
+        "kind": "shared",
+        "name": "Shared commons",
+        "w": 17,
+        "x": 0,
+        "y": 16
+      },
+      {
+        "access": [
+          "admin",
+          "engineering",
+          "services"
+        ],
+        "door": {
+          "offset": 4,
+          "width": 1
+        },
+        "doorEdge": "north",
+        "h": 14,
+        "id": "meeting-a",
+        "kind": "meeting",
+        "meetingSeats": 8,
+        "name": "Meeting A",
+        "w": 7,
+        "x": 17,
+        "y": 16
+      },
+      {
+        "access": [
+          "admin",
+          "engineering",
+          "services"
+        ],
+        "door": {
+          "offset": 3,
+          "width": 1
+        },
+        "doorEdge": "north",
+        "h": 14,
+        "id": "meeting-b",
+        "kind": "meeting",
+        "meetingSeats": 8,
+        "name": "Meeting B",
+        "w": 6,
+        "x": 24,
+        "y": 16
+      },
+      {
+        "access": [
+          "admin",
+          "engineering",
+          "services"
+        ],
+        "door": {
+          "offset": 3,
+          "width": 1
+        },
+        "doorEdge": "north",
+        "h": 14,
+        "id": "support",
+        "kind": "support",
+        "name": "Print & storage",
+        "w": 6,
+        "x": 30,
+        "y": 16
+      },
+      {
+        "access": [],
+        "door": null,
+        "doorEdge": "north",
+        "h": 14,
+        "id": "core",
+        "kind": "core",
+        "name": "Building core",
+        "w": 4,
+        "x": 36,
+        "y": 16
+      }
+    ],
+    "stripDepth": 1.2,
+    "width": 40
+  },
+  "objects": [
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-1",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 1,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-10",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 5.05,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-11",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 6.4,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-12",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 7.75,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-13",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 1,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-14",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 2.35,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-15",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 3.7,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-16",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 5.05,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-17",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 6.4,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-18",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 7.75,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-19",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 1,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-2",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 2.35,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-20",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 2.35,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-21",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 3.7,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-3",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 3.7,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-4",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 5.05,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-5",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 6.4,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-6",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 7.75,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-7",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-8",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 2.35,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "admin-seat-9",
+      "rotation": 0,
+      "spaceId": "admin",
+      "x": 3.7,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-1",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 1,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-10",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 13.15,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-11",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 14.5,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-12",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 1,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-13",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 2.35,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-14",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 3.7,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-15",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 5.05,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-16",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 6.4,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-17",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 7.75,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-18",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 9.1,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-19",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 10.45,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-2",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 2.35,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-20",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 11.8,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-21",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 13.15,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-22",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 14.5,
+      "y": 20
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-23",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 1,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-24",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 2.35,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-25",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 3.7,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-26",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 5.05,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-27",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 6.4,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-28",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 7.75,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-29",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 9.1,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-3",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 3.7,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-30",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 10.45,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-31",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 11.8,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-32",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 13.15,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-33",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 14.5,
+      "y": 21.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-34",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 1,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-35",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 2.35,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-36",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 3.7,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-37",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 5.05,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-38",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 6.4,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-39",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 7.75,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-4",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 5.05,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-40",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 9.1,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-41",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 10.45,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-42",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 11.8,
+      "y": 23
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-5",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 6.4,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-6",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 7.75,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-7",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 9.1,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-8",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 10.45,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "commons-seat-9",
+      "rotation": 0,
+      "spaceId": "commons",
+      "x": 11.8,
+      "y": 18.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-1",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 11,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-10",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 12.35,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-11",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 13.7,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-12",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 15.05,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-13",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 16.4,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-14",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 17.75,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-15",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 19.1,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-16",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 20.45,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-17",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 11,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-18",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 12.35,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-19",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 13.7,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-2",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 12.35,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-20",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 15.05,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-21",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 16.4,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-22",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 17.75,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-23",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 19.1,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-24",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 20.45,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-25",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-26",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 12.35,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-27",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 13.7,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-28",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 15.05,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-29",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 16.4,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-3",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 13.7,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-30",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 17.75,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-31",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 19.1,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-4",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 15.05,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-5",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 16.4,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-6",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 17.75,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-7",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 19.1,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-8",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 20.45,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "engineering-seat-9",
+      "rotation": 0,
+      "spaceId": "engineering",
+      "x": 11,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "example-desk-1",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 36.15,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "example-desk-2",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 37.5,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "example-desk-3",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 24,
+      "y": 8.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "example-desk-4",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 25.35,
+      "y": 8.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "example-desk-5",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 26.7,
+      "y": 8.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "example-desk-6",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 28.05,
+      "y": 8.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-1",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 24,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-10",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 36.15,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-11",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 37.5,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-12",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 24,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-13",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 25.35,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-14",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 26.7,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-15",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 28.05,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-16",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 29.4,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-17",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 30.75,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-18",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 32.1,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-19",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 33.45,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-2",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 25.35,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-20",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 34.8,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-21",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 36.15,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-22",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 37.5,
+      "y": 4
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-23",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 24,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-24",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 25.35,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-25",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 26.7,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-26",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 28.05,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-27",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 29.4,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-28",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 30.75,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-29",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 32.1,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-3",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 26.7,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-30",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 33.45,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-31",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 34.8,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-32",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 36.15,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-33",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 37.5,
+      "y": 5.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-34",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 24,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-35",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 25.35,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-36",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 26.7,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-37",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 28.05,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-38",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 29.4,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-39",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 30.75,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-4",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 28.05,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-40",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 32.1,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-41",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 33.45,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-42",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 34.8,
+      "y": 7
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-5",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 29.4,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-6",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 30.75,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-7",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 32.1,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-8",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 33.45,
+      "y": 2.5
+    },
+    {
+      "catalogId": "generic-desk",
+      "id": "studio-seat-9",
+      "rotation": 0,
+      "spaceId": "studio",
+      "x": 34.8,
+      "y": 2.5
+    }
+  ],
+  "orientation": "clockwise-degrees",
+  "origin": "floor-top-left",
+  "parentFingerprint": "e52aa1ec6c4ce964e411e976700f39b857b2d204fd5c5c2296be72fa3b65e655",
+  "planning": {
+    "attendance": 100,
+    "department": "services",
+    "growth": 0,
+    "loading": 90
+  },
+  "position": "center",
+  "proposal": {
+    "notes": "The new desks use open locations in the built-in Reconfigure footprint.",
+    "title": "Six shared desks in Project studio"
+  },
+  "schemaVersion": "workplace-layout/1",
+  "units": "m"
+}

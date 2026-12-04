@@ -1,0 +1,209 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { randomInt } = require('node:crypto');
+const { mkdir, readFile } = require('node:fs/promises');
+const { join } = require('node:path');
+const { once } = require('node:events');
+const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const editor = require('./editor-browser.cjs');
+const exchange = require('./exchange-browser.cjs');
+
+const port = randomInt(8700, 9000);
+const mount = '/operations-automation-portfolio';
+const base = 'http://127.0.0.1:' + port + mount + '/';
+const studio = 'work/workplace-planning/studio.html';
+const story = 'work/workplace-planning/';
+const engine = process.env.BROWSER_ENGINE || 'chromium';
+const output = process.env.WORKPLACE_CAPTURE_DIR;
+const axe = process.env.AXE_CORE_PATH || require.resolve('axe-core/axe.min.js');
+const wcag = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } };
+
+async function audit(page) {
+  const source = await readFile(axe, 'utf8');
+  await page.evaluate(source);
+  const errors = await page.evaluate(async o => (await window.axe.run(document, o)).violations.map(v =>
+    [v.id, v.nodes.map(n => n.target)]), wcag);
+  assert.deepEqual(errors, [], page.url());
+}
+
+async function fits(page) {
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow: ' + page.url());
+}
+
+function observeStartup() {
+  window.workplacePerf = { shifts: [], lcp: 0 };
+  if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
+    new PerformanceObserver(list => {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) window.workplacePerf.shifts.push([e.startTime, e.value]);
+    }).observe({ type: 'layout-shift', buffered: true });
+  }
+  if (PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint')) {
+    new PerformanceObserver(list => {
+      for (const e of list.getEntries()) window.workplacePerf.lcp = e.startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  }
+}
+
+async function journey(page) {
+  const select = page.getByLabel('Layout revision');
+  const zone = page.getByLabel('Zone', { exact: true });
+  await select.focus();
+  await select.press('End');
+  await select.press('Enter');
+  assert.equal(await select.inputValue(), 'expand');
+  assert.match(await page.locator('#gate-table').innerText(), /61 kW estimated local load vs 54 kW/);
+  await zone.selectOption('meeting-a');
+  assert.match(await page.locator('#zone-detail').innerText(), /8 meeting/);
+  await page.locator('#floor-plan [data-zone="engineering"] > .zone-floor').click({ position: { x: 4, y: 4 } });
+  assert.equal(await zone.inputValue(), 'engineering');
+  assert.match(await page.locator('#zone-detail').innerText(), /33 desks/);
+  await page.getByText('All zone dimensions and access', { exact: true }).click();
+  assert.ok(await page.getByRole('table', { name: 'Zone dimensions and access' }).isVisible());
+  await fits(page);
+  const growth = page.getByLabel('Additional shared-eligible staff');
+  await growth.fill('30');
+  assert.match(await page.locator('#recommendation').innerText(), /Revise the brief/);
+  await growth.fill('');
+  assert.match(await page.locator('#scenario-error').innerText(), /requires a whole number/);
+  assert.equal(await growth.getAttribute('aria-invalid'), 'true');
+  assert.equal(await page.locator('#studio-results').isVisible(), false);
+  await page.getByRole('button', { name: 'Reset studio' }).press('Enter');
+  assert.equal(await growth.inputValue(), '0');
+  assert.equal(await growth.getAttribute('aria-invalid'), null);
+  assert.equal(await select.inputValue(), 'existing');
+  const loading = page.getByLabel('Shared seat loading target (%)');
+  await loading.fill('100');
+  assert.match(await page.locator('#recommendation').innerText(), /Investigate: Reconfigure/);
+  await page.getByRole('button', { name: 'Show in floor plan: Reconfigure', exact: true }).press('Enter');
+  assert.equal(await select.inputValue(), 'reconfigure');
+  assert.equal(await select.evaluate(el => el === document.activeElement), true);
+  const before = await page.locator('#brief-preview').textContent();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download decision brief' }).click();
+  const download = await downloading;
+  assert.equal(download.suggestedFilename(), 'larkspur-decision-reconfigure-r1.txt');
+  assert.equal(await readFile(await download.path(), 'utf8'), before);
+  assert.match(before, /Total planned desks: 130/);
+  assert.match(before, /LARK-26-014/);
+  assert.match(before, /No project authorization/);
+}
+
+async function layouts(browser) {
+  const widths = process.env.WORKPLACE_FOCUSED ? [390, 1440] : [320, 390, 768, 1440];
+  for (const width of widths) for (const colorScheme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce',
+      hasTouch: width <= 390, acceptDownloads: true });
+    const errors = [];
+    const requests = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+    page.on('request', r => requests.push(r.url()));
+    await page.addInitScript(observeStartup);
+    await page.goto(base + studio);
+    await page.locator('#studio-results').waitFor();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    if (engine === 'chromium') {
+      const lab = await page.evaluate(() => {
+        let best = 0, total = 0, start = 0, last = -Infinity;
+        for (const [time, value] of window.workplacePerf.shifts) {
+          if (time - start > 5000 || time - last > 1000) { start = time; total = 0; }
+          total += value; last = time; best = Math.max(best, total);
+        }
+        return { cls: best, lcp: Math.round(window.workplacePerf.lcp) };
+      });
+      assert.ok(lab.cls <= 0.1, JSON.stringify(lab));
+      console.log(JSON.stringify({ width, colorScheme, ...lab }));
+    }
+    assert.match(await page.locator('#demand-strip').innerText(), /139/);
+    assert.match(await page.locator('#recommendation').innerText(), /Investigate: Consolidate/);
+    await fits(page);
+    await audit(page);
+    if (output && (width === 390 || width === 1440)) {
+      const name = join(output, width + '-' + colorScheme);
+      await page.screenshot({ path: name + '-entry.jpg', quality: 82 });
+      await page.locator('#floor-plan').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: name + '-plan.jpg', quality: 82 });
+    }
+    if (width === 390 && colorScheme === 'dark') await journey(page);
+    assert.ok(!requests.some(url => url.endsWith('/scene.bundle.js')), 'Initial plan must stay free of the 3D bundle.');
+    if (width === 390 && colorScheme === 'dark') {
+      await page.goto(base + studio);
+      await editor.mobile(page, output);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(base + studio);
+      await exchange.mobile(page, audit, output);
+    } else if (width === 1440 && colorScheme === 'light') {
+      await editor.journey(page, audit, output);
+      await page.goto(base + studio);
+      await exchange.journey(page, audit, output);
+    } else if (!process.env.WORKPLACE_FOCUSED) {
+      const webgl = await editor.activate(page, process.env.REQUIRE_WORKPLACE_GPU === '1');
+      await fits(page);
+      if (webgl) await page.locator('#view-plan').click();
+      console.log(JSON.stringify({ width, colorScheme, webgl: webgl?.backend ?? 'Plan fallback' }));
+    }
+    await page.goto(base + story);
+    await fits(page);
+    if (width === 390 || width === 1440) await audit(page);
+    assert.ok(await page.getByRole('link', { name: 'Open the planning studio' }).isVisible());
+    assert.ok(requests.every(url => url.startsWith(base)), 'An application requested an external resource.');
+    assert.deepEqual(errors, []);
+    const storage = await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)]);
+    assert.deepEqual(storage, [[], []]);
+    await page.close();
+  }
+}
+
+async function discovery(browser) {
+  const page = await browser.newPage();
+  await page.goto(base + 'work/');
+  await page.locator('#additional-systems').getByRole('link', { name: 'Read the case study' }).click();
+  await page.waitForURL(base + story);
+  await page.getByRole('link', { name: 'Open the planning studio' }).press('Enter');
+  await page.waitForURL(base + studio + '#workspace');
+  await page.locator('#studio-app').waitFor();
+  await page.goto(base + 'demos/');
+  await page.getByRole('navigation', { name: 'Jump to demo topics' }).getByText('Workplace Planning Studio').click();
+  await page.waitForURL(base + studio + '#workspace');
+  await page.locator('[data-theme-toggle]').press('Enter');
+  await page.goto(base + story);
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.close();
+  const plain = await browser.newPage({ javaScriptEnabled: false });
+  await plain.goto(base + studio + '#workspace');
+  assert.equal(await plain.locator('#studio-app').isVisible(), false);
+  await plain.locator('#studio-startup a').press('Enter');
+  await plain.waitForURL(base + story + '#decision');
+  assert.ok(await plain.getByRole('heading', { name: 'The planning decision' }).isVisible());
+  await plain.close();
+}
+
+async function main() {
+  if (output) await mkdir(output, { recursive: true });
+  const server = spawn(process.execPath, [join(__dirname, '../serve.mjs')], {
+    env: { ...process.env, PORT: String(port), BASE_PATH: mount },
+    stdio: ['ignore', 'pipe', 'inherit']
+  });
+  try {
+    await Promise.race([once(server.stdout, 'data'), once(server, 'exit').then(([code]) => {
+      throw Error('Preview exited ' + code);
+    })]);
+    const config = engine !== 'chromium' ? {} : process.platform === 'win32' ? { channel: 'msedge' }
+      : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
+    const browser = await playwright[engine].launch(config);
+    try {
+      await layouts(browser);
+      await discovery(browser);
+      await editor.fallback(browser, base + studio);
+      console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and download checks passed.');
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.kill();
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

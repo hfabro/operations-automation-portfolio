@@ -50,7 +50,9 @@ try {
       assert.equal(await disclosure.getAttribute('open'), '');
       assert.ok(await disclosure.locator('a:visible').count() > 0);
     }
-    assert.equal(await page.locator('#demo-library a[href$="/"]').count(), 15);
+    assert.equal(await page.locator('#demo-library a[href$="/"]').count(), 16);
+    await page.locator('#architecture-demos + .hub-card-grid').getByRole('link', {name:'Open planning studio'}).click();
+    await page.waitForURL('**/work/workplace-planning/studio.html#workspace');
     await page.goto(base + '/work/');
     for (let i = 0; i < 7; i++) {
       const card = page.locator('.gallery-card').nth(i);

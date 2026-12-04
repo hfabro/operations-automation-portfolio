@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+<title>Workplace Planning Studio | David H. Fabro</title>
+<meta name="description" content="Compare fictional workplace layouts, planning constraints and five-year costs.">
+<meta property="og:title" content="Workplace Planning Studio"><meta property="og:description" content="Compare workplace layouts, planning constraints and lifecycle costs in a fictional scenario."><meta property="og:type" content="website">
+<meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/workplace-planning/studio.html"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/workplace-planning/studio.html">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff" data-dark="#0d1422"><script src="../../scripts/theme.js?v=20261203.4"></script>
+<link rel="stylesheet" href="../../styles.css?v=20261203.4">
+<link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
+<link rel="stylesheet" href="studio.css">
+<script src="../../scripts/site-config.js" defer></script><script src="../../scripts/app.js?v=20261203.4" defer></script>
+<script type="module" src="studio.js"></script>
+</head><body class="hub-page workspace-planning">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
+<main id="main">
+  <section class="plan-hero">
+    <div class="container">
+      <nav class="plan-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../demos/">Demos</a><span aria-hidden="true">/</span><span aria-current="page">Workplace Planning Studio</span></nav>
+      <div class="plan-intro">
+        <div><p class="plan-kicker">Strategic facilities planning</p><h1>Can this floor<br class="plan-desktop"> absorb growth?</h1>
+          <p>Compare four ways to make room at Larkspur Campus. Set the demand, test a furniture alternative and take the planning evidence into review.</p>
+          <a class="plan-primary" href="#workspace">Open planning studio <span aria-hidden="true">↓</span></a>
+        </div>
+        <aside class="plan-request" aria-labelledby="request-title">
+          <p class="plan-kicker">Fictional workplace request</p><h2 id="request-title">Accommodate growth on Level 01</h2>
+          <dl><div><dt>Site</dt><dd>Larkspur Campus · North Building</dd></div><div><dt>Sponsor</dt><dd>Workplace services lead</dd></div><div><dt>Decision</dt><dd>Which option should advance to due diligence?</dd></div></dl>
+          <a href="./">Read the case study <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section class="plan-body container" id="workspace" aria-labelledby="studio-heading">
+    <div class="plan-section-title"><h2 id="studio-heading">Planning studio</h2><p>Concept geometry · Use specialist review before committing space or budget.</p></div>
+    <p id="studio-startup" class="plan-surface" role="status">The planner has not loaded. Enable JavaScript or reload this page. The <a href="./#decision">case study</a> explains how the example decision was made.</p>
+    <div id="studio-app" hidden>
+      <nav class="studio-sections" aria-label="Planning studio sections">
+        <a href="#comparison">Compare</a>
+        <a href="#layout-exchange" id="jump-exchange">Layout exchange</a>
+        <a href="#export-heading">Decision brief</a>
+      </nav>
+      <form id="scenario-form" class="plan-surface plan-inputs" aria-labelledby="scenario-title">
+        <div class="plan-input-header"><h3 id="scenario-title">Demand scenario</h3><button class="plan-secondary" type="reset">Reset studio</button></div>
+        <div class="plan-fields">
+          <div class="plan-field"><label for="growth">Additional shared-eligible staff</label><input id="growth" name="growth" type="number" min="0" max="40" step="1" required></div>
+          <div class="plan-field"><label for="department">Growth department</label><select id="department" name="department"></select></div>
+          <div class="plan-field"><label for="attendance">Peak attendance factor (%)</label><input id="attendance" name="attendance" type="number" min="0" max="100" step="1" required></div>
+          <div class="plan-field"><label for="loading">Shared seat loading target (%)</label><input id="loading" name="loading" type="number" min="50" max="100" step="1" required></div>
+        </div>
+        <p class="plan-small">Attendance scales the concurrent shared forecast; dedicated reservations stay fixed. A lower loading target adds reserve seats.</p>
+        <p id="scenario-error" role="alert" hidden></p>
+      </form>
+      <div id="studio-results">
+        <div id="demand-strip" class="plan-stat-grid"></div>
+        <p id="scenario-status" class="plan-sr" role="status" aria-atomic="true"></p>
+        <div class="plan-workbench">
+          <section class="plan-blueprint" aria-labelledby="floor-title">
+            <div class="plan-map-head"><div><p class="plan-kicker">North Building · Level 01</p><h3 id="floor-title">Floor plan</h3></div>
+              <div class="plan-field"><label for="layout">Layout revision</label><select id="layout"></select></div></div>
+            <div class="layout-toolbar" aria-label="Layout controls" role="group">
+              <div class="layout-actions">
+                <button class="plan-secondary" type="button" id="duplicate-layout">Duplicate layout</button>
+                <button class="plan-secondary" type="button" id="undo-layout" hidden>Undo</button>
+                <button class="plan-secondary" type="button" id="redo-layout" hidden>Redo</button>
+                <button class="plan-secondary" type="button" id="discard-layout" hidden>Discard draft</button>
+              </div>
+              <p id="layout-state" class="layout-note"></p>
+            </div>
+            <div class="spatial-toolbar">
+              <div class="layout-actions" aria-label="Views" role="group">
+                <button class="plan-secondary" type="button" id="view-plan" aria-pressed="true">Plan</button>
+                <button class="plan-secondary" type="button" id="view-3d" aria-pressed="false">3D</button>
+              </div>
+              <label class="layout-check"><input id="show-clearance" type="checkbox"> Clearances</label>
+              <button class="plan-secondary" type="button" id="move-mode" aria-pressed="false" hidden>Drag to move</button>
+            </div>
+            <p class="layout-note" id="scene-status" role="status" hidden></p>
+            <div id="spatial-stage">
+              <figure class="plan-figure" id="plan-view">
+                <svg id="floor-plan" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+                <figcaption id="floor-caption"></figcaption>
+              </figure>
+              <figure class="scene-figure" id="scene-view" hidden>
+                <div id="spatial-canvas" class="spatial-canvas"></div>
+                <figcaption>Architectural concept · wall heights are illustrative.</figcaption>
+                <div class="scene-tools">
+                  <div class="layout-actions" role="group" aria-label="Camera framing">
+                    <button type="button" class="plan-secondary" data-camera="frame">Frame floor</button>
+                    <button type="button" class="plan-secondary" data-camera="top">Top</button>
+                    <button type="button" class="plan-secondary" data-camera="angled">Angled</button>
+                    <label class="layout-check"><input id="raise-walls" type="checkbox"> Full-height walls</label>
+                  </div>
+                  <details>
+                    <summary>Camera controls</summary>
+                    <div class="layout-actions">
+                      <button type="button" class="plan-secondary" data-camera="left">Orbit left</button>
+                      <button type="button" class="plan-secondary" data-camera="right">Orbit right</button>
+                      <button type="button" class="plan-secondary" data-camera="up">Tilt up</button>
+                      <button type="button" class="plan-secondary" data-camera="down">Tilt down</button>
+                      <button type="button" class="plan-secondary" data-camera="in">Zoom in</button>
+                      <button type="button" class="plan-secondary" data-camera="out">Zoom out</button>
+                    </div>
+                    <div class="layout-actions">
+                      <button type="button" class="plan-secondary" data-camera="pan-left">Pan left</button>
+                      <button type="button" class="plan-secondary" data-camera="pan-right">Pan right</button>
+                      <button type="button" class="plan-secondary" data-camera="pan-up">Pan up</button>
+                      <button type="button" class="plan-secondary" data-camera="pan-down">Pan down</button>
+                    </div>
+                    <p class="layout-note">Use the camera buttons on touch screens. With a mouse, drag to orbit, Shift-drag to pan, or use Control + wheel to zoom.</p>
+                  </details>
+                </div>
+              </figure>
+            </div>
+            <ul class="plan-legend" aria-label="Plan legend">
+              <li><span class="plan-key dedicated"></span>Dedicated</li><li><span class="plan-key shared"></span>Shared</li>
+              <li><span class="plan-key meeting"></span>Meeting</li><li><span class="plan-key support"></span>Support / core</li>
+              <li><span class="plan-key circulation"></span>Circulation</li>
+            </ul>
+          </section>
+          <aside class="layout-inspectors" aria-label="Layout inspection">
+            <section class="plan-surface" aria-labelledby="desk-title">
+              <h3 id="desk-title">Workstations</h3>
+              <div class="plan-field"><label for="desk-object">Select a workstation</label><select id="desk-object"></select></div>
+              <dl id="desk-detail" class="plan-zone-detail" hidden></dl>
+              <div class="layout-actions" id="desk-actions" hidden>
+                <button type="button" class="plan-secondary" id="add-desk">Add workstation</button>
+                <button type="button" class="plan-secondary" id="copy-desk">Duplicate desk</button>
+                <button type="button" class="plan-secondary" id="rotate-desk">Rotate 90°</button>
+                <button type="button" class="plan-secondary" id="remove-desk">Remove desk</button>
+              </div>
+              <form id="desk-form" hidden novalidate>
+                <p id="placement-title"></p>
+                <div class="placement-fields">
+                  <div class="plan-field"><label for="desk-zone">Desk zone</label><select id="desk-zone"></select></div>
+                  <div class="plan-field"><label for="desk-rotation">Rotation</label><select id="desk-rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+                  <div class="plan-field"><label for="desk-x">Center X (mm)</label><input id="desk-x" type="number" step="1" required></div>
+                  <div class="plan-field"><label for="desk-y">Center Y (mm)</label><input id="desk-y" type="number" step="1" required></div>
+                </div>
+                <div class="layout-actions">
+                  <button type="submit" class="plan-primary" id="apply-desk">Apply position</button>
+                  <button type="button" class="plan-secondary" id="cancel-placement" hidden>Cancel placement</button>
+                </div>
+              </form>
+              <p id="edit-status" class="layout-note" role="status" aria-atomic="true"></p>
+            </section>
+            <section class="plan-surface plan-inspector" aria-labelledby="inspector-title">
+              <div><h3 id="inspector-title">Inspect a zone</h3><p id="layout-note"></p></div>
+              <div class="plan-field"><label for="zone">Zone</label><select id="zone"></select></div>
+              <dl id="zone-detail" class="plan-zone-detail" aria-live="polite" aria-atomic="true"></dl>
+              <details><summary>All zone dimensions and access</summary><div id="zone-table"></div></details>
+            </section>
+          </aside>
+        </div>
+        <section id="draft-comparison" class="plan-surface draft-review" aria-labelledby="draft-heading" hidden>
+          <h3 id="draft-heading">Draft compared with built-in layout</h3>
+          <div id="draft-metrics" class="draft-metrics"></div>
+          <details><summary>Workstation changes</summary><div id="draft-diff"></div></details>
+        </section>
+        <details id="layout-exchange" class="plan-surface layout-guide">
+          <summary>Portable layout exchange</summary>
+          <p>Work with fictional Larkspur layouts only. Download your committed layout to restore it after reload. The studio reads files locally.</p>
+          <div class="layout-actions">
+            <button id="export-layout" class="plan-primary" type="button">Export layout JSON</button>
+            <button id="import-layout" class="plan-secondary" type="button" aria-haspopup="dialog">Import alternative</button>
+            <a class="plan-secondary" href="layout-schema.json" download>Download JSON schema</a>
+            <a class="plan-secondary" href="layout-example.json" download>Download six-desk example</a>
+          </div>
+          <p id="exchange-revision" class="layout-note" hidden></p>
+          <details id="assistant-guide">
+            <summary>Instructions for ChatGPT or Copilot</summary>
+            <div class="plan-field">
+              <label for="assistant-instructions">Assistant instructions</label>
+              <textarea id="assistant-instructions" rows="7" readonly></textarea>
+            </div>
+            <button id="copy-assistant-instructions" class="plan-secondary" type="button">Copy assistant instructions</button>
+          </details>
+          <p id="exchange-status" class="layout-note" role="status" aria-atomic="true"></p>
+        </details>
+        <dialog id="import-dialog" aria-labelledby="import-title">
+          <header class="exchange-dialog-header"><h3 id="import-title">Import a Larkspur alternative</h3></header>
+          <div class="exchange-dialog-body">
+            <p id="import-help">Choose a fictional layout JSON file, up to 256 KiB. Review it before creating a session draft.</p>
+            <div class="plan-field">
+              <label for="import-file" id="import-file-label">Layout JSON file</label>
+              <input type="file" id="import-file" accept=".json,application/json" aria-describedby="import-help">
+            </div>
+            <p id="import-status" role="status" aria-atomic="true"></p>
+            <section id="import-review" aria-labelledby="import-review-title" hidden>
+              <h4 id="import-review-title" tabindex="-1"></h4>
+              <p id="import-lineage"></p>
+              <p id="import-notes" hidden></p>
+              <div id="import-metrics"></div>
+              <p id="import-cost"></p>
+              <div id="import-assumptions"></div>
+              <label class="layout-check" id="import-planning-choice"><input type="checkbox" id="import-planning"> Apply the file’s demand assumptions when confirming</label>
+              <details><summary id="import-changes-summary">Workstation changes</summary><div id="import-diff"></div></details>
+              <details><summary>Feasibility gate changes</summary><div id="import-gates"></div></details>
+              <details id="import-plan-compare"><summary>Compare the floor plans</summary>
+                <div class="exchange-plans">
+                  <figure class="plan-figure"><svg id="import-before" aria-hidden="true"></svg><figcaption id="import-before-caption"></figcaption></figure>
+                  <figure class="plan-figure"><svg id="import-after" aria-hidden="true"></svg><figcaption id="import-after-caption"></figcaption></figure>
+                </div>
+              </details>
+            </section>
+          </div>
+          <div class="exchange-dialog-actions layout-actions">
+            <button id="confirm-import" class="plan-primary" type="button" disabled>Confirm as draft</button>
+            <button id="cancel-import" class="plan-secondary" type="button">Cancel import</button>
+          </div>
+        </dialog>
+        <details class="plan-surface layout-guide">
+          <summary>Try six additional shared desks</summary>
+          <p>Create a Reconfigure draft with six workstations placed in Project studio. With the default demand inputs, compare shared supply and the planning shortfall. Undo returns the draft to its starting geometry.</p>
+          <p>To test a collision, turn on Drag to move and move a desk onto its neighbor, or use another desk’s center in the numeric controls. Turn on Clearances to see the space used by each desk.</p>
+          <button type="button" class="plan-secondary" id="example-layout">Create six-desk example</button>
+        </details>
+        <section id="comparison" class="plan-block" aria-labelledby="comparison-heading">
+          <div class="plan-section-title"><h2 id="comparison-heading">Compare the options</h2><p>Mandatory feasibility gates take precedence over cost.</p></div>
+          <div id="recommendation" class="plan-recommendation"></div>
+          <div id="option-cards" class="plan-options"></div>
+          <div class="plan-evidence-grid">
+            <section class="plan-surface" aria-labelledby="gate-heading"><h3 id="gate-heading">Feasibility evidence</h3>
+              <p id="gate-scope"></p><div id="gate-table"></div></section>
+            <section class="plan-surface" aria-labelledby="financial-heading"><h3 id="financial-heading">Lifecycle cost</h3>
+              <p id="finance-assumptions"></p><p id="draft-cost-scope" hidden>Selected draft cost is unresolved.</p><div id="finance-table"></div>
+              <details><summary>Selected layout cash flow and discount sensitivity</summary><div id="cash-flow"></div></details></section>
+          </div>
+        </section>
+        <section id="inventory" class="plan-block" aria-labelledby="inventory-heading">
+          <div class="plan-section-title"><h2 id="inventory-heading">Check source evidence</h2><p>Forecast demand and sampled occupancy answer different questions.</p></div>
+          <div class="plan-evidence-grid">
+            <section class="plan-surface" aria-labelledby="forecast-heading"><h3 id="forecast-heading">Department forecast</h3>
+              <p>Shared peaks are simultaneous. Growth adds only shared-eligible staff at the department’s starting peak proportion.</p><div id="demand-table"></div></section>
+            <section class="plan-surface" aria-labelledby="observed-heading"><h3 id="observed-heading">Sampled occupancy</h3><p id="observed-summary"></p><div id="observation-table"></div></section>
+          </div>
+          <details class="plan-surface plan-sources"><summary>Snapshot versions and data quality</summary><div id="sources"></div></details>
+        </section>
+        <section id="handoff" class="plan-block" aria-labelledby="handoff-heading">
+          <div class="plan-section-title"><h2 id="handoff-heading">Renovation and relocation handoff</h2><p id="handoff-scope"></p></div>
+          <p id="next-handoff" class="plan-handoff-next"></p>
+          <div class="plan-evidence-grid">
+            <section class="plan-surface" aria-labelledby="milestone-heading"><h3 id="milestone-heading">Milestones and evidence</h3><div id="milestones"></div></section>
+            <section class="plan-surface plan-export" aria-labelledby="export-heading"><h3 id="export-heading">Executive decision brief</h3>
+              <p>Export the current scenario, cost comparison, evidence boundaries and outstanding conditions as a readable text file.</p>
+              <button type="button" class="plan-primary" id="download-brief">Download decision brief</button>
+              <p id="export-status" role="status"></p>
+              <details><summary>Preview decision brief</summary><pre id="brief-preview"></pre></details>
+            </section>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><div class="container footer-grid"><a class="brand footer-brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="hub-footer-nav" aria-label="Footer navigation"><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a></nav><div class="footer-note"><p>Fictional workplace planning scenario.</p><p>© <span data-current-year>2026</span> David H. Fabro · All rights reserved.</p></div></div></footer>
+</body></html>

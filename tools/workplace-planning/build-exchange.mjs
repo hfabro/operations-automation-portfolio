@@ -1,0 +1,63 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { fixture } from '../../work/workplace-planning/fixture.js';
+import { applyCommand, catalog, isDeskZone, referenceDesks, rotations } from '../../work/workplace-planning/spatial.js';
+import { conventions, createLayoutDocument, dataset, getAnchor, limits, objectFields, objectLimit,
+  readLayoutDocument, serializeLayout, version } from '../../work/workplace-planning/exchange.js';
+
+const root = new URL('../../work/workplace-planning/', import.meta.url);
+const entries = await Promise.all(fixture.layouts.map(layout => getAnchor(layout.id)));
+const hash = { type: 'string', pattern: '^[a-f0-9]{64}$' };
+const integer = (minimum, maximum) => ({ type: 'integer', minimum, maximum });
+const coordinate = { type: 'number', minimum: 0, maximum: 200, multipleOf: .001 };
+const consts = fields => Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, { const: value }]));
+const record = (properties, required = Object.keys(properties)) => ({ type: 'object', additionalProperties: false, required, properties });
+const plain = maxLength => ({ type: 'string', maxLength,
+  not: { pattern: '[<>\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f]|[A-Za-z][A-Za-z0-9+.-]*://|(?:^|\\s)//' } });
+const properties = {
+  ...consts({ schemaVersion: version, ...dataset, ...conventions }),
+  baseLayoutId: { enum: fixture.layouts.map(layout => layout.id) },
+  baseLayoutRevision: { enum: fixture.layouts.map(layout => layout.revision) },
+  baseFingerprint: { $ref: '#/$defs/sha256' },
+  parentFingerprint: { anyOf: [{ type: 'null' }, { $ref: '#/$defs/sha256' }] },
+  fingerprint: { $ref: '#/$defs/sha256' },
+  lockedContext: { type: 'object', description: 'Exact read-only fictional context resolved against baseLayoutId.' },
+  planning: record({ department: { enum: fixture.departments.map(item => item.id) },
+    growth: integer(0, 40), attendance: integer(0, 100), loading: integer(50, 100) }),
+  proposal: record({ title: { ...plain(limits.title), minLength: 1, pattern: '\\S' }, notes: plain(limits.notes) }, ['title']),
+  objects: { type: 'array', maxItems: objectLimit, items: { $ref: '#/$defs/workstation' } }
+};
+const schema = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  title: 'Larkspur portable workplace layout v1',
+  description: 'Fictional fixture. The Studio checks duplicate JSON members and object IDs, UTF-8 size, depth, hashes, plain text, clearance, spacing and zone fit in addition to this schema.',
+  ...record(properties, Object.keys(properties).filter(key => key !== 'fingerprint')),
+  $defs: { sha256: hash, workstation: record({
+    id: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,63}$' },
+    catalogId: { enum: Object.keys(catalog) },
+    spaceId: { enum: [...new Set(fixture.layouts.flatMap(layout => layout.spaces.filter(isDeskZone).map(space => space.id)))] },
+    x: coordinate, y: coordinate, rotation: { enum: rotations }
+  }, objectFields) },
+  allOf: entries.map(({ identity, baseFingerprint }) => ({
+    if: { properties: { baseLayoutId: { const: identity.baseLayoutId } }, required: ['baseLayoutId'] },
+    then: { properties: consts({ baseLayoutRevision: identity.baseLayoutRevision, baseFingerprint, lockedContext: identity.lockedContext }) }
+  }))
+};
+
+const base = entries.find(entry => entry.identity.baseLayoutId === 'reconfigure');
+const parent = await createLayoutDocument('reconfigure', base.objects, fixture.scenario, { title: 'Reconfigure layout' });
+const objects = referenceDesks.reduce((list, placement, index) =>
+  applyCommand(base.layout, list, { type: 'place', id: 'example-desk-' + (index + 1), placement }), base.objects);
+const example = await createLayoutDocument('reconfigure', objects, fixture.scenario, {
+  title: 'Six shared desks in Project studio',
+  notes: 'The new desks use open locations in the built-in Reconfigure footprint.'
+}, parent);
+const sample = serializeLayout(example);
+await readLayoutDocument(sample);
+
+for (const [name, text] of [['layout-schema.json', JSON.stringify(schema, null, 2) + '\n'], ['layout-example.json', sample]]) {
+  const url = new URL(name, root);
+  if (process.argv.includes('--check')) {
+    if (await readFile(url, 'utf8') !== text) throw new Error('Stale layout exchange projection: ' + name);
+  } else await writeFile(url, text);
+}
+console.log('Portable layout schema and six-desk example verified. Example fingerprint ' + example.fingerprint);
