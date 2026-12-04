@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { catalog } from './catalog.mjs';
+import { evaluate as facility, services, site } from '../../work/industrial-facility/model.js';
+import { fixture } from '../../work/workplace-planning/fixture.js';
+import { evaluate as plan } from '../../work/workplace-planning/model.js';
+
+const root = new URL('../../', import.meta.url);
+const file = path => new URL(path, root);
+const read = path => readFileSync(file(path), 'utf8');
+const ids = rows => new Set(rows.map(record => record.id));
+const require = createRequire(import.meta.url);
+const machines = require('../bi-prototype/preview/machine-rules.js');
+const samples = require('../bi-prototype/preview/machine-samples.js');
+const coding = require('../bi-prototype/preview/coding-rules.js');
+
+test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e1-r1']);
+  const { company, sites, entities, families, journals, workflow } = catalog;
+  const references = [company, ...sites, ...entities, workflow];
+  const familyIds = ids(families);
+  const journalIds = ids(journals);
+  const siteIds = ids(sites);
+  assert.equal(ids(references).size, references.length);
+  assert.equal(familyIds.size, families.length);
+  assert.equal(journalIds.size, journals.length);
+  const parents = new Map(entities.map(record => [record.id, record.parentId]));
+  const stored = journals.filter(journal => journal.key !== null);
+  assert.equal(new Set(stored.map(journal => journal.key)).size, stored.length);
+  for (const journal of journals) assert.ok(existsSync(file(journal.owner)), journal.owner);
+  for (const record of [...sites, ...entities]) {
+    assert.ok(record.id.startsWith(company.id + ':'));
+    assert.equal(record.status, 'confirmed');
+    assert.ok(record.sourceRefs.length > 0);
+    for (const ref of record.sourceRefs) {
+      const family = families.find(entry => entry.id === ref.family);
+      assert.ok(family);
+      const siteId = record.companyId ? record.id : parents.get(record.parentId) ?? record.parentId;
+      assert.equal(family.siteId, siteId);
+      assert.ok(ref.localId && ref.snapshot);
+      assert.ok(ref.effectiveFrom === null || /^\d{4}-\d{2}-\d{2}$/.test(ref.effectiveFrom));
+    }
+  }
+  for (const reference of sites) {
+    assert.equal(reference.companyId, company.id);
+    assert.equal(reference.relationship, 'fictional-affiliation');
+  }
+  const parentKinds = new Map([...sites.map(s => [s.id, 'site']), ...entities.map(e => [e.id, e.kind])]);
+  for (const record of entities) {
+    assert.equal(record.relationship, 'shared-reference');
+    assert.equal(parentKinds.get(record.parentId), record.kind === 'floor' ? 'building' : 'site');
+  }
+  for (const family of families) {
+    assert.ok(family.grain && family.scope && family.authority.length > 0);
+    assert.equal(family.mapping === 'confirmed', siteIds.has(family.siteId));
+    assert.ok(family.authority.every(path => existsSync(file(path))), family.id);
+    assert.ok(family.journals.every(id => journalIds.has(id)), family.id);
+    assert.ok(family.dependencies.every(id => familyIds.has(id) && id !== family.id), family.id);
+  }
+  assert.equal(families.find(family => family.id === 'p2p-research').mapping, 'external-research');
+  assert.deepEqual(families.find(family => family.id === 'enterprise').journals, []);
+  assert.equal(workflow.siteId, 'aster-enterprise:lakeside');
+  assert.ok(workflow.steps.every(step => Object.hasOwn(catalog.levels, step.level)));
+});
+
+const asFile = url => url === '' || url.endsWith('/') ? url + 'index.html' : url;
+
+test('Every existing public HTML route is audited and native launches resolve to exact local targets', () => {
+  const otherPages = execFileSync('git', ['ls-files', '-z', '--', '*.html'], { cwd:fileURLToPath(root), encoding:'utf8' })
+    .split('\0').filter(path => path && !path.startsWith('tools/') && path !== 'enterprise/index.html');
+  const routes = new Set(catalog.routes.map(row => row.url));
+  assert.equal(routes.size, catalog.routes.length);
+  const audit = catalog.routes.filter(row => row.url !== 'enterprise/').map(row => asFile(row.url)).sort();
+  assert.deepEqual(audit, otherPages.sort());
+  assert.ok(routes.has('enterprise/'));
+  const { sites, workflow, roles } = catalog;
+  for (const link of [...sites.map(entry=>entry.link), workflow.start, workflow.review, workflow.methods, ...workflow.steps, ...roles]) {
+    assert.ok(/^(?:work|demos|smart-factory|business-intelligence)\//.test(link.url), link.url);
+    const [pathAndQuery, fragment] = link.url.split('#');
+    const [path] = pathAndQuery.split('?');
+    assert.ok(routes.has(path), path);
+    if (fragment) assert.ok(read(asFile(path)).includes('id="' + fragment + '"'), link.url);
+  }
+  assert.equal(workflow.steps[2].url, 'business-intelligence/business-report.html?source=current&measure=paid#financial-heading');
+  assert.equal(workflow.steps[4].url, 'business-intelligence/management-overview.html?source=current#work-heading');
+});
+
+test('Source oracles retain hall utilities, workplace identity and occupancy, and the governed Lakeside lineage', () => {
+  const [hall, workplace, lakeside] = catalog.sites.map(entry => entry.sourceRefs[0]);
+  assert.deepEqual([site.id, site.width, site.depth], [hall.localId, 27, 17]);
+  assert.deepEqual(['cooling','air','power'].map(kind=>facility(kind, services[kind].scenarios[0][0]).total), [74, 50, 114]);
+  assert.deepEqual([workplace.localId, workplace.snapshot, workplace.effectiveFrom],
+    [fixture.campus.id, fixture.snapshots[0].id, fixture.referenceDate]);
+  assert.deepEqual(catalog.entities.slice(0,2).map(item => item.sourceRefs[0].localId), [fixture.building.id, fixture.floor.id]);
+  const evaluation = plan(fixture, fixture.scenario);
+  assert.deepEqual(evaluation.options.map(option=>option.total), [120, 136, 144, 160]);
+  assert.equal(evaluation.options[0].gross, 1200);
+  assert.equal(evaluation.observation.utilization, 275/360);
+  const observation = samples.snapshot();
+  assert.deepEqual([observation.id, observation.start, observation.end],
+    ['SYN-MACHINE-1','2026-11-15T08:00:00.000Z','2026-11-15T08:30:00.000Z']);
+  const pump = machines.assets.find(asset=>asset.id === 'PUMP-04');
+  const master = coding.master();
+  assert.deepEqual([pump.site, pump.workOrder, pump.itemId, pump.purposeId],
+    [lakeside.localId,'WO-413','ITEM-PUMP','WORK-REPAIR']);
+  assert.deepEqual([master.version, master.evaluationDate], [lakeside.snapshot,lakeside.effectiveFrom]);
+  assert.equal(master.assets[pump.id], lakeside.localId);
+  assert.deepEqual(catalog.entities.slice(2).map(item=>item.sourceRefs[0].localId), [pump.id,pump.workOrder]);
+});
