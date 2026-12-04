@@ -1,4 +1,4 @@
-import { changesFrom, initialDesks, isDeskZone as desk, validateObjects } from './spatial.js';
+import { changesFrom, initialDesks, isDeskZone as desk, isWorkstation, validateObjects } from './spatial.js';
 
 const DAY = 86400000;
 const near = (a, b) => Math.abs(a - b) < 1e-8;
@@ -180,7 +180,7 @@ export function evaluateDraft(f, analysis, draft) {
 
   const spaces = base.spaces.map(space => {
     if (!desk(space)) return space;
-    const seats = objects.filter(object => object.spaceId === space.id);
+    const seats = objects.filter(object => object.spaceId === space.id && isWorkstation(object));
     return { ...space, capacity: seats.length, seats };
   });
   const entries = Object.fromEntries(base.gates.map(gate => [gate.id, gate]));
@@ -316,6 +316,9 @@ export function brief(f, analysis, selected) {
       'Session alternative from ' + selected.base.label + ' (' + selected.base.revision + ').',
       selected.total + ' desks (' + selected.dedicated + ' dedicated, ' + selected.shared + ' shared). ' +
         selected.dedicatedGap + ' dedicated and ' + selected.sharedGap + ' shared short at target.',
+      ...(selected.objects.length > selected.total ? [
+        (selected.objects.length - selected.total) + ' non-workstation furnishings. Meeting capacity uses the built-in room evidence.'
+      ] : []),
       selected.edited ? 'Unpriced draft. Cost, load and specialist approval are unresolved. Ranking covers built-in options only.' :
         'Furniture matches the built-in option. Its cost and evidence are shown for reference.'
     ] : []),

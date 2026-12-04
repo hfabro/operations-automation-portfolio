@@ -1,7 +1,8 @@
 import { fixture } from './fixture.js';
-import { catalog, initialDesks, stripDepth, validateObjects } from './spatial.js';
+import { catalog, catalogRevision, initialDesks, isWorkstation, legacyCatalog, stripDepth, validateObjects } from './spatial.js';
 
 export const version = 'workplace-layout/1';
+export const expandedVersion = 'workplace-layout/2';
 export const fileLimit = 256 * 1024;
 export const objectLimit = 500;
 export const conventions = Object.freeze({ units: 'm', axes: 'x-right/y-down', origin: 'floor-top-left',
@@ -139,15 +140,19 @@ function sortKeys(value) {
   return value;
 }
 
-const orderedWorkstations = objects => objects.map(item =>
+const orderedObjects = objects => objects.map(item =>
   Object.fromEntries(objectFields.map(key => [key, item[key]])))
   .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-function validateWorkstations(layout, objects) {
-  if (!Array.isArray(objects) || objects.length > objectLimit) reject('$.objects', 'Expected up to 500 workstations.');
+function validateRecords(layout, objects, schemaVersion) {
+  const supported = schemaVersion === version ? legacyCatalog : catalog;
+  if (!Array.isArray(objects) || objects.length > objectLimit) reject('$.objects', 'Expected up to 500 objects.');
   for (const [index, item] of objects.entries()) {
     const path = '$.objects[' + index + ']';
     shape(item, path, objectFields);
+    if (typeof item.catalogId !== 'string' || !Object.hasOwn(supported, item.catalogId)) {
+      reject(path + '.catalogId', 'Choose a supported catalog item for this schema version.');
+    }
     for (const axis of ['x', 'y']) {
       const value = item[axis];
       if (!Number.isFinite(value) || value !== Math.round(value * 1000) / 1000) {
@@ -159,7 +164,7 @@ function validateWorkstations(layout, objects) {
 }
 
 export function serializeLayout(document) {
-  return JSON.stringify(sortKeys({ ...document, objects: orderedWorkstations(document.objects) }), null, 2) + '\n';
+  return JSON.stringify(sortKeys({ ...document, objects: orderedObjects(document.objects) }), null, 2) + '\n';
 }
 
 export async function digest(value) {
@@ -169,8 +174,11 @@ export async function digest(value) {
 
 const anchors = new Map();
 
-export function getAnchor(id) {
-  if (anchors.has(id)) return anchors.get(id);
+export function getAnchor(id, schemaVersion = version) {
+  if (schemaVersion !== version && schemaVersion !== expandedVersion) reject('$.schemaVersion', 'Choose layout version 1 or 2.');
+  if (typeof id !== 'string') reject('$.baseLayoutId', 'Choose a supported built-in layout.');
+  const key = schemaVersion + ':' + id;
+  if (anchors.has(key)) return anchors.get(key);
   const layout = fixture.layouts.find(item => item.id === id);
   if (!layout) reject('$.baseLayoutId', 'Choose a supported built-in layout.');
   const pending = (async () => {
@@ -179,29 +187,48 @@ export function getAnchor(id) {
       layoutSource: fixture.snapshots.find(item => item.id === layout.snapshot),
       observationSource: fixture.snapshots.find(item => item.id === fixture.observation.snapshot),
       width: layout.width, depth: layout.depth, effective: layout.effective, criteria: fixture.criteria,
-      stripDepth, catalog, departments: fixture.departments,
+      stripDepth, catalog: schemaVersion === version ? legacyCatalog : catalog, departments: fixture.departments,
       spaces: layout.spaces.map(({ capacity, ...zone }) => zone.kind === 'meeting' ? { ...zone, meetingSeats: capacity } : zone)
     };
-    const objects = orderedWorkstations(layout.spaces.flatMap(initialDesks));
-    const identity = { schemaVersion: version, ...dataset, ...conventions, baseLayoutId: layout.id,
+    if (schemaVersion === expandedVersion) lockedContext.catalogRevision = catalogRevision;
+    const objects = orderedObjects(layout.spaces.flatMap(initialDesks));
+    const identity = { schemaVersion, ...dataset, ...conventions, baseLayoutId: layout.id,
       baseLayoutRevision: layout.revision, lockedContext: structuredClone(lockedContext) };
     return { identity, baseFingerprint: await digest({ ...identity, objects }),
       layout: { ...layout, workstationM2: fixture.criteria.workstationM2 }, objects };
   })();
-  anchors.set(id, pending);
+  anchors.set(key, pending);
   return pending;
 }
 
-const normalize = ({ fingerprint, ...document }) => ({ ...document, objects: orderedWorkstations(document.objects) });
+const normalize = ({ fingerprint, ...document }) => ({ ...document, objects: orderedObjects(document.objects) });
+
+function preserveCatalogIds(objects, reference) {
+  const before = new Map(reference.map(item => [item.id, item.catalogId]));
+  for (const item of objects) {
+    if (before.has(item.id) && before.get(item.id) !== item.catalogId) {
+      reject('$.objects', 'Keep the catalog identity of retained object ' + item.id + '.');
+    }
+  }
+}
 
 async function seal(document) {
   const payload = normalize(document);
   return { ...payload, fingerprint: await digest(payload) };
 }
 
+export function layoutVersion(objects, previous) {
+  return previous?.schemaVersion === expandedVersion || objects.some(item => !isWorkstation(item))
+    ? expandedVersion : version;
+}
+
 export async function createLayoutDocument(baseId, objects, planning, proposal, previous) {
-  const { identity, baseFingerprint, layout } = await getAnchor(baseId);
-  validateWorkstations(layout, objects);
+  const schemaVersion = layoutVersion(objects, previous);
+  const anchor = await getAnchor(baseId, schemaVersion);
+  const { identity, baseFingerprint, layout } = anchor;
+  validateRecords(layout, objects, schemaVersion);
+  preserveCatalogIds(objects, anchor.objects);
+  if (previous) preserveCatalogIds(objects, previous.objects);
   const payload = { ...structuredClone(identity), baseFingerprint, objects, planning: planningInput(planning),
     proposal: proposalInput(proposal), parentFingerprint: previous?.parentFingerprint ?? null };
   const unchanged = previous?.baseFingerprint === baseFingerprint &&
@@ -214,8 +241,10 @@ export async function readLayoutDocument(source, known = () => undefined) {
   const raw = parseLayoutJSON(source);
   shape(raw, '$', ['schemaVersion', 'datasetId', 'datasetRevision', ...Object.keys(conventions), 'baseLayoutId', 'baseLayoutRevision',
     'baseFingerprint', 'parentFingerprint', 'lockedContext', 'objects', 'planning', 'proposal'], ['fingerprint']);
-  match(raw.schemaVersion, version, '$.schemaVersion');
-  const anchor = await getAnchor(raw.baseLayoutId);
+  if (raw.schemaVersion === expandedVersion && raw.lockedContext?.catalogRevision !== catalogRevision) {
+    reject('$.schemaVersion', 'Version 2 requires the released furniture catalog and anchor.');
+  }
+  const anchor = await getAnchor(raw.baseLayoutId, raw.schemaVersion);
   for (const [key, value] of Object.entries(anchor.identity)) match(raw[key], value, '$.' + key);
   match(raw.baseFingerprint, anchor.baseFingerprint, '$.baseFingerprint');
   if (raw.parentFingerprint !== null && (typeof raw.parentFingerprint !== 'string' || !hashPattern.test(raw.parentFingerprint))) {
@@ -224,15 +253,22 @@ export async function readLayoutDocument(source, known = () => undefined) {
   if (Object.hasOwn(raw, 'fingerprint') && (typeof raw.fingerprint !== 'string' || !hashPattern.test(raw.fingerprint))) {
     reject('$.fingerprint', 'Use a lowercase SHA-256 fingerprint or omit this field for an edited proposal.');
   }
-  validateWorkstations(anchor.layout, raw.objects);
+  validateRecords(anchor.layout, raw.objects, raw.schemaVersion);
+  preserveCatalogIds(raw.objects, anchor.objects);
   const document = await seal({ ...raw, lockedContext: structuredClone(anchor.identity.lockedContext),
     proposal: proposalInput(raw.proposal), planning: planningInput(raw.planning) });
   if (raw.fingerprint !== undefined && raw.fingerprint !== document.fingerprint) {
     reject('$.fingerprint', 'Content differs from the recorded revision. For a proposed edit, move the original fingerprint to parentFingerprint and omit fingerprint.');
   }
   const parent = document.parentFingerprint ? known(document.parentFingerprint) : undefined;
-  if (parent && (parent.fingerprint !== document.parentFingerprint || parent.baseFingerprint !== document.baseFingerprint)) {
-    reject('$.parentFingerprint', 'The known parent revision belongs to a different base or fingerprint.');
+  if (parent) {
+    const parentVersion = parent.schemaVersion ?? version;
+    const parentAnchor = await getAnchor(document.baseLayoutId, parentVersion);
+    if (parent.fingerprint !== document.parentFingerprint || parent.baseFingerprint !== parentAnchor.baseFingerprint ||
+        (parentVersion === expandedVersion && document.schemaVersion === version)) {
+      reject('$.parentFingerprint', 'The known parent revision belongs to a different base or fingerprint, or requires version 2.');
+    }
+    preserveCatalogIds(document.objects, parent.objects);
   }
   return { document, parent, ancestry: parent ? 'verified' : document.parentFingerprint ? 'unverified' : 'base' };
 }
@@ -245,4 +281,12 @@ export const assistantInstructions = [
   'Keep planning inputs unless asked to propose different demand assumptions. Use plain text for proposal.title and optional proposal.notes. Include no URLs or markup.',
   'For changes, set parentFingerprint to the supplied fingerprint and remove the fingerprint field. The studio validates the file and computes the new fingerprint. Preserve the fingerprint if returning the exact same revision.',
   'Capacity, cost, utilization, approvals and feasibility are calculated locally. Include no fields for derived or approved results.'
+].join('\n\n');
+
+export const expandedInstructions = [
+  'Edit the attached fictional Larkspur workplace-layout/2 document. Return one UTF-8 JSON file only.',
+  'Keep its locked context, catalog revision, base identity, coordinate conventions and baseFingerprint. Objects have only id, catalogId, spaceId, x, y and rotation. Preserve IDs and catalog classifications for retained objects. Give additions distinct IDs using lowercase letters, digits and hyphens.',
+  'Use only the locked catalog. Desks belong in dedicated or shared zones. Meeting tables and chairs belong in meeting zones. Cabinets belong in support zones. Only desks contribute to workstation supply.',
+  'Use metre coordinates at millimetre precision and clockwise right-angle rotations. The full catalog envelope must fit within its zone, avoid other envelopes, and clear the 1.20 m spine-facing door approach strip. Touching edges is allowed.',
+  'Keep planning inputs unless asked to propose new demand. Use plain text title and optional notes. For edits, move the supplied fingerprint to parentFingerprint and omit fingerprint. Include no cost, approval, utilization, geometry attributes or derived results.'
 ].join('\n\n');

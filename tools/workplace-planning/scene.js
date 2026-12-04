@@ -3,7 +3,7 @@ import {
   InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, OrthographicCamera, PCFShadowMap, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer
 } from 'three';
-import { catalog, envelope, isDeskZone, stripDepth, stripY, toPlan, toScene } from '../../work/workplace-planning/spatial.js';
+import { catalog, envelope, isDeskZone, isWorkstation, stripDepth, stripY, toPlan, toScene } from '../../work/workplace-planning/spatial.js';
 
 const wallHeight = 2.7;
 const zoneColors = { dedicated: 0xa9bdc9, shared: 0x8eb7ac, meeting: 0xbcb0c5,
@@ -27,7 +27,9 @@ export function createOfficeScene(host, onLoss) {
   const surfaces = new Map();
   const meshList = [];
   let renderer, canvas, resize, intersection, theme, raf, frameCount = 0;
-  let floor, objects, walls, selected, pickables = [], ids = [], furniture;
+  let floor, objects, walls, selected, marked, furniture;
+  const pickIds = new Map();
+  const primaryPart = new Map();
   let wallMode, visible = true, stopped = false;
   const labels = [];
   let yaw = angle, pitch = tilt, zoom = 1;
@@ -141,7 +143,7 @@ export function createOfficeScene(host, onLoss) {
         }
         if (fullWalls) add(0xe3e7e9, zone.x + zone.door.offset, 2.43, edge, zone.door.width, .54, .12);
       }
-      if (zone.kind === 'meeting') {
+      if (!layout.base && zone.kind === 'meeting') {
         add(0xbe946c, x, .77, z, 2.15, .075, 3.05);
         for (const end of [-1, 1]) add(0x445364, x, .37, z + end, 1.45, .74, .12);
         for (const side of [-1, 1]) for (const offset of [-1.1, 0, 1.1]) {
@@ -153,7 +155,7 @@ export function createOfficeScene(host, onLoss) {
           add(0x586b80, x, .66, z + end * 2.23, .51, .43, .09);
         }
       }
-      if (zone.kind === 'support' || zone.kind === 'core') {
+      if ((!layout.base && zone.kind === 'support') || zone.kind === 'core') {
         for (let i = 0; i < 3; i++) add(0x738692, x - .7 + i * .7, .55, z + 1.5, .62, 1.1, .55);
       }
     }
@@ -168,7 +170,9 @@ export function createOfficeScene(host, onLoss) {
       node.textContent = shortNames[zone.id] ?? zone.name;
       node.setAttribute('aria-hidden', 'true');
       const x = zone.x + zone.w / 2 - layout.width / 2;
-      const z = (isDeskZone(zone) ? zone.y + zone.h - 2.4 : zone.y + zone.h * .76) - layout.depth / 2;
+      const labelDepth = isDeskZone(zone) ? zone.y + zone.h - 2.4 : layout.base && zone.door
+        ? stripY(zone) + stripDepth / 2 : zone.y + zone.h * .76;
+      const z = labelDepth - layout.depth / 2;
       host.append(node);
       labels.push({ node, x, z, width: node.offsetWidth, height: node.offsetHeight,
         secondary: ['core', 'support', 'circulation'].includes(zone.kind) });
@@ -176,28 +180,48 @@ export function createOfficeScene(host, onLoss) {
     labels.sort((a, b) => Number(a.secondary) - Number(b.secondary));
   }
 
-  function desks(layout) {
+  function furnishings(layout) {
     const parts = [];
-    const spec = catalog['generic-desk'];
-    const partsFor = (color, width, height, depth, lx, y, lz, pick = false) => {
-      const blocks = layout.objects.map(item => {
+    const desks = layout.objects.filter(isWorkstation);
+    const partsFor = (items, color, width, height, depth, lx, y, lz, pick = false, primary = false) => {
+      if (!items.length) return;
+      const blocks = items.map(item => {
         const { x, z, yaw } = toScene(item, layout);
         const c = Math.cos(yaw), s = Math.sin(yaw);
         return { x: x + lx * c + lz * s, z: z - lx * s + lz * c, y, yaw, w: width, h: height, d: depth };
       });
-      parts.push({ color, blocks, pick });
+      parts.push({ items, color, blocks, pick, primary });
     };
-    partsFor(0xd3ac81, spec.width, .065, spec.depth, 0, .76, 0, true);
-    partsFor(0x495661, .08, .72, .47, -.42, .36, 0);
-    partsFor(0x495661, .08, .72, .47, .42, .36, 0);
-    partsFor(0x35495c, .44, .10, .36, 0, .46, .49, true);
-    partsFor(0x35495c, .44, .36, .085, 0, .65, .63, true);
-    partsFor(0x475662, .12, .46, .12, 0, .23, .49);
-    partsFor(0x243848, .43, .27, .05, 0, .98, -.19);
-    partsFor(0x3f5365, .15, .10, .09, 0, .84, -.19);
+    const desk = catalog['generic-desk'];
+    partsFor(desks, 0xd3ac81, desk.width, .065, desk.depth, 0, .76, 0, true, true);
+    partsFor(desks, 0x495661, .08, .72, .47, -.42, .36, 0);
+    partsFor(desks, 0x495661, .08, .72, .47, .42, .36, 0);
+    partsFor(desks, 0x35495c, .44, .10, .36, 0, .46, .49, true);
+    partsFor(desks, 0x35495c, .44, .36, .085, 0, .65, .63, true);
+    partsFor(desks, 0x475662, .12, .46, .12, 0, .23, .49);
+    partsFor(desks, 0x243848, .43, .27, .05, 0, .98, -.19);
+    partsFor(desks, 0x3f5365, .15, .10, .09, 0, .84, -.19);
+
+    const itemsFor = id => layout.objects.filter(item => item.catalogId === id);
+    const tables = itemsFor('meeting-table'), table = catalog['meeting-table'];
+    partsFor(tables, 0xb78658, table.width, .08, table.depth, 0, table.height - .04, 0, true, true);
+    for (const side of [-.77, .77]) partsFor(tables, 0x445468, .11, .66, .72, side, .33, 0);
+    const chairs = itemsFor('meeting-chair'), chair = catalog['meeting-chair'];
+    partsFor(chairs, 0x426c60, chair.width, .09, chair.depth, 0, .45, 0, true, true);
+    partsFor(chairs, 0x426c60, chair.width, .41, .07, 0, chair.height - .205, .23, true);
+    partsFor(chairs, 0x445468, .12, .41, .12, 0, .205, 0);
+    const cabinets = itemsFor('storage-cabinet'), cabinet = catalog['storage-cabinet'];
+    partsFor(cabinets, 0x758da8, cabinet.width, cabinet.height, cabinet.depth, 0, cabinet.height / 2, 0, true, true);
+    partsFor(cabinets, 0x33465d, .34, .025, .025, 0, .81, .25);
+
     const meshes = batches(parts.map(({ color, blocks }) => [color, blocks]));
-    pickables = meshes.filter((_, index) => parts[index].pick);
-    ids = layout.objects.map(item => item.id);
+    pickIds.clear();
+    primaryPart.clear();
+    parts.forEach(({ items, pick, primary }, index) => {
+      const mesh = meshes[index];
+      if (pick) pickIds.set(mesh, items.map(item => item.id));
+      if (primary) items.forEach((item, instance) => primaryPart.set(item.id, { mesh, instance }));
+    });
     return meshes;
   }
 
@@ -208,7 +232,7 @@ export function createOfficeScene(host, onLoss) {
       addLoop(left / 1000, top / 1000, right / 1000, bottom / 1000);
     }
     if (mesh === clearanceLines) {
-      for (const zone of floor.spaces.filter(isDeskZone)) {
+      for (const zone of floor.spaces.filter(zone => zone.door)) {
         addLoop(zone.x, stripY(zone), zone.x + zone.w, stripY(zone) + stripDepth);
       }
     }
@@ -275,11 +299,12 @@ export function createOfficeScene(host, onLoss) {
     const { geometries, textures } = renderer.info.memory;
     Object.assign(canvas.dataset, { frames: ++frameCount, drawCalls: calls, triangles, geometries, textures,
       submissionMs: (performance.now() - start).toFixed(2) });
-    if (selected && ids.includes(selected)) {
-      pickables[0].getMatrixAt(ids.indexOf(selected), matrix.matrix);
+    const part = primaryPart.get(selected);
+    if (part) {
+      part.mesh.getMatrixAt(part.instance, matrix.matrix);
       const actual = matrix.position.setFromMatrixPosition(matrix.matrix);
       canvas.dataset.deskCenter = [actual.x, actual.z].map(n => Math.round(n * 1000) / 1000).join(',');
-      projected.setFromMatrixColumn(matrix.matrix, 0);
+      projected.setFromMatrixColumn(matrix.matrix, 0).normalize();
       canvas.dataset.deskXAxis = [projected.x, projected.z].map(n => Math.round(n * 1000) / 1000).join(',');
     } else {
       delete canvas.dataset.deskCenter;
@@ -287,9 +312,9 @@ export function createOfficeScene(host, onLoss) {
     }
   }
 
-  function update({ layout, selection, ghost, clearance, walls: fullWalls }) {
+  function update({ layout, selection, selectedIds, ghost, clearance, walls: fullWalls }) {
     const shellChanged = first || layout.width !== floor.width || layout.depth !== floor.depth ||
-      (layout.base?.id ?? layout.id) !== (floor.base?.id ?? floor.id) || wallMode !== fullWalls;
+      (layout.base?.id ?? layout.id) !== (floor.base?.id ?? floor.id) || !!layout.base !== !!floor.base || wallMode !== fullWalls;
     const desksChanged = first || layout.objects !== objects;
     if (shellChanged) {
       if (walls) dropMeshes(walls);
@@ -301,15 +326,17 @@ export function createOfficeScene(host, onLoss) {
     floor = layout;
     if (desksChanged) {
       if (furniture) dropMeshes(furniture);
-      furniture = desks(layout);
+      furniture = furnishings(layout);
       objects = layout.objects;
     }
     if (shellChanged || desksChanged) renderer.shadowMap.needsUpdate = true;
     if (clearance && (desksChanged || !clearanceLines.visible)) lines(clearanceLines, objects);
     clearanceLines.visible = clearance;
-    if (selected !== selection || desksChanged) {
+    if (marked !== selectedIds || desksChanged) {
       selected = selection;
-      lines(activeLines, objects.filter(item => item.id === selected));
+      marked = selectedIds;
+      const selectedSet = new Set(marked);
+      lines(activeLines, objects.filter(item => selectedSet.has(item.id)));
     }
     ghostMesh.visible = !!ghost && Number.isFinite(ghost.x) && Number.isFinite(ghost.y);
     if (ghostMesh.visible) {
@@ -338,8 +365,8 @@ export function createOfficeScene(host, onLoss) {
   function pick(event) {
     if (!frameCount) return undefined;
     cast(event);
-    const hit = ray.intersectObjects(pickables)[0];
-    return hit && ids[hit.instanceId];
+    const hit = ray.intersectObjects([...pickIds.keys()])[0];
+    return hit && pickIds.get(hit.object)[hit.instanceId];
   }
 
   function pan(start, dx, dy) {

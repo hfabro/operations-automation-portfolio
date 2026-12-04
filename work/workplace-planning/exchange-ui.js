@@ -1,4 +1,5 @@
-import { assistantInstructions, createLayoutDocument, fileLimit, readLayoutDocument, serializeLayout } from './exchange.js';
+import { assistantInstructions, createLayoutDocument, expandedInstructions, expandedVersion, fileLimit, layoutVersion,
+  readLayoutDocument, serializeLayout } from './exchange.js';
 
 const get = id => document.getElementById(id);
 const registryLimit = 128;
@@ -24,7 +25,7 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
 
   const status = message => { get('exchange-status').textContent = message; };
   const importStatus = message => { get('import-status').textContent = message; };
-  const pendingEditMessage = 'Apply or cancel the current workstation edit before using layout exchange.';
+  const pendingEditMessage = 'Apply or cancel the current furniture edit before using layout exchange.';
 
   function remember(document) {
     registry.delete(document.fingerprint);
@@ -170,7 +171,12 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
   };
 
   const instructions = get('assistant-instructions');
-  instructions.value = assistantInstructions;
+  function refreshInstructions() {
+    const { layout } = snapshot();
+    const revision = layoutVersion(layout.objects, editor.find(layout.id)?.portable);
+    instructions.value = revision === expandedVersion ? expandedInstructions : assistantInstructions;
+    get('exchange-format').textContent = 'Selected layout exports as ' + revision + '.';
+  }
   get('copy-assistant-instructions').onclick = async () => {
     try {
       await navigator.clipboard.writeText(instructions.value);
@@ -182,4 +188,5 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
       status('The instructions are selected. Use your device’s Copy command.');
     }
   };
+  return refreshInstructions;
 }

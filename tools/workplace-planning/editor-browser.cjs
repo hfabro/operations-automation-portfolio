@@ -307,4 +307,4 @@ async function fallback(browser, url) {
   }
 }
 
-module.exports = { activate, fallback, journey, mobile };
+module.exports = { activate, fallback, journey, mobile, nextFrame, screen };

@@ -1,12 +1,26 @@
-// Canonical workstation records: metres from the top left, clockwise right angles.
-export const catalog = Object.freeze({
+// Canonical object records: metres from the top left, clockwise right angles.
+export const legacyCatalog = Object.freeze({
   'generic-desk': Object.freeze({ label: 'Generic workstation', width: 1, depth: 0.6, clearanceWidth: 1.2, clearanceDepth: 1.4 })
+});
+export const catalogRevision = 'larkspur-furniture-r1';
+export const catalog = Object.freeze({
+  'generic-desk': Object.freeze({ ...legacyCatalog['generic-desk'], kind: 'workstation', height: .75 }),
+  'meeting-table': Object.freeze({ label: 'Meeting table', kind: 'meeting',
+    width: 2, depth: 1, height: .74, clearanceWidth: 2.6, clearanceDepth: 1.6 }),
+  'meeting-chair': Object.freeze({ label: 'Meeting chair', kind: 'meeting',
+    width: .55, depth: .55, height: .86, clearanceWidth: .75, clearanceDepth: .8 }),
+  'storage-cabinet': Object.freeze({ label: 'Storage cabinet', kind: 'support',
+    width: 1.2, depth: .5, height: 1.1, clearanceWidth: 1.4, clearanceDepth: .95 }),
 });
 export const rotations = Object.freeze([0, 90, 180, 270]);
 export const stripDepth = 1.2;
 export const isDeskZone = space => space.kind === 'shared' || space.kind === 'dedicated';
+export const isWorkstation = object => object.catalogId === 'generic-desk';
+export const allowsCatalog = (space, catalogId) => Object.hasOwn(catalog, catalogId) &&
+  (catalogId === 'generic-desk' ? isDeskZone(space) : space.kind === catalog[catalogId].kind);
 const mm = metres => Math.round(metres * 1000);
 const precision = value => Number.isFinite(value) && Math.abs(value * 1000 - mm(value)) < 1e-8;
+const validId = id => typeof id === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(id);
 
 export function initialDesks(space) {
   if (!isDeskZone(space) || !space.capacity) return [];
@@ -44,9 +58,10 @@ export function envelope(object) {
 const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
 export function placementIssue(floor, objects, candidate) {
-  const zone = floor.spaces.find(space => space.id === candidate.spaceId && isDeskZone(space));
-  if (!zone) return 'Choose a dedicated or shared desk zone.';
-  if (!Object.hasOwn(catalog, candidate.catalogId)) return 'Choose a workstation from the catalog.';
+  if (!Object.hasOwn(catalog, candidate.catalogId)) return 'Choose an object from the furniture catalog.';
+  const zone = floor.spaces.find(space => space.id === candidate.spaceId && allowsCatalog(space, candidate.catalogId));
+  if (!zone) return isWorkstation(candidate) ? 'Choose a dedicated or shared desk zone.' :
+    'Choose a ' + catalog[candidate.catalogId].kind + ' zone for this object.';
   if (!precision(candidate.x) || !precision(candidate.y)) return 'Enter finite coordinates to the nearest millimetre.';
   if (!rotations.includes(candidate.rotation)) return 'Choose 0°, 90°, 180° or 270°.';
   const box = envelope(candidate);
@@ -60,9 +75,11 @@ export function placementIssue(floor, objects, candidate) {
   }
   const conflict = objects.find(other => other.id !== candidate.id && intersects(box, envelope(other)));
   if (conflict) return 'The clearance envelope overlaps ' + conflict.id + '.';
-  const count = 1 + objects.filter(other => other.id !== candidate.id && other.spaceId === zone.id).length;
-  if (zone.w * zone.h < count * floor.workstationM2) {
-    return zone.name + ' requires ' + floor.workstationM2 + ' m² of zone area per desk.';
+  if (isWorkstation(candidate)) {
+    const count = 1 + objects.filter(other => other.id !== candidate.id && other.spaceId === zone.id && isWorkstation(other)).length;
+    if (zone.w * zone.h < count * floor.workstationM2) {
+      return zone.name + ' requires ' + floor.workstationM2 + ' m² of zone area per desk.';
+    }
   }
   return '';
 }
@@ -70,8 +87,8 @@ export function placementIssue(floor, objects, candidate) {
 export function validateObjects(floor, objects) {
   const ids = new Set();
   for (const object of objects) {
-    if (typeof object.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(object.id) || ids.has(object.id)) {
-      throw new Error('Invalid or duplicate workstation ID.');
+    if (!validId(object.id) || ids.has(object.id)) {
+      throw new Error('Invalid or duplicate ' + (isWorkstation(object) ? 'workstation' : 'object') + ' ID.');
     }
     ids.add(object.id);
   }
@@ -93,7 +110,7 @@ export function applyCommand(floor, objects, command) {
     id, catalogId: current?.catalogId ?? placement.catalogId,
     spaceId: placement.spaceId, x: placement.x, y: placement.y, rotation: placement.rotation
   };
-  if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id)) throw new Error('Invalid workstation ID.');
+  if (!validId(id)) throw new Error('Invalid object ID.');
   const issue = placementIssue(floor, objects, candidate);
   if (issue) throw new Error(issue);
   if (!current) return [...objects, candidate];
@@ -103,6 +120,50 @@ export function applyCommand(floor, objects, command) {
 
 const samePosition = (a, b) => a.x === b.x && a.y === b.y && a.spaceId === b.spaceId;
 const sameTransform = (a, b) => samePosition(a, b) && a.rotation === b.rotation;
+
+export function groupPivot(members, mode) {
+  if (!members.length) throw new Error('Select objects to edit.');
+  const anchor = members.at(-1);
+  if (mode === 'active') return { x: mm(anchor.x), y: mm(anchor.y) };
+  if (mode !== 'bounds') throw new Error('Choose a group pivot.');
+  const bounds = members.map(envelope);
+  return {
+    x: Math.round((Math.min(...bounds.map(box => box.left)) + Math.max(...bounds.map(box => box.right))) / 2),
+    y: Math.round((Math.min(...bounds.map(box => box.top)) + Math.max(...bounds.map(box => box.bottom))) / 2)
+  };
+}
+
+export function transformGroup(floor, objects, selection, command) {
+  const indexed = new Map(objects.map(object => [object.id, object]));
+  const members = selection.map(id => indexed.get(id));
+  if (!members.length || members.some(item => !item) || new Set(selection).size !== members.length) {
+    throw new Error('Select existing objects to edit as a group.');
+  }
+  const { type, dx, dy, angle, pivot, ids } = command;
+  if (type === 'remove') return { objects: objects.filter(object => !selection.includes(object.id)), selection: [] };
+  if (type === 'rotate' ? !rotations.includes(angle) :
+      !['move', 'duplicate'].includes(type) || !Number.isSafeInteger(dx) || !Number.isSafeInteger(dy)) {
+    throw new Error('Choose a right-angle turn or enter whole-millimetre group offsets.');
+  }
+  if (type === 'duplicate' && (!Array.isArray(ids) || ids.length !== members.length ||
+    ids.some(id => !validId(id) || indexed.has(id)) || new Set(ids).size !== ids.length)) {
+    throw new Error('Duplicate objects need new, distinct IDs.');
+  }
+  const origin = type === 'rotate' ? groupPivot(members, pivot) : null;
+  const proposed = members.map((member, index) => {
+    const x = mm(member.x), y = mm(member.y);
+    if (!origin) return { ...member, id: type === 'duplicate' ? ids[index] : member.id, x: (x + dx) / 1000, y: (y + dy) / 1000 };
+    const a = x - origin.x, b = y - origin.y;
+    const [rotatedX, rotatedY] = [[a, b], [-b, a], [-a, -b], [b, -a]][angle / 90];
+    return { ...member, x: (origin.x + rotatedX) / 1000, y: (origin.y + rotatedY) / 1000, rotation: (member.rotation + angle) % 360 };
+  });
+  if (type !== 'duplicate' && proposed.every((item, index) => sameTransform(item, members[index]))) return { objects, selection };
+  const replacements = new Map(proposed.map(item => [item.id, item]));
+  const next = type === 'duplicate' ? [...objects, ...proposed] : objects.map(item => replacements.get(item.id) ?? item);
+  validateObjects(floor, next);
+  return { objects: next, selection: proposed.map(item => item.id) };
+}
+
 export function changesFrom(base, objects) {
   const before = new Map(base.map(object => [object.id, object]));
   const after = new Set(objects.map(object => object.id));
@@ -121,9 +182,10 @@ export function changesFrom(base, objects) {
 
 const historyLimit = 40;
 
-export function advance(history, objects, selection) {
+export function advance(history, objects, selection, group) {
   if (history.present.objects === objects) return history;
-  return { past: [...history.past, history.present].slice(-historyLimit), present: { objects, selection }, future: [] };
+  const present = group ? { objects, selection, group } : { objects, selection };
+  return { past: [...history.past, history.present].slice(-historyLimit), present, future: [] };
 }
 
 export function stepHistory(history, direction) {

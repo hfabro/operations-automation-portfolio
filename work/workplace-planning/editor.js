@@ -1,5 +1,6 @@
 import {
-  advance, applyCommand, catalog, changesFrom, envelope, isDeskZone, placementIssue, referenceDesks, stepHistory
+  advance, allowsCatalog, applyCommand, catalog, changesFrom, envelope, groupPivot, isWorkstation,
+  placementIssue, referenceDesks, stepHistory, transformGroup
 } from './spatial.js';
 import { objectLimit } from './exchange.js';
 
@@ -18,12 +19,33 @@ export function createEditor({ onLayout, onZone, access }) {
   let sequence = 0;
   let objectNumber = 0;
   let layout, selection = '', pending, ghost, scene, sceneGesture;
+  let selectedIds = [];
+  let grouping = false;
   let dragging = false;
   let loading = false;
   let generation = 0;
   const draft = () => drafts.get(layout?.id);
   const object = () => layout.objects.find(item => item.id === selection);
   const feedback = message => { get('edit-status').textContent = message; };
+  const catalogControl = get('furniture-catalog');
+  catalogControl.replaceChildren(...Object.entries(catalog).map(([id, spec]) => option(id, spec.label)));
+
+  function setSelection(ids) {
+    selectedIds = ids;
+    selection = ids.at(-1) ?? '';
+  }
+
+  function restoreSelection(present) {
+    setSelection(present?.group ?? (present?.selection ? [present.selection] : []));
+    grouping = selectedIds.length > 1;
+  }
+
+  function catalogDescription() {
+    const spec = catalog[catalogControl.value];
+    get('catalog-dimensions').textContent = [spec.width, spec.depth, spec.height].join(' × ') + ' m (W × D × H) · ' +
+      (spec.kind === 'workstation' ? 'One workstation' : 'Furniture only · zero workstations');
+    get('add-desk').textContent = spec.kind === 'workstation' ? 'Add workstation' : 'Add ' + spec.label.toLowerCase();
+  }
 
   function layouts(builtIns) {
     const fixed = document.createElement('optgroup');
@@ -40,6 +62,8 @@ export function createEditor({ onLayout, onZone, access }) {
   }
 
   function fill(placement) {
+    const zones = layout.spaces.filter(zone => allowsCatalog(zone, placement.catalogId));
+    controls.spaceId.replaceChildren(...zones.map(zone => option(zone.id, zone.name)));
     controls.spaceId.value = placement.spaceId;
     controls.x.value = metres(placement.x);
     controls.y.value = metres(placement.y);
@@ -49,20 +73,28 @@ export function createEditor({ onLayout, onZone, access }) {
   function refreshInspector() {
     const item = object();
     const draftLayout = draft();
+    const group = selectedIds.length > 1;
     get('desk-object').value = selection;
-    get('desk-actions').hidden = !draftLayout;
-    get('desk-detail').hidden = !item || !!pending;
+    get('desk-actions').hidden = !draftLayout || group;
+    get('catalog-control').hidden = !draftLayout || group;
+    get('selection-actions').hidden = !draftLayout;
+    get('group-mode').disabled = !!pending;
+    get('group-mode').setAttribute('aria-pressed', String(grouping));
+    get('group-mode').textContent = grouping ? 'Use single selection' : 'Build a group';
+    get('move-mode').disabled = grouping || !!pending;
+    get('desk-detail').hidden = !item || !!pending || group;
     const detail = get('desk-detail');
     if (item && !pending) {
       const zone = layout.spaces.find(space => space.id === item.spaceId);
       const spec = catalog[item.catalogId];
       const sideways = item.rotation % 180 !== 0;
       detail.replaceChildren(...[
-        ['ID', item.id], ['Zone', zone.name],
-        [zone.kind === 'shared' ? 'Shared pool' : 'Dedicated to', access(zone)],
+        ['ID', item.id], ['Zone', zone.name], ['Type', spec.label],
+        [zone.kind === 'shared' ? 'Shared pool' : zone.kind === 'dedicated' ? 'Dedicated to' : 'Access', access(zone)],
         ['Center X / Y', metres(item.x) + ' / ' + metres(item.y) + ' mm'],
         ['Rotation', item.rotation + '°'],
-        ['Desk footprint', (sideways ? spec.depth + ' × ' + spec.width : spec.width + ' × ' + spec.depth) + ' m']
+        ['Footprint', (sideways ? spec.depth + ' × ' + spec.width : spec.width + ' × ' + spec.depth) + ' m'],
+        ['Workstations', isWorkstation(item) ? '1' : '0']
       ].map(([label, value]) => {
         const pair = document.createElement('div');
         const dt = document.createElement('dt');
@@ -75,21 +107,40 @@ export function createEditor({ onLayout, onZone, access }) {
     }
     for (const id of ['copy-desk', 'remove-desk', 'rotate-desk']) get(id).disabled = !item || !!pending;
     get('add-desk').disabled = !!pending;
+    catalogControl.disabled = !!pending;
     get('desk-object').disabled = !!pending;
-    form.hidden = !draftLayout || (!item && !pending);
+    form.hidden = !draftLayout || (!item && !pending) || group;
     get('placement-title').textContent = pending
       ? pending.label + ' · click or tap a location, or enter a center in millimetres.'
       : 'Position from the floor’s top-left corner.';
-    get('apply-desk').textContent = pending ? 'Place workstation' : 'Apply position';
+    get('apply-desk').textContent = pending
+      ? (isWorkstation(pending.placement) ? 'Place workstation' : 'Place object') : 'Apply position';
     get('cancel-placement').hidden = !pending;
     if (pending?.placement || item) fill(pending?.placement ?? item);
+    get('group-editor').hidden = !draftLayout || !grouping;
+    get('group-transforms').hidden = !group;
+    get('group-count').textContent = selectedIds.length + ' selected. Use the list, Plan or 3D to add or remove objects.';
+    get('group-list').replaceChildren(...selectedIds.map((id, index) => {
+      const row = document.createElement('li');
+      row.textContent = id + (index === selectedIds.length - 1 ? ' · active' : '');
+      return row;
+    }));
+    if (group) showGroupPivot();
+    catalogDescription();
+  }
+
+  function showGroupPivot() {
+    const members = selectedIds.map(id => layout.objects.find(entry => entry.id === id));
+    const pivot = groupPivot(members, get('group-pivot').value);
+    get('group-pivot-position').textContent = pivot.x + ' / ' + pivot.y + ' mm from the floor origin.';
   }
 
   function paint() {
     if (!layout) return;
     map.classList.toggle('show-clearance', get('show-clearance').checked);
-    for (const element of map.querySelectorAll('.workstation')) {
-      element.classList.toggle('selected-desk', element.dataset.desk === selection);
+    const selected = new Set(selectedIds);
+    for (const element of map.querySelectorAll('.floor-object')) {
+      element.classList.toggle('selected-desk', selected.has(element.dataset.object));
     }
     const overlay = get('plan-ghost');
     overlay.replaceChildren();
@@ -102,7 +153,7 @@ export function createEditor({ onLayout, onZone, access }) {
       })) rect.setAttribute(name, value);
       overlay.append(rect);
     }
-    scene?.update({ layout, selection, ghost, clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
+    scene?.update({ layout, selection, selectedIds, ghost, clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
   }
 
   function present(next) {
@@ -110,9 +161,9 @@ export function createEditor({ onLayout, onZone, access }) {
       sceneGesture?.cancel();
       cancelPlanGesture();
       pending = ghost = undefined;
-      selection = drafts.get(next.id)?.history.present.selection ?? '';
+      restoreSelection(drafts.get(next.id)?.history.present);
       feedback('');
-      if (!drafts.has(next.id)) setDrag(false);
+      if (grouping || !drafts.has(next.id)) setDrag(false);
     }
     layout = next;
     const d = draft();
@@ -123,44 +174,57 @@ export function createEditor({ onLayout, onZone, access }) {
     get('undo-layout').hidden = get('redo-layout').hidden = get('discard-layout').hidden = get('move-mode').hidden = !d;
     get('undo-layout').disabled = !d?.history.past.length;
     get('redo-layout').disabled = !d?.history.future.length;
-    get('desk-object').replaceChildren(option('', 'Choose a workstation'), ...next.spaces.filter(isDeskZone).map(zone => {
+    const zones = new Map();
+    for (const item of next.objects) {
+      if (!zones.has(item.spaceId)) zones.set(item.spaceId, []);
+      zones.get(item.spaceId).push(item);
+    }
+    get('desk-object').replaceChildren(option('', 'Choose an object'), ...next.spaces.filter(zone => zones.has(zone.id)).map(zone => {
       const group = document.createElement('optgroup');
       group.label = zone.name;
-      group.append(...zone.seats.map(item => option(item.id, item.id)));
+      group.append(...zones.get(zone.id).map(item => option(item.id, isWorkstation(item)
+        ? item.id : catalog[item.catalogId].label + ' · ' + item.id)));
       return group;
     }));
-    controls.spaceId.replaceChildren(...next.spaces.filter(isDeskZone).map(zone => option(zone.id, zone.name)));
     if (object()) onZone(object().spaceId);
     refreshInspector();
     paint();
   }
 
-  function select(id) {
+  function select(id, additive = false) {
     if (pending) return;
     const item = layout.objects.find(entry => entry.id === id);
-    selection = item?.id ?? '';
     const d = draft();
-    if (d) d.history = { ...d.history, present: { ...d.history.present, selection } };
+    if (additive && d && item) {
+      grouping = true;
+      setDrag(false);
+      setSelection(selectedIds.includes(id) ? selectedIds.filter(value => value !== id) : [...selectedIds, id]);
+    } else {
+      setSelection(item ? [item.id] : []);
+      grouping = false;
+    }
+    if (d) d.history = { ...d.history, present: { ...d.history.present, selection, group: selectedIds } };
     ghost = undefined;
-    if (item) onZone(item.spaceId);
-    feedback(item ? 'Selected ' + item.id + '.' : '');
+    if (object()) onZone(object().spaceId);
+    feedback(grouping ? selectedIds.length + ' objects selected.' : item ? 'Selected ' + item.id + '.' : '');
     refreshInspector();
     paint();
   }
 
-  function newDraft(baseId, name, objects, selected = '', previous) {
+  function newDraft(baseId, name, objects, group = [], previous) {
     const id = 'draft-' + ++sequence;
     const item = { id, baseId, label: name + ' · ' + sequence,
-      history: { past: [], present: { objects, selection: selected }, future: [] },
+      history: { past: [], present: { objects, selection: group.at(-1) ?? '', group }, future: [] },
       usedIds: new Set(previous?.usedIds ?? objects.map(object => object.id)),
       portable: previous?.portable };
     drafts.set(id, item);
     return item;
   }
 
-  function availableId(item) {
+  function availableId(item, catalogId = 'generic-desk') {
     let id;
-    do { id = 'added-desk-' + ++objectNumber; } while (item.usedIds.has(id));
+    const prefix = catalogId === 'generic-desk' ? 'added-desk-' : 'added-object-';
+    do { id = prefix + ++objectNumber; } while (item.usedIds.has(id));
     item.usedIds.add(id);
     return id;
   }
@@ -191,20 +255,43 @@ export function createEditor({ onLayout, onZone, access }) {
       const objects = commands.reduce((current, command) => {
         const exists = current.some(object => object.id === command.id);
         if (command.type === 'add') {
-          if (exists) throw new Error('A workstation already uses ' + command.id + '.');
-          if (current.length >= objectLimit) throw new Error('This layout already has 500 workstations.');
+          if (exists) throw new Error('An object already uses ' + command.id + '.');
+          if (current.length >= objectLimit) throw new Error('This layout already has 500 objects.');
           return applyCommand(layout, current, { ...command, type: 'place' });
         }
-        if (!exists) throw new Error('Select an existing workstation to edit.');
+        if (!exists) throw new Error('Select an existing object to edit.');
         return applyCommand(layout, current, command);
       }, before);
       const last = commands.at(-1);
-      selection = last.type === 'remove' ? '' : last.id;
-      d.history = advance(d.history, objects, selection);
-      pending = ghost = undefined;
-      onLayout(d.id);
-      feedback(objects === before ? 'Position unchanged.' : label);
-      if (!selection) get('desk-object').focus();
+      recordEdit(d, objects, last.type === 'remove' ? [] : [last.id], label);
+    } catch (error) {
+      feedback(error.message);
+    }
+  }
+
+  function recordEdit(d, objects, group, label) {
+    const changed = objects !== d.history.present.objects;
+    setSelection(group);
+    d.history = advance(d.history, objects, selection, group);
+    pending = ghost = undefined;
+    onLayout(d.id);
+    feedback(changed ? label : 'Position unchanged.');
+    if (!selection) get('desk-object').focus();
+  }
+
+  function editGroup(type) {
+    const d = draft();
+    if (!d || pending || selectedIds.length < 2) return;
+    const command = { type, dx: get('group-x').valueAsNumber, dy: get('group-y').valueAsNumber,
+      pivot: get('group-pivot').value, angle: 90 };
+    try {
+      if (type === 'duplicate') {
+        if (layout.objects.length + selectedIds.length > objectLimit) throw new Error('A layout can hold up to 500 objects.');
+        command.ids = selectedIds.map(id => availableId(d, layout.objects.find(item => item.id === id).catalogId));
+      }
+      const result = transformGroup(layout, layout.objects, selectedIds, command);
+      const action = { move: 'Moved', rotate: 'Rotated', duplicate: 'Duplicated', remove: 'Removed' }[type];
+      recordEdit(d, result.objects, result.selection, action + ' ' + selectedIds.length + ' objects as one edit.');
     } catch (error) {
       feedback(error.message);
     }
@@ -212,7 +299,7 @@ export function createEditor({ onLayout, onZone, access }) {
 
   function preview(candidate, guidance = 'Ready to apply.') {
     const issue = pending && layout.objects.length >= objectLimit
-      ? 'This layout already has 500 workstations.' : placementIssue(layout, layout.objects, candidate);
+      ? 'This layout already has 500 objects.' : placementIssue(layout, layout.objects, candidate);
     ghost = { ...candidate, issue };
     feedback(issue || guidance);
     paint();
@@ -227,16 +314,18 @@ export function createEditor({ onLayout, onZone, access }) {
 
   function beginPlacement(copy) {
     const source = copy ? object() : null;
-    const zone = layout.spaces.find(space => space.id === (source?.spaceId ?? get('zone').value) && isDeskZone(space))
-      ?? layout.spaces.find(isDeskZone);
+    const catalogId = source?.catalogId ?? catalogControl.value;
+    const zones = layout.spaces.filter(space => allowsCatalog(space, catalogId));
+    const zone = zones.find(space => space.id === (source?.spaceId ?? get('zone').value)) ?? zones[0];
+    if (!zone) return feedback('No compatible zone is available in this layout.');
     const placement = {
-      id: availableId(draft()), catalogId: source?.catalogId ?? 'generic-desk',
+      id: availableId(draft(), catalogId), catalogId,
       spaceId: zone.id, x: source?.x ?? snap(zone.x + zone.w / 2),
       y: source?.y ?? snap(zone.y + zone.h / 2), rotation: source?.rotation ?? 0
     };
     pending = { placement, label: copy ? 'Duplicate ' + source.id : catalog[placement.catalogId].label };
     refreshInspector();
-    preview(placement, 'Choose a location and confirm with Place workstation.');
+    preview(placement, 'Choose a location and confirm the placement.');
     controls.x.focus();
   }
 
@@ -253,7 +342,8 @@ export function createEditor({ onLayout, onZone, access }) {
 
   function at(point, item) {
     const x = snap(point.x), y = snap(point.y);
-    const target = layout.spaces.find(zone => isDeskZone(zone) && x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h);
+    const target = layout.spaces.find(zone => allowsCatalog(zone, item.catalogId) &&
+      x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h);
     return { ...item, x, y, spaceId: target?.id ?? item.spaceId };
   }
 
@@ -319,7 +409,7 @@ export function createEditor({ onLayout, onZone, access }) {
         pending.placement = placement;
         fill(placement);
         preview(placement, 'Confirm with Place workstation.');
-      } else if (id) select(id);
+      } else if (id) select(id, grouping || event.shiftKey);
       else if (zone) onZone(zone);
     });
     listen('pointercancel', cancel);
@@ -330,7 +420,7 @@ export function createEditor({ onLayout, onZone, access }) {
   const planGesture = bindViewport(map, event => {
     const matrix = map.getScreenCTM();
     return matrix && new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-  }, event => event.target.closest('[data-desk]')?.dataset.desk, undefined,
+  }, event => event.target.closest('[data-object]')?.dataset.object, undefined,
   event => event.target.closest('[data-zone]')?.dataset.zone);
   const cancelPlanGesture = planGesture.cancel;
 
@@ -396,13 +486,32 @@ export function createEditor({ onLayout, onZone, access }) {
   });
   get('move-mode').onclick = () => {
     setDrag(!dragging);
-    feedback(dragging ? 'Drag a workstation to move it. Release to apply.' : 'Navigation mode.');
+    feedback(dragging ? 'Drag an object to move it. Release to apply.' : 'Navigation mode.');
   };
-  get('desk-object').onchange = event => select(event.target.value);
+  get('desk-object').onchange = event => select(event.target.value, grouping);
+  get('group-mode').onclick = () => {
+    if (ghost) {
+      feedback('Apply or cancel the current position before changing selection mode.');
+      return;
+    }
+    if (grouping) {
+      select(selection);
+      return;
+    }
+    grouping = true;
+    setDrag(false);
+    refreshInspector();
+    feedback('Group selection is on. Choose another object in the list, Plan or 3D.');
+  };
+  get('group-pivot').onchange = showGroupPivot;
+  for (const [id, type] of [['group-move','move'], ['group-rotate','rotate'], ['group-copy','duplicate'], ['group-remove','remove']]) {
+    get(id).onclick = () => editGroup(type);
+  }
+  catalogControl.onchange = catalogDescription;
   get('duplicate-layout').onclick = () => {
     if (drafts.size >= maxDrafts) return;
     const previous = draft();
-    const d = newDraft(previous?.baseId ?? layout.id, (layout.base?.label ?? layout.label) + ' draft', layout.objects, selection, previous);
+    const d = newDraft(previous?.baseId ?? layout.id, (layout.base?.label ?? layout.label) + ' draft', layout.objects, selectedIds, previous);
     onLayout(d.id);
     feedback('Independent draft created. Select a workstation or add one.');
   };
@@ -429,7 +538,8 @@ export function createEditor({ onLayout, onZone, access }) {
     if (!d) return;
     pending = ghost = undefined;
     d.history = stepHistory(d.history, direction);
-    selection = d.history.present.selection;
+    restoreSelection(d.history.present);
+    if (grouping) setDrag(false);
     onLayout(d.id);
     if (get(direction + '-layout').disabled) get(direction === 'undo' ? 'redo-layout' : 'undo-layout').focus();
     feedback(direction === 'undo' ? 'Last edit undone.' : 'Edit restored.');

@@ -7,6 +7,7 @@ const { once } = require('node:events');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const editor = require('./editor-browser.cjs');
 const exchange = require('./exchange-browser.cjs');
+const verifyS1 = require('./s1-browser.cjs');
 
 const port = randomInt(8700, 9000);
 const mount = '/operations-automation-portfolio';
@@ -198,6 +199,7 @@ async function main() {
       await layouts(browser);
       await discovery(browser);
       await editor.fallback(browser, base + studio);
+      await verifyS1(browser, base + studio, output, process.env.REQUIRE_WORKPLACE_GPU === '1', audit);
       console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and download checks passed.');
     } finally {
       await browser.close();
