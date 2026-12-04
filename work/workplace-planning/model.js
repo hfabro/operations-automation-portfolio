@@ -1,3 +1,5 @@
+import { changesFrom, initialDesks, isDeskZone as desk, validateObjects } from './spatial.js';
+
 const DAY = 86400000;
 const near = (a, b) => Math.abs(a - b) < 1e-8;
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -23,7 +25,6 @@ const date = value => {
 };
 const area = s => s.w * s.h;
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const desk = s => s.kind === 'dedicated' || s.kind === 'shared';
 
 export const registry = Object.freeze({
   dedicated: 'Dedicated allocations', shared: 'Shared planning and permissions', geometry: 'Zone geometry',
@@ -62,20 +63,6 @@ function poolPressure(departments, pools, ratio) {
   return worst;
 }
 
-function positions(space, departments) {
-  if (!desk(space) || !space.capacity) return [];
-  const cols = Math.floor((space.w - 1.2) / 1.35);
-  const rows = Math.floor((space.h - 3.2) / 1.5);
-  if (cols <= 0 || rows <= 0 || space.capacity > cols * rows) return [];
-  const startY = space.y + 2.5;
-  return Array.from({ length: space.capacity }, (_, i) => ({
-    id: space.id + '-seat-' + (i + 1),
-    x: space.x + 1 + (i % cols) * 1.35,
-    y: startY + Math.floor(i / cols) * 1.5,
-    access: [...space.access], allocation: space.kind === 'dedicated' ? departments.get(space.access[0]).id : null
-  }));
-}
-
 function cost(layout, a) {
   const { build, move, contingency, annual } = layout.costs;
   yes(Object.keys(layout.costs).every(key => ['build', 'move', 'contingency', 'annual'].includes(key)),
@@ -110,7 +97,7 @@ function checkLayout(layout, f, departments, demand, fresh) {
     if (s.kind === 'dedicated') yes(s.access.length === 1, 'Dedicated allocation needs one owner.');
     if (s.kind === 'shared') yes(s.access.length > 0, 'Shared zone needs eligible departments.');
     if (!desk(s) && s.kind !== 'meeting') yes(s.capacity === 0, 'Non-seating zone has seat capacity.');
-    return { ...s, access: [...s.access], area: area(s), seats: positions(s, departments) };
+    return { ...s, access: [...s.access], area: area(s), seats: initialDesks(s) };
   });
   const contained = spaces.every(s => s.x + s.w <= width && s.y + s.h <= depth);
   const disjoint = spaces.every((s, i) => !spaces.slice(i + 1).some(other => overlap(s, other)));
@@ -125,8 +112,36 @@ function checkLayout(layout, f, departments, demand, fresh) {
     s.door.offset + s.door.width / 2 <= s.w &&
     ((s.doorEdge === 'south' && near(s.y + s.h, spine.y)) ||
      (s.doorEdge === 'north' && near(s.y, spine.y + spine.h))));
-  const desks = spaces.filter(desk);
-  const workstationFits = desks.every(s => s.seats.length === s.capacity && s.area >= s.capacity * f.criteria.workstationM2);
+  const meeting = spaces.filter(s => s.kind === 'meeting');
+  const support = sum(spaces.filter(s => s.kind === 'support').map(s => s.area));
+  const [supply, load] = layout.power;
+  amount(supply, 0, 1000, 'Electrical supply', false);
+  amount(load, 0, 1000, 'Electrical load allowance', false);
+  const floor = {
+    id: layout.id, label: layout.label, revision: layout.revision, note: layout.note, width, depth,
+    gross: width * depth, allocatedArea, spaces, workstationM2: f.criteria.workstationM2,
+    objects: spaces.flatMap(s => s.seats), financial: cost(layout, f.assumptions)
+  };
+  return assess(floor, demand, {
+    ...Object.fromEntries(specialist.map(id => [id, layout.checks?.[id]])),
+    geometry: result(geometryFits, allocatedArea + ' m² allocated across mutually exclusive zones; ' + width * depth + ' m² gross.'),
+    access: result(geometryFits && entryFits, 'Concept check: continuous ' + f.criteria.circulationM +
+      ' m spine and correctly oriented doors at least ' + f.criteria.doorM + ' m wide.'),
+    meeting: result(meeting.length >= f.criteria.meetingRooms && sum(meeting.map(s => s.capacity)) >= f.criteria.meetingSeats,
+      meeting.length + ' meeting rooms with ' + sum(meeting.map(s => s.capacity)) + ' seats; separate from desks.'),
+    support: result(support >= f.criteria.supportM2, support + ' m² support; minimum ' + f.criteria.supportM2 + ' m².'),
+    electrical: result(load <= supply, load + ' kW estimated local load vs ' + supply + ' kW assumed allowance; specialist verification outstanding.')
+  });
+}
+
+function assess(floor, demand, entries) {
+  const desks = floor.spaces.filter(desk);
+  let fitIssue = desks.some(s => s.seats.length !== s.capacity) ? 'A built-in seating grid does not fit its zone.' : '';
+  try {
+    validateObjects(floor, floor.objects);
+  } catch (error) {
+    fitIssue ||= error.message;
+  }
   const assigned = desks.filter(s => s.kind === 'dedicated');
   const pools = desks.filter(s => s.kind === 'shared');
   const dedicated = sum(assigned.map(s => s.capacity));
@@ -136,30 +151,42 @@ function checkLayout(layout, f, departments, demand, fresh) {
   const dedicatedGap = sum(allocations.map(a => Math.max(0, a.required - a.supply)));
   const pressure = poolPressure(demand.departments, pools, demand.loading / 100);
   const concurrent = poolPressure(demand.departments, pools, 1);
-  const meeting = spaces.filter(s => s.kind === 'meeting');
-  const support = sum(spaces.filter(s => s.kind === 'support').map(s => s.area));
-  const [supply, load] = layout.power;
-  amount(supply, 0, 1000, 'Electrical supply', false);
-  amount(load, 0, 1000, 'Electrical load allowance', false);
   const gates = gateSummary({
-    ...Object.fromEntries(specialist.map(id => [id, layout.checks?.[id]])),
+    ...entries,
     dedicated: result(!dedicatedGap, dedicatedGap + ' missing reserved seats after department assignment.'),
     shared: result(!pressure.deficit, pressure.deficit ? pressure.departments.join(' + ') + ': ' +
       pressure.deficit + ' seats short of the planning target in their eligible pools.' : 'All eligible department combinations fit the target.'),
-    geometry: result(geometryFits, allocatedArea + ' m² allocated across mutually exclusive zones; ' + width * depth + ' m² gross.'),
-    access: result(geometryFits && entryFits, 'Concept check: continuous ' + f.criteria.circulationM +
-      ' m spine and correctly oriented doors at least ' + f.criteria.doorM + ' m wide.'),
-    workstations: result(workstationFits, 'Concept grid and ' + f.criteria.workstationM2 + ' m² minimum per planned desk.'),
-    meeting: result(meeting.length >= f.criteria.meetingRooms && sum(meeting.map(s => s.capacity)) >= f.criteria.meetingSeats,
-      meeting.length + ' meeting rooms with ' + sum(meeting.map(s => s.capacity)) + ' seats; separate from desks.'),
-    support: result(support >= f.criteria.supportM2, support + ' m² support; minimum ' + f.criteria.supportM2 + ' m².'),
-    electrical: result(load <= supply, load + ' kW estimated local load vs ' + supply + ' kW assumed allowance; specialist verification outstanding.')
+    workstations: result(!fitIssue, fitIssue || 'Desk envelopes, circulation strips and ' + floor.workstationM2 + ' m² minimum per desk.')
   });
   return {
-    id: layout.id, label: layout.label, revision: layout.revision, note: layout.note, width, depth,
-    gross: width * depth, allocatedArea, spaces, dedicated, shared, total: dedicated + shared, allocations,
-    dedicatedGap, sharedGap: pressure.deficit, peakGap: concurrent.deficit, financial: cost(layout, f.assumptions), ...gates
+    ...floor, dedicated, shared, total: dedicated + shared, allocations,
+    dedicatedGap, sharedGap: pressure.deficit, peakGap: concurrent.deficit, ...gates
   };
+}
+
+// A session alternative only supplies furniture. All policy comes from its fixed option.
+export function evaluateDraft(f, analysis, draft) {
+  const base = analysis.options.find(option => option.id === draft.baseId);
+  yes(base, 'Unknown built-in layout.');
+  const { objects } = draft.history.present;
+  validateObjects(base, objects);
+  const changes = changesFrom(base.objects, objects);
+  const edited = Object.values(changes).some(list => list.length > 0);
+  const context = { ...base, id: draft.id, label: draft.label, revision: draft.id, objects, changes,
+    note: 'Session alternative from ' + base.label + ' · ' + base.revision + '.', base, edited };
+  if (!edited) return context;
+
+  const spaces = base.spaces.map(space => {
+    if (!desk(space)) return space;
+    const seats = objects.filter(object => object.spaceId === space.id);
+    return { ...space, capacity: seats.length, seats };
+  });
+  const entries = Object.fromEntries(base.gates.map(gate => [gate.id, gate]));
+  for (const id of specialist) entries[id] = { status: 'UNKNOWN', evidence: 'Specialist review is unresolved for this edited proposal.' };
+  const [allowance, parentLoad] = f.layouts.find(layout => layout.id === base.id).power;
+  entries.electrical = { status: 'UNKNOWN', evidence: 'Draft load unverified. Assumed allowance ' + allowance +
+    ' kW. Built-in load of ' + parentLoad + ' kW shown for reference.' };
+  return assess({ ...context, spaces, financial: null }, analysis.demand, entries);
 }
 
 function observe(o, existing, departments, fresh) {
@@ -283,6 +310,13 @@ export function brief(f, analysis, selected) {
     '',
     'INSPECTED OPTION | ' + selected.label + ' · ' + selected.revision,
     selected.width + ' m × ' + selected.depth + ' m; ' + selected.gross + ' m² gross; ' + selected.allocatedArea + ' m² allocated.',
+    ...(selected.base ? [
+      'Session alternative from ' + selected.base.label + ' (' + selected.base.revision + ').',
+      selected.total + ' desks (' + selected.dedicated + ' dedicated, ' + selected.shared + ' shared). ' +
+        selected.dedicatedGap + ' dedicated and ' + selected.sharedGap + ' shared short at target.',
+      selected.edited ? 'Unpriced draft. Cost, load and specialist approval are unresolved. Ranking covers built-in options only.' :
+        'Furniture matches the built-in option. Its cost and evidence are shown for reference.'
+    ] : []),
     ...selected.gates.map(g => g.status + ' | ' + g.label + ' | ' + g.evidence),
     ...(next && next.id !== selected.id ? ['', 'OUTSTANDING FOR RECOMMENDED INVESTIGATION',
       ...next.gates.filter(g => g.status === 'UNKNOWN').map(g => g.label + ' | ' + g.evidence)] : []),
