@@ -1,0 +1,19 @@
+# E1 validation evidence
+
+## Source and boundaries
+
+- The version 1 catalog maps all 51 pre-E1 public HTML routes and the E1 route exactly once to 22 source families. Automated checks verify sources and link targets, identity uniqueness, site and parent types, journal references and exact query/fragment launches. The industrial fixture independently returns connected cooling of 74 kWth, air of 50 Nm³/h and electrical nameplate power of 114 kW. The space model retains the 120/136/144/160 workstation cases and 275/360 observed desk-hours. The 142/143 layouts and v1 exchange stay under the P0 test harness.
+- The E1 site directory and JSON download project from the same canonical module. E1 owns reference identity and read-only navigation. Native models, layouts, BI generator outputs, Three.js scenes, their licenses, storage keys and rule sources keep their own authority. Historical research stays in the attributed research route. Each unassigned cohort remains separate.
+- The scoped public diff review covers source and output, generated data, dependencies, attribution, CSP, privacy, links, application boundaries and recovery. The only site image is the previously published render of the independently fictional Aster hall. The overview adds no runtime packages, remote requests, workers, journal writes or enterprise aggregates. The loopback preview admits only the explicit new catalog JSON path.
+
+## Rendered journeys
+
+- Local Edge, Firefox and Playwright WebKit rendered the project-path overview at 320, 390, 768 and 1,440 CSS px in light and dark, using reduced motion. The overview reflowed without horizontal overflow. Automated WCAG 2.2 AA-tagged axe screening ran on narrow and desktop views. Touch-emulated Home, Work and Demos links, keyboard and no-script site launches, actual JSON download, and unchanged saved journal bytes survived navigation and reload.
+- The Edge walkthrough started at the E1 overview. It followed the original pump condition through linked requisition coding, invoice hold, receipt, posting, authorization, payment and source allocation inspection. The downloaded scenario demonstrated 125,000 paid cents and the native management view showed one independently verified work item in the current context. The three journals remained byte-identical across read-only navigation and the separate guided review. Existing multi-engine native route regressions are retained in CI.
+- Rendered Amazon Ergo at 1,440 and 390 CSS px and exercised its professional-work filter. It puts a specific result and launch control next to each example. E1 adopts that editorial pattern with a task and scoped proof on each site card, a working entry in the first screen, and both guided and current actions ahead of the workflow steps. The enterprise page retains the portfolio palette, typography and native interfaces. [Amazon Ergo reference](https://www.aboutamazon.com/amazon-ergo)
+
+## Lab timing and limits
+
+Three cold Edge runs at 390 × 844, with 4× CPU slowdown, 100 ms latency and 1.6 Mb/s downstream, produced 11 initial requests and approximately 74,807 estimated compressed body bytes. Median observed LCP was 1,736 ms (1,700–2,152 ms). CLS was 0 in all three runs. The in-page Sites tap reached its fragment in a median 103 ms (83–192 ms), including the automation round trip. These are local lab observations. The catalog file, native BI and the optional scenes load only via intentional user navigation or download.
+
+Physical devices, native assistive-technology testing, field performance, independent owner acceptance and specialist facilities acceptance remain open. No deployment is claimed. The draft PR records the final six-job run and exact candidate integration tree. Recovery starts from the current verified P0 release under [RELEASE.md](../../RELEASE.md#recovery).

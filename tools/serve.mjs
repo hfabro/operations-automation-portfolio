@@ -19,7 +19,7 @@ createServer(async(req,res)=>{
   if(!target.startsWith(resolve(root)+sep)&&target!==resolve(root))throw Error('blocked');
   if((await stat(target)).isDirectory())target=resolve(target,'index.html');
   const contentType=types[extname(target)]||
-   (/^\/work\/workplace-planning\/layout-(schema|example)\.json$/.test(path)?'application/json; charset=utf-8':null);
+   (/^\/work\/workplace-planning\/layout-(schema|example)\.json$/.test(path) || path==='/enterprise/catalog-v1.json'?'application/json; charset=utf-8':null);
   if(!contentType)throw Error('blocked');
   const body=await readFile(target);res.writeHead(200,{'Content-Type':contentType,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body);
  }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found');}

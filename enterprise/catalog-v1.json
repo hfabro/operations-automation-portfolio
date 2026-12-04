@@ -1,0 +1,1123 @@
+{
+  "format": "aster-enterprise-catalog",
+  "version": 1,
+  "revision": "e1-r1",
+  "company": {
+    "id": "aster-enterprise",
+    "name": "Aster Works",
+    "kind": "fictional-manufacturer"
+  },
+  "sites": [
+    {
+      "id": "aster-enterprise:hall",
+      "key": "hall",
+      "name": "Manufacturing hall",
+      "place": "Aster Works",
+      "family": "facility-model",
+      "role": "Facilities and utilities",
+      "scope": "Conceptual manufacturing hall",
+      "task": "Isolate a utility branch and trace which loads lose service.",
+      "evidence": "27 × 17 m modeled hall. Cooling, compressed air and electrical have separate networks.",
+      "link": {
+        "url": "work/industrial-facility/#workbench",
+        "label": "Trace facility utilities"
+      },
+      "sourceRefs": [
+        {
+          "family": "facility-model",
+          "localId": "aster:works",
+          "snapshot": "industrial-facility/model.js",
+          "effectiveFrom": null
+        }
+      ],
+      "companyId": "aster-enterprise",
+      "relationship": "fictional-affiliation",
+      "status": "confirmed"
+    },
+    {
+      "id": "aster-enterprise:larkspur",
+      "key": "larkspur",
+      "name": "Larkspur Campus",
+      "place": "North Building · Level 1",
+      "family": "workplace",
+      "role": "Workplace planning",
+      "scope": "Workplace demand and layout scenarios",
+      "task": "Compare floor layouts, edit an alternative and inspect the decision brief.",
+      "evidence": "1,200 m² gross existing floor. The 275/360 desk-hours come from three sampled one-hour slots.",
+      "link": {
+        "url": "work/workplace-planning/studio.html#workspace",
+        "label": "Open the planning studio"
+      },
+      "sourceRefs": [
+        {
+          "family": "workplace",
+          "localId": "larkspur",
+          "snapshot": "larkspur-2026-04-r1",
+          "effectiveFrom": "2026-04-30"
+        }
+      ],
+      "companyId": "aster-enterprise",
+      "relationship": "fictional-affiliation",
+      "status": "confirmed"
+    },
+    {
+      "id": "aster-enterprise:lakeside",
+      "key": "lakeside",
+      "name": "Lakeside operations",
+      "place": "Manufacturing operations",
+      "family": "lakeside-workflow",
+      "role": "Reliability, purchasing and management",
+      "scope": "Governed maintenance and cost workflow",
+      "task": "Follow one reviewed pump condition into purchasing, verified work and management evidence.",
+      "evidence": "PUMP-04 and work order WO-413 retain their identities across the linked scenario.",
+      "link": {
+        "url": "business-intelligence/machine-intelligence.html",
+        "label": "Start the Lakeside workflow"
+      },
+      "sourceRefs": [
+        {
+          "family": "lakeside-workflow",
+          "localId": "Lakeside",
+          "snapshot": "SYN-MASTER-1",
+          "effectiveFrom": "2026-11-15"
+        }
+      ],
+      "companyId": "aster-enterprise",
+      "relationship": "fictional-affiliation",
+      "status": "confirmed"
+    }
+  ],
+  "entities": [
+    {
+      "id": "aster-enterprise:larkspur-north",
+      "kind": "building",
+      "parentId": "aster-enterprise:larkspur",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "workplace",
+          "localId": "north",
+          "snapshot": "larkspur-2026-04-r1",
+          "effectiveFrom": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "id": "aster-enterprise:larkspur-north-01",
+      "kind": "floor",
+      "parentId": "aster-enterprise:larkspur-north",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "workplace",
+          "localId": "north-01",
+          "snapshot": "larkspur-2026-04-r1",
+          "effectiveFrom": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "id": "aster-enterprise:lakeside-pump-04",
+      "kind": "asset",
+      "parentId": "aster-enterprise:lakeside",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "lakeside-workflow",
+          "localId": "PUMP-04",
+          "snapshot": "SYN-MASTER-1",
+          "effectiveFrom": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "aster-enterprise:lakeside-wo-413",
+      "kind": "work-order",
+      "parentId": "aster-enterprise:lakeside",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "lakeside-workflow",
+          "localId": "WO-413",
+          "snapshot": "SYN-MASTER-1",
+          "effectiveFrom": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "portfolio",
+      "name": "Portfolio framing and professional evidence",
+      "authority": [
+        "index.html",
+        "scripts/app.js",
+        "scripts/work-library.js",
+        "scripts/showcase-gallery.js"
+      ],
+      "scope": "Personal portfolio, discovery, professional context and evidence links.",
+      "scenarios": [],
+      "grain": "Page, case or discovery link.",
+      "measures": [],
+      "siteId": null,
+      "mapping": "outside-enterprise",
+      "journals": [],
+      "dependencies": [],
+      "controls": [
+        "Work category, focus and search",
+        "Demos topic anchors",
+        "Theme preference and mobile menu"
+      ]
+    },
+    {
+      "id": "enterprise",
+      "name": "Enterprise reference catalog",
+      "authority": [
+        "tools/aster-enterprise/catalog.mjs"
+      ],
+      "scope": "Fictional company, site context, route/source registry and read-only navigation.",
+      "scenarios": [],
+      "grain": "Namespaced reference or exact route.",
+      "measures": [],
+      "siteId": null,
+      "mapping": "enterprise-overlay",
+      "journals": [],
+      "dependencies": [],
+      "controls": [
+        "Site context anchors",
+        "Roles and evidence destinations",
+        "Catalog download"
+      ]
+    },
+    {
+      "id": "facility-model",
+      "name": "Industrial facility and cooling trace",
+      "authority": [
+        "work/industrial-facility/model.js",
+        "work/industrial-facility/services.js",
+        "work/industrial-facility/evidence.js",
+        "work/facility-utility-tracing/facility-model.js"
+      ],
+      "scope": "Teaching hall and its cooling predecessor example. No correspondence to Lakeside assets.",
+      "scenarios": [
+        "aster:works",
+        "Cooling graph: source → header → machining / packaging"
+      ],
+      "grain": "Model asset, service edge, load or pipe/tray crossing.",
+      "measures": [
+        "m (model reference dimensions and elevations)",
+        "74 kWth connected cooling",
+        "50 Nm³/h connected compressed air",
+        "114 kW connected electrical"
+      ],
+      "siteId": "aster-enterprise:hall",
+      "mapping": "confirmed",
+      "journals": [],
+      "dependencies": [],
+      "controls": [
+        "asset, layer, service, outage, view query on the hall",
+        "Plan, angled and optional 3D views",
+        "Utility isolation and crossing selection"
+      ]
+    },
+    {
+      "id": "workplace",
+      "name": "Workplace planning and exchange",
+      "authority": [
+        "work/workplace-planning/fixture.js",
+        "work/workplace-planning/spatial.js",
+        "work/workplace-planning/model.js",
+        "work/workplace-planning/editor.js",
+        "work/workplace-planning/exchange.js"
+      ],
+      "scope": "North Building, north-01, plus independent fixed alternatives and user-edited session copies.",
+      "scenarios": [
+        "larkspur-2026-04-r1 (2026-04-30)",
+        "larkspur-slots-r1 (2026-04-21)",
+        "LARK-26-014",
+        "workplace-layout/1"
+      ],
+      "grain": "Layout, space, object, team demand or observed zone/department/one-hour slot.",
+      "measures": [
+        "m² gross",
+        "Physical workstations and dedicated/shared pools",
+        "Sampled desk-hours",
+        "USD five-year present value, built-in assumptions only",
+        "Site-specific planning gates"
+      ],
+      "siteId": "aster-enterprise:larkspur",
+      "mapping": "confirmed",
+      "journals": [
+        "workplace-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "#workspace, #layout-exchange and #export-heading",
+        "Four built-in options, demand controls and undoable edits",
+        "Local files and confirmation; lockedContext remains v1"
+      ]
+    },
+    {
+      "id": "lakeside-workflow",
+      "name": "Connected Lakeside maintenance, purchasing, work and reporting",
+      "authority": [
+        "tools/bi-prototype/preview/machine-samples.js",
+        "tools/bi-prototype/preview/machine-rules.js",
+        "tools/bi-prototype/preview/coding-rules.js",
+        "tools/bi-prototype/preview/journey-rules.js",
+        "tools/bi-prototype/preview/work-scenarios.js",
+        "tools/bi-prototype/preview/work-rules.js",
+        "tools/bi-prototype/preview/work-context.js",
+        "tools/bi-prototype/preview/report-model.js",
+        "tools/bi-prototype/preview/management-scenarios.js",
+        "tools/bi-prototype/preview/management-model.js"
+      ],
+      "scope": "Existing Lakeside identities and explicit handoff commands. Current journals, guided examples and the dated cohort have separate scopes.",
+      "scenarios": [
+        "SYN-MACHINE-1 (2026-11-15 08:00–08:30 UTC)",
+        "SYN-MASTER-1 (2026-11-15)",
+        "SYN-MANAGEMENT-1 (guided)"
+      ],
+      "grain": "Asset/tag/time observation, reviewed case, governed request, PO line/receipt/invoice allocation, work version or verification.",
+      "measures": [
+        "One-minute observations and quality",
+        "USD integer cents by financial stage",
+        "Latest work version per condition and source continuity"
+      ],
+      "siteId": "aster-enterprise:lakeside",
+      "mapping": "confirmed",
+      "journals": [
+        "maintenance",
+        "purchasing",
+        "work"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Native role gates, review, stage, receive, post, authorize, pay, perform and independently verify",
+        "Purchasing request, po and invoice targets; report source, measure and invoice; management source and review",
+        "#condition-review, #journey-heading, #financial-heading, #work-heading and #management-review-guide"
+      ]
+    },
+    {
+      "id": "connected-finance",
+      "name": "Finance exception and policy review",
+      "authority": [
+        "tools/bi-prototype/preview/finance-resolution.js",
+        "tools/bi-prototype/preview/policy-review-rules.js",
+        "tools/bi-prototype/preview/finance-resolution-rules.js"
+      ],
+      "scope": "Captured request/policy comparison. Guided policies and current purchasing stay distinguishable.",
+      "scenarios": [
+        "Missing or conflicting coding rule example"
+      ],
+      "grain": "Captured revision/request, policy proposal and separately approved decision.",
+      "measures": [
+        "Effective date and rule result",
+        "New purchasing draft identity, original hold retained"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "purchasing"
+      ],
+      "dependencies": [
+        "lakeside-workflow"
+      ],
+      "controls": [
+        "request, source and checkpoint deep link",
+        "Explicit Finance review and acknowledged handoff"
+      ]
+    },
+    {
+      "id": "connected-intake",
+      "name": "Saved invoice batch and source inbox",
+      "authority": [
+        "tools/bi-prototype/preview/invoice-batch.js",
+        "tools/bi-prototype/preview/batch-rules.js",
+        "tools/bi-prototype/preview/document-inbox.js",
+        "tools/bi-prototype/preview/inbox-context.js",
+        "tools/bi-prototype/preview/inbox-receipts.js",
+        "tools/bi-prototype/preview/invoice-trail.js"
+      ],
+      "scope": "Standalone invoice preview and staged file evidence tied to an explicitly captured purchasing journal.",
+      "scenarios": [
+        "Guided source-file examples",
+        "Captured current purchasing source"
+      ],
+      "grain": "Source file fingerprint, source invoice/version/line, scoped PO/receipt match.",
+      "measures": [
+        "Quantities by unit and USD integer cents",
+        "Owned hold and posting status"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "purchasing"
+      ],
+      "dependencies": [
+        "lakeside-workflow"
+      ],
+      "controls": [
+        "Local files, source selection, capture, preview and authorized staging",
+        "Invoice trail uses the exact saved document"
+      ]
+    },
+    {
+      "id": "dated-cohort",
+      "name": "Dated financial trends",
+      "authority": [
+        "tools/bi-prototype/preview/business-time-data.js",
+        "tools/bi-prototype/preview/business-time-rules.js",
+        "tools/bi-prototype/preview/business-trends.js"
+      ],
+      "scope": "Independent fictional period and event cohort. No automatic journal join.",
+      "scenarios": [
+        "90-day fictional cohort"
+      ],
+      "grain": "Dated business event, invoice allocation, cutoff balance or owned hold.",
+      "measures": [
+        "USD integer cents; posted/paid flows and cutoff balances",
+        "Days in aging buckets, with unknown due dates kept visible"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [],
+      "dependencies": [],
+      "controls": [
+        "from and asOf dates",
+        "Worker-backed report filters and evidence"
+      ]
+    },
+    {
+      "id": "finance-examples",
+      "name": "Independent financial control examples",
+      "authority": [
+        "tools/bi-prototype/preview/coding-rules.js",
+        "tools/bi-prototype/preview/erp-rules.js",
+        "tools/bi-prototype/preview/invoice-rules.js",
+        "tools/bi-prototype/preview/data-methods-model.js"
+      ],
+      "scope": "Guided coding, invoice sorting and focused ERP controls. The methods view can explicitly inspect a current purchasing snapshot.",
+      "scenarios": [
+        "SYN-MASTER-1 reference policy",
+        "Separate seeded ERP and invoice examples"
+      ],
+      "grain": "Item/work-purpose rule, PO allocation or invoice line.",
+      "measures": [
+        "USD integer cents and control states",
+        "Data quality and lineage checks"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "purchasing"
+      ],
+      "dependencies": [
+        "lakeside-workflow"
+      ],
+      "controls": [
+        "Owner filters and policy choices",
+        "Methods source=current selector; read-only"
+      ]
+    },
+    {
+      "id": "p2p-research",
+      "name": "Historical public P2P research",
+      "authority": [
+        "tools/bi-prototype/preview/p2p-data.js",
+        "tools/bi-prototype/preview/index.html"
+      ],
+      "scope": "BPI Challenge 2019 attributed historical process data. Separate from all fictional enterprise records.",
+      "scenarios": [
+        "BPI Challenge 2019 (CC BY 4.0)"
+      ],
+      "grain": "Historical purchase-order case and events.",
+      "measures": [
+        "Observed timing, process paths and policy cohorts"
+      ],
+      "siteId": null,
+      "mapping": "external-research",
+      "journals": [],
+      "dependencies": [],
+      "controls": [
+        "Historical source filters, case timeline and methods"
+      ]
+    },
+    {
+      "id": "hub-services",
+      "name": "Plant directory, facilities service intake and leak response",
+      "authority": [
+        "scripts/operations-data.js",
+        "scripts/operations-systems.js",
+        "scripts/workflow-contracts.js",
+        "scripts/workflow-recreations.js"
+      ],
+      "scope": "Independent operational examples. Service and leak records have separate example scopes.",
+      "scenarios": [
+        "Directory and service queues",
+        "Leak map and response scenario"
+      ],
+      "grain": "Directory entry, service request, map cell or leak response step.",
+      "measures": [
+        "Request state and ownership",
+        "Fictional leak coordinates and status"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "App directory / admin views",
+        "Location selection, triage, response and queue transitions"
+      ]
+    },
+    {
+      "id": "training-safety",
+      "name": "Toolbox Talks, EHS and compliance",
+      "authority": [
+        "scripts/workflow-contracts.js",
+        "scripts/workflow-recreations.js",
+        "scripts/operations-data.js",
+        "demos/compliance-workflow/demo-data.js"
+      ],
+      "scope": "Independent safety learning, control and compliance demonstrations without shared staff or schedule.",
+      "scenarios": [
+        "Bilingual Toolbox Talks topic fixtures",
+        "EHS control examples",
+        "Compliance base and occurrence scenarios"
+      ],
+      "grain": "Training attempt, EHS record, recurring requirement or occurrence.",
+      "measures": [
+        "Three distinct scopes: quiz scores, control exceptions and completion evidence"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Topic, quiz and snapshot",
+        "EHS role and control state",
+        "Occurrence ownership, completion and reminder"
+      ]
+    },
+    {
+      "id": "ladder",
+      "name": "Ladder inspection",
+      "authority": [
+        "demos/ladder-inspection/demo-data.js",
+        "demos/ladder-inspection/demo.js"
+      ],
+      "scope": "Independent synthetic ladder and inspection register. No asset mapping inferred.",
+      "scenarios": [
+        "Synthetic LAD-* register"
+      ],
+      "grain": "Asset, department/month inspection occurrence, defect and disposition.",
+      "measures": [
+        "Found/not found, inspection and corrective state"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "QR asset lookup or manual found/not found",
+        "Inspection checklist and corrective history"
+      ]
+    },
+    {
+      "id": "kanban",
+      "name": "Digital Kanban",
+      "authority": [
+        "demos/digital-kanban/demo-data.js",
+        "demos/digital-kanban/demo.js"
+      ],
+      "scope": "Independent point-of-use materials example. No inventory or PO join to Lakeside.",
+      "scenarios": [
+        "Independent stock points and refill requests"
+      ],
+      "grain": "Stock point/item, composite open request and refill occurrence.",
+      "measures": [
+        "Request and refill state"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "QR and item route selection",
+        "Requester/restocker actions and independent queue"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Electrical usage",
+      "authority": [
+        "scripts/operations-data.js",
+        "scripts/operations-systems.js"
+      ],
+      "scope": "Independent electrical intervals. Meters have no mapping to the hall or fleet.",
+      "scenarios": [
+        "September 2026: 28 days of half-hour synthetic data"
+      ],
+      "grain": "Meter interval, shift/day roll-up.",
+      "measures": [
+        "kWh energy consumption, interval peak and comparisons"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Date, interval, metric and group selection"
+      ]
+    },
+    {
+      "id": "fleet",
+      "name": "Forklift fleet",
+      "authority": [
+        "scripts/operations-data.js",
+        "scripts/operations-systems.js"
+      ],
+      "scope": "Independent 24-vehicle synthetic fleet snapshot. No mapping to workplace or plant energy records.",
+      "scenarios": [
+        "24 synthetic TRK-* entries"
+      ],
+      "grain": "Vehicle and battery/service snapshot.",
+      "measures": [
+        "Vehicle state and model score; scoped capex examples"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Asset selection and replacement inputs"
+      ]
+    },
+    {
+      "id": "cmms",
+      "name": "CMMS lifecycle",
+      "authority": [
+        "demos/cmms-lifecycle/demo-data.js",
+        "demos/cmms-lifecycle/demo.js"
+      ],
+      "scope": "Independent preventive-maintenance demonstration, separate from the Lakeside work journal.",
+      "scenarios": [
+        "Versioned PM plan fixtures"
+      ],
+      "grain": "Asset, PM plan version, occurrence, evidence and disposition.",
+      "measures": [
+        "Completion tests and modeled labor capacity"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Asset, plan, technician, threshold checks and supervisor disposition"
+      ]
+    },
+    {
+      "id": "connected-operations",
+      "name": "Connected operations example",
+      "authority": [
+        "demos/connected-operations/demo-data.js",
+        "demos/connected-operations/demo-rules.js"
+      ],
+      "scope": "Independent events, workflow actions and report sharing within one simulation.",
+      "scenarios": [
+        "Local connected-operations scenario"
+      ],
+      "grain": "Local incident or action and its related report row.",
+      "measures": [
+        "Owned event/action state and report counts"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Event selection, response, handoff and report tabs"
+      ]
+    },
+    {
+      "id": "building-operations",
+      "name": "Building operations",
+      "authority": [
+        "demos/building-operations/demo-data.js",
+        "demos/building-operations/demo.js"
+      ],
+      "scope": "Independent building schematic and request lifecycle. No mapping to Larkspur floor IDs.",
+      "scenarios": [
+        "Fictional building control states"
+      ],
+      "grain": "Zone, incident and local work request.",
+      "measures": [
+        "System status and allowed lifecycle transitions"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Zone, system and request selections"
+      ]
+    },
+    {
+      "id": "telemetry",
+      "name": "Telemetry explorer",
+      "authority": [
+        "demos/telemetry-explorer/demo-data.js",
+        "demos/telemetry-explorer/demo.js"
+      ],
+      "scope": "Independent synthetic telemetry comparison. No mapping to Lakeside observation IDs.",
+      "scenarios": [
+        "Synthetic facility telemetry fixture"
+      ],
+      "grain": "Timestamped signal or reading, with range and comparison.",
+      "measures": [
+        "Signal-specific units and data quality"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Signal, range and comparison controls"
+      ]
+    },
+    {
+      "id": "strategy",
+      "name": "Smart Factory strategy",
+      "authority": [
+        "demos/smart-factory-roadmap/demo-data.js",
+        "demos/smart-factory-roadmap/demo.js",
+        "smart-factory/index.html"
+      ],
+      "scope": "Three independent transformation profiles. Maturity scores have no enterprise or site identity.",
+      "scenarios": [
+        "Three fictional plant profiles across eight domains"
+      ],
+      "grain": "Plant profile, domain evidence, readiness and roadmap decision.",
+      "measures": [
+        "Scenario-specific maturity and gates"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Plant profile, domain evidence and roadmap sequencing"
+      ]
+    },
+    {
+      "id": "capital",
+      "name": "Capital and facilities decisions",
+      "authority": [
+        "work/repair-or-replace/capital-model.js",
+        "work/facilities-decision-support/decision-lab.js"
+      ],
+      "scope": "Separate financial decision models. No consolidation of cash flow, operating metrics or headcount.",
+      "scenarios": [
+        "Independent repair/replace and facilities decision examples"
+      ],
+      "grain": "Option, year, cost input or infrastructure constraint.",
+      "measures": [
+        "USD scenario cost / present value",
+        "Downtime and assumption sensitivities"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Workbench anchors, editable inputs and decision sensitivity"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "family": "portfolio",
+      "url": "404.html"
+    },
+    {
+      "family": "portfolio",
+      "url": "about/"
+    },
+    {
+      "family": "portfolio",
+      "url": "approach/"
+    },
+    {
+      "family": "portfolio",
+      "url": "demos/"
+    },
+    {
+      "family": "portfolio",
+      "url": ""
+    },
+    {
+      "family": "portfolio",
+      "url": "resume/"
+    },
+    {
+      "family": "portfolio",
+      "url": "work/"
+    },
+    {
+      "family": "portfolio",
+      "url": "work/facilities-digital-operations/"
+    },
+    {
+      "family": "enterprise",
+      "url": "enterprise/"
+    },
+    {
+      "family": "facility-model",
+      "url": "work/industrial-facility/"
+    },
+    {
+      "family": "facility-model",
+      "url": "work/facility-utility-tracing/"
+    },
+    {
+      "family": "workplace",
+      "url": "work/workplace-planning/"
+    },
+    {
+      "family": "workplace",
+      "url": "work/workplace-planning/studio.html"
+    },
+    {
+      "family": "lakeside-workflow",
+      "url": "business-intelligence/"
+    },
+    {
+      "family": "lakeside-workflow",
+      "url": "business-intelligence/machine-intelligence.html"
+    },
+    {
+      "family": "lakeside-workflow",
+      "url": "business-intelligence/connected-journey.html"
+    },
+    {
+      "family": "lakeside-workflow",
+      "url": "business-intelligence/business-report.html"
+    },
+    {
+      "family": "lakeside-workflow",
+      "url": "business-intelligence/work-execution.html"
+    },
+    {
+      "family": "lakeside-workflow",
+      "url": "business-intelligence/management-overview.html"
+    },
+    {
+      "family": "connected-finance",
+      "url": "business-intelligence/finance-resolution.html"
+    },
+    {
+      "family": "connected-finance",
+      "url": "business-intelligence/policy-review.html"
+    },
+    {
+      "family": "connected-intake",
+      "url": "business-intelligence/document-inbox.html"
+    },
+    {
+      "family": "connected-intake",
+      "url": "business-intelligence/invoice-batch.html"
+    },
+    {
+      "family": "dated-cohort",
+      "url": "business-intelligence/business-trends.html"
+    },
+    {
+      "family": "finance-examples",
+      "url": "business-intelligence/data-and-methods.html"
+    },
+    {
+      "family": "finance-examples",
+      "url": "business-intelligence/erp-controls.html"
+    },
+    {
+      "family": "finance-examples",
+      "url": "business-intelligence/guided-entry.html"
+    },
+    {
+      "family": "finance-examples",
+      "url": "business-intelligence/invoice-intake.html"
+    },
+    {
+      "family": "p2p-research",
+      "url": "business-intelligence/historical-analysis.html"
+    },
+    {
+      "family": "hub-services",
+      "url": "demos/plant-operations-hub/"
+    },
+    {
+      "family": "hub-services",
+      "url": "demos/service-intake/"
+    },
+    {
+      "family": "hub-services",
+      "url": "demos/facility-leaks/"
+    },
+    {
+      "family": "training-safety",
+      "url": "demos/toolbox-talks/"
+    },
+    {
+      "family": "training-safety",
+      "url": "demos/ehs-control/"
+    },
+    {
+      "family": "training-safety",
+      "url": "demos/compliance-workflow/"
+    },
+    {
+      "family": "training-safety",
+      "url": "work/compliance-automation/"
+    },
+    {
+      "family": "training-safety",
+      "url": "work/toolbox-talks/"
+    },
+    {
+      "family": "ladder",
+      "url": "demos/ladder-inspection/"
+    },
+    {
+      "family": "ladder",
+      "url": "work/ladder-inspection/"
+    },
+    {
+      "family": "kanban",
+      "url": "demos/digital-kanban/"
+    },
+    {
+      "family": "kanban",
+      "url": "work/digital-kanban/"
+    },
+    {
+      "family": "energy",
+      "url": "demos/electrical-analytics/"
+    },
+    {
+      "family": "energy",
+      "url": "work/telemetry-energy/"
+    },
+    {
+      "family": "fleet",
+      "url": "demos/forklift-fleet/"
+    },
+    {
+      "family": "cmms",
+      "url": "demos/cmms-lifecycle/"
+    },
+    {
+      "family": "connected-operations",
+      "url": "demos/connected-operations/"
+    },
+    {
+      "family": "building-operations",
+      "url": "demos/building-operations/"
+    },
+    {
+      "family": "telemetry",
+      "url": "demos/telemetry-explorer/"
+    },
+    {
+      "family": "strategy",
+      "url": "demos/smart-factory-roadmap/"
+    },
+    {
+      "family": "strategy",
+      "url": "smart-factory/"
+    },
+    {
+      "family": "capital",
+      "url": "work/facilities-decision-support/"
+    },
+    {
+      "family": "capital",
+      "url": "work/repair-or-replace/"
+    }
+  ],
+  "journals": [
+    {
+      "id": "maintenance",
+      "type": "sessionStorage",
+      "key": "portfolio-phase2-machines-v1",
+      "owner": "tools/bi-prototype/preview/machine-rules.js",
+      "writes": "Native reviewed condition/release or recovery controls."
+    },
+    {
+      "id": "purchasing",
+      "type": "sessionStorage",
+      "key": "portfolio-phase2-connected-v1",
+      "owner": "tools/bi-prototype/preview/journey-rules.js",
+      "writes": "Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery."
+    },
+    {
+      "id": "work",
+      "type": "sessionStorage",
+      "key": "portfolio-phase2-work-v1",
+      "owner": "tools/bi-prototype/preview/work-rules.js",
+      "writes": "Native performance, verifier and recovery controls."
+    },
+    {
+      "id": "workplace-memory",
+      "type": "memory",
+      "key": null,
+      "owner": "work/workplace-planning/editor.js",
+      "writes": "Own session drafts/history. Portable layout/1 files allow explicit recovery."
+    },
+    {
+      "id": "demo-memory",
+      "type": "memory",
+      "key": null,
+      "owner": "README.md",
+      "writes": "Independent route-local examples. No shared operational journal."
+    },
+    {
+      "id": "theme",
+      "type": "localStorage",
+      "key": "portfolio-theme",
+      "owner": "scripts/app.js",
+      "writes": "Explicit appearance preference only."
+    }
+  ],
+  "levels": {
+    "independent": {
+      "label": "Independent example",
+      "meaning": "An independent scenario with its own data and scope."
+    },
+    "contextual": {
+      "label": "Contextual navigation",
+      "meaning": "Opens a native app or evidence view. Following a link leaves operational records untouched."
+    },
+    "reference": {
+      "label": "Shared reference",
+      "meaning": "Stable catalog identifiers point to named local records. The source app owns its data."
+    },
+    "governed": {
+      "label": "Governed handoff",
+      "meaning": "The native app checks role, context and a correlated command before a record changes."
+    },
+    "reconciled": {
+      "label": "Reconciled reporting",
+      "meaning": "The native evidence view uses declared grains, time scope and source lineage."
+    }
+  },
+  "workflow": {
+    "id": "aster-enterprise:lakeside-pump-workflow",
+    "siteId": "aster-enterprise:lakeside",
+    "start": {
+      "url": "business-intelligence/machine-intelligence.html",
+      "label": "Start at the pump condition"
+    },
+    "review": {
+      "url": "business-intelligence/management-overview.html?review=1#management-review-guide",
+      "label": "Review a completed example"
+    },
+    "methods": {
+      "url": "business-intelligence/data-and-methods.html?source=current",
+      "label": "Inspect source records and methods"
+    },
+    "steps": [
+      {
+        "label": "Review the condition",
+        "url": "business-intelligence/machine-intelligence.html#condition-review",
+        "level": "contextual",
+        "text": "Review qualified observations for PUMP-04 and release the case under maintenance policy."
+      },
+      {
+        "label": "Approve and buy",
+        "url": "business-intelligence/connected-journey.html#journey-heading",
+        "level": "governed",
+        "text": "Stage the linked request. Approval, receipt, invoice posting and payment are separate controls."
+      },
+      {
+        "label": "Explain the cost",
+        "url": "business-intelligence/business-report.html?source=current&measure=paid#financial-heading",
+        "level": "reconciled",
+        "text": "Trace paid amounts back to the purchase record and its source allocations."
+      },
+      {
+        "label": "Perform and verify",
+        "url": "business-intelligence/work-execution.html",
+        "level": "governed",
+        "text": "Record accepted materials and work, then verify through a separate role."
+      },
+      {
+        "label": "Inspect management evidence",
+        "url": "business-intelligence/management-overview.html?source=current#work-heading",
+        "level": "reconciled",
+        "text": "Compare the latest verification with its captured source journals."
+      }
+    ]
+  },
+  "roles": [
+    {
+      "name": "Leadership",
+      "task": "Review spend and work evidence",
+      "url": "business-intelligence/management-overview.html?review=1#management-review-guide"
+    },
+    {
+      "name": "Facilities & workplace",
+      "task": "Compare floor plans and capacity",
+      "url": "work/workplace-planning/studio.html#workspace"
+    },
+    {
+      "name": "Reliability & maintenance",
+      "task": "Investigate a machine condition",
+      "url": "business-intelligence/machine-intelligence.html"
+    },
+    {
+      "name": "Purchasing & finance",
+      "task": "Review the requisition trail",
+      "url": "business-intelligence/connected-journey.html#journey-heading"
+    },
+    {
+      "name": "Frontline & safety",
+      "task": "Find independent operations tools",
+      "url": "demos/plant-operations-hub/"
+    },
+    {
+      "name": "Transformation",
+      "task": "Evaluate a Smart Factory pilot",
+      "url": "smart-factory/"
+    }
+  ],
+  "policy": "Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable."
+}
