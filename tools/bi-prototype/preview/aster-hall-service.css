@@ -18,7 +18,17 @@
 }
 .hall-service button:enabled:hover { border-color: var(--brand-accent); background: var(--brand-tint); cursor: pointer; }
 .hall-service button:disabled { color: var(--brand-muted); background: var(--brand-surface); }
-.hall-service select { background: var(--brand-raised); color: var(--brand-ink); }
-.hall-service button:focus-visible, .hall-service summary:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.hall-role-control { display: inline-flex; position: relative; max-width: 100%; vertical-align: middle; }
+.hall-role-control::after {
+  position: absolute; inset-inline-end: .75em; top: 50%; transform: translateY(-65%) rotate(45deg);
+  width: .42em; height: .42em; border: solid currentColor; border-width: 0 2px 2px 0;
+  content: ""; pointer-events: none;
+}
+#hall-role {
+  -webkit-appearance: none; appearance: none;
+  border: 1px solid var(--brand-control-line); border-radius: .35rem; padding: .4rem 1.8rem .4rem .6rem;
+  background: var(--brand-raised); color: var(--brand-ink); font: inherit;
+}
+.hall-service button:focus-visible, .hall-service summary:focus-visible, #hall-role:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 #hall-preview { width: min(34rem, calc(100% - 2rem)); border: 1px solid var(--brand-line); border-radius: .6rem; padding: 1.25rem; background: var(--brand-raised); color: var(--brand-ink); }
 #hall-preview::backdrop { background: rgb(0 0 0 / .55); }

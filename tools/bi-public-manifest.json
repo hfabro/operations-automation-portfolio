@@ -116,14 +116,14 @@
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.css",
       "output": "business-intelligence/aster-hall-service.css",
-      "sourceSha256": "3fc1c4065babfc1a983105816e48d8332299b1338ab68987c1efeea785916d11",
-      "sha256": "3fc1c4065babfc1a983105816e48d8332299b1338ab68987c1efeea785916d11"
+      "sourceSha256": "93e7b7b854bdd8edb4200c785eb7a80ef3310028a92764f3816ee519806de1de",
+      "sha256": "93e7b7b854bdd8edb4200c785eb7a80ef3310028a92764f3816ee519806de1de"
     },
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.html",
       "output": "business-intelligence/aster-hall-service.html",
-      "sourceSha256": "0b56c6b95f181cd2eb988d8f9dbc2c1178edb19abc97dfc027e7b2496489f524",
-      "sha256": "0758e36f32b3d7c840f3a8504a92dc2b49b0bd03f3aa787d1ebbd8af9a5e264c"
+      "sourceSha256": "d6b74e547df32ac4120d6debe0608704fd8025d7bf40f321a5f860ca2a2dd45c",
+      "sha256": "cb3a436fe0d7713d1814e43d10f061fa449aae07fd8cea04f6ee258a558f6e61"
     },
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.js",
