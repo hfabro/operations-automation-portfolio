@@ -31,12 +31,21 @@
     <h1>CA-01 compressor service</h1>
     <p>Review the temperature watch, follow the purchase through receipt and payment, then verify the fictional service work independently.</p>
     <p><a href="../../../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a> · <a href="../../../enterprise/">Aster Works overview</a></p>
-    <label for="hall-role">Demonstration role</label>
-    <span class="hall-role-control"><select id="hall-role">
-      <option>Maintenance reviewer</option><option>Requester</option><option>Purchasing approver</option>
-      <option>Receiving</option><option>AP</option><option>Payment approver</option><option>Treasury</option>
-      <option>Service technician</option><option>Maintenance verifier</option>
-    </select></span>
+    <details class="hall-role-control">
+      <summary>Demonstration role · <span id="hall-role-label">Maintenance reviewer</span></summary>
+      <fieldset id="hall-role">
+        <legend>Choose a simulated role</legend>
+        <label><input type="radio" name="hall-role" value="Maintenance reviewer" checked> Maintenance reviewer</label>
+        <label><input type="radio" name="hall-role" value="Requester"> Requester</label>
+        <label><input type="radio" name="hall-role" value="Purchasing approver"> Purchasing approver</label>
+        <label><input type="radio" name="hall-role" value="Receiving"> Receiving</label>
+        <label><input type="radio" name="hall-role" value="AP"> AP</label>
+        <label><input type="radio" name="hall-role" value="Payment approver"> Payment approver</label>
+        <label><input type="radio" name="hall-role" value="Treasury"> Treasury</label>
+        <label><input type="radio" name="hall-role" value="Service technician"> Service technician</label>
+        <label><input type="radio" name="hall-role" value="Maintenance verifier"> Maintenance verifier</label>
+      </fieldset>
+    </details>
     <p id="hall-status" role="status">Loading the service workspace.</p>
     <p id="hall-next"></p>
     <nav class="hall-actions" aria-label="CA-01 case sections">

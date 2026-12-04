@@ -15,6 +15,7 @@
     return node;
   }
 
+  const currentRole = () => get('hall-role').querySelector('input:checked').value;
   function render() {
     const state = current.state;
     if (!state) return;
@@ -40,7 +41,8 @@
     put('hall-observations', observations.length ? observations.map(row =>
       row.id + ' · ' + row.at.slice(0, 16).replace('T', ' ') + ' UTC · ' + row.celsius + ' °C · ' + row.quality + ' · ' + row.operatingState
     ).join(' / ') : 'Post-work observations appear after the technician records a work version.');
-    const actor = get('hall-role').value;
+    const actor = currentRole();
+    put('hall-role-label', actor);
     for (const button of actions) {
       const action = button.dataset.action;
       button.disabled = actor !== S.roles[action] || !S.available(state, action);
@@ -69,7 +71,7 @@
       const action = button.dataset.action;
       const work = current.state.work.at(-1);
       const observations = work && S.workEvidence[work.version - 1].samples.map(row => row.id);
-      const preview = S.preview(current.state, action, get('hall-role').value, observations);
+      const preview = S.preview(current.state, action, currentRole(), observations);
       pending = { command: preview.command };
       const mapping = preview.mapping.coding;
       const facts = {

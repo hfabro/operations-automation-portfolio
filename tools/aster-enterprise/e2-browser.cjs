@@ -52,7 +52,13 @@ async function journey(browser) {
   assert.deepEqual(await stored(), [null,null,null,null]);
   await page.evaluate(ids => ids.forEach((id,i) => sessionStorage.setItem(id, 'preserved-' + i)), legacy);
   const action = id => page.locator('[data-action="'+id+'"]');
-  const role = name => page.locator('#hall-role').selectOption(name);
+  const role = async name => {
+    const summary = page.locator('.hall-role-control summary');
+    await summary.press('Enter');
+    await page.getByRole('radio', {name, exact:true}).check();
+    assert.equal(await page.locator('#hall-role-label').innerText(),name);
+    await summary.tap();
+  };
   async function confirm(id, actor) {
     await role(actor);
     await action(id).tap();
@@ -115,6 +121,8 @@ async function journey(browser) {
   assert.match(await status.innerText(), /Verified work items\s+1/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
   if (axePath) {
+    await page.locator('.hall-role-control summary').press('Enter');
+    await page.getByRole('radio', {name:'Maintenance reviewer', exact:true}).waitFor();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForFunction(() => window.scrollY === 0);
     await page.evaluate(await readFile(axePath,'utf8'));
