@@ -36,7 +36,7 @@ const span = (name, value) => '<div><dt>' + esc(name) + '</dt><dd>' + esc(value)
 let analysis;
 let selected;
 let zoneId = 'commons';
-const editor = createEditor({ onLayout: showLayout, onZone: showZone, access });
+const editor = createEditor({ onLayout: showLayout, onZone: showZone, getFocus: () => zoneId, access });
 
 function statement() {
   if (!analysis.next) return { action: 'Revise the brief', reason: 'Every option fails at least one mandatory gate.' };
@@ -47,17 +47,38 @@ function statement() {
       : 'This option clears the recorded model gates. Project approval still requires the responsible authority.' };
 }
 
-function showZone(value) {
+function showZone(value, refreshScene = true) {
+  const architecture = selected.architecture;
+  const feature = value === 'divider' && architecture?.topology.divider
+    ? ['Editable divider', span('Position', architecture.topology.divider.xMm + ' mm X') +
+        span('Dimensions', '120 mm thick · 2700 mm nominal height')]
+    : value === 'divider-opening' && architecture?.internalOpening
+      ? ['Internal divider opening', span('Position', architecture.internalOpening.top + ' mm Y') +
+          span('Width', architecture.topology.divider.opening.widthMm + ' mm')] : null;
+  if (feature) {
+    zoneId = zoneControl.value = value;
+    highlightPlanFocus();
+    html('zone-detail', span('Feature', feature[0]) + feature[1]);
+    if (refreshScene) editor.paintScene();
+    return;
+  }
   const zone = selected.spaces.find(s => s.id === value) ?? selected.spaces.find(s => s.id === 'commons');
   zoneId = zone.id;
   zoneControl.value = zone.id;
-  for (const group of map.querySelectorAll('[data-zone]')) group.classList.toggle('selected-zone', group.dataset.zone === zone.id);
+  highlightPlanFocus();
   html('zone-detail', [
     span('Use', labels[zone.kind]), span('Dimensions', dims(zone)), span('Area', n(zone.area) + ' m²'),
     span('Seats', zone.capacity ? zone.capacity + (zone.kind === 'meeting' ? ' meeting' : ' desks') : 'None'),
     span('Access', access(zone)),
     span('Concept entry', zone.door ? (zone.doorEdge === 'north' ? 'North' : 'South') + ' · ' + n(zone.door.width) + ' m' : 'No modeled door')
   ].join(''));
+  if (refreshScene) editor.paintScene();
+}
+
+function highlightPlanFocus() {
+  for (const group of map.querySelectorAll('[data-zone], [data-architecture-focus]')) {
+    group.classList.toggle('selected-zone', (group.dataset.architectureFocus ?? group.dataset.zone) === zoneId);
+  }
 }
 
 function draw(layout, target = map, highlighted = new Set()) {
@@ -103,14 +124,14 @@ function draw(layout, target = map, highlighted = new Set()) {
   const bottom = 'M0 ' + (depth + 1.2) + 'v1 M0 ' + (depth + 1.7) + 'H' + width +
     ' M' + width + ' ' + (depth + 1.2) + 'v1';
   const solids = layout.architecture?.partitionSolids.map(solid =>
-    '<rect class="architecture-divider" x="' + solid.left / 1000 + '" y="' + solid.top / 1000 +
+    '<rect class="architecture-divider" data-architecture-focus="divider" x="' + solid.left / 1000 + '" y="' + solid.top / 1000 +
     '" width="' + (solid.right - solid.left) / 1000 + '" height="' + (solid.bottom - solid.top) / 1000 + '"/>').join('') ?? '';
   const openings = layout.architecture?.topology.spineOpenings.map(door =>
     '<line class="zone-door architecture-opening" x1="' + door.startXMm / 1000 + '" y1="16" x2="' +
     (door.startXMm + door.widthMm) / 1000 + '" y2="16"/>').join('') ?? '';
   const internal = layout.architecture?.internalOpening;
   const gap = internal ? '<line class="zone-door architecture-opening" data-opening="' + internal.id +
-    '" x1="' + (internal.left + internal.right) / 2000 + '" x2="' + (internal.left + internal.right) / 2000 +
+    '" data-architecture-focus="divider-opening" x1="' + (internal.left + internal.right) / 2000 + '" x2="' + (internal.left + internal.right) / 2000 +
     '" y1="' + internal.top / 1000 + '" y2="' + internal.bottom / 1000 + '"><title>Internal divider opening</title></line>' : '';
   target.innerHTML = zoneShapes + solids + openings + gap + '<path class="map-dimension" d="' + left + ' ' + bottom +
     '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
@@ -126,11 +147,14 @@ function showLayout(id) {
   draw(selected);
   put('floor-caption', selected.label + ' · ' + selected.revision + ' · ' + n(selected.gross) +
     ' m² gross · Select an object here or in the Furniture editor.');
-  put('scene-caption', selected.base ? 'Draft geometry · editable meeting and support furniture. Walls are illustrative.' :
+  put('scene-caption', selected.architecture ? 'Reconfigure architecture · Conceptual wall heights and unpriced openings.' : selected.base ? 'Draft geometry · editable meeting and support furniture. Walls are illustrative.' :
     'Architectural concept · wall heights and room furnishings are illustrative.');
   put('layout-note', selected.note);
-  zoneControl.innerHTML = options(selected.spaces.map(s => ({ id: s.id, label: s.name })));
-  showZone(zoneId);
+  const focusChoices = selected.spaces.map(s => ({ id: s.id, label: s.name }));
+  if (selected.topology?.divider) focusChoices.push({ id: 'divider', label: 'Editable divider' });
+  if (selected.architecture?.internalOpening) focusChoices.push({ id: 'divider-opening', label: 'Internal divider opening' });
+  zoneControl.innerHTML = options(focusChoices);
+  showZone(zoneId, false);
   html('zone-table', table('Zone dimensions and access', ['Zone', 'Dimensions', 'Area', 'Access'],
     selected.spaces.map(s => [s.name, dims(s), n(s.area) + ' m²', access(s)])));
   put('gate-scope', selected.label + ' · ' + selected.revision + ' · Planning criteria ' + fixture.criteria.revision);

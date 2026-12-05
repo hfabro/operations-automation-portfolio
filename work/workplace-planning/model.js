@@ -199,7 +199,8 @@ export function evaluateDraft(f, analysis, draft) {
     inheritedSeats + ' seats. Concept minimum ' + f.criteria.meetingRooms + ' rooms and ' + f.criteria.meetingSeats +
     ' chairs. Occupancy, privacy and acoustics require review.');
   return assess({ ...context, spaces, financial: null, topology: geometry.topology,
-    editablePartitionSolids: floor.editablePartitionSolids, architecture: { ...geometry, rooms, meetingSeats, inheritedSeats }
+    editablePartitionSolids: floor.editablePartitionSolids, editablePartitionApproaches: floor.editablePartitionApproaches,
+    architecture: { ...geometry, rooms, meetingSeats, inheritedSeats }
   }, analysis.demand, entries);
 }
 

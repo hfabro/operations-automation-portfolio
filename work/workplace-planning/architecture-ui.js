@@ -141,7 +141,7 @@ export function connectArchitecture({ editor, snapshot, draw }) {
     get('architecture-controls').hidden = (layout.base ?? layout).id !== 'reconfigure';
     opener.textContent = layout.topology ? 'Edit partition and openings' : 'Create architectural alternative';
     if (layout.topology) {
-      get('architecture-scope').textContent = 'Architecture is editable in Plan. Review the modeled geometry and chair supply. Cost and specialist acceptance remain unresolved.';
+      get('architecture-scope').textContent = 'Edit architecture with numeric preview. Review the same modeled geometry in Plan and 3D. Cost and specialist acceptance remain unresolved.';
     } else {
       get('architecture-scope').textContent = 'Use Plan to edit the Reconfigure meeting divider, internal opening and spine openings. Activation replaces the inherited seat evidence with modeled chairs and leaves costs unresolved.';
     }

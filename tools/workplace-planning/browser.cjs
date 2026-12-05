@@ -197,7 +197,7 @@ async function main() {
       : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
     const browser = await playwright[engine].launch(config);
     try {
-      await verifyS2Plan(browser, base + studio, audit);
+      await verifyS2Plan(browser, base + studio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
       await layouts(browser);
       await discovery(browser);
       await editor.fallback(browser, base + studio);

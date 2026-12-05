@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
 
-module.exports = async function verifyS2Plan(browser, url, audit) {
+module.exports = async function verifyS2Plan(browser, url, audit, requireGpu = false) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true });
   const page = await context.newPage();
   const faults = [];
@@ -47,7 +47,7 @@ module.exports = async function verifyS2Plan(browser, url, audit) {
     const first = await layout();
     assert.match(first, /^draft-/);
     assert.equal(await divider().getAttribute('x'), '23.44');
-    assert.equal(await page.locator('#view-3d').isDisabled(), true);
+    assert.equal(await page.locator('#view-3d').isDisabled(), false);
     const original = page.locator('#layout option[value="reconfigure"]');
     assert.equal(await original.count(), 1);
 
@@ -116,6 +116,52 @@ module.exports = async function verifyS2Plan(browser, url, audit) {
     assert.equal(await gap.count(), 1);
     assert.equal(await divider().count(), 2);
     assert.match(await page.locator('#gate-table').innerText(), /0 physical meeting chairs/);
+    if (requireGpu) {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.locator('#view-3d').click();
+      const canvas = page.locator('#spatial-canvas canvas[data-frames]');
+      await canvas.waitFor();
+      assert.equal(await canvas.getAttribute('data-partition-segments'), '2');
+      const scope = page.locator('#zone');
+      await scope.selectOption('meeting-a');
+      assert.equal(await canvas.getAttribute('data-architecture-focus'), 'meeting-a');
+      assert.equal(await page.locator('#floor-plan [data-zone="meeting-a"].selected-zone').count(), 1);
+      await divider().first().click();
+      assert.equal(await scope.inputValue(), 'divider');
+      assert.equal(await canvas.getAttribute('data-architecture-focus'), 'divider');
+      await scope.selectOption('divider-opening');
+      assert.equal(await scope.inputValue(), 'divider-opening');
+      assert.equal(await canvas.getAttribute('data-architecture-focus'), 'divider-opening');
+      await page.locator('#raise-walls').check();
+      assert.equal(await canvas.getAttribute('data-partition-segments'), '2');
+
+      await opener.click();
+      await page.locator('#architecture-internal').uncheck();
+      await stage.click();
+      await confirm.click();
+      assert.equal(await canvas.getAttribute('data-partition-segments'), '1');
+      await page.locator('#undo-layout').click();
+      assert.equal(await canvas.getAttribute('data-partition-segments'), '2');
+      assert.equal(await gap.count(), 1);
+
+      const shellBuilds = await canvas.getAttribute('data-architecture-builds');
+      await page.locator('#furniture-catalog').selectOption('meeting-chair');
+      await page.locator('#add-desk').click();
+      const zone = page.locator('#desk-zone');
+      await zone.selectOption('meeting-a');
+      await page.locator('#desk-x').fill('19000');
+      await page.locator('#desk-y').fill('24000');
+      await page.locator('#apply-desk').click();
+      assert.equal(await page.locator('#floor-plan [data-catalog="meeting-chair"]').count(), 1);
+      assert.equal(await canvas.getAttribute('data-architecture-builds'), shellBuilds);
+      await canvas.evaluate(node => node.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+      assert.equal(await page.locator('#spatial-canvas canvas').count(), 0);
+      assert.equal(await gap.count(), 1);
+      await page.locator('#view-3d').click();
+      await canvas.waitFor();
+      assert.equal(await canvas.getAttribute('data-partition-segments'), '2');
+      console.log('S2 WebGL: cutaway, full-height, Plan focus, geometry undo, furniture invalidation and context recovery passed.');
+    }
     assert.deepEqual(faults, []);
     console.log('S2 Plan: editing, internal opening, undo, redo, v3 download and reload passed.');
   } finally {

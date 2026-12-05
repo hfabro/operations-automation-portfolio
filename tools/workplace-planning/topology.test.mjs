@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fixture } from '../../work/workplace-planning/fixture.js';
 import { evaluate, evaluateDraft } from '../../work/workplace-planning/model.js';
-import { advance, stepHistory, transformGroup } from '../../work/workplace-planning/spatial.js';
+import { advance, placementIssue, stepHistory, transformGroup } from '../../work/workplace-planning/spatial.js';
 import { baselineTopology, confirmArchitecture, previewArchitecture, deriveTopology, normalizeTopology, reconcileTopology, stageTopology }
   from '../../work/workplace-planning/topology.js';
 
@@ -74,6 +74,9 @@ test('Internal opening removes solid footprint and reserves both approaches', ()
   for (const item of [chair('left-edge', 21.865, 23), chair('right-edge', 25.135, 23, 'meeting-b')]) {
     assert.doesNotThrow(() => reconcileTopology(floor, open, [...floor.objects, item]));
   }
+  const activeDraft = evaluateDraft(fixture, analysis, { id: 'opening-test', baseId: floor.id, label: 'Opening',
+    history: { present: { topology: open, objects: floor.objects } } });
+  assert.match(placementIssue(activeDraft, floor.objects, chair('new-chair', 22.5, 23)), /approach to the internal opening/);
   const removed = stageTopology(floor, { topology: open, objects: floor.objects }, merged);
   assert.equal(removed.after.internalOpening, undefined);
   assert.deepEqual(removed.after.partitionApproaches, []);

@@ -12,7 +12,7 @@ const metres = value => Math.round(value * 1000);
 const snap = value => Math.round(value * 20) / 20;
 const option = (id, label) => new Option(label, id);
 
-export function createEditor({ onLayout, onZone, access }) {
+export function createEditor({ onLayout, onZone, getFocus, access }) {
   const map = get('floor-plan');
   const form = get('desk-form');
   const controls = { spaceId: get('desk-zone'), x: get('desk-x'), y: get('desk-y'), rotation: get('desk-rotation') };
@@ -154,7 +154,12 @@ export function createEditor({ onLayout, onZone, access }) {
       })) rect.setAttribute(name, value);
       overlay.append(rect);
     }
-    scene?.update({ layout, selection, selectedIds, ghost, clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
+    paintScene();
+  }
+
+  function paintScene() {
+    scene?.update({ layout, selection, selectedIds, ghost, focus: getFocus(),
+      clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
   }
 
   function refreshUndo() {
@@ -174,8 +179,6 @@ export function createEditor({ onLayout, onZone, access }) {
       if (grouping || !drafts.has(next.id)) setDrag(false);
     }
     layout = next;
-    if (next.topology && (scene || loading)) leaveScene('Architectural drafts use Plan in this checkpoint.');
-    get('view-3d').disabled = !!next.topology;
     const d = draft();
     const state = get('layout-state');
     state.textContent = d ? 'Unsaved session draft · Reload clears drafts.' : 'Built-in layout · Duplicate to edit.';
@@ -434,7 +437,8 @@ export function createEditor({ onLayout, onZone, access }) {
     const matrix = map.getScreenCTM();
     return matrix && new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   }, event => event.target.closest('[data-object]')?.dataset.object, undefined,
-  event => event.target.closest('[data-zone]')?.dataset.zone);
+  event => event.target.closest('[data-architecture-focus], [data-zone]')?.dataset.architectureFocus ??
+    event.target.closest('[data-zone]')?.dataset.zone);
   const cancelPlanGesture = planGesture.cancel;
 
   function setDrag(enabled) {
@@ -462,7 +466,6 @@ export function createEditor({ onLayout, onZone, access }) {
   }
 
   async function toggleScene() {
-    if (layout.topology) return;
     if (scene) return leaveScene();
     if (loading) return leaveScene('3D activation canceled.');
     loading = true;
@@ -475,7 +478,7 @@ export function createEditor({ onLayout, onZone, access }) {
       if (attempt !== generation) return;
       scene = createOfficeScene(get('spatial-canvas'),
         () => leaveScene('3D graphics context was lost. Continue in Plan or choose 3D to reconnect.'));
-      sceneGesture = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation);
+      sceneGesture = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation, scene.zoneAt);
       get('scene-view').hidden = false;
       get('spatial-stage').classList.add('has-scene');
       get('view-plan').setAttribute('aria-pressed', 'false');
@@ -613,7 +616,7 @@ export function createEditor({ onLayout, onZone, access }) {
     return { id: target.id, changed: true };
   }
   return {
-    present, layouts, importDraft, previewPlan, confirmPlan, refreshUndo, find: id => drafts.get(id),
+    present, layouts, importDraft, previewPlan, confirmPlan, refreshUndo, paintScene, find: id => drafts.get(id),
     hasPending: () => !!(pending || ghost || planGesture.active() || sceneGesture?.active()),
     canImport: document => drafts.size < maxDrafts || !!matchingImport(document),
     reset() {
