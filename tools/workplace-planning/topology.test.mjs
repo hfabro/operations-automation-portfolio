@@ -41,6 +41,62 @@ test('Independent square millimetre oracles reconcile baseline, solid move, merg
   assert.equal(stageTopology(floor, restored.present, moved).present, restored.present);
 });
 
+test('Internal opening removes solid footprint and reserves both approaches', () => {
+  const open = { ...moved, divider: { xMm: 23500, opening: { startYMm: 22500, widthMm: 1000 } } };
+  const geometry = deriveTopology(open);
+  assert.deepEqual(geometry.partitionSolids, [
+    { left: 23440, right: 23560, top: 16000, bottom: 22500, heightMm: 2700 },
+    { left: 23440, right: 23560, top: 23500, bottom: 30000, heightMm: 2700 },
+  ]);
+  assert.deepEqual(geometry.rooms.map(room => room.areaAfterPartitionMm2), [90220000, 90220000]);
+  assert.deepEqual([geometry.partitionMm2, geometry.areaAfterPartitionMm2, geometry.shellMm2],
+    [1560000, 180440000, 1200000000]);
+  assert.deepEqual(geometry.partitionApproaches, [
+    { left: 22240, right: 23440, top: 22500, bottom: 23500 },
+    { left: 23560, right: 24760, top: 22500, bottom: 23500 },
+  ]);
+  assert.deepEqual(geometry.edges.at(-1), { openingId: 'divider-opening', from: 'meeting-a', to: 'meeting-b' });
+  assert.equal(geometry.edges.length, 3);
+  assert.throws(() => normalizeTopology(shape(open, [open.spineOpenings[0]])), /each active meeting room/i);
+  for (const [startYMm, widthMm] of [[16199, 900], [28901, 900], [16200.5, 900], [22500, 899], [22500, 1201]]) {
+    assert.throws(() => normalizeTopology({ ...open, divider: { xMm: 23500, opening: { startYMm, widthMm } } }),
+      /whole millimetre|whole-millimetre|setback/);
+  }
+  for (const [startYMm, widthMm] of [[16200, 900], [28600, 1200]]) {
+    assert.doesNotThrow(() => normalizeTopology({ ...open, divider: { xMm: 23500, opening: { startYMm, widthMm } } }));
+  }
+  assert.throws(() => normalizeTopology({ ...merged, opening: open.divider.opening }), /Unexpected/);
+  assert.throws(() => normalizeTopology({ ...open, divider: { xMm: 23500, opening: null } }), /opening width/);
+  for (const item of [chair('left', 22.5, 23), chair('right', 24.5, 23, 'meeting-b')]) {
+    assert.throws(() => stageTopology(floor, { topology: moved, objects: [...floor.objects, item] }, open),
+      /approach to the internal opening/);
+  }
+  for (const item of [chair('left-edge', 21.865, 23), chair('right-edge', 25.135, 23, 'meeting-b')]) {
+    assert.doesNotThrow(() => reconcileTopology(floor, open, [...floor.objects, item]));
+  }
+  const removed = stageTopology(floor, { topology: open, objects: floor.objects }, merged);
+  assert.equal(removed.after.internalOpening, undefined);
+  assert.deepEqual(removed.after.partitionApproaches, []);
+});
+
+test('Internal opening survives canonical v3 exchange and changes the geometry fingerprint', async () => {
+  const { createArchitecturalLayoutDocument: create, readArchitecturalLayoutDocument: read, serializeLayout } =
+    await import('../../work/workplace-planning/exchange.js');
+  const inputs = [floor.id, floor.objects, fixture.scenario, { title: 'Internal opening concept' }];
+  const old = await create(...inputs, moved);
+  const open = { ...moved, divider: { xMm: 23500, opening: { widthMm: 1000, startYMm: 22500 } } };
+  const next = await create(...inputs, open, old);
+  const parsed = await read(serializeLayout(next), hash => hash === old.fingerprint ? old : undefined);
+  assert.equal(parsed.ancestry, 'verified');
+  assert.equal(next.baseFingerprint, old.baseFingerprint);
+  assert.notEqual(next.fingerprint, old.fingerprint);
+  assert.deepEqual(parsed.document.topology, open);
+  assert.equal(serializeLayout(parsed.document), serializeLayout(next));
+  const changed = structuredClone(next);
+  changed.topology.divider.opening.startYMm++;
+  await assert.rejects(() => read(JSON.stringify(changed)), /Content differs/);
+});
+
 test('Door slots, width, endpoint setback, finished divider faces and one per room are enforced', () => {
   const a = door('spine-a', 17200, 900);
   const b = door('spine-b', 28200, 1200);

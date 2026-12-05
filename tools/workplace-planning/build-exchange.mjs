@@ -76,7 +76,10 @@ const propertiesV3 = {
   ...expandedSchema.properties,
   ...consts({ ...identityV3, baseFingerprint: baseV3 }),
   topology: record({
-    divider: { anyOf: [{ type: 'null' }, record({ xMm: integer(20000, 27000) })] },
+    divider: { anyOf: [{ type: 'null' }, record({
+      xMm: integer(20000, 27000),
+      opening: record({ startYMm: integer(16200, 28900), widthMm: integer(900, 1200) })
+    }, ['xMm'])] },
     spineOpenings: { type: 'array', minItems: 1, maxItems: 2, items: record({
       id: { enum: identityV3.lockedContext.structuralProfile.spineOpeningSlots },
       startXMm: integer(17000, 30000), widthMm: integer(900, 1200)

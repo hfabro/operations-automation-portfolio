@@ -1,5 +1,5 @@
 import { fixture } from './fixture.js';
-import { advance, envelope, validateObjects } from './spatial.js';
+import { advance, envelope, stripDepth, validateObjects } from './spatial.js';
 
 // Canonical editable geometry uses integer millimetres. Existing furniture and zone APIs use metres.
 export const topologyRevision = 'larkspur-reconfigure-topology-r1';
@@ -68,8 +68,16 @@ function roomBounds(divider) {
 export function normalizeTopology(input) {
   requireGeometry(exactFields(input, ['divider', 'spineOpenings']), 'Unexpected topology fields.');
   const { divider, spineOpenings } = input;
-  requireGeometry(divider === null || (exactFields(divider, ['xMm']) &&
+  const hasOpening = divider != null && Object.hasOwn(divider, 'opening');
+  requireGeometry(divider === null || (exactFields(divider, hasOpening ? ['xMm', 'opening'] : ['xMm']) &&
     wholeBetween(divider.xMm, 20000, 27000)), 'Set the divider to a whole millimetre from 20000 to 27000.');
+  const opening = hasOpening ? divider.opening : undefined;
+  if (hasOpening) {
+    requireGeometry(exactFields(opening, ['startYMm', 'widthMm']) &&
+      wholeBetween(opening.widthMm, 900, 1200), 'Set the internal opening width to a whole millimetre from 900 to 1200.');
+    requireGeometry(wholeBetween(opening.startYMm, band.top + jambMm, band.bottom - jambMm - opening.widthMm),
+      'The internal opening needs a whole-millimetre position and a 200 mm setback at each divider end.');
+  }
   requireGeometry(Array.isArray(spineOpenings) && spineOpenings.length >= 1 && spineOpenings.length <= 2,
     'Supply one or two spine openings.');
   const seen = new Set();
@@ -95,14 +103,29 @@ export function normalizeTopology(input) {
     'Spine openings must not overlap.');
   requireGeometry(covered.size === bounds.length, 'Each active meeting room needs a spine opening.');
   doors.sort((a, b) => openingIds.indexOf(a.id) - openingIds.indexOf(b.id));
-  return Object.freeze({ divider: divider && Object.freeze({ xMm: divider.xMm }), spineOpenings: Object.freeze(doors) });
+  const normalizedDivider = divider && Object.freeze({ xMm: divider.xMm, ...(opening &&
+    { opening: Object.freeze({ startYMm: opening.startYMm, widthMm: opening.widthMm }) }) });
+  return Object.freeze({ divider: normalizedDivider, spineOpenings: Object.freeze(doors) });
 }
 
 export function deriveTopology(input) {
   const topology = normalizeTopology(input);
   const x = topology.divider?.xMm;
-  const partitionSolids = x === undefined ? [] :
-    [{ ...band, left: x - halfWallMm, right: x + halfWallMm, heightMm: wallHeightMm }];
+  const opening = topology.divider?.opening;
+  const left = x - halfWallMm;
+  const right = x + halfWallMm;
+  const internalOpening = opening && {
+    id: 'divider-opening', left, right, top: opening.startYMm, bottom: opening.startYMm + opening.widthMm
+  };
+  const wall = (top, bottom) => ({ left, right, top, bottom, heightMm: wallHeightMm });
+  const partitionSolids = x === undefined ? [] : internalOpening
+    ? [wall(band.top, internalOpening.top), wall(internalOpening.bottom, band.bottom)]
+    : [wall(band.top, band.bottom)];
+  const approachMm = toMm(stripDepth);
+  const partitionApproaches = internalOpening ? [
+    { left: left - approachMm, right: left, top: internalOpening.top, bottom: internalOpening.bottom },
+    { left: right, right: right + approachMm, top: internalOpening.top, bottom: internalOpening.bottom }
+  ] : [];
   const partitionMm2 = partitionSolids.reduce((area, solid) => area + areaMm2(solid), 0);
   const rooms = roomBounds(topology.divider).map(bounds => {
     const openings = topology.spineOpenings.filter(door => door.startXMm >= bounds.left &&
@@ -114,7 +137,8 @@ export function deriveTopology(input) {
   const edges = rooms.flatMap(room => room.openings.map(opening => ({
     openingId: opening.id, from: 'spine', to: room.id
   })));
-  return { topology, rooms, partitionSolids, edges, partitionMm2,
+  if (internalOpening) edges.push({ openingId: internalOpening.id, from: roomIds[0], to: roomIds[1] });
+  return { topology, rooms, partitionSolids, internalOpening, partitionApproaches, edges, partitionMm2,
     shellMm2: toMm(base.width) * toMm(base.depth), bandMm2: areaMm2(band),
     areaAfterPartitionMm2: areaMm2(band) - partitionMm2 };
 }
@@ -141,7 +165,8 @@ function projectedFloor(floor, geometry) {
   });
   const spaces = floor.spaces.flatMap(space => space.id === roomIds[0] ? meetingSpaces :
     space.id === roomIds[1] ? [] : [space]);
-  return { ...floor, spaces, editablePartitionSolids: geometry.partitionSolids };
+  return { ...floor, spaces, editablePartitionSolids: geometry.partitionSolids,
+    editablePartitionApproaches: geometry.partitionApproaches };
 }
 
 export function reconcileTopology(floor, input, objects) {

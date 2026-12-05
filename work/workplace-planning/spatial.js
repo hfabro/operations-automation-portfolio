@@ -76,6 +76,9 @@ export function placementIssue(floor, objects, candidate) {
   if (floor.editablePartitionSolids?.some(solid => intersects(box, solid))) {
     return 'The clearance envelope intersects the editable partition.';
   }
+  if (floor.editablePartitionApproaches?.some(approach => intersects(box, approach))) {
+    return 'The clearance envelope enters the 1.20 m approach to the internal opening.';
+  }
   const conflict = objects.find(other => other.id !== candidate.id && intersects(box, envelope(other)));
   if (conflict) return 'The clearance envelope overlaps ' + conflict.id + '.';
   if (isWorkstation(candidate)) {

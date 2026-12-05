@@ -473,6 +473,26 @@
                   "type": "integer",
                   "minimum": 20000,
                   "maximum": 27000
+                },
+                "opening": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "startYMm",
+                    "widthMm"
+                  ],
+                  "properties": {
+                    "startYMm": {
+                      "type": "integer",
+                      "minimum": 16200,
+                      "maximum": 28900
+                    },
+                    "widthMm": {
+                      "type": "integer",
+                      "minimum": 900,
+                      "maximum": 1200
+                    }
+                  }
                 }
               }
             }

@@ -85,9 +85,16 @@ function draw(layout, target = map, highlighted = new Set()) {
       '" width="' + s.w + '" height="' + stripDepth + '"/>' : '';
     const text = s.id === 'meeting-b' && s.kind === 'support' ? 'Files' : (short[s.id] ?? 'Combined meeting');
     const labelY = seats ? s.y + 1.35 : cy;
+    const divider = layout.architecture?.topology.divider;
+    const meeting = divider && layout.architecture.rooms.find(room => room.id === s.id);
+    const adjoining = meeting?.right === divider?.xMm ? s.x + s.w : s.x;
+    const outer = adjoining === s.x ? s.x + s.w : s.x;
+    const zoneFloor = meeting
+      ? '<path class="zone-floor" d="M' + adjoining + ' ' + s.y + 'H' + outer +
+        'V' + (s.y + s.h) + 'H' + adjoining + '"/>'
+      : '<rect x="' + s.x + '" y="' + s.y + '" width="' + s.w + '" height="' + s.h + '" class="zone-floor"/>';
     return '<g data-zone="' + esc(s.id) + '" class="map-zone map-' + esc(s.kind) + '"><title>' +
-      esc(s.name + ' · ' + dims(s)) + '</title><rect x="' + s.x + '" y="' + s.y +
-      '" width="' + s.w + '" height="' + s.h + '" class="zone-floor"/>' + strip + seats +
+      esc(s.name + ' · ' + dims(s)) + '</title>' + zoneFloor + strip + seats +
       (s.door && !layout.architecture?.rooms.some(room => room.id === s.id) ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
         '" y1="' + yDoor + '" x2="' + (s.x + s.door.offset + s.door.width / 2) + '" y2="' + yDoor + '"/>' : '') +
       '<text x="' + (s.x + s.w / 2) + '" y="' + labelY + '">' + esc(text) + '</text></g>';
@@ -101,7 +108,11 @@ function draw(layout, target = map, highlighted = new Set()) {
   const openings = layout.architecture?.topology.spineOpenings.map(door =>
     '<line class="zone-door architecture-opening" x1="' + door.startXMm / 1000 + '" y1="16" x2="' +
     (door.startXMm + door.widthMm) / 1000 + '" y2="16"/>').join('') ?? '';
-  target.innerHTML = zoneShapes + solids + openings + '<path class="map-dimension" d="' + left + ' ' + bottom +
+  const internal = layout.architecture?.internalOpening;
+  const gap = internal ? '<line class="zone-door architecture-opening" data-opening="' + internal.id +
+    '" x1="' + (internal.left + internal.right) / 2000 + '" x2="' + (internal.left + internal.right) / 2000 +
+    '" y1="' + internal.top / 1000 + '" y2="' + internal.bottom / 1000 + '"><title>Internal divider opening</title></line>' : '';
+  target.innerHTML = zoneShapes + solids + openings + gap + '<path class="map-dimension" d="' + left + ' ' + bottom +
     '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
     ') rotate(-90)">' + depth + ' m</text><text class="map-measure" x="' + width / 2 +
     '" y="' + (depth + 3.1) + '">' + width + ' m</text>' + (target === map ? '<g id="plan-ghost"></g>' : '');

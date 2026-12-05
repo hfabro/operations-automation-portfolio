@@ -76,12 +76,35 @@ module.exports = async function verifyS2Plan(browser, url, audit) {
     await page.locator('#undo-layout').tap();
     assert.equal(await divider().count(), 0);
 
+    await opener.tap();
+    await page.locator('#architecture-merged').uncheck();
+    await page.locator('#architecture-spine-b').check();
+    await axis.fill('23500');
+    await page.locator('#architecture-internal').check();
+    const internalStart = page.locator('#architecture-internal-start');
+    await internalStart.fill('16199');
+    await stage.tap();
+    assert.match(await page.locator('#architecture-status').innerText(), /200 mm setback/);
+    await internalStart.fill('22500');
+    await stage.tap();
+    assert.match(await page.locator('#architecture-difference').innerText(), /180\.44 m² after modeled partition/);
+    assert.equal(await page.locator('#architecture-plan .architecture-divider').count(), 2);
+    await confirm.tap();
+    const gap = page.locator('#floor-plan [data-opening="divider-opening"]');
+    assert.equal(await gap.getAttribute('y1'), '22.5');
+    assert.equal(await gap.getAttribute('y2'), '23.5');
+    assert.equal(await divider().first().getAttribute('height'), '6.5');
+    await page.locator('#undo-layout').tap();
+    assert.equal(await gap.count(), 0);
+    await page.locator('#redo-layout').tap();
+    assert.equal(await gap.count(), 1);
+
     if (await page.locator('#layout-exchange').getAttribute('open') === null) await page.locator('#layout-exchange > summary').tap();
     const [saved] = await Promise.all([page.waitForEvent('download'), page.locator('#export-layout').tap()]);
     const bytes = await readFile(await saved.path());
     const document = JSON.parse(bytes);
     assert.equal(document.schemaVersion, 'workplace-layout/3');
-    assert.equal(document.topology.divider, null);
+    assert.deepEqual(document.topology.divider, { xMm: 23500, opening: { startYMm: 22500, widthMm: 1000 } });
     assert.equal(document.objects.length, 136);
 
     await page.reload();
@@ -90,10 +113,11 @@ module.exports = async function verifyS2Plan(browser, url, audit) {
     await page.locator('#import-file').setInputFiles({ name: 'architecture.json', mimeType: 'application/json', buffer: bytes });
     await page.locator('#confirm-import:enabled').waitFor();
     await page.locator('#confirm-import').press('Enter');
-    assert.equal(await page.locator('#floor-plan .architecture-opening').count(), 1);
+    assert.equal(await gap.count(), 1);
+    assert.equal(await divider().count(), 2);
     assert.match(await page.locator('#gate-table').innerText(), /0 physical meeting chairs/);
     assert.deepEqual(faults, []);
-    console.log('S2a Plan: preview, cancel, commit, undo, redo, v3 download and reload passed.');
+    console.log('S2 Plan: editing, internal opening, undo, redo, v3 download and reload passed.');
   } finally {
     await context.close();
   }

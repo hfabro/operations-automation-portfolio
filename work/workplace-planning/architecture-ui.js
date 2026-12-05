@@ -9,6 +9,9 @@ export function connectArchitecture({ editor, snapshot, draw }) {
   const opener = get('architecture-open');
   const merged = get('architecture-merged');
   const divider = get('architecture-divider');
+  const internal = get('architecture-internal');
+  const internalStart = get('architecture-internal-start');
+  const internalWidth = get('architecture-internal-width');
   const review = get('architecture-review');
   const confirm = get('architecture-confirm');
   const status = message => { get('architecture-status').textContent = message; };
@@ -21,7 +24,8 @@ export function connectArchitecture({ editor, snapshot, draw }) {
   }
 
   function syncInputs() {
-    divider.disabled = merged.checked;
+    divider.disabled = internal.disabled = merged.checked;
+    internalStart.disabled = internalWidth.disabled = merged.checked || !internal.checked;
     for (const slot of slots) {
       const enabled = get('architecture-spine-' + slot).checked;
       get('architecture-start-' + slot).disabled = get('architecture-width-' + slot).disabled = !enabled;
@@ -30,7 +34,9 @@ export function connectArchitecture({ editor, snapshot, draw }) {
 
   function readTopology() {
     return {
-      divider: merged.checked ? null : { xMm: divider.valueAsNumber },
+      divider: merged.checked ? null : { xMm: divider.valueAsNumber, ...(internal.checked && {
+        opening: { startYMm: internalStart.valueAsNumber, widthMm: internalWidth.valueAsNumber }
+      }) },
       spineOpenings: slots.filter(slot => get('architecture-spine-' + slot).checked).map(slot => ({
         id: 'spine-' + slot, startXMm: get('architecture-start-' + slot).valueAsNumber,
         widthMm: get('architecture-width-' + slot).valueAsNumber
@@ -47,6 +53,10 @@ export function connectArchitecture({ editor, snapshot, draw }) {
     const topology = layout.topology ?? baselineTopology;
     merged.checked = !topology.divider;
     divider.value = topology.divider?.xMm ?? baselineTopology.divider.xMm;
+    const opening = topology.divider?.opening;
+    internal.checked = !!opening;
+    internalStart.value = opening?.startYMm ?? 22500;
+    internalWidth.value = opening?.widthMm ?? 1000;
     for (const slot of slots) {
       const id = 'spine-' + slot;
       const opening = topology.spineOpenings.find(door => door.id === id);
@@ -81,14 +91,16 @@ export function connectArchitecture({ editor, snapshot, draw }) {
     try {
       preview = editor.previewPlan(snapshot().analysis.demand, readTopology());
       const { before, after, changed, reassignments } = preview.staged;
+      const openingSummary = geometry => geometry.topology.spineOpenings.length + ' spine openings · ' +
+        (geometry.internalOpening ? '1 internal opening' : 'no internal opening');
       const prior = before
-        ? before.rooms.length + ' rooms · ' + before.topology.spineOpenings.length + ' openings · ' + formatArea(before.areaAfterPartitionMm2)
-        : 'Built-in reference · 2 rooms · 2 openings · 182 m² gross band';
+        ? before.rooms.length + ' rooms · ' + openingSummary(before) + ' · ' + formatArea(before.areaAfterPartitionMm2)
+        : 'Built-in reference · 2 rooms · 2 spine openings · 182 m² gross band';
       const summary = get('architecture-difference');
       const lines = [
         prior,
-        'Proposed · ' + after.rooms.length + ' rooms · ' + after.topology.spineOpenings.length +
-          ' openings · ' + formatArea(after.areaAfterPartitionMm2) + ' after modeled partition',
+        'Proposed · ' + after.rooms.length + ' rooms · ' + openingSummary(after) +
+          ' · ' + formatArea(after.areaAfterPartitionMm2) + ' after modeled partition',
         ...after.rooms.map(room => after.floor.spaces.find(space => space.id === room.id).name + ' · ' +
           formatArea(room.grossMm2) + ' gross · ' + formatArea(room.areaAfterPartitionMm2) + ' after modeled partition'),
         after.meetingSeats + ' physical meeting chairs · inherited planning reference ' + after.inheritedSeats + ' seats'
@@ -131,7 +143,7 @@ export function connectArchitecture({ editor, snapshot, draw }) {
     if (layout.topology) {
       get('architecture-scope').textContent = 'Architecture is editable in Plan. Review the modeled geometry and chair supply. Cost and specialist acceptance remain unresolved.';
     } else {
-      get('architecture-scope').textContent = 'Use Plan to edit the Reconfigure meeting divider and spine openings. Activation replaces the inherited seat evidence with modeled chairs and leaves costs unresolved.';
+      get('architecture-scope').textContent = 'Use Plan to edit the Reconfigure meeting divider, internal opening and spine openings. Activation replaces the inherited seat evidence with modeled chairs and leaves costs unresolved.';
     }
   };
 }

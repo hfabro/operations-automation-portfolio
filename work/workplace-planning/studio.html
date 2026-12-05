@@ -226,6 +226,11 @@
           <div class="plan-field"><label for="architecture-divider">Divider X (20000–27000 mm)</label>
             <input id="architecture-divider" type="number" min="20000" max="27000" step="1"></div>
           <div class="placement-fields">
+            <fieldset><legend>Internal divider opening</legend>
+              <label><input type="checkbox" id="architecture-internal"> Include opening between rooms</label>
+              <div class="plan-field"><label for="architecture-internal-start">Start Y (mm)</label><input id="architecture-internal-start" type="number" min="16200" max="28900" step="1"></div>
+              <div class="plan-field"><label for="architecture-internal-width">Width (900–1200 mm)</label><input id="architecture-internal-width" type="number" min="900" max="1200" step="1"></div>
+            </fieldset>
             <fieldset><legend>Spine opening A</legend>
               <label><input type="checkbox" id="architecture-spine-a"> Include opening A</label>
               <div class="plan-field"><label for="architecture-start-a">Opening A start X (mm)</label><input id="architecture-start-a" type="number" step="1"></div>
