@@ -489,8 +489,7 @@ function valueAt(pack,path) {
   if (!path) return null;
   const [first,...rest]=path.split('.');
   let value=first==='evidence'?Object.fromEntries((pack.evidence??[]).map(row=>[row.id,row])):pack[first];
-  if (first==='evidence') {for (const key of rest) value=value?.[key];}
-  else {for (const key of rest) value=value?.[key];}
+  for (const key of rest) value=value?.[key];
   return value??null;
 }
 
@@ -533,11 +532,11 @@ export function selectedSettlement(pack) {
     const source=pack.sources.find(row=>row.id===id);
     const caseData=pack[id], invoice=caseData?.document, totals=caseData?.financial;
     const permitted=source?.status==='available' && source.mode===pack.mode && source.site==='aster-enterprise:hall' &&
-      Number.isSafeInteger(source.revision) && invoice?.currency==='USD' && invoice.status==='Paid' &&
+      Number.isSafeInteger(source.revision) && source.revision>=0 && invoice?.currency==='USD' && invoice.status==='Paid' &&
       typeof caseData.po?.id==='string' && typeof invoice.id==='string' &&
       Number.isSafeInteger(totals?.paid) && totals.paid>0 && totals.invoiced===totals.paid &&
       totals.unpaid===0 && invoice.headerNetCents===totals.paid;
-    return {id,revision:source?.revision??null,timeBasis:source?.effective??null,paid:permitted?totals.paid:null,
+    return {id,revision:source?.revision??null,timeBasis:source?.effective??null,timePrecision:source?.timePrecision??null,paid:permitted?totals.paid:null,
       invoice:permitted?invoice.id:null,po:permitted?caseData.po.id:null};
   });
   const complete=components.every(row=>row.paid!==null) &&
@@ -545,5 +544,5 @@ export function selectedSettlement(pack) {
   return {label:'Selected case settlement total',mode:pack.mode,components,complete,
     coverage:components.filter(row=>row.paid!==null).length,
     paid:complete?components.reduce((sum,row)=>sum+row.paid,0):null,
-    basis:'Cumulative simulated settlements from the two selected hall checkpoints. Each case has its own time basis.'};
+    basis:'Cumulative simulated net USD paid at the two selected hall revisions. Source dates describe the fixtures and do not establish a common settlement period.'};
 }

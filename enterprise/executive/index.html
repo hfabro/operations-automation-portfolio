@@ -62,25 +62,51 @@
     <p id="status" role="status" aria-atomic="true"></p>
     <div id="exec-app" hidden>
       <section class="exec-basis" aria-labelledby="mode-label">
-        <div><h2 id="mode-label"></h2><p><strong id="coverage"></strong><br><span id="capture-time"></span></p></div>
+        <div><h2 id="mode-label" aria-live="polite"></h2><p><strong id="coverage"></strong><br><span id="capture-time"></span></p></div>
         <div class="exec-actions"><button type="button" class="button button-primary" id="capture">Capture this session</button>
         <button type="button" class="button button-secondary" id="guided">Show guided evidence</button></div>
       </section>
-      <section class="exec-section" aria-labelledby="decision-queue">
-        <header class="exec-heading"><h2 id="decision-queue">Decision queue</h2><label for="role">Review by responsibility <select id="role"><option value="all">All responsibilities</option><option value="finance">Finance and purchasing</option><option value="reliability">Maintenance and reliability</option><option value="frontline">Frontline operations</option><option value="facilities">Facilities and planning</option></select></label></header>
+      <nav class="exec-jumps" aria-label="Executive review sections"><a href="#decisions">Decisions</a><a href="#review-evidence">Native evidence</a><a href="#pack-title">Evidence pack</a></nav>
+      <section id="decisions" class="exec-section" aria-labelledby="decision-queue">
+        <header class="exec-heading"><h2 id="decision-queue">Decision queue</h2>
+          <label for="role">Review by responsibility <select id="role"><option value="all">Executive review</option><option value="finance">Finance and purchasing</option><option value="reliability">Maintenance and reliability</option><option value="frontline">Frontline operations</option><option value="facilities">Facilities and workplace</option><option value="manufacturing">Manufacturing and improvement</option></select></label>
+        </header>
+        <p id="role-task"></p><nav class="exec-jumps exec-role-links" id="role-links" aria-label="Native destinations for this responsibility" hidden></nav><p id="queue-count" role="status"></p>
         <ul id="queue"></ul>
       </section>
-      <section class="exec-section" aria-labelledby="evidence-title">
+      <section id="review-evidence" class="exec-section" aria-labelledby="evidence-title">
         <h2 id="evidence-title">Inspect the evidence</h2>
-        <details open><summary>Source coverage and provenance</summary><ul id="sources"></ul></details>
+        <details><summary>How this review works</summary>
+          <p>Guided records are deterministic fictional case replays. A session capture reads the six registered journals in this tab, checks them with their native applications and records the capture time. Refresh explicitly to get a newer capture. A drillthrough opens the native application in this tab, where its records may differ from the captured revision.</p>
+          <dl class="exec-integration">
+            <div><dt>Independent</dt><dd>Energy, fleet and training keep their own evidence and units.</dd></div>
+            <div><dt>Contextual</dt><dd>Historical P2P research is linked as external context.</dd></div>
+            <div><dt>Reference</dt><dd>The Aster Works catalog identifies the admitted sites and cases.</dd></div>
+            <div><dt>Governed</dt><dd>Native workflows own approvals, state transitions and recovery.</dd></div>
+            <div><dt>Reconciled</dt><dd>Executive measures use the declared scope and grain of each source.</dd></div>
+          </dl>
+        </details>
+        <details><summary>Source coverage and provenance</summary><ul id="sources"></ul></details>
         <details><summary>Financial control · Lakeside</summary><div id="financial"></div></details>
-        <details><summary>Maintenance, safety and inventory</summary><div id="operations"></div></details>
-        <details><summary>Observation, planning and external context</summary><div id="context"></div></details>
-        <details><summary>KPI definitions</summary><div id="definitions"></div></details>
+        <details><summary>Maintenance, work history and source continuity</summary><div id="reliability"></div></details>
+        <details><summary>Frontline safety and replenishment</summary><div id="operations"></div></details>
+        <details><summary>Workplace, observations and external research</summary><div id="context"></div></details>
+        <details><summary>Renovation continuity and conditional handback</summary>
+          <div class="exec-select"><label for="renovation-case">Renovation evidence</label><select id="renovation-case"></select></div>
+          <div id="renovation-evidence"></div>
+        </details>
+        <details><summary>Industrial capacity and investment screening</summary>
+          <div class="exec-select"><label for="industrial-case">Industrial scenario</label><select id="industrial-case"></select></div>
+          <div id="industrial-evidence"></div>
+        </details>
+        <details id="dictionary-panel"><summary>KPI definitions and measurement coverage</summary>
+          <div class="exec-select"><label for="metric-source">Filter metric definitions by source</label><select id="metric-source"></select></div>
+          <div id="definitions"></div>
+        </details>
       </section>
       <section class="exec-section" aria-labelledby="pack-title">
         <h2 id="pack-title">Evidence pack</h2>
-        <p>The download includes source coverage, measure definitions and links to the native records.</p>
+        <p>Download the evidence and metric definitions with source revisions, coverage, native links and the selected planning views.</p>
         <label class="exec-choice"><input type="checkbox" id="select-cases"> Include CA-01 and stock settlements as a selected-case subtotal</label>
         <div id="basket" hidden></div>
         <button type="button" class="button button-primary" id="download">Download evidence JSON</button>

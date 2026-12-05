@@ -1,11 +1,8 @@
 import * as Ladder from '../ladder/ladder-case.js';
 import * as Stock from '../replenishment/stock-case.js';
-import { fixture as workplace } from '../../work/workplace-planning/fixture.js';
-import { evaluate } from '../../work/workplace-planning/model.js';
-import { createGuidedProposal, evaluateRenovation } from '../../work/workplace-planning/renovation.js';
-import { evaluateStudy } from '../../work/industrial-planning/study.js';
+import { planningEvidence } from './planning.js';
 
-export const registryRevision = 'aster-executive-r1';
+export const registryRevision = 'aster-executive-r2';
 const bi = '../../business-intelligence/';
 const hall = 'aster-enterprise:hall';
 const lakeside = 'aster-enterprise:lakeside';
@@ -79,20 +76,6 @@ export function makeExecutive({ management, examples, purchasing, maintenance, w
       ladder:Ladder.journal.restore(ladder.raw),stock:stock.journal.restore(supplied.raw)};
   }
 
-  const context = async () => {
-    const plan=evaluate(workplace,workplace.scenario);
-    const proposal=await createGuidedProposal(workplace.scenario);
-    const renovation=await evaluateRenovation(proposal,workplace.scenario);
-    const industrial=evaluateStudy();
-    return [
-      {revision:workplace.observation.snapshot,effective:workplace.observation.date,value:plan.observation},
-      {revision:workplace.snapshots[0].id,effective:workplace.referenceDate,value:{demand:plan.demand.total,options:plan.options.map(r=>({id:r.id,label:r.label,total:r.total,status:r.status}))}},
-      {revision:proposal.fingerprint,effective:workplace.referenceDate,value:{handback:renovation.handback,geometry:renovation.geometry,budget:renovation.budget,phases:renovation.phases.map(({id,sharedGap})=>({id,sharedGap}))}},
-      {revision:industrial.source.id,effective:industrial.source.effective,value:{physicalSite:industrial.source.physicalSite,capacity:industrial.baseline.totalOutput,decision:industrial.investigation,
-        alternative:industrial.alternatives.find(row=>row.id===industrial.investigation[0])?.finances.npvCents??null}},
-      {revision:'BPI Challenge 2019',effective:null,value:null}
-    ].map((entry,index)=>({...lanes[index],...entry,status:'available',coverage:index===4?'Context only':'Published fixture scope'}));
-  };
   let planning;
   return async function executive({ read, capturedAt = null } = {}) {
     const current=typeof read==='function';
@@ -108,51 +91,96 @@ export function makeExecutive({ management, examples, purchasing, maintenance, w
       if (status==='invalid'||status==='unavailable') errors[source.id]='Source checkpoint could not be validated.';
       const data=states[source.id];
       const revision=data?.revision??data?.commands?.length??null;
-      const url=['purchasing','work'].includes(source.id)&&current?source.url+'?source=current':source.url;
+      const url=source.id==='purchasing'&&current?source.url+'?source=current':source.url;
       const {key,...identity}=source;
       return {...identity,mode,status,revision,url,namespace:source.family+'/'+source.id,
+        scenario:{purchasing:current?'Lakeside purchasing session':'SYN-MANAGEMENT-1',maintenance:'SYN-MACHINE-1',
+          work:'SYN-WORK-1',ca01:service.caseId,ladder:Ladder.fixture.occurrence,stock:Stock.fixture.request}[source.id],
         coverage:status==='available'?'Admitted native checkpoint':'Source coverage missing',
+        reason:{available:'Native command replay passed.',absent:'No saved checkpoint in this tab.',
+          invalid:'Native checkpoint replay failed.',unavailable:'Source could not be read or exceeded the capture limit.'}[status],
         effective:null,lastEvent:null,timePrecision:'Not supplied by this descriptor'};
     });
     const m=management.compile(states,errors);
     for (const source of descriptors.slice(0,3)) {
       if (source.status==='available' && m.sources[source.id].status!=='available') {
-        source.status='invalid'; source.revision=null; source.coverage='Native validation failed';
+        source.status='invalid'; source.revision=null; source.coverage='Native validation failed'; source.reason=m.sources[source.id].reason;
       }
     }
     const ca=states.ca01?service.evidenceReport(states.ca01):null;
     const lr=states.ladder?Ladder.report(states.ladder):null;
     const sr=states.stock?stock.report(states.stock):null;
     Object.assign(descriptors[0],{lastEvent:m.finance?.lastActionAt??null,timePrecision:'Native fictional UTC action when recorded'});
+    const workTimes=(states.work?.work??[]).map(row=>row.performedAt).sort();
+    Object.assign(descriptors[2],{lastEvent:workTimes.at(-1)??null,timePrecision:'Latest recorded fictional work time in UTC'});
     Object.assign(descriptors[3],{effective:service.samples[0].date,timePrecision:'Seeded observation date only'});
     Object.assign(descriptors[4],{effective:Ladder.fixture.period,timePrecision:'Fictional inspection period'});
     Object.assign(descriptors[5],{effective:Stock.fixture.effective,timePrecision:'Fictional fixture date'});
-    const evidence=await (planning ??= context());
+    const context=await (planning ??= planningEvidence());
+    const evidence=lanes.map(source=>({...source,...context[source.id],namespace:source.family+'/'+source.id,
+      scenario:context[source.id].revision,status:'available',coverage:source.id==='research'?'Context only':'Published fixture scope'}));
+    const maintenanceHistory=m.maintenance?{
+      reviewed:m.maintenance.reviewedCases,handedOff:m.maintenance.handedOffCases,awaitingHandoff:m.maintenance.awaitingHandoff,
+      reviews:states.maintenance.reviews.map(({caseId,decision,note,actor,revision})=>({caseId,decision,note,actor,revision})),
+      handoffs:m.maintenance.handoffs.map(({caseId,asset,requestId,workOrder,revision})=>({caseId,asset,requestId,workOrder,revision}))
+    }:null;
+    const workHistory=m.execution?{
+      awaiting:m.execution.awaitingCurrentVerification,returned:m.execution.returnedCurrent,context:m.execution.currentContextAvailable,
+      verified:m.execution.context.verified,unlinked:m.execution.handoffsWithoutLinkedExecution,
+      records:m.execution.context.records.map(record=>{
+        const {id,asset,performedAt,reference,requestId,poLineId,workOrder}=states.work.work.find(row=>row.id===record.workId);
+        const review=states.work.reviews.find(row=>row.workId===id);
+        return {...record,id,asset,performedAt,reference,requestId,poLineId,workOrder,
+          review:review?{decision:review.decision,reason:review.reason,revision:review.revision,
+            snapshot:review.evidence?.snapshotId??null,actor:review.actor}:null};
+      })
+    }:null;
     const queue=[];
-    const add=(sourceId,id,owner,action,evidenceText)=>{
+    const add=(sourceId,id,owner,action,evidenceText,fragment='',state='action')=>{
       const source=[...descriptors,...evidence].find(item=>item.id===sourceId);
-      queue.push({id:sourceId+'/'+id,source:sourceId,owner,action,evidence:evidenceText,url:source.url,mode:source.mode});
+      queue.push({id:source.namespace+'/'+id,record:id,source:sourceId,owner,action,evidence:evidenceText,
+        url:source.url+fragment,mode:source.mode,state});
     };
-    for(const doc of m.finance?.heldDocuments??[]) add('purchasing',doc.id,doc.owner??'AP reviewer',('Review held invoice '+doc.id),doc.reasons.join(' '));
-    for(const hold of m.procurement?.codingHolds??[]) add('purchasing',hold.id,hold.owner,'Resolve requisition coding',hold.reason);
-    if(m.execution?.awaitingCurrentVerification) add('work','verify','Independent verifier','Review latest work evidence',m.execution.awaitingCurrentVerification+' source-linked work items await verification.');
-    for(const source of descriptors.filter(row=>row.status!=='available')) add(source.id,'coverage','Source owner',('Check '+source.label+' availability'),source.status);
-    if(lr?.measures.openCases) add('ladder','disposition','Safety reviewer','Review open corrective case','Use the native inspection and disposition record.');
-    if(sr?.requestStatus==='Open') add('stock','transfer','Restocker','Review point-of-use need',sr.inventory.outstanding+' bundles remain outstanding.');
-    if(ca?.finances.exceptions.length) for(const item of ca.finances.documents.filter(d=>d.status==='Held'))
-      add('ca01',item.id,item.owner??'AP reviewer','Review service invoice',item.reasons.join(' '));
-    add('renovation','approval','Facilities planner','Check proposed handback and swing space','The schedule and budget are modeled and the handback remains conditional.');
-    add('industrial','investigation','Manufacturing planning','Review industrial investigation options','Inspect modeled capacity and mandatory constraints in the independent study.');
+    for(const doc of m.finance?.heldDocuments??[]) add('purchasing',doc.id,doc.owner??'AP reviewer',
+      'Review held invoice '+doc.id,doc.reasons.join(' '),'#management-invoice-review-heading');
+    for(const hold of m.procurement?.codingHolds??[]) add('purchasing',hold.id,hold.owner,
+      'Resolve requisition coding '+hold.id,hold.reason,'#management-coding-holds');
+    if(maintenanceHistory?.awaitingHandoff) add('maintenance','handoff','Maintenance planner','Stage released maintenance requests',
+      maintenanceHistory.awaitingHandoff+' released cases await a native purchasing handoff.','#condition-review');
+    for(const row of workHistory?.records??[]) {
+      if(!row.isLatest) continue;
+      if(row.context!=='current') {
+        add('work',row.id,'Reliability lead','Reconcile sources for '+row.id,row.label+'. The original work evidence is retained.',
+          '#work-source-context','coverage');
+      } else if(row.verificationStatus==='Awaiting independent verification') {
+        add('work',row.id,'Independent verifier','Verify '+row.id,'Review latest work for '+row.caseId+'.','#work-review-reason');
+      } else if(row.review?.decision==='return') {
+        add('work',row.id,'Maintenance technician','Review returned work '+row.id,row.review.reason,'#history-heading');
+      }
+    }
+    for(const source of descriptors.filter(row=>row.status!=='available')) add(source.id,'coverage','Source owner',
+      'Check '+source.label+' availability',source.reason,'','coverage');
+    if(lr?.measures.openCases) add('ladder',lr.scope.corrective,'Safety reviewer','Review open corrective case',
+      'Use the native inspection and disposition record.','#workspace');
+    if(sr?.requestStatus==='Open') add('stock',sr.scope.request,'Restocker','Review point-of-use need',
+      sr.inventory.outstanding+' bundles remain outstanding.','#stock-workspace');
+    for(const item of ca?.finances.documents.filter(doc=>doc.status==='Held')??[]) add('ca01',item.id,item.owner??'AP reviewer',
+      'Review service invoice '+item.id,item.reasons.join(' '),'#receipt-heading');
+    if(ca?.work.at(-1)?.status==='returned') add('ca01',ca.caseId,'Maintenance technician','Review returned CA-01 work',
+      'A new work version needs an independent review.','#work-heading');
+    add('renovation','approval','Facilities planner','Confirm swing-space access before closure',
+      'Verify temporary capacity, eligible departments and commissioning. The modeled handback remains conditional.','','planning');
+    add('industrial','investigation','Manufacturing planner','Review qualified capacity and investment',
+      'Inspect the leading investigation and missing installation evidence in the independent site study.','#decision','planning');
     const hallTotals=ca?reporting.select(ca.finances):null;
     return {format:'ASTER-MANAGEMENT-EVIDENCE',version:1,registryRevision,mode,capturedAt:current?capturedAt:null,
       fictional:true,sources:descriptors,evidence,queue,
       lakeside:{finance:m.finance?{totals:m.finance.totals,invoiceCount:m.finance.invoiceCount,heldInvoiceCount:m.finance.heldInvoiceCount,
         readyInvoiceCount:m.finance.readyInvoiceCount,codingCoverage:m.finance.codingCoverage,heldCodingRequests:m.procurement.codingHolds.length}:null,
-        maintenance:m.maintenance?{reviewed:m.maintenance.reviewedCases,handedOff:m.maintenance.handedOffCases}:null,
-        work:m.execution?{awaiting:m.execution.awaitingCurrentVerification,returned:m.execution.returnedCurrent,context:m.execution.currentContextAvailable}:null},
-      ca01:ca?{financial:hallTotals.totals,document:ca.finances.documents[0]??null,po:ca.finances.dimensions.poLines[0]??null,
+        maintenance:maintenanceHistory,work:workHistory},
+      ca01:ca?{caseId:ca.caseId,asset:ca.asset,financial:hallTotals.totals,document:ca.finances.documents[0]??null,po:ca.finances.dimensions.poLines[0]??null,
         verification:ca.latestVerified,work:ca.work.map(row=>({id:row.id,version:row.version,status:row.status})),observation:ca.condition[0]}:null,
-      ladder:lr?{measures:lr.measures,disposition:lr.disposition,work:lr.work.map(row=>({id:row.id,version:row.version,status:row.status}))}:null,
-      stock:sr?{financial:sr.finances,document:sr.invoice,po:sr.po,inventory:sr.inventory,status:sr.requestStatus}:null};
+      ladder:lr?{caseId:lr.scope.corrective,occurrence:lr.scope.occurrence,measures:lr.measures,disposition:lr.disposition,work:lr.work.map(row=>({id:row.id,version:row.version,status:row.status}))}:null,
+      stock:sr?{requestId:sr.scope.request,stockPoint:sr.scope.stockPoint,item:sr.scope.item,financial:sr.finances,document:sr.invoice,po:sr.po,inventory:sr.inventory,status:sr.requestStatus}:null};
   };
 }

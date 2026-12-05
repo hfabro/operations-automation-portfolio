@@ -83,3 +83,68 @@ test('Metric definitions, evidence values, denominator and coverage semantics',a
   const defs=native('./report-model.js').measures;
   assert.ok(semanticChecks({dictionary,metricEvidence,selectedSettlement},defs,pack,(ok,message)=>assert.ok(ok,message))>=30);
 });
+
+test('Current Lakeside evidence keeps returned versions and requires native ancestry for current verification',async()=>{
+  const J=native('./journey-rules.js'),M=native('./machine-rules.js'),W=native('./work-rules.js');
+  const {purchasing,maintenance,work}=native('./management-scenarios.js').example();
+  const first=work.work[0],payload=work.commands[0].payload;
+  const review={caseId:first.caseId,workId:first.id,decision:'return',reason:'Return for an additional fictional check.',sourceSnapshotId:null};
+  let state=W.dispatch(work,{id:'E4-REVIEW-1',type:'verify',actor:W.roles.verify,payload:review});
+  const stored=new Map([[sources[0].key,J.serialize(purchasing)],[sources[1].key,M.serialize(maintenance)],[sources[2].key,W.serialize(state)]]);
+  const capture=make();
+  const read=key=>stored.get(key)??null;
+  const returned=await capture({read});
+  assert.equal(returned.lakeside.work.returned,1);
+  assert.ok(returned.queue.some(row=>row.record===first.id && row.action.includes('returned')));
+  state=W.dispatch(state,{id:'E4-EXECUTE-2',type:'execute',actor:W.roles.execute,payload:{
+    ...payload,completionReference:'E4-FICTIONAL-COMPLETE-2',performedAt:'2026-11-15T09:45:00.000Z'}});
+  state=W.dispatch(state,{id:'E4-REVIEW-2',type:'verify',actor:W.roles.verify,payload:{
+    ...review,workId:state.work.at(-1).id,decision:'accept',reason:'The native verification window is complete.',sourceSnapshotId:W.policy.sourceSnapshotId}});
+  stored.set(sources[2].key,W.serialize(state));
+  const current=(await capture({read})).lakeside.work;
+  assert.deepEqual(current.records.map(row=>[row.isLatest,row.review.decision,row.context]),[[false,'return','current'],[true,'accept','current']]);
+  assert.equal(current.verified.current,1);
+  assert.equal(current.returned,0);
+  stored.set(sources[0].key,J.serialize(J.create()));
+  const retained=(await capture({read})).lakeside.work;
+  assert.equal(retained.verified.retained,1);
+  assert.equal(retained.verified.current,0);
+  stored.delete(sources[0].key);
+  const unavailable=(await capture({read})).lakeside.work;
+  assert.equal(unavailable.context,false);
+  assert.equal(unavailable.awaiting,null);
+  assert.equal(unavailable.verified.unavailable,1);
+  assert.equal(unavailable.records.length,2);
+});
+
+test('Planning views reconcile to independent continuity, capacity and investment oracles',async()=>{
+  const report=await make()();
+  const {renovation,industrial}=Object.fromEntries(report.evidence.map(source=>[source.id,source.value]));
+  const phase=variant=>variant.phases.find(row=>row.id==='during');
+  assert.deepEqual(renovation.variants.map(row=>[row.handback.plannedDay,row.budget.totalCents,phase(row).sharedGap]),
+    [[7,5111000,0],[8,5291000,0],[7,5111000,14]]);
+  assert.deepEqual(renovation.variants.map(row=>row.handback.accepted),[false,false,false]);
+  const deficient=phase(renovation.variants[2]).pressure.rows.find(row=>row.ids.join(',')==='admin,engineering');
+  assert.deepEqual([deficient.required,deficient.available],[56,42]);
+  assert.deepEqual([renovation.geometry.workstations,renovation.geometry.physicalChairs],[142,16]);
+  assert.equal(industrial.physicalSite,null);
+  assert.equal(industrial.approved,false);
+  assert.deepEqual(industrial.decision,['S02','S01']);
+  const baseline=industrial.alternatives.find(row=>row.id==='S00');
+  assert.deepEqual(baseline.bindingMachines,['M4']);
+  assert.ok(Math.abs(baseline.output-1444.471080230937)<1e-8);
+  const leading=industrial.alternatives.find(row=>row.id==='S02');
+  assert.equal(leading.output,1530);
+  assert.ok(Math.abs(leading.finances.npvCents/100-123606.01)<.006);
+  const installation=industrial.alternatives.find(row=>row.id==='S07');
+  assert.equal(installation.output,1530);
+  assert.equal(installation.decision,'BLOCKED');
+  assert.equal(installation.gates.find(row=>row.id==='placement').status,'FAIL');
+});
+
+test('Independent guided replays produce identical read-only projections',async()=>{
+  const one=await make()(),two=await make()();
+  assert.equal(JSON.stringify(one),JSON.stringify(two));
+  assert.equal(new Set(one.queue.map(row=>row.id)).size,one.queue.length);
+  assert.equal(dictionary(native('./report-model.js').measures,[...one.sources,...one.evidence]).length,42);
+});

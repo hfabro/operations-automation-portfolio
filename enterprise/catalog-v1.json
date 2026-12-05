@@ -901,6 +901,7 @@
       "name": "Executive evidence review",
       "authority": [
         "enterprise/executive/evidence.js",
+        "enterprise/executive/planning.js",
         "enterprise/executive/semantics.js"
       ],
       "scope": "Read-only source-specific evidence. Guided replays and explicit session capture use separate report bases.",
@@ -917,10 +918,18 @@
       "siteId": null,
       "mapping": "enterprise-overlay",
       "journals": [],
-      "dependencies": [],
+      "dependencies": [
+        "lakeside-workflow",
+        "hall-service",
+        "hall-ladder",
+        "hall-stock",
+        "workplace",
+        "industrial-planning"
+      ],
       "controls": [
         "Capture this session",
         "Responsibility filter",
+        "Independent planning reviews",
         "Evidence pack"
       ]
     },
