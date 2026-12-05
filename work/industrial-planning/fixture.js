@@ -1,3 +1,5 @@
+import { areaFt2, geometry } from './plan-source.js';
+
 const freezeRows = rows => Object.freeze(rows.map(row => Object.freeze(row)));
 
 export const source = Object.freeze({
@@ -5,7 +7,7 @@ export const source = Object.freeze({
   company: 'Aster Works', physicalSite: null, owner: 'Fictional industrial planning team',
   quality: 'Independently authored planning assumptions',
   daysPerWeek: 5, weeksPerYear: 50, units: 'continuous expected final good units per week',
-  productionFt2: 2400
+  productionFt2: areaFt2(geometry.zones.find(zone => zone.id === 'production'))
 });
 
 export const operations = freezeRows([
