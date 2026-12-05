@@ -1,3 +1,7 @@
+# S3 production checkpoint
+
+PR #55 published `3d1b7be48469c136a79842798098a441d60abf17` with authorized tree `c3978eeaf6dababcb7a7ef495d4734fd5a2966fc`. Its verified first parent and immediate recovery target are S2 `0a17b9e73b529bb856dc3f42b96fe4dec77c5a54`. [Release authorization, exact CI, Pages, live verification and rollback](https://github.com/hfabro/operations-automation-portfolio/pull/55) are maintained in the release receipt. The development checkpoints below describe their original states.
+
 # S3 walkthrough checkpoint
 
 S3 starts from verified S2 production `0a17b9e73b529bb856dc3f42b96fe4dec77c5a54`, tree `fb71fb4607e0facd4ab0c4302eeb79b17e5396d1`. [S2 release, validation and rollback](https://github.com/hfabro/operations-automation-portfolio/pull/54). Follow the [S3 walkthrough contract](S3-WALKTHROUGH.md), [integration preflight](https://github.com/hfabro/operations-automation-portfolio/blob/43b73351f90c0e309e4616efe3ab056a82eaae91/tools/workplace-planning/S3-INTEGRATION-PREFLIGHT.md) and [independent collision reference](https://github.com/hfabro/operations-automation-portfolio/blob/01b8e3064c4d77f4242ac040ac57d6e433928a98/tools/planning-reference/navigation-reporting.mjs).
