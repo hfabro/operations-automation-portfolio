@@ -2,13 +2,13 @@
 
 ## Current state
 
-**Production and candidate.** [Aster Works E1](../aster-enterprise/STATE.md) and Workplace Planning Studio P0 are deployed and verified. S1 is a separate spatial editor increment. Review production availability, release and recovery refs, and pinned dependency advisories before any release.
+**Production.** Industrial planning P2, Aster Works E3 and Workplace Planning Studio S4a are deployed and verified. Review production availability, release and recovery refs, and pinned dependency advisories before any release.
 
 | Authority | Verified record |
 | --- | --- |
 | Repository and site | `hfabro/operations-automation-portfolio`, ID `1443678560`. [Production site](https://hfabro.github.io/operations-automation-portfolio/) |
-| Last verified application release | `8e6958e6256f93ac26fe693a3df4191b7fdd4242`, tree `97b60bba265d186ebbdaaf1e793edc34fd8ca95b`. [E1 production closeout and acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/51) |
-| Known-good application rollback | `632bc168d35f9a1a206eb39caf3f5aad89efa891`, first parent of E1 and verified P0 release. The [P0 recovery record](https://github.com/hfabro/operations-automation-portfolio/pull/50) retains the earlier first parent. |
+| Last verified application release | `1d8c3e32f161f52160a3af2e46f774c037a203d3`, tree `ace73c670f389754ed2ed0ef118f2e883f0780a6`. [P2 production closeout](https://github.com/hfabro/operations-automation-portfolio/pull/58) |
+| Known-good application rollback | `762233af660885cc4d3e706b3b5c85e97e8cfdd8`, tree `342d3b40c2d4b14c68d8beb4e743da42fed5fde2`. The isolated P2 first-parent revert restored this E3 tree. [E3 rollback chain](https://github.com/hfabro/operations-automation-portfolio/pull/57) |
 | Production UX and owner acceptance | [Independent audit](https://github.com/hfabro/operations-automation-portfolio/blob/51a1ae7c3f0f524ad7a06eee8e675911381aa840/tools/acceptance-audit/ASSESSMENT.md) and [owner acceptance matrix](https://github.com/hfabro/operations-automation-portfolio/blob/45dca4afab4c1663152168ecd21bb7cacc2d0b41/tools/owner-acceptance/ACCEPTANCE-70e0b7e.md). Signed-in LinkedIn verification is closed. |
 | Deferred positioning findings | PRO-01 and UX-01 remain on the existing design pending observed human evidence. [Executive assessment](https://github.com/hfabro/operations-automation-portfolio/blob/86f92892c0b6268c0f91dc754d0c94305e583e46/tools/executive-positioning/ASSESSMENT.md) |
 | Retention and recovery | [Lifecycle audit](https://github.com/hfabro/operations-automation-portfolio/blob/c237ada2c8be4eb8851b18008a182ea46fb678b5/tools/lifecycle-audit/ASSESSMENT.md) and [exact reference register](https://github.com/hfabro/operations-automation-portfolio/blob/c237ada2c8be4eb8851b18008a182ea46fb678b5/tools/lifecycle-audit/REFERENCES.md). Retirement eligibility requires separate authorization. |
