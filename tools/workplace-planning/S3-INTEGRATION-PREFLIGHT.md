@@ -1,0 +1,17 @@
+# S3 integration preflight
+
+Planning only. [The S3 walkthrough contract](S3-WALKTHROUGH.md) governs implementation. S2 passed technical candidate validation in [draft PR #54](https://github.com/hfabro/operations-automation-portfolio/pull/54) at `30a44ed3241cbc3e32c965acf4d25f4189fa9b38`, tree `fb71fb4607e0facd4ab0c4302eeb79b17e5396d1`. S3 development starts from the verified S2 production revision after separate S2 owner authorization and publication. Production remains E2 `1a55be9ce24baac905928b95e5d01df73d131576`.
+
+## Reconciliation against the validated candidate
+
+- Reuse `deriveTopology()` for canonical room openings, exact internal `partitionSolids` and logical bounds. The renderer's `architecture()` in `tools/workplace-planning/scene.js` owns the sorted finished spine wall segments at the room edge and the 150 mm perimeter. Extract only the collision-relevant horizontal wall description as a pure shared projection, then prove rendered segments and obstacle rectangles agree. Leave decorative opening threshold markers out of collision. Scope blockers must preserve real wall thickness where the boundary crosses the spine, including the north wall's 60 mm face on the spine side, and close excluded routes even where a visual opening exists.
+- Use `spatial.js` `envelope()` for furnishings within the admitted region, after checking each visible mesh class fits its envelope. Approach reserves keep furniture clear and are traversable space. Cache obstacles on the S2 topology and object identity changes already recognized by scene `update()`. Camera-only movement should reuse shell, furniture and blockers.
+- Keep orbit-only `point()`, `pick()`, `zoneAt()` and `updateCamera()` separate from the future perspective camera. Enter and exit through the existing editor scene lifecycle and leave context-loss, reduced-motion, selection and numeric editing controls in their owning paths. Check focus restoration and input shutdown on mode exit, visibility changes, draft changes and renderer disposal. Keep pose ephemeral and outside exchange and undo history.
+
+## Native Node cross-check
+
+Loaded the exact [collision reference](../planning-reference/navigation-reporting.mjs) under Node and compared it with offsets and solids from the validated S2 candidate. Both divider solids matched. Six independent sweeps passed for spine passage, spine face contact at Y=15680 mm, internal passage, solid divider contact at X=23180 mm, jamb rejection and exact tangency. The 16 navigation and 12 reporting reference cases also passed under Node.
+
+One verified difference affects the S3 projection. S2 admits a 900 mm outer-edge spine slot starting at X=17200 mm. The teaching fixture rejects all starts below X=17260 mm. Keep the accepted v3 geometry and its 200 mm contract setback. Derive actual navigation blockers and finished faces from S2 and test whether the 260 mm navigation envelope can pass the resulting joint. The reference fixture is an independent solver oracle, not the source of placement or exchange validation.
+
+First S3 increment after the release gate: shared geometry and pure movement only, with a canonical admitted gap and its negative adjacent-wall controls. Verify both legal outer-edge door examples, sample corners and rotated furnishings; retain the existing v1/v2/v3 outputs byte for byte. Perspective integration and browser/lifecycle validation follow in S3b.
