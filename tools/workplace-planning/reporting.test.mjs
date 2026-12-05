@@ -21,9 +21,18 @@ function reportingTests(api){
   test("brief includes source, geometry, correct physical seating and specialist boundaries",()=>{const o=draft(open,[...base.objects,{id:"report-chair",catalogId:"meeting-chair",spaceId:"meeting-a",x:21,y:23,rotation:0}]),s=brief(fixture,a,o);check(s.includes("180.44 m²")&&s.includes("22500–23500")&&s.includes("Physical meeting chairs | reference: Not modeled | proposal: 1")&&s.includes("larkspur-2026-04-r1")&&s.includes("privacy and acoustics")&&s.includes("not a sealed portable fingerprint")&&!s.includes("Meeting capacity uses the built-in room evidence.")&&o.financial===null)});
   test("room reassignment appears in merged evidence",()=>{const objects=[...base.objects,{id:"report-chair",catalogId:"meeting-chair",spaceId:"meeting-a",x:21,y:23,rotation:0}];const merged=stageTopology(base,{objects,topology:solid},{...solid,divider:null});const r=architectureRows(draft(solid,objects),draft(merged.present.topology,merged.present.objects));check(row(r,"Physical meeting chairs")[1]===row(r,"Physical meeting chairs")[2]&&row(r,"Room s2-meeting-ab")[2].includes("meeting-a, meeting-b"))});
   test("S4 proposed combined geometry admitted by canonical evaluator",()=>{const objects=[...base.objects,...referenceDesks.map((d,i)=>({...d,id:"s4-desk-"+i}))];for(const [id,cx] of [["meeting-a",20.25],["meeting-b",26.75]]){objects.push({id:id+"-table",spaceId:id,catalogId:"meeting-table",x:cx,y:21.5,rotation:0});const coords=[...[-1,0,1].flatMap(dx=>[20.2,22.8].map(y=>[cx+dx,y])),[cx-1.75,21.5],[cx+1.75,21.5]];coords.forEach(([x,y],i)=>objects.push({id:id+"-chair-"+i,spaceId:id,catalogId:"meeting-chair",x,y,rotation:0}));}const o=draft(open,objects);check(o.total===142&&o.shared===90&&o.architecture.meetingSeats===16&&o.gates.find(g=>g.id==="meeting").status==="PASS"&&o.gates.find(g=>g.id==="structure").status==="UNKNOWN"&&o.financial===null)});
+  test("admitted imported lineage is separate from current session revision",()=>{
+    const o=draft(open);
+    const origin="a".repeat(64),parent="b".repeat(64),retained="c".repeat(64);
+    const source={imported:{document:{fingerprint:origin,parentFingerprint:parent},ancestry:"verified"},portable:{fingerprint:retained}};
+    const s=brief(fixture,a,o,source);
+    check(s.includes("Imported origin | "+origin)&&s.includes("Imported parent | "+parent+" | Verified at import")&&s.includes("Retained portable reference (not asserted current) | "+retained)&&s.includes("not a sealed portable fingerprint"));
+    const unknown=brief(fixture,a,o,{imported:{document:{fingerprint:origin,parentFingerprint:parent},ancestry:"unverified"}});
+    check(unknown.includes("Unavailable at import"));
+  });
   return names;
 }
 
 test('Architectural report projection and combined geometry', () => {
-  assert.equal(reportingTests({fixture,baselineTopology,evaluate,evaluateDraft,brief,architectureRows,stageTopology,referenceDesks}).length,8);
+  assert.equal(reportingTests({fixture,baselineTopology,evaluate,evaluateDraft,brief,architectureRows,stageTopology,referenceDesks}).length,9);
 });

@@ -10,7 +10,7 @@ export const lineageLabel = {
   unverified: 'Built-in source verified · parent unavailable in this session'
 };
 
-export function connectExchange({ editor, snapshot, preview, accept }) {
+export function connectExchange({ editor, snapshot, preview, accept, onExport = () => {} }) {
   const dialog = get('import-dialog');
   const opener = get('import-layout');
   const download = get('export-layout');
@@ -172,6 +172,7 @@ export function connectExchange({ editor, snapshot, preview, accept }) {
         draft.portable = portable;
         editor.refreshUndo();
       }
+      onExport();
       status('Downloaded ' + link.download + '. Reopen this file after reload to restore the committed layout.');
     } catch (error) {
       status('Layout download could not be prepared. ' + error.message);

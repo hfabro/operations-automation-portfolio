@@ -73,12 +73,23 @@ function compareEvidence(reference,proposed,structuralProfile,fixture){
   });
 }
 
-function proposalBriefLines(layout,structuralProfile,fixture){
+function proposalBriefLines(layout,structuralProfile,fixture,draft){
   if(!layout.architecture)return [];
   const rows=compareEvidence(layout.base,layout,structuralProfile,fixture);
   const old=new Map(layout.base.objects.map(o=>[o.id,o]));
   const reassignments=layout.objects.filter(o=>old.has(o.id)&&old.get(o.id).spaceId!==o.spaceId);
+  const lineage = [];
+  // These records come from the native editor's admitted import/export path.
+  // Neither a previously imported fingerprint nor an earlier export is asserted to identify current edits.
+  const origin = draft?.imported;
+  if (origin) {
+    lineage.push("Imported origin | " + origin.document.fingerprint);
+    lineage.push("Imported parent | " + (origin.document.parentFingerprint ?? "None") + " | " +
+      ({ base: "No parent supplied", verified: "Verified at import", unverified: "Unavailable at import" }[origin.ancestry] ?? "Unverified"));
+  }
+  if (draft?.portable) lineage.push("Retained portable reference (not asserted current) | " + draft.portable.fingerprint);
   return ["","ARCHITECTURAL PROPOSAL | session revision (not a sealed portable fingerprint)",
+    ...lineage,
     ...rows.map(([label,prior,next])=>label+" | reference: "+prior+" | proposal: "+next),
     ...reassignments.map(o=>o.id+" | Room reassignment: "+old.get(o.id).spaceId+" → "+o.spaceId),
     "Area after modeled partition is not full net usable area. The opening represents a conceptual gap, not an approved door assembly.",
@@ -88,4 +99,4 @@ function proposalBriefLines(layout,structuralProfile,fixture){
 }
 
 export const architectureRows = (reference, proposed) => compareEvidence(reference, proposed, structuralProfile, fixture);
-export const architectureBriefLines = layout => proposalBriefLines(layout, structuralProfile, fixture);
+export const architectureBriefLines = (layout, draft) => proposalBriefLines(layout, structuralProfile, fixture, draft);

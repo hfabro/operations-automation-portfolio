@@ -94,10 +94,16 @@ module.exports = async function verifyS2Plan(browser, url, audit, requireGpu = f
     assert.equal(await gap.getAttribute('y1'), '22.5');
     assert.equal(await gap.getAttribute('y2'), '23.5');
     assert.equal(await divider().first().getAttribute('height'), '6.5');
+    assert.match(await page.locator('#draft-diff').textContent(), /180\.44 m²/);
+    const chairs = page.locator('#draft-diff tr').filter({ has: page.getByRole('rowheader', { name: 'Physical meeting chairs', exact: true, includeHidden: true }) });
+    assert.deepEqual(await chairs.locator('td').allTextContents(), ['Not modeled', '0']);
+    assert.match(await page.locator('#brief-preview').textContent(), /Internal opening \| reference: Not modeled \| proposal: 22500–23500/);
     await page.locator('#undo-layout').tap();
     assert.equal(await gap.count(), 0);
+    assert.match(await page.locator('#brief-preview').textContent(), /Internal opening \| reference: Not modeled \| proposal: Absent/);
     await page.locator('#redo-layout').tap();
     assert.equal(await gap.count(), 1);
+    assert.match(await page.locator('#brief-preview').textContent(), /180\.44 m²/);
 
     if (await page.locator('#layout-exchange').getAttribute('open') === null) await page.locator('#layout-exchange > summary').tap();
     const [saved] = await Promise.all([page.waitForEvent('download'), page.locator('#export-layout').tap()]);
@@ -112,10 +118,25 @@ module.exports = async function verifyS2Plan(browser, url, audit, requireGpu = f
     await page.locator('#import-layout').tap();
     await page.locator('#import-file').setInputFiles({ name: 'architecture.json', mimeType: 'application/json', buffer: bytes });
     await page.locator('#confirm-import:enabled').waitFor();
+    assert.match(await page.locator('#import-metrics').textContent(), /180\.44 m²/);
+    assert.match(await page.locator('#import-metrics').textContent(), /22500–23500/);
     await page.locator('#confirm-import').press('Enter');
     assert.equal(await gap.count(), 1);
     assert.equal(await divider().count(), 2);
     assert.match(await page.locator('#gate-table').innerText(), /0 physical meeting chairs/);
+    const preview = await page.locator('#brief-preview').textContent();
+    assert.match(preview, /180\.44 m²/);
+    assert.ok(preview.includes('Imported origin | ' + document.fingerprint));
+    assert.ok(preview.includes('Retained portable reference (not asserted current) | ' + document.fingerprint));
+    const [briefDownload] = await Promise.all([page.waitForEvent('download'), page.locator('#download-brief').tap()]);
+    assert.equal(await readFile(await briefDownload.path(), 'utf8'), preview);
+    const comparison = page.locator('#draft-comparison details');
+    await comparison.locator('summary').tap();
+    for (const width of [320, 390, 768, 1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    }
+    await comparison.locator('summary').tap();
     if (requireGpu) {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.locator('#view-3d').click();

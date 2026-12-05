@@ -177,7 +177,7 @@ function showLayout(id) {
   const origin = draft?.imported;
   get('exchange-revision').hidden = !origin;
   put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
-  put('brief-preview', brief(fixture, analysis, selected));
+  refreshBrief();
   put('export-status', '');
   for (const card of document.querySelectorAll('[data-option]')) {
     card.classList.toggle('inspected', card.dataset.option === id);
@@ -387,8 +387,13 @@ get('option-cards').addEventListener('click', event => {
   showLayout(button.dataset.layout);
   layoutControl.focus();
 });
+function refreshBrief() {
+  const text = brief(fixture, analysis, selected, editor.find(selected.id));
+  put('brief-preview', text);
+  return text;
+}
 get('download-brief').addEventListener('click', () => {
-  const blob = new Blob([brief(fixture, analysis, selected)], { type: 'text/plain;charset=utf-8' });
+  const blob = new Blob([refreshBrief()], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -398,7 +403,7 @@ get('download-brief').addEventListener('click', () => {
   put('export-status', 'Decision brief prepared: ' + selected.label + '.');
 });
 const refreshArchitecture = connectArchitecture({ editor, snapshot: () => ({ analysis, layout: selected }), draw });
-const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
+const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport, onExport: refreshBrief });
 get('jump-exchange').onclick = () => { get('layout-exchange').open = true; };
 reset();
 if (location.hash === '#layout-exchange') get('layout-exchange').open = true;

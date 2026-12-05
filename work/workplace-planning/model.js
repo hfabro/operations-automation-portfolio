@@ -296,7 +296,7 @@ export const money = amount => new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', maximumFractionDigits: 0
 }).format(amount);
 
-export function brief(f, analysis, selected) {
+export function brief(f, analysis, selected, draft) {
   const { demand, observation, options, next, scenario } = analysis;
   return [
     'LARKSPUR CAMPUS | WORKPLACE DECISION BRIEF',
@@ -338,7 +338,7 @@ export function brief(f, analysis, selected) {
       selected.edited ? 'Unpriced draft. Cost, load and specialist approval are unresolved. Ranking covers built-in options only.' :
         'Furniture matches the built-in option. Its cost and evidence are shown for reference.'
     ] : []),
-    ...architectureBriefLines(selected),
+    ...architectureBriefLines(selected, draft),
     ...selected.gates.map(g => g.status + ' | ' + g.label + ' | ' + g.evidence),
     ...(next && next.id !== selected.id ? ['', 'OUTSTANDING FOR RECOMMENDED INVESTIGATION',
       ...next.gates.filter(g => g.status === 'UNKNOWN').map(g => g.label + ' | ' + g.evidence)] : []),
