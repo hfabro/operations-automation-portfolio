@@ -27,7 +27,8 @@ export function createOfficeScene(host, onLoss) {
   const surfaces = new Map();
   const meshList = [];
   let renderer, canvas, resize, intersection, theme, raf, frameCount = 0;
-  let floor, objects, walls, selected, marked, furniture;
+  let floor, objects, walls, selected, marked, furniture, partitionMesh;
+  let topologyKey, focused, architectureBuilds = 0;
   const pickIds = new Map();
   const primaryPart = new Map();
   let wallMode, visible = true, stopped = false;
@@ -45,7 +46,8 @@ export function createOfficeScene(host, onLoss) {
   scene.add(new HemisphereLight(0xeaf4ff, 0x737986, 1.45), light);
   const clearanceLines = new LineSegments(new BufferGeometry(), material(0x285f57, true));
   const activeLines = new LineSegments(new BufferGeometry(), material(0xffa622, true));
-  scene.add(clearanceLines, activeLines);
+  const focusLines = new LineSegments(new BufferGeometry(), material(0xe56618, true));
+  scene.add(clearanceLines, activeLines, focusLines);
   const ghostMesh = new Mesh(box, new MeshBasicMaterial({ color: 0x2c9276, transparent: true,
     opacity: .63, depthTest: false, depthWrite: false }));
   ghostMesh.visible = false;
@@ -82,6 +84,7 @@ export function createOfficeScene(host, onLoss) {
     for (const surface of surfaces.values()) surface.dispose();
     clearanceLines.geometry.dispose();
     activeLines.geometry.dispose();
+    focusLines.geometry.dispose();
     ghostMesh.material.dispose();
     light.shadow.dispose();
     renderer?.dispose();
@@ -118,6 +121,16 @@ export function createOfficeScene(host, onLoss) {
       groups.get(color).push({ x: x - originX, y, z: z - originZ, w, h, d });
     };
     const height = fullWalls ? wallHeight : .86;
+    const editedRooms = new Map(layout.architecture?.rooms.map(room => [room.id, room]));
+    const partitionColor = 0xe1e5ea;
+    for (const solid of layout.architecture?.partitionSolids ?? []) {
+      const h = fullWalls ? solid.heightMm / 1000 : height;
+      add(partitionColor, (solid.left + solid.right) / 2000, h / 2, (solid.top + solid.bottom) / 2000,
+        (solid.right - solid.left) / 1000, h, (solid.bottom - solid.top) / 1000);
+    }
+    const opening = layout.architecture?.internalOpening;
+    if (opening) add(0x54716f, (opening.left + opening.right) / 2000, .016, (opening.top + opening.bottom) / 2000,
+      (opening.right - opening.left) / 1000, .035, (opening.bottom - opening.top) / 1000);
     const wall = (x, z, w, d) => add(0xe3e7e9, x, height / 2, z, w, height, d);
     add(0x8397a6, originX, -.44, originZ, layout.width + .52, .5, layout.depth + .52);
     add(0x31485e, originX, -.72, originZ, layout.width + .45, .12, layout.depth + .45);
@@ -129,7 +142,18 @@ export function createOfficeScene(host, onLoss) {
       const x = zone.x + zone.w / 2, z = zone.y + zone.h / 2;
       add(zoneColors[zone.kind], x, -.07, z, zone.w - .045, .14, zone.h - .045);
       if (zone.kind === 'circulation') continue;
-      if (zone.x > 0) wall(zone.x, z, .12, zone.h);
+      const room = editedRooms.get(zone.id);
+      if (zone.x > 0 && (!room || room.left !== layout.topology.divider?.xMm)) wall(zone.x, z, .12, zone.h);
+      if (room) {
+        let cursor = room.left;
+        for (const door of [...room.openings].sort((a, b) => a.startXMm - b.startXMm)) {
+          wall((cursor + door.startXMm) / 2000, room.top / 1000, (door.startXMm - cursor) / 1000, .12);
+          add(0x54716f, (door.startXMm + door.widthMm / 2) / 1000, .016, room.top / 1000, door.widthMm / 1000, .035, .28);
+          cursor = door.startXMm + door.widthMm;
+        }
+        wall((cursor + room.right) / 2000, room.top / 1000, (room.right - cursor) / 1000, .12);
+        continue;
+      }
       const edge = zone.doorEdge === 'north' ? zone.y : zone.y + zone.h;
       const segments = zone.door
         ? [[zone.x, zone.x + zone.door.offset - zone.door.width / 2],
@@ -159,7 +183,11 @@ export function createOfficeScene(host, onLoss) {
         for (let i = 0; i < 3; i++) add(0x738692, x - .7 + i * .7, .55, z + 1.5, .62, 1.1, .55);
       }
     }
-    return batches([...groups]);
+    const meshes = batches([...groups]);
+    partitionMesh = meshes[[...groups.keys()].indexOf(partitionColor)];
+    canvas.dataset.partitionSegments = partitionMesh?.count ?? 0;
+    canvas.dataset.architectureBuilds = ++architectureBuilds;
+    return meshes;
   }
 
   function labelZones(layout) {
@@ -225,13 +253,17 @@ export function createOfficeScene(host, onLoss) {
     return meshes;
   }
 
-  function lines(mesh, items) {
+  function lines(mesh, items, regions = []) {
     const vertices = [];
     for (const item of items) {
       const { left, right, top, bottom } = envelope(item);
       addLoop(left / 1000, top / 1000, right / 1000, bottom / 1000);
     }
+    for (const { left, right, top, bottom } of regions) addLoop(left / 1000, top / 1000, right / 1000, bottom / 1000);
     if (mesh === clearanceLines) {
+      for (const { left, right, top, bottom } of floor.architecture?.partitionApproaches ?? []) {
+        addLoop(left / 1000, top / 1000, right / 1000, bottom / 1000);
+      }
       for (const zone of floor.spaces.filter(zone => zone.door)) {
         addLoop(zone.x, stripY(zone), zone.x + zone.w, stripY(zone) + stripDepth);
       }
@@ -312,15 +344,17 @@ export function createOfficeScene(host, onLoss) {
     }
   }
 
-  function update({ layout, selection, selectedIds, ghost, clearance, walls: fullWalls }) {
+  function update({ layout, selection, selectedIds, ghost, focus, clearance, walls: fullWalls }) {
+    const nextKey = layout.topology && JSON.stringify(layout.topology);
     const shellChanged = first || layout.width !== floor.width || layout.depth !== floor.depth ||
-      (layout.base?.id ?? layout.id) !== (floor.base?.id ?? floor.id) || !!layout.base !== !!floor.base || wallMode !== fullWalls;
+      (layout.base?.id ?? layout.id) !== (floor.base?.id ?? floor.id) || !!layout.base !== !!floor.base || wallMode !== fullWalls || nextKey !== topologyKey;
     const desksChanged = first || layout.objects !== objects;
     if (shellChanged) {
       if (walls) dropMeshes(walls);
       walls = architecture(layout, fullWalls);
       labelZones(layout);
       wallMode = fullWalls;
+      topologyKey = nextKey;
       if (!floor || layout.width !== floor.width || layout.depth !== floor.depth) control('frame');
     }
     floor = layout;
@@ -330,7 +364,14 @@ export function createOfficeScene(host, onLoss) {
       objects = layout.objects;
     }
     if (shellChanged || desksChanged) renderer.shadowMap.needsUpdate = true;
-    if (clearance && (desksChanged || !clearanceLines.visible)) lines(clearanceLines, objects);
+    if (clearance && (shellChanged || desksChanged || !clearanceLines.visible)) lines(clearanceLines, objects);
+    if (shellChanged || focused !== focus) {
+      focused = focus;
+      const architecture = floor.architecture;
+      const region = focus === 'divider-opening' ? architecture?.internalOpening : architecture?.rooms.find(room => room.id === focus);
+      lines(focusLines, [], focus === 'divider' ? architecture?.partitionSolids : region ? [region] : []);
+      canvas.dataset.architectureFocus = focusLines.visible ? focus : '';
+    }
     clearanceLines.visible = clearance;
     if (marked !== selectedIds || desksChanged) {
       selected = selection;
@@ -367,6 +408,18 @@ export function createOfficeScene(host, onLoss) {
     cast(event);
     const hit = ray.intersectObjects([...pickIds.keys()])[0];
     return hit && pickIds.get(hit.object)[hit.instanceId];
+  }
+
+  function zoneAt(event) {
+    if (!floor?.architecture) return;
+    const spot = point(event);
+    if (!spot) return;
+    if (partitionMesh && ray.intersectObject(partitionMesh).length) return 'divider';
+    const gap = floor.architecture.internalOpening;
+    if (gap && spot.x * 1000 >= gap.left && spot.x * 1000 <= gap.right &&
+        spot.y * 1000 >= gap.top && spot.y * 1000 <= gap.bottom) return gap.id;
+    return floor.spaces.find(zone => spot.x >= zone.x && spot.x < zone.x + zone.w &&
+      spot.y >= zone.y && spot.y < zone.y + zone.h)?.id;
   }
 
   function pan(start, dx, dy) {
@@ -424,7 +477,7 @@ export function createOfficeScene(host, onLoss) {
     theme = new MutationObserver(requestPaint);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.addEventListener('visibilitychange', requestPaint, { signal: input.signal });
-    return { canvas, update, dispose, point, pick, control, navigation: {
+    return { canvas, update, dispose, point, pick, zoneAt, control, navigation: {
       begin: event => ({ yaw, pitch, start: target.clone(), pan: event.shiftKey }),
       move(state, dx, dy) {
         if (state.pan) pan(state.start, dx, dy);

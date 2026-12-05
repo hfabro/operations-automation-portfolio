@@ -2,7 +2,8 @@ import {
   advance, allowsCatalog, applyCommand, catalog, changesFrom, envelope, groupPivot, isWorkstation,
   placementIssue, referenceDesks, stepHistory, transformGroup
 } from './spatial.js';
-import { objectLimit } from './exchange.js';
+import { architecturalVersion, objectLimit } from './exchange.js';
+import { confirmArchitecture, previewArchitecture } from './topology.js';
 
 const get = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -11,7 +12,7 @@ const metres = value => Math.round(value * 1000);
 const snap = value => Math.round(value * 20) / 20;
 const option = (id, label) => new Option(label, id);
 
-export function createEditor({ onLayout, onZone, access }) {
+export function createEditor({ onLayout, onZone, getFocus, access }) {
   const map = get('floor-plan');
   const form = get('desk-form');
   const controls = { spaceId: get('desk-zone'), x: get('desk-x'), y: get('desk-y'), rotation: get('desk-rotation') };
@@ -153,7 +154,19 @@ export function createEditor({ onLayout, onZone, access }) {
       })) rect.setAttribute(name, value);
       overlay.append(rect);
     }
-    scene?.update({ layout, selection, selectedIds, ghost, clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
+    paintScene();
+  }
+
+  function paintScene() {
+    scene?.update({ layout, selection, selectedIds, ghost, focus: getFocus(),
+      clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
+  }
+
+  function refreshUndo() {
+    const item = draft();
+    const previous = item?.history.past.at(-1);
+    get('undo-layout').disabled = !previous ||
+      (item.portable?.schemaVersion === architecturalVersion && !previous.topology);
   }
 
   function present(next) {
@@ -172,7 +185,7 @@ export function createEditor({ onLayout, onZone, access }) {
     get('duplicate-layout').disabled = drafts.size >= maxDrafts;
     get('example-layout').disabled = drafts.size >= maxDrafts;
     get('undo-layout').hidden = get('redo-layout').hidden = get('discard-layout').hidden = get('move-mode').hidden = !d;
-    get('undo-layout').disabled = !d?.history.past.length;
+    refreshUndo();
     get('redo-layout').disabled = !d?.history.future.length;
     const zones = new Map();
     for (const item of next.objects) {
@@ -217,6 +230,7 @@ export function createEditor({ onLayout, onZone, access }) {
       history: { past: [], present: { objects, selection: group.at(-1) ?? '', group }, future: [] },
       usedIds: new Set(previous?.usedIds ?? objects.map(object => object.id)),
       portable: previous?.portable };
+    if (previous?.history.present.topology) item.history.present.topology = previous.history.present.topology;
     drafts.set(id, item);
     return item;
   }
@@ -232,6 +246,7 @@ export function createEditor({ onLayout, onZone, access }) {
   function matchingImport(document) {
     for (const item of drafts.values()) {
       if (item.imported?.document.fingerprint !== document.fingerprint) continue;
+      if (JSON.stringify(document.topology) !== JSON.stringify(item.history.present.topology)) continue;
       const changes = changesFrom(document.objects, item.history.present.objects);
       if (Object.values(changes).every(list => !list.length)) return item;
     }
@@ -242,6 +257,7 @@ export function createEditor({ onLayout, onZone, access }) {
     const match = matchingImport(document);
     if (!match && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Export and discard a draft before importing this revision.');
     const item = match ?? newDraft(document.baseLayoutId, 'Imported · ' + document.proposal.title, document.objects);
+    if (document.topology && !match) item.history.present.topology = document.topology;
     item.imported = { document, ancestry };
     item.portable = document;
     return { id: item.id, reused: !!match };
@@ -421,7 +437,8 @@ export function createEditor({ onLayout, onZone, access }) {
     const matrix = map.getScreenCTM();
     return matrix && new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   }, event => event.target.closest('[data-object]')?.dataset.object, undefined,
-  event => event.target.closest('[data-zone]')?.dataset.zone);
+  event => event.target.closest('[data-architecture-focus], [data-zone]')?.dataset.architectureFocus ??
+    event.target.closest('[data-zone]')?.dataset.zone);
   const cancelPlanGesture = planGesture.cancel;
 
   function setDrag(enabled) {
@@ -461,7 +478,7 @@ export function createEditor({ onLayout, onZone, access }) {
       if (attempt !== generation) return;
       scene = createOfficeScene(get('spatial-canvas'),
         () => leaveScene('3D graphics context was lost. Continue in Plan or choose 3D to reconnect.'));
-      sceneGesture = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation);
+      sceneGesture = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation, scene.zoneAt);
       get('scene-view').hidden = false;
       get('spatial-stage').classList.add('has-scene');
       get('view-plan').setAttribute('aria-pressed', 'false');
@@ -537,7 +554,9 @@ export function createEditor({ onLayout, onZone, access }) {
     const d = draft();
     if (!d) return;
     pending = ghost = undefined;
-    d.history = stepHistory(d.history, direction);
+    const next = stepHistory(d.history, direction);
+    if (d.portable?.schemaVersion === architecturalVersion && !next.present.topology) return;
+    d.history = next;
     restoreSelection(d.history.present);
     if (grouping) setDrag(false);
     onLayout(d.id);
@@ -571,8 +590,33 @@ export function createEditor({ onLayout, onZone, access }) {
   });
   window.addEventListener('pagehide', () => leaveScene());
 
+  function architectureSource() {
+    return draft()?.history ?? { past: [], present: { objects: layout.objects, selection, group: selectedIds }, future: [] };
+  }
+
+  function previewPlan(demand, proposal) {
+    const base = layout.base ?? layout;
+    const source = architectureSource();
+    return { owner: draft(), layout, staged: previewArchitecture(base, source, demand, proposal) };
+  }
+
+  function confirmPlan(demand, preview) {
+    const previous = draft();
+    if (layout !== preview.layout || previous !== preview.owner) throw new Error('The active layout changed. Review it again.');
+    const base = layout.base ?? layout;
+    const source = previous?.history ?? preview.staged.source;
+    const history = confirmArchitecture(base, source, demand, preview.staged);
+    if (history === source) return { id: layout.id, changed: false };
+    if (!layout.topology && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Export and explicitly discard a draft first.');
+    const target = layout.topology ? previous : newDraft(base.id, 'Reconfigure architecture', source.present.objects,
+      source.present.group, previous);
+    target.history = history;
+    restoreSelection(history.present);
+    onLayout(target.id);
+    return { id: target.id, changed: true };
+  }
   return {
-    present, layouts, importDraft, find: id => drafts.get(id),
+    present, layouts, importDraft, previewPlan, confirmPlan, refreshUndo, paintScene, find: id => drafts.get(id),
     hasPending: () => !!(pending || ghost || planGesture.active() || sceneGesture?.active()),
     canImport: document => drafts.size < maxDrafts || !!matchingImport(document),
     reset() {

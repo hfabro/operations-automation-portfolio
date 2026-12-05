@@ -123,6 +123,11 @@
             </ul>
           </section>
           <aside class="layout-inspectors" aria-label="Layout inspection">
+            <section class="plan-surface" id="architecture-controls" aria-labelledby="architecture-control-title" hidden>
+              <h3 id="architecture-control-title">Architectural editing</h3>
+              <p id="architecture-scope">Use Plan to edit the nonstructural divider and spine openings between the two Reconfigure meeting rooms. Activation replaces the inherited seat evidence with modeled chairs and leaves costs unresolved.</p>
+              <button type="button" id="architecture-open" class="plan-secondary" aria-haspopup="dialog">Create architectural alternative</button>
+            </section>
             <section class="plan-surface" aria-labelledby="desk-title">
               <h3 id="desk-title">Furniture editor</h3>
               <div class="plan-field"><label for="desk-object">Select a layout object</label><select id="desk-object"></select></div>
@@ -187,7 +192,8 @@
         <section id="draft-comparison" class="plan-surface draft-review" aria-labelledby="draft-heading" hidden>
           <h3 id="draft-heading">Draft compared with built-in layout</h3>
           <div id="draft-metrics" class="draft-metrics"></div>
-          <details><summary>Object changes</summary><div id="draft-diff"></div></details>
+          <div id="draft-architecture" class="architecture-report" hidden></div>
+          <details id="draft-object-changes"><summary>Object changes</summary><div id="draft-diff"></div></details>
         </section>
         <details id="layout-exchange" class="plan-surface layout-guide">
           <summary>Portable layout exchange</summary>
@@ -197,6 +203,8 @@
             <button id="import-layout" class="plan-secondary" type="button" aria-haspopup="dialog">Import alternative</button>
             <a class="plan-secondary" href="layout-schema.json" download>Download JSON schema</a>
             <a class="plan-secondary" href="layout-schema-v2.json" download>Download v2 furniture schema</a>
+            <a class="plan-secondary" href="layout-schema-v3.json" download>Download v3 architectural schema</a>
+            <a class="plan-secondary" href="layout-example-v3.json" download>Download architectural example</a>
             <a class="plan-secondary" href="layout-example.json" download>Download six-desk example</a>
           </div>
           <p id="exchange-format" class="layout-note"></p>
@@ -211,7 +219,45 @@
           </details>
           <p id="exchange-status" class="layout-note" role="status" aria-atomic="true"></p>
         </details>
-        <dialog id="import-dialog" aria-labelledby="import-title">
+      <dialog id="architecture-dialog" aria-labelledby="architecture-title">
+        <div class="exchange-dialog-body">
+          <h3 id="architecture-title">Meeting partition and openings</h3>
+          <p>Use whole millimetres from the top-left corner. The 120 mm partition is conceptual and unpriced. Occupancy and specialist reviews remain open.</p>
+          <label><input type="checkbox" id="architecture-merged"> Combine both meeting rooms</label>
+          <div class="plan-field"><label for="architecture-divider">Divider X (20000–27000 mm)</label>
+            <input id="architecture-divider" type="number" min="20000" max="27000" step="1"></div>
+          <div class="placement-fields">
+            <fieldset><legend>Internal divider opening</legend>
+              <label><input type="checkbox" id="architecture-internal"> Include opening between rooms</label>
+              <div class="plan-field"><label for="architecture-internal-start">Start Y (mm)</label><input id="architecture-internal-start" type="number" min="16200" max="28900" step="1"></div>
+              <div class="plan-field"><label for="architecture-internal-width">Width (900–1200 mm)</label><input id="architecture-internal-width" type="number" min="900" max="1200" step="1"></div>
+            </fieldset>
+            <fieldset><legend>Spine opening A</legend>
+              <label><input type="checkbox" id="architecture-spine-a"> Include opening A</label>
+              <div class="plan-field"><label for="architecture-start-a">Opening A start X (mm)</label><input id="architecture-start-a" type="number" step="1"></div>
+              <div class="plan-field"><label for="architecture-width-a">Opening A width (mm)</label><input id="architecture-width-a" type="number" step="1"></div>
+            </fieldset>
+            <fieldset><legend>Spine opening B</legend>
+              <label><input type="checkbox" id="architecture-spine-b"> Include opening B</label>
+              <div class="plan-field"><label for="architecture-start-b">Opening B start X (mm)</label><input id="architecture-start-b" type="number" step="1"></div>
+              <div class="plan-field"><label for="architecture-width-b">Opening B width (mm)</label><input id="architecture-width-b" type="number" step="1"></div>
+            </fieldset>
+          </div>
+          <p id="architecture-status" role="status" aria-atomic="true"></p>
+          <div class="layout-actions">
+            <button class="plan-secondary" id="architecture-preview" type="button">Preview architectural changes</button>
+            <button class="plan-primary" id="architecture-confirm" type="button" disabled>Confirm architectural changes</button>
+            <button class="plan-secondary" id="architecture-cancel" type="button">Cancel architectural changes</button>
+          </div>
+          <div id="architecture-review" hidden>
+            <div id="architecture-difference"></div>
+            <svg id="architecture-plan" class="floor-plan" role="img" aria-label="Proposed architectural plan"></svg>
+            <p id="architecture-mapping"></p>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="import-dialog" aria-labelledby="import-title">
           <header class="exchange-dialog-header"><h3 id="import-title">Import a Larkspur alternative</h3></header>
           <div class="exchange-dialog-body">
             <p id="import-help">Choose a fictional layout JSON file, up to 256 KiB. Review it before creating a session draft.</p>
@@ -224,6 +270,7 @@
               <h4 id="import-review-title" tabindex="-1"></h4>
               <p id="import-lineage"></p>
               <p id="import-notes" hidden></p>
+              <div id="import-architecture" class="architecture-report" hidden></div>
               <div id="import-metrics"></div>
               <p id="import-cost"></p>
               <div id="import-assumptions"></div>

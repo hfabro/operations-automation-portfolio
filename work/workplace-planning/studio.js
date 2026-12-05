@@ -1,4 +1,7 @@
 import { fixture } from './fixture.js';
+import { structuralProfile } from './topology.js';
+import { connectArchitecture } from './architecture-ui.js';
+import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
@@ -35,7 +38,7 @@ const span = (name, value) => '<div><dt>' + esc(name) + '</dt><dd>' + esc(value)
 let analysis;
 let selected;
 let zoneId = 'commons';
-const editor = createEditor({ onLayout: showLayout, onZone: showZone, access });
+const editor = createEditor({ onLayout: showLayout, onZone: showZone, getFocus: () => zoneId, access });
 
 function statement() {
   if (!analysis.next) return { action: 'Revise the brief', reason: 'Every option fails at least one mandatory gate.' };
@@ -46,17 +49,49 @@ function statement() {
       : 'This option clears the recorded model gates. Project approval still requires the responsible authority.' };
 }
 
-function showZone(value) {
-  const zone = selected.spaces.find(s => s.id === value);
+function showZone(value, refreshScene = true) {
+  const architecture = selected.architecture;
+  const feature = value === 'divider' && architecture?.topology.divider
+    ? ['Editable divider', span('Position', architecture.topology.divider.xMm + ' mm X') +
+        span('Dimensions', structuralProfile.wallThicknessMm + ' mm thick · ' + structuralProfile.wallHeightMm + ' mm nominal height')]
+    : value === 'divider-opening' && architecture?.internalOpening
+      ? ['Internal divider opening', span('Position', architecture.internalOpening.top + ' mm Y') +
+          span('Width', architecture.topology.divider.opening.widthMm + ' mm')] : null;
+  if (feature) {
+    zoneId = zoneControl.value = value;
+    highlightPlanFocus();
+    html('zone-detail', span('Feature', feature[0]) + feature[1]);
+    if (refreshScene) editor.paintScene();
+    return;
+  }
+  const zone = selected.spaces.find(s => s.id === value) ?? selected.spaces.find(s => s.id === 'commons');
   zoneId = zone.id;
   zoneControl.value = zone.id;
-  for (const group of map.querySelectorAll('[data-zone]')) group.classList.toggle('selected-zone', group.dataset.zone === value);
-  html('zone-detail', [
+  highlightPlanFocus();
+  const architecturalRoom = architecture?.rooms.find(room => room.id === zone.id);
+  html('zone-detail', architecturalRoom ? [
+    span('Logical room', architecturalRoom.id),
+    span('Dimensions', (architecturalRoom.right - architecturalRoom.left) + ' × ' +
+      (architecturalRoom.bottom - architecturalRoom.top) + ' mm'),
+    span('Gross area', formatArchitectureArea(architecturalRoom.grossMm2)),
+    span('Area after modeled partition', formatArchitectureArea(architecturalRoom.areaAfterPartitionMm2)),
+    span('Physical meeting chairs', zone.capacity),
+    span('Access', access(zone)),
+    span('Spine openings', architecturalRoom.openings.map(opening =>
+      opening.id + ' · ' + opening.startXMm + '–' + (opening.startXMm + opening.widthMm) + ' mm X').join(' / '))
+  ].join('') : [
     span('Use', labels[zone.kind]), span('Dimensions', dims(zone)), span('Area', n(zone.area) + ' m²'),
     span('Seats', zone.capacity ? zone.capacity + (zone.kind === 'meeting' ? ' meeting' : ' desks') : 'None'),
     span('Access', access(zone)),
     span('Concept entry', zone.door ? (zone.doorEdge === 'north' ? 'North' : 'South') + ' · ' + n(zone.door.width) + ' m' : 'No modeled door')
   ].join(''));
+  if (refreshScene) editor.paintScene();
+}
+
+function highlightPlanFocus() {
+  for (const group of map.querySelectorAll('[data-zone], [data-architecture-focus]')) {
+    group.classList.toggle('selected-zone', (group.dataset.architectureFocus ?? group.dataset.zone) === zoneId);
+  }
 }
 
 function draw(layout, target = map, highlighted = new Set()) {
@@ -82,19 +117,36 @@ function draw(layout, target = map, highlighted = new Set()) {
     }).join('');
     const strip = s.door ? '<rect class="desk-strip" x="' + s.x + '" y="' + stripY(s) +
       '" width="' + s.w + '" height="' + stripDepth + '"/>' : '';
-    const text = s.id === 'meeting-b' && !s.capacity ? 'Files' : short[s.id];
+    const text = s.id === 'meeting-b' && s.kind === 'support' ? 'Files' : (short[s.id] ?? 'Combined meeting');
     const labelY = seats ? s.y + 1.35 : cy;
+    const divider = layout.architecture?.topology.divider;
+    const meeting = divider && layout.architecture.rooms.find(room => room.id === s.id);
+    const adjoining = meeting?.right === divider?.xMm ? s.x + s.w : s.x;
+    const outer = adjoining === s.x ? s.x + s.w : s.x;
+    const zoneFloor = meeting
+      ? '<path class="zone-floor" d="M' + adjoining + ' ' + s.y + 'H' + outer +
+        'V' + (s.y + s.h) + 'H' + adjoining + '"/>'
+      : '<rect x="' + s.x + '" y="' + s.y + '" width="' + s.w + '" height="' + s.h + '" class="zone-floor"/>';
     return '<g data-zone="' + esc(s.id) + '" class="map-zone map-' + esc(s.kind) + '"><title>' +
-      esc(s.name + ' · ' + dims(s)) + '</title><rect x="' + s.x + '" y="' + s.y +
-      '" width="' + s.w + '" height="' + s.h + '" class="zone-floor"/>' + strip + seats +
-      (s.door ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
+      esc(s.name + ' · ' + dims(s)) + '</title>' + zoneFloor + strip + seats +
+      (s.door && !layout.architecture?.rooms.some(room => room.id === s.id) ? '<line class="zone-door" x1="' + (s.x + s.door.offset - s.door.width / 2) +
         '" y1="' + yDoor + '" x2="' + (s.x + s.door.offset + s.door.width / 2) + '" y2="' + yDoor + '"/>' : '') +
       '<text x="' + (s.x + s.w / 2) + '" y="' + labelY + '">' + esc(text) + '</text></g>';
   }).join('');
   const left = 'M-2 0H-1 M-1.5 0V' + depth + ' M-2 ' + depth + 'H-1';
   const bottom = 'M0 ' + (depth + 1.2) + 'v1 M0 ' + (depth + 1.7) + 'H' + width +
     ' M' + width + ' ' + (depth + 1.2) + 'v1';
-  target.innerHTML = zoneShapes + '<path class="map-dimension" d="' + left + ' ' + bottom +
+  const solids = layout.architecture?.partitionSolids.map(solid =>
+    '<rect class="architecture-divider" data-architecture-focus="divider" x="' + solid.left / 1000 + '" y="' + solid.top / 1000 +
+    '" width="' + (solid.right - solid.left) / 1000 + '" height="' + (solid.bottom - solid.top) / 1000 + '"/>').join('') ?? '';
+  const openings = layout.architecture?.topology.spineOpenings.map(door =>
+    '<line class="zone-door architecture-opening" x1="' + door.startXMm / 1000 + '" y1="16" x2="' +
+    (door.startXMm + door.widthMm) / 1000 + '" y2="16"/>').join('') ?? '';
+  const internal = layout.architecture?.internalOpening;
+  const gap = internal ? '<line class="zone-door architecture-opening" data-opening="' + internal.id +
+    '" data-architecture-focus="divider-opening" x1="' + (internal.left + internal.right) / 2000 + '" x2="' + (internal.left + internal.right) / 2000 +
+    '" y1="' + internal.top / 1000 + '" y2="' + internal.bottom / 1000 + '"><title>Internal divider opening</title></line>' : '';
+  target.innerHTML = zoneShapes + solids + openings + gap + '<path class="map-dimension" d="' + left + ' ' + bottom +
     '"/><text class="map-measure" transform="translate(-1.7 ' + depth / 2 +
     ') rotate(-90)">' + depth + ' m</text><text class="map-measure" x="' + width / 2 +
     '" y="' + (depth + 3.1) + '">' + width + ' m</text>' + (target === map ? '<g id="plan-ghost"></g>' : '');
@@ -108,11 +160,14 @@ function showLayout(id) {
   draw(selected);
   put('floor-caption', selected.label + ' · ' + selected.revision + ' · ' + n(selected.gross) +
     ' m² gross · Select an object here or in the Furniture editor.');
-  put('scene-caption', selected.base ? 'Draft geometry · editable meeting and support furniture. Walls are illustrative.' :
+  put('scene-caption', selected.architecture ? 'Reconfigure architecture · Conceptual wall heights and unpriced openings.' : selected.base ? 'Draft geometry · editable meeting and support furniture. Walls are illustrative.' :
     'Architectural concept · wall heights and room furnishings are illustrative.');
   put('layout-note', selected.note);
-  zoneControl.innerHTML = options(selected.spaces.map(s => ({ id: s.id, label: s.name })));
-  showZone(zoneId);
+  const focusChoices = selected.spaces.map(s => ({ id: s.id, label: s.name }));
+  if (selected.topology?.divider) focusChoices.push({ id: 'divider', label: 'Editable divider' });
+  if (selected.architecture?.internalOpening) focusChoices.push({ id: 'divider-opening', label: 'Internal divider opening' });
+  zoneControl.innerHTML = options(focusChoices);
+  showZone(zoneId, false);
   html('zone-table', table('Zone dimensions and access', ['Zone', 'Dimensions', 'Area', 'Access'],
     selected.spaces.map(s => [s.name, dims(s), n(s.area) + ' m²', access(s)])));
   put('gate-scope', selected.label + ' · ' + selected.revision + ' · Planning criteria ' + fixture.criteria.revision);
@@ -130,10 +185,11 @@ function showLayout(id) {
   showDraftComparison();
   editor.present(selected);
   refreshExchange();
+  refreshArchitecture(selected);
   const origin = draft?.imported;
   get('exchange-revision').hidden = !origin;
   put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
-  put('brief-preview', brief(fixture, analysis, selected));
+  refreshBrief();
   put('export-status', '');
   for (const card of document.querySelectorAll('[data-option]')) {
     card.classList.toggle('inspected', card.dataset.option === id);
@@ -143,6 +199,22 @@ function showLayout(id) {
   }
 }
 
+function drawArchitectureReport(id, reference, proposal, proposalLabel) {
+  const target = get(id);
+  const open = new Set([...target.querySelectorAll('details[open]')].map(item => item.dataset.reportGroup));
+  const report = architectureReport(reference, proposal);
+  target.hidden = !report.rows.length;
+  if (target.hidden) {
+    target.replaceChildren();
+    return;
+  }
+  const columns = ['Measure', 'Reference', proposalLabel];
+  target.innerHTML = table('Architectural changes', columns, report.summary.map(evidenceColumns)) +
+    '<p class="layout-note">Area accounts for the editable partition only. Chair supply is a concept check.</p>' +
+    report.groups.filter(([, rows]) => rows.length).map(([label, rows], index) =>
+      '<details data-report-group="' + index + '"' + (open.has(String(index)) ? ' open' : '') + '><summary>' + esc(label) +
+      '</summary>' + table(label, columns, rows.map(evidenceColumns)) + '</details>').join('');
+}
 function showDraftComparison() {
   get('draft-comparison').hidden = !selected.base;
   if (!selected.base) return;
@@ -160,8 +232,9 @@ function showDraftComparison() {
   html('draft-metrics', metrics.map(([label, value]) => '<div><span>' + esc(label) + '</span><strong>' +
     esc(value) + '</strong></div>').join(''));
   const rows = objectChanges(base.objects, changes);
+  drawArchitectureReport('draft-architecture', base, selected, 'Draft');
   html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Object', 'Edit', 'Before', 'Draft'], rows)
-    : '<p>Furniture matches the built-in layout.</p>');
+    : '<p>' + (selected.architecture ? 'No object changes from the built-in layout.' : 'Furniture matches the built-in layout.') + '</p>');
 }
 
 function objectChanges(before, changes) {
@@ -171,7 +244,8 @@ function objectChanges(before, changes) {
   return [
     ...changes.added.map(o => [o.id, 'Added', '—', point(o)]),
     ...changes.removed.map(o => [o.id, 'Removed', point(o), '—']),
-    ...changes.moved.map(o => [o.id, 'Moved', point(prior.get(o.id)), point(o)]),
+    ...changes.moved.map(o => { const old = prior.get(o.id); return [o.id,
+      old.spaceId !== o.spaceId ? (old.x === o.x && old.y === o.y ? 'Room reassignment' : 'Moved and reassigned') : 'Moved', point(old), point(o)]; }),
     ...changes.rotated.map(o => [o.id, 'Rotated', point(prior.get(o.id)), point(o)])
   ];
 }
@@ -181,7 +255,7 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
   const result = adopt ? evaluate(fixture, document.planning) : context.analysis;
   const base = result.options.find(option => option.id === document.baseLayoutId);
   const overlay = (data, id) => evaluateDraft(fixture, result, {
-    id, label: data.proposal.title, baseId: data.baseLayoutId, history: { present: { objects: data.objects } }
+    id, label: data.proposal.title, baseId: data.baseLayoutId, history: { present: { objects: data.objects, topology: data.topology } }
   });
   const proposed = overlay(document, 'import-preview');
   const reference = parent ? overlay(parent, 'import-parent') : base;
@@ -208,6 +282,7 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
   draw(reference, get('import-before'), previous);
   draw(proposed, get('import-after'), next);
   html('import-assumptions', table('Demand assumptions', ['Input', 'Active workspace', 'JSON file'], assumed));
+  drawArchitectureReport('import-architecture', reference, proposed, 'Proposed');
   html('import-metrics', table('Comparison with ' + (adopt ? 'file' : 'active') + ' demand assumptions',
     ['Measure', 'Reference', 'Proposed'], [
       ['Workstations', reference.total, proposed.total],
@@ -339,8 +414,13 @@ get('option-cards').addEventListener('click', event => {
   showLayout(button.dataset.layout);
   layoutControl.focus();
 });
+function refreshBrief() {
+  const text = brief(fixture, analysis, selected, editor.find(selected.id));
+  put('brief-preview', text);
+  return text;
+}
 get('download-brief').addEventListener('click', () => {
-  const blob = new Blob([brief(fixture, analysis, selected)], { type: 'text/plain;charset=utf-8' });
+  const blob = new Blob([refreshBrief()], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -349,7 +429,8 @@ get('download-brief').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   put('export-status', 'Decision brief prepared: ' + selected.label + '.');
 });
-const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport });
+const refreshArchitecture = connectArchitecture({ editor, snapshot: () => ({ analysis, layout: selected }), draw });
+const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport, onExport: refreshBrief });
 get('jump-exchange').onclick = () => { get('layout-exchange').open = true; };
 reset();
 if (location.hash === '#layout-exchange') get('layout-exchange').open = true;

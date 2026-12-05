@@ -1,8 +1,11 @@
 import { fixture } from './fixture.js';
 import { catalog, catalogRevision, initialDesks, isWorkstation, legacyCatalog, stripDepth, validateObjects } from './spatial.js';
 
+import { baselineTopology, normalizeTopology, reconcileTopology, structuralProfile } from './topology.js';
+
 export const version = 'workplace-layout/1';
 export const expandedVersion = 'workplace-layout/2';
+export const architecturalVersion = 'workplace-layout/3';
 export const fileLimit = 256 * 1024;
 export const objectLimit = 500;
 export const conventions = Object.freeze({ units: 'm', axes: 'x-right/y-down', origin: 'floor-top-left',
@@ -144,7 +147,7 @@ const orderedObjects = objects => objects.map(item =>
   Object.fromEntries(objectFields.map(key => [key, item[key]])))
   .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-function validateRecords(layout, objects, schemaVersion) {
+function validateRecords(layout, objects, schemaVersion, topology) {
   const supported = schemaVersion === version ? legacyCatalog : catalog;
   if (!Array.isArray(objects) || objects.length > objectLimit) reject('$.objects', 'Expected up to 500 objects.');
   for (const [index, item] of objects.entries()) {
@@ -160,11 +163,12 @@ function validateRecords(layout, objects, schemaVersion) {
       }
     }
   }
-  validateObjects(layout, objects);
+  if (schemaVersion === architecturalVersion) reconcileTopology(layout, topology, objects);
+  else validateObjects(layout, objects);
 }
 
 export function serializeLayout(document) {
-  return JSON.stringify(sortKeys({ ...document, objects: orderedObjects(document.objects) }), null, 2) + '\n';
+  return JSON.stringify(sortKeys({ ...normalize(document), fingerprint: document.fingerprint }), null, 2) + '\n';
 }
 
 export async function digest(value) {
@@ -175,7 +179,8 @@ export async function digest(value) {
 const anchors = new Map();
 
 export function getAnchor(id, schemaVersion = version) {
-  if (schemaVersion !== version && schemaVersion !== expandedVersion) reject('$.schemaVersion', 'Choose layout version 1 or 2.');
+  if (![version, expandedVersion, architecturalVersion].includes(schemaVersion)) reject('$.schemaVersion', 'Choose layout version 1 or 2.');
+  if (schemaVersion === architecturalVersion && id !== 'reconfigure') reject('$.baseLayoutId', 'Architecture is available only on Reconfigure.');
   if (typeof id !== 'string') reject('$.baseLayoutId', 'Choose a supported built-in layout.');
   const key = schemaVersion + ':' + id;
   if (anchors.has(key)) return anchors.get(key);
@@ -190,18 +195,23 @@ export function getAnchor(id, schemaVersion = version) {
       stripDepth, catalog: schemaVersion === version ? legacyCatalog : catalog, departments: fixture.departments,
       spaces: layout.spaces.map(({ capacity, ...zone }) => zone.kind === 'meeting' ? { ...zone, meetingSeats: capacity } : zone)
     };
-    if (schemaVersion === expandedVersion) lockedContext.catalogRevision = catalogRevision;
+    if (schemaVersion !== version) lockedContext.catalogRevision = catalogRevision;
+    if (schemaVersion === architecturalVersion) lockedContext.structuralProfile = structuralProfile;
     const objects = orderedObjects(layout.spaces.flatMap(initialDesks));
     const identity = { schemaVersion, ...dataset, ...conventions, baseLayoutId: layout.id,
       baseLayoutRevision: layout.revision, lockedContext: structuredClone(lockedContext) };
-    return { identity, baseFingerprint: await digest({ ...identity, objects }),
+    const baseline = schemaVersion === architecturalVersion ? { topology: baselineTopology } : {};
+    return { identity, baseFingerprint: await digest({ ...identity, ...baseline, objects }),
       layout: { ...layout, workstationM2: fixture.criteria.workstationM2 }, objects };
   })();
   anchors.set(key, pending);
   return pending;
 }
 
-const normalize = ({ fingerprint, ...document }) => ({ ...document, objects: orderedObjects(document.objects) });
+function normalize({ fingerprint, ...document }) {
+  return { ...document, objects: orderedObjects(document.objects),
+    ...(document.schemaVersion === architecturalVersion ? { topology: normalizeTopology(document.topology) } : {}) };
+}
 
 function preserveCatalogIds(objects, reference) {
   const before = new Map(reference.map(item => [item.id, item.catalogId]));
@@ -222,14 +232,26 @@ export function layoutVersion(objects, previous) {
     ? expandedVersion : version;
 }
 
-export async function createLayoutDocument(baseId, objects, planning, proposal, previous) {
-  const schemaVersion = layoutVersion(objects, previous);
+export function createLayoutDocument(baseId, objects, planning, proposal, previous) {
+  return createDocument(baseId, objects, planning, proposal, previous);
+}
+
+export function createArchitecturalLayoutDocument(baseId, objects, planning, proposal, topology, previous) {
+  return createDocument(baseId, objects, planning, proposal, previous, normalizeTopology(topology));
+}
+
+async function createDocument(baseId, objects, planning, proposal, previous, topology) {
+  if (!topology && previous?.schemaVersion === architecturalVersion) {
+    reject('$.schemaVersion', 'An architectural revision must retain its topology.');
+  }
+  const schemaVersion = topology ? architecturalVersion : layoutVersion(objects, previous);
+  if (topology && previous) await validateKnownArchitectureParent(baseId, previous.fingerprint, previous);
   const anchor = await getAnchor(baseId, schemaVersion);
   const { identity, baseFingerprint, layout } = anchor;
-  validateRecords(layout, objects, schemaVersion);
+  validateRecords(layout, objects, schemaVersion, topology);
   preserveCatalogIds(objects, anchor.objects);
   if (previous) preserveCatalogIds(objects, previous.objects);
-  const payload = { ...structuredClone(identity), baseFingerprint, objects, planning: planningInput(planning),
+  const payload = { ...structuredClone(identity), baseFingerprint, objects, ...(topology ? { topology } : {}), planning: planningInput(planning),
     proposal: proposalInput(proposal), parentFingerprint: previous?.parentFingerprint ?? null };
   const unchanged = previous?.baseFingerprint === baseFingerprint &&
     JSON.stringify(sortKeys(normalize(payload))) === JSON.stringify(sortKeys(normalize(previous)));
@@ -237,10 +259,36 @@ export async function createLayoutDocument(baseId, objects, planning, proposal, 
   return seal(payload);
 }
 
-export async function readLayoutDocument(source, known = () => undefined) {
+export function readLayoutDocument(source, known = () => undefined) {
+  return readDocument(source, known);
+}
+
+export function readArchitecturalLayoutDocument(source, known = () => undefined) {
+  return readDocument(source, known, true);
+}
+
+async function validateKnownArchitectureParent(baseId, fingerprint, parent) {
+  const isArchitecture = parent.schemaVersion === architecturalVersion;
+  const verified = await readDocument(serializeLayout(parent), () => undefined, isArchitecture);
+  if (verified.document.baseLayoutId !== baseId || verified.document.fingerprint !== fingerprint ||
+      parent.fingerprint !== fingerprint) {
+    reject('$.parentFingerprint', 'The known parent belongs to a different revision or base.');
+  }
+}
+
+export function readStudioLayoutDocument(source, known = () => undefined) {
+  return readDocument(source, known, null);
+}
+
+async function readDocument(source, known, architectural = false) {
   const raw = parseLayoutJSON(source);
+  if (architectural === null) architectural = raw?.schemaVersion === architecturalVersion;
+  if (architectural !== (raw?.schemaVersion === architecturalVersion)) {
+    reject('$.schemaVersion', architectural ? 'Expected a version 3 architectural layout.' : 'This reader accepts version 1 or 2.');
+  }
   shape(raw, '$', ['schemaVersion', 'datasetId', 'datasetRevision', ...Object.keys(conventions), 'baseLayoutId', 'baseLayoutRevision',
-    'baseFingerprint', 'parentFingerprint', 'lockedContext', 'objects', 'planning', 'proposal'], ['fingerprint']);
+    'baseFingerprint', 'parentFingerprint', 'lockedContext', 'objects', 'planning', 'proposal',
+    ...(architectural ? ['topology'] : [])], ['fingerprint']);
   if (raw.schemaVersion === expandedVersion && raw.lockedContext?.catalogRevision !== catalogRevision) {
     reject('$.schemaVersion', 'Version 2 requires the released furniture catalog and anchor.');
   }
@@ -253,7 +301,7 @@ export async function readLayoutDocument(source, known = () => undefined) {
   if (Object.hasOwn(raw, 'fingerprint') && (typeof raw.fingerprint !== 'string' || !hashPattern.test(raw.fingerprint))) {
     reject('$.fingerprint', 'Use a lowercase SHA-256 fingerprint or omit this field for an edited proposal.');
   }
-  validateRecords(anchor.layout, raw.objects, raw.schemaVersion);
+  validateRecords(anchor.layout, raw.objects, raw.schemaVersion, raw.topology);
   preserveCatalogIds(raw.objects, anchor.objects);
   const document = await seal({ ...raw, lockedContext: structuredClone(anchor.identity.lockedContext),
     proposal: proposalInput(raw.proposal), planning: planningInput(raw.planning) });
@@ -262,11 +310,14 @@ export async function readLayoutDocument(source, known = () => undefined) {
   }
   const parent = document.parentFingerprint ? known(document.parentFingerprint) : undefined;
   if (parent) {
+    if (architectural) await validateKnownArchitectureParent(document.baseLayoutId, document.parentFingerprint, parent);
     const parentVersion = parent.schemaVersion ?? version;
     const parentAnchor = await getAnchor(document.baseLayoutId, parentVersion);
     if (parent.fingerprint !== document.parentFingerprint || parent.baseFingerprint !== parentAnchor.baseFingerprint ||
-        (parentVersion === expandedVersion && document.schemaVersion === version)) {
-      reject('$.parentFingerprint', 'The known parent revision belongs to a different base or fingerprint, or requires version 2.');
+        (parentVersion === expandedVersion && document.schemaVersion === version) ||
+        (parentVersion === architecturalVersion && !architectural)) {
+      reject('$.parentFingerprint', parentVersion === architecturalVersion ? 'A legacy layout cannot descend from a known version 3 revision.' :
+        'The known parent revision belongs to a different base or fingerprint, or requires version 2.');
     }
     preserveCatalogIds(document.objects, parent.objects);
   }

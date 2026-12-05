@@ -8,6 +8,7 @@ const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const editor = require('./editor-browser.cjs');
 const exchange = require('./exchange-browser.cjs');
 const verifyS1 = require('./s1-browser.cjs');
+const verifyS2Plan = require('./topology-browser.cjs');
 
 const port = randomInt(8700, 9000);
 const mount = '/operations-automation-portfolio';
@@ -196,6 +197,7 @@ async function main() {
       : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
     const browser = await playwright[engine].launch(config);
     try {
+      await verifyS2Plan(browser, base + studio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
       await layouts(browser);
       await discovery(browser);
       await editor.fallback(browser, base + studio);

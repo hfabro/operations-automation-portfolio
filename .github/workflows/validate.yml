@@ -35,7 +35,7 @@ jobs:
           node tools/aster-enterprise/build.mjs --check
       - name: Verify workplace planning reference calculations
         run: |
-          node --test tools/workplace-planning/model.test.mjs tools/workplace-planning/spatial.test.mjs tools/workplace-planning/exchange.test.mjs tools/workplace-planning/s1.test.mjs
+          node --test tools/workplace-planning/model.test.mjs tools/workplace-planning/spatial.test.mjs tools/workplace-planning/exchange.test.mjs tools/workplace-planning/s1.test.mjs tools/workplace-planning/topology.test.mjs tools/workplace-planning/reporting.test.mjs
           node tools/workplace-planning/build-exchange.mjs --check
       - name: Verify shared brand projections
         run: node tools/design-system/brand.mjs --check
