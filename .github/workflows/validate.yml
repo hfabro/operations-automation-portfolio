@@ -32,6 +32,7 @@ jobs:
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
           node --test tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
+          node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs
           node tools/aster-enterprise/build.mjs --check
       - name: Verify workplace planning reference calculations
         run: |
@@ -102,6 +103,7 @@ jobs:
           node tools/aster-enterprise/e2-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
+          node tools/aster-enterprise/p2-browser.cjs
       - name: Verify workplace planning studio
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
@@ -221,6 +223,7 @@ jobs:
           node tools/aster-enterprise/e2-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
+          node tools/aster-enterprise/p2-browser.cjs
       - name: Verify workplace planning studio
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

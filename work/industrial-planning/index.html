@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+  <title>Industrial capacity and investment | Aster Works · David H. Fabro</title>
+  <meta name="description" content="Explore fictional manufacturing demand, qualified capacity, industrial layout and incremental investment alternatives.">
+  <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/industrial-planning/">
+  <meta property="og:title" content="Aster Works · Industrial capacity and investment">
+  <meta property="og:description" content="Compare fictional industrial capacity, floor constraints and investment decisions in a physically unmapped Aster Works study.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/industrial-planning/">
+  <meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff" data-dark="#0d1422">
+  <script src="../../scripts/theme.js?v=20261203.4"></script>
+  <link rel="stylesheet" href="../../styles.css?v=20261203.4">
+  <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
+  <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
+  <link rel="stylesheet" href="study.css">
+  <script src="../../scripts/site-config.js" defer></script>
+  <script src="../../scripts/app.js?v=20261203.4" defer></script>
+  <script type="module" src="studio.js"></script>
+</head>
+<body class="hub-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" data-header><div class="container header-inner">
+    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button>
+  </div></header>
+  <main id="main" class="container study-page">
+    <header class="study-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Work</a></li><li aria-current="page">Industrial planning</li></ol></nav>
+      <p class="study-kicker"><a href="../../enterprise/">Aster Works</a> · Fictional site study</p>
+      <h1>Industrial capacity and investment</h1>
+      <p class="study-lead">Find the constraint on a proposed production mix. Test capacity changes against the floor plan, material flows and investment case.</p>
+      <p class="study-boundary">Conceptual study. Physical site unassigned. Figures describe a representative modeled week.</p>
+    </header>
+    <p id="study-startup">The interactive comparison requires JavaScript. <a href="../industrial-facility/">Explore the separate Aster Works manufacturing hall</a>.</p>
+    <div id="study-app" hidden>
+      <dl id="study-headline" class="study-headline" aria-label="Selected scenario summary"></dl>
+      <nav class="study-nav" aria-label="Planning sections"><a href="#capacity">Capacity</a><a href="#space">Space and materials</a><a href="#decision">Investment</a><a href="#evidence">Evidence</a></nav>
+
+      <section id="capacity" class="study-section" aria-labelledby="capacity-title">
+        <div class="study-heading"><h2 id="capacity-title">Demand and qualified capacity</h2><p>Trace final-good demand through yields, cycle times and shared machine availability.</p></div>
+        <div class="study-panel">
+          <div class="study-controls">
+            <div><label for="scenario">Scenario</label><select id="scenario"></select></div>
+            <div><label for="sensitivity">Demand and cost assumptions</label><select id="sensitivity"></select></div>
+            <div><label for="setup">M4 setup reserve</label><select id="setup"><option value="0">0 hours</option><option value="3">3 hours</option><option value="6">6 hours</option></select></div>
+          </div>
+          <p id="study-status" class="study-status" role="status" aria-atomic="true"></p>
+          <div id="capacity-chart" class="study-chart"></div>
+          <div class="study-two">
+            <section aria-labelledby="route-title"><h3 id="route-title">Routing evidence</h3><label for="operation">Operation</label><select id="operation"></select><div id="routing-table"></div></section>
+            <section aria-labelledby="allocation-title"><h3 id="allocation-title">Machine allocation</h3><div id="machine-table"></div></section>
+          </div>
+          <details><summary>Product output and operating basis</summary><div id="product-table"></div></details>
+        </div>
+      </section>
+
+      <section id="space" class="study-section" aria-labelledby="space-title">
+        <div class="study-heading"><h2 id="space-title">Space, materials and infrastructure</h2><p>Test the layout boundary, storage, declared trips and installation constraints.</p></div>
+        <div class="study-panel study-plan-layout">
+          <div><label for="plan-focus">Inspect a plan feature</label><select id="plan-focus"></select>
+            <figure class="study-plan"><div id="study-drawing"></div><figcaption>100 × 100 ft conceptual plan. North is up. Dashed boundaries divide the unallocated strip.</figcaption></figure></div>
+          <div><h3>Plan evidence</h3><dl id="plan-stats" class="study-facts"></dl>
+            <p id="plan-selection" class="study-status" role="status"></p>
+            <div id="placement"></div><details><summary>Area reconciliation</summary><div id="zone-table"></div></details></div>
+        </div>
+
+        <div class="study-two spaced">
+          <section class="study-panel" aria-labelledby="storage-title"><h3 id="storage-title">WIP and warehouse</h3>
+            <div class="study-controls study-compact">
+              <div><label for="wip">Shared WIP peak</label><select id="wip"><option value="staggered">Staggered</option><option value="coincident">Coincident</option></select></div>
+              <div><label for="warehouse">Added warehouse positions</label><select id="warehouse"><option value="10">10 positions</option><option value="8">8 positions</option><option value="0">0 positions</option></select></div>
+            </div>
+            <div id="materials"></div>
+          </section>
+          <section class="study-panel" aria-labelledby="flow-title"><h3 id="flow-title">Loaded material movement</h3><div id="material-flow"></div></section>
+        </div>
+        <section class="study-panel spaced" aria-labelledby="utility-title"><h3 id="utility-title">M7 utility and access screen</h3>
+          <label for="panel">Local P1 panel basis</label><select id="panel"><option value="50">M7 proposal · 50 kVA</option><option value="30">Separate sensitivity · 30 kVA</option></select>
+          <div id="utilities"></div>
+        </section>
+      </section>
+
+      <section id="decision" class="study-section" aria-labelledby="decision-title">
+        <div class="study-heading"><h2 id="decision-title">Investment and decision</h2><p>Compare incremental cash against S00 at the same demand and planning assumptions.</p></div>
+        <div class="study-panel">
+          <div class="study-controls study-compact">
+            <div><label for="decision-scenario">Inspect an investment option</label><select id="decision-scenario"></select></div>
+            <div><label for="delay">Operating cash-flow start</label><select id="delay"><option value="0">Year 1 · On time</option><option value="1">Year 2 · One-year delay</option></select></div>
+          </div>
+          <div id="recommendation" class="study-recommendation"></div>
+          <dl id="selected-investment" class="study-facts" aria-label="Selected investment"></dl>
+          <div id="comparison"></div>
+          <div class="study-two spaced"><section aria-labelledby="cash-title"><h3 id="cash-title">Selected cash flow</h3><div id="cash"></div></section>
+            <section aria-labelledby="gate-title"><h3 id="gate-title">Selected decision gates</h3><div id="gates"></div></section></div>
+          <details><summary>Four sensitivity cases for the selected scenario</summary><div id="sensitivity-table"></div></details>
+        </div>
+      </section>
+
+      <section id="evidence" class="study-section study-panel" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Decision evidence</h2><div id="source-note"></div>
+        <button class="button button-primary study-download" id="download" type="button">Download decision brief</button>
+        <p id="download-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><p><a href="../../">David H. Fabro · Portfolio</a></p><p>Aster Works uses fictional company records and scenarios.</p></div></footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e3b-r1",
+  "revision": "p2-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -897,6 +897,41 @@
       ]
     },
     {
+      "id": "industrial-planning",
+      "name": "Industrial capacity and investment study",
+      "authority": [
+        "work/industrial-planning/fixture.js",
+        "work/industrial-planning/allocation.js",
+        "work/industrial-planning/plan-source.js",
+        "work/industrial-planning/constraints.js",
+        "work/industrial-planning/economics.js",
+        "work/industrial-planning/study.js"
+      ],
+      "scope": "Independent fictional Aster Works study. Physical site unassigned.",
+      "scenarios": [
+        "aster-p2-study-r1",
+        "p2-representative-week"
+      ],
+      "grain": "Product-operation, qualified machine-hour, conceptual area or incremental cash-flow year.",
+      "measures": [
+        "Continuous good units per week",
+        "Comparable machine hours",
+        "Conceptual ft² and whole storage positions",
+        "Modeled USD cents"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "industrial-study-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Capacity and investment scenario overlays",
+        "Separate infrastructure sensitivities",
+        "Read-only shared reference and downloadable decision brief"
+      ]
+    },
+    {
       "id": "capital",
       "name": "Capital and facilities decisions",
       "authority": [
@@ -1143,9 +1178,20 @@
     {
       "family": "capital",
       "url": "work/repair-or-replace/"
+    },
+    {
+      "family": "industrial-planning",
+      "url": "work/industrial-planning/"
     }
   ],
   "journals": [
+    {
+      "id": "industrial-study-memory",
+      "type": "memory",
+      "key": null,
+      "owner": "work/industrial-planning/studio.js",
+      "writes": "Volatile study assumptions and read-only JSON decision evidence."
+    },
     {
       "id": "hall-stock",
       "type": "sessionStorage",
@@ -1337,6 +1383,12 @@
     "level": "governed",
     "url": "enterprise/replenishment/",
     "label": "Review the stock replenishment case"
+  },
+  "industrialStudy": {
+    "source": "aster-p2-study-r1",
+    "physicalSite": null,
+    "url": "work/industrial-planning/",
+    "label": "Open industrial planning"
   },
   "policy": "Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable."
 }

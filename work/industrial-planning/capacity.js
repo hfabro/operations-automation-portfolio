@@ -58,8 +58,8 @@ export function capacityStudy(scenarioId = 'S00', overlay = {}) {
     ...task, qualified: admission.filter(row => row.productId === task.productId && row.operationId === task.operation)
       .map(row => row.machineId)
   }));
-  const plan = solveAllocation({ tasks, machines: machineTime,
-    limits: scenario.trialMachine === 'M6' ? [{ machine: 'M6', operation: 'O3', hours: 4 }] : [] });
+  const limits = scenario.trialMachine === 'M6' ? [{ machine: 'M6', operation: 'O3', hours: 4 }] : [];
+  const plan = solveAllocation({ tasks, machines: machineTime, limits });
   const productOutput = products.map(({ id, demand }) => ({ id, demand: demand * demandFactor,
     output: demand * demandFactor * plan.fraction }));
   const totalDemand = sum(productOutput, 'demand');
@@ -77,5 +77,5 @@ export function capacityStudy(scenarioId = 'S00', overlay = {}) {
   return { scenario: scenario.id, overlay: { demandFactor, rateFactor, setupM4 }, source: source.id, period: source.period,
     totalDemand, totalOutput: sum(productOutput, 'output'), shortfall: totalDemand - sum(productOutput, 'output'), productOutput,
     demandDensity: totalDemand / source.productionFt2, totalMachineHours: sum(plan.loads, 'available'), groupLoads, tasks,
-    machineTime, admission, stages, ...plan };
+    machineTime, admission, limits, stages, ...plan };
 }
