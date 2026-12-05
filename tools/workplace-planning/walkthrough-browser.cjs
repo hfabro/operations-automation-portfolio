@@ -44,6 +44,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     await page.locator('#layout-exchange > summary').tap();
     const original = await download();
     assert.equal(incoming.some(path => path.endsWith('/scene.bundle.js')), false);
+    await get('move-mode').tap();
     await walk.tap();
     await page.waitForFunction(() => document.querySelector('#view-3d').textContent !== 'Cancel 3D');
     if (!await controls.isVisible() && !requireGpu) {
@@ -54,6 +55,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     await controls.waitFor();
     await canvas.waitFor();
     assert.equal(await canvas.getAttribute('data-view-mode'), 'walkthrough');
+    assert.equal(await canvas.evaluate(node => getComputedStyle(node).touchAction), 'pan-y');
     assert.equal(await page.locator('#orbit-controls').isVisible(), false);
     assert.deepEqual(await position(), [21000, 15000, 180]);
     assert.equal(await get('desk-title').evaluate(node => node.closest('aside').inert), true);
@@ -110,6 +112,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     await controls.press('Escape');
     assert.equal(await controls.isHidden(), true);
     assert.ok(await walk.evaluate(node => node === document.activeElement));
+    assert.equal(await get('move-mode').getAttribute('aria-pressed'), 'true');
     assert.equal(await canvas.count(), 0);
     assert.deepEqual(await download(), original);
 
@@ -117,6 +120,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     await canvas.waitFor();
     await walk.tap();
     assert.equal(await canvas.getAttribute('data-view-mode'), 'walkthrough');
+    assert.equal(await canvas.evaluate(node => getComputedStyle(node).touchAction), 'pan-y');
     await get('walk-exit').tap();
     assert.equal(await canvas.getAttribute('data-view-mode'), 'orbit');
     assert.equal(await get('raise-walls').isChecked(), false);

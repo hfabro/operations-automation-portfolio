@@ -350,6 +350,7 @@
 .spatial-toolbar:has(#view-walk[aria-pressed="true"]) > :is(.layout-check, #move-mode) { display: none; }
 #spatial-stage.has-walkthrough + .plan-legend { display: none; }
 #spatial-stage.has-walkthrough { grid-template-columns: minmax(0, 1fr); }
+#spatial-stage.has-walkthrough .spatial-canvas canvas { touch-action: pan-y; cursor: default; }
 .has-walkthrough #plan-view { display: none; }
 .has-walkthrough .spatial-canvas { height: clamp(15rem, 43vh, 28rem); aspect-ratio: auto; }
 .walk-controls .layout-actions + .layout-actions { margin-top: .4rem; }
