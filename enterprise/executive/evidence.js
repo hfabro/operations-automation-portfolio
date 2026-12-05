@@ -84,12 +84,19 @@ export function makeExecutive({ management, examples, purchasing, maintenance, w
     const proposal=await createGuidedProposal(workplace.scenario);
     const renovation=await evaluateRenovation(proposal,workplace.scenario);
     const industrial=evaluateStudy();
+    const leading=industrial.alternatives.find(row=>row.id===industrial.investigation[0])??null;
     return [
       {revision:workplace.observation.snapshot,effective:workplace.observation.date,value:plan.observation},
-      {revision:workplace.snapshots[0].id,effective:workplace.referenceDate,value:{demand:plan.demand.total,options:plan.options.map(r=>({id:r.id,label:r.label,total:r.total,status:r.status}))}},
-      {revision:proposal.fingerprint,effective:workplace.referenceDate,value:{handback:renovation.handback,geometry:renovation.geometry,budget:renovation.budget,phases:renovation.phases.map(({id,sharedGap})=>({id,sharedGap}))}},
-      {revision:industrial.source.id,effective:industrial.source.effective,value:{physicalSite:industrial.source.physicalSite,capacity:industrial.baseline.totalOutput,decision:industrial.investigation,
-        alternative:industrial.alternatives.find(row=>row.id===industrial.investigation[0])?.finances.npvCents??null}},
+      {revision:workplace.snapshots[0].id,effective:workplace.referenceDate,value:{demand:plan.demand.total,options:plan.options.map(r=>({id:r.id,label:r.label,total:r.total,status:r.status,dedicatedGap:r.dedicatedGap,sharedGap:r.sharedGap}))}},
+      {revision:proposal.fingerprint,effective:workplace.referenceDate,value:{handback:renovation.handback,geometry:renovation.geometry,budget:renovation.budget,readiness:renovation.readiness,
+        schedule:{closedFrom:renovation.schedule.closedFrom,plannedReopen:renovation.schedule.plannedReopen,closureDays:renovation.schedule.closureDays},
+        phases:renovation.phases.map(({id,start,finish,status,dedicated,shared,dedicatedGap,sharedGap,pools,meetings,supportReadiness})=>({id,start,finish,status,dedicated,shared,dedicatedGap,sharedGap,pools,meetings,supportReadiness}))}},
+      {revision:industrial.source.id,effective:industrial.source.effective,value:{physicalSite:industrial.source.physicalSite,capacity:industrial.baseline.totalOutput,demand:industrial.baseline.totalDemand,
+        shortfall:industrial.baseline.shortfall,bindingMachines:industrial.baseline.bindingMachines,decision:industrial.investigation,
+        alternative:leading?.finances.npvCents??null,leading:leading?{id:leading.id,label:leading.label,decision:leading.decision,gates:leading.gates,
+          cashFlows:leading.finances.rows,annualNetCents:leading.finances.annualNetCents,output:leading.capacity.totalOutput}:null,
+        alternatives:industrial.alternatives.map(row=>({id:row.id,label:row.label,decision:row.decision,npvCents:row.finances.npvCents,
+          gates:row.gates.filter(g=>g.status==='FAIL'||g.status==='UNRESOLVED')}))}},
       {revision:'BPI Challenge 2019',effective:null,value:null}
     ].map((entry,index)=>({...lanes[index],...entry,status:'available',coverage:index===4?'Context only':'Published fixture scope'}));
   };
@@ -148,11 +155,15 @@ export function makeExecutive({ management, examples, purchasing, maintenance, w
       fictional:true,sources:descriptors,evidence,queue,
       lakeside:{finance:m.finance?{totals:m.finance.totals,invoiceCount:m.finance.invoiceCount,heldInvoiceCount:m.finance.heldInvoiceCount,
         readyInvoiceCount:m.finance.readyInvoiceCount,codingCoverage:m.finance.codingCoverage,heldCodingRequests:m.procurement.codingHolds.length}:null,
-        maintenance:m.maintenance?{reviewed:m.maintenance.reviewedCases,handedOff:m.maintenance.handedOffCases}:null,
-        work:m.execution?{awaiting:m.execution.awaitingCurrentVerification,returned:m.execution.returnedCurrent,context:m.execution.currentContextAvailable}:null},
+        maintenance:m.maintenance?{reviewed:m.maintenance.reviewedCases,handedOff:m.maintenance.handedOffCases,awaitingHandoff:m.maintenance.awaitingHandoff}:null,
+        work:m.execution?{awaiting:m.execution.awaitingCurrentVerification,returned:m.execution.returnedCurrent,context:m.execution.currentContextAvailable,
+          verified:m.execution.currentContextAvailable?m.execution.context.verified.current:null,
+          history:m.execution.context.records.map(({workId,caseId,isLatest,verificationStatus,context,purchasing,maintenance})=>({workId,caseId,isLatest,verificationStatus,context,
+            purchasing:{relation:purchasing.relation,capturedRevision:purchasing.capturedRevision,currentRevision:purchasing.currentRevision},
+            maintenance:{relation:maintenance.relation,capturedRevision:maintenance.capturedRevision,currentRevision:maintenance.currentRevision}}))}:null},
       ca01:ca?{financial:hallTotals.totals,document:ca.finances.documents[0]??null,po:ca.finances.dimensions.poLines[0]??null,
         verification:ca.latestVerified,work:ca.work.map(row=>({id:row.id,version:row.version,status:row.status})),observation:ca.condition[0]}:null,
       ladder:lr?{measures:lr.measures,disposition:lr.disposition,work:lr.work.map(row=>({id:row.id,version:row.version,status:row.status}))}:null,
-      stock:sr?{financial:sr.finances,document:sr.invoice,po:sr.po,inventory:sr.inventory,status:sr.requestStatus}:null};
+      stock:sr?{financial:sr.finances,document:sr.invoice,po:sr.po,inventory:sr.inventory,status:sr.requestStatus,discrepancy:sr.discrepancy}:null};
   };
 }

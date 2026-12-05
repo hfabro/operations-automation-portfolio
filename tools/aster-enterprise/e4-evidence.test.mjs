@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { selectedSettlement } from '../../enterprise/executive/semantics.js';
+import { dictionary, selectedSettlement } from '../../enterprise/executive/semantics.js';
 import { captureBytes, makeExecutive, sources } from '../../enterprise/executive/evidence.js';
 const native=createRequire(new URL('../bi-prototype/preview/management-model.js',import.meta.url));
 const make=()=>makeExecutive({management:native('./management-model.js'),examples:native('./management-scenarios.js'),
@@ -51,4 +51,43 @@ test('The selected hall case subtotal requires complete eligible distinct docume
   assert.equal(selectedSettlement(change('stock',{mode:'current'})).paid,null);
   assert.equal(selectedSettlement({...report,stock:{...report.stock,document:{...report.stock.document,currency:'EUR'}}}).paid,null);
   assert.equal(selectedSettlement({...report,stock:{...report.stock,document:{...report.stock.document,id:report.ca01.document.id}}}).paid,null);
+});
+
+
+test('Executive semantic contract declares grain, coverage and native source links for every admitted metric',async()=>{
+  const report=await make()();
+  const definitions=dictionary(native('./report-model.js').measures,report);
+  assert.equal(new Set(definitions.map(row=>row.metricId)).size,definitions.length);
+  for(const row of definitions){
+    for(const field of ['question','grain','reducer','filters','basis','comparability','aggregation','unavailable','owner','unit']) assert.ok(row[field],row.id+'/'+field);
+    assert.ok(row.requiredSources.length>0);
+    assert.equal(row.coverage.required,row.requiredSources.length);
+    assert.equal(row.coverage.admitted,row.coverage.required);
+    assert.equal(row.cutoff.length,row.requiredSources.length);
+    assert.ok(row.drillthrough.every(d=>d.url&&d.mode));
+  }
+  const get=id=>definitions.find(row=>row.id===id);
+  assert.deepEqual([get('codingCoverage').numerator,get('codingCoverage').denominator],['codedLines','poLines']);
+  assert.deepEqual(get('verifiedWork').requiredSources,['work','purchasing','maintenance']);
+  assert.match(get('settlement').comparability,/two selected/);
+  const current=await make()({read:()=>null});
+  const missing=dictionary(native('./report-model.js').measures,current).find(row=>row.id==='verifiedWork');
+  assert.deepEqual([missing.coverage.admitted,missing.coverage.required],[0,3]);
+});
+
+test('Additional evidence uses native history and scoped planning projections',async()=>{
+  const report=await make()();
+  assert.ok(report.lakeside.finance.codingCoverage.poLines>0);
+  assert.ok(report.lakeside.work.history.length>0);
+  assert.ok(report.lakeside.work.history.every(row=>row.purchasing.relation&&row.maintenance.relation));
+  const renovation=report.evidence.find(row=>row.id==='renovation').value;
+  assert.equal(renovation.phases.find(row=>row.id==='during').sharedGap,0);
+  assert.equal(renovation.handback.accepted,false);
+  assert.ok(renovation.readiness.some(row=>row.status==='UNKNOWN'));
+  const industrial=report.evidence.find(row=>row.id==='industrial').value;
+  assert.equal(industrial.physicalSite,null);
+  assert.equal(industrial.leading.id,'S02');
+  assert.equal(industrial.alternatives.find(row=>row.id==='S03').decision,'HOLD_FOR_EVIDENCE');
+  assert.equal(industrial.alternatives.find(row=>row.id==='S07').decision,'BLOCKED');
+  assert.equal(Math.round(industrial.leading.cashFlows.at(-1).cumulativeCents),Math.round(industrial.alternative));
 });

@@ -28,3 +28,5 @@
 @media(max-width:34rem) {.exec-actions,.exec-actions .button {width:100%}.exec-table td,.exec-table th {min-width:5rem}}
 #status:empty {margin:0} .exec-hero>p:last-child {margin-bottom:.65rem}
 .exec-main #guided {color:var(--brand-ink);background:var(--brand-surface);border-color:var(--brand-control-line)}
+
+.exec-metric dl {margin:.4rem 0 1rem;overflow-wrap:anywhere}.exec-metric dt {font-weight:700;margin-top:.55rem}.exec-metric dd {margin:.15rem 0 0}#role-sources a,.exec-metric dd a {display:inline-block;padding-block:.55rem}
