@@ -8,6 +8,7 @@ The portfolio is a working, browser-only presentation. Company scenarios use fic
 
 | Review goal | Public entry point |
 | --- | --- |
+| Trace executive decisions across admitted Aster Works sources | [Executive evidence review](https://hfabro.github.io/operations-automation-portfolio/enterprise/executive/) |
 | Inspect a business position and its decision owners | [Four-stop management review](https://hfabro.github.io/operations-automation-portfolio/business-intelligence/management-overview.html?review=1#management-review-guide) |
 | Follow a machine condition through the connected workflow | [Machine intelligence](https://hfabro.github.io/operations-automation-portfolio/business-intelligence/machine-intelligence.html) |
 | Inspect invoice extraction, matching and source evidence | [Source-document inbox](https://hfabro.github.io/operations-automation-portfolio/business-intelligence/document-inbox.html) |
@@ -23,9 +24,9 @@ The portfolio is a working, browser-only presentation. Company scenarios use fic
 | Seven generated system pages | [tools/build-system-pages.mjs](tools/build-system-pages.mjs); preserve each system's application logic when regenerating its framing |
 | BI interfaces, rules and scenario fixtures | [tools/bi-prototype/preview/](tools/bi-prototype/preview/); [tools/build-bi-pages.mjs](tools/build-bi-pages.mjs) generates the public BI pages |
 | BI source/output boundaries and route catalog | [Projection contract](tools/bi-prototype/PUBLIC-PROJECTION-2026-11-15.md), the generator's `BI_PAGES`, and generated [manifest](tools/bi-public-manifest.json) |
-| Aster Works enterprise reference and site launch | [E1 state](tools/aster-enterprise/STATE.md), [canonical catalog](tools/aster-enterprise/catalog.mjs) and `node tools/aster-enterprise/build.mjs` |
+| Aster Works reference, executive reporting and site launch | [E4 state](tools/aster-enterprise/E4-STATE.md), [canonical catalog](tools/aster-enterprise/catalog.mjs) and `node tools/aster-enterprise/build.mjs` |
 | Validation and workflow coverage | [Browser quality checks](#browser-quality-checks), [workflow regression runner](tools/run-regressions.mjs) and [CI definition](.github/workflows/validate.yml) |
-| Publication, deployed acceptance and recovery | [Release and recovery](RELEASE.md) |
+| Publication, deployed acceptance and recovery | [Release and recovery](RELEASE.md) and [portfolio acceptance](tools/redesign/PORTFOLIO-ACCEPTANCE.md) |
 
 Edit canonical sources before regenerating public output. Keep independent guided examples, saved journals, dated cohorts and historical research explicitly identified; sharing a page or an identifier does not join their records. The [connected BI](#connected-business-intelligence) and [saved-journal recovery](#saved-journal-ownership-and-recovery) sections describe the implemented controls. Automated results and manual assistive-technology or physical-device acceptance are distinct evidence; see the validation limits below.
 

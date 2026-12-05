@@ -4,7 +4,7 @@
 
 This repository publishes a static professional portfolio. It has no backend, authentication system, production database, payment flow, analytics service, or connection to employer systems. Interactive scenario records are synthetic. Some demonstrations keep their state for the open session, while connected BI and purchasing, maintenance and work workflows can retain journals in browser-local storage across visits. Those journals and user-initiated local exports remain under browser/user control. [Journal ownership and recovery](README.md#saved-journal-ownership-and-recovery)
 
-Each route declares its own HTML content policy. Business Trends permits a same-origin worker. Aster Works blocks workers. Inspect the affected route when reviewing policy changes.
+Each route declares its own HTML content policy. Business Trends permits a same-origin worker. Aster Works blocks workers. Executive evidence reads its six registered session journal keys only after an explicit capture and validates each with its native workflow. Its downloadable report contains scoped evidence and source references. Journal recovery stays in the native applications.
 
 The local preview is loopback-only and excludes developer tools, Git metadata, temporary files and private inputs. GitHub Pages serves the tracked repository root on the production branch and can expose developer files such as `README.md` and `tools/validate-site.mjs`. Treat all tracked files and public refs as public. Keep private source and recovery materials outside public Git.
 

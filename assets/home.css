@@ -1,4 +1,5 @@
 /* Home uses the shared editorial components and the established portfolio shell. */
+.home-page .site-header.is-scrolled { background: var(--bg); backdrop-filter: none; }
 .home-page .home-intro {
   background: var(--brand-editorial), var(--brand-canvas);
   padding-block: clamp(1.65rem, 3.8vw, 3.65rem);
@@ -71,6 +72,10 @@
 @media (min-height: 580px) {
   .home-contents { position: sticky; top: var(--portfolio-header-height,72px); z-index: 8; }
   .home-page main [id] { scroll-margin-top: 3.55rem; }
+}
+@media (min-width: 701px) and (min-height: 580px) {
+  /* Account for the desktop section bar in addition to the global scroll padding. */
+  .home-page #review-paths { scroll-margin-top: 2rem; }
 }
 @media (max-width: 700px) {
   .home-index summary { display: list-item; cursor: pointer; padding-block: .8rem; color: var(--accent); font-weight: 700; }

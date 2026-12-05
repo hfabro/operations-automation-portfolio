@@ -66,8 +66,11 @@ async function review(browser) {
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(root+'enterprise/');
+    const entry=page.getByRole('link',{name:'Open executive evidence review'});
+    const bounds=await entry.boundingBox();
+    assert.ok(bounds && bounds.y>=0 && bounds.y+bounds.height<=850,'Executive evidence link is in the opening viewport');
     const started=Date.now();
-    await page.getByRole('link',{name:'Open executive evidence review'}).click();
+    await entry.click();
     await page.locator('#exec-app').waitFor({timeout:8000}).catch(async error=>{throw new Error((await page.locator('#status').textContent())||errors.join('; ')||error.message);});
     const navigation=Date.now()-started;
     assert.match(await page.locator('#mode-label').innerText(),/Guided/);
@@ -149,6 +152,11 @@ async function review(browser) {
       await page.locator('#exec-app').waitFor();
       assert.equal(await role.inputValue(),'finance');
       assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),before);
+      await page.goto(root);
+      const decision=page.getByRole('link',{name:'Review decisions and exceptions'});
+      await decision.tap();
+      await page.waitForURL(root+'enterprise/executive/');
+      await page.getByRole('heading',{name:'Executive evidence review'}).waitFor();
     }
     assert.deepEqual(errors,[]);
     console.log(engine+' '+width+'px controlled navigation/capture '+navigation+'/'+capture+' ms');

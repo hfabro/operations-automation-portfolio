@@ -45,6 +45,16 @@ async function verifyWidth(browser,width) {
   }
   assert.equal(await fits(page),true);
   await screen(page);
+  if(width===1440){
+    const reviewPath=page.locator('.home-index a[href="#review-paths"]');
+    await reviewPath.press('Enter');
+    await page.waitForURL(base+'#review-paths');
+    await page.locator('header[data-header].is-scrolled').waitFor();
+    const stickyBottom=await page.locator('.home-contents').evaluate(el=>el.getBoundingClientRect().bottom);
+    assert.ok(await top(page.locator('#review-title'))>=stickyBottom);
+    await screen(page);
+    await page.goBack();
+  }
   if(width===390 || width===1440){
     await home.getByRole('link',{name:'Start management review'}).press('Enter');
     await page.waitForURL(base+review);
