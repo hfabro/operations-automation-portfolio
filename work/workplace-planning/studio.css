@@ -317,7 +317,7 @@
 #architecture-dialog input[type="checkbox"] { width: 1.125rem; height: 1.125rem; min-height: 0; margin: 0; }
 #architecture-dialog fieldset { min-inline-size: 0; border: 1px solid var(--brand-line); }
 #architecture-plan { display: block; width: 100%; max-height: 19rem; }
-.architecture-divider { fill: currentColor; }
+.architecture-divider { fill: currentColor; stroke: transparent; stroke-width: .42; pointer-events: all; }
 [data-architecture-focus] { cursor: pointer; }
 [data-architecture-focus].selected-zone { stroke: #ffa622; stroke-width: .22; }
 .architecture-opening[data-architecture-focus].selected-zone { stroke-width: .4; }
