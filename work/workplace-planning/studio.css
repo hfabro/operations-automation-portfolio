@@ -3,7 +3,7 @@
   color: var(--brand-ink);
 }
 .workspace-planning [hidden] { display: none !important; }
-.workspace-planning :is(#workspace, #comparison, #decision, #handoff, select) { scroll-margin-top: 6rem; }
+.workspace-planning :is(#workspace, #comparison, #decision, #renovation, #handoff, select) { scroll-margin-top: 6rem; }
 .workspace-planning :is(h1, h2, h3, p, dl, figure) { margin: 0; }
 .workspace-planning :is(h2, h3, summary) { line-height: 1.2; }
 .workspace-planning :is(p, dd) { line-height: 1.55; }
@@ -359,4 +359,42 @@
   .walk-context { grid-template-columns: minmax(0, 1fr) 6.5rem; }
   .walk-controls :is(.walk-steps, .walk-look) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .has-walkthrough .spatial-canvas { height: clamp(12rem, 31vh, 18rem); }
+}
+
+.renovation-heading-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .75rem 1.5rem; }
+.renovation-heading-row > div { flex: 1 1 23rem; }
+.renovation-heading-row #renovation-review { min-height: 44px; }
+#renovation-status { margin-top: .55rem; }
+#renovation-timeline-heading { scroll-margin-top: 6rem; }
+#renovation-status:empty { margin: 0; }
+.renovation-controls, .renovation-phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .85rem 0; }
+.renovation-controls[hidden] { display: none; }
+.renovation-callout { margin: .9rem 0; padding: .65rem .8rem; border-inline-start: 2px solid var(--brand-control-line); }
+.renovation-phase { padding: .75rem; border: 1px solid var(--brand-line); border-radius: .4rem; background: var(--brand-surface); }
+.renovation-phase h4 { margin: 0 0 .2rem; }
+.renovation-period, .renovation-basis { display: block; color: var(--brand-muted); font-size: .82rem; }
+.renovation-period { margin-bottom: .5rem; font-variant-numeric: tabular-nums; }
+.renovation-phase p:last-child { margin-bottom: 0; }
+.renovation-evidence { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); gap: .8rem; }
+.renovation-evidence > section { min-width: 0; padding: .85rem; border: 1px solid var(--brand-line); border-radius: .4rem; }
+.renovation-evidence h4 { margin: 0 0 .5rem; }
+.renovation-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.renovation-timeline button { display: grid; grid-template-columns: minmax(4.5rem, 1fr) 3fr; align-items: center; gap: .6rem; width: 100%; min-height: 44px; text-align: start; }
+.renovation-timeline button span { font-variant-numeric: tabular-nums; font-size: .83rem; }
+.renovation-timeline button[aria-pressed="true"] { background: var(--brand-tint); box-shadow: inset 3px 0 var(--brand-control-line); }
+.renovation-task-evidence { margin: 0; }
+.renovation-task-evidence div { padding: .4rem 0; border-top: 1px solid var(--brand-line); }
+.renovation-task-evidence dt { font-weight: 700; }
+.renovation-task-evidence dd { margin: .15rem 0 0; }
+.renovation-task-evidence code { overflow-wrap: anywhere; white-space: normal; }
+.renovation-details { margin-top: .8rem; }
+.renovation-workspace details { border: 1px solid var(--brand-line); border-radius: .4rem; padding: .1rem .65rem; }
+.renovation-workspace details + details { margin-top: .35rem; }
+.renovation-workspace summary { display: list-item; align-content: center; min-height: 44px; cursor: pointer; }
+.renovation-workspace table { width: 100%; table-layout: fixed; }
+.renovation-workspace :is(td, th) { padding: .4rem; overflow-wrap: anywhere; }
+.renovation-workspace caption { padding-block: .3rem; font-weight: 700; }
+.renovation-workspace .layout-actions { margin-top: .8rem; }
+@media (max-width: 680px) {
+  .renovation-controls, .renovation-phases, .renovation-evidence { grid-template-columns: minmax(0, 1fr); }
 }
