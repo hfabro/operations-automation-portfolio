@@ -42,6 +42,7 @@
       <nav class="studio-sections" aria-label="Planning studio sections">
         <a href="#comparison">Compare</a>
         <a href="#layout-exchange" id="jump-exchange">Layout exchange</a>
+        <a href="#renovation">Renovation plan</a>
         <a href="#export-heading">Decision brief</a>
       </nav>
       <form id="scenario-form" class="plan-surface plan-inputs" aria-labelledby="scenario-title">
@@ -347,6 +348,63 @@
             <section class="plan-surface" aria-labelledby="observed-heading"><h3 id="observed-heading">Sampled occupancy</h3><p id="observed-summary"></p><div id="observation-table"></div></section>
           </div>
           <details class="plan-surface plan-sources"><summary>Snapshot versions and data quality</summary><div id="sources"></div></details>
+        </section>
+        <section id="renovation" class="plan-block" aria-labelledby="renovation-heading">
+          <div class="plan-section-title">
+            <h2 id="renovation-heading">Renovation and move plan</h2>
+            <p>Test temporary capacity, work dependencies and the budget for the guided Larkspur proposal.</p>
+          </div>
+          <div class="plan-surface renovation-workspace">
+            <div class="renovation-heading-row">
+              <div>
+                <h3>Level 01 · Guided renovation</h3>
+                <p>A fictional planning overlay for the sealed 142-desk layout. Opening it leaves the selected layout and demand inputs in place.</p>
+              </div>
+              <button class="plan-primary" type="button" id="renovation-review">Review guided renovation</button>
+            </div>
+            <p id="renovation-status" role="status" aria-atomic="true"></p>
+            <div id="renovation-controls" class="renovation-controls" hidden>
+              <div class="plan-field">
+                <label for="renovation-delay">Commissioning</label>
+                <select id="renovation-delay"><option value="0">On schedule</option><option value="1">One working day late</option></select>
+              </div>
+              <div class="plan-field">
+                <label for="renovation-swing">Usable swing desks</label>
+                <select id="renovation-swing"><option>48</option><option>46</option><option>42</option><option>0</option><option value="">Unknown availability</option></select>
+              </div>
+              <div class="plan-field">
+                <label for="renovation-access">Swing desk eligibility</label>
+                <select id="renovation-access"><option value="admin-engineering">Administration and Engineering</option><option value="services">Business Services only</option><option value="">Unknown access</option></select>
+              </div>
+            </div>
+            <div id="renovation-results" hidden>
+              <div id="renovation-summary" class="draft-metrics"></div>
+              <p id="renovation-handoff" class="renovation-callout"></p>
+              <div id="renovation-phases" class="renovation-phases" aria-label="Capacity before, during and after closure"></div>
+              <div class="renovation-evidence">
+                <section aria-labelledby="renovation-timeline-heading">
+                  <h4 id="renovation-timeline-heading">Work sequence</h4>
+                  <p class="layout-note">Relative working days. The finish day is excluded from each task interval.</p>
+                  <ol id="renovation-timeline" class="renovation-timeline"></ol>
+                </section>
+                <section aria-labelledby="renovation-task-heading">
+                  <h4 id="renovation-task-heading">Selected task evidence</h4>
+                  <div id="renovation-task"></div>
+                  <div id="renovation-selected-phase"></div>
+                  <details><summary>Eligible shared pools and shortfalls</summary><div id="renovation-pressure"></div></details>
+                </section>
+              </div>
+              <div class="renovation-details">
+                <details><summary>Project budget and delay sensitivity</summary><div id="renovation-budget"></div></details>
+                <details><summary>Readiness and specialist reviews</summary><div id="renovation-readiness"></div></details>
+                <details><summary>Sealed proposal and demand sources</summary><div id="renovation-source"></div></details>
+              </div>
+              <div class="layout-actions">
+                <button class="plan-secondary" type="button" id="renovation-open-layout">Open proposal as a layout draft</button>
+                <button class="plan-primary" type="button" id="renovation-download">Download renovation evidence</button>
+              </div>
+            </div>
+          </div>
         </section>
         <section id="handoff" class="plan-block" aria-labelledby="handoff-heading">
           <div class="plan-section-title"><h2 id="handoff-heading">Renovation and relocation handoff</h2><p id="handoff-scope"></p></div>

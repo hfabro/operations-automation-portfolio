@@ -10,6 +10,7 @@ const exchange = require('./exchange-browser.cjs');
 const verifyS1 = require('./s1-browser.cjs');
 const verifyS2Plan = require('./topology-browser.cjs');
 const verifyWalkthrough = require('./walkthrough-browser.cjs');
+const verifyRenovation = require('./renovation-browser.cjs');
 
 const port = randomInt(8700, 9000);
 const mount = '/operations-automation-portfolio';
@@ -200,6 +201,7 @@ async function main() {
     try {
       await verifyS2Plan(browser, base + studio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
       await verifyWalkthrough(browser, base + studio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
+      await verifyRenovation(browser, base + studio, audit, output);
       await layouts(browser);
       await discovery(browser);
       await editor.fallback(browser, base + studio);

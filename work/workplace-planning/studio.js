@@ -6,6 +6,7 @@ import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
 import { connectExchange, lineageLabel } from './exchange-ui.js';
+import { connectRenovation } from './renovation-ui.js';
 
 const get = id => document.getElementById(id);
 const form = get('scenario-form');
@@ -186,6 +187,7 @@ function showLayout(id) {
   editor.present(selected);
   refreshExchange();
   refreshArchitecture(selected);
+  renovation.demandChanged();
   const origin = draft?.imported;
   get('exchange-revision').hidden = !origin;
   put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
@@ -385,6 +387,7 @@ function deskResult(l, d) {
 }
 
 function reset() {
+  renovation.reset();
   for (const [name, value] of Object.entries(fixture.scenario)) form.elements[name].value = value;
   editor.layouts(fixture.layouts);
   layoutControl.value = 'existing';
@@ -431,6 +434,14 @@ get('download-brief').addEventListener('click', () => {
 });
 const refreshArchitecture = connectArchitecture({ editor, snapshot: () => ({ analysis, layout: selected }), draw });
 const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport, onExport: refreshBrief });
+const renovation = connectRenovation({
+  snapshot: () => analysis, table, escape: esc,
+  openLayout(document) {
+    if (editor.hasPending()) throw Error('Apply or cancel the current layout edit first.');
+    acceptImport({ document, ancestry: 'base' }, false);
+    layoutControl.focus();
+  }
+});
 get('jump-exchange').onclick = () => { get('layout-exchange').open = true; };
 reset();
 if (location.hash === '#layout-exchange') get('layout-exchange').open = true;
