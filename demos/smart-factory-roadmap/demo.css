@@ -11,6 +11,7 @@
   --shell: min(1180px, calc(100% - 40px));
   --shadow: 0 24px 70px rgba(20, 33, 29, .13);
 }
+:root[data-brand-theme="dark"] { background-color: var(--brand-canvas); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 120px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", Arial, sans-serif; line-height: 1.55; }
