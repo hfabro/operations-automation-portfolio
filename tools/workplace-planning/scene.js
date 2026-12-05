@@ -2,11 +2,12 @@ import { wallGeometry } from '../../work/workplace-planning/wall-geometry.js';
 import {
   BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight,
   InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, OrthographicCamera, PCFShadowMap, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer
+  Object3D, OrthographicCamera, PerspectiveCamera, PCFShadowMap, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer
 } from 'three';
 import { catalog, envelope, isDeskZone, isWorkstation, stripDepth, stripY, toPlan, toScene } from '../../work/workplace-planning/spatial.js';
 
 const wallHeight = 2.7;
+const eyeHeightM = 1.65;
 const zoneColors = { dedicated: 0xa9bdc9, shared: 0x8eb7ac, meeting: 0xbcb0c5,
   circulation: 0xe2e6e9, support: 0xb8c3cf, core: 0x85949e };
 const shortNames = { admin: 'Admin', engineering: 'Engineering', spine: 'Circulation', support: 'Support', core: 'Core' };
@@ -17,6 +18,8 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export function createOfficeScene(host, onLoss) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 200);
+  const walkthroughCamera = new PerspectiveCamera(65, 1, .05, 120);
+  let walkPose;
   const target = new Vector3();
   const projected = new Vector3(), scale = new Vector3(), shift = new Vector3();
   const matrix = new Object3D();
@@ -293,6 +296,24 @@ export function createOfficeScene(host, onLoss) {
     camera.updateMatrixWorld();
   }
 
+  function updateWalkthroughCamera() {
+    const { x, y, heading, pitch: eyePitch } = walkPose;
+    const theta = heading * Math.PI / 180, tilt = eyePitch * Math.PI / 180;
+    const px = x / 1000 - floor.width / 2, pz = y / 1000 - floor.depth / 2;
+    walkthroughCamera.aspect = host.clientWidth / host.clientHeight;
+    walkthroughCamera.position.set(px, eyeHeightM, pz);
+    walkthroughCamera.lookAt(px + Math.sin(theta) * Math.cos(tilt), eyeHeightM + Math.sin(tilt),
+      pz - Math.cos(theta) * Math.cos(tilt));
+    walkthroughCamera.updateProjectionMatrix();
+    walkthroughCamera.updateMatrixWorld();
+  }
+
+  function setWalkPose(pose) {
+    walkPose = pose;
+    canvas.dataset.viewMode = pose ? 'walkthrough' : 'orbit';
+    requestPaint();
+  }
+
   function paint() {
     raf = 0;
     const w = host.clientWidth, h = host.clientHeight;
@@ -301,11 +322,20 @@ export function createOfficeScene(host, onLoss) {
     if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) renderer.setSize(w, h, false);
     renderer.setClearColor(getComputedStyle(host).getPropertyValue('--office-backdrop').trim() || '#deebf2');
-    updateCamera();
+    if (walkPose) updateWalkthroughCamera();
+    else updateCamera();
     const start = performance.now();
-    renderer.render(scene, camera);
+    const overlays = [clearanceLines, activeLines, focusLines];
+    const shown = walkPose && overlays.map(line => line.visible);
+    if (shown) overlays.forEach(line => { line.visible = false; });
+    renderer.render(scene, walkPose ? walkthroughCamera : camera);
+    if (shown) overlays.forEach((line, index) => { line.visible = shown[index]; });
     const labelBounds = [];
     for (const { node, x, z, width, height, secondary } of labels) {
+      if (walkPose) {
+        node.hidden = true;
+        continue;
+      }
       projected.set(x, 1.03, z).project(camera);
       const left = (projected.x + 1) * w / 2;
       const top = (1 - projected.y) * h / 2;
@@ -455,7 +485,7 @@ export function createOfficeScene(host, onLoss) {
       onLoss();
     }, { signal: input.signal });
     canvas.addEventListener('wheel', event => {
-      if (!event.ctrlKey) return;
+      if (walkPose || !event.ctrlKey) return;
       event.preventDefault();
       control(event.deltaY < 0 ? 'in' : 'out');
     }, { passive: false, signal: input.signal });
@@ -470,7 +500,7 @@ export function createOfficeScene(host, onLoss) {
     theme = new MutationObserver(requestPaint);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.addEventListener('visibilitychange', requestPaint, { signal: input.signal });
-    return { canvas, update, dispose, point, pick, zoneAt, control, navigation: {
+    return { canvas, update, setWalkPose, dispose, point, pick, zoneAt, control, navigation: {
       begin: event => ({ yaw, pitch, start: target.clone(), pan: event.shiftKey }),
       move(state, dx, dy) {
         if (state.pan) pan(state.start, dx, dy);

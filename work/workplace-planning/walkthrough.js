@@ -3,7 +3,6 @@ import { structuralProfile } from './topology.js';
 import { wallGeometry } from './wall-geometry.js';
 
 export const avatarHalfMm = 260;
-export const eyeHeightM = 1.65;
 const limit = 1000000;
 const contactBufferMm = 1e-7;
 const moveMm = 250;

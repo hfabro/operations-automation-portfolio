@@ -75,6 +75,7 @@
               <div class="layout-actions" aria-label="Views" role="group">
                 <button class="plan-secondary" type="button" id="view-plan" aria-pressed="true">Plan</button>
                 <button class="plan-secondary" type="button" id="view-3d" aria-pressed="false">3D</button>
+                <button class="plan-secondary" type="button" id="view-walk" aria-pressed="false" aria-controls="walk-controls" hidden>Walk through proposal</button>
               </div>
               <label class="layout-check"><input id="show-clearance" type="checkbox"> Clearances</label>
               <button class="plan-secondary" type="button" id="move-mode" aria-pressed="false" hidden>Drag to move</button>
@@ -88,7 +89,7 @@
               <figure class="scene-figure" id="scene-view" hidden>
                 <div id="spatial-canvas" class="spatial-canvas"></div>
                 <figcaption id="scene-caption">Architectural concept · wall heights are illustrative.</figcaption>
-                <div class="scene-tools">
+                <div id="orbit-controls" class="scene-tools">
                   <div class="layout-actions" role="group" aria-label="Camera framing">
                     <button type="button" class="plan-secondary" data-camera="frame">Frame floor</button>
                     <button type="button" class="plan-secondary" data-camera="top">Top</button>
@@ -114,6 +115,36 @@
                     <p class="layout-note">Use the camera buttons on touch screens. With a mouse, drag to orbit, Shift-drag to pan, or use Control + wheel to zoom.</p>
                   </details>
                 </div>
+                <section id="walk-controls" class="walk-controls" aria-labelledby="walk-title" aria-describedby="walk-help" tabindex="0" hidden>
+                  <div class="walk-context">
+                    <div>
+                      <h3 id="walk-title">First-person walkthrough</h3>
+                      <p id="walk-location" role="status" aria-atomic="true"></p>
+                    </div>
+                    <svg id="walk-map" role="img" aria-label="Walkable area and current heading" viewBox="-1 13 42 18">
+                      <g id="walk-map-geometry"></g>
+                      <path id="walk-marker" d="M0,-1.4 L.9,.8 L0,.4 L-.9,.8 Z"></path>
+                    </svg>
+                  </div>
+                  <p id="walk-help">Walk only the spine and edited meeting rooms. W/A/S/D and ↑/↓ step. ←/→ turn. Esc exits.</p>
+                  <div class="layout-actions walk-steps" aria-label="Move 250 mm" role="group">
+                    <button type="button" class="plan-secondary" data-walk="forward">Step forward</button>
+                    <button type="button" class="plan-secondary" data-walk="back">Step back</button>
+                    <button type="button" class="plan-secondary" data-walk="left">Step left</button>
+                    <button type="button" class="plan-secondary" data-walk="right">Step right</button>
+                  </div>
+                  <div class="layout-actions walk-look" aria-label="Look 15 degrees" role="group">
+                    <button type="button" class="plan-secondary" data-walk="turn-left">Turn left</button>
+                    <button type="button" class="plan-secondary" data-walk="turn-right">Turn right</button>
+                    <button type="button" class="plan-secondary" data-walk="look-up">Look up</button>
+                    <button type="button" class="plan-secondary" data-walk="look-down">Look down</button>
+                  </div>
+                  <div class="layout-actions">
+                    <button type="button" class="plan-secondary" data-walk="reset">Reset position</button>
+                    <button type="button" class="plan-primary" id="walk-exit">Exit walkthrough</button>
+                  </div>
+                  <p class="walk-boundary">Concept review only. The marked area and modeled movement carry no accessibility or egress approval.</p>
+                </section>
               </figure>
             </div>
             <ul class="plan-legend" aria-label="Plan legend">
