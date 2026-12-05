@@ -3,6 +3,8 @@ import {
   placementIssue, referenceDesks, stepHistory, transformGroup
 } from './spatial.js';
 import { architecturalVersion, objectLimit } from './exchange.js';
+import { canWalk, navigationGeometry, spawnWalkthrough } from './walkthrough.js';
+import { createWalkthroughView } from './walkthrough-ui.js';
 import { confirmArchitecture, previewArchitecture } from './topology.js';
 
 const get = id => document.getElementById(id);
@@ -25,6 +27,9 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   let dragging = false;
   let loading = false;
   let generation = 0;
+  let walk;
+  const walkButton = get('view-walk');
+  const walkView = createWalkthroughView({ renderPose: pose => scene?.setWalkPose(pose), onExit: () => exitWalk() });
   const draft = () => drafts.get(layout?.id);
   const object = () => layout.objects.find(item => item.id === selection);
   const feedback = message => { get('edit-status').textContent = message; };
@@ -159,7 +164,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
 
   function paintScene() {
     scene?.update({ layout, selection, selectedIds, ghost, focus: getFocus(),
-      clearance: get('show-clearance').checked, walls: get('raise-walls').checked });
+      clearance: get('show-clearance').checked, walls: !!walk || get('raise-walls').checked });
   }
 
   function refreshUndo() {
@@ -170,6 +175,8 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   }
 
   function present(next) {
+    if (walk && next !== layout) exitWalk({ focus: false });
+    walkButton.hidden = !canWalk(next);
     if (layout?.id !== next.id) {
       sceneGesture?.cancel();
       cancelPlanGesture();
@@ -379,7 +386,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     }
     const listen = (type, fn) => node.addEventListener(type, fn, { signal: signal.signal });
     listen('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0 || gesture) return;
+      if (walk || !event.isPrimary || event.button !== 0 || gesture) return;
       const start = point(event);
       const id = pick(event);
       const item = draft() && dragging && !pending && layout.objects.find(entry => entry.id === id);
@@ -447,8 +454,70 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     get('spatial-stage').classList.toggle('is-moving', enabled);
   }
 
+  function showWalkMode(active) {
+    get('spatial-stage').classList.toggle('has-walkthrough', active);
+    get('orbit-controls').hidden = active;
+    get('scene-caption').hidden = active;
+    map.closest('figure').inert = active;
+    get('show-clearance').disabled = active;
+    get('move-mode').disabled = active;
+    get('desk-title').closest('aside').inert = active;
+    get('view-3d').setAttribute('aria-pressed', String(!!scene && !active));
+    walkButton.setAttribute('aria-pressed', String(active));
+  }
+
+  function clearWalk() {
+    if (!walk) return undefined;
+    const previous = walk;
+    walk = undefined;
+    walkView.close();
+    scene?.setWalkPose(null);
+    showWalkMode(false);
+    return previous;
+  }
+
+  function exitWalk({ focus = true, keepOrbit = false } = {}) {
+    const previous = clearWalk();
+    if (!previous) return;
+    if (previous.fromPlan && !keepOrbit) leaveScene();
+    else paintScene();
+    if (focus && !walkButton.hidden) walkButton.focus();
+  }
+
+  function hasPending() {
+    return !!(pending || ghost || planGesture.active() || sceneGesture?.active());
+  }
+
+  async function enterWalk() {
+    if (walk) return exitWalk();
+    if (!canWalk(layout) || loading) return;
+    if (hasPending()) {
+      feedback('Apply or cancel the current edit before walking through this proposal.');
+      return;
+    }
+    const source = layout;
+    const geometry = navigationGeometry(source);
+    const pose = spawnWalkthrough(geometry);
+    if (!pose) {
+      feedback('The proposal has no clear starting position in the main spine.');
+      return;
+    }
+    const fromPlan = !scene;
+    if (fromPlan) await toggleScene();
+    if (!scene) return;
+    if (layout !== source || hasPending()) {
+      if (fromPlan) leaveScene('The proposal changed. Open the walkthrough again from the current layout.');
+      return;
+    }
+    walk = { fromPlan };
+    showWalkMode(true);
+    walkView.open(source, geometry, pose);
+    paintScene();
+  }
+
   function leaveScene(message = '') {
     const focusInside = get('scene-view').contains(document.activeElement);
+    clearWalk();
     ++generation;
     loading = false;
     sceneGesture?.dispose();
@@ -494,7 +563,16 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   }
 
   get('view-plan').onclick = () => leaveScene(loading ? '3D activation canceled.' : '');
-  get('view-3d').onclick = toggleScene;
+  get('view-3d').onclick = () => walk ? exitWalk({ keepOrbit: true }) : toggleScene();
+  walkButton.onclick = enterWalk;
+  document.addEventListener('click', event => {
+    if (walk && event.target.closest('#undo-layout, #redo-layout, #duplicate-layout, #discard-layout, #example-layout, #import-layout')) {
+      exitWalk({ focus: false });
+    }
+  }, true);
+  for (const type of ['input', 'change', 'reset']) document.addEventListener(type, event => {
+    if (walk && event.target.closest('#scenario-form, #layout')) exitWalk({ focus: false });
+  }, true);
   get('show-clearance').onchange = paint;
   get('raise-walls').onchange = paint;
   get('scene-view').addEventListener('click', event => {
@@ -584,6 +662,11 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
+    if (walk) {
+      event.preventDefault();
+      exitWalk();
+      return;
+    }
     sceneGesture?.cancel();
     cancelPlanGesture();
     cancelPlacement();
@@ -617,7 +700,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   }
   return {
     present, layouts, importDraft, previewPlan, confirmPlan, refreshUndo, paintScene, find: id => drafts.get(id),
-    hasPending: () => !!(pending || ghost || planGesture.active() || sceneGesture?.active()),
+    hasPending,
     canImport: document => drafts.size < maxDrafts || !!matchingImport(document),
     reset() {
       if (drafts.size && !window.confirm('Reset the studio and discard all session drafts?')) return false;

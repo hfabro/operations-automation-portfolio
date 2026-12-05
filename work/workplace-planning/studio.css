@@ -330,3 +330,33 @@
 .architecture-report details { padding: .35rem .65rem; border: 1px solid var(--brand-line); border-radius: .35rem; }
 .architecture-report details + details { margin-top: .35rem; }
 .architecture-report summary { display: list-item; align-content: center; min-height: 44px; cursor: pointer; }
+
+.walk-controls { padding: .8rem; border-top: 1px solid var(--brand-line); color: var(--brand-ink); background: var(--brand-raised); }
+.walk-context { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 10rem); gap: .75rem; align-items: center; }
+.walk-context h3 { margin: 0; }
+.walk-context p { margin: .3rem 0 .65rem; }
+#walk-location { font-weight: 700; }
+#walk-map { display: block; width: 100%; background: var(--brand-surface); border: 1px solid var(--brand-line); border-radius: .4rem; }
+.walk-map-region { fill: var(--brand-tint); stroke: var(--brand-control-line); stroke-width: .2; }
+.walk-map-wall { fill: var(--brand-ink); }
+#walk-marker { fill: var(--brand-accent); stroke: var(--brand-raised); stroke-width: .15; }
+.walk-controls .layout-actions { gap: .4rem; }
+.walk-boundary { margin: .45rem 0 0; font-size: .8rem; }
+@media (max-width: 374px) {
+  .walk-context { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .walk-controls .layout-actions > button { flex: 1 1 43%; min-width: 0; }
+}
+
+.spatial-toolbar:has(#view-walk[aria-pressed="true"]) > :is(.layout-check, #move-mode) { display: none; }
+#spatial-stage.has-walkthrough + .plan-legend { display: none; }
+#spatial-stage.has-walkthrough { grid-template-columns: minmax(0, 1fr); }
+#spatial-stage.has-walkthrough .spatial-canvas canvas { touch-action: pan-y; cursor: default; }
+.has-walkthrough #plan-view { display: none; }
+.has-walkthrough .spatial-canvas { height: clamp(15rem, 43vh, 28rem); aspect-ratio: auto; }
+.walk-controls .layout-actions + .layout-actions { margin-top: .4rem; }
+#walk-help { color: var(--brand-muted); font-size: .875rem; }
+@media (max-width: 560px) {
+  .walk-context { grid-template-columns: minmax(0, 1fr) 6.5rem; }
+  .walk-controls :is(.walk-steps, .walk-look) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .has-walkthrough .spatial-canvas { height: clamp(12rem, 31vh, 18rem); }
+}
