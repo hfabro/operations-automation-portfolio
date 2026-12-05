@@ -1,0 +1,58 @@
+.ladder-main { min-height: 100vh; padding-block: 2rem 3rem; }
+.ladder-hero { max-width: 60rem; margin-bottom: 1.3rem; }
+.ladder-hero h1 { font-size: clamp(2rem, 5vw, 4.1rem); line-height: 1.04; margin: .32rem 0 .7rem; text-wrap: balance; }
+.ladder-hero p { max-width: 63ch; }
+.ladder-kicker { color: var(--brand-muted); font-weight: 750; font-size: .85rem; margin: 1rem 0 .35rem; }
+.ladder-scope { margin-top: .65rem; color: var(--brand-muted); }
+.ladder-jumps { margin-bottom: .75rem; }
+.ladder-jumps a { padding-block: .6rem; }
+.ladder-actions { display: flex; gap: .6rem .95rem; flex-wrap: wrap; align-items: center; }
+.ladder-main :is(button, select, input) { font: inherit; }
+.ladder-main .button { min-height: 44px; border-radius: .35rem; cursor: pointer; text-align: center; font-weight: 700; }
+.ladder-main .button-primary { background: #2457e6; color: #fff; border-color: #2457e6; }
+.ladder-main .button-primary:hover { background: #2046b8; border-color: #2046b8; }
+.ladder-main .button-secondary { color: var(--brand-ink); border-color: var(--brand-control-line); }
+.ladder-main .button-secondary:hover { background: var(--brand-tint); }
+.ladder-main .button:disabled { cursor: default; opacity: .6; }
+.ladder-main :is(select, input[type="file"]) { min-height: 44px; max-width: 100%; color: var(--brand-ink); background: var(--brand-surface); }
+.ladder-main select { width: 100%; padding: .5rem; border: 1px solid var(--brand-control-line); border-radius: .35rem; }
+.ladder-identity, .ladder-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .45rem .6rem; margin: .65rem 0; }
+.ladder-identity div, .ladder-metrics div { min-width: 0; padding: .65rem .75rem; border: 1px solid var(--brand-line); border-radius: .35rem; background: var(--brand-surface); }
+.ladder-main dt { color: var(--brand-muted); font-size: .84rem; font-weight: 650; }
+.ladder-main dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.ladder-identity dd, .ladder-metrics dd { font-weight: 750; }
+.ladder-metrics dd { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.ladder-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: .7rem; align-items: start; margin-top: .75rem; }
+.ladder-panel { background: var(--brand-raised); border: 1px solid var(--brand-line); padding: clamp(.75rem, 2vw, 1.3rem); border-radius: .65rem; min-width: 0; }
+.ladder-main :is(h2,h3) { margin: 0 0 .36rem; }
+.ladder-main :is(#workspace,#evidence,#recovery) { scroll-margin-top: 6rem; }
+.ladder-section { margin-top: 1.5rem; }
+.ladder-related { margin-top: .75rem; font-size: .9rem; }
+.ladder-main :is(#case-status,#recovery-status,#review-error):not(:empty) { margin-top: .5rem; color: var(--brand-muted); }
+.ladder-main :is(#case-status,#recovery-status,#review-error):empty { margin: 0; }
+.ladder-progress ol, .ladder-work-list, #case-journal { margin: .45rem 0 0; padding: 0; list-style: none; }
+.ladder-progress li { padding: .48rem .65rem; border-inline-start: 3px solid var(--brand-line); margin-bottom: .25rem; }
+.ladder-progress li[aria-current="step"] { border-color: var(--brand-control-line); background: var(--brand-tint); }
+.ladder-progress li span, .ladder-work-list li span, #case-journal li span { display: block; color: var(--brand-muted); font-size: .86rem; }
+.ladder-work-list li, #case-journal li, .ladder-facts div, #review-facts div { padding: .4rem 0; border-bottom: 1px solid var(--brand-line); overflow-wrap: anywhere; }
+.ladder-work-list li:last-child, #case-journal li:last-child, #review-facts div:last-child { border-bottom: none; }
+.ladder-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .7rem 0; }
+.ladder-field { display: grid; gap: .25rem; align-content: end; }
+.ladder-field label, .ladder-recovery label { font-weight: 700; }
+.ladder-field:first-child { grid-column: 1 / -1; }
+.ladder-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ladder-journal { margin-top: .65rem; }
+.ladder-journal summary { display: list-item; min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.ladder-recovery { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: .35rem .6rem; align-items: center; margin-top: .85rem; }
+.ladder-recovery label { grid-column: 1 / -1; }
+#case-controls .ladder-actions, #recovery .ladder-actions { margin-top: .75rem; }
+#case-dialog { width: min(34rem, calc(100vw - 2rem)); padding: 1.15rem; border: 1px solid var(--brand-control-line); border-radius: .65rem; background: var(--brand-raised); color: var(--brand-ink); }
+#case-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+#review-facts { margin: .6rem 0; }
+@media (max-width: 760px) {
+  .ladder-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .ladder-checks, .ladder-recovery { grid-template-columns: minmax(0, 1fr); }
+  .ladder-recovery button { justify-self: start; }
+}

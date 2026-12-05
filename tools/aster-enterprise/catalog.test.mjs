@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { catalog } from './catalog.mjs';
-import { byId, evaluate as facility, services, site } from '../../work/industrial-facility/model.js';
+import { byId, evaluate as facility, services, site, zones } from '../../work/industrial-facility/model.js';
 import { fixture } from '../../work/workplace-planning/fixture.js';
 import { evaluate as plan } from '../../work/workplace-planning/model.js';
 
@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e2-r1']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e3b-r1']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   const references = [company, ...sites, ...entities, workflow];
   const familyIds = ids(families);
@@ -113,4 +113,14 @@ test('Source oracles retain hall utilities, workplace identity and occupancy, an
   const compressor = catalog.entities.find(item => item.id === catalog.hallService.assetId);
   assert.equal(compressor.parentId, catalog.sites[0].id);
   assert.equal(byId[compressor.sourceRefs[0].localId].tag, 'CA-01');
+  const ladder = catalog.hallLadder;
+  assert.equal(zones.find(zone => zone.id === ladder.zoneRef).label, 'Materials & staging');
+  assert.deepEqual(catalog.entities.filter(item => [ladder.assetId, ladder.replacementId].includes(item.id))
+    .map(item => [item.parentId, item.sourceRefs[0].localId, item.sourceRefs[0].snapshot]),
+  [[ladder.siteId, 'ASTER-LAD-01', ladder.source], [ladder.siteId, 'ASTER-LAD-02', ladder.source]]);
+  assert.equal(catalog.families.find(item => item.id === 'ladder').mapping, 'unmapped');
+  const stock = catalog.hallStock;
+  assert.equal(zones.find(zone => zone.id === stock.zoneRef).label, 'Materials & staging');
+  assert.equal(catalog.entities.find(item => item.id === stock.stockPointId).sourceRefs[0].localId, 'ASTER-SP-01');
+  assert.equal(catalog.families.find(item => item.id === 'kanban').mapping, 'unmapped');
 });

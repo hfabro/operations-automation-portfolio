@@ -138,6 +138,12 @@
       "sha256": "85da593cda8c1d4b4037d8881c4707b3fc3dae1dbbe44a94aa963d00f54d36dc"
     },
     {
+      "source": "tools/bi-prototype/preview/aster-stock-policy.js",
+      "output": "business-intelligence/aster-stock-policy.js",
+      "sourceSha256": "00ee43e7e00c0961404a2c407b01807338471832db5a37061d4e5b5109b5319d",
+      "sha256": "00ee43e7e00c0961404a2c407b01807338471832db5a37061d4e5b5109b5319d"
+    },
+    {
       "source": "tools/bi-prototype/preview/batch-rules.js",
       "output": "business-intelligence/batch-rules.js",
       "sourceSha256": "9f643240e27dac69121336cce7a2c4ff2fe375973c2f2c4a4b9ac05cba62ec97",
@@ -296,8 +302,8 @@
     {
       "source": "tools/bi-prototype/preview/document-rules.js",
       "output": "business-intelligence/document-rules.js",
-      "sourceSha256": "61313df95e6f0fe661ae397c4597dc237d4c27ea6f2c233e62d90876adb0b40c",
-      "sha256": "61313df95e6f0fe661ae397c4597dc237d4c27ea6f2c233e62d90876adb0b40c"
+      "sourceSha256": "e43ff439a250964df413e2d70a2bfd1e36351913d603b8756663026020903d49",
+      "sha256": "e43ff439a250964df413e2d70a2bfd1e36351913d603b8756663026020903d49"
     },
     {
       "source": "tools/bi-prototype/preview/erp-controls.css",
@@ -476,8 +482,8 @@
     {
       "source": "tools/bi-prototype/preview/journey-rules.js",
       "output": "business-intelligence/journey-rules.js",
-      "sourceSha256": "1a195a40e52d6ca68be8be0d52f35bd04571a4ae26c9edc637dbd50c4ae07024",
-      "sha256": "1a195a40e52d6ca68be8be0d52f35bd04571a4ae26c9edc637dbd50c4ae07024"
+      "sourceSha256": "05e326a56894450d5b91f6c2f877c06c6a9d43d6dfa224efd51faee8dc3293c1",
+      "sha256": "05e326a56894450d5b91f6c2f877c06c6a9d43d6dfa224efd51faee8dc3293c1"
     },
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.css",

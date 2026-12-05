@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+  <title>Critical ladder finding | Aster Works · David H. Fabro</title>
+  <meta name="description" content="Follow a fictional critical ladder finding through corrective action, returned work and independent verification at Aster Works.">
+  <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/enterprise/ladder/">
+  <meta property="og:title" content="Aster Works · Critical ladder finding">
+  <meta property="og:description" content="Trace fictional inspection evidence from a critical finding to an independently reviewed disposition.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/enterprise/ladder/">
+  <meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff" data-dark="#0d1422">
+  <script src="../../scripts/theme.js?v=20261203.4"></script>
+  <link rel="stylesheet" href="../../styles.css?v=20261203.4">
+  <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
+  <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
+  <link rel="stylesheet" href="ladder.css">
+  <script src="../../scripts/site-config.js" defer></script>
+  <script src="../../scripts/app.js?v=20261203.4" defer></script>
+  <script type="module" src="ladder.js"></script>
+</head>
+<body class="hub-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" data-header><div class="container header-inner">
+    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button>
+  </div></header>
+  <main id="main" class="container ladder-main">
+    <header class="ladder-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../enterprise/#sites">Aster Works</a></li><li aria-current="page">Ladder corrective action</li></ol></nav>
+      <p class="ladder-kicker">Manufacturing hall · Materials &amp; staging</p>
+      <h1>From critical finding to verified disposition</h1>
+      <p>Record a fictional ladder inspection, review a replacement decision and follow the evidence through returned work and independent verification.</p>
+      <p class="ladder-scope">The scenario uses simulated roles and evidence. Replacement spending and actual safety certification are outside its scope.</p>
+      <p class="ladder-related"><a href="../../demos/ladder-inspection/">Open the standalone Ladder Inspection System</a> · <a href="../../enterprise/#sites">Return to the Aster Works hall</a></p>
+    </header>
+    <p id="ladder-startup">This workflow requires JavaScript. The <a href="../../demos/ladder-inspection/">standalone Ladder Inspection System</a> has separate records.</p>
+    <div id="ladder-app" hidden>
+      <nav class="ladder-actions ladder-jumps" aria-label="Case sections"><a href="#workspace">Current action</a><a href="#evidence">Case evidence</a><a href="#recovery">Downloads and recovery</a></nav>
+      <dl id="case-identity" class="ladder-identity"></dl>
+      <div class="ladder-grid">
+        <section id="workspace" class="ladder-panel" aria-labelledby="workspace-title">
+          <div id="workflow-action"></div>
+          <p id="case-status" role="status" aria-atomic="true"></p>
+          <div id="case-controls"></div>
+        </section>
+        <section class="ladder-panel ladder-progress" aria-labelledby="progress-title">
+          <h2 id="progress-title">Review path</h2>
+          <ol id="case-steps"></ol>
+        </section>
+      </div>
+      <section id="evidence" class="ladder-section" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Case evidence</h2>
+        <p>Measures apply to the single November 2026 occurrence. A verified corrective action leaves the inspection result intact.</p>
+        <dl id="case-metrics" class="ladder-metrics"></dl>
+        <div class="ladder-grid ladder-evidence">
+          <section class="ladder-panel" aria-labelledby="inspection-title"><h3 id="inspection-title">Inspection record</h3><div id="inspection-evidence"></div></section>
+          <section class="ladder-panel" aria-labelledby="work-title"><h3 id="work-title">Work and review history</h3><div id="work-evidence"></div></section>
+        </div>
+        <details class="ladder-panel ladder-journal"><summary>Confirmed case journal</summary><ol id="case-journal"></ol></details>
+      </section>
+      <section id="recovery" class="ladder-section ladder-panel" aria-labelledby="recovery-title">
+        <h2 id="recovery-title">Downloads and recovery</h2>
+        <p>Download an evidence report or a replayable checkpoint. This case has its own browser-session journal.</p>
+        <div class="ladder-actions"><button class="button button-primary" type="button" id="download-report">Download case report</button><button class="button button-secondary" type="button" id="download-checkpoint">Download checkpoint</button></div>
+        <div class="ladder-recovery"><label for="checkpoint-file">Review a saved checkpoint</label><input type="file" id="checkpoint-file" accept=".json,application/json">
+          <button class="button button-secondary" type="button" id="reset-case">Reset this case</button></div>
+        <p id="recovery-status" role="status" aria-atomic="true"></p>
+      </section>
+    </div>
+    <dialog id="case-dialog" aria-labelledby="review-title" aria-describedby="review-message">
+      <h2 id="review-title"></h2><p id="review-message"></p><dl id="review-facts"></dl>
+      <p id="review-error" role="status" aria-atomic="true"></p>
+      <div class="ladder-actions"><button class="button button-secondary" type="button" id="cancel-action" autofocus>Cancel</button><button class="button button-primary" type="button" id="confirm-action">Confirm</button></div>
+    </dialog>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><p><a href="../../">David H. Fabro · Portfolio</a></p><p>Aster Works uses fictional company records and scenarios.</p></div></footer>
+</body>
+</html>
