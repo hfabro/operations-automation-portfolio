@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e2-r1",
+  "revision": "e3a-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -162,6 +162,36 @@
           "effectiveFrom": "2026-10-14"
         }
       ]
+    },
+    {
+      "id": "aster-enterprise:hall-lad-01",
+      "kind": "asset",
+      "parentId": "aster-enterprise:hall",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "hall-ladder",
+          "localId": "ASTER-LAD-01",
+          "snapshot": "ASTER-HALL-LADDER-202611-R1",
+          "effectiveFrom": "2026-11-16"
+        }
+      ]
+    },
+    {
+      "id": "aster-enterprise:hall-lad-02",
+      "kind": "asset",
+      "parentId": "aster-enterprise:hall",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "hall-ladder",
+          "localId": "ASTER-LAD-02",
+          "snapshot": "ASTER-HALL-LADDER-202611-R1",
+          "effectiveFrom": "2026-11-16"
+        }
+      ]
     }
   ],
   "families": [
@@ -271,6 +301,38 @@
       ]
     },
     {
+      "id": "hall-ladder",
+      "name": "Manufacturing hall ladder corrective action",
+      "authority": [
+        "enterprise/ladder/ladder-case.js",
+        "enterprise/ladder/ladder.js",
+        "scripts/scoped-case-journal.js"
+      ],
+      "scope": "One independently fictional occurrence in the manufacturing hall. The separate legacy Ladder demo keeps its own records.",
+      "scenarios": [
+        "ASTER-HALL-LADDER-202611-R1",
+        "ASTER-LAD-01-202611-R1"
+      ],
+      "grain": "Inspection occurrence, critical response, corrective case, work version or independent verification.",
+      "measures": [
+        "Expected, performed and passed occurrences",
+        "Unique open and verified corrective cases",
+        "Availability by asset and disposition"
+      ],
+      "siteId": "aster-enterprise:hall",
+      "mapping": "confirmed",
+      "journals": [
+        "hall-ladder"
+      ],
+      "dependencies": [
+        "facility-model"
+      ],
+      "controls": [
+        "Explicit role and preview confirmation",
+        "Canonical command replay, report and scoped checkpoint recovery"
+      ]
+    },
+    {
       "id": "workplace",
       "name": "Workplace planning and exchange",
       "authority": [
@@ -285,7 +347,9 @@
         "larkspur-2026-04-r1 (2026-04-30)",
         "larkspur-slots-r1 (2026-04-21)",
         "LARK-26-014",
-        "workplace-layout/1"
+        "workplace-layout/1",
+        "workplace-layout/2",
+        "workplace-layout/3"
       ],
       "grain": "Layout, space, object, team demand or observed zone/department/one-hour slot.",
       "measures": [
@@ -302,7 +366,7 @@
       ],
       "dependencies": [],
       "controls": [
-        "#workspace, #layout-exchange and #export-heading",
+        "#workspace, #layout-exchange, #renovation and #export-heading",
         "Four built-in options, demand controls and undoable edits",
         "Local files and confirmation; lockedContext remains v1"
       ]
@@ -859,6 +923,10 @@
       "url": "business-intelligence/aster-hall-service.html"
     },
     {
+      "family": "hall-ladder",
+      "url": "enterprise/ladder/"
+    },
+    {
       "family": "workplace",
       "url": "work/workplace-planning/"
     },
@@ -1025,6 +1093,13 @@
   ],
   "journals": [
     {
+      "id": "hall-ladder",
+      "type": "sessionStorage",
+      "key": "portfolio-aster-ladder-v1",
+      "owner": "enterprise/ladder/ladder.js",
+      "writes": "Explicitly confirmed single-case commands and scoped recovery."
+    },
+    {
       "id": "hall-service",
       "type": "sessionStorage",
       "key": "portfolio-aster-hall-service-v1",
@@ -1057,7 +1132,7 @@
       "type": "memory",
       "key": null,
       "owner": "work/workplace-planning/editor.js",
-      "writes": "Own session drafts/history. Portable layout/1 files allow explicit recovery."
+      "writes": "Own session drafts/history. Portable layout versions 1, 2 and 3 allow explicit recovery."
     },
     {
       "id": "demo-memory",
@@ -1182,6 +1257,16 @@
     "level": "governed",
     "url": "business-intelligence/aster-hall-service.html",
     "label": "Review the CA-01 service journey"
+  },
+  "hallLadder": {
+    "assetId": "aster-enterprise:hall-lad-01",
+    "replacementId": "aster-enterprise:hall-lad-02",
+    "siteId": "aster-enterprise:hall",
+    "zoneRef": "aster:logistics",
+    "source": "ASTER-HALL-LADDER-202611-R1",
+    "level": "governed",
+    "url": "enterprise/ladder/",
+    "label": "Review the ladder corrective-action case"
   },
   "policy": "Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable."
 }

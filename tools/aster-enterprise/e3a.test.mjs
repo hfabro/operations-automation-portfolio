@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canonical } from '../../scripts/scoped-case-journal.mjs';
+import { canonical } from '../../scripts/scoped-case-journal.js';
 import { evaluateResponses, fixture as F, guidedResponses, journal, key, measures, report, roles }
-  from '../../demos/aster-ladder/ladder-case.mjs';
+  from '../../enterprise/ladder/ladder-case.js';
 
 const identity = { asset: F.asset, occurrence: F.occurrence };
 const inspection = { ...identity, identity: 'qr', responses: guidedResponses, evidence: F.inspectionEvidence };

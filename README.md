@@ -363,6 +363,7 @@ The browser demonstrations retain explicit ownership of their saved source. Purc
 | Purchasing editor | [Checkpoint ownership and recovery](tools/bi-prototype/PURCHASING-RECOVERY-CONTRACT-2026-11-16.md) | `node tools/test-bi-purchasing-recovery.mjs` |
 | Invoice batches | [Saved-source staging](tools/bi-prototype/BATCH-SOURCE-CONTRACT-2026-11-16.md) | `node tools/test-bi-batch-source.mjs` |
 | Maintenance and work | [Decisions, imports and grouped replacement](tools/bi-prototype/MAINTENANCE-WORK-SOURCE-CONTRACT-2026-11-17.md) | `node tools/test-bi-maintenance-work-source.mjs` |
+| Aster Works ladder corrective action | [Scoped case journal and recovery](tools/aster-enterprise/E3-OPERATIONAL-INTEGRATION.md) | `node tools/aster-enterprise/e3a-browser.cjs` |
 | Business report | [Read-only resume and explicit replacement](tools/bi-prototype/REPORT-HANDOFF-CONTRACT-2026-11-17.md) | `node tools/test-bi-report-handoff.mjs` |
 
 These checks use the existing Playwright/axe environment and browser-engine selector. Journal formats, financial calculations and the separate posting/payment controls remain authoritative. The contracts describe browser-local simulation behavior; authenticated production storage and multi-user authorization require a separately designed implementation.

@@ -1,4 +1,4 @@
-import { exactFields, scopedJournal } from '../../scripts/scoped-case-journal.mjs';
+import { exactFields, scopedJournal } from '../../scripts/scoped-case-journal.js';
 
 export const fixture = Object.freeze({
   scope: 'aster-hall-ladder', source: 'ASTER-HALL-LADDER-202611-R1', effective: '2026-11-16',

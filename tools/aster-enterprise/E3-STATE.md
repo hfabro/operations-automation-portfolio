@@ -6,4 +6,12 @@ The [E3 contract](E3-OPERATIONAL-INTEGRATION.md) and [independent reference](htt
 
 E3a adds a new fictional occurrence for ASTER-LAD-01 and admits ASTER-LAD-02 as the distinct replacement candidate. The existing hall model confirms the location name **Materials & staging** under `aster:logistics`. The legacy LAD-104 assets and records are outside this case. The original is removed from service in the scenario after a critical inspection, and the supplied replacement remains unavailable pending independent verification. The guided lesson returns version 1 for missing readiness evidence, preserves it, and verifies only the revised work with admitted evidence. Spending and safety certification are outside the modeled scope.
 
-The reducer and replay checkpoint pass five native tests covering positive and negative transitions, bounded canonical replay, scoped recovery, stale writes, and failed writes. This model checkpoint precedes the navigation, native workspace, browser acceptance and draft integration. E3b remains gated on E3a technical acceptance.
+The reducer and replay checkpoint pass five native tests covering positive and negative transitions, bounded canonical replay, scoped recovery, stale writes, and failed writes. The governed journey is accessible from the enterprise overview and the standalone Ladder demo. Opening the link creates no record. The workspace requires explicit simulated roles and confirmation. It offers a management evidence report and canonical checkpoint through a single case-owned sessionStorage entry. A bounded checkpoint replay confirms consistency with this fictional scenario. Authorship and authentication are outside that replay.
+
+## E3a validation
+
+The native E3a, E2 and catalog suite passed 15 tests. Site and canonical Aster, Workplace and BI checks passed. Chromium, Firefox and WebKit rendered at 320, 390, 768 and 1440 px in light and dark, exercised keyboard and emulated touch, reduced motion and clean axe scans, and verified actual report/checkpoint downloads, corrupt upload rejection, canceled preview, failed write, reload and scoped restore. Desktop and mobile captures were inspected.
+
+Three cold local Edge samples per size measured median LCP 140 ms at 390 px and 116 ms at 1440 px, CLS 0 and 12 same-origin requests with 167,395 decoded bytes. These measurements are lab evidence.
+
+The E3a draft carries exact integration and rollback evidence. Physical-device, native assistive-technology, field performance and specialist acceptance remain open. E3b remains gated on E3a technical acceptance.

@@ -1,4 +1,5 @@
-// E1 reference metadata. Listed authorities own the facts and all native commands.
+// Enterprise reference metadata. Listed authorities own the facts and native commands.
+import { fixture as hallLadderSource, key as hallLadderKey } from '../../enterprise/ladder/ladder-case.js';
 const bi = name => 'tools/bi-prototype/preview/' + name;
 const demo = name => 'demos/' + name + '/';
 const portfolioDemo = name => 'demos/' + name + '/demo-data.js';
@@ -46,6 +47,8 @@ const entities = [
   entity('aster-enterprise:lakeside-pump-04','asset',sites[2].id,'lakeside-workflow','PUMP-04','SYN-MASTER-1','2026-11-15'),
   entity('aster-enterprise:lakeside-wo-413','work-order',sites[2].id,'lakeside-workflow','WO-413','SYN-MASTER-1','2026-11-15'),
   entity('aster-enterprise:hall-ca-01','asset',sites[0].id,'hall-service','aster:compressor','ASTER-HALL-CA01-20261014-R1','2026-10-14'),
+  entity('aster-enterprise:hall-lad-01','asset',sites[0].id,'hall-ladder',hallLadderSource.asset,hallLadderSource.source,hallLadderSource.effective),
+  entity('aster-enterprise:hall-lad-02','asset',sites[0].id,'hall-ladder',hallLadderSource.replacement,hallLadderSource.source,hallLadderSource.effective),
 ];
 
 const family = (id,name,authority,scope,scenarios,grain,measures,options={}) => ({
@@ -71,14 +74,22 @@ const families = [
     ['Discharge temperature in °C','USD net cents and accepted whole units'],
     {siteId:sites[0].id,mapping:'confirmed',journals:['hall-service'],dependencies:['facility-model'],
       controls:['Explicit role, revision preview and confirmation']}),
+  family('hall-ladder','Manufacturing hall ladder corrective action',
+    ['enterprise/ladder/ladder-case.js','enterprise/ladder/ladder.js','scripts/scoped-case-journal.js'],
+    'One independently fictional occurrence in the manufacturing hall. The separate legacy Ladder demo keeps its own records.',
+    [hallLadderSource.source,hallLadderSource.occurrence],
+    'Inspection occurrence, critical response, corrective case, work version or independent verification.',
+    ['Expected, performed and passed occurrences','Unique open and verified corrective cases','Availability by asset and disposition'],
+    {siteId:sites[0].id,mapping:'confirmed',journals:['hall-ladder'],dependencies:['facility-model'],
+      controls:['Explicit role and preview confirmation','Canonical command replay, report and scoped checkpoint recovery']}),
   family('workplace','Workplace planning and exchange',
     ['work/workplace-planning/fixture.js','work/workplace-planning/spatial.js','work/workplace-planning/model.js','work/workplace-planning/editor.js','work/workplace-planning/exchange.js'],
     'North Building, north-01, plus independent fixed alternatives and user-edited session copies.',
-    ['larkspur-2026-04-r1 (2026-04-30)','larkspur-slots-r1 (2026-04-21)','LARK-26-014','workplace-layout/1'],
+    ['larkspur-2026-04-r1 (2026-04-30)','larkspur-slots-r1 (2026-04-21)','LARK-26-014','workplace-layout/1','workplace-layout/2','workplace-layout/3'],
     'Layout, space, object, team demand or observed zone/department/one-hour slot.',
     ['m² gross','Physical workstations and dedicated/shared pools','Sampled desk-hours','USD five-year present value, built-in assumptions only','Site-specific planning gates'],
     {siteId:sites[1].id,mapping:'confirmed',journals:['workplace-memory'],
-      controls:['#workspace, #layout-exchange and #export-heading','Four built-in options, demand controls and undoable edits','Local files and confirmation; lockedContext remains v1']}),
+      controls:['#workspace, #layout-exchange, #renovation and #export-heading','Four built-in options, demand controls and undoable edits','Local files and confirmation; lockedContext remains v1']}),
   family('lakeside-workflow','Connected Lakeside maintenance, purchasing, work and reporting',
     ['machine-samples.js','machine-rules.js','coding-rules.js','journey-rules.js','work-scenarios.js','work-rules.js','work-context.js','report-model.js','management-scenarios.js','management-model.js'].map(bi),
     'Existing Lakeside identities and explicit handoff commands. Current journals, guided examples and the dated cohort have separate scopes.',
@@ -193,6 +204,7 @@ const routeGroups = {
   enterprise:['enterprise/'],
   'facility-model':[core.hall,'work/facility-utility-tracing/'],
   'hall-service':['business-intelligence/aster-hall-service.html'],
+  'hall-ladder':['enterprise/ladder/'],
   workplace:['work/workplace-planning/',core.studio],
   'lakeside-workflow':['business-intelligence/',core.machine,core.purchase,core.report,core.work,core.management],
   'connected-finance':['business-intelligence/finance-resolution.html','business-intelligence/policy-review.html'],
@@ -216,11 +228,12 @@ const routeGroups = {
 const routes = Object.entries(routeGroups).flatMap(([family,urls])=>urls.map(url=>({family,url})));
 
 const journals = [
+  {id:'hall-ladder',type:'sessionStorage',key:hallLadderKey,owner:'enterprise/ladder/ladder.js',writes:'Explicitly confirmed single-case commands and scoped recovery.'},
   {id:'hall-service',type:'sessionStorage',key:'portfolio-aster-hall-service-v1',owner:bi('aster-hall-service.js'),writes:'Explicitly confirmed CA-01 commands in one case journal.'},
   {id:'maintenance',type:'sessionStorage',key:'portfolio-phase2-machines-v1',owner:bi('machine-rules.js'),writes:'Native reviewed condition/release or recovery controls.'},
   {id:'purchasing',type:'sessionStorage',key:'portfolio-phase2-connected-v1',owner:bi('journey-rules.js'),writes:'Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery.'},
   {id:'work',type:'sessionStorage',key:'portfolio-phase2-work-v1',owner:bi('work-rules.js'),writes:'Native performance, verifier and recovery controls.'},
-  {id:'workplace-memory',type:'memory',key:null,owner:'work/workplace-planning/editor.js',writes:'Own session drafts/history. Portable layout/1 files allow explicit recovery.'},
+  {id:'workplace-memory',type:'memory',key:null,owner:'work/workplace-planning/editor.js',writes:'Own session drafts/history. Portable layout versions 1, 2 and 3 allow explicit recovery.'},
   {id:'demo-memory',type:'memory',key:null,owner:'README.md',writes:'Independent route-local examples. No shared operational journal.'},
   {id:'theme',type:'localStorage',key:'portfolio-theme',owner:'scripts/app.js',writes:'Explicit appearance preference only.'},
 ];
@@ -256,8 +269,11 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e2-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e3a-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
+  hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
+    siteId:hallLadderSource.site,zoneRef:hallLadderSource.zone,source:hallLadderSource.source,level:'governed',
+    url:'enterprise/ladder/',label:'Review the ladder corrective-action case'},
   policy:'Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable.',
 };
