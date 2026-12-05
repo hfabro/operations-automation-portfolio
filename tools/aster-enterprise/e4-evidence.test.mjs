@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { selectedSettlement } from '../../enterprise/executive/semantics.js';
 import { captureBytes, makeExecutive, sources } from '../../enterprise/executive/evidence.js';
 const native=createRequire(new URL('../bi-prototype/preview/management-model.js',import.meta.url));
 const make=()=>makeExecutive({management:native('./management-model.js'),examples:native('./management-scenarios.js'),
@@ -41,4 +42,13 @@ test('A bounded consistency check retries one transient change and rejects conti
   assert.equal(result.purchasing.text,'new');
   assert.throws(()=>captureBytes(key=>key===first?String(++reads):null),/changed/);
   assert.equal(captureBytes(()=>{throw Error();}).purchasing.status,'unavailable');
+});
+test('The selected hall case subtotal requires complete eligible distinct documents',async()=>{
+  const report=await make()();
+  assert.equal(selectedSettlement(report).paid,52800);
+  const change=(id,patch)=>({...report,sources:report.sources.map(row=>row.id===id?{...row,...patch}:row)});
+  assert.equal(selectedSettlement(change('stock',{status:'absent'})).paid,null);
+  assert.equal(selectedSettlement(change('stock',{mode:'current'})).paid,null);
+  assert.equal(selectedSettlement({...report,stock:{...report.stock,document:{...report.stock.document,currency:'EUR'}}}).paid,null);
+  assert.equal(selectedSettlement({...report,stock:{...report.stock,document:{...report.stock.document,id:report.ca01.document.id}}}).paid,null);
 });

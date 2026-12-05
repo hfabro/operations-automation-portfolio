@@ -1,0 +1,30 @@
+.exec-main {padding-block:clamp(2rem,5vw,4rem) 5rem;min-height:85vh;max-width:72rem}
+.exec-hero {max-width:62rem;padding-bottom:clamp(1.2rem,3vw,2.5rem)}
+.exec-kicker {font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:.83rem;margin-top:2rem}
+.exec-hero h1 {font-size:clamp(2.25rem,6vw,4.8rem);line-height:1.03;margin:.28em 0}
+.exec-hero>p:last-child {max-width:62ch;font-size:clamp(1.04rem,2vw,1.22rem)}
+.exec-basis {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem}
+.exec-basis h2,.exec-heading h2 {margin:0}
+.exec-basis p {margin:.4rem 0 0}
+.exec-actions,.exec-heading {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.25rem}
+.exec-heading {justify-content:space-between}
+.exec-main .button,.exec-heading select {min-height:44px}
+.exec-heading label {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.exec-heading select {background:Canvas;color:CanvasText;padding:.5rem;border-radius:.4rem;max-width:100%}
+.exec-section {margin-top:clamp(2rem,5vw,4rem)}
+#queue,#sources {list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.75rem}
+#queue li,#sources li {display:flex;flex-direction:column;gap:.35rem;border:1px solid color-mix(in srgb,currentColor 27%,transparent);padding:1rem;border-radius:.65rem;overflow-wrap:anywhere}
+#queue p {margin:0}
+#queue a {align-self:start;margin-top:auto;padding-block:.5rem}
+#sources span,#queue span {font-size:.9rem}
+.exec-section details {border-bottom:1px solid color-mix(in srgb,currentColor 27%,transparent)}
+.exec-section summary {padding-block:.85rem;cursor:pointer;font-weight:700;min-height:44px}
+.exec-table {overflow:auto;margin-bottom:1rem}
+.exec-table table {border-collapse:collapse;width:100%;text-align:left}
+.exec-table caption {text-align:left;font-weight:700;margin:.55rem 0}
+.exec-table td,.exec-table th {border-bottom:1px solid color-mix(in srgb,currentColor 27%,transparent);padding:.55rem;min-width:5.5rem;vertical-align:top}
+.exec-choice {display:flex;align-items:center;gap:.6rem;margin-block:.75rem 1.15rem;min-height:44px}
+.exec-choice input {width:1.1rem;height:1.1rem;flex-shrink:0}
+@media(max-width:34rem) {.exec-actions,.exec-actions .button {width:100%}.exec-table td,.exec-table th {min-width:5rem}}
+#status:empty {margin:0} .exec-hero>p:last-child {margin-bottom:.65rem}
+.exec-main #guided {color:var(--brand-ink);background:var(--brand-surface);border-color:var(--brand-control-line)}

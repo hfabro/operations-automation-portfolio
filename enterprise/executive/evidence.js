@@ -133,10 +133,10 @@ export function makeExecutive({ management, examples, purchasing, maintenance, w
       const source=[...descriptors,...evidence].find(item=>item.id===sourceId);
       queue.push({id:sourceId+'/'+id,source:sourceId,owner,action,evidence:evidenceText,url:source.url,mode:source.mode});
     };
-    for(const doc of m.finance?.heldDocuments??[]) add('purchasing',doc.id,doc.owner??'AP reviewer','Review held invoice',doc.reasons.join(' '));
+    for(const doc of m.finance?.heldDocuments??[]) add('purchasing',doc.id,doc.owner??'AP reviewer',('Review held invoice '+doc.id),doc.reasons.join(' '));
     for(const hold of m.procurement?.codingHolds??[]) add('purchasing',hold.id,hold.owner,'Resolve requisition coding',hold.reason);
     if(m.execution?.awaitingCurrentVerification) add('work','verify','Independent verifier','Review latest work evidence',m.execution.awaitingCurrentVerification+' source-linked work items await verification.');
-    for(const source of descriptors.filter(row=>row.status!=='available')) add(source.id,'coverage','Source owner','Check source availability',source.status);
+    for(const source of descriptors.filter(row=>row.status!=='available')) add(source.id,'coverage','Source owner',('Check '+source.label+' availability'),source.status);
     if(lr?.measures.openCases) add('ladder','disposition','Safety reviewer','Review open corrective case','Use the native inspection and disposition record.');
     if(sr?.requestStatus==='Open') add('stock','transfer','Restocker','Review point-of-use need',sr.inventory.outstanding+' bundles remain outstanding.');
     if(ca?.finances.exceptions.length) for(const item of ca.finances.documents.filter(d=>d.status==='Held'))
