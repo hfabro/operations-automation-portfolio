@@ -1,5 +1,6 @@
 // Enterprise reference metadata. Listed authorities own the facts and native commands.
 import { fixture as hallLadderSource, key as hallLadderKey } from '../../enterprise/ladder/ladder-case.js';
+import { fixture as hallStockSource, key as hallStockKey } from '../../enterprise/replenishment/stock-case.js';
 const bi = name => 'tools/bi-prototype/preview/' + name;
 const demo = name => 'demos/' + name + '/';
 const portfolioDemo = name => 'demos/' + name + '/demo-data.js';
@@ -49,6 +50,7 @@ const entities = [
   entity('aster-enterprise:hall-ca-01','asset',sites[0].id,'hall-service','aster:compressor','ASTER-HALL-CA01-20261014-R1','2026-10-14'),
   entity('aster-enterprise:hall-lad-01','asset',sites[0].id,'hall-ladder',hallLadderSource.asset,hallLadderSource.source,hallLadderSource.effective),
   entity('aster-enterprise:hall-lad-02','asset',sites[0].id,'hall-ladder',hallLadderSource.replacement,hallLadderSource.source,hallLadderSource.effective),
+  entity('aster-enterprise:hall-sp-01','stock-point',sites[0].id,'hall-stock',hallStockSource.stockPoint,hallStockSource.source,hallStockSource.effective),
 ];
 
 const family = (id,name,authority,scope,scenarios,grain,measures,options={}) => ({
@@ -82,6 +84,13 @@ const families = [
     ['Expected, performed and passed occurrences','Unique open and verified corrective cases','Availability by asset and disposition'],
     {siteId:sites[0].id,mapping:'confirmed',journals:['hall-ladder'],dependencies:['facility-model'],
       controls:['Explicit role and preview confirmation','Canonical command replay, report and scoped checkpoint recovery']}),
+  family('hall-stock','Manufacturing hall point-of-use replenishment',
+    ['enterprise/replenishment/stock-case.js','enterprise/replenishment/stock.js',bi('aster-stock-policy.js'),bi('journey-rules.js'),bi('report-model.js')],
+    'One fictional stock point reconciles a trigger, native purchase and supplier receipts, and separately confirmed stock transfers.',
+    [hallStockSource.source,hallStockSource.request],'One stock request, supplier receipt, transfer or native financial row.',
+    ['Stock conservation in whole bundles','Native financial stages in USD cents','Outstanding request quantity'],
+    {siteId:sites[0].id,mapping:'confirmed',journals:['hall-stock'],dependencies:['facility-model'],
+      controls:['Explicit scope and roles','Native purchasing and invoice controls','Command replay, reconciliation and scoped recovery']}),
   family('workplace','Workplace planning and exchange',
     ['work/workplace-planning/fixture.js','work/workplace-planning/spatial.js','work/workplace-planning/model.js','work/workplace-planning/editor.js','work/workplace-planning/exchange.js'],
     'North Building, north-01, plus independent fixed alternatives and user-edited session copies.',
@@ -205,6 +214,7 @@ const routeGroups = {
   'facility-model':[core.hall,'work/facility-utility-tracing/'],
   'hall-service':['business-intelligence/aster-hall-service.html'],
   'hall-ladder':['enterprise/ladder/'],
+  'hall-stock':['enterprise/replenishment/'],
   workplace:['work/workplace-planning/',core.studio],
   'lakeside-workflow':['business-intelligence/',core.machine,core.purchase,core.report,core.work,core.management],
   'connected-finance':['business-intelligence/finance-resolution.html','business-intelligence/policy-review.html'],
@@ -228,6 +238,7 @@ const routeGroups = {
 const routes = Object.entries(routeGroups).flatMap(([family,urls])=>urls.map(url=>({family,url})));
 
 const journals = [
+  {id:'hall-stock',type:'sessionStorage',key:hallStockKey,owner:'enterprise/replenishment/stock.js',writes:'Confirmed native purchasing, inventory and transfer commands in one stock journal.'},
   {id:'hall-ladder',type:'sessionStorage',key:hallLadderKey,owner:'enterprise/ladder/ladder.js',writes:'Explicitly confirmed single-case commands and scoped recovery.'},
   {id:'hall-service',type:'sessionStorage',key:'portfolio-aster-hall-service-v1',owner:bi('aster-hall-service.js'),writes:'Explicitly confirmed CA-01 commands in one case journal.'},
   {id:'maintenance',type:'sessionStorage',key:'portfolio-phase2-machines-v1',owner:bi('machine-rules.js'),writes:'Native reviewed condition/release or recovery controls.'},
@@ -269,11 +280,13 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e3a-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e3b-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
     siteId:hallLadderSource.site,zoneRef:hallLadderSource.zone,source:hallLadderSource.source,level:'governed',
     url:'enterprise/ladder/',label:'Review the ladder corrective-action case'},
+  hallStock:{stockPointId:'aster-enterprise:hall-sp-01',siteId:hallStockSource.site,zoneRef:hallStockSource.zone,
+    source:hallStockSource.source,level:'governed',url:'enterprise/replenishment/',label:'Review the stock replenishment case'},
   policy:'Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable.',
 };

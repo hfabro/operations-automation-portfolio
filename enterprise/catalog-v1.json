@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e3a-r1",
+  "revision": "e3b-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -192,6 +192,21 @@
           "effectiveFrom": "2026-11-16"
         }
       ]
+    },
+    {
+      "id": "aster-enterprise:hall-sp-01",
+      "kind": "stock-point",
+      "parentId": "aster-enterprise:hall",
+      "status": "confirmed",
+      "relationship": "shared-reference",
+      "sourceRefs": [
+        {
+          "family": "hall-stock",
+          "localId": "ASTER-SP-01",
+          "snapshot": "ASTER-HALL-STOCK-202611-R1",
+          "effectiveFrom": "2026-11-16"
+        }
+      ]
     }
   ],
   "families": [
@@ -330,6 +345,41 @@
       "controls": [
         "Explicit role and preview confirmation",
         "Canonical command replay, report and scoped checkpoint recovery"
+      ]
+    },
+    {
+      "id": "hall-stock",
+      "name": "Manufacturing hall point-of-use replenishment",
+      "authority": [
+        "enterprise/replenishment/stock-case.js",
+        "enterprise/replenishment/stock.js",
+        "tools/bi-prototype/preview/aster-stock-policy.js",
+        "tools/bi-prototype/preview/journey-rules.js",
+        "tools/bi-prototype/preview/report-model.js"
+      ],
+      "scope": "One fictional stock point reconciles a trigger, native purchase and supplier receipts, and separately confirmed stock transfers.",
+      "scenarios": [
+        "ASTER-HALL-STOCK-202611-R1",
+        "ASTER-STOCK-REQ-01"
+      ],
+      "grain": "One stock request, supplier receipt, transfer or native financial row.",
+      "measures": [
+        "Stock conservation in whole bundles",
+        "Native financial stages in USD cents",
+        "Outstanding request quantity"
+      ],
+      "siteId": "aster-enterprise:hall",
+      "mapping": "confirmed",
+      "journals": [
+        "hall-stock"
+      ],
+      "dependencies": [
+        "facility-model"
+      ],
+      "controls": [
+        "Explicit scope and roles",
+        "Native purchasing and invoice controls",
+        "Command replay, reconciliation and scoped recovery"
       ]
     },
     {
@@ -927,6 +977,10 @@
       "url": "enterprise/ladder/"
     },
     {
+      "family": "hall-stock",
+      "url": "enterprise/replenishment/"
+    },
+    {
       "family": "workplace",
       "url": "work/workplace-planning/"
     },
@@ -1092,6 +1146,13 @@
     }
   ],
   "journals": [
+    {
+      "id": "hall-stock",
+      "type": "sessionStorage",
+      "key": "portfolio-aster-stock-v1",
+      "owner": "enterprise/replenishment/stock.js",
+      "writes": "Confirmed native purchasing, inventory and transfer commands in one stock journal."
+    },
     {
       "id": "hall-ladder",
       "type": "sessionStorage",
@@ -1267,6 +1328,15 @@
     "level": "governed",
     "url": "enterprise/ladder/",
     "label": "Review the ladder corrective-action case"
+  },
+  "hallStock": {
+    "stockPointId": "aster-enterprise:hall-sp-01",
+    "siteId": "aster-enterprise:hall",
+    "zoneRef": "aster:logistics",
+    "source": "ASTER-HALL-STOCK-202611-R1",
+    "level": "governed",
+    "url": "enterprise/replenishment/",
+    "label": "Review the stock replenishment case"
   },
   "policy": "Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable."
 }

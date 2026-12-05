@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+  <title>Stock replenishment | Aster Works · David H. Fabro</title>
+  <meta name="description" content="Follow fictional point-of-use replenishment through native purchasing, receiving and independent stock transfer.">
+  <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/enterprise/replenishment/">
+  <meta property="og:title" content="Aster Works · Stock replenishment">
+  <meta property="og:description" content="Review fictional purchase and inventory evidence for a single point-of-use replenishment.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/enterprise/replenishment/">
+  <meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff" data-dark="#0d1422">
+  <script src="../../scripts/theme.js?v=20261203.4"></script>
+  <link rel="stylesheet" href="../../styles.css?v=20261203.4">
+  <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
+  <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
+  <link rel="stylesheet" href="stock.css">
+  <script src="../../scripts/site-config.js" defer></script>
+  <script src="../../scripts/app.js?v=20261203.4" defer></script>
+  <script src="../../business-intelligence/aster-stock-policy.js" defer></script>
+  <script src="../../business-intelligence/coding-rules.js" defer></script>
+  <script src="../../business-intelligence/erp-rules.js" defer></script>
+  <script src="../../business-intelligence/invoice-rules.js" defer></script>
+  <script src="../../business-intelligence/document-rules.js" defer></script>
+  <script src="../../business-intelligence/policy-review-rules.js" defer></script>
+  <script src="../../business-intelligence/journey-rules.js" defer></script>
+  <script src="../../business-intelligence/report-model.js" defer></script>
+  <script type="module" src="stock.js"></script>
+</head>
+<body class="hub-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" data-header><div class="container header-inner">
+    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button>
+  </div></header>
+  <main id="main" class="container stock-page">
+    <header class="stock-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../#sites">Aster Works</a></li><li aria-current="page">Stock replenishment</li></ol></nav>
+      <p class="stock-kicker">Manufacturing hall · Materials &amp; staging</p>
+      <h1>From an empty stock point to a reconciled refill</h1>
+      <p>Use the fictional empty-bin trigger to open a request for four towel bundles. Follow the supply through purchasing and receiving, then transfer stock to the point of use.</p>
+      <p class="stock-note">This guided case uses simulated stock, roles and financial entries. <a href="../../demos/digital-kanban/">Open the standalone Supply Kanban demonstration</a>.</p>
+    </header>
+    <p id="stock-startup">JavaScript is required to operate the scoped case.</p>
+    <div id="stock-app" hidden>
+      <nav class="stock-actions" aria-label="Stock case sections"><a href="#stock-workspace">Operate the case</a><a href="#stock-evidence">Review evidence</a><a href="#stock-recovery">Downloads and recovery</a></nav>
+      <dl id="stock-metrics" class="stock-stats" aria-label="Stock availability and request"></dl>
+      <section id="stock-workspace" aria-labelledby="stock-current">
+        <h2 id="stock-current" tabindex="-1">Operate the scoped case</h2>
+        <p>Stock point ASTER-SP-01 · Item ASTER-STOCK-TOWEL-01 · Request ASTER-STOCK-REQ-01</p>
+        <div class="stock-roles" id="stock-role-box"><label for="stock-role">Acting role</label><select id="stock-role"><option value="">Choose a simulated role</option></select></div>
+        <p id="stock-status" role="status" aria-atomic="true"></p>
+        <div class="stock-grid stock-context">
+          <section class="stock-panel" aria-labelledby="purchasing-title">
+            <h3 id="purchasing-title">Purchasing and receiving</h3>
+            <p>The reviewed purchase covers four bundles at $12.00 per bundle. The native purchasing controls determine when the invoice can post.</p>
+            <dl id="stock-finance" class="stock-stats"></dl>
+            <p id="stock-invoice-reason" class="stock-note"></p><div id="stock-orders" class="stock-actions"></div>
+          </section>
+          <section class="stock-panel" aria-labelledby="operations-title">
+            <h3 id="operations-title">Point-of-use supply</h3>
+            <p id="stock-count-note"></p>
+            <div class="stock-fields"><div id="transfer-field" hidden><label for="transfer-count">Bundles to transfer</label><input type="number" id="transfer-count" min="1" max="4" step="1" value="4"></div></div>
+            <details id="count-fields" hidden>
+              <summary>Review a count difference</summary>
+              <div class="stock-fields"><div><label for="count-location">Count location</label><select id="count-location"><option value="central">Central stock</option><option value="point">Point of use</option></select></div>
+                <div><label for="observed-count">Observed bundles</label><input type="number" id="observed-count" min="0" max="10000" step="1" value="1"></div></div>
+              <div id="stock-count-action" class="stock-actions"></div>
+            </details>
+            <div id="stock-operations" class="stock-actions"></div>
+          </section>
+        </div>
+      </section>
+      <section class="stock-panel" id="stock-evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Reconciled evidence</h2>
+        <p>Accepted supplier receipts affect central stock once. Each transfer moves the same units out of central stock and into the point of use.</p>
+        <div class="stock-grid"><div><h3>Accepted supplier receipts</h3><ol class="stock-history" id="stock-receipts"></ol></div>
+          <div><h3>Point-of-use transfers</h3><ol class="stock-history" id="stock-transfers"></ol></div></div>
+        <details><summary>Case command history</summary><ol class="stock-history" id="stock-journal"></ol></details>
+      </section>
+      <section class="stock-panel" id="stock-recovery" aria-labelledby="recovery-title">
+        <h2 id="recovery-title">Downloads and recovery</h2>
+        <p>Save an evidence report or a checkpoint that replays this one browser-session journal.</p>
+        <div class="stock-actions"><button type="button" class="button button-primary" id="stock-report">Download stock report</button>
+          <button type="button" class="button button-secondary" id="stock-checkpoint">Download stock checkpoint</button>
+          <button type="button" class="button button-secondary" id="stock-reset">Reset this stock case</button></div>
+        <div class="stock-roles"><label for="stock-file">Review a stock checkpoint</label><input type="file" id="stock-file" accept=".json,application/json"></div>
+        <p id="stock-recovery-status" role="status" aria-atomic="true"></p>
+      </section>
+    </div>
+    <dialog id="stock-dialog" aria-labelledby="stock-review-title" aria-describedby="stock-review-message">
+      <h2 id="stock-review-title"></h2><p id="stock-review-message"></p><dl id="stock-preview" class="stock-stats"></dl>
+      <p id="stock-review-error" role="status" aria-atomic="true"></p>
+      <div class="stock-actions"><button type="button" class="button button-secondary" id="stock-cancel" autofocus>Cancel</button>
+        <button type="button" class="button button-primary" id="stock-confirm">Confirm</button></div>
+    </dialog>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><p><a href="../../">David H. Fabro · Portfolio</a></p><p>Aster Works uses fictional company records and scenarios.</p></div></footer>
+</body>
+</html>

@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e3a-r1']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e3b-r1']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   const references = [company, ...sites, ...entities, workflow];
   const familyIds = ids(families);
@@ -119,4 +119,8 @@ test('Source oracles retain hall utilities, workplace identity and occupancy, an
     .map(item => [item.parentId, item.sourceRefs[0].localId, item.sourceRefs[0].snapshot]),
   [[ladder.siteId, 'ASTER-LAD-01', ladder.source], [ladder.siteId, 'ASTER-LAD-02', ladder.source]]);
   assert.equal(catalog.families.find(item => item.id === 'ladder').mapping, 'unmapped');
+  const stock = catalog.hallStock;
+  assert.equal(zones.find(zone => zone.id === stock.zoneRef).label, 'Materials & staging');
+  assert.equal(catalog.entities.find(item => item.id === stock.stockPointId).sourceRefs[0].localId, 'ASTER-SP-01');
+  assert.equal(catalog.families.find(item => item.id === 'kanban').mapping, 'unmapped');
 });
