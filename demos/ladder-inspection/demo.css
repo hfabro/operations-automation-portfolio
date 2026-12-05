@@ -13,6 +13,8 @@
   color: var(--ink);
   background: var(--bg);
 }
+/* Match the root canvas to the shared dark shell when transparent sections expose it. */
+:root[data-brand-theme="dark"] { background-color: var(--brand-canvas); }
 * { box-sizing: border-box; }
 [hidden] { display: none!important; }
 html { scroll-behavior: smooth; }
