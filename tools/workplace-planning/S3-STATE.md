@@ -1,0 +1,9 @@
+# S3 walkthrough checkpoint
+
+S3 starts from verified S2 production `0a17b9e73b529bb856dc3f42b96fe4dec77c5a54`, tree `fb71fb4607e0facd4ab0c4302eeb79b17e5396d1`. [S2 release, validation and rollback](https://github.com/hfabro/operations-automation-portfolio/pull/54). Follow the [S3 walkthrough contract](S3-WALKTHROUGH.md), [integration preflight](https://github.com/hfabro/operations-automation-portfolio/blob/43b73351f90c0e309e4616efe3ab056a82eaae91/tools/workplace-planning/S3-INTEGRATION-PREFLIGHT.md) and [independent collision reference](https://github.com/hfabro/operations-automation-portfolio/blob/01b8e3064c4d77f4242ac040ac57d6e433928a98/tools/planning-reference/navigation-reporting.mjs).
+
+S3a shares one wall-footprint projection between collision and the existing renderer. Walkability is the spine and meeting-band union minus expanded visible walls and conservative admitted furniture envelopes. The 260 mm square navigation envelope uses continuous swept collision with deterministic first contact. Both outer-adjacent spine openings that S2 admits at 200 mm setbacks retain their exact geometry and pass the documented center-path oracle. The teaching fixture's stricter input bound is confined to that fixture. Spawn and all discrete movement and look commands operate on a transient pose.
+
+Checks at this checkpoint include 47 native workplace and enterprise tests, exact exchange projection validation and regeneration and deterministic checking of the pinned workplace renderer. Focused S2 Plan and WebGL editing, export and recovery passed on the extracted shared wall projection.
+
+S3b will add the perspective camera, bounded walk mode, touch and keyboard controls, location context, mini plan, and editorial, accessible and measured runtime acceptance. No S3 deployment is authorized.

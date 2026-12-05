@@ -1,3 +1,4 @@
+import { wallGeometry } from '../../work/workplace-planning/wall-geometry.js';
 import {
   BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight,
   InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
@@ -122,8 +123,9 @@ export function createOfficeScene(host, onLoss) {
     };
     const height = fullWalls ? wallHeight : .86;
     const editedRooms = new Map(layout.architecture?.rooms.map(room => [room.id, room]));
+    const ground = wallGeometry(layout);
     const partitionColor = 0xe1e5ea;
-    for (const solid of layout.architecture?.partitionSolids ?? []) {
+    for (const solid of ground.partition) {
       const h = fullWalls ? solid.heightMm / 1000 : height;
       add(partitionColor, (solid.left + solid.right) / 2000, h / 2, (solid.top + solid.bottom) / 2000,
         (solid.right - solid.left) / 1000, h, (solid.bottom - solid.top) / 1000);
@@ -131,35 +133,26 @@ export function createOfficeScene(host, onLoss) {
     const opening = layout.architecture?.internalOpening;
     if (opening) add(0x54716f, (opening.left + opening.right) / 2000, .016, (opening.top + opening.bottom) / 2000,
       (opening.right - opening.left) / 1000, .035, (opening.bottom - opening.top) / 1000);
-    const wall = (x, z, w, d) => add(0xe3e7e9, x, height / 2, z, w, height, d);
+    const wall = box => add(0xe3e7e9, (box.left + box.right) / 2000, height / 2, (box.top + box.bottom) / 2000,
+      (box.right - box.left) / 1000, height, (box.bottom - box.top) / 1000);
     add(0x8397a6, originX, -.44, originZ, layout.width + .52, .5, layout.depth + .52);
     add(0x31485e, originX, -.72, originZ, layout.width + .45, .12, layout.depth + .45);
-    wall(originX, 0, layout.width, .15);
-    wall(originX, layout.depth, layout.width, .15);
-    wall(0, originZ, .15, layout.depth);
-    wall(layout.width, originZ, .15, layout.depth);
+    for (const box of ground.perimeter) wall(box);
     for (const zone of layout.spaces) {
       const x = zone.x + zone.w / 2, z = zone.y + zone.h / 2;
       add(zoneColors[zone.kind], x, -.07, z, zone.w - .045, .14, zone.h - .045);
       if (zone.kind === 'circulation') continue;
       const room = editedRooms.get(zone.id);
-      if (zone.x > 0 && (!room || room.left !== layout.topology.divider?.xMm)) wall(zone.x, z, .12, zone.h);
+      const boundary = ground.zones.get(zone.id);
+      if (boundary.side) wall(boundary.side);
+      for (const box of boundary.runs) wall(box);
       if (room) {
-        let cursor = room.left;
-        for (const door of [...room.openings].sort((a, b) => a.startXMm - b.startXMm)) {
-          wall((cursor + door.startXMm) / 2000, room.top / 1000, (door.startXMm - cursor) / 1000, .12);
-          add(0x54716f, (door.startXMm + door.widthMm / 2) / 1000, .016, room.top / 1000, door.widthMm / 1000, .035, .28);
-          cursor = door.startXMm + door.widthMm;
+        for (const door of room.openings) {
+          add(0x54716f, (door.startXMm + door.widthMm / 2) / 1000, .016, boundary.edge / 1000, door.widthMm / 1000, .035, .28);
         }
-        wall((cursor + room.right) / 2000, room.top / 1000, (room.right - cursor) / 1000, .12);
         continue;
       }
-      const edge = zone.doorEdge === 'north' ? zone.y : zone.y + zone.h;
-      const segments = zone.door
-        ? [[zone.x, zone.x + zone.door.offset - zone.door.width / 2],
-           [zone.x + zone.door.offset + zone.door.width / 2, zone.x + zone.w]]
-        : [[zone.x, zone.x + zone.w]];
-      for (const [a, b] of segments) wall((a + b) / 2, edge, b - a, .12);
+      const edge = boundary.edge / 1000;
       if (zone.door) {
         add(0x54716f, zone.x + zone.door.offset, .016, edge, zone.door.width, .035, .28);
         for (const side of [-1, 1]) {
