@@ -44,8 +44,8 @@ async function layouts(browser) {
       assert.match(await text(page,'study-headline'), /1,530[\s\S]+1,444\.47[\s\S]+85\.53/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.deepEqual(await page.evaluate(()=>Object.keys(sessionStorage)),[]);
+      await audit(page);
       if ([390,1440].includes(width)) {
-        await audit(page);
         await capture(page,width+'-'+colorScheme+'-entry.png');
         await capture(page,width+'-'+colorScheme+'-plan.png','#space');
       }
@@ -99,6 +99,9 @@ async function journey(browser) {
   assert.match(await text(page,'gates'),/Numerical headroom -35 kVA/);
   await choose(page,'delay','1');
   assert.match(await text(page,'cash'),/Deferred/);
+  const cashTable = page.getByRole('region',{name:'Incremental cash and present value'});
+  await cashTable.focus();
+  assert.ok(await cashTable.evaluate(region=>region===document.activeElement));
   await page.getByText('Four sensitivity cases for the selected scenario',{exact:true}).tap();
   assert.match(await text(page,'sensitivity-table'),/High demand/);
   await audit(page);

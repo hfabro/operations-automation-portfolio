@@ -19,7 +19,8 @@ const gateLabels = { NA:'Outside this scope', UNRESOLVED:'Unresolved', FAIL:'Fai
 let study, selected;
 
 function table(caption, columns, rows, wide = columns.length > 4) {
-  return (wide ? '<p class="study-scroll-hint">Scroll for all columns.</p>' : '') + '<div class="study-table' + (wide ? ' wide" role="region" tabindex="0" aria-label="' + esc(caption) : '') + '">' +
+  return (wide ? '<p class="study-scroll-hint">Scroll for all columns.</p>' : '') +
+    '<div class="study-table' + (wide ? ' wide' : '') + '" role="region" tabindex="0" aria-label="' + esc(caption) + '">' +
     '<table><caption>' + esc(caption) + '</caption><thead><tr>' + columns.map(label=>'<th scope="col">'+esc(label)+'</th>').join('') +
     '</tr></thead><tbody>' + rows.map(([label,...cells])=>'<tr><th scope="row">'+esc(label)+'</th>' +
       cells.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('') + '</tbody></table></div>';
