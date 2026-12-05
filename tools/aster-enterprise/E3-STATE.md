@@ -15,3 +15,10 @@ The native E3a, E2 and catalog suite passed 15 tests. Site and canonical Aster, 
 Three cold local Edge samples per size measured median LCP 140 ms at 390 px and 116 ms at 1440 px, CLS 0 and 12 same-origin requests with 167,395 decoded bytes. These measurements are lab evidence.
 
 The E3a draft carries exact integration and rollback evidence. Physical-device, native assistive-technology, field performance and specialist acceptance remain open. E3b remains gated on E3a technical acceptance.
+
+
+## E3b model checkpoint
+
+E3a completed its six-job technical gate before E3b began. [Exact E3a acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/57#issuecomment-7438541166)
+
+The new fixed native purchasing profile admits four shop-towel bundles at 1,200 cents each under the scoped Aster replenishment purpose. The case invokes existing request, PO, receipt, invoice matching, posting, authorization and settlement commands and compiles the existing reporting measures. Its single outer journal replays native receipts into stock availability and tracks point-of-use transfers separately. This checkpoint includes the receipt/hold, partial/early transfer, discrepancy, settlement, canonical replay and failure oracles. The stock workspace, catalog projection and integrated browser acceptance are the next increment.

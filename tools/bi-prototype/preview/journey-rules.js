@@ -1,10 +1,10 @@
 /* One fictional purchasing journal. Derived state is rebuilt from validated commands on reload. */
-(function(root,factory){const api=typeof module==='object'&&module.exports?factory(require('./coding-rules.js'),require('./erp-rules.js'),require('./invoice-rules.js'),require('./document-rules.js'),require('./policy-review-rules.js'),require('./aster-hall-policy.js')):factory(root.Coding,root.ERP,root.InvoiceIntake,root.InvoiceDocuments,root.PolicyReview,root.AsterHallPolicy);if(typeof module==='object'&&module.exports)module.exports=api;else root.Journey=api;})(typeof window!=='undefined'?window:globalThis,function(C,E,I,D,P,H){
+(function(root,factory){const api=typeof module==='object'&&module.exports?factory(require('./coding-rules.js'),require('./erp-rules.js'),require('./invoice-rules.js'),require('./document-rules.js'),require('./policy-review-rules.js'),require('./aster-hall-policy.js'),require('./aster-stock-policy.js')):factory(root.Coding,root.ERP,root.InvoiceIntake,root.InvoiceDocuments,root.PolicyReview,root.AsterHallPolicy,root.AsterStockPolicy);if(typeof module==='object'&&module.exports)module.exports=api;else root.Journey=api;})(typeof window!=='undefined'?window:globalThis,function(C,E,I,D,P,H,S){
  'use strict';const copy=x=>JSON.parse(JSON.stringify(x)),norm=x=>String(x||'').trim().replace(/\s+/g,' ').toUpperCase();
  const canonical=x=>JSON.stringify(sort(x));function sort(x){return Array.isArray(x)?x.map(sort):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sort(x[k])])):x;}
  const role={stagePolicyRequest:'Requester',stage:'Requester',approve:'Purchasing approver',receive:'Receiving',import:'AP',importDocument:'AP',proposeCorrection:'AP',reviewCorrection:'Purchasing approver',withdraw:'AP',reevaluate:'AP',post:'AP',authorize:'Payment approver',pay:'Treasury'};
- function engine(master, scope=''){
- const documents=scope?D.forProfile(H.id):D;
+ function engine(master, scope='', profileId=''){
+ const documents=profileId?D.forProfile(profileId):D;
  function create(){return {schemaVersion:1,revision:0,master:master(),requests:[],receipts:[],documents:[],erp:{currency:'USD',role:'AP',nextInvoice:1,history:[],lines:[]},audit:[],commands:[]};}
  function requireFields(p,allowed){if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!allowed.includes(k)))throw Error('Unexpected command fields; derived coding cannot be supplied.');}
  const ref=(value,name)=>{if(typeof value!=='string'||!norm(value)||value.length>80)throw Error(name+' must contain 1–80 characters.');return norm(value);};
@@ -63,8 +63,9 @@
  return {create,dispatch,assertState,serialize,restore,roles:copy(role)};
  }
  function forProfile(id){
-  if(!H||id!==H.id)throw Error('Unsupported purchasing profile.');
-  return engine(H.master,H.scope);
+  const profile = H && id === H.id ? H : S && id === S.id ? S : null;
+  if(!profile)throw Error('Unsupported purchasing profile.');
+  return engine(profile.master,profile.scope,profile.id);
  }
  return {...engine(C.master),forProfile};
 });

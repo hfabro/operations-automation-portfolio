@@ -1,5 +1,5 @@
 /* Document-level checks for a simulated invoice with multiple lines. No external system access. */
-(function(root,factory){const api=typeof module==='object'&&module.exports?factory(require('./erp-rules.js'),require('./invoice-rules.js'),require('./aster-hall-policy.js')):factory(root.ERP,root.InvoiceIntake,root.AsterHallPolicy);if(typeof module==='object'&&module.exports)module.exports=api;else root.InvoiceDocuments=api;})(typeof window!=='undefined'?window:globalThis,function(E,I,H){
+(function(root,factory){const api=typeof module==='object'&&module.exports?factory(require('./erp-rules.js'),require('./invoice-rules.js'),require('./aster-hall-policy.js'),require('./aster-stock-policy.js')):factory(root.ERP,root.InvoiceIntake,root.AsterHallPolicy,root.AsterStockPolicy);if(typeof module==='object'&&module.exports)module.exports=api;else root.InvoiceDocuments=api;})(typeof window!=='undefined'?window:globalThis,function(E,I,H,S){
  'use strict';const copy=x=>JSON.parse(JSON.stringify(x)),norm=x=>String(x||'').trim().replace(/\s+/g,' ').toUpperCase();
  const queues={ready:'Ready for AP review',data:'Invoice total / data review',identity:'Supplier identity review',reference:'PO reference review',duplicate:'Duplicate document review',receipt:'Receipt or acceptance review',price:'Price variance review',combined:'Combined quantity review',correction:'Correction approval'};
  function validLines(lines){if(!Array.isArray(lines)||!lines.length||lines.length>20)throw Error('Use 1–20 invoice lines.');for(const l of lines)if(!l||Object.keys(l).some(k=>!['poLineId','quantity','priceCents'].includes(k))||typeof l.poLineId!=='string'||!l.poLineId||l.poLineId.length>80||!Number.isSafeInteger(l.quantity)||l.quantity<=0||!Number.isSafeInteger(l.priceCents)||l.priceCents<=0||!Number.isSafeInteger(l.quantity*l.priceCents))throw Error('Invoice lines require a PO reference, positive whole quantity and exact-cent price.');const total=lines.reduce((s,l)=>s+l.quantity*l.priceCents,0);if(!Number.isSafeInteger(total))throw Error('Invoice total exceeds exact-cent limits.');return total;}
@@ -32,12 +32,13 @@
  function evaluate(s){return evaluateScoped(s,I.snapshot());}
  function post(s,document){return postScoped(s,document,evaluate,'SYN-INV-');}
  function forProfile(id){
-  if(!H||id!==H.id)throw Error('Unsupported document profile.');
-  const master=H.master();
+  const profile = H && id === H.id ? H : S && id === S.id ? S : null;
+  if(!profile)throw Error('Unsupported document profile.');
+  const master=profile.master();
   const snapshot={accounts:master.accounts,centers:master.centers,
    suppliers:Object.entries(master.suppliers).map(([id,status])=>({id,approved:status==='Approved'}))};
   const read=s=>evaluateScoped(s,snapshot);
-  return {evaluate:read,post:(s,document)=>postScoped(s,document,read,H.scope+'-INV-')};
+  return {evaluate:read,post:(s,document)=>postScoped(s,document,read,profile.scope+'-INV-')};
  }
  return {queues,validLines,evaluate,post,forProfile};
 });
