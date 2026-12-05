@@ -1,4 +1,28 @@
-# S2a architectural Plan checkpoint
+# S2b architectural development checkpoint
+
+Paused on `initiative/workplace-spatial-s2` on December 4, 2026 at the requested weekly validation threshold. The verified starting checkpoint was `7f8d5f57cc4295647597019687608b62c6cdaa0c`. The [S2 topology contract](S2-TOPOLOGY.md) remains authoritative.
+
+## Recoverable implementation
+
+- `27b7b6601ba940a40af58aa3c0c9dd3bafbd4495` adds the optional internal opening to the existing divider, numeric Plan preview and confirmation, two actual wall solids, exact area, two full-width 1200 mm approach reserves and the conceptual connection between the two meeting rooms. Each split room still requires its spine opening. The canonical v3 exchange accepts optional `divider.opening` with `startYMm` and `widthMm`. It preserves the existing anchor and solid-divider example bytes.
+- `eb17383da74ed2791bca297227c17248d78ab6ca` renders committed architecture from the same topology in Plan and WebGL. It uses all spine openings, replaces the divider with its canonical wall segments, shares room and architectural feature focus, and updates an open scene after geometry edits and undo. Ordinary furniture edits reuse the shell. The evaluated draft now also carries the approach reserves into interactive furniture validation.
+- `fe59a48488ce0ea28e0af14989dab93798b40aa4` corrects the WebKit divider hit target with a transparent stroke. The physical 120 mm solid and opening dimensions retain their original geometry. This is the last application commit at this checkpoint.
+
+## Validation and lab profile
+
+- Two focused Node tests passed. Independent oracles verified the 1.56 m² partition footprint, 180.44 m² after the modeled partition, 90.22 m² per room, integer endpoints and setbacks, both blocked approaches, the required spine connections, v3 round-trip bytes and tamper rejection.
+- The focused Plan and WebGL journey passed in Chromium (Edge 158.0.4370.45), Firefox 153 and Playwright WebKit 26.5. It covered numeric rejection, preview, undo/redo, real v3 download and restore, the Plan divider and inspector focus, two wall segments in both wall modes, live shell updates, furniture-only invalidation, and simulated context loss and reconnection. The Plan dialog screened clean in axe and at 320, 390, 768 and 1440 CSS px. The new WebGL assertions used desktop emulation.
+- Site validation, the workplace exchange generator, Aster Works catalog projections and the pinned workplace renderer byte check passed. The protected fixture, previous schemas/examples, v3 example and industrial bundle matched their starting checkpoint blobs. The workplace renderer measured 582,957 raw bytes and 151,642 gzip bytes, SHA-256 `62abd6c809009d18fa0e504fc9b49fc021ffef7f0f61d14f47f38270cf548d24`.
+- The established gzip loopback harness ran three cold Edge mobile-emulated contexts before the hit-target CSS correction. Median LCP was 1,188 ms (1,156–1,340) versus the recorded S1 1,024 ms. Median 3D activation was 1,426 ms and initial 3D requests were zero. Separate 4× CPU-throttled desktop samples timed a programmatic confirm/rotate click through a scene paint and the following animation frame. Five opening toggles had a 369 ms median (347–377) and one shell rebuild each. Five chair rotations had a 206 ms median (157–233) and zero shell rebuilds. These are local lab timings. The rotation sample has no verified equivalent to the retained S1 edit sample.
+
+## Recovery and remaining work
+
+- The checkpoint is a continuation of the original feature branch. Protected `main` and the latest GitHub Pages build were verified at `1a55be9ce24baac905928b95e5d01df73d131576` before implementation. The original S2a checkpoint remains in branch history. Resume at the branch head containing this record.
+- Complete architecture-specific comparison and the decision brief next. Include internal opening, divider, area, room and physical seating changes, the source baseline and unresolved reviews. The existing S2a import comparison still lacks the new opening detail, and the decision brief still needs architecture-specific evidence.
+- Full candidate acceptance remains open. It includes expanded visual and interaction checks with real WebGL and reduced motion, full integrated workflows and E2 evidence, exact-tree hosted checks, confidentiality and license review, and an isolated rollback rehearsal. Physical devices, native assistive technology, field performance and specialist acceptance remain open.
+- Usage first read 21% five-hour and 5% weekly remaining. Feature work stopped when the weekly reading reached 3%. The last reading before writing this record was 7% five-hour and 3% weekly. The free reset was retained.
+
+## Prior S2a architectural Plan checkpoint
 
 The architecture source is [S2-TOPOLOGY.md](S2-TOPOLOGY.md) at `9471f47750969a54c737e4b770b43b357d41b1a2`. Protected main and Pages were verified at E2 production and immediate recovery `1a55be9ce24baac905928b95e5d01df73d131576`, tree `0adda5e6dfab9bb016678f4b1d1291b5abe180fc`. S1, E1 and P0 recovery references are preserved through PRs #52, #51 and #50.
 
