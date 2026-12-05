@@ -1,6 +1,6 @@
 # E3 operational integration
 
-E3 starts from deployed S4a `a504f0015f6e50c1c2bef92909617b12b1eaf971`, tree `78d2d40496c1f6d363aed80b34c326bf732f2a03`. This is the immediate E3 rollback reference. [S4a release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/56)
+E3 is deployed at `762233af660885cc4d3e706b3b5c85e97e8cfdd8`, tree `342d3b40c2d4b14c68d8beb4e743da42fed5fde2`. The first parent is S4a `a504f0015f6e50c1c2bef92909617b12b1eaf971`, tree `78d2d40496c1f6d363aed80b34c326bf732f2a03`. This is the immediate E3 rollback reference. [S4a release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/56)
 
 The [E3 contract](E3-OPERATIONAL-INTEGRATION.md) and [independent reference](https://github.com/hfabro/operations-automation-portfolio/blob/01b8e3064c4d77f4242ac040ac57d6e433928a98/tools/planning-reference/operational-transactions.mjs) were retrieved from the verified tip of `planning/s2-closeout-s3`. All 28 reference checks ran from those bytes in Node.
 
@@ -14,7 +14,7 @@ The native E3a, E2 and catalog suite passed 15 tests. Site and canonical Aster, 
 
 Three cold local Edge samples per size measured median LCP 140 ms at 390 px and 116 ms at 1440 px, CLS 0 and 12 same-origin requests with 167,395 decoded bytes. These measurements are lab evidence.
 
-The E3a acceptance record carries exact integration and rollback evidence. Physical-device, native assistive-technology, field performance and specialist acceptance remain open. E3b remains gated on E3a technical acceptance.
+The E3a acceptance record carries exact integration and rollback evidence. Physical-device, native assistive-technology, field performance and specialist acceptance remain open. E3b began after the six-job E3a gate passed.
 
 
 ## E3b stock replenishment
@@ -27,4 +27,4 @@ Starting from two central bundles and zero at the point of use, the four-bundle 
 
 The combined workplace and enterprise native suite passed 62 tests. Chromium, Firefox and WebKit verified both stock launch links, roles and preview, actual native receipt IDs in downloaded evidence, count discrepancy, mobile and desktop reflow, automated accessibility, and scoped checkpoint recovery. Final desktop and mobile views were inspected. Three cold local Edge runs at each size measured median LCP 304 ms at 390 px and 160 ms at 1440 px, CLS 0, and 20 same-origin requests with 238,158 decoded bytes. Field performance remains open.
 
-The draft PR carries exact integrated E3a/E3b validation and rollback. Physical devices, native assistive technology and specialist acceptance remain open. E3 has no production authorization. E3c, E4 and S4b are outside the current increment.
+[The release PR](https://github.com/hfabro/operations-automation-portfolio/pull/57) carries exact E3a/E3b validation and rollback. All six [post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47547835619) passed on the exact production revision. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47547834506) deployed it and 32 affected published files matched committed bytes. Live ladder and stock journeys, scoped report/checkpoint files and recovery passed. A first-parent revert reproduced the exact S4a tree. Physical devices, native assistive technology and specialist acceptance remain open. E3 production was authorized at the exact reviewed candidate and tree. E3c, E4 and S4b are outside the current increment.
