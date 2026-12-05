@@ -1,0 +1,7 @@
+# S4 renovation planning checkpoint
+
+Verified S3 production and immediate S4 recovery are `3d1b7be48469c136a79842798098a441d60abf17`, tree `c3978eeaf6dababcb7a7ef495d4734fd5a2966fc`. See [S3 release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/55), the [S4 contract](S4-RENOVATION.md) and [S4 integration preflight](https://github.com/hfabro/operations-automation-portfolio/blob/a88e6f9d37f1c93029506cf0801ce76bd0c7da72/tools/workplace-planning/S4-INTEGRATION-PREFLIGHT.md).
+
+S4a uses the same pooled demand and dedicated allocation calculation as the native Studio. The fictional project is computed from a strictly validated sealed v3 proposal and matching active demand. The model separates permanent and temporary workspace, plans a dependency-driven D2–D7 closure, preserves unknown availability and evidence, and keeps a separate integer-cents budget. The closure extends through D8 in the one-day delay case.
+
+The independent oracle matches 142 desks, 16 physical meeting chairs, 180.44 m² after modeled partition, zero shared shortfall in the admitted 48-eligible-swing-desk case, $51,110 before delay and $52,910 after delay. Native model tests, three exact legacy scenario and twelve brief byte comparisons, 21 reference checks and 16 cross-oracle cases passed. Readiness and actual handback remain unverified. Next is native timeline, evidence review, downloads and acceptance.

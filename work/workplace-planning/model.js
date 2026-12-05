@@ -1,3 +1,4 @@
+import { dedicatedCapacity, sharedPoolCapacity } from './capacity.js';
 import { reconcileTopology } from './topology.js';
 import { architectureBriefLines } from './architecture-report.js';
 import { changesFrom, initialDesks, isDeskZone as desk, isWorkstation, validateObjects } from './spatial.js';
@@ -50,19 +51,6 @@ export function gateSummary(entries) {
   const status = gates.some(g => g.status === 'FAIL') ? 'FAIL' :
     gates.some(g => g.status === 'UNKNOWN') ? 'UNKNOWN' : 'PASS';
   return { gates, status };
-}
-
-// Every subset must fit the union of pools it can use. Keep the ratio unrounded
-// until the subset total so one planning reserve is shared across departments.
-function poolPressure(departments, pools, ratio) {
-  let worst = { deficit: 0, departments: [] };
-  for (let mask = 1; mask < 2 ** departments.length; mask++) {
-    const group = departments.filter((_, i) => mask & (1 << i));
-    const required = Math.ceil(sum(group.map(d => d.peak)) / ratio - 1e-9);
-    const capacity = sum(pools.filter(s => group.some(d => s.access.includes(d.id))).map(s => s.capacity));
-    if (required - capacity > worst.deficit) worst = { deficit: required - capacity, departments: group.map(d => d.label) };
-  }
-  return worst;
 }
 
 function cost(layout, a) {
@@ -150,11 +138,9 @@ function assess(floor, demand, entries) {
   const pools = desks.filter(s => s.kind === 'shared');
   const dedicated = sum(assigned.map(s => s.capacity));
   const shared = sum(pools.map(s => s.capacity));
-  const allocations = demand.departments.map(d => ({ id: d.id, label: d.label, required: d.dedicated,
-    supply: sum(assigned.filter(s => s.access[0] === d.id).map(s => s.capacity)) }));
-  const dedicatedGap = sum(allocations.map(a => Math.max(0, a.required - a.supply)));
-  const pressure = poolPressure(demand.departments, pools, demand.loading / 100);
-  const concurrent = poolPressure(demand.departments, pools, 1);
+  const { allocations, deficit: dedicatedGap } = dedicatedCapacity(demand.departments, assigned);
+  const { worst: pressure } = sharedPoolCapacity(demand.departments, pools, demand.loading / 100);
+  const { worst: concurrent } = sharedPoolCapacity(demand.departments, pools, 1);
   const gates = gateSummary({
     ...entries,
     dedicated: result(!dedicatedGap, dedicatedGap + ' missing reserved seats after department assignment.'),
