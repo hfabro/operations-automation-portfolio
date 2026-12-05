@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "p2-r1",
+  "revision": "e4-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -897,6 +897,43 @@
       ]
     },
     {
+      "id": "executive-evidence",
+      "name": "Executive evidence review",
+      "authority": [
+        "enterprise/executive/evidence.js",
+        "enterprise/executive/planning.js",
+        "enterprise/executive/semantics.js"
+      ],
+      "scope": "Read-only source-specific evidence. Guided replays and explicit session capture use separate report bases.",
+      "scenarios": [
+        "Guided native cases",
+        "Explicit current-session capture"
+      ],
+      "grain": "Native report grain and source revision.",
+      "measures": [
+        "Owned exceptions",
+        "Availability, coverage and provenance",
+        "Scoped controls and planning evidence"
+      ],
+      "siteId": null,
+      "mapping": "enterprise-overlay",
+      "journals": [],
+      "dependencies": [
+        "lakeside-workflow",
+        "hall-service",
+        "hall-ladder",
+        "hall-stock",
+        "workplace",
+        "industrial-planning"
+      ],
+      "controls": [
+        "Capture this session",
+        "Responsibility filter",
+        "Independent planning reviews",
+        "Evidence pack"
+      ]
+    },
+    {
       "id": "industrial-planning",
       "name": "Industrial capacity and investment study",
       "authority": [
@@ -1180,6 +1217,10 @@
       "url": "work/repair-or-replace/"
     },
     {
+      "family": "executive-evidence",
+      "url": "enterprise/executive/"
+    },
+    {
       "family": "industrial-planning",
       "url": "work/industrial-planning/"
     }
@@ -1383,6 +1424,10 @@
     "level": "governed",
     "url": "enterprise/replenishment/",
     "label": "Review the stock replenishment case"
+  },
+  "executive": {
+    "url": "enterprise/executive/",
+    "label": "Open executive evidence review"
   },
   "industrialStudy": {
     "source": "aster-p2-study-r1",

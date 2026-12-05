@@ -200,6 +200,13 @@ const families = [
     ['Three fictional plant profiles across eight domains'],'Plant profile, domain evidence, readiness and roadmap decision.',
     ['Scenario-specific maturity and gates'],
     {journals:['demo-memory'],controls:['Plant profile, domain evidence and roadmap sequencing']}),
+  family('executive-evidence','Executive evidence review',
+    ['enterprise/executive/evidence.js','enterprise/executive/planning.js','enterprise/executive/semantics.js'],
+    'Read-only source-specific evidence. Guided replays and explicit session capture use separate report bases.',
+    ['Guided native cases','Explicit current-session capture'],'Native report grain and source revision.',
+    ['Owned exceptions','Availability, coverage and provenance','Scoped controls and planning evidence'],
+    {mapping:'enterprise-overlay',dependencies:['lakeside-workflow','hall-service','hall-ladder','hall-stock','workplace','industrial-planning'],
+      controls:['Capture this session','Responsibility filter','Independent planning reviews','Evidence pack']}),
   family('industrial-planning','Industrial capacity and investment study',
     ['work/industrial-planning/fixture.js','work/industrial-planning/allocation.js','work/industrial-planning/plan-source.js',
       'work/industrial-planning/constraints.js','work/industrial-planning/economics.js','work/industrial-planning/study.js'],
@@ -242,6 +249,7 @@ const routeGroups = {
   telemetry:[demo('telemetry-explorer')],
   strategy:[demo('smart-factory-roadmap'),'smart-factory/'],
   capital:['work/facilities-decision-support/','work/repair-or-replace/'],
+  'executive-evidence':['enterprise/executive/'],
   'industrial-planning':['work/industrial-planning/'],
 };
 const routes = Object.entries(routeGroups).flatMap(([family,urls])=>urls.map(url=>({family,url})));
@@ -290,7 +298,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'p2-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
@@ -298,6 +306,7 @@ export const catalog = {
     url:'enterprise/ladder/',label:'Review the ladder corrective-action case'},
   hallStock:{stockPointId:'aster-enterprise:hall-sp-01',siteId:hallStockSource.site,zoneRef:hallStockSource.zone,
     source:hallStockSource.source,level:'governed',url:'enterprise/replenishment/',label:'Review the stock replenishment case'},
+  executive:{url:'enterprise/executive/',label:'Open executive evidence review'},
   industrialStudy:{source:studySource.id,physicalSite:studySource.physicalSite,url:'work/industrial-planning/',
     label:'Open industrial planning'},
   policy:'Only listed identity mappings are confirmed. Unlisted records have no enterprise crosswalk. Catalog navigation never transfers operational data and enterprise-wide totals are unavailable.',
