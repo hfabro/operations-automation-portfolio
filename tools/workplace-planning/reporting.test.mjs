@@ -4,7 +4,7 @@ import { fixture } from '../../work/workplace-planning/fixture.js';
 import { baselineTopology, stageTopology } from '../../work/workplace-planning/topology.js';
 import { referenceDesks } from '../../work/workplace-planning/spatial.js';
 import { evaluate, evaluateDraft, brief } from '../../work/workplace-planning/model.js';
-import { architectureRows } from '../../work/workplace-planning/architecture-report.js';
+import { architectureReport, architectureRows } from '../../work/workplace-planning/architecture-report.js';
 
 // Legacy byte comparison is exercised independently against the exact predecessor; avoid maintaining a duplicate report implementation here.
 function reportingTests(api){
@@ -35,4 +35,25 @@ function reportingTests(api){
 
 test('Architectural report projection and combined geometry', () => {
   assert.equal(reportingTests({fixture,baselineTopology,evaluate,evaluateDraft,brief,architectureRows,stageTopology,referenceDesks}).length,9);
+});
+
+test('The screen summary and grouped report cover every evidence row once', () => {
+  const analysis = evaluate(fixture, fixture.scenario);
+  const base = analysis.options.find(option => option.id === 'reconfigure');
+  const topology = { ...baselineTopology, divider: null, spineOpenings: [baselineTopology.spineOpenings[0]] };
+  const proposal = evaluateDraft(fixture, analysis, {
+    id: 'merged-review', label: 'Merged review', baseId: base.id,
+    history: { present: { objects: base.objects, topology } }
+  });
+  const report = architectureReport(base, proposal);
+  const shown = [...report.summary, ...report.groups.flatMap(([, rows]) => rows)];
+  assert.deepEqual(shown.map(row => row.key).sort(), report.rows.map(row => row.key).sort());
+  const lookup = new Map(shown.map(row => [row.key, row.proposal]));
+  assert.equal(lookup.get('shell'), '1200 m²');
+  assert.equal(lookup.get('chairShort'), '16');
+  assert.equal(lookup.get('roomShort'), '1');
+  assert.equal(lookup.get('opening-spine-a-change'), 'Room assignment changed');
+  assert.equal(lookup.get('opening-spine-b-change'), 'Removed opening');
+  assert.equal(lookup.get('room-s2-meeting-ab-change'), 'Added logical slot');
+  assert.equal(lookup.get('room-meeting-a-change'), 'Removed logical slot');
 });

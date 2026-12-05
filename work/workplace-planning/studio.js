@@ -1,6 +1,7 @@
 import { fixture } from './fixture.js';
+import { structuralProfile } from './topology.js';
 import { connectArchitecture } from './architecture-ui.js';
-import { architectureRows } from './architecture-report.js';
+import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
@@ -52,7 +53,7 @@ function showZone(value, refreshScene = true) {
   const architecture = selected.architecture;
   const feature = value === 'divider' && architecture?.topology.divider
     ? ['Editable divider', span('Position', architecture.topology.divider.xMm + ' mm X') +
-        span('Dimensions', '120 mm thick · 2700 mm nominal height')]
+        span('Dimensions', structuralProfile.wallThicknessMm + ' mm thick · ' + structuralProfile.wallHeightMm + ' mm nominal height')]
     : value === 'divider-opening' && architecture?.internalOpening
       ? ['Internal divider opening', span('Position', architecture.internalOpening.top + ' mm Y') +
           span('Width', architecture.topology.divider.opening.widthMm + ' mm')] : null;
@@ -67,7 +68,18 @@ function showZone(value, refreshScene = true) {
   zoneId = zone.id;
   zoneControl.value = zone.id;
   highlightPlanFocus();
-  html('zone-detail', [
+  const architecturalRoom = architecture?.rooms.find(room => room.id === zone.id);
+  html('zone-detail', architecturalRoom ? [
+    span('Logical room', architecturalRoom.id),
+    span('Dimensions', (architecturalRoom.right - architecturalRoom.left) + ' × ' +
+      (architecturalRoom.bottom - architecturalRoom.top) + ' mm'),
+    span('Gross area', formatArchitectureArea(architecturalRoom.grossMm2)),
+    span('Area after modeled partition', formatArchitectureArea(architecturalRoom.areaAfterPartitionMm2)),
+    span('Physical meeting chairs', zone.capacity),
+    span('Access', access(zone)),
+    span('Spine openings', architecturalRoom.openings.map(opening =>
+      opening.id + ' · ' + opening.startXMm + '–' + (opening.startXMm + opening.widthMm) + ' mm X').join(' / '))
+  ].join('') : [
     span('Use', labels[zone.kind]), span('Dimensions', dims(zone)), span('Area', n(zone.area) + ' m²'),
     span('Seats', zone.capacity ? zone.capacity + (zone.kind === 'meeting' ? ' meeting' : ' desks') : 'None'),
     span('Access', access(zone)),
@@ -187,6 +199,22 @@ function showLayout(id) {
   }
 }
 
+function drawArchitectureReport(id, reference, proposal, proposalLabel) {
+  const target = get(id);
+  const open = new Set([...target.querySelectorAll('details[open]')].map(item => item.dataset.reportGroup));
+  const report = architectureReport(reference, proposal);
+  target.hidden = !report.rows.length;
+  if (target.hidden) {
+    target.replaceChildren();
+    return;
+  }
+  const columns = ['Measure', 'Reference', proposalLabel];
+  target.innerHTML = table('Architectural changes', columns, report.summary.map(evidenceColumns)) +
+    '<p class="layout-note">Area accounts for the editable partition only. Chair supply is a concept check.</p>' +
+    report.groups.filter(([, rows]) => rows.length).map(([label, rows], index) =>
+      '<details data-report-group="' + index + '"' + (open.has(String(index)) ? ' open' : '') + '><summary>' + esc(label) +
+      '</summary>' + table(label, columns, rows.map(evidenceColumns)) + '</details>').join('');
+}
 function showDraftComparison() {
   get('draft-comparison').hidden = !selected.base;
   if (!selected.base) return;
@@ -204,10 +232,9 @@ function showDraftComparison() {
   html('draft-metrics', metrics.map(([label, value]) => '<div><span>' + esc(label) + '</span><strong>' +
     esc(value) + '</strong></div>').join(''));
   const rows = objectChanges(base.objects, changes);
-  const architecture = architectureRows(base, selected);
-  html('draft-diff', (architecture.length ? table('Architectural comparison', ['Measure', 'Reference', 'Draft'], architecture) : '') +
-    (rows.length ? table('Changes from ' + base.revision, ['Object', 'Edit', 'Before', 'Draft'], rows)
-      : '<p>Furniture matches the built-in layout.' + (architecture.length ? ' Architectural evidence is shown above.' : '') + '</p>'));
+  drawArchitectureReport('draft-architecture', base, selected, 'Draft');
+  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Object', 'Edit', 'Before', 'Draft'], rows)
+    : '<p>' + (selected.architecture ? 'No object changes from the built-in layout.' : 'Furniture matches the built-in layout.') + '</p>');
 }
 
 function objectChanges(before, changes) {
@@ -255,6 +282,7 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
   draw(reference, get('import-before'), previous);
   draw(proposed, get('import-after'), next);
   html('import-assumptions', table('Demand assumptions', ['Input', 'Active workspace', 'JSON file'], assumed));
+  drawArchitectureReport('import-architecture', reference, proposed, 'Proposed');
   html('import-metrics', table('Comparison with ' + (adopt ? 'file' : 'active') + ' demand assumptions',
     ['Measure', 'Reference', 'Proposed'], [
       ['Workstations', reference.total, proposed.total],
@@ -266,7 +294,6 @@ function previewImport({ document, parent, ancestry, context }, adopt) {
       ['Dedicated short (target ' + demand.dedicated + ')', reference.dedicatedGap, proposed.dedicatedGap],
       ['Shared short (target ' + demand.requiredShared + ')', reference.sharedGap, proposed.sharedGap],
       ['Gross area', n(reference.gross) + ' m²', n(proposed.gross) + ' m²'],
-      ...architectureRows(reference, proposed),
       ['Mandatory gates', statuses[reference.status], statuses[proposed.status]]
     ]));
   put('import-cost', proposed.edited ? 'Draft cost, local electrical load and affected specialist approvals are unresolved. The built-in present cost is ' +

@@ -322,3 +322,11 @@
 [data-architecture-focus].selected-zone { stroke: #ffa622; stroke-width: .22; }
 .architecture-opening[data-architecture-focus].selected-zone { stroke-width: .4; }
 .architecture-opening { stroke-width: .24; }
+
+.architecture-report { margin-block: .9rem; }
+.architecture-report caption { color: var(--ink); font-weight: 700; padding-block: .4rem; }
+.architecture-report table { table-layout: fixed; width: 100%; }
+.architecture-report :is(td, th) { overflow-wrap: anywhere; }
+.architecture-report details { padding: .35rem .65rem; border: 1px solid var(--brand-line); border-radius: .35rem; }
+.architecture-report details + details { margin-top: .35rem; }
+.architecture-report summary { display: list-item; align-content: center; min-height: 44px; cursor: pointer; }

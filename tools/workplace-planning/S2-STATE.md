@@ -1,3 +1,13 @@
+# S2 reporting and candidate validation
+
+Resume on `prepare/s2-reporting` and use [draft PR #54](https://github.com/hfabro/operations-automation-portfolio/pull/54) for the exact head, integration tree and current validation disposition. The original S2b branch remains recoverable at `fa6d84753601d371d0474bfd49707c6001ba197f`. Production and immediate recovery remain E2 `1a55be9ce24baac905928b95e5d01df73d131576` (tree `0adda5e6dfab9bb016678f4b1d1291b5abe180fc`). The planning reference branch serves as a separate source of architecture and test oracles.
+
+The draft and import review surface divider state, exact opening dimensions, modeled partition-adjusted area and physical meeting chairs. Expandable sections retain the full floor basis, partition and opening details, and room-by-room evidence. Opening edits distinguish movement, resizing, slot additions/removals and room assignment. Room records describe reusable design slots and preserve exact areas and inherited-versus-modeled evidence. The selected room inspector uses canonical topology data. The previewed and downloaded brief share one grouped evidence projection with provenance and unresolved reviews. Previously admitted portable fingerprints remain labeled references if the current scenario has not been sealed.
+
+Native Node tests and the browser harness cover opening-only differences (including 1 mm), merges and splits, compatible room reassignment, imported parent provenance, exact report downloads, bounded history, v3 restore, and E2 journal isolation. The combined fictional S4 layout independently reconciled to 142 desks, 16 physical chairs, 90.22 m² per modeled room and an unresolved price and specialist status. That check is a geometry and concept-capacity oracle. No S4 project state or operational claims are introduced.
+
+The candidate remains subject to exact-tree hosted validation and independent owner acceptance. Physical-device, native assistive technology, field performance and specialist facilities acceptance remain open. See [reporting preparation](S2-REPORT-PREP.md) and [the topology contract](S2-TOPOLOGY.md).
+
 # S2b architectural development checkpoint
 
 Paused on `initiative/workplace-spatial-s2` on December 4, 2026 at the requested weekly validation threshold. The verified starting checkpoint was `7f8d5f57cc4295647597019687608b62c6cdaa0c`. The [S2 topology contract](S2-TOPOLOGY.md) remains authoritative.

@@ -192,7 +192,8 @@
         <section id="draft-comparison" class="plan-surface draft-review" aria-labelledby="draft-heading" hidden>
           <h3 id="draft-heading">Draft compared with built-in layout</h3>
           <div id="draft-metrics" class="draft-metrics"></div>
-          <details><summary>Architecture and object changes</summary><div id="draft-diff"></div></details>
+          <div id="draft-architecture" class="architecture-report" hidden></div>
+          <details id="draft-object-changes"><summary>Object changes</summary><div id="draft-diff"></div></details>
         </section>
         <details id="layout-exchange" class="plan-surface layout-guide">
           <summary>Portable layout exchange</summary>
@@ -269,6 +270,7 @@
               <h4 id="import-review-title" tabindex="-1"></h4>
               <p id="import-lineage"></p>
               <p id="import-notes" hidden></p>
+              <div id="import-architecture" class="architecture-report" hidden></div>
               <div id="import-metrics"></div>
               <p id="import-cost"></p>
               <div id="import-assumptions"></div>
