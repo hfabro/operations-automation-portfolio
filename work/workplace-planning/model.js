@@ -1,4 +1,5 @@
 import { reconcileTopology } from './topology.js';
+import { architectureBriefLines } from './architecture-report.js';
 import { changesFrom, initialDesks, isDeskZone as desk, isWorkstation, validateObjects } from './spatial.js';
 
 const DAY = 86400000;
@@ -330,11 +331,14 @@ export function brief(f, analysis, selected) {
       selected.total + ' desks (' + selected.dedicated + ' dedicated, ' + selected.shared + ' shared). ' +
         selected.dedicatedGap + ' dedicated and ' + selected.sharedGap + ' shared short at target.',
       ...(selected.objects.length > selected.total ? [
-        (selected.objects.length - selected.total) + ' non-workstation furnishings. Meeting capacity uses the built-in room evidence.'
+        (selected.objects.length - selected.total) + (selected.architecture ?
+          ' non-workstation furnishings. Meeting capacity uses physical meeting chairs in the proposed rooms.' :
+          ' non-workstation furnishings. Meeting capacity uses the built-in room evidence.')
       ] : []),
       selected.edited ? 'Unpriced draft. Cost, load and specialist approval are unresolved. Ranking covers built-in options only.' :
         'Furniture matches the built-in option. Its cost and evidence are shown for reference.'
     ] : []),
+    ...architectureBriefLines(selected),
     ...selected.gates.map(g => g.status + ' | ' + g.label + ' | ' + g.evidence),
     ...(next && next.id !== selected.id ? ['', 'OUTSTANDING FOR RECOMMENDED INVESTIGATION',
       ...next.gates.filter(g => g.status === 'UNKNOWN').map(g => g.label + ' | ' + g.evidence)] : []),

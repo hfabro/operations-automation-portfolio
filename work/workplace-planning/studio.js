@@ -1,5 +1,6 @@
 import { fixture } from './fixture.js';
 import { connectArchitecture } from './architecture-ui.js';
+import { architectureRows } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
 import { createEditor } from './editor.js';
@@ -203,8 +204,10 @@ function showDraftComparison() {
   html('draft-metrics', metrics.map(([label, value]) => '<div><span>' + esc(label) + '</span><strong>' +
     esc(value) + '</strong></div>').join(''));
   const rows = objectChanges(base.objects, changes);
-  html('draft-diff', rows.length ? table('Changes from ' + base.revision, ['Object', 'Edit', 'Before', 'Draft'], rows)
-    : '<p>Furniture matches the built-in layout.</p>');
+  const architecture = architectureRows(base, selected);
+  html('draft-diff', (architecture.length ? table('Architectural comparison', ['Measure', 'Reference', 'Draft'], architecture) : '') +
+    (rows.length ? table('Changes from ' + base.revision, ['Object', 'Edit', 'Before', 'Draft'], rows)
+      : '<p>Furniture matches the built-in layout.' + (architecture.length ? ' Architectural evidence is shown above.' : '') + '</p>'));
 }
 
 function objectChanges(before, changes) {
@@ -214,24 +217,12 @@ function objectChanges(before, changes) {
   return [
     ...changes.added.map(o => [o.id, 'Added', '—', point(o)]),
     ...changes.removed.map(o => [o.id, 'Removed', point(o), '—']),
-    ...changes.moved.map(o => [o.id, 'Moved', point(prior.get(o.id)), point(o)]),
+    ...changes.moved.map(o => { const old = prior.get(o.id); return [o.id,
+      old.spaceId !== o.spaceId ? (old.x === o.x && old.y === o.y ? 'Room reassignment' : 'Moved and reassigned') : 'Moved', point(old), point(o)]; }),
     ...changes.rotated.map(o => [o.id, 'Rotated', point(prior.get(o.id)), point(o)])
   ];
 }
 
-function architectureRows(reference, proposed) {
-  if (!reference.architecture && !proposed.architecture) return [];
-  const metrics = layout => {
-    const a = layout.architecture;
-    return a ? [a.rooms.length, a.topology.spineOpenings.length,
-      a.topology.divider ? a.topology.divider.xMm + ' mm' : 'Merged',
-      (a.areaAfterPartitionMm2 / 1e6).toFixed(2) + ' m²', a.meetingSeats] :
-      [2, 2, '24,000 mm (built-in boundary)', '182 m² gross band', '16 inherited seats'];
-  };
-  const labels = ['Meeting rooms', 'Spine openings', 'Divider X', 'Area after modeled partition', 'Physical meeting chairs'];
-  const prior = metrics(reference), next = metrics(proposed);
-  return labels.map((label, i) => [label, prior[i], next[i]]);
-}
 function previewImport({ document, parent, ancestry, context }, adopt) {
   const active = context.analysis.scenario;
   const result = adopt ? evaluate(fixture, document.planning) : context.analysis;
