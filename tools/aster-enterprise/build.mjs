@@ -10,7 +10,7 @@ const description = 'Explore Aster Works, the fictional manufacturing enterprise
 const text = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const href = path => '../' + text(path);
 const link = (entry, css) => `<a class="${css}" href="${href(entry.url)}">${text(entry.label)}</a>`;
-const { company, sites, workflow, roles, levels, hallService, hallLadder, hallStock, industrialStudy } = catalog;
+const { company, sites, workflow, roles, levels, hallService, hallLadder, hallStock, industrialStudy, executive } = catalog;
 const hall = sites.find(site => site.key === 'hall');
 
 const siteCards = sites.map(site => `<li>
@@ -101,6 +101,7 @@ const html = `<!doctype html>
       <p>Manufacturing hall · Governed handoff. ${link(hallService, 'showcase-link')} to trace a scoped purchase, independent service verification and reconciled evidence.</p>
       <p>Manufacturing hall · Frontline and safety. ${link(hallLadder, 'showcase-link')} to follow a fictional critical finding, returned work and independent verification.</p>
       <p>Manufacturing hall · Supply operations. ${link(hallStock, 'showcase-link')} to trace purchasing, receipt evidence and stock transfer.</p>
+      <p>${link(executive, 'showcase-link')} to inspect decisions, source coverage and scoped measures.</p>
       <p>Independent site study · Physical site unassigned. ${link(industrialStudy, 'showcase-link')} to compare manufacturing capacity, layout constraints and investment.</p>
     </section>
 
