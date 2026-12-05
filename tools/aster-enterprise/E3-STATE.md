@@ -1,0 +1,9 @@
+# E3 operational integration
+
+E3 starts from deployed S4a `a504f0015f6e50c1c2bef92909617b12b1eaf971`, tree `78d2d40496c1f6d363aed80b34c326bf732f2a03`. This is the immediate E3 rollback reference. [S4a release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/56)
+
+The [E3 contract](E3-OPERATIONAL-INTEGRATION.md) and [independent reference](https://github.com/hfabro/operations-automation-portfolio/blob/01b8e3064c4d77f4242ac040ac57d6e433928a98/tools/planning-reference/operational-transactions.mjs) were retrieved from the verified tip of `planning/s2-closeout-s3`. All 28 reference checks ran from those bytes in Node.
+
+E3a adds a new fictional occurrence for ASTER-LAD-01 and admits ASTER-LAD-02 as the distinct replacement candidate. The existing hall model confirms the location name **Materials & staging** under `aster:logistics`. The legacy LAD-104 assets and records are outside this case. The original is removed from service in the scenario after a critical inspection, and the supplied replacement remains unavailable pending independent verification. The guided lesson returns version 1 for missing readiness evidence, preserves it, and verifies only the revised work with admitted evidence. Spending and safety certification are outside the modeled scope.
+
+The reducer and replay checkpoint pass five native tests covering positive and negative transitions, bounded canonical replay, scoped recovery, stale writes, and failed writes. This model checkpoint precedes the navigation, native workspace, browser acceptance and draft integration. E3b remains gated on E3a technical acceptance.
