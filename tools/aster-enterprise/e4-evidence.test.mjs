@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { selectedSettlement } from '../../enterprise/executive/semantics.js';
+import { dictionary, metricEvidence, selectedSettlement } from '../../enterprise/executive/semantics.js';
 import { captureBytes, makeExecutive, sources } from '../../enterprise/executive/evidence.js';
 const native=createRequire(new URL('../bi-prototype/preview/management-model.js',import.meta.url));
 const make=()=>makeExecutive({management:native('./management-model.js'),examples:native('./management-scenarios.js'),
@@ -51,4 +51,35 @@ test('The selected hall case subtotal requires complete eligible distinct docume
   assert.equal(selectedSettlement(change('stock',{mode:'current'})).paid,null);
   assert.equal(selectedSettlement({...report,stock:{...report.stock,document:{...report.stock.document,currency:'EUR'}}}).paid,null);
   assert.equal(selectedSettlement({...report,stock:{...report.stock,document:{...report.stock.document,id:report.ca01.document.id}}}).paid,null);
+});
+
+function semanticChecks(api,measureDefs,pack,check){
+  const {dictionary,metricEvidence,selectedSettlement}=api;
+  const desc=[...pack.sources,...pack.evidence];
+  const defs=dictionary(measureDefs,desc);
+  const ids=defs.map(d=>d.id);
+  check(new Set(ids).size===ids.length,"Unique metric identifiers");
+  check(defs.every(d=>d.version===2&&d.question&&d.grain&&d.reducer&&d.filters&&d.cutoff&&d.requiredSources.length&&d.requiredCoverage&&d.owner&&d.aggregation&&d.comparability&&d.unavailable&&d.drillthrough.url),"Complete definitions and native destinations");
+  const byId=p=>Object.fromEntries(metricEvidence(p,measureDefs).map(m=>[m.id,m]));
+  const m=byId(pack);
+  check(m.paid.value===125000&&m.servicePaid.value===48000&&m.stockPaid.value===4800,"Separate financial scopes");
+  check(m.inspectionCompletion.value===1&&m.passedInspections.value===0&&m.critical.value===1&&m.criticalResponses.value===2,"Inspection and response grains");
+  check(m.occupancy.value===275/360&&m.occupancy.numerator===275&&m.occupancy.denominator===360,"Occupancy denominator");
+  check(m.budget.value===5111000&&m.plannedHandback.value===7&&m.industrialOutput.scope===null,"Planning scope and conditional measures");
+  const missing={...pack,sources:pack.sources.map(r=>r.id==="maintenance"?{...r,status:"absent"}:r)};
+  check(byId(missing).awaiting.status==="unavailable"&&byId(missing).paid.value===125000,"Current work requires both source histories");
+  const zero={...pack,lakeside:{...pack.lakeside,finance:{...pack.lakeside.finance,codingCoverage:{codedLines:0,poLines:0}}}};
+  check(byId(zero).codingCoverage.status==="not-applicable"&&byId(zero).codingCoverage.value===null,"Zero denominator is not zero rate");
+  const absent={...pack,sources:pack.sources.map(r=>r.id==="stock"?{...r,status:"invalid"}:r)};
+  check(byId(absent).stockPaid.value===null&&selectedSettlement(absent).paid===null,"Invalid source withholds retained value and basket");
+  const noRequest={...pack,stock:{...pack.stock,status:"Expected",inventory:{...pack.stock.inventory,outstanding:0}}};
+  check(byId(noRequest).outstandingStock.status==="not-applicable","Unopened request has no fulfillment denominator");
+  check(selectedSettlement(pack).paid===52800,"Preserve original selected-case basket");
+  return defs.length;
+}
+
+test('Metric definitions, evidence values, denominator and coverage semantics',async()=>{
+  const pack=await make()();
+  const defs=native('./report-model.js').measures;
+  assert.ok(semanticChecks({dictionary,metricEvidence,selectedSettlement},defs,pack,(ok,message)=>assert.ok(ok,message))>=30);
 });

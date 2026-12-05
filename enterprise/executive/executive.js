@@ -1,9 +1,9 @@
 import { makeExecutive } from './evidence.js';
-import { dictionary, selectedSettlement } from './semantics.js';
+import { dictionary, metricEvidence, selectedSettlement } from './semantics.js';
 const G=globalThis;
 const model=makeExecutive({management:G.Management,examples:G.ManagementScenarios,purchasing:G.Journey,maintenance:G.Machines,
   work:G.WorkExecution,service:G.AsterHallService,stockPolicy:G.AsterStockPolicy,reporting:G.BusinessReport});
-const definitions=dictionary(G.BusinessReport.measures);
+let definitions=[], metrics=[];
 const get=id=>document.getElementById(id);
 const esc=value=>String(value??'Unavailable').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const put=(id,text)=>{get(id).textContent=text;};
@@ -31,6 +31,8 @@ function drawBasket(){
      basket.components.map(row=>[row.id,row.revision,row.timeBasis,usd(row.paid)]))+'<p>'+esc(basket.basis)+'</p>');
 }
 function draw(){
+  definitions=dictionary(G.BusinessReport.measures,[...pack.sources,...pack.evidence]);
+  metrics=metricEvidence(pack,G.BusinessReport.measures);
   put('mode-label',pack.mode==='guided'?'Guided evidence':'Captured session evidence');
   put('coverage',pack.sources.filter(row=>row.status==='available').length+' / '+pack.sources.length+' journal sources admitted');
   put('capture-time',pack.capturedAt?'Captured '+pack.capturedAt+' UTC. Source dates are listed separately.':'Deterministic fictional examples.');
@@ -42,7 +44,9 @@ function draw(){
   const f=pack.lakeside.finance, facts=Object.entries(G.BusinessReport.measures).map(([id,m])=>[m.label,usd(f?.totals[id]),m.definition]);
   facts.push(['Distinct invoice documents',n(f?.invoiceCount),'One native document ID in this journal'],
     ['Held invoice documents',n(f?.heldInvoiceCount),'Current held status'],
-    ['Held requisitions',n(f?.heldCodingRequests),'Separate from invoice holds']);
+    ['Ready invoice documents',n(f?.readyInvoiceCount),'Current ready status'],
+    ['Held requisitions',n(f?.heldCodingRequests),'Separate from invoice holds'],
+    ['Approved-line coding coverage',f?.codingCoverage?.poLines? n(f.codingCoverage.codedLines)+' / '+n(f.codingCoverage.poLines):'Unavailable or no approved lines','Distinct approved PO lines; not held requests']);
   render('financial',table('Lakeside financial control',['Measure','Amount or count','Basis'],facts)+
     '<p>Posted equals paid plus unpaid. Received-uninvoiced is within open commitment.</p>');
   const c=pack.ca01,l=pack.ladder,s=pack.stock,work=pack.lakeside.work;
@@ -64,7 +68,9 @@ function draw(){
     ['Industrial site study','Planning',n(industrial.capacity)+' modeled good units/week · physical site unassigned'],
     ['Historical P2P research','External','Independent attributed analysis']
   ]));
-  render('definitions',table('Metric definitions',['Measure','Unit','Rule and grain','Owner'],definitions.map(row=>[row.label,row.unit,row.definition,row.owner])));
+  render('definitions',table('Metric definitions',['Measure','Question and grain','Calculation and filters','Source and cutoff','Coverage and owner'],
+    definitions.map(row=>[row.label+' · '+row.unit,row.question+' · '+row.grain,row.reducer+' · '+row.filters,
+      row.source+' · '+row.cutoff,row.requiredSources.join(', ')+' · '+row.owner+' · '+row.unavailable])));
   drawBasket();
 }
 async function open(current){
@@ -80,7 +86,7 @@ get('guided').onclick=()=>open(false);
 get('role').onchange=drawQueue;
 get('select-cases').onchange=drawBasket;
 get('download').onclick=()=>{
-  const data={...pack,dictionary:definitions,settlement:get('select-cases').checked?selectedSettlement(pack):null};
+  const data={...pack,dictionary:definitions,metrics,settlement:get('select-cases').checked?selectedSettlement(pack):null};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='aster-executive-'+pack.mode+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
