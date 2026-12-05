@@ -1,3 +1,7 @@
+# S2 production checkpoint
+
+PR #54 published `0a17b9e73b529bb856dc3f42b96fe4dec77c5a54` with authorized tree `fb71fb4607e0facd4ab0c4302eeb79b17e5396d1`. Its verified first parent and immediate recovery target are E2 `1a55be9ce24baac905928b95e5d01df73d131576`. [Release authorization, exact CI, Pages, live verification and rollback](https://github.com/hfabro/operations-automation-portfolio/pull/54) are maintained in the release receipt. The development checkpoints below describe their original states.
+
 # S2 reporting and candidate validation
 
 Resume on `prepare/s2-reporting` and use [draft PR #54](https://github.com/hfabro/operations-automation-portfolio/pull/54) for the exact head, integration tree and current validation disposition. The original S2b branch remains recoverable at `fa6d84753601d371d0474bfd49707c6001ba197f`. Production and immediate recovery remain E2 `1a55be9ce24baac905928b95e5d01df73d131576` (tree `0adda5e6dfab9bb016678f4b1d1291b5abe180fc`). The planning reference branch serves as a separate source of architecture and test oracles.
