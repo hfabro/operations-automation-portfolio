@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/</loc><lastmod>2026-09-25</lastmod><priority>1.0</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/</loc><priority>1.0</priority></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/enterprise/</loc></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/</loc><lastmod>2026-09-25</lastmod><priority>0.9</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/</loc><lastmod>2026-09-25</lastmod><priority>0.9</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/approach/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/smart-factory/</loc><lastmod>2026-09-25</lastmod><priority>0.9</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/about/</loc><lastmod>2026-09-25</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/ladder-inspection/</loc><lastmod>2026-09-25</lastmod><priority>0.9</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/compliance-automation/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/telemetry-energy/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/digital-kanban/</loc><lastmod>2026-09-25</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/ladder-inspection/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/compliance-workflow/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/telemetry-explorer/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/cmms-lifecycle/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/digital-kanban/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/connected-operations/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/building-operations/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/smart-factory-roadmap/</loc><lastmod>2026-09-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/</loc><priority>0.9</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/</loc><priority>0.9</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/approach/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/smart-factory/</loc><priority>0.9</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/about/</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/ladder-inspection/</loc><priority>0.9</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/compliance-automation/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/telemetry-energy/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/digital-kanban/</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/ladder-inspection/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/compliance-workflow/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/telemetry-explorer/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/cmms-lifecycle/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/digital-kanban/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/connected-operations/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/building-operations/</loc><priority>0.8</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/smart-factory-roadmap/</loc><priority>0.8</priority></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/plant-operations-hub/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/facility-leaks/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/demos/toolbox-talks/</loc></url>
@@ -29,25 +29,30 @@
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/facilities-digital-operations/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/facilities-decision-support/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/toolbox-talks/</loc></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/machine-intelligence.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/connected-journey.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/business-report.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/work-execution.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/invoice-batch.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/guided-entry.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/invoice-intake.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/erp-controls.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/historical-analysis.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/data-and-methods.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/management-overview.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/business-trends.html</loc><lastmod>2026-11-16</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/document-inbox.html</loc><lastmod>2026-11-16</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/policy-review.html</loc><lastmod>2026-11-16</lastmod><priority>0.7</priority></url>
-  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/finance-resolution.html</loc><lastmod>2026-11-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/</loc><priority>0.9</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/machine-intelligence.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/connected-journey.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/business-report.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/work-execution.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/invoice-batch.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/guided-entry.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/invoice-intake.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/erp-controls.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/historical-analysis.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/data-and-methods.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/management-overview.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/business-trends.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/document-inbox.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/policy-review.html</loc><priority>0.7</priority></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/finance-resolution.html</loc><priority>0.7</priority></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/repair-or-replace/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/facility-utility-tracing/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/industrial-facility/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/workplace-planning/</loc></url>
   <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/workplace-planning/studio.html</loc></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/business-intelligence/aster-hall-service.html</loc></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/enterprise/ladder/</loc></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/enterprise/replenishment/</loc></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/enterprise/executive/</loc></url>
+  <url><loc>https://hfabro.github.io/operations-automation-portfolio/work/industrial-planning/</loc></url>
 </urlset>

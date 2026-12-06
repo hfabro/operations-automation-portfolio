@@ -2,24 +2,26 @@
 
 ## Current state
 
-**CONTROLLED MAINTENANCE** · The expanded roadmap is complete. Protected main and GitHub Pages are the release authority for repository `1443678560`. This record is maintained on `records/portfolio-controlled-maintenance` and linked from the production PR. The record branch does not publish a second release.
+**CONTROLLED MAINTENANCE** · The expanded roadmap is complete. M1 sitemap integrity is published. Protected main and GitHub Pages are the release authority for repository `1443678560`. This state record lives on `records/portfolio-controlled-maintenance`.
 
 | Record | Exact identity |
 | --- | --- |
-| Authorized candidate | `0eda9955210a83389aea9206974c3af708ab30e6` |
-| Previously validated integration | `1b54d8a2ecccc643ab134ccc5cd44eaf20ce402a` |
-| Final production merge | `f61ba17908bf02dd6551aead322cbf9254f66fbc` |
-| Production tree | `5f0dfb1c21dc6d1fa871ad3c4e16a7aea0df27ee` |
-| Immediate rollback and first parent | E4 `7dc069d7f5b78398f0de98a109b6130a9ad8cb67` |
-| Verified rollback tree | `41dc4b8f5678d6ce919deef26f831e53f5ad2865` |
+| Authorized M1 candidate | `f590e682ddcc0674b0090844ee7d9deb7bb4291b` |
+| Validated test merge | `d2c3aa21c86af0d98431bda08025b2669ddc6635` |
+| Production merge | `ff12436c8c1ad35fcbe4100d4acf4036d94ff550` |
+| Production and accepted integration tree | `86b30cb0c21d6973c845310fdf30ca8d612dc9d0` |
+| Immediate rollback and first parent | PR #60 `f61ba17908bf02dd6551aead322cbf9254f66fbc` |
+| Rollback tree | `5f0dfb1c21dc6d1fa871ad3c4e16a7aea0df27ee` |
 
-[Release PR #60](https://github.com/hfabro/operations-automation-portfolio/pull/60) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47606243875) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47606244327) · [Prior rollback rehearsal](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448299304)
+[Release PR #61](https://github.com/hfabro/operations-automation-portfolio/pull/61) · [M1 contract](M1-DISCOVERABILITY.md) · [Independent acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/61#issuecomment-7451892985) · [Candidate validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47609273372) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47610842210) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47610842502) · [PR #60 rollback receipt](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7451366404)
 
-All 14 affected published files matched the decoded committed bytes. Live Chromium passed Home and Aster Works discovery, the scrolled Home header and anchor, and executive report and download checks at 390 and 1440 CSS px in light and dark. The executive smoke verified six guided sources, 42 exported definitions, scoped $528 settlement, empty-session withholding, and unchanged session storage. Headless and emulated results do not cover physical mobile devices, native assistive technology, representative-user comprehension, field performance or specialist acceptance. The scoped public diff review does not establish comprehensive secret auditing or organization-specific denylist clearance.
+All six post-merge jobs passed on the exact production revision. The decoded live sitemap and project robots file matched committed bytes. The sitemap has 55 unique eligible URLs, including the original 50 with their priorities and the five M1 additions. Resume, 404 and preview sources remain excluded, and no lastmod entries remain. The project robots file is unchanged and host-root robots returned HTTP 404. Headless Edge Chromium loaded all five new sitemap destinations, Home and the ladder demo with visible headings and no browser errors.
+
+M1 verifies published bytes, sitemap membership and representative route rendering. Search-engine indexing, Search Console and social previews were outside scope. Existing limits on physical devices, native assistive technology, representative-user comprehension, field performance, specialist acceptance and confidentiality carry forward from the [prior maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/22a23022a6d6d1cafd4237946043a814ca52f85c/tools/redesign/STATE.md#current-state). The public diff review was scoped and the organization-specific denylist was unavailable.
 
 Use the [authority and dependency map](../../README.md#source-and-maintenance-map), [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md), and [release and recovery procedure](../../RELEASE.md). Before any recovery, fetch protected main and confirm Pages, the release and the intended first parent. Prepare a normal first-parent revert on an isolated branch and verify the recovered tree before obtaining separate publication authorization.
 
-Keep the sitemap and metadata findings in the [deferred maintenance backlog](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448683896). Preserve the [retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617), accepted releases, planning records and recovery sources. Further feature phases, redesign, dependency changes and cleanup remain deferred.
+The remaining [metadata backlog](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448683896), optional feature phases, redesign, dependency changes and cleanup remain deferred. Preserve the [retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617), accepted releases, planning records and recovery sources.
 
 ## Historical development record
 
