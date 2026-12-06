@@ -25,11 +25,23 @@ async function enter(page, state, extra = {}) {
     if (raw !== undefined) sessionStorage.setItem(key, raw);
     for (const [name,value] of Object.entries(extra)) sessionStorage.setItem(name,value);
   }, {raw:state === undefined ? undefined : S.serialize(state), key, extra});
-  const started=Date.now();
   await page.goto(url);
   await page.getByRole('heading',{name:'CA-01 compressor service'}).waitFor();
-  await page.locator('[data-action]').first().waitFor({state:'visible'}).catch(()=>page.locator('#hall-status').waitFor());
-  return Date.now()-started;
+  await page.waitForFunction(()=>document.querySelector('[data-action]')||!document.getElementById('hall-outcome').hidden||document.getElementById('hall-reset'));
+}
+async function openCaseRecord(page) {
+  const record=page.locator('#hall-case-record');
+  if(!(await record.evaluate(element=>element.open))) await record.locator('summary').first().click();
+}
+async function openSourceStage(page, targetId) {
+  await openCaseRecord(page);
+  const stage=page.locator(`#${targetId}`).locator('xpath=ancestor::details[contains(@class,"hall-record-stage")]');
+  if(!(await stage.evaluate(element=>element.open))) await stage.locator('summary').first().click();
+}
+async function openFinancialEvidence(page) {
+  await openSourceStage(page,'report-heading');
+  const reconciliation=page.locator('#hall-totals').locator('xpath=..');
+  if(!(await reconciliation.evaluate(element=>element.open))) await reconciliation.locator('summary').first().click();
 }
 async function decide(page, action, cancel = false, useTouch = false) {
   const button = page.locator(`[data-action="${action}"]`);
@@ -44,34 +56,77 @@ async function fullJourney(page, tail = ['perform','verify']) {
   await continueJourney(page,tail);
 }
 async function continueJourney(page, tail) {
-  const financialDetails=page.locator('#hall-totals').locator('xpath=..');
-  const inspect=async()=>{if(!(await financialDetails.evaluate(element=>element.open))) await financialDetails.locator('summary').click();};
-  await decide(page,'receive-first'); await decide(page,'invoice');
-  assert.match(await page.locator('#hall-hold').innerText(),/hold/i);
-  await inspect();
+  await decide(page,'receive-first');
+  const beforeInvoice=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  await page.locator('[data-action="invoice"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
+  const invoiceProjection=await page.locator('#hall-preview-evidence').innerText();
+  assert.match(invoiceProjection,/Held[\s\S]*\$480\.00[\s\S]*Quantity exceeds accepted, uninvoiced receipts/i);
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),beforeInvoice,'invoice preview cancellation writes nothing');
+  await decide(page,'invoice');
+  await openSourceStage(page,'receipt-heading');
+  assert.match(await page.locator('#hall-hold').innerText(),/Held/i);
+  assert.match(await page.locator('#hall-step-heading').innerText(),/second receipt/i);
+  assert.match(await page.locator('#hall-step-evidence').innerText(),/1 of 2 EA[\s\S]*Held[\s\S]*\$480\.00[\s\S]*Quantity exceeds accepted, uninvoiced receipts/i);
+  await page.locator('[data-action="receive-second"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
+  assert.match(await page.locator('#hall-preview-evidence').innerText(),/1 of 2 EA → 2 of 2 EA|1 of 2 EA[\s\S]*2 of 2 EA/);
+  assert.match(await page.locator('#hall-preview-evidence').innerText(),/Held → Ready/);
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'receive-second','cancellation restores the decision trigger');
+  await openFinancialEvidence(page);
   assert.match(await page.locator('#hall-totals').innerText(),/Received, not invoiced\s+\$240\.00[\s\S]*Posted\s+\$0\.00/);
   assert.equal(await page.locator('[data-action="post"]').count(),0);
   await decide(page,'receive-second');
   assert.match(await page.locator('#hall-hold').innerText(),/ready/i);
-  await inspect();
+  await openFinancialEvidence(page);
   assert.match(await page.locator('#hall-totals').innerText(),/Received, not invoiced\s+\$480\.00/);
   await decide(page,'post');
-  await inspect();
+  await openFinancialEvidence(page);
   assert.match(await page.locator('#hall-totals').innerText(),/Posted\s+\$480\.00[\s\S]*Unpaid\s+\$480\.00[\s\S]*Paid\s+\$0\.00/);
   await decide(page,'authorize'); await decide(page,'pay');
   assert.match(await page.locator('#hall-totals').innerText(),/Paid\s+\$480\.00/);
   for (const action of tail) await decide(page,action);
 }
+async function captureState(browser, label, state) {
+  if (!captureDir) return;
+  const context=await browser.newContext({colorScheme:'light',reducedMotion:'reduce',hasTouch:true,viewport:{width:390,height:844}});
+  const page=await context.newPage();
+  await enter(page,state);
+  if(label==='held-invoice') {
+    assert.match(await page.locator('#hall-step-evidence').innerText(),/1 of 2 EA[\s\S]*Held[\s\S]*\$480\.00[\s\S]*Quantity exceeds accepted, uninvoiced receipts/i);
+  } else if(label==='verification') {
+    const evidence=await page.locator('#hall-step-evidence').innerText();
+    assert.match(await page.locator('#hall-step-context').innerText(),/Simulated owner: Maintenance verifier/);
+    assert.match(evidence,/CA01-WORK-1-OBS-1[\s\S]*85 °C[\s\S]*Good[\s\S]*Reference duty[\s\S]*2026-11-17 11:00 UTC/);
+    assert.match(evidence,/CA01-WORK-1-OBS-2[\s\S]*86 °C[\s\S]*Good[\s\S]*Reference duty[\s\S]*2026-11-17 12:00 UTC/);
+  } else if(label==='terminal') {
+    assert.match(await page.locator('#hall-outcome').innerText(),/settled[\s\S]*independent verification/i);
+    assert.equal(await page.locator('[data-action]').count(),0);
+    assert.equal(await page.locator('#hall-next-links').isVisible(),true);
+  }
+  await mkdir(captureDir,{recursive:true});
+  for(const [width,height,suffix] of [[390,844,'mobile-390'],[1440,900,'desktop-1440']]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    if(label!=='terminal') {
+      const bottoms=await page.locator('#hall-step-actions button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().bottom));
+      const bottom=Math.max(...bottoms);
+      console.log(JSON.stringify({engine,label,width,activeDecisionBottomPx:Math.round(bottom)}));
+      assert.ok(bottoms.length && bottom<=height,`${label} active decision fits the ${width}px viewport`);
+    }
+    await page.screenshot({path:join(captureDir,`g3-${label}-${suffix}.png`),fullPage:false});
+  }
+  if(label==='verification') {
+    await page.getByRole('button',{name:'Accept verification'}).click();
+    await page.getByRole('dialog').waitFor({state:'visible'});
+    assert.match(await page.locator('#hall-preview-evidence').innerText(),/CA01-WORK-1-OBS-1[\s\S]*85 °C[\s\S]*CA01-WORK-1-OBS-2[\s\S]*86 °C/);
+    assert.match(await page.locator('#hall-preview-context').innerText(),/Maintenance verifier/);
+    await page.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'verify','verification cancellation restores its trigger');
+  }
+  await context.close();
+}
 async function layouts(browser) {
-  const baseline = await browser.newPage({viewport:{width:390,height:900},colorScheme:'light'});
-  const baselineResponse = await baseline.goto('https://hfabro.github.io/operations-automation-portfolio/business-intelligence/aster-hall-service.html',{waitUntil:'domcontentloaded'});
-  assert.equal(baselineResponse.status(),200,'accepted M2 route remains available for rendered baseline comparison');
-  await baseline.getByRole('heading',{name:'CA-01 compressor service'}).waitFor();
-  const baselineCount = await baseline.locator('.hall-service a[href]:visible, .hall-service button:visible, .hall-service summary:visible, .hall-service input:visible, .hall-service select:visible').count();
-  if(captureDir){await mkdir(captureDir,{recursive:true});await baseline.screenshot({path:join(captureDir,'m2-mobile-390.png'),fullPage:true});}
-  await baseline.setViewportSize({width:1440,height:900});
-  if(captureDir) await baseline.screenshot({path:join(captureDir,'m2-desktop-1440.png'),fullPage:true});
-  await baseline.close();
   for (const colorScheme of ['light','dark']) {
     const context = await browser.newContext({colorScheme,reducedMotion:'reduce',hasTouch:true,viewport:{width:390,height:900}});
     const page = await context.newPage();
@@ -80,25 +135,29 @@ async function layouts(browser) {
     for (const width of [320,390,768,1440]) {
       const height=width<=390?844:900;
       await page.setViewportSize({width,height});
-      const firstActionMs=await enter(page);
+      await enter(page);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,`${engine} ${colorScheme} ${width}px overflow`);
       assert.equal(await page.evaluate(()=>sessionStorage.length),0,'fresh visit must not seed a journal');
+      assert.equal(await page.locator('#hall-next-links').isVisible(),false,'onward links remain hidden before a terminal disposition');
       assert.equal(await page.locator('#hall-role input, #hall-file, input[type=file], button[id=hall-download], button[id=hall-report]').count(),0);
       const buttons=await page.locator('.hall-service button:visible').count();
       if(buttons!==2) console.log(JSON.stringify({engine,width,colorScheme,heading:await page.locator('#hall-step-heading').innerText(),actions:await page.locator('[data-action]').evaluateAll(nodes=>nodes.map(node=>({action:node.dataset.action,disabled:node.disabled,text:node.textContent}))),status:await page.locator('#hall-status').innerText(),error:await page.locator('#hall-preview-status').innerText()}));
       assert.equal(buttons,2,'the fresh condition step has exactly two relevant decision buttons');
       const firstDecision=await page.getByRole('button',{name:'Continue monitoring'}).boundingBox();
+      const secondDecision=await page.getByRole('button',{name:'Release service scope'}).boundingBox();
       if(width===320&&colorScheme==='light') console.log(JSON.stringify({engine,width,height,firstDecisionBottomPx:Math.round(firstDecision.y+firstDecision.height)}));
       if(firstDecision.y+firstDecision.height>height) console.log(JSON.stringify({engine,width,height,firstDecisionY:firstDecision.y,firstDecisionHeight:firstDecision.height}));
       assert.ok(firstDecision.y+firstDecision.height<=height,`${width}px first meaningful decision fits the opening viewport`);
+      assert.ok(secondDecision.y+secondDecision.height<=height,`${width}px second meaningful decision fits the opening viewport`);
+      assert.equal(await page.locator('#hall-case-record').evaluate(element=>element.open),false,'source and reconciliation disclosure starts compact');
       if(width===390&&colorScheme==='light') {
         const count=await page.locator('.hall-service a[href]:visible, .hall-service button:visible, .hall-service summary:visible, .hall-service input:visible, .hall-service select:visible').count();
-        console.log(JSON.stringify({engine,width,colorScheme,baselineVisibleControls:baselineCount,candidateVisibleControls:count,reduction:baselineCount-count,visiblePrimaryDecisions:buttons,localFirstActionMs:firstActionMs,firstDecisionBottomPx:Math.round(firstDecision.y+firstDecision.height)}));
-        if(captureDir) await page.screenshot({path:join(captureDir,'guided-mobile-390.png'),fullPage:true});
+        console.log(JSON.stringify({engine,width,colorScheme,candidateVisibleControls:count,visiblePrimaryDecisions:buttons,firstDecisionBottomPx:Math.round(firstDecision.y+firstDecision.height),secondDecisionBottomPx:Math.round(secondDecision.y+secondDecision.height)}));
+        if(captureDir) await page.screenshot({path:join(captureDir,'g3-opening-mobile-390.png'),fullPage:false});
       }
-      if(captureDir&&width===1440&&colorScheme==='light') await page.screenshot({path:join(captureDir,'guided-desktop-1440.png'),fullPage:true});
+      if(captureDir&&width===1440&&colorScheme==='light') await page.screenshot({path:join(captureDir,'g3-opening-desktop-1440.png'),fullPage:false});
       if(width===390&&colorScheme==='light') {
-        await page.getByRole('button',{name:'Release reviewed service scope'}).focus();
+        await page.getByRole('button',{name:'Release service scope'}).focus();
         await page.keyboard.press('Enter');
         await page.getByRole('dialog').waitFor({state:'visible'});
         await page.keyboard.press('Escape');
@@ -111,7 +170,12 @@ async function layouts(browser) {
   }
 }
 async function flowCoverage(browser) {
-  const journeyStarted=Date.now();
+  const heldState=fixture('release','stage','approve','receive-first','invoice');
+  await captureState(browser,'held-invoice',heldState);
+  const verificationState=fixture('release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform');
+  await captureState(browser,'verification',verificationState);
+  const terminalState=act(verificationState,'verify',two(1));
+  await captureState(browser,'terminal',terminalState);
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,colorScheme:'light'});
   const errors=[]; page.on('pageerror',error=>errors.push(error.message));
   const untouched={}; for(const name of legacy) untouched[name]='preserve-'+name;
@@ -121,7 +185,7 @@ async function flowCoverage(browser) {
   await page.locator('[data-action="release"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Confirm decision'}).dblclick({delay:5});
   await page.waitForFunction(k=>JSON.parse(sessionStorage.getItem(k)).commands.length===1,key);
-  assert.match(await page.locator('#hall-step-heading').innerText(),/Govern the service request/);
+  assert.match(await page.locator('#hall-step-heading').innerText(),/Stage the reviewed service request/);
   assert.equal(await page.locator('[data-action]').count(),1,'only the current action is rendered');
   await page.reload();
   assert.equal(JSON.parse(await page.evaluate(k=>sessionStorage.getItem(k),key)).commands.length,1,'confirmed choice resumes after reload');
@@ -140,7 +204,7 @@ async function flowCoverage(browser) {
   assert.notEqual(before,after);
   assert.deepEqual(await page.evaluate(keys=>keys.map(k=>sessionStorage.getItem(k)),legacy),legacy.map(k=>untouched[k]));
   await decide(page,'approve');
-  await page.locator('#hall-totals').locator('xpath=..').locator('summary').click();
+  await openFinancialEvidence(page);
   assert.match(await page.locator('#hall-totals').innerText(),/Open commitment\s+\$480\.00/);
   await continueJourney(page,['perform','return','perform','verify']);
   const finalRaw=await page.evaluate(k=>sessionStorage.getItem(k),key), final=S.restore(finalRaw), report=S.evidenceReport(final);
@@ -162,7 +226,7 @@ async function flowCoverage(browser) {
   await page.getByRole('button',{name:'Restart CA-01'}).click();
   assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,'restart removes only the scoped case');
   assert.deepEqual(await page.evaluate(keys=>keys.map(k=>sessionStorage.getItem(k)),legacy),legacy.map(k=>untouched[k]));
-  console.log(JSON.stringify({engine,scriptedFullJourneyMs:Date.now()-journeyStarted,steps:13,finalRevision:final.revision}));
+  console.log(JSON.stringify({engine,scriptedSteps:13,finalRevision:final.revision}));
   assert.deepEqual(errors,[]);
   await page.close();
 }
@@ -170,31 +234,46 @@ async function branchesAndFailures(browser) {
   let page=await browser.newPage({hasTouch:true}); await enter(page);
   await decide(page,'monitor',false,true);
   assert.equal(await page.locator('[data-action]').count(),0);
-  assert.match(await page.locator('#hall-outcome').innerText(),/No request/);
+  assert.match(await page.locator('#hall-outcome').innerText(),/No service request/);
   assert.equal(S.restore(await page.evaluate(k=>sessionStorage.getItem(k),key)).purchasing.requests.length,0);
+  assert.equal(await page.locator('#hall-progress li[data-state="not-applicable"]').count(),4,'monitor branch marks purchasing, receipt, settlement and work not applicable');
+  await page.close();
+
+  page=await browser.newPage();
+  const secondReturn=fixture('release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','return','perform');
+  await enter(page,secondReturn);
+  const secondReturnRaw=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  await page.locator('[data-action="return"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
+  assert.match(await page.locator('#hall-preview-mapping').innerText(),/second work version[\s\S]*no third work version/i);
+  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),secondReturnRaw,'second-return review remains read-only until confirmation');
+  await page.getByRole('button',{name:'Confirm decision'}).click();
+  assert.match(await page.locator('#hall-outcome').innerText(),/no work version is verified/i);
+  assert.equal(await page.locator('[data-action]').count(),0,'second return is terminal with no third work version');
   await page.close();
 
   page=await browser.newPage();
   const unresolved=fixture('release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','return','perform','return');
   await enter(page,unresolved);
   assert.match(await page.locator('#hall-step-heading').innerText(),/unresolved/i);
-  assert.match(await page.locator('#hall-outcome').innerText(),/not verified/i);
+  assert.match(await page.locator('#hall-outcome').innerText(),/no work version is verified/i);
   assert.equal(await page.locator('[data-action]').count(),0);
   await page.close();
 
   const legacyState=fixture('release','stage');
   page=await browser.newPage(); await enter(page,legacyState);
   assert.equal(await page.locator('[data-action="approve"]').count(),1,'valid pre-pilot journal resumes from native state');
-  assert.equal(await page.locator('#hall-step-heading').innerText(),'Govern the service request');
+  assert.equal(await page.locator('#hall-step-heading').innerText(),'Approve the purchase order');
   await page.close();
 
-  const resumePath=['release','stage','approve','receive-first','invoice','receive-second','perform','post','authorize','pay','verify'];
+  const resumePath=['release','stage','approve','receive-first','invoice','receive-second','perform','verify','post','authorize','pay'];
   let state=S.create();
   const routeFragments=['condition-heading','purchase-heading','receipt-heading','work-heading','report-heading','session-heading'];
   for (const fragment of routeFragments) {
     page=await browser.newPage(); await enter(page);
     await page.evaluate(id=>location.hash='#'+id,fragment);
     await page.waitForFunction(id=>location.hash==='#'+id,fragment);
+    assert.equal(await page.locator('#hall-case-record').evaluate(element=>element.open),true,`#${fragment} reveals the compact source disclosure`);
+    assert.equal(await page.locator('#'+fragment).isVisible(),true,`#${fragment} resolves visibly`);
     assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,`#${fragment} remains read-only`);
     await page.close();
   }
@@ -204,6 +283,13 @@ async function branchesAndFailures(browser) {
     const eligible=['monitor','release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','verify','return'].filter(name=>S.available(state,name));
     const expected=eligible[0]==='monitor'?eligible.slice(0,2):eligible[0]==='verify'?eligible.slice(0,2):eligible.slice(0,1);
     assert.deepEqual(await page.locator('[data-action]').evaluateAll(nodes=>nodes.map(node=>node.dataset.action)),expected,`native-state resume after ${action}`);
+    if(action==='verify') {
+      assert.equal(await page.locator('#hall-step-heading').innerText(),'Post the matched invoice','verified work remains context while invoice posting is pending');
+      assert.equal(await page.locator('#hall-step-context').innerText().then(x=>x.includes('Decision 3 of 6 · Simulated owner: AP')),true);
+      assert.match(await page.locator('#hall-step-evidence').innerText(),/Independently verified/);
+    }
+    if(action==='post') assert.equal(await page.locator('#hall-step-heading').innerText(),'Authorize settlement','payment authorization remains next after posting');
+    if(action==='authorize') assert.equal(await page.locator('#hall-step-heading').innerText(),'Record payment','settlement remains next after authorization');
     await page.close();
   }
   const workBeforePayment=fixture('release','stage','approve','receive-first','invoice','receive-second','perform');
@@ -221,10 +307,25 @@ async function branchesAndFailures(browser) {
   await page.close();
 
   page=await browser.newPage(); await page.addInitScript(k=>sessionStorage.setItem(k,'{"damaged":true}'),key); await page.goto(url);
+  const unrelated={}; for(const name of legacy) unrelated[name]='keep-'+name;
+  await page.evaluate(values=>Object.entries(values).forEach(([name,value])=>sessionStorage.setItem(name,value)),unrelated);
   assert.match(await page.locator('#hall-status').innerText(),/cannot be read or validated/);
   await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
   await page.getByRole('button',{name:'Reset this journal'}).click();
   assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,'malformed journal uses confirmed scoped reset');
+  assert.equal(await page.locator('#hall-progress').isVisible(),true,'scoped reset restores progress');
+  assert.equal(await page.locator('#hall-case-record').isVisible(),true,'scoped reset restores the compact read-only source disclosure');
+  assert.equal(await page.locator('#hall-step-actions [data-action]').count(),2,'scoped reset restores the complete fresh guide');
+  assert.deepEqual(await page.evaluate(keys=>keys.map(k=>sessionStorage.getItem(k)),legacy),legacy.map(k=>unrelated[k]));
+  await page.close();
+
+  page=await browser.newPage(); await page.addInitScript(k=>sessionStorage.setItem(k,'{"damaged":true}'),key); await page.goto(url);
+  const newerRaw=S.serialize(fixture('release'));
+  await page.evaluate(({k,raw})=>sessionStorage.setItem(k,raw),{k:key,raw:newerRaw});
+  await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
+  assert.match(await page.locator('#hall-step-heading').innerText(),/Stage the reviewed service request/,'a changed valid value is reloaded instead of described as invalid');
+  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),newerRaw,'revalidation preserves the newer valid journal');
+  assert.equal(await page.locator('#hall-progress').isVisible(),true);
   await page.close();
 
   page=await browser.newPage(); await enter(page);
@@ -240,7 +341,7 @@ async function branchesAndFailures(browser) {
   await page.locator('[data-action="release"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Confirm decision'}).click();
   assert.match(await page.locator('#hall-preview-status').innerText(),/storage unavailable/i);
-  assert.match(await page.locator('#hall-step-heading').innerText(),/Choose a disposition/);
+  assert.match(await page.locator('#hall-step-heading').innerText(),/Monitor or release/);
   await page.close();
 }
 async function accessibility(browser) {

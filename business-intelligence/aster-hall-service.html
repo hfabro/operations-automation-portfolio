@@ -27,72 +27,93 @@
 <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button>
 <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button>
 </div></header>
-<main id="main"><nav class="bi-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Business Intelligence</a></li><li aria-current="page">Aster Works CA-01 service</li></ol></nav><noscript><p class="bi-noscript">JavaScript is needed to operate this simulation. The business scenario and methods remain readable. <a href="./">Explore all BI demonstrations</a>.</p></noscript>
+<main id="main"><nav class="bi-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Business Intelligence</a></li><li aria-current="page">Aster Works CA-01 service</li></ol></nav><noscript><p class="bi-noscript">JavaScript is required to run the guided CA-01 decisions. The service case, source observations and methods remain readable: open “Case sources, completed decisions and full reconciliation” below. No journal action runs without your confirmation.</p></noscript>
 <div class="hall-service">
   <section class="hall-intro">
-    <p class="eyebrow">Aster manufacturing hall · Fictional service case</p>
+    <p class="eyebrow">Aster Works · Fictional service case</p>
     <h1>CA-01 compressor service</h1>
   </section>
-  <section class="hall-panel hall-guide" aria-labelledby="hall-guide-heading">
-    <div class="hall-guide-heading"><p class="eyebrow">Guided case · CA-01</p><h2 id="hall-guide-heading">Your next decision</h2></div>
-    <ol id="hall-progress" class="hall-progress" aria-label="Case progress"></ol>
-    <div class="hall-current-step" aria-live="polite" aria-atomic="true">
-      <p class="eyebrow" id="hall-step-context"></p>
-      <h3 id="hall-step-heading" tabindex="-1">Review the condition</h3>
+  <section class="hall-panel hall-guide" aria-labelledby="hall-step-heading">
+    <div class="hall-current-step" aria-live="polite" aria-atomic="false">
+      <p class="hall-step-meta" id="hall-step-context"></p>
+      <h2 id="hall-step-heading" tabindex="-1">Review the condition</h2>
       <p id="hall-step-copy"></p>
+      <dl id="hall-step-evidence" class="hall-evidence" aria-label="Operational evidence for this decision"></dl>
+      <p id="hall-step-significance" class="hall-significance"></p>
       <div id="hall-step-actions" class="hall-actions"></div>
-      <p class="hall-disclosure">This is a simulated browser-local case. Role labels show decision ownership, not sign-in or authorization. No real equipment, supplier or payment is involved.</p>
       <p id="hall-outcome" class="hall-outcome" role="status" hidden></p>
+      <div class="hall-guide-tools">
+        <div id="hall-session-actions" class="hall-actions"></div>
+        <nav id="hall-next-links" aria-label="Continue exploring" hidden>
+          <a href="../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a>
+          <a href="../enterprise/">Aster Works overview</a>
+        </nav>
+      </div>
     </div>
+    <ol id="hall-progress" class="hall-progress" aria-label="Case progress"></ol>
+  </section>
+  <p id="hall-status" class="visually-hidden" role="status" aria-live="polite" tabindex="-1">Loading the CA-01 case.</p>
+  <details id="hall-case-record" class="hall-panel hall-case-record">
+    <summary>Case sources, completed decisions and full reconciliation</summary>
+    <nav class="hall-section-links" aria-label="CA-01 case sections">
+      <a href="#condition-heading">Condition</a><a href="#purchase-heading">Request</a><a href="#receipt-heading">Invoice</a>
+      <a href="#work-heading">Work</a><a href="#report-heading">Evidence</a><a href="#session-heading">Journal</a>
+    </nav>
     <div id="hall-history" class="hall-history" role="group" aria-label="Completed decisions"></div>
-  </section>
-  <p id="hall-status" class="hall-status" role="status" tabindex="-1">Loading the CA-01 case.</p>
-  <p><a href="../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a> · <a href="../enterprise/">Aster Works overview</a></p>
-  <nav class="hall-section-links" aria-label="CA-01 case sections">
-    <a href="#condition-heading">Condition</a><a href="#purchase-heading">Request</a><a href="#receipt-heading">Invoice</a>
-    <a href="#work-heading">Work</a><a href="#report-heading">Evidence</a><a href="#session-heading">Journal</a>
-  </nav>
-  <section class="hall-panel" aria-labelledby="condition-heading">
-    <h2 id="condition-heading">Condition and scope</h2>
-    <p>A fictional 94 °C record exceeds the 90 °C watch threshold. A later 93 °C sample is identified at declared reference duty. These observations do not diagnose a cause or prescribe a repair.</p>
-    <details><summary>Inspect source facts</summary>
-      <dl><dt>Original record</dt><dd>CA01-WATCH-01 · 2026-10-14 · 94 °C · time and timezone unavailable</dd>
-        <dt>Follow-up sample</dt><dd>CA01-WATCH-02 · 2026-11-16 08:30 UTC · 93 °C · good quality · reference duty</dd>
-        <dt>Evidence snapshot</dt><dd>ASTER-HALL-CA01-20261014-R1</dd><dt>Utility model</dt><dd>50 Nm³/h modeled connected air flow at 0 °C and 101.325 kPa</dd></dl>
+    <details class="hall-record-stage"><summary>Operating condition and source</summary>
+      <section aria-labelledby="condition-heading">
+        <h3 id="condition-heading" tabindex="-1">Condition and scope</h3>
+        <p>A fictional 94 °C record exceeds the 90 °C watch threshold. A later 93 °C sample is identified at declared reference duty. These observations do not diagnose a cause or prescribe a repair.</p>
+        <dl><dt>Original record</dt><dd>CA01-WATCH-01 · 2026-10-14 · 94 °C · time and timezone unavailable</dd>
+          <dt>Follow-up sample</dt><dd>CA01-WATCH-02 · 2026-11-16 08:30 UTC · 93 °C · good quality · reference duty</dd>
+          <dt>Evidence snapshot</dt><dd>ASTER-HALL-CA01-20261014-R1</dd><dt>Utility model</dt><dd>50 Nm³/h modeled connected air flow at 0 °C and 101.325 kPa</dd></dl>
+      </section>
     </details>
-  </section>
-  <section class="hall-panel" aria-labelledby="purchase-heading">
-    <h2 id="purchase-heading">Governed service request</h2>
-    <p>The reviewed scope maps to two fictional kits at $240 each. A requester stages the request; a separate purchasing approver creates the purchase order.</p>
-  </section>
-  <section class="hall-panel" aria-labelledby="receipt-heading">
-    <h2 id="receipt-heading">Receiving and invoice controls</h2>
-    <p>One unit cannot support a two-unit invoice. The native match holds posting until the second unit is received.</p>
-    <p id="hall-hold" role="status"></p>
-  </section>
-  <section class="hall-panel" aria-labelledby="work-heading">
-    <h2 id="work-heading">Service and independent verification</h2>
-    <p>The technician records work separately from settlement. A different simulated reviewer accepts or returns each version using qualified, later observations.</p>
-    <p id="hall-observations">Qualified post-work observations appear after work is recorded.</p>
-  </section>
-  <section class="hall-panel" aria-labelledby="report-heading">
-    <h2 id="report-heading">Reconciled CA-01 evidence</h2>
-    <p>These scoped measures are fictional net USD. Received, not invoiced is included within open commitment. Posted value reconciles to paid plus unpaid value.</p>
-    <dl id="hall-outcome-report" aria-label="Current CA-01 evidence summary"></dl>
-    <details><summary>Inspect full financial reconciliation and journal lineage</summary>
-      <dl id="hall-totals" aria-label="Native CA-01 financial and workflow totals"></dl>
-      <p id="hall-lineage" class="hall-lineage">No transaction lineage is recorded yet.</p>
-      <p id="hall-command-count">No decisions have been recorded.</p>
+    <details class="hall-record-stage"><summary>Request and purchasing approval</summary>
+      <section aria-labelledby="purchase-heading">
+        <h3 id="purchase-heading" tabindex="-1">Governed service request</h3>
+        <p>The reviewed scope maps to two fictional kits at $240 each. A requester stages the request; a separate purchasing approver creates the purchase order.</p>
+      </section>
     </details>
-  </section>
-  <section class="hall-panel" aria-labelledby="session-heading">
-    <h2 id="session-heading">CA-01 journal evidence</h2>
-    <p>Confirmed decisions remain in this tab’s scoped case journal.</p>
-    <div id="hall-session-actions" class="hall-actions"></div>
-  </section>
+    <details class="hall-record-stage"><summary>Receipts and invoice match</summary>
+      <section aria-labelledby="receipt-heading">
+        <h3 id="receipt-heading" tabindex="-1">Receiving and invoice controls</h3>
+        <p>One unit cannot support a two-unit invoice. The native match holds posting until the second unit is received.</p>
+        <p id="hall-hold" role="status"></p>
+      </section>
+    </details>
+    <details class="hall-record-stage"><summary>Performed work and independent verification</summary>
+      <section aria-labelledby="work-heading">
+        <h3 id="work-heading" tabindex="-1">Service and independent verification</h3>
+        <p>The technician records work separately from settlement. A different simulated reviewer accepts or returns each version using qualified, later observations.</p>
+        <p id="hall-observations">Qualified post-work observations appear after work is recorded.</p>
+      </section>
+    </details>
+    <details class="hall-record-stage"><summary>Reconciled report and financial lineage</summary>
+      <section aria-labelledby="report-heading">
+        <h3 id="report-heading" tabindex="-1">Reconciled CA-01 evidence</h3>
+        <p>These scoped measures are fictional net USD. Received, not invoiced is included within open commitment. Posted value reconciles to paid plus unpaid value.</p>
+        <dl id="hall-outcome-report" aria-label="Current CA-01 evidence summary"></dl>
+        <details><summary>Inspect full financial reconciliation and journal lineage</summary>
+          <dl id="hall-totals" aria-label="Native CA-01 financial and workflow totals"></dl>
+          <p id="hall-lineage" class="hall-lineage">No transaction lineage is recorded yet.</p>
+          <p id="hall-command-count">No decisions have been recorded.</p>
+        </details>
+      </section>
+    </details>
+    <details class="hall-record-stage"><summary>CA-01 journal controls</summary>
+      <section aria-labelledby="session-heading">
+        <h3 id="session-heading" tabindex="-1">CA-01 journal evidence</h3>
+        <p>Confirmed decisions remain in this tab’s scoped case journal. Role labels indicate simulated decision ownership; they do not provide sign-in or authorization.</p>
+        <div id="hall-session-controls" class="hall-actions" hidden></div>
+      </section>
+    </details>
+  </details>
   <dialog id="hall-preview" aria-labelledby="hall-preview-heading">
     <h2 id="hall-preview-heading">Review this decision</h2>
     <p id="hall-preview-context"></p><p id="hall-preview-mapping"></p>
+    <p id="hall-preview-significance" class="hall-significance"></p>
+    <dl id="hall-preview-evidence" class="hall-evidence" aria-label="Projected decision evidence"></dl>
     <div class="hall-actions"><button id="hall-confirm" type="button">Confirm decision</button><button id="hall-cancel" type="button">Cancel</button></div>
     <p id="hall-preview-status" role="status" aria-live="polite"></p>
   </dialog>
