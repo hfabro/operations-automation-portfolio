@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Review the fictional CA-01 compressor condition and trace its governed service requisition at the Aster manufacturing hall.">
+  <meta name="description" content="Follow one fictional CA-01 compressor service decision through governed purchasing, invoice controls and independent work verification.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; worker-src 'none'; frame-src 'none'">
   <title>Aster Works · CA-01 service journey</title>
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/business-intelligence/aster-hall-service.html">
@@ -29,105 +29,69 @@
   <section class="hall-intro">
     <p class="eyebrow">Aster manufacturing hall · Fictional service case</p>
     <h1>CA-01 compressor service</h1>
-    <p>Review the temperature watch, follow the purchase through receipt and payment, then verify the fictional service work independently.</p>
-    <p><a href="../../../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a> · <a href="../../../enterprise/">Aster Works overview</a></p>
-    <details class="hall-role-control">
-      <summary>Demonstration role · <span id="hall-role-label">Maintenance reviewer</span></summary>
-      <fieldset id="hall-role">
-        <legend>Choose a simulated role</legend>
-        <label><input type="radio" name="hall-role" value="Maintenance reviewer" checked> Maintenance reviewer</label>
-        <label><input type="radio" name="hall-role" value="Requester"> Requester</label>
-        <label><input type="radio" name="hall-role" value="Purchasing approver"> Purchasing approver</label>
-        <label><input type="radio" name="hall-role" value="Receiving"> Receiving</label>
-        <label><input type="radio" name="hall-role" value="AP"> AP</label>
-        <label><input type="radio" name="hall-role" value="Payment approver"> Payment approver</label>
-        <label><input type="radio" name="hall-role" value="Treasury"> Treasury</label>
-        <label><input type="radio" name="hall-role" value="Service technician"> Service technician</label>
-        <label><input type="radio" name="hall-role" value="Maintenance verifier"> Maintenance verifier</label>
-      </fieldset>
-    </details>
-    <p id="hall-status" role="status">Loading the service workspace.</p>
-    <p id="hall-next"></p>
-    <nav class="hall-actions" aria-label="CA-01 case sections">
-      <a href="#condition-heading">Condition</a><a href="#purchase-heading">Purchase</a><a href="#receipt-heading">Receipt and invoice</a>
-      <a href="#work-heading">Work</a><a href="#report-heading">Evidence</a><a href="#session-heading">Recovery</a>
-    </nav>
   </section>
-  <section class="hall-panel" aria-labelledby="condition-heading">
-    <h2 id="condition-heading">Condition and disposition</h2>
-    <p>The October 14 fictional record shows 94 °C against a 90 °C watch threshold. The guided case includes a 93 °C follow-up under the declared reference duty. Review the operating context before deciding between continued monitoring and an illustrative service package. Diagnosis requires separate evidence.</p>
-    <details>
-      <summary>Condition source and scope</summary>
-      <dl>
-        <dt>Original record</dt><dd>CA01-WATCH-01 · 2026-10-14 · 94 °C · time and timezone unavailable</dd>
-        <dt>Follow-up sample</dt><dd>CA01-WATCH-02 · 2026-11-16 08:30 UTC · 93 °C · good quality · reference duty</dd>
-        <dt>Evidence snapshot</dt><dd>ASTER-HALL-CA01-20261014-R1</dd>
-        <dt>Utility model</dt><dd>50 Nm³/h modeled connected air flow at 0 °C and 101.325 kPa</dd>
-      </dl>
-    </details>
-    <div class="hall-actions">
-      <button type="button" data-action="monitor" disabled>Continue monitoring</button>
-      <button type="button" data-action="release" disabled>Review service release</button>
+  <section class="hall-panel hall-guide" aria-labelledby="hall-guide-heading">
+    <div class="hall-guide-heading"><p class="eyebrow">Guided case · CA-01</p><h2 id="hall-guide-heading">Your next decision</h2></div>
+    <ol id="hall-progress" class="hall-progress" aria-label="Case progress"></ol>
+    <div class="hall-current-step" aria-live="polite" aria-atomic="true">
+      <p class="eyebrow" id="hall-step-context"></p>
+      <h3 id="hall-step-heading" tabindex="-1">Review the condition</h3>
+      <p id="hall-step-copy"></p>
+      <div id="hall-step-actions" class="hall-actions"></div>
+      <p class="hall-disclosure">This is a simulated browser-local case. Role labels show decision ownership, not sign-in or authorization. No real equipment, supplier or payment is involved.</p>
+      <p id="hall-outcome" class="hall-outcome" role="status" hidden></p>
     </div>
+    <div id="hall-history" class="hall-history" role="group" aria-label="Completed decisions"></div>
+  </section>
+  <p id="hall-status" class="hall-status" role="status" tabindex="-1">Loading the CA-01 case.</p>
+  <p><a href="../../../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a> · <a href="../../../enterprise/">Aster Works overview</a></p>
+  <nav class="hall-section-links" aria-label="CA-01 case sections">
+    <a href="#condition-heading">Condition</a><a href="#purchase-heading">Request</a><a href="#receipt-heading">Invoice</a>
+    <a href="#work-heading">Work</a><a href="#report-heading">Evidence</a><a href="#session-heading">Journal</a>
+  </nav>
+  <section class="hall-panel" aria-labelledby="condition-heading">
+    <h2 id="condition-heading">Condition and scope</h2>
+    <p>A fictional 94 °C record exceeds the 90 °C watch threshold. A later 93 °C sample is identified at declared reference duty. These observations do not diagnose a cause or prescribe a repair.</p>
+    <details><summary>Inspect source facts</summary>
+      <dl><dt>Original record</dt><dd>CA01-WATCH-01 · 2026-10-14 · 94 °C · time and timezone unavailable</dd>
+        <dt>Follow-up sample</dt><dd>CA01-WATCH-02 · 2026-11-16 08:30 UTC · 93 °C · good quality · reference duty</dd>
+        <dt>Evidence snapshot</dt><dd>ASTER-HALL-CA01-20261014-R1</dd><dt>Utility model</dt><dd>50 Nm³/h modeled connected air flow at 0 °C and 101.325 kPa</dd></dl>
+    </details>
   </section>
   <section class="hall-panel" aria-labelledby="purchase-heading">
-    <h2 id="purchase-heading">Governed purchasing</h2>
-    <p>The released package defines the scope. A requester stages the coded requisition. A separate purchasing approver creates the PO commitment.</p>
-    <div class="hall-actions">
-      <button type="button" data-action="stage" disabled>Preview service requisition</button>
-      <button type="button" data-action="approve" disabled>Review PO approval</button>
-    </div>
+    <h2 id="purchase-heading">Governed service request</h2>
+    <p>The reviewed scope maps to two fictional kits at $240 each. A requester stages the request; a separate purchasing approver creates the purchase order.</p>
   </section>
   <section class="hall-panel" aria-labelledby="receipt-heading">
     <h2 id="receipt-heading">Receiving and invoice controls</h2>
-    <p>Accept one unit and capture the two-unit invoice. Its missing receipt holds posting. Accept the second unit to release the hold. Posting, payment authorization and settlement each require confirmation.</p>
-    <div class="hall-actions">
-      <button type="button" data-action="receive-first" disabled>Accept first unit</button>
-      <button type="button" data-action="invoice" disabled>Capture two-unit invoice</button>
-      <button type="button" data-action="receive-second" disabled>Accept second unit</button>
-      <button type="button" data-action="post" disabled>Post invoice</button>
-      <button type="button" data-action="authorize" disabled>Authorize payment</button>
-      <button type="button" data-action="pay" disabled>Record settlement</button>
-    </div>
+    <p>One unit cannot support a two-unit invoice. The native match holds posting until the second unit is received.</p>
     <p id="hall-hold" role="status"></p>
   </section>
   <section class="hall-panel" aria-labelledby="work-heading">
     <h2 id="work-heading">Service and independent verification</h2>
-    <p>The technician can record work once both units are accepted. A separate verifier can accept the comparable observations or return the work. Paying the invoice leaves this work decision open.</p>
-    <p id="hall-observations">Post-work observations appear after the technician records a work version.</p>
-    <div class="hall-actions">
-      <button type="button" data-action="perform" disabled>Record performed work</button>
-      <button type="button" data-action="verify" disabled>Accept verification</button>
-      <button type="button" data-action="return" disabled>Return for rework</button>
-    </div>
+    <p>The technician records work separately from settlement. A different simulated reviewer accepts or returns each version using qualified, later observations.</p>
+    <p id="hall-observations">Qualified post-work observations appear after work is recorded.</p>
   </section>
   <section class="hall-panel" aria-labelledby="report-heading">
     <h2 id="report-heading">Reconciled CA-01 evidence</h2>
-    <p>These are scoped net USD measures for this fictional work package. Received, not invoiced is already part of open commitment. Posted value equals unpaid plus settled.</p>
-    <dl id="hall-totals" aria-label="CA-01 cost and workflow evidence"></dl>
-    <p id="hall-lineage"></p>
-    <button id="hall-report" type="button" disabled>Download evidence report</button>
+    <p>These scoped measures are fictional net USD. Received, not invoiced is included within open commitment. Posted value reconciles to paid plus unpaid value.</p>
+    <dl id="hall-outcome-report" aria-label="Current CA-01 evidence summary"></dl>
+    <details><summary>Inspect full financial reconciliation and journal lineage</summary>
+      <dl id="hall-totals" aria-label="Native CA-01 financial and workflow totals"></dl>
+      <p id="hall-lineage" class="hall-lineage">No transaction lineage is recorded yet.</p>
+      <p id="hall-command-count">No decisions have been recorded.</p>
+    </details>
   </section>
   <section class="hall-panel" aria-labelledby="session-heading">
-    <h2 id="session-heading">Service journal</h2>
-    <p>Choose the simulated role for each action. This tab keeps a journal dedicated to the CA-01 case.</p>
-    <ol id="hall-trail" aria-label="Confirmed service actions"></ol>
-    <div class="hall-actions">
-      <button id="hall-download" type="button" disabled>Download checkpoint</button>
-      <button id="hall-reset" type="button" disabled>Reset this service case</button>
-    </div>
-    <label for="hall-file">Restore an exact CA-01 checkpoint</label>
-    <input id="hall-file" type="file" accept=".json,application/json" disabled>
+    <h2 id="session-heading">CA-01 journal evidence</h2>
+    <p>Confirmed decisions remain in this tab’s scoped case journal.</p>
+    <div id="hall-session-actions" class="hall-actions"></div>
   </section>
   <dialog id="hall-preview" aria-labelledby="hall-preview-heading">
-    <h2 id="hall-preview-heading">Confirm service action</h2>
-    <p id="hall-preview-context"></p>
-    <p id="hall-preview-mapping"></p>
-    <div class="hall-actions">
-      <button id="hall-confirm" type="button">Confirm action</button>
-      <button id="hall-cancel" type="button">Cancel</button>
-    </div>
-    <p id="hall-preview-status" role="status"></p>
+    <h2 id="hall-preview-heading">Review this decision</h2>
+    <p id="hall-preview-context"></p><p id="hall-preview-mapping"></p>
+    <div class="hall-actions"><button id="hall-confirm" type="button">Confirm decision</button><button id="hall-cancel" type="button">Cancel</button></div>
+    <p id="hall-preview-status" role="status" aria-live="polite"></p>
   </dialog>
 </div>
 </main>
