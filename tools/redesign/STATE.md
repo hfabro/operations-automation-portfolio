@@ -2,26 +2,28 @@
 
 ## Current state
 
-**CONTROLLED MAINTENANCE** · The expanded roadmap is complete. M1 sitemap integrity and M2 professional sharing are published. Protected main and GitHub Pages are the release authority for repository `1443678560`. This state record lives on `records/portfolio-controlled-maintenance`.
+**CONTROLLED MAINTENANCE** · PR #63 is published. The owner accepted CA-01 as the reference pattern for guided transactional demonstrations; this does not authorize G4 rollout or a rigid pattern for analytical/spatial experiences. Protected main and GitHub Pages are the release authority for repository `1443678560`. This authoritative state record lives on `records/portfolio-controlled-maintenance`, separately from production.
 
 | Record | Exact identity |
 | --- | --- |
-| Authorized M2 candidate | `d39c5b828dac7ff0f497074407590afa075ee5b0` |
-| Validated test merge | `ccb329c3047edfc1880d9dd7c7e699b78f6a5973` |
-| Production merge | `384cc71713bc9b66398632eca6bb937ccedd7a08` |
-| Production and accepted integration tree | `b6d254a6e58d6d211cca2b5a661b9e0ff23b4fbf` |
-| Immediate rollback and first parent | M1 PR #61 `ff12436c8c1ad35fcbe4100d4acf4036d94ff550` |
-| Rollback tree | `86b30cb0c21d6973c845310fdf30ca8d612dc9d0` |
+| Authorized PR #63 candidate | `0440d93620a4cf8045c33d26e4e10494a0cba71b` |
+| Validated integration | `66d5dea8762df3ccc0175446ed7424e57a6a9d3b` |
+| Production merge | `4bde59351b944dbedfe0fd7571adc883ab560856` |
+| Production and accepted integration tree | `a025fdfe1954d7f0b0e762868b43f7035556bd63` |
+| Immediate rollback and first parent | M2 PR #62 `384cc71713bc9b66398632eca6bb937ccedd7a08` |
+| Rollback tree | `b6d254a6e58d6d211cca2b5a661b9e0ff23b4fbf` |
 
-[Release PR #62](https://github.com/hfabro/operations-automation-portfolio/pull/62) · [Independent acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/62#issuecomment-7452427393) · [Candidate validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47612906284) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47614132930) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47614133438) · [M1 rollback receipt](https://github.com/hfabro/operations-automation-portfolio/pull/61#issuecomment-7452115458)
+[Production release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/63#issuecomment-7464146811) · [Independent G3 acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/63#issuecomment-7463946165) · [Candidate validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47691252766) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47695379310) · [Exact Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47695378487)
 
-All six post-merge jobs passed on the exact production revision. All 21 changed published files matched decoded committed bytes. The accepted 1200 × 630, 46,904-byte professional-sharing PNG is served at the existing `assets/og.png` URL. Its SHA-256 is `ebd0ffe6ab488d38b8439fad0d0087aff834bbd0cf323064be28723f81b7470d`. The live card metadata and four canonical BI descriptions were verified. M1 sitemap, project robots, resume and 404 bytes match the rollback release. The sitemap retains all 55 eligible routes and the established exclusions. Resume and 404 retain noindex. Host-root robots returned HTTP 404. Headless Edge loaded Home, ladder inspection, guided purchasing, historical analysis and executive evidence review with visible headings and no browser errors.
+The normal authorized merge retains protection. Its tree equals the accepted tree and its first parent is exact M2. All six post-merge jobs passed; each checkout log was checked against the production revision. Pages deployment succeeded and the latest build endpoint reports built on the exact merge. All 15 changed published files matched decoded committed bytes; unchanged sitemap, robots policy, native CA-01 engine and sharing PNG also matched (19/19).
 
-M2 verifies the public asset, metadata and representative page rendering. External social cache refresh and platform preview acceptance, Search Console property access and search indexing were outside the release scope. Existing limits on physical devices, native assistive technology, representative-user comprehension, field performance, specialist acceptance and confidentiality carry forward. The organization-specific denylist was unavailable. [M1 maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/a608c285a301a65c65782745ecff7c0e318c9fb0/tools/redesign/STATE.md#current-state)
+Live headless Edge journeys in isolated synthetic 390×844 and 1440×900 contexts passed cancellation, held invoice, reload/resume, second receipt, posting, authorization, $480 settlement, independent verification, bounded rework/unresolved return, scoped restart, monitoring and read-only fragment navigation. Unrelated storage marker preserved; no page errors. Native journal format, engine, calculation/role controls, original routes/fragments, canonical generators, M1 sitemap/indexing exclusions and M2 sharing are preserved. G3-01 through G3-08 assurance and owner acceptance are linked above; preparation records on production describe their candidate-era status and are superseded by this release receipt.
 
-Use the [authority and dependency map](../../README.md#source-and-maintenance-map), [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md), and [release and recovery procedure](../../RELEASE.md). Before recovery, fetch protected main and confirm Pages, the release and the intended first parent. Prepare a normal first-parent revert on an isolated branch and verify the recovered tree before obtaining separate publication authorization.
+M2 is the immediate rollback for PR #63. M1 `ff12436c8c1ad35fcbe4100d4acf4036d94ff550`, tree `86b30cb0c21d6973c845310fdf30ca8d612dc9d0`, remains M2’s existing rollback. [Prior M2 maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/0b570cc40b20fc809b4a133bccbfde49eb59e31d/tools/redesign/STATE.md#current-state) preserves the earlier sharing, M1 and recovery evidence. Use [RELEASE.md](../../RELEASE.md) for recovery: fetch protected main, verify the intended release/first parent and prepare a normal reviewed first-parent revert on an isolated branch; publication requires separate authorization.
 
-The remaining metadata work, optional feature phases, redesign, dependency changes and cleanup remain deferred. Preserve the [retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617), accepted releases, planning records and recovery sources.
+Browser emulation and synthetic fixtures do not establish physical-device, native assistive-technology, representative-user comprehension, field-performance, specialist operational or cross-tab acceptance. Existing confidentiality limits carry forward; the organization-specific denylist remains unavailable. No search indexing, external social-cache or platform-preview acceptance is claimed. F-01/F-05 and other prior audit dispositions, including F-06/F-07, remain separately traceable; no unrelated remediation is implied. M4 recovery materials and remote recovery activity remain separate and preserved.
+
+The expanded roadmap is complete. G4 implementation, further visual refinement, metadata expansion, optional feature phases, dependency changes and cleanup remain deferred. Preserve accepted releases, rollback, planning/audit evidence, canonical sources, all existing worktrees and recovery materials. [Retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617) · [Authority and dependency map](../../README.md#source-and-maintenance-map) · [Portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md).
 
 ## Historical development record
 
