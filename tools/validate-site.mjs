@@ -3,6 +3,8 @@ import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { catalog } from "./aster-enterprise/catalog.mjs";
+import { validateSitemap } from "./validate-sitemap.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const validatorFile = fileURLToPath(import.meta.url);
@@ -209,9 +211,12 @@ const privateTracked = spawnSync("git", ["ls-files", "references-private"], {cwd
 if(privateTracked.status !== 0) report(root,"cannot verify private reference tracking status");
 else if(privateTracked.stdout.trim()) report(root,"private reference files are tracked; release prohibited");
 if(!readFileSync(join(root,".gitignore"),"utf8").includes("references-private/")) report(root,"private reference ignore rule missing");
-const resumeHtml=readFileSync(join(root,"resume/index.html"),"utf8");
-if(!/name="robots"[^>]*noindex/.test(resumeHtml)) report(root,"resume must remain noindex");
-if(/<loc>[^<]*\/resume\//.test(readFileSync(join(root,"sitemap.xml"),"utf8"))) report(root,"resume must remain out of sitemap");
+validateSitemap(
+  readFileSync(join(root, "sitemap.xml"), "utf8"),
+  catalog.routes,
+  (file) => existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : undefined,
+  (file, message) => report(join(root, file), message)
+);
 for(const slug of ["plant-operations-hub","facility-leaks","toolbox-talks","electrical-analytics","forklift-fleet","service-intake","ehs-control"]){
  const file=join(root,"demos",slug,"index.html");
  if(!readFileSync(file,"utf8").includes("Employer branding, records, URLs, identifiers, drawings, and production data have been replaced")) report(file,"missing recreation disclosure");
@@ -269,4 +274,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Site validation passed: ${htmlFiles.length} HTML pages, ${demoFiles.length} demo pages, local links, fragments, policies, metadata, leakage indicators, and JavaScript syntax.`);
+console.log(`Site validation passed: ${htmlFiles.length} HTML pages, ${demoFiles.length} demo pages, local links, fragments, policies, metadata, sitemap, leakage indicators, and JavaScript syntax.`);
