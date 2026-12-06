@@ -94,3 +94,9 @@
   .hall-actions-choice button { padding-inline: .45rem; }
   .hall-service dialog .hall-evidence { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 24.375rem) {
+ #hall-step-evidence[data-stage="outcome"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .hall-evidence-wide { grid-column: 1 / -1; }
+}
+#hall-status:not(.visually-hidden) { padding: .75rem; border: 1px solid var(--brand-accent); }

@@ -97,8 +97,10 @@ async function captureState(browser, label, state) {
   } else if(label==='verification') {
     const evidence=await page.locator('#hall-step-evidence').innerText();
     assert.match(await page.locator('#hall-step-context').innerText(),/Simulated owner: Maintenance verifier/);
-    assert.match(evidence,/CA01-WORK-1-OBS-1[\s\S]*85 °C[\s\S]*Good[\s\S]*Reference duty[\s\S]*2026-11-17 11:00 UTC/);
-    assert.match(evidence,/CA01-WORK-1-OBS-2[\s\S]*86 °C[\s\S]*Good[\s\S]*Reference duty[\s\S]*2026-11-17 12:00 UTC/);
+    assert.equal(await page.locator('#hall-step-evidence dt[title="CA01-WORK-1-OBS-1"]').count(),1,'compact observation label preserves its exact native ID');
+    assert.match(await page.locator('#hall-observations').textContent(),/CA01-WORK-1-OBS-1[\s\S]*CA01-WORK-1-OBS-2/,'read-only contextual disclosure retains complete source identities');
+    assert.match(evidence,/Observation 1[\s\S]*85 °C[\s\S]*Good[\s\S]*Reference duty[\s\S]*2026-11-17 11:00 UTC/);
+    assert.match(evidence,/Observation 2[\s\S]*86 °C[\s\S]*Good[\s\S]*Reference duty[\s\S]*2026-11-17 12:00 UTC/);
   } else if(label==='terminal') {
     assert.match(await page.locator('#hall-outcome').innerText(),/settled[\s\S]*independent verification/i);
     assert.equal(await page.locator('[data-action]').count(),0);
@@ -114,12 +116,17 @@ async function captureState(browser, label, state) {
       console.log(JSON.stringify({engine,label,width,activeDecisionBottomPx:Math.round(bottom)}));
       assert.ok(bottoms.length && bottom<=height,`${label} active decision fits the ${width}px viewport`);
     }
-    await page.screenshot({path:join(captureDir,`g3-${label}-${suffix}.png`),fullPage:false});
+    await page.screenshot({path:join(captureDir,`g3-${label}-${suffix}.png`),fullPage:label==='terminal'});
+  }
+  if(label==='terminal') {
+    const restart=page.getByRole('button',{name:'Restart this CA-01 case'});
+    await restart.scrollIntoViewIfNeeded(); await restart.focus();
+    assert.equal(await restart.evaluate(node=>node===document.activeElement),true,'terminal restart remains reachable');
   }
   if(label==='verification') {
     await page.getByRole('button',{name:'Accept verification'}).click();
     await page.getByRole('dialog').waitFor({state:'visible'});
-    assert.match(await page.locator('#hall-preview-evidence').innerText(),/CA01-WORK-1-OBS-1[\s\S]*85 °C[\s\S]*CA01-WORK-1-OBS-2[\s\S]*86 °C/);
+    assert.match(await page.locator('#hall-preview-evidence').innerText(),/Observation 1[\s\S]*85 °C[\s\S]*Observation 2[\s\S]*86 °C/);
     assert.match(await page.locator('#hall-preview-context').innerText(),/Maintenance verifier/);
     await page.getByRole('button',{name:'Cancel',exact:true}).click();
     assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'verify','verification cancellation restores its trigger');
@@ -152,8 +159,28 @@ async function layouts(browser) {
       assert.equal(await page.locator('#hall-case-record').evaluate(element=>element.open),false,'source and reconciliation disclosure starts compact');
       if(width===390&&colorScheme==='light') {
         const count=await page.locator('.hall-service a[href]:visible, .hall-service button:visible, .hall-service summary:visible, .hall-service input:visible, .hall-service select:visible').count();
-        console.log(JSON.stringify({engine,width,colorScheme,candidateVisibleControls:count,visiblePrimaryDecisions:buttons,firstDecisionBottomPx:Math.round(firstDecision.y+firstDecision.height),secondDecisionBottomPx:Math.round(secondDecision.y+secondDecision.height)}));
-        if(captureDir) await page.screenshot({path:join(captureDir,'g3-opening-mobile-390.png'),fullPage:false});
+        const summary=page.locator('#hall-case-record > summary');
+        await page.locator('[data-action="release"]').focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await summary.evaluate(node=>node===document.activeElement),true,'keyboard reaches outer disclosure after decisions');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(()=>document.getElementById('hall-case-record').contains(document.activeElement)),false,'collapsed descendants are skipped by Tab');
+        const exposed=await page.locator('.hall-service a[href], .hall-service button, .hall-service summary, .hall-service input, .hall-service select').evaluateAll(nodes=>nodes.filter(node=>{
+          for(let parent=node.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS'&&!parent.open&&node!==parent.querySelector(':scope > summary')) return false;
+          return node.getClientRects().length && getComputedStyle(node).visibility!=='hidden';
+        }).length);
+        assert.equal(exposed,3,'only two decisions and outer disclosure are exposed');
+        await summary.focus(); await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#hall-case-record').evaluate(node=>node.open),true);
+        await page.keyboard.press('Tab');
+        const expandedFocus=await page.evaluate(()=>({tag:document.activeElement.tagName,text:document.activeElement.textContent?.slice(0,80)}));
+        assert.ok(await page.evaluate(()=>document.getElementById('hall-case-record').contains(document.activeElement)),'Tab stays within the now expanded source controls');
+        assert.equal(await page.locator('#hall-case-record a[href="#condition-heading"]').evaluate(node=>{node.focus();return node===document.activeElement}),true,'expanded disclosure navigation can receive keyboard focus');
+        await summary.focus(); await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#hall-case-record').evaluate(node=>node.open),false);
+        console.log(JSON.stringify({engine,width,colorScheme,selectorVisibleControls:count,exposedControls:exposed,visiblePrimaryDecisions:buttons,collapsedDescendantsSkipped:true,expandedFocus,firstDecisionBottomPx:Math.round(firstDecision.y+firstDecision.height),secondDecisionBottomPx:Math.round(secondDecision.y+secondDecision.height)}));
+        if(captureDir) await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
+        if(captureDir) await page.screenshot({path:join(captureDir,'g3-opening-mobile-390.png'),fullPage:engine==='webkit'});
       }
       if(captureDir&&width===1440&&colorScheme==='light') await page.screenshot({path:join(captureDir,'g3-opening-desktop-1440.png'),fullPage:false});
       if(width===390&&colorScheme==='light') {
@@ -236,7 +263,7 @@ async function branchesAndFailures(browser) {
   assert.equal(await page.locator('[data-action]').count(),0);
   assert.match(await page.locator('#hall-outcome').innerText(),/No service request/);
   assert.equal(S.restore(await page.evaluate(k=>sessionStorage.getItem(k),key)).purchasing.requests.length,0);
-  assert.equal(await page.locator('#hall-progress li[data-state="not-applicable"]').count(),4,'monitor branch marks purchasing, receipt, settlement and work not applicable');
+  assert.equal(await page.locator('#hall-progress li').filter({hasText:'Not applicable'}).count(),4,'monitor branch marks purchasing, receipt, settlement and work not applicable');
   await page.close();
 
   page=await browser.newPage();
@@ -255,6 +282,7 @@ async function branchesAndFailures(browser) {
   const unresolved=fixture('release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','return','perform','return');
   await enter(page,unresolved);
   assert.match(await page.locator('#hall-step-heading').innerText(),/unresolved/i);
+  assert.match(await page.locator('#hall-progress li').filter({hasText:'Execute and verify'}).innerText(),/Unresolved/);
   assert.match(await page.locator('#hall-outcome').innerText(),/no work version is verified/i);
   assert.equal(await page.locator('[data-action]').count(),0);
   await page.close();
@@ -285,7 +313,7 @@ async function branchesAndFailures(browser) {
     assert.deepEqual(await page.locator('[data-action]').evaluateAll(nodes=>nodes.map(node=>node.dataset.action)),expected,`native-state resume after ${action}`);
     if(action==='verify') {
       assert.equal(await page.locator('#hall-step-heading').innerText(),'Post the matched invoice','verified work remains context while invoice posting is pending');
-      assert.equal(await page.locator('#hall-step-context').innerText().then(x=>x.includes('Decision 3 of 6 · Simulated owner: AP')),true);
+      assert.equal(await page.locator('#hall-step-context').innerText().then(x=>x.includes('Stage 3 of 6 · Simulated owner: AP')),true);
       assert.match(await page.locator('#hall-step-evidence').innerText(),/Independently verified/);
     }
     if(action==='post') assert.equal(await page.locator('#hall-step-heading').innerText(),'Authorize settlement','payment authorization remains next after posting');
@@ -301,15 +329,18 @@ async function branchesAndFailures(browser) {
   await page.addInitScript(k=>Object.defineProperty(window,'sessionStorage',{get(){throw Error('storage access denied')}}),key);
   await page.goto(url);
   assert.match(await page.locator('#hall-status').innerText(),/cannot be read or validated/);
+  assert.equal(await page.locator('#hall-status').isVisible(),true,'recovery feedback is visibly available');
   assert.equal(await page.locator('#report-heading').isVisible(),false,'unavailable journal does not present zero placeholders as a valid report');
   await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
   assert.match(await page.locator('#hall-status').innerText(),/Restart is held/);
+  assert.equal(await page.locator('#hall-status').isVisible(),true,'restart-access failure is visible');
   await page.close();
 
   page=await browser.newPage(); await page.addInitScript(k=>sessionStorage.setItem(k,'{"damaged":true}'),key); await page.goto(url);
   const unrelated={}; for(const name of legacy) unrelated[name]='keep-'+name;
   await page.evaluate(values=>Object.entries(values).forEach(([name,value])=>sessionStorage.setItem(name,value)),unrelated);
   assert.match(await page.locator('#hall-status').innerText(),/cannot be read or validated/);
+  assert.equal(await page.locator('#hall-status').isVisible(),true,'recovery feedback is visibly available');
   await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
   await page.getByRole('button',{name:'Reset this journal'}).click();
   assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,'malformed journal uses confirmed scoped reset');
@@ -325,6 +356,8 @@ async function branchesAndFailures(browser) {
   await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
   assert.match(await page.locator('#hall-step-heading').innerText(),/Stage the reviewed service request/,'a changed valid value is reloaded instead of described as invalid');
   assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),newerRaw,'revalidation preserves the newer valid journal');
+  assert.equal(await page.locator('#hall-status').isVisible(),true,'changed valid journal revalidation is visibly explained');
+  assert.match(await page.locator('#hall-status').innerText(),/reloaded and validated/);
   assert.equal(await page.locator('#hall-progress').isVisible(),true);
   await page.close();
 
@@ -334,6 +367,16 @@ async function branchesAndFailures(browser) {
   await page.getByRole('button',{name:'Confirm decision'}).click();
   assert.match(await page.locator('#hall-preview-status').innerText(),/changed|Reload/i);
   assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),'external stale value','stale confirmation never overwrites newer storage');
+  await page.getByRole('button',{name:'Cancel',exact:true}).click(); await page.close();
+
+  page=await browser.newPage(); await enter(page,fixture('monitor'));
+  const retainedBeforeFailure=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
+  await page.evaluate(()=>{Storage.prototype.removeItem=function(){throw Error('reset write denied')};});
+  await page.getByRole('button',{name:'Restart CA-01'}).click();
+  assert.equal(await page.locator('#hall-preview-status').isVisible(),true,'failed confirmed restart reports visibly in its dialog');
+  assert.match(await page.locator('#hall-preview-status').innerText(),/reset write denied/);
+  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),retainedBeforeFailure,'failed reset preserves the exact journal');
   await page.getByRole('button',{name:'Cancel',exact:true}).click(); await page.close();
 
   page=await browser.newPage(); await enter(page);

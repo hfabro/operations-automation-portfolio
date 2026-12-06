@@ -3,7 +3,7 @@
   'use strict';
   const S = window.AsterHallService;
   const get = id => document.getElementById(id);
-  const put = (id, value) => { const item = get(id); if (item) item.textContent = value; };
+  const put = (id, value) => { const item = get(id); if (item) { item.textContent = value; if (id === 'hall-status') item.classList.toggle('visually-hidden', value.startsWith('Journal revision ')); } };
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const dialog = get('hall-preview');
   const actions = [
@@ -157,7 +157,10 @@
   }
   function renderEvidence(host, rows) {
     host.replaceChildren(...rows.flatMap(([label, value]) => {
-      const wrapper = node('div'); wrapper.append(node('dt', label), node('dd', value)); return [wrapper];
+      const wrapper = node('div'); if (/reason|OBS-|disposition/i.test(label)) wrapper.className = 'hall-evidence-wide'; const observation = /OBS-(\d+)$/.exec(label);
+      const displayLabel = observation ? 'Observation ' + observation[1] : label;
+      const term = node('dt', displayLabel); if (observation) term.title = label;
+      wrapper.append(term, node('dd', value)); return [wrapper];
     }));
   }
   function renderProgress(state, stage, terminal) {
@@ -175,6 +178,7 @@
       const item = node('li', label);
       if (monitoring && !['condition', 'outcome'].includes(id)) item.dataset.state = 'not-applicable';
       else item.dataset.state = id === stage ? 'current' : done[id] ? 'complete' : 'upcoming';
+      item.append(node('span', ' · ' + (id === 'work' && terminalOutcome(state)?.kind === 'unresolved' ? 'Unresolved' : ({current:'Current',complete:'Complete',upcoming:'Upcoming','not-applicable':'Not applicable'})[item.dataset.state])));
       if (id === stage) item.setAttribute('aria-current', 'step');
       return item;
     }));
@@ -225,7 +229,7 @@
       authorize: 'Review the posted payable and authorize it separately for Treasury settlement.',
       pay: 'The posted amount remains unpaid until Treasury records settlement. Work is tracked separately.',
       perform: 'The work record follows the approved scope and accepted material. It remains unverified until a separate review.',
-      verify: 'Review both qualified readings, then accept or return this work.',
+      verify: 'Accept or return this work.',
       return: 'Review the work version against its evidence. A first return permits one second version; returning that second version ends the bounded case unresolved.',
     }[action] || 'The saved native case has no currently eligible command.';
   }
@@ -242,7 +246,7 @@
     const heading = get('hall-step-heading'); heading.textContent = decisionTitle(action, terminal);
     const stepCopy = get('hall-step-copy'); stepCopy.hidden = Boolean(terminal); stepCopy.textContent = decisionCopy(action, terminal);
     const owner = action ? S.roles[action] : state.commands.at(-1)?.actor || 'Case outcome';
-    get('hall-step-context').textContent = `${terminal ? 'Outcome' : `Decision ${stageNumber[stage]} of 6`} · Simulated owner: ${owner}`;
+    get('hall-step-context').textContent = `${terminal ? 'Outcome' : `Stage ${stageNumber[stage]} of 6`} · Simulated owner: ${owner}`;
     const stepEvidence = get('hall-step-evidence'); stepEvidence.dataset.stage = stage;
     renderEvidence(stepEvidence, evidenceRows(state, action, terminal));
     const significance = get('hall-step-significance'); significance.hidden = Boolean(terminal); significance.textContent = significanceFor(state, action, terminal);
