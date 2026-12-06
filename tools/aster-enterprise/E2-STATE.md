@@ -1,5 +1,9 @@
 # Aster Works E2 implementation state
 
+## G2 interface note
+
+The preceding E2 implementation is retained as the native service-engine contract and recovery record. The current G2 candidate changes the public CA-01 presentation to a state-derived, one-decision-at-a-time guide. It removes the visitor role selector and checkpoint/report file controls while retaining this journal's v1 key/envelope and all engine APIs. See [`tools/guided-experience/STATE.md`](../guided-experience/STATE.md) for exact candidate and browser evidence. Do not interpret the historical paragraph below that refers to checkpoint recovery UI as the current visitor interface.
+
 Production and rollback remain `3e11c507acbe8e2851dac2da2350de03dcb86456` (S1). Architecture checkpoint `efa99b23a96d65ae15b69cce83841501d9c65615` is the parent planning baseline on `initiative/aster-e2`. See [the service contract](E2-SERVICE-JOURNEY.md).
 
 E2a admits one immutable purchasing profile. The original default purchasing API remains the Lakeside profile. The CA-01 inspector and enterprise catalog open a separate native workspace without recording a command. A reviewed release, coded request and PO approval require individual role, preview and confirmation. An isolated, bounded command stream replays into the native engine and writes one stored value after verification. The three legacy checkpoint and report hash oracles reproduce the released bytes.
