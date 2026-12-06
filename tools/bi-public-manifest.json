@@ -116,8 +116,8 @@
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.css",
       "output": "business-intelligence/aster-hall-service.css",
-      "sourceSha256": "87649cd40d1b70a2419d540365000eed698b41ec574efd1a38fac24eec20e1e6",
-      "sha256": "87649cd40d1b70a2419d540365000eed698b41ec574efd1a38fac24eec20e1e6"
+      "sourceSha256": "29cfa67b954096c265b855d79225419c609321d5cbf4b282dc1b0898ac12aff4",
+      "sha256": "29cfa67b954096c265b855d79225419c609321d5cbf4b282dc1b0898ac12aff4"
     },
     {
       "source": "tools/bi-prototype/preview/aster-hall-service.html",

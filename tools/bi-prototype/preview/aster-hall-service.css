@@ -64,6 +64,12 @@
   .hall-progress { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hall-progress li { padding-inline: .25rem; }
 }
+@media (min-width: 22.5625rem) and (max-width: 24.375rem) {
+  .hall-intro { padding-block: .55rem .2rem; }
+  .hall-guide { padding: .75rem; }
+  .hall-current-step { padding: .82rem; }
+  .hall-progress { margin-top: .5rem; }
+}
 @media (max-width: 22.5rem) {
   .hall-service { padding-inline: .75rem; }
   .hall-panel { padding: .55rem; }
