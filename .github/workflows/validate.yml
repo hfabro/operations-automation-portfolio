@@ -27,7 +27,9 @@ jobs:
           persist-credentials: false
 
       - name: Run the dependency-free site validator
-        run: node ./tools/validate-site.mjs
+        run: |
+          node ./tools/validate-site.mjs
+          node --test tools/test-sitemap.mjs
       - name: Verify the Aster enterprise catalog and projections
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
