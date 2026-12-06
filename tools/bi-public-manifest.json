@@ -314,8 +314,8 @@
     {
       "source": "tools/bi-prototype/preview/erp-controls.html",
       "output": "business-intelligence/erp-controls.html",
-      "sourceSha256": "853dc98649c542c9120dcb8ad602898f6a55148da93d2162a090e90828614b74",
-      "sha256": "f717299695ed381e0a201f3a409f7899518ba90fec752807d9e40357e80503e6"
+      "sourceSha256": "b7bf8a0734c72cb41c243caafa8103834b0c52ffa062d9b2723304acc5011053",
+      "sha256": "d6d30efa123dc188348674d0ec85ea11ab582c84e01286fce3aabd7c83fcff5f"
     },
     {
       "source": "tools/bi-prototype/preview/erp-controls.js",
@@ -368,8 +368,8 @@
     {
       "source": "tools/bi-prototype/preview/guided-entry.html",
       "output": "business-intelligence/guided-entry.html",
-      "sourceSha256": "65ec485094efa08d2a9e493560f30eb82e3d05f508fcbee2c3b454a397a3c8fc",
-      "sha256": "73b679133a1225d99012bcb5c852424cc7c3e901f572ba71fc83dc102835351e"
+      "sourceSha256": "ecba184093fa30b39db622699e7cc96dee83608c5180e7cf98ba83dd846adb0f",
+      "sha256": "c08a481b5aa947fdb6beb8edd318df7e2b485ef9d8f2014569c4216dbff13636"
     },
     {
       "source": "tools/bi-prototype/preview/guided-entry.js",
@@ -380,8 +380,8 @@
     {
       "source": "tools/bi-prototype/preview/index.html",
       "output": "business-intelligence/historical-analysis.html",
-      "sourceSha256": "91136c14002d503143b82125b3f9ebb657cd0e489b245f784e98a2607377dcb9",
-      "sha256": "a2ebcd7659cad250653955a2deac7a73af98d4f9dad42b749aa19be4251ca621"
+      "sourceSha256": "8eeffbf4737c90e84b40f7721eb47fb969d631859437a7c97803022a23dd3fb7",
+      "sha256": "0e6c24b13565e060dd0a27d9a2455e6516cb2582587e3160bb561c22df44f0ec"
     },
     {
       "source": "tools/bi-prototype/preview/inbox-context.js",
@@ -440,8 +440,8 @@
     {
       "source": "tools/bi-prototype/preview/invoice-intake.html",
       "output": "business-intelligence/invoice-intake.html",
-      "sourceSha256": "ed6dabb8fbd059e4827bf7000b911feadfea9ced8e7d9b27dbd7d0eff8d3d5a0",
-      "sha256": "ce19c2716ea58b78b8d05c556200c327ca7322b14a8805c875afc466ba19438b"
+      "sourceSha256": "7a888ea93e5bcdc0479e93f7420af4c1b83d474cc97b6eb35ab9446bcbe7eb62",
+      "sha256": "df8f780d269688691fed31a83ab2ba81913d16b61e4e6002e0fb69deda5120bd"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-intake.js",
