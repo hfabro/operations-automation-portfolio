@@ -66,12 +66,20 @@
 }
 @media (max-width: 22.5rem) {
   .hall-service { padding-inline: .75rem; }
-  .hall-panel, .hall-current-step { padding: .75rem; }
-  .hall-intro { padding-block: .55rem .25rem; }
-  .hall-intro .eyebrow { margin-block: .2rem; }
-  .hall-intro h1 { font-size: 1.85rem; margin-block: .2em; }
-  .hall-evidence { gap: .35rem; }
-  .hall-evidence > div { padding: .45rem; }
+  .hall-panel { padding: .55rem; }
+  .hall-current-step { padding: .55rem; }
+  .hall-intro { padding-block: .25rem 0; }
+  .hall-intro .eyebrow { margin-block: .1rem; }
+  .hall-intro h1 { font-size: 1.65rem; line-height: 1.05; margin-block: .15em; }
+  .hall-progress { gap: .2rem; margin-top: .35rem; }
+  .hall-progress li { padding: .22rem .2rem .05rem; font-size: .68rem; line-height: 1.1; }
+  .hall-current-step h2 { font-size: 1.3rem; line-height: 1.1; }
+  .hall-step-meta { margin-bottom: .15rem; }
+  .hall-evidence { gap: .3rem; margin-block: .3rem; }
+  .hall-evidence > div { padding: .35rem; }
+  .hall-current-step > #hall-step-copy,
+  .hall-current-step > .hall-significance { margin-block: .3rem; }
+  .hall-actions { margin-block: .45rem; }
   .hall-actions-choice { gap: .35rem; }
   .hall-actions-choice button { padding-inline: .45rem; }
   .hall-service dialog .hall-evidence { grid-template-columns: 1fr; }
