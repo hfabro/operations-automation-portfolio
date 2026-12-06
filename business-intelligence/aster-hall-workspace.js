@@ -122,10 +122,10 @@
     renderProgress(state, stage, !!terminal?.terminal);
     renderHistory(state);
     const title = terminal ? terminal.label : ({condition:'Choose a disposition',purchase:'Govern the service request',receipt:'Receive and match the invoice',settlement:'Post and settle the invoice',work:'Execute and independently review work',outcome:'Review the scoped evidence'})[stage];
-    const copy = terminal ? terminal.summary : ({condition:'A fictional 94 °C observation exceeds the 90 °C watch threshold. A comparable 93 °C follow-up is recorded. Choose monitoring or release a scoped service package.',purchase:'Each decision has a separate simulated owner. Request staging creates no PO. The approver creates the $480 commitment.',receipt:'One accepted unit is not enough to post the two-unit invoice. The held invoice is rechecked after the second receipt.',settlement:'Posting, payment authorization, and settlement are separate confirmed commands. The $480 remains net fictional USD.',work:'The technician records a bounded version. A separate verifier accepts qualified observations or returns the version for rework.',outcome:'Review the native engine’s current report, lineage, and unresolved decisions.'})[stage];
+    const copy = terminal ? terminal.summary : ({condition:'The 94 °C watch and comparable 93 °C follow-up exceed the 90 °C threshold. Monitor or release a scoped service package.',purchase:'Each decision has a separate simulated owner. Request staging creates no PO. The approver creates the $480 commitment.',receipt:'One accepted unit is not enough to post the two-unit invoice. The held invoice is rechecked after the second receipt.',settlement:'Posting, payment authorization, and settlement are separate confirmed commands. The $480 remains net fictional USD.',work:'The technician records a bounded version. A separate verifier accepts qualified observations or returns the version for rework.',outcome:'Review the native engine’s current report, lineage, and unresolved decisions.'})[stage];
     get('hall-step-heading').textContent = title;
     get('hall-step-copy').textContent = copy;
-    get('hall-step-context').textContent = `CA-01 · journal revision ${state.revision}`;
+    get('hall-step-context').textContent = `CA-01 · rev ${state.revision}`;
     const actionHost = get('hall-step-actions');
     actionHost.replaceChildren();
     for (const action of choices) {

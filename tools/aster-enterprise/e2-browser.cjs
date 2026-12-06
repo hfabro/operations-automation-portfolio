@@ -88,6 +88,7 @@ async function layouts(browser) {
       if(buttons!==2) console.log(JSON.stringify({engine,width,colorScheme,heading:await page.locator('#hall-step-heading').innerText(),actions:await page.locator('[data-action]').evaluateAll(nodes=>nodes.map(node=>({action:node.dataset.action,disabled:node.disabled,text:node.textContent}))),status:await page.locator('#hall-status').innerText(),error:await page.locator('#hall-preview-status').innerText()}));
       assert.equal(buttons,2,'the fresh condition step has exactly two relevant decision buttons');
       const firstDecision=await page.getByRole('button',{name:'Continue monitoring'}).boundingBox();
+      if(width===320&&colorScheme==='light') console.log(JSON.stringify({engine,width,height,firstDecisionBottomPx:Math.round(firstDecision.y+firstDecision.height)}));
       if(firstDecision.y+firstDecision.height>height) console.log(JSON.stringify({engine,width,height,firstDecisionY:firstDecision.y,firstDecisionHeight:firstDecision.height}));
       assert.ok(firstDecision.y+firstDecision.height<=height,`${width}px first meaningful decision fits the opening viewport`);
       if(width===390&&colorScheme==='light') {
