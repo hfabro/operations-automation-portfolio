@@ -2,26 +2,26 @@
 
 ## Current state
 
-**CONTROLLED MAINTENANCE** · The expanded roadmap is complete. M1 sitemap integrity is published. Protected main and GitHub Pages are the release authority for repository `1443678560`. This state record lives on `records/portfolio-controlled-maintenance`.
+**CONTROLLED MAINTENANCE** · The expanded roadmap is complete. M1 sitemap integrity and M2 professional sharing are published. Protected main and GitHub Pages are the release authority for repository `1443678560`. This state record lives on `records/portfolio-controlled-maintenance`.
 
 | Record | Exact identity |
 | --- | --- |
-| Authorized M1 candidate | `f590e682ddcc0674b0090844ee7d9deb7bb4291b` |
-| Validated test merge | `d2c3aa21c86af0d98431bda08025b2669ddc6635` |
-| Production merge | `ff12436c8c1ad35fcbe4100d4acf4036d94ff550` |
-| Production and accepted integration tree | `86b30cb0c21d6973c845310fdf30ca8d612dc9d0` |
-| Immediate rollback and first parent | PR #60 `f61ba17908bf02dd6551aead322cbf9254f66fbc` |
-| Rollback tree | `5f0dfb1c21dc6d1fa871ad3c4e16a7aea0df27ee` |
+| Authorized M2 candidate | `d39c5b828dac7ff0f497074407590afa075ee5b0` |
+| Validated test merge | `ccb329c3047edfc1880d9dd7c7e699b78f6a5973` |
+| Production merge | `384cc71713bc9b66398632eca6bb937ccedd7a08` |
+| Production and accepted integration tree | `b6d254a6e58d6d211cca2b5a661b9e0ff23b4fbf` |
+| Immediate rollback and first parent | M1 PR #61 `ff12436c8c1ad35fcbe4100d4acf4036d94ff550` |
+| Rollback tree | `86b30cb0c21d6973c845310fdf30ca8d612dc9d0` |
 
-[Release PR #61](https://github.com/hfabro/operations-automation-portfolio/pull/61) · [M1 contract](M1-DISCOVERABILITY.md) · [Independent acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/61#issuecomment-7451892985) · [Candidate validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47609273372) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47610842210) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47610842502) · [PR #60 rollback receipt](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7451366404)
+[Release PR #62](https://github.com/hfabro/operations-automation-portfolio/pull/62) · [Independent acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/62#issuecomment-7452427393) · [Candidate validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47612906284) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47614132930) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47614133438) · [M1 rollback receipt](https://github.com/hfabro/operations-automation-portfolio/pull/61#issuecomment-7452115458)
 
-All six post-merge jobs passed on the exact production revision. The decoded live sitemap and project robots file matched committed bytes. The sitemap has 55 unique eligible URLs, including the original 50 with their priorities and the five M1 additions. Resume, 404 and preview sources remain excluded, and no lastmod entries remain. The project robots file is unchanged and host-root robots returned HTTP 404. Headless Edge Chromium loaded all five new sitemap destinations, Home and the ladder demo with visible headings and no browser errors.
+All six post-merge jobs passed on the exact production revision. All 21 changed published files matched decoded committed bytes. The accepted 1200 × 630, 46,904-byte professional-sharing PNG is served at the existing `assets/og.png` URL. Its SHA-256 is `ebd0ffe6ab488d38b8439fad0d0087aff834bbd0cf323064be28723f81b7470d`. The live card metadata and four canonical BI descriptions were verified. M1 sitemap, project robots, resume and 404 bytes match the rollback release. The sitemap retains all 55 eligible routes and the established exclusions. Resume and 404 retain noindex. Host-root robots returned HTTP 404. Headless Edge loaded Home, ladder inspection, guided purchasing, historical analysis and executive evidence review with visible headings and no browser errors.
 
-M1 verifies published bytes, sitemap membership and representative route rendering. Search-engine indexing, Search Console and social previews were outside scope. Existing limits on physical devices, native assistive technology, representative-user comprehension, field performance, specialist acceptance and confidentiality carry forward from the [prior maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/22a23022a6d6d1cafd4237946043a814ca52f85c/tools/redesign/STATE.md#current-state). The public diff review was scoped and the organization-specific denylist was unavailable.
+M2 verifies the public asset, metadata and representative page rendering. External social cache refresh and platform preview acceptance, Search Console property access and search indexing were outside the release scope. Existing limits on physical devices, native assistive technology, representative-user comprehension, field performance, specialist acceptance and confidentiality carry forward. The organization-specific denylist was unavailable. [M1 maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/a608c285a301a65c65782745ecff7c0e318c9fb0/tools/redesign/STATE.md#current-state)
 
-Use the [authority and dependency map](../../README.md#source-and-maintenance-map), [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md), and [release and recovery procedure](../../RELEASE.md). Before any recovery, fetch protected main and confirm Pages, the release and the intended first parent. Prepare a normal first-parent revert on an isolated branch and verify the recovered tree before obtaining separate publication authorization.
+Use the [authority and dependency map](../../README.md#source-and-maintenance-map), [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md), and [release and recovery procedure](../../RELEASE.md). Before recovery, fetch protected main and confirm Pages, the release and the intended first parent. Prepare a normal first-parent revert on an isolated branch and verify the recovered tree before obtaining separate publication authorization.
 
-The remaining [metadata backlog](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448683896), optional feature phases, redesign, dependency changes and cleanup remain deferred. Preserve the [retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617), accepted releases, planning records and recovery sources.
+The remaining metadata work, optional feature phases, redesign, dependency changes and cleanup remain deferred. Preserve the [retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617), accepted releases, planning records and recovery sources.
 
 ## Historical development record
 
