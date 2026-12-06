@@ -243,7 +243,8 @@
     const stepCopy = get('hall-step-copy'); stepCopy.hidden = Boolean(terminal); stepCopy.textContent = decisionCopy(action, terminal);
     const owner = action ? S.roles[action] : state.commands.at(-1)?.actor || 'Case outcome';
     get('hall-step-context').textContent = `${terminal ? 'Outcome' : `Decision ${stageNumber[stage]} of 6`} · Simulated owner: ${owner}`;
-    renderEvidence(get('hall-step-evidence'), evidenceRows(state, action, terminal));
+    const stepEvidence = get('hall-step-evidence'); stepEvidence.dataset.stage = stage;
+    renderEvidence(stepEvidence, evidenceRows(state, action, terminal));
     const significance = get('hall-step-significance'); significance.hidden = Boolean(terminal); significance.textContent = significanceFor(state, action, terminal);
     const actionHost = get('hall-step-actions'); actionHost.replaceChildren();
     actionHost.classList.toggle('hall-actions-choice', choices.length > 1);
