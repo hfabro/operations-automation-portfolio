@@ -79,18 +79,6 @@
         { selector: '[data-scenario="quality"]', event: "click", title: "Challenge the first explanation", text: "Compare a quality-drift scenario where correlation still requires human validation." }
       ]
     },
-    "building-operations": {
-      mount: ".section-heading",
-      title: "Move from building report to machine work",
-      summary: "Change the spatial lens, select a machine-level condition, and route it into an owned corrective-work state without pretending the map is a control system.",
-      time: "About 60 seconds",
-      outcome: "Location-aware triage with explicit ownership and lifecycle state",
-      steps: [
-        { selector: '[data-view="machine"]', event: "click", title: "Open the machine view", text: "Move from the synthetic building schematic to asset-level operating context." },
-        { selector: '[data-select="MCH-221"]', event: "click", title: "Select a machine condition", text: "Choose a marker or queue item to connect location, asset, severity, status, and ownership." },
-        { selector: '[data-action="work"]', event: "demo:state", signal: "building-work-requested", title: "Create the work request", text: "Advance the selected condition into an explicit, human-owned corrective workflow." }
-      ]
-    },
     "smart-factory-roadmap": {
       mount: ".studio .section-heading",
       title: "Re-prioritize a plant roadmap",

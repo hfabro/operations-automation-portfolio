@@ -146,17 +146,20 @@ const guideFile = join(root, "scripts/demo-guide.js");
 const guideText = readFileSync(guideFile, "utf8");
 for (const signal of [
   "inspection-submitted", "compliance-submitted", "kanban-request-created",
-  "kanban-refill-completed", "pm-submitted", "pm-disposition-recorded", "building-work-requested"
+  "kanban-refill-completed", "pm-submitted", "pm-disposition-recorded"
 ]) {
   if (!guideText.includes(`signal: "${signal}"`)) report(guideFile, `missing confirmed-state guide signal "${signal}"`);
 }
 
-const buildingDemoFile = join(root, "demos/building-operations/demo.js");
-const buildingDemoText = readFileSync(buildingDemoFile, "utf8");
-if (!buildingDemoText.includes("allowedActions")) report(buildingDemoFile, "missing controlled lifecycle transition rules");
-if (!readFileSync(join(root, "demos/building-operations/index.html"), "utf8").includes("data-resolution-note")) {
-  report(join(root, "demos/building-operations/index.html"), "missing verified-resolution note control");
-}
+const buildingDemoFile = join(root, "demos/building-operations/model.js");
+const buildingModel = readFileSync(buildingDemoFile, "utf8");
+for(const contract of ['allowedActions','expectedRevision','expectedStatus','selected(state)','caseId','note.trim().length<8'])
+ if(!buildingModel.includes(contract)) report(buildingDemoFile, 'missing guided lifecycle authority: '+contract);
+const buildingHtml=readFileSync(join(root,'demos/building-operations/index.html'),'utf8');
+for(const required of ['model.js','data-confirmation','data-confirm','data-map','data-queue','data-progress'])
+ if(!buildingHtml.includes(required))report(buildingDemoFile,'missing guided interface contract: '+required);
+for(const retired of ['data-submit-report','data-new-summary','data-resolution-note','scripts/demo-guide.js','data-canvas-app'])
+ if(buildingHtml.includes(retired))report(buildingDemoFile,'retired unrestricted/duplicate interface retained: '+retired);
 
 const contactConfig=readFileSync(join(root,'scripts/site-config.js'),'utf8');
 const contactUrl=contactConfig.match(/linkedInUrl:\s*"(https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]+\/?)"/)?.[1];

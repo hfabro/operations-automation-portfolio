@@ -1,6 +1,6 @@
 # G4A — Guided Building Operations
 
-Status: **planning only; implementation and release not authorized by this document.**
+Status: **bounded implementation authorized by the owner in conversation; draft candidate in progress.** See [G4A state](G4A-STATE.md) for implementation and exact validation evidence. This document does not authorize merge, deployment or G4B.
 
 ## Authority and scope
 
