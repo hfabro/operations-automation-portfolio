@@ -79,7 +79,7 @@ const html = `<!doctype html>
             <p class="showcase-label">Fictional manufacturing enterprise</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
             <p class="enterprise-lead">Take a pump condition through purchasing, verified work and management review. Explore separate facilities and workplace scenarios.</p>
-            <div class="enterprise-actions">${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-button')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
+            <div class="enterprise-actions">${link(executive, 'showcase-button')} ${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
           </div>
           <a class="enterprise-visual" href="${href(hall.link.url)}">
             <img src="../assets/showcase/aster-works.webp" width="880" height="503" alt="Isometric model of the Aster manufacturing hall" fetchpriority="high" decoding="async">
@@ -101,7 +101,6 @@ const html = `<!doctype html>
       <p>Manufacturing hall · Governed handoff. ${link(hallService, 'showcase-link')} to trace a scoped purchase, independent service verification and reconciled evidence.</p>
       <p>Manufacturing hall · Frontline and safety. ${link(hallLadder, 'showcase-link')} to follow a fictional critical finding, returned work and independent verification.</p>
       <p>Manufacturing hall · Supply operations. ${link(hallStock, 'showcase-link')} to trace purchasing, receipt evidence and stock transfer.</p>
-      <p>${link(executive, 'showcase-link')} to inspect decisions, source coverage and scoped measures.</p>
       <p>Independent site study · Physical site unassigned. ${link(industrialStudy, 'showcase-link')} to compare manufacturing capacity, layout constraints and investment.</p>
     </section>
 

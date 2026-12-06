@@ -2,20 +2,11 @@
 
 ## Current state
 
-**Production and candidate.** [Aster Works E1](../aster-enterprise/STATE.md) and Workplace Planning Studio P0 are deployed and verified. S1 is a separate spatial editor increment. Review production availability, release and recovery refs, and pinned dependency advisories before any release.
+Protected main and GitHub Pages are the release authority for repository `1443678560`. The current application baseline is Aster Works E4 at `7dc069d7f5b78398f0de98a109b6130a9ad8cb67`, tree `41dc4b8f5678d6ce919deef26f831e53f5ad2865`. The immediate rollback is its first parent, P2 at `1d8c3e32f161f52160a3af2e46f774c037a203d3`. [E4 production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/59#issuecomment-7447857741)
 
-| Authority | Verified record |
-| --- | --- |
-| Repository and site | `hfabro/operations-automation-portfolio`, ID `1443678560`. [Production site](https://hfabro.github.io/operations-automation-portfolio/) |
-| Last verified application release | `8e6958e6256f93ac26fe693a3df4191b7fdd4242`, tree `97b60bba265d186ebbdaaf1e793edc34fd8ca95b`. [E1 production closeout and acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/51) |
-| Known-good application rollback | `632bc168d35f9a1a206eb39caf3f5aad89efa891`, first parent of E1 and verified P0 release. The [P0 recovery record](https://github.com/hfabro/operations-automation-portfolio/pull/50) retains the earlier first parent. |
-| Production UX and owner acceptance | [Independent audit](https://github.com/hfabro/operations-automation-portfolio/blob/51a1ae7c3f0f524ad7a06eee8e675911381aa840/tools/acceptance-audit/ASSESSMENT.md) and [owner acceptance matrix](https://github.com/hfabro/operations-automation-portfolio/blob/45dca4afab4c1663152168ecd21bb7cacc2d0b41/tools/owner-acceptance/ACCEPTANCE-70e0b7e.md). Signed-in LinkedIn verification is closed. |
-| Deferred positioning findings | PRO-01 and UX-01 remain on the existing design pending observed human evidence. [Executive assessment](https://github.com/hfabro/operations-automation-portfolio/blob/86f92892c0b6268c0f91dc754d0c94305e583e46/tools/executive-positioning/ASSESSMENT.md) |
-| Retention and recovery | [Lifecycle audit](https://github.com/hfabro/operations-automation-portfolio/blob/c237ada2c8be4eb8851b18008a182ea46fb678b5/tools/lifecycle-audit/ASSESSMENT.md) and [exact reference register](https://github.com/hfabro/operations-automation-portfolio/blob/c237ada2c8be4eb8851b18008a182ea46fb678b5/tools/lifecycle-audit/REFERENCES.md). Retirement eligibility requires separate authorization. |
+Use the [portfolio acceptance and maintenance record](PORTFOLIO-ACCEPTANCE.md) for the deployed review, accepted release chain, recovery rehearsal, retained references and remaining limitations. [RELEASE.md](../../RELEASE.md) governs publication and recovery. Exact application approval and manual acceptance limits remain in the release receipts.
 
-Open acceptance items are physical iOS/Android usability and graphics recovery, full native assistive-technology coverage, human participant comprehension, and field performance. Partial Windows Narrator observations and the owner-accepted limits of the scoped confidentiality review are recorded in the owner and release records. Organization-specific denylist clearance and comprehensive secret auditing remain unverified.
-
-Use the release PR and GitHub Pages for the published commit and evidence of any later maintenance release. A documentation-only publication can advance the deployed commit while leaving the verified application files identical.
+Guided examples, captured journal reports, historical public-data analysis and planning scenarios retain their separate source authority. Maintenance is limited to substantiated defects, source and dependency upkeep, and documented acceptance or recovery. Future E4c, E3c and S4b scope stays deferred.
 
 ## Historical development record
 

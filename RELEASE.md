@@ -20,6 +20,8 @@
 
 ## Recovery
 
+The [portfolio acceptance record](tools/redesign/PORTFOLIO-ACCEPTANCE.md#independent-recovery) specifies the stand-alone public clone rehearsal and indexes the accepted release chain. Preserve the exact production and first-parent SHAs in the release receipt.
+
 Start from current remote main on a recovery branch. Identify the specific regression, the release merge to revert and its verified first parent. Prepare and review a normal revert with `git revert -m 1 RELEASE_MERGE_SHA`, replacing the placeholder. With no intervening changes, verify the revert tree against the known-good tree before publication. With intervening changes, review the revert diff and confirm that it preserves unrelated work. A narrowly scoped corrective commit is also an option under the same review and authorization requirements.
 
 Run the applicable checks and use the same authorized release procedure. Verify the recovered deployment SHA, live bytes and smoke routes. The sanitized public root `1d999b64babcafc7829700098b3d83309a732bfc` remains a historical recovery reference. Publish from reviewed public history and retain the originals of all private backups. Restore private backup copies in an isolated location, verify objects and references with `git fsck --full`, and keep historical private content separate from the public release. Some ZIP extractors omit empty `refs/heads` and `refs/tags` directories in bare mirrors. Recreate those empty directories in the extracted copy when necessary.

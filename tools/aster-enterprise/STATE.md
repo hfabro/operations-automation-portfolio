@@ -1,5 +1,7 @@
 # Aster Works E1 state
 
+This is the historical E1 checkpoint. For current production, see the [portfolio release index](../redesign/STATE.md) and [E4 production evidence](E4-STATE.md).
+
 | Authority | Revision |
 | --- | --- |
 | Repository | hfabro/operations-automation-portfolio, ID 1443678560 |
