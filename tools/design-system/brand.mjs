@@ -8,7 +8,7 @@ const end = '/* END portfolio brand */';
 const pattern = /\/\* BEGIN portfolio brand \*\/[\s\S]*?\/\* END portfolio brand \*\//;
 const read = (root, path) => readFileSync(resolve(root, path), 'utf8').replace(/\r\n/g, '\n');
 
-function brand(root) {
+export function brand(root) {
   const tokens = read(root, 'styles.css').match(pattern)?.[0];
   if (!tokens) throw new Error('Missing portfolio brand source in styles.css');
   return tokens;
