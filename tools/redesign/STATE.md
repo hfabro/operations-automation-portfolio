@@ -2,11 +2,24 @@
 
 ## Current state
 
-Protected main and GitHub Pages are the release authority for repository `1443678560`. The current application baseline is Aster Works E4 at `7dc069d7f5b78398f0de98a109b6130a9ad8cb67`, tree `41dc4b8f5678d6ce919deef26f831e53f5ad2865`. The immediate rollback is its first parent, P2 at `1d8c3e32f161f52160a3af2e46f774c037a203d3`. [E4 production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/59#issuecomment-7447857741)
+**CONTROLLED MAINTENANCE** · The expanded roadmap is complete. Protected main and GitHub Pages are the release authority for repository `1443678560`. This record is maintained on `records/portfolio-controlled-maintenance` and linked from the production PR. The record branch does not publish a second release.
 
-Use the [portfolio acceptance and maintenance record](PORTFOLIO-ACCEPTANCE.md) for the deployed review, accepted release chain, recovery rehearsal, retained references and remaining limitations. [RELEASE.md](../../RELEASE.md) governs publication and recovery. Exact application approval and manual acceptance limits remain in the release receipts.
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `0eda9955210a83389aea9206974c3af708ab30e6` |
+| Previously validated integration | `1b54d8a2ecccc643ab134ccc5cd44eaf20ce402a` |
+| Final production merge | `f61ba17908bf02dd6551aead322cbf9254f66fbc` |
+| Production tree | `5f0dfb1c21dc6d1fa871ad3c4e16a7aea0df27ee` |
+| Immediate rollback and first parent | E4 `7dc069d7f5b78398f0de98a109b6130a9ad8cb67` |
+| Verified rollback tree | `41dc4b8f5678d6ce919deef26f831e53f5ad2865` |
 
-Guided examples, captured journal reports, historical public-data analysis and planning scenarios retain their separate source authority. Maintenance is limited to substantiated defects, source and dependency upkeep, and documented acceptance or recovery. Future E4c, E3c and S4b scope stays deferred.
+[Release PR #60](https://github.com/hfabro/operations-automation-portfolio/pull/60) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47606243875) · [Six post-merge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47606244327) · [Prior rollback rehearsal](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448299304)
+
+All 14 affected published files matched the decoded committed bytes. Live Chromium passed Home and Aster Works discovery, the scrolled Home header and anchor, and executive report and download checks at 390 and 1440 CSS px in light and dark. The executive smoke verified six guided sources, 42 exported definitions, scoped $528 settlement, empty-session withholding, and unchanged session storage. Headless and emulated results do not cover physical mobile devices, native assistive technology, representative-user comprehension, field performance or specialist acceptance. The scoped public diff review does not establish comprehensive secret auditing or organization-specific denylist clearance.
+
+Use the [authority and dependency map](../../README.md#source-and-maintenance-map), [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md), and [release and recovery procedure](../../RELEASE.md). Before any recovery, fetch protected main and confirm Pages, the release and the intended first parent. Prepare a normal first-parent revert on an isolated branch and verify the recovered tree before obtaining separate publication authorization.
+
+Keep the sitemap and metadata findings in the [deferred maintenance backlog](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448683896). Preserve the [retention register](https://github.com/hfabro/operations-automation-portfolio/pull/60#issuecomment-7448489617), accepted releases, planning records and recovery sources. Further feature phases, redesign, dependency changes and cleanup remain deferred.
 
 ## Historical development record
 
