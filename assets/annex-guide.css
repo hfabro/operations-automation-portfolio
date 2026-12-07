@@ -27,5 +27,6 @@
 .annex-map div{padding:8px;min-height:78px;border:1px solid var(--annex-line);border-radius:4px;font-size:.84rem}.annex-map div span{display:block;font-size:.76rem}.annex-map [data-selected=true]{border:2px solid var(--annex-accent);background:#eaf3f9}
 .annex-guide dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.4rem;margin:.75rem 0}.annex-guide dt{font-weight:600}.annex-guide dd{margin:0}
 .annex-message{color:var(--annex-fg);padding-top:.7rem;min-height:1.7rem}
-@media(max-width:650px){.annex-layout{grid-template-columns:1fr}.annex-record{border-left:0;padding-left:0}.annex-cases{gap:6px}.annex-guide button.annex-primary{width:100%}.annex-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.annex-layout{grid-template-columns:1fr}.annex-record{border-left:0;padding-left:0}.annex-cases{gap:6px}.annex-guide button.annex-primary{width:100%}.annex-map div{padding:5px;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.annex-guide *{scroll-behavior:auto!important}}
+.annex-error:not([hidden]){margin:.7rem 0 0;border-left:3px solid #9a3827;background:#fff4ef;padding:.65rem;color:#702719;font-weight:600}

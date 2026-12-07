@@ -97,7 +97,7 @@ function renderGuide(s){
  const f=s.fixture,r=s.record,d=s.draft,action=s.action,p=s.pending,location=api.locations.find(l=>l.id===f.location);
  const choose=api.scenarios[s.kind].map(c=>{const rec=api.findRecord(s.session,c.id);return '<button type="button" data-annex-case="'+esc(c.id)+'" aria-pressed="'+(c.id===s.id)+'"'+(p?' disabled':'')+'><strong>'+esc(api.locations.find(l=>l.id===c.location).name)+'</strong><span>'+esc(c.id+' · '+stateLabels[rec.state])+'</span></button>'}).join("");
  const nav=s.kind==="condition"?'<nav class="annex-views" aria-label="Condition views"><button type="button" data-annex-view="observe" data-tab="0" aria-pressed="'+(s.view==="observe")+'"'+(p?' disabled':'')+'>Observation</button><button id="admin" type="button" data-annex-view="review" data-tab="1" aria-pressed="'+(s.view==="review")+'"'+(p?' disabled':'')+'>Review queue</button></nav>':'';
- const map=s.kind==="condition"?'<details class="annex-details"><summary>Conceptual annex map · 12 × 8 m</summary><div class="annex-map" aria-label="Six fictional locations">'+api.locations.map(l=>'<div'+(l.id===f.location?' data-selected="true"':'')+'><strong>'+esc(l.name)+'</strong><span>'+esc(l.id===f.location?'Selected case location':'Conceptual area')+'</span></div>').join("")+'</div><p>Illustrative location partition only, not a surveyed facility or verified travel route.</p></details>':'';
+ const map=s.kind==="condition"?'<details class="annex-details"><summary>Conceptual annex map · 12 × 8 m</summary><div class="annex-map" role="group" aria-label="Six fictional locations">'+api.locations.map(l=>'<div'+(l.id===f.location?' data-selected="true"':'')+'><strong>'+esc(l.name)+'</strong><span>'+esc(l.id===f.location?'Selected case location':'Conceptual area')+'</span></div>').join("")+'</div><p>Illustrative location partition only, not a surveyed facility or verified travel route.</p></details>':'';
  const history='<details class="annex-details"><summary>Case history · '+r.history.length+' recorded '+(r.history.length===1?'event':'events')+'</summary>'+(r.history.length?'<ol>'+r.history.map(h=>'<li><strong>'+esc(roleLabels[h.actor]+' · '+actionLabels[h.action])+'</strong><span>'+esc(evidenceLabels[h.evidence]||h.evidence)+'</span><small>'+esc(stateLabels[h.state])+'</small></li>').join("")+'</ol>':'<p>No committed events yet.</p>')+'</details>';
  let work="";
  if(p){
@@ -116,6 +116,7 @@ function renderGuide(s){
  }else{
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Verified closed in simulation</h3><p>The independent reviewer recorded a clear check. This is not actual equipment clearance or regulatory acceptance.</p></section>';
  }
+ work=work.replace("</section>",'<p class="annex-error" data-annex-error hidden></p></section>'.replace(/\\'/g,"'"));
  return nav+'<div class="annex-layout"><aside class="annex-cases" aria-label="Choose a teaching case"><h2>Choose a case</h2>'+choose+'</aside><article class="annex-record"><div class="annex-kicker">'+esc(s.id+' · '+location.name)+'</div><h2 id="annex-case-title" tabindex="-1">'+esc(stateLabels[r.state])+'</h2><p>'+esc(f.observation)+'</p><p class="annex-owner">Accountable owner: '+esc(r.owner||"Not assigned")+'</p>'+work+map+history+(!p?'<button type="button" data-annex-restart class="annex-secondary">Restart this case</button>':'')+'</article></div>';
 }
 
@@ -128,8 +129,9 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  body.className="annex-content";live.className="annex-message";live.setAttribute("role","status");live.setAttribute("aria-live","polite");live.setAttribute("aria-atomic","true");
  root.replaceChildren(body,live);root.classList.add("annex-guide");root.dataset.annexMounted="true";
  function paint(focus){const s=guide.snapshot();body.innerHTML=renderGuide(s);live.textContent=s.notice;if(focus){const target=body.querySelector(focus);target?.focus({preventScroll:true});if(target)target.scrollIntoView({block:"nearest",behavior:"instant"})}}
- function notify(){live.textContent=guide.snapshot().notice}
+ function notify(){const message=guide.snapshot().notice;live.textContent=message;const error=body.querySelector("[data-annex-error]");if(error){error.textContent=message;error.hidden=false}}
  function route(view,recordHistory){
+  if(!recordHistory&&guide.snapshot().view===view)return;
   guide.setView(view);
   if(recordHistory){const u=new URL(win.location.href);u.hash=view==="review"?"admin":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}
   paint(view==="review"?"#admin":'[data-annex-view="observe"]')
