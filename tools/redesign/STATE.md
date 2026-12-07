@@ -2,35 +2,32 @@
 
 ## Current state
 
-**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION ACCEPTANCE** — PR #66, G4B-02 independent quality assurance requirement lifecycle. Owner accepted the documented PR #65 split-validation exception and authorized this exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+**PRODUCTION DEPLOYED · POST-MERGE ACCEPTANCE IN PROGRESS** — PR #67, independently fictional industrial filtration manufacturer identity, P2 component capacity planning and E4 executive evidence. Exact candidate authorized December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
 | --- | --- |
-| Authorized candidate | `29b37c11e86555bd35fa117a7108efe52f9d73d2` |
-| Validated integration | `89d32dd2ee832230217752aca1c1cbd26f44081c` |
-| Production merge | `699cb70198f010c169de961d12db543548269035` |
-| Accepted candidate and deployed tree | `c48975ab754da9f2002f4d07ee7fd680eb852ce9` |
-| Immediate rollback (first parent) | G4B-01 `00498c5bf6350cd516f851b7009ea5e3ae27e4e4` |
-| Rollback tree | `f20b636a0ebdcd18770de146445f8fcc4359caaa` |
+| Authorized candidate | `293258063c62429e0fd741925e55bca2ddd88a81` |
+| Validated integration | `2d924524a1142e2bdab2c221f94c72628ef1d0ce` |
+| Production merge | `4ffeb2866daa676432a35e99a721d22d03432933` |
+| Accepted candidate and deployed tree | `9a99d4541c89eef1e6affd3ecca0dbdeb3e34ad7` |
+| Immediate rollback (first parent) | G4B-02 `699cb70198f010c169de961d12db543548269035` |
+| Rollback tree | `c48975ab754da9f2002f4d07ee7fd680eb852ce9` |
 
-[Owner authorization and preflight receipt](https://github.com/hfabro/operations-automation-portfolio/pull/66#issuecomment-7496091502) · [Independent acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/66#issuecomment-7496031099) · [Six successful premerge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47914467075) · [Final live-baseline preflight](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47918676031) · [Exact Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47918852104) · [Post-merge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47918853673) · [Live exact-byte and Chromium acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47919016561).
+[Owner authorization](https://github.com/hfabro/operations-automation-portfolio/pull/67#issuecomment-7496898525) · [Independent acceptance](https://github.com/hfabro/operations-automation-portfolio/pull/67#issuecomment-7496812520) · [Six successful premerge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47921124018) · [Returning-cache rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47921018944) · [Final live-baseline preflight](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47924776790) · [Exact Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47924922272) · [Post-merge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47924923522) · [Live exact-byte and browser acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47925145363).
 
-Preflight job 146975445932 passed protected main, exact integration tree, Pages baseline, all six candidate jobs, ten live baseline byte comparisons and immediate rollback. Normal guarded merge verified both parents and exact tree; Pages build, deploy and reporting jobs succeeded. Diagnostic branch diagnostics/g4bqa-release-20261207 at ff0fe3c20b6fb00e89465a50d4276f227e409afd retains read-only final preflight and live verification harness. Live verification job 146976629617 passed initial twelve decoded HTTP byte comparisons and exact deployed checkout; actual public guided assurance browser test and final twelve byte comparisons passed. 
+Preflight job 146997039185 passed protected main, exact integration tree, Pages baseline, six standard jobs, previous release acceptance, cache gate and twenty decoded HTTP baseline byte comparisons. Normal guarded merge verified both parents and exact tree; Pages build, deploy and reporting jobs succeeded. Diagnostic branch diagnostics/p2-release-20261207 at 19a857271bc6c17078fc4c40e1489250ae33505c retains final preflight and read-only live harness. Live job 146998366533 passed initial twenty exact live byte comparisons and remaining live browser acceptance in_progress; no terminal result claimed.
 
-Post-merge CI terminal: all six successful on deployed merge 699cb70198f010c169de961d12db543548269035.
-- Links, policies, metadata, and scripts: success (job 146976057194)
-- Responsive behavior and accessibility: success (job 146976057749)
-- Workflow state, identity, and record integrity: success (job 146976057957)
-- Connected BI contracts and purchasing journey: success (job 146976057995)
-- Compatibility (firefox): success (job 146976058015)
-- Compatibility (webkit): success (job 146976058222)
+Post-merge CI snapshot:
+- Connected BI contracts and purchasing journey: in_progress (job 146997560676)
+- Compatibility (firefox): in_progress (job 146997561068)
+- Workflow state, identity, and record integrity: success (job 146997561100)
+- Responsive behavior and accessibility: in_progress (job 146997561125)
+- Compatibility (webkit): in_progress (job 146997561150)
+- Links, policies, metadata, and scripts: success (job 146997561264)
 
-Live job 146976629617 confirmed 12 decoded byte matches before and after the actual public Chromium journey at four widths and both themes, passing both comparison cases, ownership, confirmation, locked records, restart, archive, isolation, accessibility and missing-source handling. At 390 px opening actions end at 335.109 and 407.063 CSS px. PR #66 closed with all standard gates successful; no new formal exception.
+PR #66 fully accepted, all six post-merge jobs and live verification passed. PR #65 owner accepted documented split-evidence exception, not a waiver of later gates. [Prior accepted release record and rollback chain](https://github.com/hfabro/operations-automation-portfolio/blob/5a9c007b43b68bdeb4568f396786b32ffb2bc85f/tools/redesign/STATE.md#current-state). 
 
-PR #65 exception formally accepted [owner receipt](https://github.com/hfabro/operations-automation-portfolio/pull/65#issuecomment-7496071372). Its standard CI remains formally cancelled (5/6), with all test-stage coverage established on its deployed SHA by the supplemental WebKit run 47916778903. No status was rewritten or future gate waived. Immediate rollback is this verified CMMS release, not G4A. [Prior detailed maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/97e8ab799f8b8928f3eaac62c2869cea3e8c8ce6/tools/redesign/STATE.md#current-state) retains original evidence and G4A rollback chain.
-
-Next increment: [draft PR #67](https://github.com/hfabro/operations-automation-portfolio/pull/67), exact candidate 293258063c62429e0fd741925e55bca2ddd88a81, integration 2d924524a1142e2bdab2c221f94c72628ef1d0ce, tree 9a99d4541c89eef1e6affd3ecca0dbdeb3e34ad7. Base and prospective rollback are the accepted PR #66 merge. Ported 26-path independently validated industry/P2 scope, preserving released QA catalog family in e4-r3-qa. [Returning-cache rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47921018944) passed actual retained Chromium HTTP cache at 390/1440, exact predecessor and candidate pages, versioned ten modules/new CSS, unchanged solver reuse and journal isolation. [PR #67 standard CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47921124018) pending terminal compatibility gates. No PR #67 production authorization. Manufacturing hall and annex remain separate, preserve branches and rollback evidence. No physical-device/native AT, field performance, organization-specific private denylist, legal or actual calibration claims. Retained-cache rehearsal is prepublication only. M4 independent remote recovery remains outstanding. No Codex or Work usage.
-
+Next increment after closure: independent manufacturing hall; reconcile prepared hall source/renderer/catalog/compatibility evidence against this exact production base, preserving P2/e4-r3-qa scope, canonical generation and QA family. Annex remains separate. No new release authorized. Preserve the independent branches and rollback sources. No physical device/native AT, field performance, actual engineering/installation approval, private employer denylist or legal certification claimed. Returning-cache rehearsal was prepublication, not actual retention across the live deployment. M4 independent remote recovery remains outstanding. No Codex/Work usage.
 
 ## Historical development record
 
