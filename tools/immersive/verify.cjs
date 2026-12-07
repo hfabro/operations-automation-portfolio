@@ -279,6 +279,15 @@ async function failureModes(browser) {
   assert.equal(await detect3D(disabled),false);
   assert.equal(await disabled.locator('canvas').count(),0);
   await disabled.close();
+
+  const stale=await browser.newPage();
+  await stale.route(scriptPattern,route=>route.fulfill({contentType:'text/javascript',body:"export const sceneRevision='legacy';export function createScene(host){host.dataset.staleScene='executed';}"}));
+  await stale.goto(target);
+  await activate(stale);
+  assert.equal(await detect3D(stale),false);
+  assert.equal(await stale.locator('#plant-scene').getAttribute('data-stale-scene'),null);
+  assert.match(await stale.locator('#impact-result').textContent(),/34 of 50 kWth/);
+  await stale.close();
 }
 async function discovery(browser) {
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});

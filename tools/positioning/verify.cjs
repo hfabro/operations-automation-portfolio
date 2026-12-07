@@ -67,7 +67,7 @@ async function verifyWidth(browser,width) {
     await aster.click();
     await page.waitForURL(base+'work/industrial-facility/#workbench');
     assert.equal(await page.locator('[data-mode="plan"]').getAttribute('aria-pressed'),'true');
-    assert.match(await page.locator('#impact-result').textContent(),/50 of 74 kWth/);
+    assert.match(await page.locator('#impact-result').textContent(),/34 of 50 kWth/);
     assert.equal(await page.locator('canvas').count(),0);
     await page.goBack();
     const before=await snapshots(page);

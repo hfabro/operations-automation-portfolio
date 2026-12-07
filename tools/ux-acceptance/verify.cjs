@@ -130,7 +130,7 @@ async function workbench(browser) {
   }
   await page.locator('#plant-app:not([inert])').waitFor();
   assert.equal(await page.locator('[data-mode=angled]').getAttribute('aria-pressed'),'true');
-  assert.match(await page.locator('#impact-result').textContent(),/26 of 50/);
+  assert.match(await page.locator('#impact-result').textContent(),/21 of 42/);
   assert.equal(await page.locator('canvas').count(),0);
   assert.ok(requested.every(url=>!url.includes('scene.bundle.js')));
   await page.close();

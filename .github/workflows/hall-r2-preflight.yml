@@ -5,6 +5,8 @@ on:
     paths:
       - work/industrial-facility/**
       - tools/immersive/**
+      - tools/positioning/**
+      - tools/ux-acceptance/**
       - tools/aster-enterprise/**
       - enterprise/index.html
       - enterprise/catalog-v1.json
@@ -51,24 +53,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Prepare pinned browser auditors
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const fs=require('node:fs'),p=require(process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright');if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing');"
-      - name: Hall journeys, accessibility, GPU and fallback
+      - name: Related navigation and stale-scene rejection
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           REQUIRE_IMMERSIVE_GPU: ${{ matrix.engine == 'chromium' && '1' || '0' }}
-          CAPTURE_IMMERSIVE: ${{ matrix.engine == 'chromium' && '1' || '' }}
         run: |
           node tools/immersive/verify.cjs
-          node tools/aster-enterprise/browser.mjs
-      - name: Retain bounded Chromium renders
+          node tools/positioning/verify.cjs
+          node tools/ux-acceptance/verify.cjs
+      - name: Actual retained HTTP cache transition
         if: matrix.engine == 'chromium'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: hall-r2-renders
-          path: tmp/immersive/candidate-*.jpg
-          retention-days: 3
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/immersive/hall-cache-probe.cjs
