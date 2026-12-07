@@ -42,11 +42,12 @@ jobs:
       HOME: /root
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Prepare pinned browser auditors
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const fs=require('node:fs'),p=require(process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright');if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing');"
       - name: Validate P2, executive and enterprise navigation
