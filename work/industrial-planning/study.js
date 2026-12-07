@@ -1,7 +1,7 @@
-import { capacityStudy } from './capacity.js';
-import { areaOpportunity, infrastructure, studyConstraints } from './constraints.js';
-import { compareCashFlow, economicsBasis } from './economics.js';
-import { source, scenarios, sensitivities } from './fixture.js';
+import { capacityStudy } from './capacity.js?v=20261207.p2r2';
+import { areaOpportunity, infrastructure, studyConstraints } from './constraints.js?v=20261207.p2r2';
+import { compareCashFlow, economicsBasis } from './economics.js?v=20261207.p2r2';
+import { source, scenarios, sensitivities } from './fixture.js?v=20261207.p2r2';
 
 const statusOrder = { FAIL:0, UNRESOLVED:1, MODELED_PASS:2, NA:3 };
 
@@ -35,7 +35,8 @@ function screening(scenario, capacity, constraints, area) {
     const physicalChange = ['S04','S05','S06','S08','S09'].includes(scenario.id);
     const serviceChange = ['S06','S08'].includes(scenario.id);
     for (const row of [...constraints.infrastructure.utilities, ...constraints.infrastructure.reviews]) {
-      const applicable = serviceChange || physicalChange && ['access','fire'].includes(row.id);
+      const processChange = ['S01','S03','S09'].includes(scenario.id);
+      const applicable = serviceChange || physicalChange && ['access','fire'].includes(row.id) || processChange && ['dust','fire','air','air-branch'].includes(row.id);
       gates.push({ id:row.id,label:row.label,status:applicable ? 'UNRESOLVED' : 'NA',
         evidence:applicable ? 'Separate change-scope evidence and specialist review are required.' : 'No change in this scope is admitted for this resource.' });
     }
@@ -51,12 +52,12 @@ export function evaluateStudy(settings = {}) {
     Object.keys(settings).some(key => !['sensitivity','delay','setupM4','staggered','warehouseIncrement','panelIncrement'].includes(key))) {
     throw Error('Unsupported study assumptions.');
   }
-  const { sensitivity = 'base', delay = 0, setupM4 = 0, staggered = true, warehouseIncrement = 10, panelIncrement = 50 } = settings;
+  const { sensitivity = 'base', delay = 0, setupM4 = 0, staggered = true, warehouseIncrement = 10, panelIncrement = 35 } = settings;
   const profile = sensitivities.find(row => row.id === sensitivity);
   if (!profile) throw Error('Unknown sensitivity case.');
   const overlay = { demandFactor:profile.demandFactor, rateFactor:profile.rateFactor, setupM4 };
   const baseline = capacityStudy('S00',overlay);
-  const physical = studyConstraints({ demand:baseline.totalDemand, staggered, warehouseIncrement, panelIncrement:50 });
+  const physical = studyConstraints({ demand:baseline.totalDemand, staggered, warehouseIncrement, panelIncrement:35 });
   const alternatives = scenarios.map(scenario => {
     const capacity = scenario.id === 'S00' ? baseline : capacityStudy(scenario.id,overlay);
     const area = areaOpportunity(scenario.id,physical.materials);
@@ -69,7 +70,7 @@ export function evaluateStudy(settings = {}) {
     return { id:scenario.id,label:scenario.label,capacity,area,finances,gates,decision };
   });
   const investigation = alternatives.filter(row=>row.decision === 'INVESTIGATE').sort((a,b)=>b.finances.npvCents-a.finances.npvCents).map(row=>row.id);
-  const infrastructureView = panelIncrement === 50 ? physical.infrastructure : infrastructure(panelIncrement);
+  const infrastructureView = panelIncrement === 35 ? physical.infrastructure : infrastructure(panelIncrement);
   return { source, settings:{ sensitivity, delay, setupM4, staggered, warehouseIncrement, panelIncrement }, profile, baseline,
     alternatives, physical:{ ...physical,infrastructureView }, investigation, approved:false };
 }

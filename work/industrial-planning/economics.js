@@ -1,4 +1,4 @@
-import { products, source } from './fixture.js';
+import { products, source } from './fixture.js?v=20261207.p2r2';
 
 export const economicsBasis = Object.freeze({
   currency: 'USD', horizon: 5, discount: .10, timing: 'Five end-year periods; capital at year zero',

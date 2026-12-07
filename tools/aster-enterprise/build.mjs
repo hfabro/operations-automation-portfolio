@@ -6,7 +6,7 @@ import { catalog } from './catalog.mjs';
 
 const root = new URL('../../', import.meta.url);
 const canonical = 'https://hfabro.github.io/operations-automation-portfolio/enterprise/';
-const description = 'Explore Aster Works, the fictional manufacturing enterprise in David H. Fabro’s portfolio. Trace a governed operations workflow or open site-specific planning tools.';
+const description = 'Explore Aster Works, a fictional industrial air-filtration and dust-collection equipment manufacturer. Trace governed operations and independent planning scenarios.';
 const text = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const href = path => '../' + text(path);
 const link = (entry, css) => `<a class="${css}" href="${href(entry.url)}">${text(entry.label)}</a>`;
@@ -47,7 +47,7 @@ const html = `<!doctype html>
   <meta name="description" content="${text(description)}">
   <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
   <link rel="canonical" href="${canonical}">
-  <meta property="og:title" content="Aster Works · Fictional manufacturing enterprise">
+  <meta property="og:title" content="${text(company.name)} · ${text(company.industry.name)}">
   <meta property="og:description" content="${text(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}">
   <meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -76,9 +76,10 @@ const html = `<!doctype html>
         <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">${text(company.name)}</li></ol></nav>
         <div class="enterprise-intro">
           <div>
-            <p class="showcase-label">Fictional manufacturing enterprise</p>
+            <p class="showcase-label">Fictional industrial equipment manufacturer</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
-            <p class="enterprise-lead">Take a pump condition through purchasing, verified work and management review. Explore separate facilities and workplace scenarios.</p>
+            <p class="enterprise-lead">${text(company.industry.name)}. Follow a governed operations decision from condition to verified work.</p>
+            <p>Illustrative product families: ${text(company.industry.products.join("; "))}.</p>
             <div class="enterprise-actions">${link(executive, 'showcase-button')} ${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
           </div>
           <a class="enterprise-visual" href="${href(hall.link.url)}">
@@ -94,7 +95,7 @@ const html = `<!doctype html>
     </div></nav>
 
     <section class="container enterprise-section" id="sites" aria-labelledby="sites-title">
-      <div class="showcase-heading"><h2 id="sites-title">Sites and workspaces</h2><p>Each site opens its native workspace and retains its own records and measures.</p></div>
+      <div class="showcase-heading"><h2 id="sites-title">Sites and workspaces</h2><p>${text(company.industry.scope)} Each site opens its native workspace and retains its own records and measures.</p></div>
       <ul class="enterprise-sites" aria-label="Site directory">
         ${siteCards}
       </ul>
