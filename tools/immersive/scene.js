@@ -112,62 +112,36 @@ function makeFactory(scene, model) {
     box('wall',x,1.02,-5.18,.14,2.02,5.68);
     box('steel',x,2.05,-5.18,.19,.075,5.68);
   }
-  for (const x of [-6.8,-5.38,-3.96]) {
-    box('teal',x,.54,6.27,1.12,1.03,1.06);
-    box('iron',x,1.07,6.27,1.14,.065,1.09);
-    box('white',x,.71,6.81,.33,.095,.03);
-  }
-  for (const x of [2.66,10.6]) {
-    box('iron',x,.10,-5.7,1.54,.15,1.49);
-    box('panel',x,.53,-5.7,1.42,.77,1.35);
-    box('teal',x,.95,-5.7,1.51,.085,1.44);
-    box('steel',x,.58,-5.01,.47,.065,.045);
-  }
-  for (const x of [3.88,11.58]) {
-    box('steel',x,.51,5.62,1.4,.14,.73);
-    for (const side of [-1,1]) {
-      box('iron',x+side*.47,.26,5.62,.085,.50,.5);
-      box('parcel',x+side*.36,.77,5.65,.45,.35,.39);
-    }
-  }
+  // No decorative production machinery or staging objects outside the admitted asset envelopes.
   for (const x of [1.29,12.34]) for (let z=-6.55;z<.3;z+=1.1) box('yellow',x,.054,z,.068,.012,.55);
   for (const x of [3.54,6.6,9.58]) for (let stripe=0;stripe<5;stripe++) box('white',x+stripe*.16,.06,1.24,.066,.012,.70);
 
-  function console(x,z,height=1.25) {
-    box('iron',x,.14,z,.43,.24,.38);
-    box('steel',x,height/2,z,.15,height,.16);
-    box('panel',x,height,z,.5,.46,.23);
-    box('screen',x,height+.075,z+.122,.33,.17,.024);
-    box('green',x,height+.077,z+.14,.21,.025,.01);
-    drum('red',x-.13,height+.23,z,.074,.10);
-  }
-  function skid(w,d) {
-    box('iron',0,.17,0,w,.26,d);
-    for (const x of [-w*.39,w*.39]) for (const z of [-d*.34,d*.34]) box('rubber',x,.055,z,.25,.11,.23);
-  }
-  function conveyor(x,z,length,width,y) {
-    for (const side of [-1,1]) {
-      box('teal',x,y,z+side*width/2,length,.18,.09);
-      for (const end of [-1,1]) box('steel',x+end*length*.40,y/2,z+side*width*.4,.10,y,.10);
-    }
-    for (let dx=-length/2+.14; dx<length/2; dx+=.128) rod('steel',v(x+dx,y+.03,z-width/2),v(x+dx,y+.03,z+width/2),.077);
-  }
+  // All body meshes are authored in normalized envelope coordinates.
   for (const asset of model.assets) {
     [ox,oy,oz] = asset.at;
     assetId = asset.id;
+    const [w,h,d] = asset.size;
+    const B = (m,x,y,z,sx,sy,sz) => box(m,x*w,y*h,z*d,sx*w,sy*h,sz*d);
+    const D = (m,x,y,z,diam,ht) => drum(m,x*w,y*h,z*d,diam*Math.min(w,d),ht*h);
+    const base = () => B('iron',0,.065,0,.96,.13,.96);
+    const control = (x,z,y=.66) => {
+      B('iron',x,y,z,.14,.25,.09);
+      B('screen',x,y+.035,z+.05,.10,.115,.012);
+      B('green',x-.035,y-.045,z+.05,.018,.027,.012);
+      B('red',x+.035,y-.045,z+.05,.018,.027,.012);
+    };
     switch (asset.shape) {
       case 'chiller':
-        skid(2.94,1.87);
-        box('panel',0,.84,0,2.77,1.24,1.76);
-        box('iron',0,1.49,0,2.81,.12,1.8);
-        for (const x of [-.88,0,.88]) {
-          drum('rubber',x,1.57,0,.7,.08);
-          for (let blade=0; blade<6; blade++) box('steel',x,1.62,0,.59,.025,.072,blade*Math.PI/6);
-          drum('orange',x,1.632,0,.12,.045);
+        base();
+        B('panel',0,.47,0,.94,.68,.91);
+        B('iron',0,.84,0,.95,.08,.92);
+        for (const x of [-.29,0,.29]) {
+          D('rubber',x,.90,0,.34,.035);
+          D('steel',x,.925,0,.27,.022);
+          D('orange',x,.944,0,.055,.022);
+          for(const z of [-.09,0,.09]) B('vents',x,.947,z,.15,.01,.015);
         }
-        for (let y=.43; y<=1.28; y+=.08) box('vents',0,y,.896,2.46,.043,.027);
-        for (const x of [-1.3,.0,1.3]) box('panel',x,.86,.93,.085,1.09,.045);
-        console(-1.57,.56,1.08);
+        for(let y=.23;y<.77;y+=.065)B('vents',0,y,.467,.80,.027,.016);
         break;
       case 'header':
         box('steel',0,-.41,0,.34,.76,.36);
@@ -175,79 +149,90 @@ function makeFactory(scene, model) {
         box('panel',0,-.18,0,.54,.45,.49);
         box('teal',0,-.11,.26,.22,.13,.052);
         break;
-      case 'cnc':
-        skid(3.28,2.08);
-        box('panel',0,1.18,0,3.2,1.95,1.96);
-        box('iron',0,1.89,0,3.25,.14,2.015);
-        box('steel',.07,1.23,1.015,1.92,1.38,.08);
-        for (const x of [-.4,.56]) {
-          box('iron',x,1.29,1.069,.91,1.19,.07);
-          box('glass',x,1.45,1.112,.69,.69,.028);
-          box('frame',x,1.17,1.143,.68,.06,.025);
-          box('white',x+.26,1.17,1.15,.04,.26,.064);
-        }
-        box('teal',0,.5,1.048,3.07,.21,.075);
-        for (let y=.74; y<1.47; y+=.09) box('vents',-1.32,y,1.02,.27,.039,.04);
-        console(1.43,1.14,1.42);
-        drum('green',1.36,2.24,.66,.13,.19);
-        drum('iron',1.36,2.075,.66,.077,.18);
+      case 'laser':
+        base();
+        B('panel',0,.48,0,.95,.70,.90);
+        B('iron',0,.85,0,.97,.09,.92);
+        B('teal',-.13,.30,.463,.61,.10,.028);
+        B('iron',-.13,.56,.464,.61,.39,.03);
+        B('glass',-.13,.59,.482,.54,.28,.019);
+        for(const x of [-.40,-.13,.14])B('frame',x,.59,.494,.014,.29,.01);
+        B('steel',-.13,.39,.485,.54,.025,.018);
+        B('panel',.355,.55,.455,.17,.48,.06);
+        control(.355,.43,.65);
+        for(let y=.24;y<.51;y+=.06)B('vents',.34,y,.492,.12,.022,.012);
+        D('green',.39,.948,-.27,.045,.08);
         break;
-      case 'wash':
-        skid(2.69,1.52);
-        drum('steel',-.48,.96,0,1.15,1.28);
-        part(round,'panel',-.48,1.59,0,1.15,.44,1.15);
-        drum('iron',-.48,1.84,0,.35,.14);
-        for (const y of [.58,1.44]) drum('panel',-.48,y,0,1.19,.053);
-        box('panel',.72,.91,-.18,.83,1.15,.95);
-        box('teal',.72,1.04,.31,.61,.34,.05);
-        box('screen',.72,1.07,.347,.34,.13,.029);
-        for (const x of [.25,.93]) {
-          rod('teal',v(x,.43,.61),v(x,1.65,.61),.13);
-          rod('steel',v(x,1.65,.61),v(-.37,1.65,.61),.13);
-          drum('orange',x,.9,.62,.24,.08);
-        }
+      case 'seam-weld':
+        base();
+        B('iron',-.25,.53,-.13,.27,.82,.64);
+        B('panel',.06,.79,-.13,.70,.20,.63);
+        B('teal',.05,.34,.05,.75,.14,.70);
+        B('steel',.02,.43,.10,.65,.045,.64);
+        B('orange',.06,.65,.04,.21,.16,.32);
+        D('steel',.06,.53,.04,.23,.10);
+        D('steel',.06,.45,.04,.23,.055);
+        B('steel',.09,.49,.27,.39,.025,.20);
+        for(const x of [-.40,.42])B('yellow',x,.52,.39,.025,.86,.035);
+        B('glass',0,.67,-.39,.82,.47,.025);
+        B('yellow',0,.91,.39,.87,.028,.035);
+        control(.34,.30,.69);
         break;
-      case 'line':
-        conveyor(0,-.62,5.98,.85,.72);
-        conveyor(1.85,.55,2.35,.81,.78);
-        box('frame',-1.26,.36,.56,1.52,.58,1.1);
-        drum('iron',-1.26,.72,.58,.78,.17);
-        drum('orange',-1.26,.9,.58,.54,.38);
-        const shoulder = v(-1.26,1.03,.58);
-        const elbow = v(-1.66,1.95,.48);
-        const wrist = v(-.75,2.19,-.28);
-        rod('orange',shoulder,elbow,.34);
-        rod('orange',elbow,wrist,.245);
-        rod('iron',wrist,v(-.73,1.71,-.43),.12);
-        for (const p of [shoulder,elbow,wrist]) part(round,'iron',p.x,p.y,p.z,.34,.28,.31);
-        for (const x of [-2.8,.16]) for (const z of [-1.16,1.24]) {
-          box('yellow',x,.91,z,.069,1.78,.069);
-          box('rubber',x,.064,z,.21,.12,.18);
+      case 'assembly-bench':
+        for(const x of [-.43,.43])for(const z of [-.39,.39])B('frame',x,.25,z,.055,.50,.06);
+        B('steel',0,.53,0,.97,.08,.94);
+        B('teal',0,.23,0,.89,.055,.82);
+        B('iron',0,.82,-.40,.91,.30,.08);
+        B('steel',0,.79,-.31,.91,.045,.21);
+        for(const x of [-.32,-.12,.08,.28]){
+          B('parcel',x,.85,-.31,.16,.09,.14);
+          B('white',x,.86,-.23,.08,.022,.012);
         }
-        for (const z of [-1.16,1.24]) {
-          for (const y of [.28,1.47,1.8]) box('yellow',-1.32,y,z,2.94,.045,.044);
-          for (let x=-2.79; x<.16; x+=.155) box('iron',x,.87,z,.019,1.2,.021);
-        }
-        box('iron',2.4,.6,1.13,.47,.97,.46);
-        console(2.66,1.26,1.22);
-        for (const [x,z] of [[-2.42,-.62],[.76,-.62],[2.07,.5]]) {
-          box('parcel',x,.92,z,.40,.34,.32);
-          box('white',x,1.103,z,.076,.021,.32);
-        }
+        B('frame',-.12,.62,.06,.46,.095,.52);
+        B('white',-.12,.68,.06,.41,.025,.45);
+        for(let x=-.30;x<.09;x+=.039)B('teal',x,.70,.06,.015,.035,.40);
+        B('panel',.29,.66,.08,.27,.16,.40);
+        B('iron',.29,.75,.08,.22,.025,.34);
+        break;
+      case 'thermal-test':
+        base();
+        B('panel',0,.49,0,.94,.75,.91);
+        B('iron',0,.89,0,.95,.09,.92);
+        B('steel',-.14,.53,.463,.62,.62,.03);
+        B('iron',-.14,.57,.480,.51,.42,.02);
+        B('glass',-.14,.57,.492,.43,.34,.012);
+        B('white',.153,.51,.49,.025,.25,.019);
+        B('teal',.32,.50,.463,.23,.61,.035);
+        control(.32,.43,.69);
+        for(let y=.23;y<.48;y+=.06)B('vents',.32,y,.492,.17,.022,.012);
+        D('green',.36,.954,-.22,.046,.06);
         break;
       case 'rack':
-        for (const x of [-2.38,0,2.38]) for (const z of [-.77,.77]) box('teal',x,1.23,z,.11,2.45,.13);
-        for (const y of [.25,1.08,1.92]) {
-          box('orange',0,y,0,4.82,.12,1.67);
-          for (const x of [-1.78,-.63,.57,1.73]) {
-            box('parcel',x,y+.25,0,.81,.37,1.12);
-            box('white',x,y+.44,0,.092,.031,1.12);
+        for(const x of [-.46,0,.46])for(const z of [-.43,.43])B('teal',x,.50,z,.024,.98,.045);
+        for(const y of [.10,.43,.77]){
+          B('orange',0,y,0,.96,.045,.94);
+          for(const x of [-.36,-.12,.12,.36]){
+            B('parcel',x,y+.095,0,.19,.13,.66);
+            B('white',x,y+.11,.34,.09,.027,.012);
           }
         }
         break;
       case 'compressor':
+        base();
+        B('teal',-.11,.43,-.05,.70,.65,.81);
+        for(let y=.24;y<.73;y+=.065)B('iron',-.15,y,.367,.50,.025,.015);
+        D('steel',.335,.51,-.10,.29,.84);
+        D('yellow',.335,.95,-.10,.12,.045);
+        control(.17,.38,.60);
+        break;
       case 'switchgear':
-        extraEquipment(asset.shape, { box, drum, console, skid });
+        base();
+        for(const x of [-.32,0,.32]){
+          B('panel',x,.51,0,.30,.87,.94);
+          B('iron',x,.72,.48,.21,.15,.017);
+          B('green',x-.06,.73,.494,.028,.022,.012);
+          B('steel',x+.105,.43,.486,.018,.12,.016);
+        }
         break;
     }
   }
@@ -265,24 +250,7 @@ function makeFactory(scene, model) {
   return { objects, cylinder, round, solid };
 }
 
-function extraEquipment(shape, { box, drum, console, skid }) {
-  if (shape === 'compressor') {
-    skid(2.3,1.57);
-    box('teal',-.16,.9,-.1,1.83,1.34,1.4);
-    for (let y=.45;y<1.45;y+=.09) box('iron',-.26,y,.62,1.2,.037,.041);
-    drum('steel',.82,1.03,-.28,.59,1.64);
-    drum('yellow',.82,1.884,-.28,.24,.091);
-    console(.77,.68,1.12);
-  } else {
-    skid(2.35,1.08);
-    for (const x of [-.77,0,.77]) {
-      box('panel',x,1.11,0,.73,1.91,1.03);
-      box('iron',x,1.57,.528,.46,.37,.027);
-      box('green',x-.09,1.60,.55,.078,.044,.01);
-      box('steel',x+.23,.92,.54,.042,.23,.06);
-    }
-  }
-}
+export const sceneRevision = 'aster-hall-r2';
 
 export function createScene(host, model, onPick, onLoss) {
   let renderer;
