@@ -1,48 +1,26 @@
-name: G4B-02 independent assurance focused candidate
+name: G4B-02 independent assurance cache rehearsal
 on:
   push:
     branches: [prepare/g4b-compliance-foundation]
 permissions:
   contents: read
 jobs:
-  focused:
+  cache:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact revision and deterministic rules
+      - name: Verify source and prepare pinned browser
         run: |
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD
-          node --test tools/test-compliance-assurance-model.cjs
-          node tools/validate-site.mjs
-      - name: Prepare pinned browser tools
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Verify guided independent assurance
+          git cat-file -e 985652de60675c04316d10f8dfb79d6140d38e94^{commit}
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Rehearse actual returning browser cache
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          BROWSER_ENGINE: ${{ matrix.engine }}
-          G4B_CAPTURE_DIR: ${{ runner.temp }}/g4b-assurance-renders
-        run: node tools/test-compliance-assurance-browser.mjs
-      - name: Retain compact Chromium review evidence
-        if: always() && matrix.engine == 'chromium'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: g4b-assurance-renders
-          path: ${{ runner.temp }}/g4b-assurance-renders/*.png
-          retention-days: 7
-          if-no-files-found: warn
+        run: node tools/guided-experience/G4B-assurance-cache-rehearsal.cjs
