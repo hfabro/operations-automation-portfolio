@@ -109,7 +109,8 @@ async function activate() {
   note('Loading the 3D facility…');
   refresh();
   try {
-    const { createScene } = await loadSceneModule();
+    const { createScene, sceneRevision } = await loadSceneModule();
+    if(sceneRevision!==model.revision) throw Error('Scene/source revision mismatch');
     if (ticket !== attempt) return;
     scene = createScene(sceneHost, model, choose, () => {
       const focused = document.activeElement;

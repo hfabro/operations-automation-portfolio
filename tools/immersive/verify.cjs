@@ -10,9 +10,9 @@ const base = 'http://127.0.0.1:' + port + mount;
 const route = '/work/industrial-facility/';
 const target = base + route;
 const expected = {
-  cooling: [['',0],['machining',50],['packaging',24],['header',74]],
-  air: [['',0],['air-process',26],['air-pack',24],['compressor',50]],
-  power: [['',0],['power-production',81],['power-utilities',33],['switchgear',114]]
+  cooling: [['',0],['fab-cooling',34],['test-cooling',16],['header',50],['source',50]],
+  air: [['',0],['air-process',21],['air-pack',21],['compressor',42]],
+  power: [['',0],['power-production',73],['power-utilities',30],['switchgear',103]]
 };
 
 async function verifyModel() {
@@ -21,7 +21,7 @@ async function verifyModel() {
   const observations = await import('../../work/industrial-facility/evidence.js');
   assert.equal(new Set(m.assets.map(a=>a.id)).size, m.assets.length);
   assert.equal(new Set(m.assets.map(a=>a.tag)).size, m.assets.length);
-  assert.deepEqual(m.crossingElevation, {tray:4,cooling:2.64});
+  assert.deepEqual(m.crossingElevation, {tray:4.1,cooling:2.8});
   for (const asset of m.assets) {
     assert.ok(asset.id.startsWith('aster:') && m.zones.some(zone=>zone.id===asset.zone));
     const [x,y,z]=asset.at;
@@ -29,10 +29,28 @@ async function verifyModel() {
   }
   const [cx,,cz]=m.byId[m.selection.crossing].at;
   const cellRoute=m.evaluate('cooling','').edges.find(e=>e.to===m.selection.cell);
-  assert.ok(cellRoute.points.some(([x,y,z],i)=>i>0 && x>cx && cellRoute.points[i-1][0]<cx && z===cz && y===2.64));
-  assert.ok(m.tray.every(point=>point[0]===cx && point[1]===4));
+  assert.ok(cellRoute.points.some(([x,y,z],i)=>i>0 && x>cx && cellRoute.points[i-1][0]<cx && z===cz && y===2.8));
+  assert.ok(m.tray.every(point=>point[0]===cx && point[1]===4.1));
   assert.ok(m.tray[0][2]<cz && m.tray[1][2]>cz);
-  const toWorld = ([x,y,e])=>[(x-305)/25,e/25,(y-150)/25];
+  assert.equal(m.revision,'aster-hall-r2');
+  const bodies=m.assets.filter(a=>a.size[0]>1);
+  assert.equal(bodies.length,8);
+  const bounds=a=>{const [x,y,z]=a.at,[w,h,d]=a.size;return [x-w/2,z-d/2,x+w/2,z+d/2,y+h];};
+  const overlap=(a,b)=>Math.min(a[2],b[2])>Math.max(a[0],b[0])&&Math.min(a[3],b[3])>Math.max(a[1],b[1]);
+  for(const [index,a] of bodies.entries()){
+    const r=bounds(a),z=m.zones.find(zone=>zone.id===a.zone).bounds;
+    assert.ok(r[0]>=z[0]&&r[1]>=z[1]&&r[2]<=z[2]&&r[3]<=z[3]&&r[4]<=m.site.eave,a.id);
+    assert.ok(bodies.slice(index+1).every(b=>!overlap(r,bounds(b))),a.id);
+    assert.ok(m.aisles.every(aisle=>!overlap(r,aisle)),a.id);
+  }
+  for(const [old,current] of Object.entries(m.assetAliases)){
+    assert.equal(m.resolveAsset(old),current);assert.equal(m.byId[old],undefined);assert.ok(m.byId[current]);
+  }
+  assert.equal(m.resolveAsset('constructor'),null);
+  assert.equal(m.resolveOutage('cooling','machining'),'fab-cooling');
+  assert.equal(m.resolveOutage('air','machining'),'machining');
+  assert.deepEqual([...m.trace(m.evaluate('cooling',''),m.selection.crossing)].sort(),['aster:fab-cooling','aster:header','aster:laser','aster:source']);
+  assert.deepEqual(['','machining','packaging','header'].map(k=>legacy.simulate(k).filter(n=>n.demand&&!n.supplied).reduce((a,n)=>a+n.demand,0)),[0,50,24,74]);
   for (const [service,fixtures] of Object.entries(expected)) {
     const total=fixtures.at(-1)[1];
     for (const [outage,affected] of fixtures) {
@@ -53,9 +71,7 @@ async function verifyModel() {
         for (let index=1;index<load.path.length;index++)
           assert.ok(result.edges.some(edge=>edge.from===load.path[index-1] && edge.to===load.path[index]));
       }
-      if (service==='cooling') for (const node of legacy.simulate(outage).filter(node=>node.upstream)) {
-        assert.deepEqual(result.edges.find(edge=>edge.to==='aster:'+node.id).points,legacy.routeFor(node).map(toWorld));
-      }
+      assert.ok(result.edges.every(edge=>edge.from!==m.selection.crossing));
     }
   }
   assert.equal(m.services.cooling.unit,'kWth');
@@ -64,7 +80,9 @@ async function verifyModel() {
   assert.throws(()=>m.evaluate('floor',''),RangeError);
   assert.throws(()=>m.evaluate('power','machining'),RangeError);
   assert.throws(()=>m.evaluate('constructor',''),RangeError);
-  assert.match(observations.evidenceFor('aster:cell').observation,/4\.9 mm\/s/);
+  assert.match(observations.evidenceFor('aster:laser').observation,/17 L\/min/);
+  assert.equal(observations.evidenceFor('aster:cell'),null);
+  assert.match(observations.evidenceFor('aster:compressor').observation,/94 °C.*90 °C/);
   assert.equal(observations.evidenceFor('aster:stores'),null);
 }
 
@@ -109,15 +127,15 @@ async function checkViews(browser,name,width) {
   const saved=await storage(page);
   console.log(name,width,'default view ready');
   assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
-  assert.equal(requests.filter(url=>url.endsWith('/scene.bundle.js')).length,0);
+  assert.equal(requests.filter(url=>new URL(url).pathname.endsWith('/scene.bundle.js')).length,0);
   if (width<=390) {
     const scenario=page.getByLabel('Hypothetical availability');
     assert.equal(await scenario.count(),1);
     await layer(page,'power').focus();
     await page.keyboard.press('Tab');
     assert.equal(await scenario.evaluate(node=>node===document.activeElement),true);
-    await scenario.selectOption('packaging');
-    assert.match(await page.locator('#impact-result').textContent(),/24 of 74 kWth/);
+    await scenario.selectOption('test-cooling');
+    assert.match(await page.locator('#impact-result').textContent(),/16 of 50 kWth/);
     const [selector,result,map]=await Promise.all(
       ['#outage-choice','#impact-result','#plant-viewport'].map(id=>page.locator(id).boundingBox())
     );
@@ -127,7 +145,7 @@ async function checkViews(browser,name,width) {
   }
   await page.locator('#show-crossing').press('Enter');
   assert.equal(await mode(page,'angled').getAttribute('aria-pressed'),'true');
-  assert.match(await page.locator('#asset-reading').textContent(),/4\.00 m.*2\.64 m.*1\.36 m/);
+  assert.match(await page.locator('#asset-reading').textContent(),/4\.10 m.*2\.80 m.*1\.30 m/);
   await page.goBack();
   assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
   for (const [key,fixtures] of Object.entries(expected)) {
@@ -139,7 +157,8 @@ async function checkViews(browser,name,width) {
   }
   await page.locator('#asset-search').fill('MC-A');
   await page.locator('#asset-search').press('Enter');
-  assert.equal(await page.locator('#asset-choice').inputValue(),'aster:cell');
+  assert.equal(await page.locator('#asset-choice').inputValue(),'aster:laser');
+  assert.match(await page.locator('#hall-migration').innerText(),/not the same asset/);
   assert.match(await page.locator('#asset-reading').textContent(),/Cooling \/ Compressed air \/ Electrical/);
   await page.locator('#asset-evidence summary').press('Enter');
   assert.match(await page.locator('#asset-record').innerText(),/Fictional inspection.*\n.*Condition/s);
@@ -157,12 +176,15 @@ async function checkViews(browser,name,width) {
       assert.ok(Number(await canvas(page).getAttribute('data-triangles'))<45000);
       await capture(page,width,'scene');
       if (name==='chromium') {
+        await layer(page,'floor').click();
+        await page.locator('#asset-choice').selectOption('aster:laser');
+        await camera(page,'focus');
+        await page.locator('#asset-choice').selectOption('aster:thermal-test');
         await canvas(page).scrollIntoViewIfNeeded();
         const bounds=await canvas(page).boundingBox();
-        const x=bounds.x+bounds.width*.64;
-        if (width===390) await page.touchscreen.tap(x,bounds.y+bounds.height*.36);
-        else await page.mouse.click(x,bounds.y+bounds.height*.321);
-        assert.equal(await page.locator('#asset-choice').inputValue(),'aster:cell');
+        const x=bounds.x+bounds.width*.5,y=bounds.y+bounds.height*.5;
+        if(width===390) await page.touchscreen.tap(x,y); else await page.mouse.click(x,y);
+        assert.equal(await page.locator('#asset-choice').inputValue(),'aster:laser');
       }
       for (const action of ['left','higher','in','out','reset']) await camera(page,action);
       await page.locator('#asset-choice').selectOption('aster:crossing');
@@ -170,12 +192,12 @@ async function checkViews(browser,name,width) {
       await page.waitForFunction(()=>[...document.querySelectorAll('.scene-level')].every(label=>!label.hidden));
       await capture(page,width,'crossing');
       await layer(page,'air').click();
-      await page.locator('#asset-choice').selectOption('aster:line');
+      await page.locator('#asset-choice').selectOption('aster:thermal-test');
       await camera(page,'focus');
-      assert.match(await page.locator('#asset-reading').textContent(),/24 Nm³\/h/);
+      assert.match(await page.locator('#asset-reading').textContent(),/6 Nm³\/h/);
       await layer(page,'power').click();
       await page.locator('#outage-choice').selectOption('power-production');
-      assert.match(await page.locator('#asset-reading').textContent(),/28 kW.*Unavailable/);
+      assert.match(await page.locator('#asset-reading').textContent(),/9 kW.*Unavailable/);
       await screen(page);
       await mode(page,'plan').click();
       assert.equal(await page.locator('canvas').count(),0);
@@ -223,10 +245,10 @@ async function failureModes(browser) {
   await activate(page);
   await request;
   await mode(page,'angled').click();
-  const received=page.waitForResponse(res=>res.url().endsWith('/scene.bundle.js'));
+  const received=page.waitForResponse(res=>new URL(res.url()).pathname.endsWith('/scene.bundle.js'));
   release();
   await received;
-  await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/scene.bundle.js')));
+  await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>new URL(r.name).pathname.endsWith('/scene.bundle.js')));
   assert.equal(await page.locator('canvas').count(),0);
   assert.equal(await mode(page,'angled').getAttribute('aria-pressed'),'true');
   await page.close();
@@ -238,8 +260,8 @@ async function failureModes(browser) {
   assert.equal(await detect3D(blocked),false);
   assert.match(await blocked.locator('#plant-message').textContent(),/could not start/);
   assert.equal(await blocked.locator('canvas').count(),0);
-  assert.match(await blocked.locator('#impact-result').textContent(),/50 of 74 kWth/);
-  const retried=blocked.waitForResponse(res=>res.url().endsWith('/scene.bundle.js?retry=1'));
+  assert.match(await blocked.locator('#impact-result').textContent(),/34 of 50 kWth/);
+  const retried=blocked.waitForResponse(res=>new URL(res.url()).pathname.endsWith('/scene.bundle.js')&&new URL(res.url()).searchParams.get('retry')==='1');
   await activate(blocked);
   assert.equal((await retried).ok(),true);
   await detect3D(blocked);
@@ -268,15 +290,26 @@ async function discovery(browser) {
   if (!(await group.evaluate(node=>node.parentElement.open))) await group.tap();
   await page.getByRole('link',{name:'Explore Aster Works'}).tap();
   await page.waitForURL(target+'#workbench');
-  await page.locator('#asset-choice').selectOption('aster:line');
+  await page.locator('#asset-choice').selectOption('aster:thermal-test');
   await page.locator('#asset-evidence summary').tap();
   await page.locator('#asset-record a').tap();
   await page.waitForURL(base+'/demos/cmms-lifecycle/');
+  await page.goto(target+'?asset=aster%3Acell&layer=cooling&outage=machining#workbench');
+  assert.equal(await page.locator('#asset-choice').inputValue(),'aster:laser');
+  assert.equal(await page.locator('#outage-choice').inputValue(),'fab-cooling');
+  assert.match(await page.locator('#hall-migration').innerText(),/navigation only/);
+  await page.reload();
+  assert.equal(await page.locator('#asset-choice').inputValue(),'aster:laser');
+  await page.locator('#asset-choice').selectOption('aster:compressor');
+  assert.ok(new URL(page.url()).searchParams.get('asset')==='aster:compressor');
+  await page.goBack();
+  assert.equal(await page.locator('#asset-choice').inputValue(),'aster:laser');
+  assert.match(await page.locator('#hall-migration').innerText(),/navigation only/);
   await page.close();
 
   const noScript=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:800}});
   await noScript.goto(target);
-  assert.match(await noScript.locator('noscript').innerText(),/0, 50, 24 and 74 kWth/);
+  assert.match(await noScript.locator('noscript').innerText(),/0, 34, 16 and 50 kWth/);
   assert.equal(await noScript.locator('canvas').count(),0);
   assert.ok(await noScript.getByRole('link',{name:'Read the original cooling case'}).isVisible());
   await noScript.close();
@@ -284,7 +317,7 @@ async function discovery(browser) {
 
 (async()=>{
   await verifyModel();
-  console.log('Aster Works model and legacy route equivalence passed');
+  console.log('Independent Aster hall model and unchanged legacy teaching outcomes passed');
   if (process.argv.includes('--model-only')) return;
   const playwright=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{
