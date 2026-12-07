@@ -224,7 +224,7 @@ Demo content is separated into:
 
 The demonstration has no backend and does not submit, transmit, or retain visitor inputs. Refreshing or resetting the page clears the scenario.
 
-The compliance workflow demo adds a second system pattern: a stable requirement master generating unique scheduled occurrences. It validates completion evidence, exception notes, ownership, lifecycle changes, simulated reminders, and audit-history preservation using fully synthetic records.
+The independent compliance workflow demonstrates a fictional reference-instrument quality-assurance requirement, distinct from the historical facilities/EHS case study. A stable master generates a unique occurrence. Native comparison, owner, evidence and tolerance controls determine completion or an unresolved exception; submitted outcomes are locked and reminders are simulated. No accredited calibration, regulatory finding or equipment release is represented. Sources: independent-fixture.js and model.js in demos/compliance-workflow/. The historical demo-data.js is not loaded by the new route.
 
 The digital Kanban demo is a synthetic recreation of an implemented canvas-app pattern. It demonstrates QR route resolution, direct-item and multi-item stock points, a composite open-request key for duplicate prevention, snapshotted request context, a controlled restocker queue, refill completion, and session history. It does not expose source-system data or connect to SharePoint.
 

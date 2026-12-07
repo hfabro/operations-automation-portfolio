@@ -80,13 +80,18 @@ try {
       await page.touchscreen.tap(box.x + box.width - 4, box.y + box.height - 4);
       await page.waitForURL('**/demos/plant-operations-hub/');
     }
-    for (const [slug, nextStep, currentScreen] of [['ladder-inspection', 'inspect', 'identify'], ['compliance-workflow', 'occurrence', 'master']]) {
+    for (const [slug, nextStep, currentScreen] of [['ladder-inspection', 'inspect', 'identify']]) {
       await page.goto(base + '/demos/' + slug + '/');
       const progress = page.locator('.step-indicator');
       assert.match(await progress.evaluate(el => getComputedStyle(el, '::before').content), /Workflow progress/);
       await page.locator(`[data-step-indicator="${nextStep}"]`).click();
       assert.equal(await page.locator(`[data-screen="${currentScreen}"]`).isVisible(), true);
     }
+    await page.goto(base+'/demos/compliance-workflow/');
+    await page.locator('[data-case=pass]').waitFor();
+    const progress=page.locator('[data-progress]');assert.equal(await progress.locator('li').count(),4);assert.equal(await progress.locator('button,a,input,[tabindex]').count(),0);
+    await progress.locator('li').last().click();assert.equal(await page.locator('[data-occurrence-status]').innerText(),'Not generated');
+    assert.match(await progress.locator('[aria-current=step]').innerText(),/Generate\s*Current/);
     await page.goto(base + '/work/');
     await page.locator('.gallery-card .gallery-proof summary').first().click();
     assert.equal(await page.locator('.gallery-card .gallery-proof').first().getAttribute('open'), '');

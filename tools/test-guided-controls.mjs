@@ -18,8 +18,7 @@ try {
   for (const width of [375, 1440]) {
     const page = await browser.newPage({viewport: {width, height: 812}});
     for (const demo of [
-      {slug: 'ladder-inspection', first: '[data-qr-scan]', target: '[data-inspection-form] button[type="submit"]', title: 'Validate and submit'},
-      {slug: 'compliance-workflow', first: '[data-generate]', target: '[data-occurrence-form] button[type="submit"]', title: 'Validate the lifecycle update'}
+      {slug: 'ladder-inspection', first: '[data-qr-scan]', target: '[data-inspection-form] button[type="submit"]', title: 'Validate and submit'}
     ]) {
       await page.goto(`${base}/demos/${demo.slug}/`);
       await page.locator('[data-guide-start]').click();
@@ -52,7 +51,7 @@ try {
     }
     await page.close();
   }
-  console.log('PASS: guided submit controls are focused, visible within device scrollports, and complete both workflows at 375px and 1440px');
+  console.log('PASS: guided submit controls are focused, visible within device scrollports, and complete the ladder workflow at 375px and 1440px; native assurance is exercised by its own browser suite');
 } finally {
   await browser.close();
   if (server) server.kill();

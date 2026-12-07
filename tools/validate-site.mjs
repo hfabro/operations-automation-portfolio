@@ -171,6 +171,11 @@ for(const required of ['model.js?v=','data-confirmation','data-confirm','data-pr
 for(const retired of ['data-canvas-app','data-device-preview','data-task-reading','data-task-status','data-scenario=','scripts/demo-guide.js'])
  if(cmmsHtml.includes(retired))report(cmmsModelFile,'retired CMMS interface: '+retired);
 
+const assurancePath=join(root,'demos/compliance-workflow/model.js'),assuranceModel=readFileSync(assurancePath,'utf8'),assuranceHtml=readFileSync(join(root,'demos/compliance-workflow/index.html'),'utf8');
+for(const signal of ["function preview","function commit","function evaluate","function report","Exception open","simulated reminder queued"])if(!assuranceModel.includes(signal))report(assurancePath,'missing independent assurance authority: '+signal);
+for(const signal of ["independent-fixture.js?v=","model.js?v=","data-comparison","data-confirmation","data-progress","data-history","data-follow-up","id=\"compliance-device\"","id=\"occurrence-notes\"","Not a regulatory requirement"])if(!assuranceHtml.includes(signal))report(assurancePath,'missing assurance interface: '+signal);
+for(const retired of ['data-canvas-app','data-device-preview','data-occurrence-form','scripts/demo-guide.js','scripts/demo-workspace.js','src="demo-data.js'])if(assuranceHtml.includes(retired))report(assurancePath,'retired assurance runtime: '+retired);
+
 const contactConfig=readFileSync(join(root,'scripts/site-config.js'),'utf8');
 const contactUrl=contactConfig.match(/linkedInUrl:\s*"(https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]+\/?)"/)?.[1];
 if(!contactUrl)report(join(root,'scripts/site-config.js'),'missing or invalid LinkedIn contact URL');
