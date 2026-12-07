@@ -1,0 +1,37 @@
+name: G4B-01 missing WebKit policy evidence
+on:
+  push:
+    branches: [diagnostics/g4b-live-20261207]
+    paths: ['.github/workflows/g4b-webkit-tail.yml']
+permissions:
+  contents: read
+jobs:
+  webkit-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: webkit
+      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 00498c5bf6350cd516f851b7009ea5e3ae27e4e4
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Assert exact deployed application tree
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "00498c5bf6350cd516f851b7009ea5e3ae27e4e4"
+          test "$(git rev-parse HEAD^{tree})" = "f20b636a0ebdcd18770de146445f8fcc4359caaa"
+          git rev-parse HEAD HEAD^{tree}
+      - name: Prepare unchanged pinned WebKit and accessibility tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!fs.existsSync(p.webkit.executablePath()))throw Error('Pinned WebKit unavailable');"
+      - name: Run exact outstanding Finance policy review
+        run: node tools/test-bi-policy-review.mjs
