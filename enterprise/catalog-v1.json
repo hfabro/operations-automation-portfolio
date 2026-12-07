@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r2",
+  "revision": "e4-r3",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -956,7 +956,7 @@
       ],
       "scope": "Independent fictional Aster Works study. Physical site unassigned.",
       "scenarios": [
-        "aster-p2-study-r1",
+        "aster-p2-study-r2",
         "p2-representative-week"
       ],
       "grain": "Product-operation, qualified machine-hour, conceptual area or incremental cash-flow year.",
@@ -1440,7 +1440,7 @@
     "label": "Open executive evidence review"
   },
   "industrialStudy": {
-    "source": "aster-p2-study-r1",
+    "source": "aster-p2-study-r2",
     "physicalSite": null,
     "url": "work/industrial-planning/",
     "label": "Open industrial planning"
