@@ -145,12 +145,12 @@ const families = [
     ['Directory and service queues','Leak map and response scenario'],'Directory entry, service request, map cell or leak response step.',
     ['Request state and ownership','Fictional leak coordinates and status'],
     {journals:['demo-memory'],controls:['App directory / admin views','Location selection, triage, response and queue transitions']}),
-  family('training-safety','Toolbox Talks, EHS and compliance',
-    ['scripts/workflow-contracts.js','scripts/workflow-recreations.js','scripts/operations-data.js',portfolioDemo('compliance-workflow')],
-    'Independent safety learning, control and compliance demonstrations without shared staff or schedule.',
-    ['Bilingual Toolbox Talks topic fixtures','EHS control examples','Compliance base and occurrence scenarios'],'Training attempt, EHS record, recurring requirement or occurrence.',
-    ['Three distinct scopes: quiz scores, control exceptions and completion evidence'],
-    {journals:['demo-memory'],controls:['Topic, quiz and snapshot','EHS role and control state','Occurrence ownership, completion and reminder']}),
+  family('training-safety','Toolbox Talks, EHS and independent quality assurance',
+    ['scripts/workflow-contracts.js','scripts/workflow-recreations.js','scripts/operations-data.js','demos/compliance-workflow/independent-fixture.js','demos/compliance-workflow/model.js','demos/compliance-workflow/demo.js'],
+    'Independent safety learning and EHS controls plus an unmapped fictional reference-instrument assurance example; no shared staff, schedule or record.',
+    ['Bilingual Toolbox Talks topic fixtures','EHS control examples','QA reference-instrument comparison cases'],'Training attempt, EHS record, recurring requirement or comparison occurrence.',
+    ['Separate quiz scores, EHS control exceptions and assurance comparison outcomes'],
+    {journals:['demo-memory'],controls:['Topic, quiz and snapshot','EHS role and control state','Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder']}),
   family('ladder','Ladder inspection',[portfolioDemo('ladder-inspection'),'demos/ladder-inspection/demo.js'],
     'Independent synthetic ladder and inspection register. No asset mapping inferred.',
     ['Synthetic LAD-* register'],'Asset, department/month inspection occurrence, defect and disposition.',
@@ -298,7 +298,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r2-qa',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',

@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r1",
+  "revision": "e4-r2-qa",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -639,22 +639,24 @@
     },
     {
       "id": "training-safety",
-      "name": "Toolbox Talks, EHS and compliance",
+      "name": "Toolbox Talks, EHS and independent quality assurance",
       "authority": [
         "scripts/workflow-contracts.js",
         "scripts/workflow-recreations.js",
         "scripts/operations-data.js",
-        "demos/compliance-workflow/demo-data.js"
+        "demos/compliance-workflow/independent-fixture.js",
+        "demos/compliance-workflow/model.js",
+        "demos/compliance-workflow/demo.js"
       ],
-      "scope": "Independent safety learning, control and compliance demonstrations without shared staff or schedule.",
+      "scope": "Independent safety learning and EHS controls plus an unmapped fictional reference-instrument assurance example; no shared staff, schedule or record.",
       "scenarios": [
         "Bilingual Toolbox Talks topic fixtures",
         "EHS control examples",
-        "Compliance base and occurrence scenarios"
+        "QA reference-instrument comparison cases"
       ],
-      "grain": "Training attempt, EHS record, recurring requirement or occurrence.",
+      "grain": "Training attempt, EHS record, recurring requirement or comparison occurrence.",
       "measures": [
-        "Three distinct scopes: quiz scores, control exceptions and completion evidence"
+        "Separate quiz scores, EHS control exceptions and assurance comparison outcomes"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -665,7 +667,7 @@
       "controls": [
         "Topic, quiz and snapshot",
         "EHS role and control state",
-        "Occurrence ownership, completion and reminder"
+        "Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder"
       ]
     },
     {

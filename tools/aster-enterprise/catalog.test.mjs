@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r1']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r2-qa']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   const references = [company, ...sites, ...entities, workflow];
   const familyIds = ids(families);
@@ -63,6 +63,11 @@ test('Version 1 reference identifiers, source authority, relationships and journ
   }
   assert.equal(families.find(family => family.id === 'p2p-research').mapping, 'external-research');
   assert.deepEqual(families.find(family => family.id === 'enterprise').journals, []);
+  const qa=families.find(family=>family.id==='training-safety');
+  assert.equal(qa.siteId,null);assert.equal(qa.mapping,'unmapped');assert.deepEqual(qa.journals,['demo-memory']);
+  assert.ok(qa.authority.includes('demos/compliance-workflow/independent-fixture.js'));
+  assert.ok(qa.authority.includes('demos/compliance-workflow/model.js'));
+  assert.ok(!qa.authority.includes('demos/compliance-workflow/demo-data.js'));
   assert.equal(workflow.siteId, 'aster-enterprise:lakeside');
   assert.ok(workflow.steps.every(step => Object.hasOwn(catalog.levels, step.level)));
 });
