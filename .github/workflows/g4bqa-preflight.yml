@@ -1,0 +1,23 @@
+name: G4B-02 final release preflight
+on:
+  push:
+    branches: [diagnostics/g4bqa-release-20261207]
+    paths: ['.github/workflows/g4bqa-preflight.yml','tools/guided-experience/g4bqa-preflight.cjs']
+permissions:
+  contents: read
+  pages: read
+  pull-requests: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check exact candidate, protected main, six jobs, Pages and live baseline bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/guided-experience/g4bqa-preflight.cjs
