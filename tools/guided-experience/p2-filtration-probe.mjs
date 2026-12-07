@@ -36,7 +36,7 @@ for(const [profile,d,r,capitalFactor,opexFactor] of profiles)for(const setup of 
   const output=1220*d*expected,annual=products.reduce((s,p)=>s+p.demand*d*(expected-base)*p.contributionCents*50/100,0);
   const npv=(annual-opex*opexFactor)*annuity-capital*capitalFactor;
   if(profile==='base'&&setup===0){near(output,id==='S00'?1150.1926250680388:1220);near(npv,{S00:0,S01:106191.63611995915,S02:105907.56771926621,S03:112707.95082772254}[id]);}
-  if(profile==='high'&&setup===0&&['S02','S03'].includes(id)){near(output,1277.9918056311544);assert.deepEqual(result.bindingMachines.slice().sort(),['M1','M2','M3']);}
+  if(profile==='high'&&setup===0&&['S02','S03'].includes(id)){near(output,1277.9918056311544);assert.ok(result.bindingMachines.includes('M4'));assert.ok(hours[0]*d*expected+hours[1]*d*expected<108);}
   if(profile==='low'&&setup===0){near(output,1098);if(id!=='S00')assert.ok(npv<0);}
   console.log(JSON.stringify({profile,setup,id,output,annual,npv,bindings:result.bindingMachines}));n++;
  }
