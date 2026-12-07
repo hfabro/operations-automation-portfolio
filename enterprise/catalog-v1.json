@@ -1,11 +1,21 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r1",
+  "revision": "e4-r2",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
-    "kind": "fictional-manufacturer"
+    "kind": "fictional-manufacturer",
+    "industry": {
+      "name": "Industrial air filtration and dust collection",
+      "products": [
+        "Filter-media cassettes and replacement kits",
+        "Fabricated enclosure panels and housings",
+        "Duct transition modules",
+        "Industrial collection assemblies"
+      ],
+      "scope": "Fictional company context only; site equipment, process models and independent demonstrations retain their declared source scopes."
+    }
   },
   "sites": [
     {
