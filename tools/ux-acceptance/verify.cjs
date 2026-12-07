@@ -8,7 +8,7 @@ const mount = '/operations-automation-portfolio';
 const base = 'http://127.0.0.1:' + port + mount;
 const hub = base + '/demos/plant-operations-hub/';
 const entries = [
-  ['facility-leaks','admin','Facilities queue','Open Facility Leaks','Report a leak'],
+  ['facility-leaks','admin','Review queue','Awaiting owner','Observation'],
   ['toolbox-talks','admin','Completion administration','LEARNING COMPLETION','Materials & quiz'],
   ['ehs-control','report','Management snapshot','REQUIREMENT MANAGEMENT','Calendar']
 ];
@@ -52,9 +52,9 @@ async function navigation(browser,action) {
     await page.goForward({waitUntil:'domcontentloaded'});
     await page.waitForURL(url);
     // A restored document may preserve the page rather than initialize it again.
-    assert.equal(await page.locator('#'+id).getAttribute('aria-pressed'),'true');
+    await page.locator('#'+id+'[aria-pressed=true]').waitFor();
     await page.goto(app);
-    assert.equal(await page.getByRole('button',{name:standard,exact:true}).getAttribute('aria-pressed'),'true');
+    await page.getByRole('button',{name:standard,exact:true}).and(page.locator('[aria-pressed=true]')).waitFor();
     await page.evaluate(hash=>{location.hash=hash;},id);
     await landing(page,id,label,content);
     await page.goBack();
