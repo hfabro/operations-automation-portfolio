@@ -10,19 +10,19 @@ const machine = (id, hours, setup = 0) => ({ id, hours, setup });
 
 test('Yield-aware workloads and the independent finishing cut reconcile', () => {
   const base = capacityStudy();
-  const expected = [53.45332943340667, 51.28534125485698, 38.13160453942352, 31.277571634714494];
+  const expected = [49.8854848699271, 52.72290871182113, 38.18490837341436, 27.123327073075817];
   base.stages.forEach((entry, index) => near(entry.required, expected[index], 1e-10));
-  near(base.required, 174.14784686240165, 1e-10);
+  near(base.required, 167.9166290282384, 1e-10);
   assert.equal(base.totalMachineHours, 216);
-  assert.equal(base.totalDemand, 1530);
-  near(base.demandDensity, .6375, 1e-12);
+  assert.equal(base.totalDemand, 1220);
+  near(base.demandDensity, 1220/3024, 1e-12);
   near(base.fraction, 36 / expected[2], 1e-11);
-  near(base.totalOutput, 1444.471080230937);
+  near(base.totalOutput, 1150.1926250680388);
   assert.ok(base.fraction <= 36 / expected[2] + 1e-14);
   assert.deepEqual(base.bindingMachines, ['M4']);
   assert.deepEqual(base.bindingTasks.slice().sort(), ['A-O3','B-O3','C-O3']);
   assert.deepEqual(base.productOutput.map(row => row.id), ['A','B','C']);
-  near(base.tasks.find(row => row.id === 'A-O1').requiredUnits, 600 / (.99 * .98 * .99 * .99), 1e-10);
+  near(base.tasks.find(row => row.id === 'A-O1').requiredUnits, 520 / (.995 * .985 * .99 * .995), 1e-10);
   near(base.loads.find(row => row.id === 'M4').allocated, 36);
 });
 
@@ -35,7 +35,7 @@ test('Every scenario conserves available and allocated hours with valid qualifie
       assert.ok(rows.every(row => task.qualified.includes(row.machine)));
     }
     for (const row of result.loads) assert.ok(row.allocated <= row.available + reconciliationTolerance);
-    const expected = ['S01','S02','S03','S07','S09'].includes(id) ? 1530 : 1444.471080230937;
+    const expected = ['S01','S02','S03','S07','S09'].includes(id) ? 1220 : 1150.1926250680388;
     near(result.totalOutput, expected);
   }
   const trial = capacityStudy('S03');
@@ -45,15 +45,19 @@ test('Every scenario conserves available and allocated hours with valid qualifie
 });
 
 test('Finishing rate, cycle reduction, setup and high-demand migration have distinct effects', () => {
-  near(capacityStudy('S01').stages[2].required, 34.66509503583956, 1e-10);
-  near(capacityStudy('S01', { rateFactor: 1 / .9 }).stages[2].required, 34.31844408548117, 1e-10);
+  near(capacityStudy('S01').stages[2].required, 34.713553066740324, 1e-10);
+  near(capacityStudy('S01', { rateFactor: 1 / .9 }).stages[2].required, 34.36641753607292, 1e-10);
   assert.equal(capacityStudy('S02').loads.find(row => row.id === 'M4').available, 40);
   const high = capacityStudy('S01', { demandFactor: 1.1 });
-  near(high.totalOutput, 1577.64079794184);
-  near(high.shortfall, 105.35920205816);
-  assert.deepEqual(high.bindingMachines.slice().sort(), ['M1','M2','M3']);
-  assert.ok(high.bindingTasks.every(id => /-O[12]$/.test(id)));
-  near(high.groupLoads.find(row => row.group === 'WC-A').allocated, 108);
+  near(high.totalOutput, 1265.2118875748426);
+  near(high.shortfall, 76.78811242515725);
+  assert.deepEqual(high.bindingMachines, ['M4']);
+  assert.ok(high.bindingTasks.every(id => /-O3$/.test(id)));
+  near(high.groupLoads.find(row => row.group === 'WC-A').allocated, 106.41095026605416);
+  const added=capacityStudy('S07',{demandFactor:1.1});
+  near(added.totalOutput,1284.1054752019545);
+  assert.deepEqual(added.bindingMachines.slice().sort(),['M1','M2','M3']);
+  near(added.groupLoads.find(row=>row.group==='WC-A').allocated,108);
   assert.ok(capacityStudy('S01', { setupM4: 3 }).shortfall > 0);
   assert.equal(capacityStudy('S00', { demandFactor: 0 }).status, 'NO_DEMAND');
 });
