@@ -1,27 +1,59 @@
+/* Guided spatial response over the native seven-record fixture. */
 (function(){
-  "use strict";
-  var source=window.BUILDING_OPERATIONS_DATA;if(!source)return;
-  var original=source.reports.map(function(item){return Object.assign({},item);});
-  var state={view:"building",type:"all",status:"open",selectedId:source.reports[0].id,reports:original.map(function(item){return Object.assign({},item);}),sequence:300};
-  function escapeHtml(value){return String(value).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-  function view(){return source.views.find(function(item){return item.id===state.view;})||source.views[0];}
-  function visible(){return state.reports.filter(function(item){return item.view===state.view&&(state.type==="all"||item.type===state.type)&&(state.status==="all"||item.status!=="Resolved");});}
-  function selected(){var list=visible();return state.reports.find(function(item){return item.id===state.selectedId;})||list[0]||state.reports.find(function(item){return item.view===state.view;})||state.reports[0];}
-  function setup(){
-    document.querySelector("[data-view-controls]").innerHTML=source.views.map(function(item){return'<button type="button" data-view="'+item.id+'" aria-pressed="'+String(item.id===state.view)+'">'+escapeHtml(item.label)+"</button>";}).join("");
-    document.querySelector("[data-type-filter]").insertAdjacentHTML("beforeend",source.reportTypes.map(function(type){return'<option value="'+type+'">'+type+"</option>";}).join(""));
-    document.querySelector("[data-new-type]").innerHTML=source.reportTypes.map(function(type){return'<option value="'+type+'">'+type+"</option>";}).join("");
-    bind();renderArchitecture();render();
-  }
-  function bind(){
-    document.querySelectorAll("[data-view]").forEach(function(button){button.addEventListener("click",function(){state.view=button.getAttribute("data-view");state.selectedId="";document.querySelectorAll("[data-view]").forEach(function(item){item.setAttribute("aria-pressed",String(item===button));});render();});});
-    document.querySelector("[data-type-filter]").addEventListener("change",function(event){state.type=event.target.value;state.selectedId="";render();});
-    document.querySelector("[data-status-filter]").addEventListener("change",function(event){state.status=event.target.value;state.selectedId="";render();});
-    document.querySelector("[data-reset]").addEventListener("click",function(){state.reports=original.map(function(item){return Object.assign({},item);});state.view="building";state.type="all";state.status="open";state.selectedId=state.reports[0].id;document.querySelector("[data-type-filter]").value="all";document.querySelector("[data-status-filter]").value="open";document.querySelectorAll("[data-view]").forEach(function(item){item.setAttribute("aria-pressed",String(item.getAttribute("data-view")==="building"));});document.querySelector("[data-action-message]").textContent="Scenario reset.";render();});
-    document.querySelectorAll("[data-action]").forEach(function(button){button.addEventListener("click",function(){updateStatus(button.getAttribute("data-action"));});});
-    document.querySelector("[data-submit-report]").addEventListener("click",createReport);
-  }
-  function render(){var currentView=view();var list=visible();if(!state.selectedId&&list[0])state.selectedId=list[0].id;document.querySelector("[data-map-title]").textContent=currentView.title;document.querySelector("[data-map-subtitle]").textContent=currentView.subtitle;document.querySelector("[data-kpi-view]").textContent=currentView.label;renderZones(currentView);renderKpis();renderMarkers(list);renderQueue(list);renderDetail();renderReportZones(currentView);}
+ 'use strict';
+ const source=window.BUILDING_OPERATIONS_DATA,M=window.BuildingOperationsModel;
+ if(!source||!M){document.querySelector('[data-action-message]').textContent='Scenario source is unavailable. No decisions can be recorded. Reload when the local source is available.';return;}
+ let state=M.create(source.reports),pending=null;
+ const $=selector=>document.querySelector(selector),dialog=$('[data-confirmation]');
+ const escapeHtml=value=>String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const message=text=>{$('[data-action-message]').textContent=text;};
+ function facts(item){return item.id+' · '+item.zone+' / '+item.asset+' · '+item.severity+' priority · '+item.owner+' · '+item.status;}
+ function select(id,origin){const markers=origin.closest('[data-markers]');state=M.inspect(state,id);message('');render();const target=$(markers?'[data-markers] [data-select="'+id+'"]':'[data-queue] [data-select="'+id+'"]');target?.focus({preventScroll:true});}
+ function choose(id){try{state=M.choose(state,id);message('');render();}catch(error){message(error.message);}}
+ function render(){
+  const item=M.selected(state),record=state.reports.find(r=>r.id===state.caseId),list=M.visible(state),metrics=M.metrics(state);
+  const view=source.views.find(v=>v.id===state.view);
+  $('[data-map-title]').textContent=view.title;$('[data-map-subtitle]').textContent=view.subtitle;
+  $('[data-zones]').innerHTML=state.view==='machine'?machinePlan():buildingPlan();
+  $('[data-markers]').innerHTML=list.map(r=>'<button type="button" class="report-marker severity-'+r.severity+'" style="left:'+r.x+'%;top:'+r.y+'%" data-select="'+r.id+'" aria-label="'+escapeHtml(facts(r))+'" aria-current="'+(r.id===state.selectedId)+'"></button>').join('');
+  $('[data-queue]').innerHTML=list.length?list.map(r=>'<button type="button" class="queue-item" data-select="'+r.id+'" aria-current="'+(r.id===state.selectedId)+'"><div><strong>'+escapeHtml(r.id+' · '+r.summary)+'</strong><small>'+escapeHtml(facts(r))+'</small></div></button>').join(''):'<p class="empty-state">No records match these filters. Return to the guided case to continue.</p>';
+  const map=$('[data-map]'),canvas=map.querySelector('.cad-canvas');if(item)map.scrollLeft=item.x/100*canvas.clientWidth-map.clientWidth/2;
+  document.querySelectorAll('[data-select]').forEach(button=>button.addEventListener('click',()=>select(button.dataset.select,button)));
+  $('[data-queue-count]').textContent=list.length+' shown';
+  for(const name of ['active','priority','work'])$('[data-kpi-'+name+']').textContent=metrics[name];
+  $('[data-kpi-view]').textContent=view.label;
+  $('[data-detail-id]').textContent=item?facts(item):'No eligible record selected';
+  $('[data-detail-summary]').textContent=item?item.summary:'Choose a visible marker or queue record for read-only inspection.';
+  $('[data-detail-text]').textContent=item?item.detail:'';
+  $('[data-detail-note]').textContent=item?.verificationNote||'';
+  const eligible=item&&item.id===state.caseId;
+  const resolved=record?.status==='Resolved';
+  $('.bo-metrics').hidden=!record;$('.bo-scope').hidden=!record;
+  $('[data-step-context]').textContent=record?'Guided case '+record.id+' · Simulated owner: '+record.owner:'Two predefined fictional cases';
+  $('[data-step-heading]').textContent=!record?'Choose a condition to review':resolved?'Verified synthetic closure':!eligible?'Guided case is outside the current selection':record.status==='Open'?'Acknowledge the condition':record.status==='Acknowledged'?'Request corrective work':'Review the modeled follow-up';
+  $('[data-case-facts]').textContent=record?facts(record):'Building: AHU-02 · Machine: PKG-04-SL. Both begin as high-priority open observations.';
+  $('[data-case-condition]').textContent=record?record.summary:'';
+  $('[data-step-copy]').textContent=!record?'Choose a case, inspect its schematic and review one decision at a time.':resolved?'The case is resolved with a retained verification note. This is a scenario outcome, not a real inspection or equipment command.':!eligible?'No action can target a hidden or different record. Return to the guided case to restore its view and selection.':record.status==='Open'?record.detail:record.status==='Acknowledged'?'Record a Work requested state for '+record.owner+'. This does not create a CMMS transaction or actuate equipment.':'Scenario verification evidence: '+M.verificationNote+' This supplied note is fictional, not a real inspection result.';
+  $('[data-guided-note]').textContent=resolved?record.verificationNote:'';
+  const host=$('[data-step-actions]');host.replaceChildren();
+  function button(label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);host.append(b);return b;}
+  if(!record)M.cases.forEach(id=>button(id==='OPS-1042'?'Review Building · AHU-02':'Review Machine · PKG-04-SL',()=>choose(id)));
+  else if(!eligible&&!resolved)button('Return to guided case',()=>choose(state.caseId));
+  else if(!resolved){const action=record.status==='Open'?'acknowledge':record.status==='Acknowledged'?'work':'resolve';const b=button({acknowledge:'Review acknowledgment',work:'Review work request',resolve:'Review verification'}[action],()=>begin(action,b));b.dataset.action=action;}
+  $('[data-progress]').replaceChildren(...['Acknowledge','Request work','Verify closure'].map((name,i)=>{const li=document.createElement('li');const step=!record?0:record.status==='Open'?0:record.status==='Acknowledged'?1:record.status==='Work requested'?2:3;li.textContent=name+' · '+(i<step?'Complete':i===step?'Current':'Upcoming');if(i===step)li.setAttribute('aria-current','step');return li;}));
+  $('[data-history]').textContent=state.history.filter(r=>r.id===state.caseId).map(r=>r.status).join(' → ')||'No confirmed lifecycle decisions.';
+  $('[data-case-switch]').hidden=!record;
+  $('[data-view-filter]').value=state.view;$('[data-type-filter]').value=state.type;$('[data-status-filter]').value=state.status;
+ }
+ function begin(action,trigger){try{const command=M.preview(state,state.caseId,action,M.verificationNote);pending={command,trigger};$('[data-confirm-title]').textContent='Confirm '+({acknowledge:'acknowledgment',work:'work request',resolve:'synthetic verification'}[action]);$('[data-confirm-copy]').textContent=facts(M.selected(state))+' → '+({acknowledge:'Acknowledged',work:'Work requested',resolve:'Resolved'}[action])+'. '+(action==='resolve'?M.verificationNote:'Only this selected case will change.');$('[data-confirm-message]').textContent='';dialog.showModal();}catch(error){message('Decision held. '+error.message);}}
+ function cancel(){const trigger=pending?.trigger;pending=null;if(trigger?.isConnected)trigger.focus();}
+ $('[data-cancel]').addEventListener('click',()=>{dialog.close();cancel();});dialog.addEventListener('cancel',cancel);
+ $('[data-confirm]').addEventListener('click',()=>{if(!pending||!dialog.open)return;try{state=M.commit(state,pending.command);pending=null;dialog.close();message('');render();$('[data-step-heading]').focus({preventScroll:true});$('[data-step-heading]').scrollIntoView({block:'nearest'});}catch(error){$('[data-confirm-message]').textContent='Decision held. '+error.message;}});
+ for(const name of ['view','type','status'])$('[data-'+name+'-filter]').addEventListener('change',()=>{state=M.filter(state,$('[data-view-filter]').value,$('[data-type-filter]').value,$('[data-status-filter]').value);message('Inspection filters changed. Confirmed records are preserved.');render();});
+ M.cases.forEach(id=>{const b=document.createElement('button');b.type='button';b.textContent=id==='OPS-1042'?'Building · AHU-02':'Machine · PKG-04-SL';b.addEventListener('click',()=>choose(id));$('[data-case-switch]').append(b);});
+ $('[data-demo-restart]').disabled=false;$('[data-demo-restart]').addEventListener('click',()=>{const revision=state.revision;if(!window.confirm('Restart the current guided case? Its in-memory lifecycle changes will be cleared; other records are preserved.'))return;try{state=M.restart(state,source.reports,revision);message('Current case restarted. Other records preserved.');render();}catch(error){message('Restart held. '+error.message);}});
+ $('[data-architecture]').innerHTML=source.architecture.map(r=>'<p><strong>'+escapeHtml(r.name)+'</strong> · '+escapeHtml(r.detail)+'</p>').join('');
+ render();
   function buildingPlan(){return[
     '<svg class="cad-plan" viewBox="0 0 1000 560" role="img" aria-label="Synthetic CAD-style building schematic">',
     '<g class="cad-grid-reference"><text x="112" y="31">01</text><text x="342" y="31">02</text><text x="565" y="31">03</text><text x="815" y="31">04</text><text x="24" y="145">A</text><text x="24" y="255">B</text><text x="24" y="365">C</text><text x="24" y="475">D</text></g>',
@@ -53,16 +85,5 @@
     '<g class="cad-north"><path d="M951 86V142M951 86L940 105M951 86L962 105"/><text x="945" y="76">N</text></g>',
     '</svg>'
   ].join("");}
-  function renderZones(currentView){document.querySelector("[data-zones]").innerHTML=currentView.id==="machine"?machinePlan():buildingPlan();}
-  function renderKpis(){var scoped=state.reports.filter(function(item){return item.view===state.view;});document.querySelector("[data-kpi-active]").textContent=scoped.filter(function(item){return item.status!=="Resolved";}).length;document.querySelector("[data-kpi-priority]").textContent=scoped.filter(function(item){return item.status!=="Resolved"&&(item.severity==="critical"||item.severity==="high");}).length;document.querySelector("[data-kpi-work]").textContent=scoped.filter(function(item){return item.status==="Work requested";}).length;}
-  function renderMarkers(list){var container=document.querySelector("[data-markers]");container.innerHTML=list.map(function(item){return'<button type="button" class="report-marker severity-'+item.severity+'" style="left:'+item.x+'%;top:'+item.y+'%" data-select="'+item.id+'" aria-label="'+escapeHtml(item.id+", "+item.summary)+'" aria-current="'+String(item.id===state.selectedId)+'"></button>';}).join("");bindSelections(container);}
-  function renderQueue(list){document.querySelector("[data-queue-count]").textContent=list.length+" shown";var container=document.querySelector("[data-queue]");container.innerHTML=list.length?list.map(function(item){return'<button type="button" class="queue-item" data-select="'+item.id+'" aria-current="'+String(item.id===state.selectedId)+'"><i class="severity-'+item.severity+'"></i><div><strong>'+escapeHtml(item.summary)+'</strong><small>'+escapeHtml(item.zone+" · "+item.asset+" · "+item.status)+'</small></div><b>'+escapeHtml(item.age)+'</b></button>';}).join(""):'<div class="empty-state">No reports match the current filters.</div>';bindSelections(container);}
-  function bindSelections(container){container.querySelectorAll("[data-select]").forEach(function(button){button.addEventListener("click",function(){state.selectedId=button.getAttribute("data-select");document.querySelector("[data-action-message]").textContent="";render();});});}
-  function allowedActions(item){return item.status==="Open"?["acknowledge","work"]:item.status==="Acknowledged"?["work"]:item.status==="Work requested"?["resolve"]:[];}
-  function renderDetail(){var item=selected();if(!item)return;state.selectedId=item.id;document.querySelector("[data-detail-id]").textContent=item.id+" · "+item.age;document.querySelector("[data-detail-summary]").textContent=item.summary;document.querySelector("[data-detail-severity]").textContent=item.severity;document.querySelector("[data-detail-severity]").className="severity-"+item.severity;document.querySelector("[data-detail-location]").textContent=item.zone+" / "+item.asset;document.querySelector("[data-detail-type]").textContent=item.type;document.querySelector("[data-detail-status]").textContent=item.status;document.querySelector("[data-detail-owner]").textContent=item.owner;document.querySelector("[data-detail-text]").textContent=item.detail;var resolutionField=document.querySelector("[data-resolution-field]");var resolutionNote=document.querySelector("[data-resolution-note]");resolutionField.hidden=item.status!=="Work requested";resolutionNote.value=item.verificationNote||"";var allowed=allowedActions(item);document.querySelectorAll("[data-action]").forEach(function(button){button.disabled=allowed.indexOf(button.getAttribute("data-action"))===-1;});}
-  function updateStatus(action){var item=selected();if(!item)return;var allowed=allowedActions(item);var message=document.querySelector("[data-action-message]");if(allowed.indexOf(action)===-1){message.textContent="Transition blocked: "+item.status+" cannot move through that action.";return;}var next={acknowledge:"Acknowledged",work:"Work requested",resolve:"Resolved"}[action];if(action==="resolve"){var note=document.querySelector("[data-resolution-note]").value.trim();if(note.length<8){message.textContent="Add a verification note before resolving this condition.";document.querySelector("[data-resolution-note]").focus();return;}item.verificationNote=note;}item.status=next;message.textContent=item.id+" updated to "+next+" in this synthetic session.";render();if(action==="work")document.dispatchEvent(new CustomEvent("demo:state",{detail:{signal:"building-work-requested"}}));}
-  function renderReportZones(currentView){var select=document.querySelector("[data-new-zone]");var previous=select.value;select.innerHTML=currentView.zones.map(function(zone){return'<option value="'+escapeHtml(zone)+'">'+escapeHtml(zone)+"</option>";}).join("");if(currentView.zones.indexOf(previous)>-1)select.value=previous;}
-  function createReport(){var summary=document.querySelector("[data-new-summary]").value.trim()||"Modeled observation requires review";var severity=document.querySelector("[data-new-severity]").value;state.sequence+=1;var item={id:(state.view==="building"?"OPS-":"MCH-")+state.sequence,view:state.view,zone:document.querySelector("[data-new-zone]").value,asset:state.view==="building"?"Synthetic location":"Synthetic asset",type:document.querySelector("[data-new-type]").value,severity:severity,status:"Open",x:26+(state.sequence%5)*12,y:24+(state.sequence%4)*15,age:"just now",owner:severity==="critical"?"Operations / EHS":"Triage queue",summary:summary,detail:"User-created synthetic record. A real implementation would preserve evidence, route ownership, validate permissions, and retain an audit history."};state.reports.unshift(item);state.selectedId=item.id;state.type="all";state.status="open";document.querySelector("[data-type-filter]").value="all";document.querySelector("[data-status-filter]").value="open";document.querySelector("[data-action-message]").textContent=item.id+" added to the synthetic queue.";render();}
-  function renderArchitecture(){document.querySelector("[data-architecture]").innerHTML=source.architecture.map(function(node,index){return'<div class="architecture-node"><span>0'+(index+1)+'</span><strong>'+escapeHtml(node.name)+'</strong><small>'+escapeHtml(node.detail)+'</small></div>'+(index<source.architecture.length-1?'<b class="architecture-arrow" aria-hidden="true">→</b>':"");}).join("");}
-  setup();
+
 })();
