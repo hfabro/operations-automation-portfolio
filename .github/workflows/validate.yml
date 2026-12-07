@@ -34,6 +34,7 @@ jobs:
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
           node --test tools/test-building-operations.cjs
+          node --test tools/test-cmms-lifecycle-model.cjs
           node --test tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
           node --test tools/aster-enterprise/e4-evidence.test.mjs
           node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs
@@ -106,6 +107,7 @@ jobs:
           node tools/aster-enterprise/browser.mjs
           node tools/aster-enterprise/e2-browser.cjs
           node tools/test-building-operations-browser.cjs
+          node tools/test-cmms-record-integrity.mjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs
@@ -228,6 +230,7 @@ jobs:
           node tools/aster-enterprise/browser.mjs
           node tools/aster-enterprise/e2-browser.cjs
           node tools/test-building-operations-browser.cjs
+          node tools/test-cmms-record-integrity.mjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs

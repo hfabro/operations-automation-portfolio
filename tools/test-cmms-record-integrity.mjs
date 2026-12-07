@@ -2,118 +2,53 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const require=createRequire(import.meta.url);
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=fileURLToPath(new URL('../',import.meta.url));
-const port=process.env.TEST_PORT||'4201';
-const base=process.env.SITE_URL||`http://127.0.0.1:${port}`;
-let server;
-if(!process.env.SITE_URL){server=spawn(process.execPath,[fileURLToPath(new URL('./serve.mjs',import.meta.url))],{cwd:root,env:{...process.env,PORT:port},stdio:['ignore','pipe','pipe']});await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error(`Preview exited ${code}`)));});}
-const browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
+import {readFile,mkdir} from 'node:fs/promises';
+const require=createRequire(import.meta.url),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium';
+const root=fileURLToPath(new URL('../',import.meta.url)),port=process.env.TEST_PORT||'4201',mount='/operations-automation-portfolio',base=process.env.SITE_URL||'http://127.0.0.1:'+port+mount;
+let server,browser;
 try{
- for(const width of [375,1440]){
-  const page=await browser.newPage({viewport:{width,height:812}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/demos/cmms-lifecycle/');
-  await page.locator('[data-guide-start]').click();
-  await page.locator('[data-scenario="exception"]:visible').first().click();
-  await page.waitForFunction(()=>document.querySelector('[data-guide-count]').textContent.startsWith('Step 2'));
-  const scenarioNote=await page.locator('[data-closeout-note]').inputValue();
-  await page.locator('[data-scenario="exception"]:visible').first().click();
-  assert.match(await page.locator('[data-validation]').innerText(),/work in progress/i);
-  assert.equal(await page.locator('[data-closeout-note]').inputValue(),scenarioNote);
-  assert.match(await page.locator('[data-guide-count]').innerText(),/^Step 2 of/);
-  await page.locator('[data-guide-exit]').click();
-  const firstId=await page.locator('[data-occurrence-id]').innerText();
-  assert.match(await page.locator('[data-sign-state]').innerText(),/Signed/);
-  await page.locator('[data-task-status="0"]').selectOption('N/A');
-  assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
-  await page.locator('[data-submit]').click();assert.match(await page.locator('[data-validation]').innerText(),/Apply the demo technician sign-off/);
-  await page.locator('[data-sign]').click();
-  await page.locator('[data-task-reading]').first().focus();await page.keyboard.press('Control+A');await page.keyboard.type('1.2');
-  assert.equal(await page.locator('[data-task-reading]').first().evaluate(e=>document.activeElement===e),true);
-  assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
-  await page.locator('[data-sign]').click();await page.locator('[data-task-evidence]').first().click();
-  assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
-  await page.locator('[data-sign]').click();await page.locator('[data-closeout-note]').fill('Fictional observation for the original asset.');
-  assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
-  await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-  assert.equal(await page.locator('[data-packet-status]').innerText(),'Supervisor review');
-  assert.match(await page.locator('.history-card > p').innerText(),/earlier occurrences appear as session event summaries/i);
-  await page.locator('[data-guide-start]').click();
-  await page.locator('[data-tab="plan"]').click();await page.locator('[data-scenario="exception"]:visible').first().click();
-  assert.match(await page.locator('[data-guide-count]').innerText(),/^Step 1 of/);
-  assert.equal(await page.locator('[data-occurrence-id]').innerText(),firstId);
-  assert.equal(await page.locator('[data-packet-status]').innerText(),'Supervisor review');
-  assert.equal(await page.locator('[data-submit]').isDisabled(),true);
-  assert.equal(await page.locator('[data-task-status]').first().isDisabled(),true);
-  assert.match(await page.locator('[data-validation]').innerText(),/occurrence is locked/i);
-  await page.locator('[data-tab="plan"]').click();await page.locator('[data-asset-index="1"]').click();await page.locator('[data-generate]:visible').last().click();
-  assert.notEqual(await page.locator('[data-occurrence-id]').innerText(),firstId);
-  assert.equal(await page.locator('[data-closeout-note]').inputValue(),'');
-  assert.match(await page.locator('[data-history]').innerText(),new RegExp(firstId+' submitted'));
-  await page.locator('[data-scenario="exception"]:visible').first().click();
-  await page.waitForFunction(()=>document.querySelector('[data-guide-count]').textContent.startsWith('Step 2'));
-  await page.locator('[data-guide-exit]').click();
-  for(let i=0;i<10;i++)await page.locator('[data-sign]').click();
-  const times=await page.locator('[data-history] li span').allTextContents();
-  assert.ok(times.some(t=>t.startsWith('09:')));for(const time of times)assert.match(time,/^(?:[01]\d|2[0-3]):[0-5]\d$/);
-  await page.reload();
-  // Add a synthetic evidence requirement only in this isolated browser session.
-  await page.evaluate(()=>{window.CMMS_DEMO_DATA.assets[0].tasks[2].evidence=true;});
-  await page.locator('[data-generate]').first().click();
-  for(const index of [0,1,2,3])await page.locator(`[data-task-status="${index}"]`).selectOption('Done');
-  await page.locator('[data-task-reading="3"]').fill('0.6');
-  await page.locator('[data-closeout-note]').fill('Fictional instrument unavailable; inspection blocked.');
-  await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-  assert.match(await page.locator('[data-validation]').innerText(),/T03 needs a reading/);
-  await page.locator('[data-task-status="2"]').selectOption('Issue found');
-  await page.locator('[data-task-evidence="2"]').click();await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-  assert.match(await page.locator('[data-validation]').innerText(),/T03 needs a reading/);
-  await page.locator('[data-task-status="2"]').selectOption('Blocked');await page.locator('[data-task-evidence="2"]').click();
-  await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-  assert.match(await page.locator('[data-validation]').innerText(),/T03 needs simulated evidence/);
-  assert.doesNotMatch(await page.locator('[data-validation]').innerText(),/T03 needs a reading/);
-  await page.locator('[data-task-evidence="2"]').click();await page.locator('[data-closeout-note]').fill('');await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-  assert.match(await page.locator('[data-validation]').innerText(),/Add a closeout note/);
-  await page.locator('[data-closeout-note]').fill('Fictional instrument unavailable; inspection blocked.');await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-  assert.equal(await page.locator('[data-packet-status]').innerText(),'Supervisor review');
-  assert.match(await page.locator('[data-review-queue]').innerText(),/T03: Blocked/);
-  for (const result of ['N/A','Blocked','Done','Issue found']) {
-   await page.reload();await page.locator('[data-scenario="exception"]:visible').first().click();
-   await page.locator('[data-task-status="2"]').selectOption(result);
-   assert.equal(await page.locator('[data-task-reading="2"]').inputValue(),'5.8');
-   if(result==='N/A'){
-    await page.locator('[data-task-status="2"]').selectOption('Done');
-    assert.equal(await page.locator('[data-task-reading="2"]').inputValue(),'5.8');
-    await page.locator('[data-task-status="2"]').selectOption('N/A');
-   }
-   await page.locator('[data-sign]').click();await page.locator('[data-submit]').click();
-   const review=await page.locator('[data-review-queue]').innerText();
-   if(result==='N/A')assert.doesNotMatch(review,/T03:/);
-   if(result==='Blocked'){assert.match(review,/T03: Blocked/);assert.doesNotMatch(review,/T03: 5\.8/);}
-   if(result==='Done'||result==='Issue found')assert.match(review,/T03: 5\.8 mm\/s outside/);
+ if(!process.env.SITE_URL){server=spawn(process.execPath,[fileURLToPath(new URL('./serve.mjs',import.meta.url))],{cwd:root,env:{...process.env,PORT:port,BASE_PATH:mount},stdio:['ignore','pipe','pipe']});await new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Preview exited '+c)));});}
+ browser=await pw[engine].launch(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
+ const url=base+'/demos/cmms-lifecycle/';
+ const confirm=async(page,selector,cancel=false)=>{await page.locator(selector).click();await page.locator('[data-confirmation]').waitFor({state:'visible'});await page.locator(cancel?'[data-cancel]':'[data-confirm]').click();};
+ const open=async page=>{if(!await page.locator('.cm-evidence').evaluate(n=>n.open))await page.locator('.cm-evidence summary').click();};
+ for(const width of [320,390,768,1440])for(const colorScheme of ['light','dark']){
+  const context=await browser.newContext({viewport:{width,height:844},colorScheme,reducedMotion:'reduce',hasTouch:width<=390}),page=await context.newPage(),errors=[],external=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url());});
+  await page.addInitScript(()=>{sessionStorage.setItem('cmms-unrelated','preserve');localStorage.setItem('cmms-unrelated','preserve');});
+  await page.goto(url);await page.locator('[data-case="routine"]').waitFor();
+  assert.equal(await page.locator('[data-canvas-app], [data-guide-start], [data-device-preview], textarea, input, select').count(),0);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  const bottoms=await page.locator('[data-step-actions] button').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().bottom));
+  if(width===390)assert.ok(Math.max(...bottoms)<=844,'opening choices below viewport: '+bottoms);
+  if(width===390&&colorScheme==='light')console.log(JSON.stringify({engine,width,openingChoicesBottom:bottoms}));
+  if(process.env.G4B_CAPTURE_DIR&&[390,1440].includes(width)&&colorScheme==='light'){await mkdir(process.env.G4B_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.G4B_CAPTURE_DIR+'/'+engine+'-'+width+'-opening.png'});}
+  await confirm(page,'[data-case="routine"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
+  await page.locator('[data-case="routine"]').click();await page.keyboard.press('Escape');assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
+  for(const [caseName,disposition] of [['routine',null],['exception','Corrective work requested'],['exception','Accept with monitoring'],['exception','Returned for rework']]){
+   await confirm(page,'[data-action="generate"][data-case="'+caseName+'"]');assert.equal(await page.locator('[data-packet-status]').innerText(),'In progress');
+   const id=await page.locator('[data-occurrence-id]').textContent();assert.match(id,/PM-SYN-\d+ · AHU-M-04 Rev 3/);
+   assert.equal(await page.locator('[data-step-heading]').evaluate(n=>n===document.activeElement),true);
+   await confirm(page,'[data-action="load"]');assert.match(await page.locator('[data-decision-evidence]').innerText(),caseName==='routine'?/2\.8 mm\/s/:/5\.8 mm\/s/);
+   await open(page);assert.equal(await page.locator('[data-task-list] article').count(),4);assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');const tasks=await page.locator('[data-task-list]').innerText();
+   await confirm(page,'[data-action="sign"]',true);assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
+   await confirm(page,'[data-action="sign"]');assert.match(await page.locator('[data-sign-state]').innerText(),/Signed/);
+   await confirm(page,'[data-action="submit"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'In progress');
+   await page.locator('[data-action="submit"]').click();await page.locator('[data-confirm]').dblclick({delay:10});assert.equal(await page.locator('[data-packet-status]').innerText(),disposition?'Supervisor review':'Completed');
+   if(disposition){assert.match(await page.locator('[data-decision-evidence]').innerText(),/T02: Issue found/);assert.match(await page.locator('[data-decision-evidence]').innerText(),/T03: 5\.8 mm\/s outside/);await confirm(page,'[data-disposition="'+disposition+'"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'Supervisor review');
+    if(process.env.G4B_CAPTURE_DIR&&width===390&&colorScheme==='light'&&disposition==='Corrective work requested'){await page.locator('.cm-evidence summary').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:process.env.G4B_CAPTURE_DIR+'/'+engine+'-390-review.png'});await open(page);}
+    await confirm(page,'[data-disposition="'+disposition+'"]');assert.equal(await page.locator('[data-packet-status]').innerText(),disposition);}
+   assert.equal(await page.locator('[data-step-actions] button').count(),0);assert.equal(await page.locator('[data-task-list]').innerText(),tasks);assert.match(await page.locator('[data-packet-note]').innerText(),/packet is locked/);
+   assert.equal((await page.locator('[data-history]').innerText()).match(/submitted/g)?.length,1);assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);
+   assert.deepEqual(await page.evaluate(()=>[sessionStorage.getItem('cmms-unrelated'),localStorage.getItem('cmms-unrelated')]),['preserve','preserve']);
+   const before=await page.locator('main').innerText();page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('main').innerText(),before);
+   if(process.env.AXE_CORE_PATH&&width===390&&colorScheme==='light'&&caseName==='routine'){await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const v=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(v,[]);}
+   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
+   assert.equal(await page.locator('[data-step-actions] button').count(),2);
   }
-  await page.reload();await page.locator('[data-generate]').first().click();
-  const draftId=await page.locator('[data-occurrence-id]').innerText();
-  await page.locator('[data-closeout-note]').fill('Unsubmitted fictional maintenance note.');
-  await page.locator('[data-guide-start]').click();
-  await page.locator('[data-scenario="exception"]:visible').first().click();
-  assert.match(await page.locator('[data-validation]').innerText(),/work in progress/i);
-  assert.match(await page.locator('[data-guide-count]').innerText(),/^Step 1 of/);
-  assert.equal(await page.locator('[data-occurrence-id]').innerText(),draftId);
-  assert.equal(await page.locator('[data-closeout-note]').inputValue(),'Unsubmitted fictional maintenance note.');
-  await page.locator('[data-guide-exit]').click();
-  await page.locator('[data-tab="plan"]').click();await page.locator('[data-asset-index="1"]').click();
-  await page.locator('[data-generate]:visible').last().click();
-  await page.locator('[data-canvas-dialog-layer]').waitFor({state:'visible'});
-  assert.match(await page.locator('[data-canvas-dialog-layer]').innerText(),/unsaved responses will be replaced/i);
-  await page.locator('[data-canvas-cancel]:visible').click();
-  assert.equal(await page.locator('[data-occurrence-id]').innerText(),draftId);
-  assert.equal(await page.locator('[data-closeout-note]').inputValue(),'Unsubmitted fictional maintenance note.');
-  await page.locator('[data-generate]:visible').last().click();await page.locator('[data-canvas-confirm]:visible').click();
-  await page.waitForFunction(id=>document.querySelector('[data-occurrence-id]').textContent!==id,draftId);
-  assert.equal(await page.locator('[data-closeout-note]').inputValue(),'');
-  assert.deepEqual(errors,[]);await page.close();
+  await page.reload();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await context.close();
  }
- console.log('PASS: record locking, sign-off, note isolation, event-time rollover, blocked-reading safeguards and replacement confirmation at 375/1440px');
-}finally{await browser.close();if(server)server.kill();}
+ const missing=await browser.newContext(),p=await missing.newPage();await p.route('**/cmms-lifecycle/demo-data.js',r=>r.abort());await p.goto(url);assert.match(await p.locator('[data-validation]').innerText(),/Scenario source is unavailable/);assert.equal(await p.locator('[data-step-actions] button').count(),0);await missing.close();
+ const plain=await browser.newContext({javaScriptEnabled:false}),q=await plain.newPage();await q.goto(url);assert.match(await q.locator('noscript').innerText(),/JavaScript is required/);assert.equal(await q.locator('[data-step-actions] button').count(),0);await plain.close();
+ console.log('PASS '+engine+': CMMS routine, all dispositions, confirmation, lock, exact evidence, restart, isolation, responsive and missing-source checks; detailed edit safeguards covered by native model tests.');
+}finally{await browser?.close();server?.kill();}

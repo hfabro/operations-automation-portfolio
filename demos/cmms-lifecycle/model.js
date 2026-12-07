@@ -5,7 +5,6 @@
  const results=Object.freeze(['Not started','Done','Issue found','N/A','Blocked']);
  const dispositions=Object.freeze(['Accept with monitoring','Corrective work requested','Returned for rework']);
  const exceptionNote='Elevated condition and visible wear recorded in this synthetic packet; supervisor disposition required.';
- const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const assert=(condition,message)=>{if(!condition)throw Error(message);};
  const readingApplicable=t=>t.type==='reading'&&!['N/A','Blocked'].includes(t.status);
  const numeric=v=>typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v));
@@ -37,14 +36,15 @@
     if(p&&p.submitted&&p.status==='Supervisor review')assert(payload.replace===true,'Confirm leaving the pending review.');
     if(p&&!p.submitted)history(s,p.id+' replaced after explicit confirmation','warn');
     if(p&&p.status==='Supervisor review')history(s,p.id+' pending review left after explicit confirmation','warn');
+    if(payload.case!==undefined)assert(['routine','exception'].includes(payload.case),'Unknown guided case.');
     const asset=copy(a);
-    s.packet={id:'PM-SYN-'+s.sequence++,asset,status:'In progress',tasks:asset.tasks.map(t=>({...copy(t),status:'Not started',value:'',evidenceCaptured:false})),note:'',signed:false,submitted:false,disposition:null};
+    s.packet={id:'PM-SYN-'+s.sequence++,asset,status:'In progress',tasks:asset.tasks.map(t=>({...copy(t),status:'Not started',value:'',evidenceCaptured:false})),note:'',signed:false,submitted:false,disposition:null,plannedCase:payload.case||null,scenario:null};
     history(s,s.packet.id+' generated from '+asset.template+' Rev '+asset.revision,'good');break;
    }
    case 'load':{
-    p=draft(s);assert(!work(p),'This occurrence has work in progress.');assert(['routine','exception'].includes(payload.case),'Unknown scenario.');
+    p=draft(s);assert(!work(p),'This occurrence has work in progress.');assert(['routine','exception'].includes(payload.case),'Unknown scenario.');assert(!p.plannedCase||p.plannedCase===payload.case,'Scenario does not match the planned case.');
     p.tasks.forEach((t,i)=>{t.status=payload.case==='exception'&&i===1?'Issue found':'Done';t.evidenceCaptured=payload.case==='exception'&&i===1;if(t.type==='reading')t.value=String(payload.case==='exception'&&i===2?t.max+1.3:t.target);});
-    p.note=payload.case==='exception'?exceptionNote:'';history(s,payload.case==='exception'?'Exception scenario loaded with transparent threshold logic':'Routine scenario loaded from target readings',payload.case==='exception'?'warn':'neutral');break;
+    p.scenario=payload.case;p.note=payload.case==='exception'?exceptionNote:'';history(s,payload.case==='exception'?'Exception scenario loaded with transparent threshold logic':'Routine scenario loaded from target readings',payload.case==='exception'?'warn':'neutral');break;
    }
    case 'edit':{
     p=draft(s);const t=p.tasks.find(t=>t.id===payload.taskId);assert(t,'Unknown task.');

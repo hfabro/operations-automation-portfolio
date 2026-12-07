@@ -1,19 +1,32 @@
-name: G4B CMMS model foundation
+name: G4B CMMS focused candidate
 on:
   push:
     branches: [prepare/g4b-cmms-lifecycle]
 permissions:
   contents: read
 jobs:
-  model:
+  focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify native model and exact fixture
+      - name: Static and deterministic rules
         run: |
           git rev-parse HEAD
-          node --check demos/cmms-lifecycle/model.js
+          node --check demos/cmms-lifecycle/demo.js
           node --test tools/test-cmms-lifecycle-model.cjs
+          node tools/validate-site.mjs
+      - name: Prepare pinned browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run guided browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-cmms-record-integrity.mjs
+          node tools/test-canvas-refresh.mjs
+          node tools/test-demo-support.mjs
