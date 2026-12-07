@@ -2,7 +2,7 @@
 
 ## Current state
 
-**PRODUCTION DEPLOYED · POST-MERGE ACCEPTANCE IN PROGRESS** — PR #66, G4B-02 independent quality assurance requirement lifecycle. Owner accepted the documented PR #65 split-validation exception and authorized this exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION ACCEPTANCE** — PR #66, G4B-02 independent quality assurance requirement lifecycle. Owner accepted the documented PR #65 split-validation exception and authorized this exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
 | --- | --- |
@@ -17,17 +17,20 @@
 
 Preflight job 146975445932 passed protected main, exact integration tree, Pages baseline, all six candidate jobs, ten live baseline byte comparisons and immediate rollback. Normal guarded merge verified both parents and exact tree; Pages build, deploy and reporting jobs succeeded. Diagnostic branch diagnostics/g4bqa-release-20261207 at ff0fe3c20b6fb00e89465a50d4276f227e409afd retains read-only final preflight and live verification harness. Live verification job 146976629617 passed initial twelve decoded HTTP byte comparisons and exact deployed checkout; actual public guided assurance browser test and final twelve byte comparisons passed. 
 
-Post-merge CI snapshot:
+Post-merge CI terminal: all six successful on deployed merge 699cb70198f010c169de961d12db543548269035.
 - Links, policies, metadata, and scripts: success (job 146976057194)
-- Responsive behavior and accessibility: in_progress (job 146976057749)
+- Responsive behavior and accessibility: success (job 146976057749)
 - Workflow state, identity, and record integrity: success (job 146976057957)
-- Connected BI contracts and purchasing journey: in_progress (job 146976057995)
-- Compatibility (firefox): in_progress (job 146976058015)
-- Compatibility (webkit): in_progress (job 146976058222)
+- Connected BI contracts and purchasing journey: success (job 146976057995)
+- Compatibility (firefox): success (job 146976058015)
+- Compatibility (webkit): success (job 146976058222)
+
+Live job 146976629617 confirmed 12 decoded byte matches before and after the actual public Chromium journey at four widths and both themes, passing both comparison cases, ownership, confirmation, locked records, restart, archive, isolation, accessibility and missing-source handling. At 390 px opening actions end at 335.109 and 407.063 CSS px. PR #66 closed with all standard gates successful; no new formal exception.
 
 PR #65 exception formally accepted [owner receipt](https://github.com/hfabro/operations-automation-portfolio/pull/65#issuecomment-7496071372). Its standard CI remains formally cancelled (5/6), with all test-stage coverage established on its deployed SHA by the supplemental WebKit run 47916778903. No status was rewritten or future gate waived. Immediate rollback is this verified CMMS release, not G4A. [Prior detailed maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/97e8ab799f8b8928f3eaac62c2869cea3e8c8ce6/tools/redesign/STATE.md#current-state) retains original evidence and G4A rollback chain.
 
-Next increment after closeout: independent industry/capacity planning; port only validated scoped changes onto this production baseline and reconcile the canonical enterprise catalog with the accepted QA family. Industry checkpoint 7106a5cb832cbc0fe7e62f9bedb92db59b885987 has three overlaps with prior combined release paths (catalog source/test/JSON). Annex checkpoint a2f6c1d1dbd34b2c67efcef965cfef37ebd936f5 has seven overlaps (README, Demos index, catalog source/test/JSON, card links, validator). Preserve all branches and rollback evidence. No next release authorized. No physical-device/native AT, field performance, organization-specific private denylist, legal or actual calibration claims. Retained-cache rehearsal is prepublication only; no actual cross-deployment browser retention asserted. M4 independent remote recovery remains outstanding. No Codex or Work usage. 
+Next increment: [draft PR #67](https://github.com/hfabro/operations-automation-portfolio/pull/67), exact candidate 293258063c62429e0fd741925e55bca2ddd88a81, integration 2d924524a1142e2bdab2c221f94c72628ef1d0ce, tree 9a99d4541c89eef1e6affd3ecca0dbdeb3e34ad7. Base and prospective rollback are the accepted PR #66 merge. Ported 26-path independently validated industry/P2 scope, preserving released QA catalog family in e4-r3-qa. [Returning-cache rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47921018944) passed actual retained Chromium HTTP cache at 390/1440, exact predecessor and candidate pages, versioned ten modules/new CSS, unchanged solver reuse and journal isolation. [PR #67 standard CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47921124018) pending terminal compatibility gates. No PR #67 production authorization. Manufacturing hall and annex remain separate, preserve branches and rollback evidence. No physical-device/native AT, field performance, organization-specific private denylist, legal or actual calibration claims. Retained-cache rehearsal is prepublication only. M4 independent remote recovery remains outstanding. No Codex or Work usage.
+
 
 ## Historical development record
 
