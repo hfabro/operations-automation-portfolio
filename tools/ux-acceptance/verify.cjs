@@ -32,13 +32,8 @@ async function navigation(browser,action) {
   const errors = [];
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(hub);
-  const restart=page.getByRole('button',{name:'Restart demo',exact:true});
-  const dismissed=page.waitForEvent('dialog').then(async dialog=>{
-    assert.match(dialog.message(),/Restart this demo/);
-    await dialog.dismiss();
-  });
-  await restart.click();
-  await dismissed;
+  assert.equal(await page.getByRole('button',{name:'Restart demo',exact:true}).count(),0,'Read-only directory has no restart action');
+  assert.ok(await page.getByText('Choose the next operating decision.',{exact:true}).isVisible());
   assert.equal(page.url(),hub);
   await page.evaluate(()=>sessionStorage.setItem('ux-audit-sentinel','keep'));
   const before = await storage(page);
@@ -146,7 +141,7 @@ async function workbench(browser) {
   await plain.goto(hub);
   assert.ok(await plain.getByRole('link',{name:/Open leak reports/}).isVisible());
   assert.ok(await plain.getByText('How to try this demo',{exact:true}).isVisible());
-  assert.equal(await plain.locator('[data-demo-restart]').isVisible(),false);
+  assert.equal(await plain.locator('[data-demo-restart]').count(),0);
   await plain.getByRole('link',{name:/Open leak reports/}).click();
   await plain.waitForURL(base+'/demos/facility-leaks/#admin');
   assert.match(await plain.locator(':target').textContent(),/JavaScript is needed/);

@@ -220,7 +220,11 @@ validateSitemap(
   (file) => existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : undefined,
   (file, message) => report(join(root, file), message)
 );
-for(const slug of ["plant-operations-hub","facility-leaks","toolbox-talks","electrical-analytics","forklift-fleet","service-intake","ehs-control"]){
+const directoryPage=join(root,"demos","plant-operations-hub","index.html");
+const directorySource=readFileSync(directoryPage,"utf8");
+for(const signal of ["Independent navigation design","Directory scope and privacy","Linked applications retain their individual provenance","Planned · execution evidence not recorded","id=\"facilities-calendar\""]){if(!directorySource.includes(signal))report(directoryPage,"missing independent directory scope: "+signal);}
+if(directorySource.includes("data-demo-restart")||directorySource.includes("scripts/operations-systems.js"))report(directoryPage,"unexpected transactional or restart control on read-only directory");
+for(const slug of ["facility-leaks","toolbox-talks","electrical-analytics","forklift-fleet","service-intake","ehs-control"]){
  const file=join(root,"demos",slug,"index.html");
  if(!readFileSync(file,"utf8").includes("Employer branding, records, URLs, identifiers, drawings, and production data have been replaced")) report(file,"missing recreation disclosure");
 }
