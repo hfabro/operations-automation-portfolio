@@ -1,6 +1,6 @@
-import { source, scenarios, sensitivities, operations } from './fixture.js';
-import { areaFt2, geometry } from './plan-source.js';
-import { decisionBrief, evaluateStudy, sensitivityRows } from './study.js';
+import { source, scenarios, sensitivities, operations, products, machines } from './fixture.js?v=20261207.p2r2';
+import { areaFt2, geometry } from './plan-source.js?v=20261207.p2r2';
+import { decisionBrief, evaluateStudy, sensitivityRows } from './study.js?v=20261207.p2r2';
 
 const get = id => document.getElementById(id);
 const html = (id, value) => { get(id).innerHTML = value; };
@@ -53,12 +53,12 @@ function drawCapacity() {
       100 * row.allocation / scale + '" height="10"/></svg><small>' + esc(fixed.format(row.required) + ' h required · ' +
       fixed.format(row.allocation) + ' h allocated') + '</small></div>').join('') + '</div>');
   html('machine-table', table('Comparable hours per machine', ['Machine','Net h','Setup h','Allocated h'], cap.loads.map(row=>
-    [row.id + (binding.includes(row.id) ? ' · binding' : ''),n(row.available),n(cap.machineTime.find(item=>item.id===row.id).setup),n(row.allocated)])) +
+    [row.id + ' · ' + machines.find(m=>m.id===row.id).name + (binding.includes(row.id) ? ' · binding' : ''),n(row.available),n(cap.machineTime.find(item=>item.id===row.id).setup),n(row.allocated)])) +
     '<p>' + esc(cap.groupLoads.map(row=>row.group+' · '+n(row.allocated)+' / '+n(row.available)+' h allocated').join(' · ')) + '</p>' +
     (cap.limits.length ? '<p>' + esc(cap.limits.map(limit=>limit.machine + ' ' + limit.operation + ' may use up to ' + limit.hours +
       ' h from the same machine-hour pool.').join(' ')) + '</p>' : ''));
   html('product-table', table('Continuous fixed-mix output', ['Product','Demand','Output','Shortfall'],cap.productOutput.map(row=>
-    [row.id,n(row.demand),n(row.output),n(row.demand-row.output)])) +
+    [row.id+' · '+products.find(p=>p.id===row.id).name,n(row.demand),n(row.output),n(row.demand-row.output)])) +
     '<p>' + esc(fixed.format(cap.required) + ' h demanded across operations · ' + n(cap.totalMachineHours) +
       ' h available across machines. Shared machine hours are counted once. Benchmark starts from 40 scheduled less 4 maintenance hours per machine; setup is explicit.') + '</p>' +
     '<p>' + esc('Demand density is ' + new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(cap.demandDensity) +
@@ -72,7 +72,7 @@ function drawRoute() {
   const stage = cap.stages.find(row=>row.id===operation);
   const tasks = cap.tasks.filter(row=>row.operation===operation);
   html('routing-table', table(stage.name + ' · selected basis',['Product','Input units','Cycle min','Yield','Qualified'],tasks.map(row=>
-    [row.productId,n(row.requiredUnits),n(row.cycleMinutes),n(row.yield*100)+'%',row.qualified.join(', ')])) +
+    [row.productId+' · '+products.find(p=>p.id===row.productId).name,n(row.requiredUnits),n(row.cycleMinutes),n(row.yield*100)+'%',row.qualified.join(', ')])) +
     '<p class="study-boundary">' + esc('A single-operation ceiling of ' + n(stage.compatibleMaximum) +
       ' h assumes its qualifying hours are available. Several operations can draw on the same machines.') + '</p>');
 }
@@ -85,23 +85,25 @@ function drawing() {
     return '<rect class="' + type + (row.id === focus ? ' plan-active' : '') + '" x="' + row.left + '" y="' +
       (shell.top-row.top) + '" width="' + (row.right-row.left) + '" height="' + (row.top-row.bottom) + '"/>';
   }
-  const labels = geometry.zones.slice().reverse().map(row=>'<text class="plan-label' +
-    (row.top-row.bottom < 40 ? ' plan-label-dense' : '') + '" x="630" dominant-baseline="middle" y="' +
-    (shell.top-(row.top+row.bottom)/2) + '">' + esc(row.label) + '</text>').join('');
-  const components = geometry.components.map(row=>'<text class="plan-scale" x="'+(row.left+35)+'" y="112">'+esc(n(areaFt2(row))+' ft²')+'</text>').join('');
-  const equipment = geometry.envelopes.map(row=>'<text class="plan-label" x="'+((row.left+row.right)/2)+'" y="908" text-anchor="middle">'+row.id+'</text>').join('');
-  html('study-drawing', '<svg viewBox="-70 -52 1130 1118" role="img" aria-labelledby="plan-svg-title plan-svg-desc">' +
-    '<title id="plan-svg-title">Dimensioned conceptual study floor plan</title><desc id="plan-svg-desc">' +
-    esc('North-up 100 foot square. Six machine envelopes are in Production. The unallocated north strip has three separate components. ' +
-      (feature ? feature.label + ' is emphasized.' : 'The M7 envelope is excluded from the plan.')) + '</desc><g>' +
-    geometry.zones.slice().reverse().map(row=>rect(row,'plan-zone')).join('') + '</g>' +
-    geometry.envelopes.map(row=>rect(row,'plan-feature')).join('') + geometry.components.map(row=>rect(row,'plan-component')).join('') +
-    rect(shell,'plan-shell') + labels + equipment + components +
-    '<text class="plan-scale" x="7" y="-15">N ↑</text><text class="plan-scale" x="500" y="1040" text-anchor="middle">100 ft east–west</text>' +
-    '<text class="plan-scale" x="-30" y="510" text-anchor="middle" transform="rotate(-90 -30 510)">100 ft north–south</text></svg>');
-  put('plan-selection', feature ? feature.label + ' · ' + n(areaFt2(feature)) + ' ft² · ' +
-    n((feature.right-feature.left)/10) + ' × ' + n((feature.top-feature.bottom)/10) + ' ft.' :
-    'M7 · 20 × 30 ft. The model found no single component that fits either orientation.');
+  const zoneNames={production:'Production',wip:'WIP',raw:'Raw',finished:'Finished',warehouse:'Warehouse',
+    utilities:'Utilities',office:'Office',support:'Support',circulation:'Circulation',restricted:'Restricted',unallocated:'Unallocated'};
+  const cx=row=>(row.left+row.right)/2,cy=row=>shell.top-(row.top+row.bottom)/2;
+  const labels=geometry.zones.map(row=>'<text class="plan-label" text-anchor="middle" dominant-baseline="middle" x="'+cx(row)+'" y="'+
+    (row.id==='unallocated'?shell.top-row.top+32:cy(row))+'">'+esc(zoneNames[row.id])+'</text>').join('');
+  const components=geometry.components.map(row=>'<text class="plan-scale" text-anchor="middle" x="'+cx(row)+'" y="'+(cy(row)+20)+'">'+esc(n(areaFt2(row))+' ft²')+'</text>').join('');
+  const equipment=geometry.envelopes.map(row=>'<text class="plan-label" text-anchor="middle" dominant-baseline="middle" x="'+cx(row)+'" y="'+cy(row)+'">'+row.id+'</text>').join('');
+  const width=shell.right-shell.left,height=shell.top-shell.bottom;
+  html('study-drawing','<svg viewBox="-65 -40 '+(width+100)+' '+(height+100)+'" role="img" aria-labelledby="plan-svg-title plan-svg-desc">'+
+    '<title id="plan-svg-title">Dimensioned conceptual study floor plan</title><desc id="plan-svg-desc">'+
+    esc('North-up '+width/10+' by '+height/10+' foot conceptual area partition. Six cell envelopes in Production; two separate free components. '+
+      (feature?feature.label+' is emphasized.':'M7 is excluded; neither orientation fits.'))+'</desc><g>'+
+    geometry.zones.map(row=>rect(row,'plan-zone')).join('')+'</g>'+
+    geometry.envelopes.map(row=>rect(row,'plan-feature')).join('')+geometry.components.map(row=>rect(row,'plan-component')).join('')+
+    rect(shell,'plan-shell')+labels+equipment+components+
+    '<text class="plan-scale" x="7" y="-12">N ↑</text><text class="plan-scale" x="'+width/2+'" y="'+(height+42)+'" text-anchor="middle">'+width/10+' ft east–west</text>'+
+    '<text class="plan-scale" x="-28" y="'+height/2+'" text-anchor="middle" transform="rotate(-90 -28 '+height/2+')">'+height/10+' ft north–south</text></svg>');
+  put('plan-selection',feature?feature.label+' · '+n(areaFt2(feature))+' ft² · '+n((feature.right-feature.left)/10)+' × '+n((feature.top-feature.bottom)/10)+' ft.':
+    'M7 · '+geometry.addition.width/10+' × '+geometry.addition.depth/10+' ft. The model found no single component that fits either orientation.');
 }
 
 function drawSpace() {
@@ -119,8 +121,8 @@ function drawSpace() {
     ' positions, ' + w.shortfall + ' short.') + '</p>' +
     table('Peak storage evidence',['Case','Units','Bins','Positions','ft²'],
       [['Dedicated',m.dedicated.peak,m.dedicated.bins,m.dedicated.positions,m.dedicated.areaFt2],
-      ['Shared',m.shared.peak,m.shared.bins,m.shared.positions,m.shared.areaFt2]],false) +
-    '<p>' + esc(n(m.meanDemandProxy) + ' average units by demand proxy. Peak, stack and handling inputs are separate hypotheses. ' +
+      ['Shared',m.shared.peak,m.shared.bins,m.shared.positions,m.shared.areaFt2],['Raw',m.raw.peak,m.raw.bins,m.raw.positions,m.raw.areaFt2],['Finished',m.finished.peak,m.finished.bins,m.finished.positions,m.finished.areaFt2]],false) +
+    '<p>' + esc(n(m.meanDemandProxy) + ' average units by demand proxy. Peak, rack levels and handling inputs are fixed separate hypotheses, not an approved storage or lifting plan. ' +
       n(w.storageFt2) + ' ft² of ' + n(w.grossFt2) + ' ft² warehouse gross is modeled storage.') + '</p>');
   const flowScale = Math.max(flow.existingFt, flow.proposedFt);
   html('material-flow','<p>' + esc(n(flow.existingFt) + ' → ' + n(flow.proposedFt) + ' loaded-trip-ft/week. ' +
@@ -131,7 +133,7 @@ function drawSpace() {
     '<details><summary>Declared trips and distances</summary>' +
     table('Same loaded trips, two path bases',['Path','Trips','Existing ft/trip','Proposed ft/trip','Handling min/trip'],flow.details.map(row=>
       [row.id,row.trips,row.existing,row.proposed,row.handling])) + '</details>' +
-    '<p class="study-boundary">The drawing does not resolve these paths. Travel excludes return trips and delay. The difference carries no cash credit.</p>');
+    '<p class="study-boundary">Full-base-forecast comparison: one loaded trip per container, separately rounded per product and edge. Distances are independent of the drawing; excludes return trips and delay. No cash credit.</p>');
   html('utilities','<p>' + esc(infrastructureView.panelBasis + '. Numerical headroom does not confer specialist acceptance.') + '</p>' +
     table('Separate utility boundaries',['Resource','Unit','Available','Existing','Reserve','Increment','Remaining','Numerical screen'],
       infrastructureView.utilities.map(row=>[row.label,row.unit,n(row.available),n(row.existing),n(row.reserve),n(row.increment),
@@ -177,7 +179,7 @@ function update(recompute = true) {
   drawCapacity();
   drawSpace();
   drawInvestments();
-  html('source-note','<p>'+esc(source.id+' · '+source.effective+' · '+source.period+' · '+source.owner+'.')+'</p><p>'+
+  html('source-note','<p>'+esc(source.id+' · '+source.effective+' · '+source.period+' · '+source.owner+'. '+source.quality+'.')+'</p><p>'+
     esc(selected.finances.basis.sales+' '+selected.finances.basis.timing+' at '+n(selected.finances.basis.discount*100)+'%. '+
     selected.finances.basis.costs+' '+selected.finances.basis.additionalBenefits)+'</p>');
   put('download-status','');

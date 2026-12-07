@@ -9,31 +9,31 @@ const money=row=>row.finances.npvCents/100;
 
 test('Every alternative reproduces the independently calculated NPV without any implied approval',()=>{
   const study=evaluateStudy();
-  const expected=[0,122559.94,123606.01,135246.12,-20000,-40000,-33790.79,-25184.78,-956861.80,62559.94];
+  const expected=[0,106191.64,105907.57,112707.95,-14500,-24395.39,-27911.71,10754.02,-463594.05,67296.24];
   study.alternatives.forEach((row,index)=>near(money(row),expected[index]));
-  near(study.alternatives[1].finances.annualContributionCents/100,41925.94106326611,1e-5);
-  assert.deepEqual(study.investigation,['S02','S01']);
+  near(study.alternatives[1].finances.annualContributionCents/100,35361.440744222935,1e-5);
+  assert.deepEqual(study.investigation,['S01','S02']);
   assert.equal(study.approved,false);
   assert.equal(study.alternatives[3].decision,'HOLD_FOR_EVIDENCE');
   assert.equal(study.alternatives[7].decision,'BLOCKED');
-  assert.equal(study.alternatives[7].capacity.totalOutput,1530);
+  assert.equal(study.alternatives[7].capacity.totalOutput,1220);
   assert.equal(study.alternatives[8].finances.simplePayback,null);
   for(const index of [4,5,6,8]) assert.equal(study.alternatives[index].finances.annualContributionCents,0);
   assert.equal(study.alternatives[7].finances.paybackBeyondHorizon,false);
-  assert.equal(study.alternatives[7].finances.recoveryYear,null);
+  assert.equal(study.alternatives[7].finances.recoveryYear,5);
 });
 
 test('Same-demand low, high and stress sensitivities recompute all pools, output and incremental contribution',()=>{
   const [low,base,high,stress]=sensitivityRows('S01');
-  for(const [row,output,npv] of [[low,1377,-32735.12],[base,1530,122559.94],[high,1577.64079794184,203812.97],
-    [stress,1516.69463424248,85786.58]]) {
+  for(const [row,output,npv] of [[low,1098,-25070.44],[base,1220,106191.64],[high,1265.2118875748426,187438.60],
+    [stress,1207.702256321441,73234.46]]) {
     near(row.output,output,1e-7);
     near(row.npvCents/100,npv);
   }
   assert.equal(low.output,low.baseOutput);
   assert.equal(low.annualContributionCents,0);
-  near(high.shortfall,105.35920205816,1e-7);
-  assert.deepEqual(high.bindingMachines.slice().sort(),['M1','M2','M3']);
+  near(high.shortfall,76.78811242515725,1e-7);
+  assert.deepEqual(high.bindingMachines.slice().sort(),['M4']);
   assert.deepEqual(stress.bindingMachines,['M4']);
   assert.deepEqual(evaluateStudy({sensitivity:'high'}).investigation,[]);
 });
@@ -54,10 +54,11 @@ test('One-year delay changes cash timing and higher hypothetical NPV cannot admi
 });
 
 test('Scope, adverse physical sensitivities and decision evidence stay explicit and separate',()=>{
-  const study=evaluateStudy({panelIncrement:30,staggered:false,warehouseIncrement:8});
+  const study=evaluateStudy({panelIncrement:20,staggered:false,warehouseIncrement:8});
   assert.equal(study.source.physicalSite,null);
-  assert.equal(study.physical.infrastructureView.utilities[1].remaining,-15);
-  assert.equal(study.physical.infrastructure.utilities[1].remaining,-35);
+  assert.equal(study.source.id,'aster-p2-study-r2');
+  assert.equal(study.physical.infrastructureView.utilities[1].remaining,-4);
+  assert.equal(study.physical.infrastructure.utilities[1].remaining,-19);
   assert.equal(study.alternatives[7].gates.find(row=>row.id==='panel').status,'FAIL');
   assert.equal(study.alternatives[9].decision,'BLOCKED');
   assert.equal(study.alternatives[7].gates.find(row=>row.id==='air-branch').status,'UNRESOLVED');

@@ -14,7 +14,10 @@ const core = {
   studio: 'work/workplace-planning/studio.html',
   hall: 'work/industrial-facility/',
 };
-const company = {id:'aster-enterprise', name:'Aster Works', kind:'fictional-manufacturer'};
+const company = {id:'aster-enterprise', name:'Aster Works', kind:'fictional-manufacturer',
+  industry:{name:'Industrial air filtration and dust collection',
+    products:['Filter-media cassettes and replacement kits','Fabricated enclosure panels and housings','Duct transition modules','Industrial collection assemblies'],
+    scope:'Fictional company context only; site equipment, process models and independent demonstrations retain their declared source scopes.'}};
 const sites = [
   {id:'aster-enterprise:hall', key:'hall', name:'Manufacturing hall', place:'Aster Works',
     family:'facility-model', role:'Facilities and utilities', scope:'Conceptual manufacturing hall',
@@ -298,7 +301,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r2-qa',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r3-qa',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',

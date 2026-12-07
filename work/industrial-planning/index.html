@@ -5,11 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
   <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
   <title>Industrial capacity and investment | Aster Works · David H. Fabro</title>
-  <meta name="description" content="Explore fictional manufacturing demand, qualified capacity, industrial layout and incremental investment alternatives.">
+  <meta name="description" content="Explore fictional filtration-component demand, qualified capacity, conceptual area and incremental investment alternatives.">
   <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/industrial-planning/">
   <meta property="og:title" content="Aster Works · Industrial capacity and investment">
-  <meta property="og:description" content="Compare fictional industrial capacity, floor constraints and investment decisions in a physically unmapped Aster Works study.">
+  <meta property="og:description" content="Compare fictional filtration-component capacity, floor constraints and investment decisions in a physically unmapped Aster Works study.">
   <meta property="og:type" content="website"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/industrial-planning/">
   <meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -18,10 +18,10 @@
   <link rel="stylesheet" href="../../styles.css?v=20261203.4">
   <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
   <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=20261207.p2r2a">
   <script src="../../scripts/site-config.js" defer></script>
   <script src="../../scripts/app.js?v=20261203.4" defer></script>
-  <script type="module" src="studio.js"></script>
+  <script type="module" src="studio.js?v=20261207.p2r2"></script>
 </head>
 <body class="hub-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -36,7 +36,7 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Work</a></li><li aria-current="page">Industrial planning</li></ol></nav>
       <p class="study-kicker"><a href="../../enterprise/">Aster Works</a> · Fictional site study</p>
       <h1>Industrial capacity and investment</h1>
-      <p class="study-lead">Find the constraint on a proposed production mix. Test capacity changes against the floor plan, material flows and investment case.</p>
+      <p class="study-lead">Plan frame rails, access panels and duct transition panels for a fictional filtration-equipment supply cell. Test capacity changes against the conceptual floor plan, material flows and investment case.</p>
       <p class="study-boundary">Conceptual study. Physical site unassigned. Figures describe a representative modeled week.</p>
     </header>
     <p id="study-startup">The interactive comparison requires JavaScript. <a href="../industrial-facility/">Explore the separate Aster Works manufacturing hall</a>.</p>
@@ -66,7 +66,7 @@
         <div class="study-heading"><h2 id="space-title">Space, materials and infrastructure</h2><p>Test the layout boundary, storage, declared trips and installation constraints.</p></div>
         <div class="study-panel study-plan-layout">
           <div><label for="plan-focus">Inspect a plan feature</label><select id="plan-focus"></select>
-            <figure class="study-plan"><div id="study-drawing"></div><figcaption>100 × 100 ft conceptual plan. North is up. Dashed boundaries divide the unallocated strip.</figcaption></figure></div>
+            <figure class="study-plan"><div id="study-drawing"></div><figcaption>120 × 90 ft conceptual area partition. North is up. Dashed boundaries divide the unallocated area. Not a verified equipment layout or aisle plan.</figcaption></figure></div>
           <div><h3>Plan evidence</h3><dl id="plan-stats" class="study-facts"></dl>
             <p id="plan-selection" class="study-status" role="status"></p>
             <div id="placement"></div><details><summary>Area reconciliation</summary><div id="zone-table"></div></details></div>
@@ -83,7 +83,7 @@
           <section class="study-panel" aria-labelledby="flow-title"><h3 id="flow-title">Loaded material movement</h3><div id="material-flow"></div></section>
         </div>
         <section class="study-panel spaced" aria-labelledby="utility-title"><h3 id="utility-title">M7 utility and access screen</h3>
-          <label for="panel">Local P1 panel basis</label><select id="panel"><option value="50">M7 proposal · 50 kVA</option><option value="30">Separate sensitivity · 30 kVA</option></select>
+          <label for="panel">Local P1 panel basis</label><select id="panel"><option value="35">M7 proposal · 35 kVA</option><option value="20">Separate sensitivity · 20 kVA</option></select>
           <div id="utilities"></div>
         </section>
       </section>

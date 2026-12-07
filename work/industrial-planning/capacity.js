@@ -1,5 +1,5 @@
 import { solveAllocation } from './allocation.js';
-import { source, operations, products, routing, machines, calendar, qualifications, hypotheticalQualifications, scenarios } from './fixture.js';
+import { source, operations, products, routing, machines, calendar, qualifications, hypotheticalQualifications, scenarios } from './fixture.js?v=20261207.p2r2';
 
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
 const valid = (value, lower, upper) => Number.isFinite(value) && value >= lower && value <= upper;
