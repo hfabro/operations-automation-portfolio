@@ -1,6 +1,6 @@
-import * as model from './model.js';
-import { paintPlan } from './plan.js';
-import { evidenceFor } from './evidence.js';
+import * as model from './model.js?v=20261207.hallr2';
+import { paintPlan } from './plan.js?v=20261207.hallr2';
+import { evidenceFor } from './evidence.js?v=20261207.hallr2';
 
 const el = id => document.getElementById(id);
 const nodes = selector => [...document.querySelectorAll(selector)];
@@ -14,7 +14,7 @@ const message = el('plant-message');
 const assetSearch = el('asset-search');
 const allowed = new Set(['floor', ...Object.keys(model.services)]);
 const serviceKey = () => layer === 'floor' ? retainedService : layer;
-const defaultOutage = () => serviceKey() === 'cooling' ? 'machining' : '';
+const defaultOutage = () => serviceKey() === 'cooling' ? 'fab-cooling' : '';
 let lastEvidenceAsset;
 let lastScenarioService;
 let active;
@@ -37,13 +37,16 @@ function element(tag, text, className) {
 function readURL() {
   const query = new URLSearchParams(location.search);
   const key = query.get('asset');
-  active = Object.hasOwn(model.byId, key) ? key : model.selection.crossing;
+  active = model.resolveAsset(key) || model.selection.crossing;
   const service = query.get('layer');
   layer = allowed.has(service) ? service : 'cooling';
   const retained = query.get('service');
   retainedService = Object.hasOwn(model.services,retained) ? retained : 'cooling';
-  const choice = query.get('outage');
+  const originalOutage = query.get('outage');
+  const choice = model.resolveOutage(serviceKey(),originalOutage);
   outage = model.services[serviceKey()].scenarios.some(([value]) => value === choice) ? choice : defaultOutage();
+  const migrated = key && Object.hasOwn(model.assetAliases,key) || originalOutage !== choice;
+  migrationNotice(migrated?'An earlier hall selection opens the corresponding new teaching scenario. This is navigation only, not asset or record continuity.':'');
   if (mode !== 'scene') mode = query.get('view') === 'angled' ? 'angled' : 'plan';
 }
 function record() {
@@ -62,6 +65,7 @@ function record() {
   if (url.href !== location.href) history.pushState(null, '', url);
 }
 function note(text) { message.textContent = text; }
+function migrationNotice(text){const node=el('hall-migration');node.textContent=text;node.hidden=!text;}
 
 function setMode(next, alert = true) {
   if (next !== 'scene') {
@@ -78,7 +82,7 @@ function setMode(next, alert = true) {
 }
 function loadSceneModule() {
   if (sceneModule) return sceneModule;
-  const url = new URL('./scene.bundle.js', import.meta.url);
+  const url = new URL('./scene.bundle.js?v=20261207.hallr2', import.meta.url);
   if (failedImports) url.searchParams.set('retry', String(failedImports));
   sceneModule = import(url.href).catch(error => {
     sceneModule = undefined;
@@ -132,7 +136,8 @@ function setLayer(next) {
 }
 function renderOptions() {
   const term = assetSearch.value.trim().toLowerCase();
-  const matches = model.assets.filter(asset => (asset.tag + ' ' + asset.label).toLowerCase().includes(term));
+  const legacyMatch = Object.hasOwn(model.tagAliases,term)?model.tagAliases[term]:null;
+  const matches = model.assets.filter(asset => asset.id===legacyMatch||(asset.tag + ' ' + asset.label).toLowerCase().includes(term));
   const selectedPresent = matches.some(asset => asset.id === active);
   assetChoice.replaceChildren(...(!selectedPresent
     ? [new Option('Selected · ' + model.byId[active].tag,active)] : []),
@@ -150,7 +155,7 @@ function inspect(state) {
   if (active === model.selection.crossing) {
     const { tray, cooling } = model.crossingElevation;
     const list = element('dl');
-    for (const [label,height] of [['Independent tray',tray],['Cell A cooling',cooling],['Vertical separation',tray-cooling]]) {
+    for (const [label,height] of [['Independent tray',tray],['Laser cooling route',cooling],['Vertical separation',tray-cooling]]) {
       const row = element('div');
       row.append(element('dt',label),element('dd',height.toFixed(2) + ' m'));
       list.append(row);
@@ -250,6 +255,7 @@ function refresh() {
 }
 function choose(key) {
   if (!Object.hasOwn(model.byId,key) || active === key) return;
+  migrationNotice('');
   active = key;
   const asset = model.byId[key];
   if (['header','crossing'].includes(asset.shape)) setLayer(model.serviceOf(asset));
@@ -263,6 +269,7 @@ assetSearch.addEventListener('keydown', event => {
   const term = assetSearch.value.trim().toLowerCase();
   const match = term && model.assets.find(asset => asset.tag.toLowerCase() === term);
   if (match) choose(match.id);
+  else if(Object.hasOwn(model.tagAliases,term)){choose(model.tagAliases[term]);migrationNotice('Legacy tag '+term.toUpperCase()+' opens a new teaching selection only; it is not the same asset.');}
 });
 assetChoice.addEventListener('change', () => choose(assetChoice.value));
 outageChoice.addEventListener('change', () => {
