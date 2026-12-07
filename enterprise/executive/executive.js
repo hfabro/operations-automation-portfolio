@@ -1,4 +1,4 @@
-import { makeExecutive } from './evidence.js';
+import { makeExecutive } from './evidence.js?v=20261207.p2r2';
 import { dictionary, metricEvidence, selectedSettlement } from './semantics.js';
 import { esc, industry, link, metricCards, n, reliability, renovation, frontline, table, usd } from './view.js';
 import { digest } from '../../work/workplace-planning/exchange.js';

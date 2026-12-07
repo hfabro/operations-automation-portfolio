@@ -47,7 +47,7 @@ async function planning(page,width) {
   assert.match(await renovation.getByRole('table',{name:'Eligible shared desk supply during closure'}).innerText(),/56\s+42\s+14/);
   await page.getByText('Industrial capacity and investment screening',{exact:true}).click();
   const industrial=page.locator('#industrial-evidence');
-  assert.match(await industrial.innerText(),/\$123,606\.01/);
+  assert.match(await industrial.innerText(),/\$106,191\.64/);
   await page.locator('#industrial-case').selectOption('S07');
   assert.match(await industrial.innerText(),/Blocked/);
   await industrial.getByText('Inspect installation constraints',{exact:true}).click();

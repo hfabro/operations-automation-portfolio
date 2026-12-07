@@ -1,8 +1,9 @@
 import * as Ladder from '../ladder/ladder-case.js';
 import * as Stock from '../replenishment/stock-case.js';
-import { planningEvidence } from './planning.js';
+import { planningEvidence } from './planning.js?v=20261207.p2r2';
+import { source as industrialSource } from '../../work/industrial-planning/fixture.js?v=20261207.p2r2';
 
-export const registryRevision = 'aster-executive-r2';
+export const registryRevision = 'aster-executive-r3';
 const bi = '../../business-intelligence/';
 const hall = 'aster-enterprise:hall';
 const lakeside = 'aster-enterprise:lakeside';
@@ -20,7 +21,7 @@ const lanes = [
   ['occupancy','Sampled desk-hours','workplace',larkspur,'observation','larkspur-slots-r1','../../work/workplace-planning/studio.html#workspace'],
   ['workplace','Workplace layout options','workplace',larkspur,'planning','larkspur-2026-04-r1','../../work/workplace-planning/studio.html#workspace'],
   ['renovation','Renovation plan','workplace',larkspur,'planning','larkspur-renovation-planning/1','../../work/workplace-planning/studio.html#renovation'],
-  ['industrial','Industrial site study','industrial-planning',null,'planning','aster-p2-study-r1','../../work/industrial-planning/'],
+  ['industrial','Industrial site study','industrial-planning',null,'planning',industrialSource.id,'../../work/industrial-planning/'],
   ['research','Historical P2P research','p2p-research',null,'external','BPI Challenge 2019',bi+'historical-analysis.html']
 ].map(([id,label,family,site,mode,schema,url])=>Object.freeze({id,label,family,site,mode,schema,url}));
 

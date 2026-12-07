@@ -1,0 +1,29 @@
+name: P2 component source preflight
+on:
+  push:
+    branches: [prepare/independent-industry-context]
+    paths:
+      - work/industrial-planning/**
+      - enterprise/executive/**
+      - enterprise/catalog-v1.json
+      - enterprise/index.html
+      - tools/aster-enterprise/**
+      - .github/workflows/p2-r2-preflight.yml
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Native model, executive and catalog validation
+        run: |
+          node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs tools/aster-enterprise/e4-evidence.test.mjs tools/aster-enterprise/catalog.test.mjs
+          node tools/aster-enterprise/build.mjs
+          node tools/aster-enterprise/build.mjs --check
+          node tools/validate-site.mjs
+          git diff -- enterprise/index.html enterprise/catalog-v1.json
+          sha256sum enterprise/index.html enterprise/catalog-v1.json

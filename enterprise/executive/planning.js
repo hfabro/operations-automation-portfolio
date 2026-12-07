@@ -1,7 +1,7 @@
 import { fixture } from '../../work/workplace-planning/fixture.js';
 import { evaluate } from '../../work/workplace-planning/model.js';
 import { createGuidedProposal, defaultAssumptions, evaluateRenovation } from '../../work/workplace-planning/renovation.js';
-import { evaluateStudy, sensitivityRows } from '../../work/industrial-planning/study.js';
+import { evaluateStudy, sensitivityRows } from '../../work/industrial-planning/study.js?v=20261207.p2r2';
 
 export const renovationCases = Object.freeze([
   Object.freeze({id:'on-time',label:'Scheduled closure',assumptions:Object.freeze({})}),

@@ -39,3 +39,34 @@ Initial prospective probe run 47891173326 stopped at the high-demand binding-mac
 ## Completed prospective proof — 2026-12-07
 
 Exact revision 6ff2790c4fe4849182e7a39046c163bfdd48c1bb, tree 0e38d5d69a27679abfa7dac7424f7c2945077236 passed [hosted run 47891353128](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47891353128), job 146882169018. Exact checkout log independently verified. All 48 capacity cases (four demand profiles × three setup reserves × four alternatives) reconciled with independent compatible-pool cuts using native buildWorkload and solveAllocation; invalid qualification rejected, shared M6 cap and machine allocation bounds preserved. The accompanying prospective contribution and NPV arithmetic is independent, not execution of the native economics module on the new source revision. Existing P2 capacity/constraints/economics and E4 evidence regression suites passed 22/22 tests using the unchanged production P2 fixture. Catalog projection check passed. At three hours setup reserve in the base profile, none of S01–S03 meets full demand (1159.78, 1182.14, 1182.14 good units/week); positive modeled NPV is not a substitute for capacity eligibility. At high demand with zero setup S02/S03 remain finishing constrained; upstream shared capacity has only a small margin. Retain exact probe revision and job as recoverable proof; remove temporary workflow and probe from the active diff so they do not become a second source of truth. This consolidation is documentation-only; no additional execution claimed. Next: develop independent component dimensions, storage and physical installation assumptions, reconcile all ten scenarios, then implement the source revision and consumers as an integrated candidate. Existing runtime, journal scopes and production unchanged.
+
+## Physical source and full alternative migration — development candidate
+
+Advance the canonical source to aster-p2-study-r2 on the isolated branch. The conceptual 120 x 90 ft area partition reconciles 10,800 gross, 10,152 allocated, 648 unallocated, 3,024 production, 1,328 cell envelopes and 1,696 other production ft². Neither 18 x 18 ft free component fits the proposed 20 x 22 ft M7 envelope. Remaining area is not automatically usable; cell envelopes and the 12-ft circulation band do not establish approved clearances or a routed aisle network. Coordinates are independent invented partitions. No physical site assigned.
+
+| Product | Maximum illustrative flat blank in | Container in | Units/container | Rack levels | Dedicated/shared WIP peak | Raw/FG peak |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| A | 36 x 4 x .048 | 48 x 24 | 24 | 2 | 120 / 96 | 96 / 72 |
+| B | 24 x 20 x .060 | 36 x 30 | 12 | 1 | 60 / 48 | 48 / 36 |
+| C | 30 x 18 x .060 | 48 x 36 | 10 | 1 | 50 / 30 | 40 / 30 |
+
+Assume near-net raw stock coupons, repetitive trim/form/edge finishing and inspection, one container per loaded movement, no material mass-yield or actual load-rating claim. Rack levels describe separate supported positions, not direct stacking approval. Handling multiplier 1.5; dedicated 230 units/15 containers/13 floor positions/182.25 ft², staggered 174 units/11 containers/9 floor positions/123 ft², gross 59.25 less 24 additional handling =35.25 conditional release. Coincident -24 ft². Raw 141 ft² and finished 111.75 ft² are separately scoped fixed peak estimates, not scaled with demand sensitivities. Warehouse 1,260 gross, 30 positions x16 ft² x1.5=720 ft² modeled, 22 occupied; +10 ->32/30, two short; +8 ->30/30. No implied physical or safety acceptance.
+
+Full base-forecast loaded trips by seven edges 92,92,91,88,87,86,86 from per-product rounded container moves at yield-adjusted operation inputs and final good demand. Existing/proposed declared distances 65/50,90/70,48/36,56/44,40/32,82/64,70/56 ft; handling 3,2,2,2,2,2,3 min/trip. Independently chosen 120 ft/min arithmetic basis, not safe speed instruction. 40,108 ->31,292 loaded-trip-ft/week, reduction 8,816 (21.9807%), 73.4667 min/week. Handling 1,422 min unchanged. No travel-derived labor or monetary credit; not derived from schematic paths and no executable shipment claim.
+
+M7 screening remains conditional and blocked. Independent utility screen headroom main electrical +18 kVA, P1 -19 kVA (alternate 20 kVA increment ->-4), air generation +12 CFM, branch unknown, HVAC +1.5 tons, dust extraction airflow -300 CFM. Distinct compressed-air and extraction quantities, not interchangeable; nominal airflow arithmetic cannot verify capture, static pressure or fire protection. Dry finishing does not require the former generic process-cooling hypothesis. 8 ft opening vs 8.5 ft transport width fails; nominal lift capacity, 1.6-ton proposed lift and 2,400 lb support reaction remain specialist evidence holds. No equipment specification or engineering approval. Rate/M6 qualification scenarios retain dust, fire and air review requirements without admitting invented incremental loads.
+
+| Scenario | Capital USD | Annual extra USD | Base NPV USD | Base decision |
+| --- | ---: | ---: | ---: | --- |
+| S00 | 0 | 0 | 0 | Demand short |
+| S01 | 18000 | 2600 | 106191.64 | Investigate |
+| S02 | 3500 | 6500 | 105907.57 | Investigate |
+| S03 | 13000 | 2200 | 112707.95 | Hold qualification |
+| S04 | 14500 | 0 | -14500.00 | Demand short |
+| S05 | 22500 | 500 | -24395.39 | Demand short |
+| S06 | 24500 | 900 | -27911.71 | Demand short |
+| S07 | 96000 | 7200 | 10754.02 | Blocked despite positive NPV |
+| S08 | 420000 | 11500 | -463594.05 | Demand short |
+| S09 | 55000 | 3100 | 67296.24 | Hold area evidence |
+
+All costs independently invented allowances, not quotations; S09 sums S01/S04/S05 without overlapping cash benefit. S04 160 vacated minus 90 reused =70 ft², S06 96 minus 56=40, S08 1,200 gross minus 440=760 potential; S09 105.25 only if disjoint, otherwise unknown. Area-only cases add no output or cash credit. S07 base output reaches forecast, high demand upstream pool binds at 1284.105475 good units/week; S01 high-demand remains M4 constrained at 1265.2118876. Native capacity, economics, constraints and executive tests must reconcile the new independent values, preserving adversarial cases. Catalog version 1 revision e4-r3 derives study revision from canonical fixture. Executive registry r3 derives industrial lane revision from the same source. Version changed module graph and route entrypoints; no production transition claim without actual retained-cache rehearsal. Runtime migration and source tests are not deployed acceptance; all six gates, browser evidence, confidentiality and owner approval remain required.
