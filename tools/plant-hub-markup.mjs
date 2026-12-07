@@ -6,12 +6,12 @@ const groups=[
     "links": [
       {
         "title": "Report a facility leak",
-        "sub": "Condition observation · existing workflow",
+        "sub": "Condition observation · independent guide",
         "href": "../facility-leaks/"
       },
       {
         "title": "Service issue",
-        "sub": "Routing and required evidence · existing workflow",
+        "sub": "Routing and required evidence · independent guide",
         "href": "../service-intake/"
       }
     ]
@@ -22,7 +22,7 @@ const groups=[
     "links": [
       {
         "title": "Open leak reports",
-        "sub": "Assign, respond and verify · existing workflow",
+        "sub": "Assign, respond and verify · independent guide",
         "href": "../facility-leaks/#admin"
       },
       {
