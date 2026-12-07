@@ -44,6 +44,15 @@ async function layouts(browser) {
       assert.match(await text(page,'study-headline'), /1,220[\s\S]+1,150\.19[\s\S]+69\.81/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.deepEqual(await page.evaluate(()=>Object.keys(sessionStorage)),[]);
+      const planLabels=await page.locator('#study-drawing svg text').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {name:node.textContent,x:r.x,y:r.y,w:r.width,h:r.height};}));
+      assert.equal(planLabels.length,22);
+      const collisions=[];
+      for(let i=0;i<planLabels.length;i++)for(let j=i+1;j<planLabels.length;j++){
+        const a=planLabels[i],b=planLabels[j];
+        if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1)collisions.push([a.name,b.name]);
+      }
+      assert.deepEqual(collisions,[],`Plan label overlap at ${width}px`);
+      if(width===390)assert.ok(planLabels.find(row=>row.name==='Production').h>=8,'Mobile plan label too small');
       await audit(page);
       if ([390,1440].includes(width)) {
         await capture(page,width+'-'+colorScheme+'-entry.png');

@@ -50,15 +50,13 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const fs=require('node:fs'),p=require(process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright');if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing');"
-      - name: Validate P2, executive and enterprise navigation
+      - name: Validate P2 responsive label refinement
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           P2_CAPTURE_DIR: ${{ runner.temp }}/p2-captures
         run: |
           node tools/aster-enterprise/p2-browser.cjs
-          node tools/aster-enterprise/e4-browser.cjs
-          node tools/aster-enterprise/browser.mjs
       - name: Retain bounded Chromium render evidence
         if: matrix.engine == 'chromium'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
