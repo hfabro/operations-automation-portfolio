@@ -2,7 +2,7 @@
 
 ## Current state
 
-**PRODUCTION DEPLOYED · POST-MERGE CI INCOMPLETE** — PR #65, G4B-01 guided CMMS lifecycle. Owner authorized the exact candidate on December 7, 2026. Production is published and the focused live browser and byte verification passed. Do not describe full release acceptance as complete until every exact post-merge gate is confirmed. Protected main and GitHub Pages are release authority for repository 1443678560; this maintenance index remains on its independent records branch.
+**PRODUCTION DEPLOYED · COMPLETE SUPPLEMENTAL COVERAGE; FORMAL CI EXCEPTION OPEN** — PR #65, G4B-01 guided CMMS lifecycle. Owner authorized the exact candidate on December 7, 2026. Production is published and the focused live browser and byte verification passed. Do not describe full release acceptance as complete until every exact post-merge gate is confirmed. Protected main and GitHub Pages are release authority for repository 1443678560; this maintenance index remains on its independent records branch.
 
 | Record | Exact identity |
 | --- | --- |
@@ -17,15 +17,17 @@
 
 Normal merge with exact head guard; verified two parents, candidate tree and latest main Pages run. Read-only diagnostic branch diagnostics/g4b-live-20261207 at `366aeb4e5c3c774744ab1351e4815d83a73320e9`, job 146945248239, passed exact deployed Pages API identity and ten decoded HTTP file byte comparisons before and after the actual live Chromium journey at 320/390/768/1440 in both themes. Routine and all three exception dispositions, confirmation, locking, evidence, restart, storage isolation, missing-source fallback and scoped axe checks passed. At 390 px the live opening choices end at 548.92 and 616.69 CSS px. Approved resume hash unchanged. Static job 146944303861 passed 74 HTML and 15 demo validation; workflow job 146944304004 passed 17/17 regression suites. Previous three-engine focused and retained-cache rehearsal remain valid for the unchanged candidate runtime; no claim of actually preserving a live browser context across this deployment.
 
-Post-merge job snapshot — attempt 2:
-- Compatibility (webkit): in_progress (job 146956707005)
+Post-merge CI — attempt 2 terminal:
+- Compatibility (webkit): cancelled (job 146956707005)
 - Compatibility (firefox): success (job 146956708652)
 - Links, policies, metadata, and scripts: success (job 146956709810)
 - Workflow state, identity, and record integrity: success (job 146956783211)
 - Responsive behavior and accessibility: success (job 146956794966)
 - Connected BI contracts and purchasing journey: success (job 146956799123)
 
-Original WebKit job 146944304593 was cancelled during late BI invoice/source evidence verification near the 15-minute compatibility-job limit, after all preceding stages succeeded. The log does not show an application assertion failure. Retried only that job, retaining the five successful jobs. [Attempt 2](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47909925245/attempts/2). 5/6 successful at this checkpoint; full acceptance requires all six and terminal evidence.
+Both original WebKit job 146944304593 and retry 146956707005 were cancelled near the configured 15-minute limit. Retry completed every test stage except the final Finance policy review; timestamps 20:36:53.578–20:51:53.128 UTC establish the time-limit boundary, with no assertion failure reported. Instead of a third identical full-suite retry, isolated the exact remaining command node tools/test-bi-policy-review.mjs in a read-only diagnostic on the same pinned container, Playwright 1.62.1, axe-core 4.14.0 and WebKit. [Supplemental run 47916778903](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47916778903), job 146968719085, explicitly checked out deployed SHA 00498c5bf6350cd516f851b7009ea5e3ae27e4e4 and asserted tree f20b636a0ebdcd18770de146445f8fcc4359caaa, passed 10 Finance policy layouts and 11 review/date/impact/recovery groups. Diagnostic commit e2439b8aad6d6440d3b0f8f5d587f243e45f323a. Earlier run 47916573872 failed before job creation; invalid runner-specific expressions at job scope corrected to step scope, no application change. Check-suite annotations unavailable through connector; exact startup error text not retrieved.
+
+Combined exact-revision evidence covers every standard WebKit test stage; the standard run remains formally 5/6 successful with WebKit cancelled, not a six-job success. Production and actual live acceptance unchanged. Record this as supplemental coverage and obtain explicit owner acceptance of split evidence before closing the formal exception; alternatively execute the complete WebKit job against the exact release with extended timeout on an isolated diagnostic, without altering main. No new release until the next candidate's standard six jobs succeed and exact owner approval/rollback preflight.
 
 Next incremental release: [draft PR #66](https://github.com/hfabro/operations-automation-portfolio/pull/66), exact candidate `29b37c11e86555bd35fa117a7108efe52f9d73d2`, tested integration `89d32dd2ee832230217752aca1c1cbd26f44081c`, matching tree `c48975ab754da9f2002f4d07ee7fd680eb852ce9`. Base and prospective rollback remain the deployed CMMS merge. Five route-local assurance files equal the previously tested foundation; approved resume, CMMS and EHS unchanged. [Independent integration review](https://github.com/hfabro/operations-automation-portfolio/pull/66#issuecomment-7495632423) records native static/model/projection and 17/17 regression evidence. [Exact CI run 47914467075](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47914467075): 3/6 successful at this snapshot. Compatibility timeout increased to 25 minutes only on the prospective candidate, preserving all checks. No PR #66 publication authorization.
 
