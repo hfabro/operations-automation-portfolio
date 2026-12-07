@@ -19,8 +19,13 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r1']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r2']);
   const { company, sites, entities, families, journals, workflow } = catalog;
+  assert.equal(company.kind, 'fictional-manufacturer');
+  assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
+  assert.equal(company.industry.products.length, 4);
+  assert.equal(new Set(company.industry.products).size, 4);
+  assert.match(company.industry.scope, /independent demonstrations retain their declared source scopes/);
   const references = [company, ...sites, ...entities, workflow];
   const familyIds = ids(families);
   const journalIds = ids(journals);

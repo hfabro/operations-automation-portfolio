@@ -1,0 +1,31 @@
+name: Independent industry projection preflight
+on:
+  push:
+    branches: [prepare/independent-industry-context]
+    paths:
+      - tools/aster-enterprise/catalog.mjs
+      - tools/aster-enterprise/build.mjs
+      - tools/aster-enterprise/catalog.test.mjs
+      - enterprise/index.html
+      - enterprise/catalog-v1.json
+      - .github/workflows/independent-industry-preflight.yml
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Regenerate and verify exact projections
+        run: |
+          node tools/aster-enterprise/build.mjs
+          node tools/aster-enterprise/build.mjs --check
+          node --test tools/aster-enterprise/catalog.test.mjs
+          node tools/validate-site.mjs
+          git diff -- enterprise/index.html enterprise/catalog-v1.json
+          sha256sum enterprise/index.html enterprise/catalog-v1.json
+          node -e 'const fs=require("node:fs"),cp=require("node:child_process"),a=JSON.parse(cp.execFileSync("git",["show","985652de60675c04316d10f8dfb79d6140d38e94:enterprise/catalog-v1.json"],{encoding:"utf8"})),b=JSON.parse(fs.readFileSync("enterprise/catalog-v1.json","utf8")); delete b.company.industry; b.revision=a.revision; require("node:assert/strict").deepEqual(b,a); console.log("All other catalog data unchanged")'
