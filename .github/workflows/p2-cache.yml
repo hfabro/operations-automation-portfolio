@@ -1,0 +1,32 @@
+name: P2 retained-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/p2-cache-20261207]
+    paths: ['.github/workflows/p2-cache.yml','tools/aster-enterprise/p2-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and predecessor
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD^)" = "293258063c62429e0fd741925e55bca2ddd88a81"
+          test "$(git rev-parse HEAD^^)" = "699cb70198f010c169de961d12db543548269035"
+      - name: Install pinned Chromium tools
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Rehearse actual retained browser cache at two widths
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/aster-enterprise/p2-cache-probe.cjs
