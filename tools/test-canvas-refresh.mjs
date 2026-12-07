@@ -79,11 +79,12 @@ try {
 
   await page.goto(base + '/demos/cmms-lifecycle/');
   const cmms = page.locator('#cmms-device');
-  assert.match(await cmms.locator('[data-canvas-action="refresh"]').innerText(), /Refresh/);
-  await cmms.locator('[data-asset-index="1"]').click();
-  await cmms.locator('[data-canvas-action="refresh"]').click();
-  assert.equal(await cmms.locator('[data-asset-index="1"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(await toast(cmms).textContent(), 'View refreshed from the current synthetic session state.');
+  assert.equal(await cmms.locator('[data-canvas-app], [data-canvas-action], [data-device-preview]').count(),0);
+  await cmms.locator('[data-case="routine"]').click();await cmms.locator('[data-confirm]').click();
+  const original=await cmms.locator('[data-occurrence-id]').textContent();
+  await cmms.locator('.cm-evidence summary').click();await cmms.locator('.cm-evidence summary').click();
+  assert.equal(await cmms.locator('[data-occurrence-id]').textContent(),original);
+  assert.equal(await cmms.locator('[data-packet-status]').textContent(),'In progress');
 
   console.log('PASS: resetting demos describe cleared changes; queue and default refresh preserve current session state');
 } finally {

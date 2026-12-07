@@ -146,7 +146,7 @@ const guideFile = join(root, "scripts/demo-guide.js");
 const guideText = readFileSync(guideFile, "utf8");
 for (const signal of [
   "inspection-submitted", "compliance-submitted", "kanban-request-created",
-  "kanban-refill-completed", "pm-submitted", "pm-disposition-recorded"
+  "kanban-refill-completed"
 ]) {
   if (!guideText.includes(`signal: "${signal}"`)) report(guideFile, `missing confirmed-state guide signal "${signal}"`);
 }
@@ -160,6 +160,16 @@ for(const required of ['model.js','data-confirmation','data-confirm','data-map',
  if(!buildingHtml.includes(required))report(buildingDemoFile,'missing guided interface contract: '+required);
 for(const retired of ['data-submit-report','data-new-summary','data-resolution-note','scripts/demo-guide.js','data-canvas-app'])
  if(buildingHtml.includes(retired))report(buildingDemoFile,'retired unrestricted/duplicate interface retained: '+retired);
+
+const cmmsModelFile=join(root,'demos/cmms-lifecycle/model.js');
+const cmmsModel=readFileSync(cmmsModelFile,'utf8');
+for(const contract of ['expectedRevision','expectedId','validate(p','Supervisor review','invalidate(s,p)','plannedCase'])
+ if(!cmmsModel.includes(contract))report(cmmsModelFile,'missing CMMS lifecycle authority: '+contract);
+const cmmsHtml=readFileSync(join(root,'demos/cmms-lifecycle/index.html'),'utf8');
+for(const required of ['model.js?v=','data-confirmation','data-confirm','data-progress','data-task-list','data-history','data-demo-restart'])
+ if(!cmmsHtml.includes(required))report(cmmsModelFile,'missing guided CMMS interface: '+required);
+for(const retired of ['data-canvas-app','data-device-preview','data-task-reading','data-task-status','data-scenario=','scripts/demo-guide.js'])
+ if(cmmsHtml.includes(retired))report(cmmsModelFile,'retired CMMS interface: '+retired);
 
 const contactConfig=readFileSync(join(root,'scripts/site-config.js'),'utf8');
 const contactUrl=contactConfig.match(/linkedInUrl:\s*"(https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]+\/?)"/)?.[1];

@@ -42,19 +42,6 @@
         { selector: "[data-open-requests] [data-complete]", event: "demo:state", signal: "kanban-refill-completed", title: "Confirm the refill", text: "Close the owned request, retain the event, and release the item for a future physical signal." }
       ]
     },
-    "cmms-lifecycle": {
-      mount: ".device-preview-bar",
-      position: "before",
-      title: "Route a maintenance exception",
-      summary: "Generate a revision-controlled PM occurrence, submit an out-of-range condition, and record an accountable human disposition.",
-      time: "About 75 seconds",
-      outcome: "Template snapshot, execution evidence, exception review, and true history",
-      steps: [
-        { selector: '[data-scenario="exception"]', event: "demo:state", signal: "pm-scenario-loaded", title: "Load the exception packet", text: "Generate a PM occurrence with controlled task responses, evidence, a condition reading, and technician sign-off." },
-        { selector: "[data-submit]", event: "demo:state", signal: "pm-submitted", title: "Validate and route", text: "Lock the packet and route the deterministic exception to the review queue." },
-        { selector: '[data-disposition="Corrective work requested"]', event: "demo:state", signal: "pm-disposition-recorded", title: "Create corrective action", text: "Apply the human disposition and preserve it in the synthetic audit history." }
-      ]
-    },
     "telemetry-explorer": {
       mount: ".section-heading",
       title: "Investigate peak charging exposure",
