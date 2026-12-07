@@ -24,3 +24,7 @@ Maintain tools/test-cmms-record-integrity.mjs regression intent: locked packet, 
 
 ## Foundation checkpoint
 Model and deterministic test added before runtime integration. Isolated branch-specific workflow is temporary candidate test infrastructure; retain its commits/runs, remove it from the final PR diff in a normal later commit. This step does not alter the current UI, does not claim browser acceptance, and does not authorize production changes. Next: verify focused model job, then integrate model and guided UI, migrate affected regressions, obtain actual renders, review exact candidate.
+
+## Integrated candidate evidence refinement
+
+Initial integrated revision 402fb9f21b73f14ac82775f82f09d144caba57dd passed [focused run 47843401366](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47843401366): 11 model tests, static checks, all Chromium scenarios at 320/390/768/1440 in both themes, shared refresh and help/restart. At 390x844 opening choice bottoms 567.58/644.53 CSS px. This successor places all four task responses, exception evidence and note in the decision area and repeats relevant evidence in the confirmation; signal count derived, not hardcoded. Versioned changed route assets updated together. Keyboard and touch checks extended. Cross-engine validation and actual retained-cache rehearsal are required; generated screenshot evidence is not itself visual acceptance. Temporary branch-only workflow and rehearsal harness must be excluded from final production diff unless separately accepted as maintained tests.

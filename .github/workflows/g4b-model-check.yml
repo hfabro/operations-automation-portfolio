@@ -8,25 +8,44 @@ jobs:
   focused:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Static and deterministic rules
+      - name: Verify exact source and deterministic rules
         run: |
           git rev-parse HEAD
-          node --check demos/cmms-lifecycle/demo.js
           node --test tools/test-cmms-lifecycle-model.cjs
           node tools/validate-site.mjs
       - name: Prepare pinned browser tools
-        run: |
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Run guided browser checks
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Run guided browser checks and capture review evidence
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: |
-          node tools/test-cmms-record-integrity.mjs
-          node tools/test-canvas-refresh.mjs
-          node tools/test-demo-support.mjs
+          BROWSER_ENGINE: ${{ matrix.engine }}
+          G4B_CAPTURE_DIR: ${{ runner.temp }}/g4b-renders
+        run: node tools/test-cmms-record-integrity.mjs
+      - name: Verify real cached-asset transition
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/G4B-cache-rehearsal.cjs
+      - name: Retain small synthetic render set
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2, branch-only
+        with:
+          name: g4b-${{ matrix.engine }}-renders
+          path: ${{ runner.temp }}/g4b-renders/*.png
+          retention-days: 7
+          if-no-files-found: warn

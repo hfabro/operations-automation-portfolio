@@ -21,7 +21,7 @@
   <title>CMMS Lifecycle Control | David H. Fabro</title>
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/cmms-lifecycle/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="demo.css?v=20261207.g4b1">
+  <link rel="stylesheet" href="demo.css?v=20261207.g4b2">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
   <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
@@ -83,7 +83,7 @@
       </details>
       <div class="demo-support"><details><summary>How to try this demo</summary><p>Choose a routine PM or condition exception, generate the snapshot, review the supplied evidence, sign and submit. An exception requires a separate supervisor disposition.</p><p>All decisions are fictional. Restart clears only this demonstration's in-memory state and event history. Refresh resets the session.</p></details><button type="button" data-demo-restart disabled>Restart demo</button></div>
       <noscript><p>JavaScript is required for the interactive PM record. The fictional Air Handler 14 plan is AHU-M-04 Rev 3, monthly, 1.5 hours. A routine result uses 2.8 mm/s; the exception scenario uses 5.8 mm/s against the illustrative 4.5 limit. No work is recorded without interaction. <a href="../../work/#additional-systems">Return to selected work</a>.</p></noscript>
-      <dialog class="cm-dialog" data-confirmation aria-labelledby="cm-confirm-title"><h2 id="cm-confirm-title" data-confirm-title>Confirm decision</h2><p data-confirm-copy></p><p data-confirm-message role="status" aria-live="polite"></p><div class="cm-actions"><button type="button" class="cm-primary" data-confirm>Confirm decision</button><button type="button" data-cancel>Cancel</button></div></dialog>
+      <dialog class="cm-dialog" data-confirmation aria-labelledby="cm-confirm-title"><h2 id="cm-confirm-title" data-confirm-title>Confirm decision</h2><p data-confirm-copy></p><div data-confirm-evidence></div><p data-confirm-message role="status" aria-live="polite"></p><div class="cm-actions"><button type="button" class="cm-primary" data-confirm>Confirm decision</button><button type="button" data-cancel>Cancel</button></div></dialog>
     </section>
 
     <section class="architecture shell" aria-labelledby="architecture-title">
@@ -114,8 +114,8 @@
   <footer class="footer shell"><p>CMMS Lifecycle Control · synthetic interactive prototype</p><a href="../">View all systems</a></footer>
 
   <script src="demo-data.js" defer></script>
-  <script src="model.js?v=20261207.g4b1" defer></script>
-  <script src="demo.js?v=20261207.g4b1" defer></script>
+  <script src="model.js?v=20261207.g4b2" defer></script>
+  <script src="demo.js?v=20261207.g4b2" defer></script>
   <script src="../../scripts/demo-series.js?v=20261112.2" defer></script>
 </body>
 </html>
