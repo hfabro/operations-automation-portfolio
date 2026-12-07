@@ -11,15 +11,17 @@ try{
  if(!process.env.SITE_URL){server=spawn(process.execPath,[fileURLToPath(new URL('./serve.mjs',import.meta.url))],{cwd:root,env:{...process.env,PORT:port,BASE_PATH:mount},stdio:['ignore','pipe','pipe']});await new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Preview exited '+c)));});}
  browser=await selection.type.launch(selection.options);
  const choose=async(page,q,cancel=false)=>{await page.locator(q).click();await page.locator('[data-confirmation]').waitFor({state:'visible'});await page.locator(cancel?'[data-cancel]':'[data-confirm]').click();await page.locator('[data-confirmation]').waitFor({state:'hidden'});};
- const audit=async page=>{if(!process.env.AXE_CORE_PATH)return;await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const v=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(v,[]);};
+ const audit=async page=>{assert.ok(process.env.AXE_CORE_PATH,'AXE_CORE_PATH is required for assurance acceptance');await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const v=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(v,[]);};
  for(const width of [320,390,768,1440])for(const colorScheme of ['light','dark']){
   const context=await browser.newContext({viewport:{width,height:844},colorScheme,reducedMotion:'reduce',hasTouch:width<=390}),page=await context.newPage(),errors=[],external=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url());});
   await context.addInitScript(()=>{sessionStorage.setItem('assurance-unrelated','preserve');localStorage.setItem('assurance-unrelated','preserve');});
-  await page.goto(url);await page.locator('[data-case="pass"]').waitFor();assert.equal(await page.locator('input,textarea,select,[data-canvas-app],[data-device-preview],[data-guide-start]').count(),0);
+  await page.goto(url+'#compliance-device');await page.locator('[data-case="pass"]').waitFor();assert.equal(await page.locator(':target').getAttribute('id'),'compliance-device');assert.equal(await page.locator('input,textarea,select,[data-canvas-app],[data-device-preview],[data-guide-start]').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   const bottoms=await page.locator('[data-step-actions] button').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().bottom));if(width===390)assert.ok(Math.max(...bottoms)<=844,'Opening choices below viewport: '+bottoms);if(width===390&&colorScheme==='light')console.log(JSON.stringify({engine,width,openingChoicesBottom:bottoms}));
   if(process.env.G4B_CAPTURE_DIR&&engine==='chromium'&&[390,1440].includes(width)&&colorScheme==='light'){await mkdir(process.env.G4B_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.G4B_CAPTURE_DIR+'/'+width+'-opening.png'});}
+  assert.equal(await page.locator('[data-progress] li').count(),4);assert.equal(await page.locator('[data-progress] button,[data-progress] a,[data-progress] input').count(),0);
+  await page.locator('[data-progress] li').last().click();assert.equal(await page.locator('[data-occurrence-status]').innerText(),'Not generated');
   await choose(page,'[data-case="pass"]',true);assert.equal(await page.locator('[data-occurrence-status]').innerText(),'Not generated');
   await page.locator('[data-case="pass"]').focus();await page.keyboard.press('Enter');await page.keyboard.press('Escape');await page.locator('[data-confirmation]').waitFor({state:'hidden'});assert.equal(await page.locator('[data-case="pass"]').evaluate(n=>n===document.activeElement),true);
   let previousId=null;

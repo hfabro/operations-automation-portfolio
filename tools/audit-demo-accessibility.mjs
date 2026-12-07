@@ -34,6 +34,7 @@ try {
         if(width===375){
           await page.locator('.demo-support summary').click();await audit('help-expanded');
           if(slug==='cmms-lifecycle'){await page.locator('[data-step-actions] [data-case="routine"]').hover();await audit('help-and-generate-hover');await page.mouse.move(0,0);}
+          if(slug==='compliance-workflow'){await page.locator('[data-step-actions] [data-case="pass"]').hover();await audit('help-and-generate-hover');await page.mouse.move(0,0);}
         }
       }
     }

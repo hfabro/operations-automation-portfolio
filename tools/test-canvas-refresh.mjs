@@ -36,18 +36,19 @@ try {
   assert.match(await toast(ladder).textContent(), /Inspection entry cleared; recorded history remains/);
 
   await page.goto(base + '/demos/compliance-workflow/');
-  const compliance = page.locator('[data-canvas-title="Compliance Operations"]');
-  assert.match(await compliance.locator('[data-canvas-action="refresh"]').innerText(), /Reset workflow/);
-  await page.locator('[data-generate]').click();
-  await page.locator('[data-screen="occurrence"]:visible').waitFor();
-  await compliance.locator('[data-canvas-action="refresh"]').click();
-  assert.equal(await page.locator('[data-screen="master"]').isVisible(), true);
-  assert.equal(await toast(compliance).textContent(), 'Workflow reset. Current entry cleared.');
-  await page.locator('[data-generate]').click();
-  await page.locator('[data-screen="occurrence"]:visible').waitFor();
-  await compliance.locator('[data-canvas-action="home"]').click();
-  assert.equal(await page.locator('[data-screen="master"]').isVisible(), true);
-  assert.match(await toast(compliance).textContent(), /Current entry cleared/);
+  const qa=page.locator('#compliance-device');
+  assert.equal(await qa.locator('[data-canvas-app],[data-canvas-action],[data-device-preview]').count(),0);
+  await qa.locator('[data-case="pass"]').click();await page.locator('[data-confirm]').click();
+  const current=await qa.locator('[data-facts]').innerText();
+  assert.match(current,/QA-OCC-/);
+  await page.locator('.qa-evidence summary').click();
+  const archive=await page.locator('[data-history]').innerText();
+  page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Restart demo',exact:true}).click();
+  assert.equal(await qa.locator('[data-facts]').innerText(),current);
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restart demo',exact:true}).click();
+  assert.equal(await qa.locator('[data-occurrence-status]').innerText(),'Not generated');
+  assert.equal(await page.locator('[data-history]').innerText(),archive);
+  assert.equal(await page.locator('[data-events] li').count(),0);
 
   await page.goto(base + '/demos/digital-kanban/');
   const requester = page.locator('[data-canvas-title="Replenishment Request"]');

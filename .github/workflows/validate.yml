@@ -34,7 +34,7 @@ jobs:
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
           node --test tools/test-building-operations.cjs
-          node --test tools/test-cmms-lifecycle-model.cjs
+          node --test tools/test-cmms-lifecycle-model.cjs tools/test-compliance-assurance-model.cjs
           node --test tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
           node --test tools/aster-enterprise/e4-evidence.test.mjs
           node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs
@@ -108,6 +108,7 @@ jobs:
           node tools/aster-enterprise/e2-browser.cjs
           node tools/test-building-operations-browser.cjs
           node tools/test-cmms-record-integrity.mjs
+          node tools/test-compliance-assurance-browser.mjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs
@@ -193,7 +194,7 @@ jobs:
   engines:
     name: Compatibility (${{ matrix.engine }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -231,6 +232,7 @@ jobs:
           node tools/aster-enterprise/e2-browser.cjs
           node tools/test-building-operations-browser.cjs
           node tools/test-cmms-record-integrity.mjs
+          node tools/test-compliance-assurance-browser.mjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs
