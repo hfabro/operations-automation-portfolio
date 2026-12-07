@@ -16,8 +16,6 @@ jobs:
     timeout-minutes: 30
     env:
       G4A_MODE: rehearsal
-      G4A_STATE: ${{ runner.temp }}/g4a-release
-      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
     steps:
       - name: Check out diagnostic harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -38,6 +36,8 @@ jobs:
           persist-credentials: false
       - name: Prepare pinned browser auditor
         run: |
+          echo "G4A_STATE=$RUNNER_TEMP/g4a-release" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/portfolio-qa/node_modules/playwright" >> "$GITHUB_ENV"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
           "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Arm returning visitor context
