@@ -39,11 +39,6 @@ jobs:
           BROWSER_ENGINE: ${{ matrix.engine }}
           G4B_CAPTURE_DIR: ${{ runner.temp }}/g4b-renders
         run: node tools/test-cmms-record-integrity.mjs
-      - name: Verify real cached-asset transition
-        if: matrix.engine == 'chromium'
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/G4B-cache-rehearsal.cjs
       - name: Retain small synthetic render set
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2, branch-only
@@ -52,3 +47,25 @@ jobs:
           path: ${{ runner.temp }}/g4b-renders/*.png
           retention-days: 7
           if-no-files-found: warn
+  cache:
+    name: Native runner cache transition
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact checkout and baseline
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD
+          git cat-file -e 985652de60675c04316d10f8dfb79d6140d38e94^{commit}
+      - name: Prepare pinned Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Rehearse real cached-asset transition
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/G4B-cache-rehearsal.cjs
