@@ -1,0 +1,21 @@
+name: G4B-02 independent assurance foundation
+on:
+  push:
+    branches: [prepare/g4b-compliance-foundation]
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify exact revision and independent model
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD
+          node --test tools/test-compliance-assurance-model.cjs
+          node tools/validate-site.mjs
