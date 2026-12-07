@@ -1,0 +1,77 @@
+name: G4A release access diagnostic
+on:
+  push:
+    branches: [diagnostics/g4a-release-access-20261207]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out immutable current production baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 4bde59351b944dbedfe0fd7571adc883ab560856
+          persist-credentials: false
+      - name: Inspect Pages build identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/hfabro/operations-automation-portfolio/pages/builds/latest --jq '{commit,status}' > "$RUNNER_TEMP/g4a-pages.json"
+          cat "$RUNNER_TEMP/g4a-pages.json"
+          jq -e '.commit == "4bde59351b944dbedfe0fd7571adc883ab560856" and .status == "built"' "$RUNNER_TEMP/g4a-pages.json"
+      - name: Compare decoded live baseline bytes
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          for file in index.html demo.js demo.css demo-data.js; do
+            suffix=''
+            case "$file" in demo.js|demo.css) suffix='?v=20260926.2';; esac
+            curl --fail --silent --show-error --compressed --max-time 30 "https://hfabro.github.io/operations-automation-portfolio/demos/building-operations/$file$suffix" -o "$RUNNER_TEMP/g4a-live"
+            cmp "$RUNNER_TEMP/g4a-live" "demos/building-operations/$file"
+            echo "Exact live bytes: $file"
+          done
+      - name: Prepare pinned browser auditor
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Prove live browser and isolated context capability
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const {chromium} = require(process.env.PLAYWRIGHT_MODULE);
+          const url = 'https://hfabro.github.io/operations-automation-portfolio/demos/building-operations/';
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              for (const width of [390,1440]) {
+                const context = await browser.newContext({viewport:{width,height:844}});
+                try {
+                  const page = await context.newPage();
+                  const errors = [];
+                  page.on('pageerror', error => errors.push(error.message));
+                  const cdp = await context.newCDPSession(page);
+                  await cdp.send('Network.enable');
+                  let servedFromCache = 0;
+                  cdp.on('Network.requestServedFromCache', () => servedFromCache++);
+                  const response = await page.goto(url, {waitUntil:'load',timeout:30000});
+                  assert.equal(response.status(),200);
+                  await page.locator('[data-markers] [data-select="OPS-1042"]').waitFor({state:'attached'});
+                  await page.locator('[data-queue] [data-select="OPS-1042"]').click();
+                  assert.match(await page.locator('[data-detail-id]').innerText(),/OPS-1042/);
+                  await page.goto(url, {waitUntil:'load',timeout:30000});
+                  await page.locator('[data-markers] [data-select="OPS-1042"]').waitFor({state:'attached'});
+                  assert.deepEqual(errors,[]);
+                  console.log(JSON.stringify({width,liveInitialization:true,readOnlySelection:true,repeatNavigation:true,cacheEvents:servedFromCache,pageErrors:errors.length}));
+                } finally {await context.close();}
+              }
+            } finally {await browser.close();}
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          NODE
