@@ -1,0 +1,48 @@
+name: Hall returning-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/hall-release-cache-20261207]
+    paths: ['.github/workflows/hall-cache.yml','tools/immersive/hall-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert exact candidate and predecessor
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD^)" = "4f773dc2db1a1cf0569d81eff04cf6c2fa4767fd"
+          test "$(git rev-parse HEAD^^)" = "4ffeb2866daa676432a35e99a721d22d03432933"
+          test "$(git rev-parse HEAD^^{tree})" = "82634f14d5e5fb552fb25a03fb6a2e578095e69f"
+      - name: Install pinned browser and axe tools
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exercise actual retained cache and lazy 3D transition
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/immersive/hall-cache-probe.cjs
+      - name: Verify current hall and stale renderer rejection
+        env:
+          BROWSER_ENGINE: chromium
+          REQUIRE_IMMERSIVE_GPU: '1'
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/immersive/verify.cjs
+      - name: Verify downstream positioning and UX
+        env:
+          BROWSER_ENGINE: chromium
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/positioning/verify.cjs
+          node tools/ux-acceptance/verify.cjs
