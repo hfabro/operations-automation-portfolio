@@ -24,7 +24,10 @@ jobs:
           persist-credentials: false
       - name: Verify exact source and deterministic rules
         run: |
-          git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD
+          git ls-files references-private
           node --test tools/test-cmms-lifecycle-model.cjs
           node tools/validate-site.mjs
       - name: Prepare pinned browser tools
