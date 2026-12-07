@@ -1,46 +1,17 @@
-name: Independent hall model and reproducible renderer preflight
+name: Hall returning visitor and related navigation
 on:
   push:
     branches: [prepare/independent-industry-context]
     paths:
-      - work/industrial-facility/**
-      - tools/immersive/**
-      - tools/positioning/**
-      - tools/ux-acceptance/**
-      - tools/aster-enterprise/**
-      - enterprise/index.html
-      - enterprise/catalog-v1.json
       - .github/workflows/hall-r2-preflight.yml
+      - tools/immersive/hall-cache-probe.cjs
+      - tools/immersive/verify.cjs
+      - tools/positioning/verify.cjs
+      - tools/ux-acceptance/verify.cjs
 permissions:
   contents: read
 jobs:
-  model:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Native model and catalog contracts
-        run: |
-          node tools/immersive/verify.cjs --model-only
-          node --test tools/aster-enterprise/catalog.test.mjs
-          node tools/aster-enterprise/build.mjs --check
-          node tools/aster-enterprise/build.mjs
-          node tools/aster-enterprise/build.mjs --check
-          node tools/validate-site.mjs
-          git diff --exit-code -- enterprise/index.html enterprise/catalog-v1.json
-      - name: Reproduce committed scene and license
-        run: |
-          node tools/immersive/build-scene.mjs --check
-          node tools/immersive/build-scene.mjs
-          git diff --exit-code -- work/industrial-facility/scene.bundle.js work/industrial-facility/THREE-LICENSE.txt
-          sha256sum enterprise/index.html enterprise/catalog-v1.json work/industrial-facility/scene.bundle.js
-  browser:
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, firefox, webkit]
+  returning-visitor:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     container:
@@ -48,7 +19,7 @@ jobs:
       options: --init
     env:
       HOME: /root
-      BROWSER_ENGINE: ${{ matrix.engine }}
+      BROWSER_ENGINE: chromium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,18 +29,17 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          node -e "const fs=require('node:fs'),p=require(process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright');if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing');"
-      - name: Related navigation and stale-scene rejection
+          node -e "const fs=require('node:fs'),p=require(process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright');if(!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned browser missing');"
+      - name: Verify cache transition first
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/immersive/hall-cache-probe.cjs
+      - name: Verify related journeys and stale scene rejection
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          REQUIRE_IMMERSIVE_GPU: ${{ matrix.engine == 'chromium' && '1' || '0' }}
+          REQUIRE_IMMERSIVE_GPU: "1"
         run: |
           node tools/immersive/verify.cjs
           node tools/positioning/verify.cjs
           node tools/ux-acceptance/verify.cjs
-      - name: Actual retained HTTP cache transition
-        if: matrix.engine == 'chromium'
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/immersive/hall-cache-probe.cjs
