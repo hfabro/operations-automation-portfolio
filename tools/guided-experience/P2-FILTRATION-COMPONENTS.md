@@ -1,0 +1,35 @@
+# Independent filtration component planning — prospective P2 source contract
+
+Status: design and numerical proof only, not a runtime migration or a release candidate. Base G4A 985652de60675c04316d10f8dfb79d6140d38e94; independent industry increment 2d5cc9074557a81b4725c7a63b25886ea028db02. Existing P2 source aster-p2-study-r1 remains authoritative for the current app. Do not represent these assumptions as actual costs, rates, quoted equipment, schedules or site measurements. No physical site assignment. Approved professional background unchanged.
+
+## Process and product scope
+
+A small fictional sheet-metal component cell supplies parts to a filtration equipment assembly operation outside this study. Output unit is one inspected, edge-finished formed component, not a finished collector or filter cassette. Three product families share four sequential operations with no rework: O1 cut blank, O2 bend/form, O3 edge finishing/deburr, O4 inspection and packing. No coating, welding, final assembly, filter performance test or engineering specification implied. Cycle times refer to repetitive processed input units after setup, not full manufactured equipment. Independently invented rates, yields, weekly order mix and net contribution; not transformed production inputs. Validate actual process, staffing, safety, commercial and equipment basis before any real application.
+
+| Product ID | Illustrative component | Weekly good-unit demand | Cycle minutes O1/O2/O3/O4 | Step yields O1/O2/O3/O4 | Net contribution USD/good unit |
+| --- | --- | ---: | --- | --- | ---: |
+| A | Filter-cassette frame rails | 520 | 1.8 / 2.6 / 1.5 / 1.1 | .995 / .985 / .99 / .995 | 6.50 |
+| B | Enclosure access panels | 390 | 2.5 / 2.1 / 2.0 / 1.4 | .99 / .98 / .985 / .99 | 11.50 |
+| C | Duct transition panels | 310 | 3.0 / 2.8 / 2.2 / 1.6 | .985 / .975 / .985 / .99 | 14.50 |
+
+M1 cutting cell; M2 flexible cut/form cell (one exclusive cell-hour, no concurrent operation); M3 forming cell; M4 edge-finishing cell; M5 and M6 inspection/pack cells. M6 trial alternative adds portable edge-finishing capability with a shared cap of four hours, not another resource. Qualifications remain explicit per product and operation; equal rate on admitted alternatives is an assumption, not measured equipment equivalence. Existing 40 scheduled less 4 maintenance hours per resource retained as a disclosed hypothetical calendar; zero setup is benchmark only, sensitivity reserve retained. Keep logical M/O/A/B/C IDs inside their source revision; do not join them to physical hall or Lakeside assets.
+
+## Independent numerical acceptance oracle
+
+Back-propagate good demand through remaining yields for each step, multiply by cycle/60. Total demand 1,220 good units/week; full-demand stage hours O1 49.8854848699, O2 52.7229087118, O3 38.1849083734, O4 27.1233270731. Shared upstream pool O1/O2 102.6083935817 hours versus 108 available. Baseline M4 36h gives fraction .942780840219704, output 1150.19262506804 and shortfall 69.80737493196. Baseline no investment; 50 weeks, five end-year periods, 10% discount retained as explicit fictional analytical choices (not enterprise defaults).
+
+| Alternative | Hypothesis | Capital USD | Annual incremental cost USD | Base output/week | Five-year NPV USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| S00 | Maintain baseline | 0 | 0 | 1150.192625 | 0 |
+| S01 | O3 rate +10% | 18000 | 2600 | 1220 | 106191.64 |
+| S02 | M4 +4 net h | 3500 | 6500 | 1220 | 105907.57 |
+| S03 | Hypothetical M6 O3 qualification, cap4h | 13000 | 2200 | 1220 | 112707.95 |
+
+All full-demand cases above yield annual incremental contribution 35361.44074422 before incremental opex, assuming all added modeled good output sells at stated contribution. Higher S03 hypothetical NPV does not establish eligibility: qualification and safe process/staffing validation remain unresolved. S01 and S02 are conditional investigation options; never imply approval. +10% demand produces 1,342 forecast, and S02/S03 upstream capacity binds at 1277.99180563 output. Low demand 1,098 is fully supported without intervention; positive capital and opex cannot be recovered from incremental contribution in that profile. Stress +20% with +5% rate hypothesis remains constrained. Rate improvement means dividing cycle by 1+r, not subtracting r from cycle.
+
+## Integration boundary and required follow-through
+
+- Use a new source revision for the migrated study (proposed aster-p2-study-r2); preserve source r1 as immutable history. Preserve route/fragment/role semantics, period grain, all other independent models, model algorithm and explicit evidence gates. Update canonical fixture.js rather than a parallel runtime fixture. Reconcile economics and every numerical test against independent oracles, not just snapshot replacement. Maintain original solver edge case tests. Update studio.js product display and source provenance, index.html copy and cache/version contracts.
+- Source identity consumers: enterprise/executive/evidence.js currently hardcodes aster-p2-study-r1; prefer deriving the admitted revision from canonical source where compatible, and validate imported report identity rather than silently treating old evidence as current. enterprise/executive/planning.js imports evaluateStudy; tools/aster-enterprise/catalog.mjs imports studySource.id; regenerate catalog and landing page via owning generator. Exact output expectations in p2-capacity.test.mjs, p2-economics.test.mjs, p2-browser.cjs and e4-evidence.test.mjs need explicit new oracles. Inspect all runtime and test consumers after integration.
+- Spatial/material scope is intentionally not migrated here. Existing 100x100 ft strip plan, envelopes, WIP peaks, bin/stack dimensions, trips, warehouse occupancy, M7 utility loads, installation/rigging/foundation assumptions, and S04-S09 cost assumptions are legacy generic fictional inputs. Do not assert that those match the new components. Independently design compatible storage, handling, equipment envelopes and site constraints before changing source revision; use part dimensions, material/lot grain, safe handling, inspection and separation needs, utility duty and cost hypotheses. Recalculate area, WIP, trips, infrastructure and all ten economic alternatives. No capacity cash credit for area alone. Existing hall, journal or actual facility data must not be used as proxy. Keep physicalSite null. No engineering or investment authorization.
+- First verify this limited proposal against native buildWorkload and solveAllocation without altering runtime. Closed-form independent cuts for these particular qualifications are O1<=72, O2<=72, O1+O2<=108, O3<=36+admitted increment, O4<=72, with M6 shared cap and sufficient M5 packing headroom verified for tested cases. These are not a general substitute for residual solver. Test base, low/high/stress, setup reserve, trial cap and qualification rejection; then retain the exact proof receipt. Separate later integrated browser, accessibility, actual render, source/metadata and full six-job acceptance.
