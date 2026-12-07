@@ -44,7 +44,7 @@ try {
     await tapSurface('.systems-page .work-summary-card h3');
     await page.waitForURL('**/demos/ladder-inspection/');
     await page.goto(base + '/demos/');
-    for (const name of ['More workflow recreations', 'Architecture & strategy concepts', 'Supporting technical views']) {
+    for (const name of ['More workflow examples', 'Architecture & strategy concepts', 'Supporting technical views']) {
       const disclosure = page.locator('details').filter({has: page.getByText(name, {exact: true})});
       await disclosure.locator('summary').click();
       assert.equal(await disclosure.getAttribute('open'), '');
@@ -104,7 +104,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForURL('**/demos/ladder-inspection/');
   await page.goto(base + '/demos/');
-  await page.getByText('More workflow recreations', {exact: true}).focus();
+  await page.getByText('More workflow examples', {exact: true}).focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.getByRole('link', {name: 'Explore system →'}).first().isVisible(), true);
   await page.getByRole('link', {name: 'Explore system →'}).first().focus();

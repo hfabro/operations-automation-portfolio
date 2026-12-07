@@ -2,8 +2,8 @@
   "use strict";
 
   var demos = [
-    { slug: "plant-operations-hub", short: "Plant Operations Hub", title: "Plant Operations Hub", category: "Implemented recreation" },
-    { slug: "facility-leaks", short: "Facility Leak Management", title: "Facility Leak Management", category: "Implemented recreation" },
+    { slug: "plant-operations-hub", short: "Plant Operations Hub", title: "Plant Operations Hub", category: "Independent decision directory" },
+    { slug: "facility-leaks", short: "Facility Leak Management", title: "Facility Leak Management", category: "Independent guided example" },
     { slug: "ladder-inspection", short: "Ladder Inspection", title: "Ladder Inspection", category: "Implemented recreation" },
     { slug: "digital-kanban", short: "Supply Kanban", title: "Supply Kanban", category: "Implemented recreation" },
     { slug: "toolbox-talks", short: "Toolbox Talks", title: "Toolbox Talks", category: "Implemented recreation" },
