@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r4",
+  "revision": "e4-r5",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -643,22 +643,25 @@
     },
     {
       "id": "hub-services",
-      "name": "Plant directory, facilities service intake and leak response",
+      "name": "Independent operating directory, intake and condition response",
       "authority": [
-        "scripts/operations-data.js",
-        "scripts/operations-systems.js",
-        "scripts/workflow-contracts.js",
-        "scripts/workflow-recreations.js"
+        "tools/plant-hub-markup.mjs",
+        "tools/build-system-pages.mjs",
+        "scripts/annex-workflows.mjs",
+        "scripts/annex-guide.mjs",
+        "scripts/annex-entry.js"
       ],
-      "scope": "Independent operational examples. Service and leak records have separate example scopes.",
+      "scope": "Annex teaching model annex-workflows-r1; intake and condition records are route-local, fictional and unmapped. The directory is read-only and does not join records.",
       "scenarios": [
-        "Directory and service queues",
-        "Leak map and response scenario"
+        "SR-FX-01 / SR-FX-02 intake cases",
+        "CR-FX-01 / CR-FX-02 condition cases",
+        "Independent directory and planned obligations"
       ],
-      "grain": "Directory entry, service request, map cell or leak response step.",
+      "grain": "Directory link, local teaching case, confirmed request or ordered response event.",
       "measures": [
-        "Request state and ownership",
-        "Fictional leak coordinates and status"
+        "Confirmed request owner and receipt",
+        "Case state and independent verification",
+        "Planned obligations without execution evidence"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -667,8 +670,9 @@
       ],
       "dependencies": [],
       "controls": [
-        "App directory / admin views",
-        "Location selection, triage, response and queue transitions"
+        "Read-only decision directory",
+        "Fixed observation and route confirmation",
+        "Per-case draft, explicit confirmation, independent review and scoped restart"
       ]
     },
     {

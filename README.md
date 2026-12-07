@@ -167,7 +167,7 @@ Shared presentation lives in `styles.css`, hub and case-study layouts live in `a
 
 ## Interactive demonstrations
 
-Primary implemented-system recreations are available at:
+Public workflow examples (individual provenance is stated on each route) are available at:
 
 - `/demos/plant-operations-hub/`
 - `/demos/facility-leaks/`
@@ -178,7 +178,7 @@ Primary implemented-system recreations are available at:
 - `/demos/electrical-analytics/`
 - `/demos/forklift-fleet/`
 
-The hub also links to the intentionally simple `/demos/service-intake/` form. Supporting architecture and concept demonstrations remain available at:
+The independently authored hub links to `/demos/service-intake/` and `/demos/facility-leaks/`: guided, route-local fictional annex cases, separate from the historical career case study and all enterprise journals. Their source of truth is `scripts/annex-workflows.mjs`; `scripts/annex-guide.mjs` and `scripts/annex-entry.js` implement the guided interface. Other workflow recreations retain their own stated scope. Supporting architecture and concept demonstrations remain available at:
 
 - `/demos/compliance-workflow/`
 - `/demos/cmms-lifecycle/`
@@ -294,7 +294,7 @@ The current GitHub Pages response provides HTTPS and HSTS, while the project-con
 
 ## Microsoft ecosystem presentation
 
-`scripts/workflow-contracts.js` holds public bilingual five-question quiz fixtures, pure scoring/report metrics, and fictional spatial grid coordinates. `scripts/workflow-recreations.js` renders the leak location/details/response workflow and Toolbox Talks material/quiz/snapshot workflow. Both load before `operations-systems.js`; do not replace them with static illustrations. Ladder cycle/disposition/history logic remains in its route's `demo.js`. Run the system-data tests after fixture changes.
+`scripts/workflow-contracts.js` holds public bilingual five-question quiz fixtures, pure scoring/report metrics, and fictional spatial grid coordinates. `scripts/workflow-recreations.js` retains the historical leak renderer and renders the Toolbox Talks material/quiz/snapshot workflow. The independent annex routes no longer load that legacy runtime. Both load before `operations-systems.js`; do not replace them with static illustrations. Ladder cycle/disposition/history logic remains in its route's `demo.js`. Run the system-data tests after fixture changes.
 
 `assets/microsoft-surfaces.css` is the shared presentation-only layer, loaded after route CSS. It separates Canvas workflows, SharePoint pages, Forms questionnaires, and Power BI-style reports from portfolio branding. `scripts/operations-systems.js` sets `data-platform` when switching an operational view to a reporting snapshot. Preserve those markers when adding views. Public navigation says Systems; `/demos/` URLs stay stable. No Microsoft tenant shell, trademark logo, account profile, or live integration is simulated.
 

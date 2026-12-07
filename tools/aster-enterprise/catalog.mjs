@@ -148,12 +148,12 @@ const families = [
     'BPI Challenge 2019 attributed historical process data. Separate from all fictional enterprise records.',
     ['BPI Challenge 2019 (CC BY 4.0)'],'Historical purchase-order case and events.',
     ['Observed timing, process paths and policy cohorts'],{mapping:'external-research',controls:['Historical source filters, case timeline and methods']}),
-  family('hub-services','Plant directory, facilities service intake and leak response',
-    ['scripts/operations-data.js','scripts/operations-systems.js','scripts/workflow-contracts.js','scripts/workflow-recreations.js'],
-    'Independent operational examples. Service and leak records have separate example scopes.',
-    ['Directory and service queues','Leak map and response scenario'],'Directory entry, service request, map cell or leak response step.',
-    ['Request state and ownership','Fictional leak coordinates and status'],
-    {journals:['demo-memory'],controls:['App directory / admin views','Location selection, triage, response and queue transitions']}),
+  family('hub-services','Independent operating directory, intake and condition response',
+    ['tools/plant-hub-markup.mjs','tools/build-system-pages.mjs','scripts/annex-workflows.mjs','scripts/annex-guide.mjs','scripts/annex-entry.js'],
+    'Annex teaching model annex-workflows-r1; intake and condition records are route-local, fictional and unmapped. The directory is read-only and does not join records.',
+    ['SR-FX-01 / SR-FX-02 intake cases','CR-FX-01 / CR-FX-02 condition cases','Independent directory and planned obligations'],'Directory link, local teaching case, confirmed request or ordered response event.',
+    ['Confirmed request owner and receipt','Case state and independent verification','Planned obligations without execution evidence'],
+    {journals:['demo-memory'],controls:['Read-only decision directory','Fixed observation and route confirmation','Per-case draft, explicit confirmation, independent review and scoped restart']}),
   family('training-safety','Toolbox Talks, EHS and compliance',
     ['scripts/workflow-contracts.js','scripts/workflow-recreations.js','scripts/operations-data.js',portfolioDemo('compliance-workflow')],
     'Independent safety learning, control and compliance demonstrations without shared staff or schedule.',
@@ -308,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r4',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r5',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
