@@ -1,207 +1,64 @@
-(function () {
-  "use strict";
-  var data = window.COMPLIANCE_DEMO_DATA;
-  if (!data) return;
-
-  var state = { step: "master", generated: false, owner: "", status: "Scheduled", completionDate: "Sep 10, 2026", evidence: false, notes: "", submitted: false, events: [{ label: "Waiting", text: "Generate an occurrence from the master.", tone: "pending" }] };
-  var screens = Array.prototype.slice.call(document.querySelectorAll("[data-screen]"));
-  var indicators = Array.prototype.slice.call(document.querySelectorAll("[data-step-indicator]"));
-  var form = document.querySelector("[data-occurrence-form]");
-  var ownerField = document.querySelector("[data-owner]");
-  var statusField = document.querySelector("[data-status]");
-  var dateField = document.querySelector("[data-completion-date]");
-  var notesField = document.querySelector("[data-notes]");
-  var errorSummary = document.querySelector("[data-error-summary]");
-  var errorList = document.querySelector("[data-error-list]");
-  var eventStream = document.querySelector("[data-event-stream]");
-  var recordJson = document.querySelector("[data-record-json]");
-  var canvasRoot = document.querySelector("[data-canvas-app]");
-
-  function canvasNotify(message, tone) { if (window.CanvasSim) window.CanvasSim.notify(canvasRoot, message, tone); }
-
-  function escapeHtml(value) { return String(value).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-
-  function renderOwners() {
-    ownerField.insertAdjacentHTML("beforeend", data.owners.map(function (owner) { return '<option value="' + escapeHtml(owner) + '">' + escapeHtml(owner) + "</option>"; }).join(""));
+/* Independently designed guided decision surface. Native model owns every mutation. */
+(function(){
+ 'use strict';
+ const $=s=>document.querySelector(s),M=window.IndependentAssuranceModel,F=window.IndependentAssuranceFixture,root=document.documentElement;
+ const dialog=$('[data-confirmation]'),actions=$('[data-step-actions]'),heading=$('[data-step-heading]'),message=$('[data-validation]'),restart=$('[data-demo-restart]');
+ let state,pending=null,opener=null,lastConfirm=null;
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ const set=(q,v)=>{$(q).textContent=v;};
+ function theme(next,persist){root.dataset.theme=next;$('[data-theme-toggle]').setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');$('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--brand-canvas').trim();if(persist)try{localStorage.setItem('portfolio-theme',next);}catch{}}
+ $('[data-theme-toggle]').addEventListener('click',()=>theme(root.dataset.theme==='dark'?'light':'dark',true));theme(root.dataset.theme==='dark'?'dark':'light',false);
+ function action(label,detail,type,payload,primary=false){
+  const b=el('button',label,primary?'qa-primary':'');b.type='button';b.dataset.action=type;if(payload.case)b.dataset.case=payload.case;if(payload.outcome)b.dataset.outcome=payload.outcome;if(payload.owner)b.dataset.owner=payload.owner;if(detail)b.append(el('span',detail));
+  b.addEventListener('click',e=>{if(e.detail>1||(e.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(e.clientX-lastConfirm.x,e.clientY-lastConfirm.y)<=6))return;request(b,label,type,payload);});actions.append(b);
+ }
+ function facts(p,m){
+  const pairs=[['Master ID',m.id+' · Rev '+m.revision],['Cadence',m.frequency],['Due date',m.due],['Scenario date',state.source.asOf],['Occurrence',p?p.id:'Not generated'],['Illustrative tolerance','±'+m.tolerancePa+' Pa']];
+  $('[data-facts]').replaceChildren(...pairs.map(([k,v])=>{const n=el('div');n.append(el('dt',k),el('dd',v));return n;}));
+ }
+ function comparison(p){
+  const dest=$('[data-comparison]');dest.replaceChildren();if(!p?.owner)return;
+  const evidence=p.evidence||state.source.cases[p.scenario],result=M.evaluate({...p,evidence},state.source.asOf);
+  const box=el('div',undefined,'qa-comparison'),header=el('div',undefined,'qa-report-head');
+  header.append(el('b',evidence.report||'Missing report'),el('span',(p.evidence?'Review recorded':'Supplied report · not yet recorded')+' · '+(evidence.date||'No date')));box.append(header);
+  if(result.errors.length){box.append(el('p','Evidence held: '+result.errors.join(' '),'qa-summary'));dest.append(box);return;}
+  const tolerance=p.master.tolerancePa,extent=Math.max(1,tolerance*3,...result.comparisons.map(r=>Math.abs(r.error)));
+  box.append(el('p',result.failed?result.failed+' of '+result.comparisons.length+' comparisons outside ±'+tolerance+' Pa; closure blocked.':'Both comparisons within ±'+tolerance+' Pa. '+(result.late?'Report is late.':'Report is on or before due date.'),'qa-summary'));
+  for(const r of result.comparisons){
+   const card=el('article',undefined,'qa-reading');card.dataset.reference=String(r.reference);if(!r.within)card.dataset.fail='true';
+   const line=el('div',undefined,'qa-reading-head');line.append(el('span',r.reference+' Pa reference'),el('strong',r.indicated+' Pa indicated'));card.append(line,el('p',(r.error>0?'+':'')+r.error+' Pa error · '+(r.within?'Within tolerance':'Outside tolerance'),'qa-reading-status'));
+   const scale=el('div',undefined,'qa-scale');scale.setAttribute('aria-hidden','true');scale.style.setProperty('--qa-band-start',(50-50*tolerance/extent)+'%');scale.style.setProperty('--qa-band-end',(50-50*tolerance/extent)+'%');scale.style.setProperty('--qa-marker',(50+50*r.error/extent)+'%');scale.append(el('span',undefined,'qa-band'),el('span',undefined,'qa-zero'),el('span',undefined,'qa-marker'));
+   const labels=el('div',undefined,'qa-scale-labels');labels.setAttribute('aria-hidden','true');labels.append(el('span','−'+extent+' Pa'),el('span','0'),el('span','+'+extent+' Pa'));card.append(scale,labels);box.append(card);
   }
-
-  function renderPreviousHistory() {
-    document.querySelector("[data-previous-history]").innerHTML = data.previousOccurrences.map(function (record) {
-      return '<div class="history-row" role="row"><strong role="cell">' + escapeHtml(record.id) + '</strong><span role="cell">' + escapeHtml(record.due) + '</span><span role="cell">' + escapeHtml(record.status) + '</span><span role="cell">' + escapeHtml(record.evidence) + "</span></div>";
-    }).join("");
-  }
-
-  function renderArchitecture() {
-    document.querySelector("[data-architecture-flow]").innerHTML = data.architecture.map(function (node, index) {
-      return '<div class="architecture-node"><span>0' + (index + 1) + '</span><strong>' + escapeHtml(node.name) + '</strong><small>' + escapeHtml(node.detail) + "</small></div>" + (index < data.architecture.length - 1 ? '<span class="architecture-arrow" aria-hidden="true">→</span>' : "");
-    }).join("");
-  }
-
-  function setStep(step, focus) {
-    var order = ["master", "occurrence", "result"];
-    var activeIndex = order.indexOf(step);
-    state.step = step;
-    screens.forEach(function (screen) { screen.hidden = screen.getAttribute("data-screen") !== step; });
-    indicators.forEach(function (indicator) {
-      var index = order.indexOf(indicator.getAttribute("data-step-indicator"));
-      indicator.classList.toggle("active", index === activeIndex);
-      indicator.classList.toggle("complete", index < activeIndex);
-    });
-    if (window.CanvasSim) window.CanvasSim.setActive(canvasRoot, step === "master" ? "requirement" : step === "result" ? "history" : "occurrence");
-    if (focus) {
-      var heading = document.querySelector('[data-screen="' + step + '"] h3');
-      if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
-    }
-  }
-
-  function renderEvents() {
-    eventStream.innerHTML = state.events.map(function (event) { return '<li class="' + escapeHtml(event.tone) + '"><span>' + escapeHtml(event.label) + "</span><p>" + escapeHtml(event.text) + "</p></li>"; }).join("");
-  }
-
-  function setEvents(events) { state.events = events; renderEvents(); }
-
-  function buildRecord(statusOverride) {
-    return {
-      requirementId: data.requirement.requirementId,
-      occurrenceId: state.generated ? data.occurrence.occurrenceId : null,
-      generatedFrom: state.generated ? data.occurrence.generatedFrom : null,
-      dueDate: state.generated ? data.occurrence.dueDate : null,
-      owner: state.owner || null,
-      status: statusOverride || (state.generated ? state.status : "Not generated"),
-      completionDate: state.status === "Complete" ? state.completionDate || null : null,
-      evidence: state.evidence ? ["fire-inspection-demo.pdf"] : [],
-      exceptionNotes: state.status === "Exception" ? state.notes.trim() || null : null,
-      followUpAction: state.submitted && state.status === "Exception" ? "EXC-DEMO-007" : null,
-      auditEventsPreserved: state.submitted
-    };
-  }
-
-  function updateLiveState(statusOverride) {
-    state.owner = ownerField.value;
-    state.status = statusField.value;
-    state.completionDate = dateField.value;
-    state.notes = notesField.value;
-    document.querySelector("[data-state-occurrence]").textContent = state.generated ? data.occurrence.occurrenceId : "Not generated";
-    document.querySelector("[data-state-lifecycle]").textContent = state.submitted ? (statusOverride || state.status) : state.generated ? state.status : "Master active";
-    document.querySelector("[data-state-history]").textContent = state.submitted ? "3 occurrence records" : "2 prior records";
-    document.querySelector("[data-queue-owner]").textContent = state.owner || "Unassigned";
-    document.querySelector("[data-queue-status]").textContent = state.generated ? state.status : "Pending";
-    document.querySelector("[data-notes-requirement]").textContent = state.status === "Exception" ? "Required for this exception" : "Required for an exception";
-    recordJson.textContent = JSON.stringify(buildRecord(statusOverride), null, 2);
-  }
-
-  function generateOccurrence() {
-    state.generated = true;
-    setEvents([
-      { label: "Master", text: "REQ-DEMO-0143 read as the stable source requirement.", tone: "complete" },
-      { label: "Generation", text: "OCC-DEMO-0912 created with its own identity and due date.", tone: "complete" },
-      { label: "Lifecycle", text: "Occurrence is ready for ownership and controlled execution.", tone: "active" }
-    ]);
-    updateLiveState();
-    setStep("occurrence", true);
-  }
-
-  function renderEvidence() {
-    document.querySelector("[data-evidence-chip]").hidden = !state.evidence;
-    document.querySelector("[data-evidence]").hidden = state.evidence;
-  }
-
-  function clearValidation() {
-    errorSummary.hidden = true;
-    errorList.innerHTML = "";
-    [ownerField, dateField, notesField].forEach(function (field) { field.classList.remove("is-invalid"); field.removeAttribute("aria-invalid"); });
-  }
-
-  function applyScenario(mode) {
-    ownerField.value = data.requirement.defaultOwner;
-    statusField.value = mode === "complete" ? "Complete" : "Exception";
-    dateField.value = mode === "complete" ? "Sep 10, 2026" : "";
-    notesField.value = mode === "complete" ? "Annual inspection completed and report reviewed." : "Service vendor rescheduled after access issue; owner review and new due date required.";
-    state.evidence = mode === "complete";
-    state.submitted = false;
-    renderEvidence();
-    clearValidation();
-    updateLiveState();
-  }
-
-  function validateOccurrence() {
-    clearValidation();
-    updateLiveState();
-    var errors = [];
-    if (!state.owner) { errors.push("An accountable owner is required."); ownerField.classList.add("is-invalid"); ownerField.setAttribute("aria-invalid", "true"); }
-    if (state.status === "Complete" && !state.completionDate.trim()) { errors.push("A completion date is required to close the occurrence."); dateField.classList.add("is-invalid"); dateField.setAttribute("aria-invalid", "true"); }
-    if (state.status === "Complete" && !state.evidence) { errors.push("The required completion evidence must be attached before closure."); }
-    if (state.status === "Exception" && state.notes.trim().length < 8) { errors.push("Exception notes are required to explain the unresolved obligation."); notesField.classList.add("is-invalid"); notesField.setAttribute("aria-invalid", "true"); }
-    if (state.status === "Scheduled" || state.status === "In progress") { errors.push("Choose Complete or Exception to close this demonstration scenario."); }
-    if (errors.length) {
-      errorList.innerHTML = errors.map(function (error) { return "<li>" + escapeHtml(error) + "</li>"; }).join("");
-      errorSummary.hidden = false;
-      errorSummary.focus();
-      return false;
-    }
-    return true;
-  }
-
-  function renderResult() {
-    var isException = state.status === "Exception";
-    state.submitted = true;
-    var banner = document.querySelector("[data-result-banner]");
-    banner.className = "result-banner" + (isException ? " exception" : "");
-    document.querySelector("[data-result-status]").textContent = isException ? "Exception open" : "Complete";
-    document.querySelector("[data-result-explanation]").textContent = isException ? "The occurrence remains visible as an unresolved obligation with ownership, explanation, follow-up action, and reminder history." : "The occurrence closed only after ownership, completion date, and required evidence were validated.";
-    document.querySelector("[data-result-owner]").textContent = state.owner;
-    document.querySelector("[data-result-evidence]").textContent = state.evidence ? "Demo report retained" : "Pending";
-    document.querySelector("[data-result-action]").textContent = isException ? "EXC-DEMO-007 created" : "Not required";
-    var row = document.querySelector("[data-current-history]");
-    row.innerHTML = '<div class="history-row current' + (isException ? " exception" : "") + '" role="row"><strong role="cell">' + data.occurrence.occurrenceId + '</strong><span role="cell">' + data.occurrence.dueDate + '</span><span role="cell">' + (isException ? "Exception open" : "Complete") + '</span><span role="cell">' + (isException ? "Follow-up action linked" : "Demo report retained") + "</span></div>";
-    setEvents([
-      { label: "Validation", text: isException ? "Owner and exception explanation validated." : "Owner, completion date, and evidence validated.", tone: "complete" },
-      { label: "Occurrence", text: "OCC-DEMO-0912 updated without modifying the requirement master.", tone: "complete" },
-      { label: isException ? "Exception" : "Evidence", text: isException ? "EXC-DEMO-007 created and linked to the unresolved occurrence." : "Synthetic completion report retained with the occurrence record.", tone: isException ? "alert" : "complete" },
-      { label: "Reminder", text: isException ? "A synthetic owner reminder and management flag were generated." : "Reminder workflow was correctly stopped after completion.", tone: isException ? "alert" : "complete" },
-      { label: "Audit", text: "Lifecycle changes were preserved as an explicit event trail.", tone: "complete" }
-    ]);
-    updateLiveState(isException ? "Exception open" : "Complete");
-    setStep("result", true);
-    document.dispatchEvent(new CustomEvent("demo:state", { detail: { signal: "compliance-submitted" } }));
-  }
-
-  function resetDemo() {
-    state = { step: "master", generated: false, owner: "", status: "Scheduled", completionDate: "Sep 10, 2026", evidence: false, notes: "", submitted: false, events: [{ label: "Waiting", text: "Generate an occurrence from the master.", tone: "pending" }] };
-    form.reset(); ownerField.value = ""; statusField.value = "Scheduled"; dateField.value = "Sep 10, 2026"; notesField.value = "";
-    clearValidation(); renderEvidence(); renderEvents(); updateLiveState(); setStep("master", true);
-  }
-
-  renderOwners(); renderPreviousHistory(); renderArchitecture(); renderEvents(); renderEvidence(); updateLiveState();
-  document.querySelector("[data-generate]").addEventListener("click", function () {
-    if (!window.CanvasSim) { generateOccurrence(); return; }
-    window.CanvasSim.busy(canvasRoot, "Generating scheduled occurrence…", generateOccurrence, 470).then(function () { canvasNotify("OCC-DEMO-0912 generated from the requirement master.", "success"); });
-  });
-  document.querySelectorAll("[data-scenario]").forEach(function (button) { button.addEventListener("click", function () { var mode = button.getAttribute("data-scenario"); applyScenario(mode); canvasNotify(mode === "complete" ? "Completion scenario loaded." : "Exception scenario loaded.", mode === "complete" ? "success" : "warning"); }); });
-  [ownerField, statusField, dateField, notesField].forEach(function (field) { field.addEventListener("input", function () { state.submitted = false; updateLiveState(); }); });
-  document.querySelector("[data-evidence]").addEventListener("click", function () { state.evidence = true; renderEvidence(); updateLiveState(); canvasNotify("Synthetic completion evidence attached.", "success"); });
-  document.querySelector("[data-remove-evidence]").addEventListener("click", function () { state.evidence = false; renderEvidence(); updateLiveState(); canvasNotify("Synthetic evidence removed.", "info"); });
-  document.querySelector("[data-back]").addEventListener("click", function () { state.generated = false; updateLiveState(); setStep("master", true); });
-  document.querySelector("[data-edit]").addEventListener("click", function () { state.submitted = false; updateLiveState(); setStep("occurrence", true); });
-  document.querySelector("[data-reset]").addEventListener("click", resetDemo);
-  canvasRoot.addEventListener("canvas:navigate", function (event) {
-    var action = event.detail.action;
-    if (action === "home" || action === "refresh" || action === "requirement") { if (action === "refresh") event.preventDefault(); resetDemo(); canvasNotify(action === "refresh" ? "Workflow reset. Current entry cleared." : "Returned to the requirement master. Current entry cleared.", "info"); }
-    else if (action === "occurrence") { if (state.generated) setStep("occurrence", true); else canvasNotify("Generate an occurrence from the requirement master first.", "warning"); }
-    else if (action === "history") { if (state.submitted) setStep("result", true); else canvasNotify("Current history appears after lifecycle validation.", "info"); }
-  });
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (!validateOccurrence()) { canvasNotify("Review the highlighted lifecycle requirements.", "error"); return; }
-    if (!window.CanvasSim) { renderResult(); return; }
-    var isException = state.status === "Exception";
-    window.CanvasSim.confirm(canvasRoot, {
-      title: isException ? "Open this compliance exception?" : "Close this occurrence?",
-      message: isException ? "The synthetic workflow will retain the unresolved obligation and create a follow-up action." : "The occurrence will close with its owner, completion date, and evidence snapshot.",
-      confirmLabel: isException ? "Open exception" : "Complete occurrence"
-    }).then(function (confirmed) {
-      if (!confirmed) return;
-      window.CanvasSim.busy(canvasRoot, "Applying lifecycle controls…", renderResult, 520).then(function () { canvasNotify(isException ? "Exception opened with owner and follow-up." : "Occurrence completed and retained in history.", isException ? "warning" : "success"); });
-    });
-  });
+  if(evidence.note)box.append(el('p',evidence.note,'qa-note'));dest.append(box);
+ }
+ function progress(p){
+  const stage=!p?0:!p.owner?1:!p.evidence?2:!p.submitted?3:4;
+  $('[data-progress]').replaceChildren(...['Generate','Ownership','Evidence','Decision'].map((label,i)=>{const n=el('li');n.append(el('b',label),el('span',i<stage?'Complete':i===stage?'Current':'Pending'));if(i<stage)n.dataset.complete='';if(i===stage)n.setAttribute('aria-current','step');return n;}));
+ }
+ function render(move=false){
+  const r=M.report(state),p=r.current,m=p?p.master:state.source.master;actions.replaceChildren();facts(p,m);progress(p);comparison(p);
+  set('[data-occurrence-status]',p?p.status:'Not generated');set('[data-ownership]',p?.owner?'Owner: '+p.owner:'Owner not assigned');
+  set('[data-record-summary]',p?p.id+' · '+p.status+' · '+(p.evidence?'Report '+p.evidence.report+' dated '+p.evidence.date:'No reviewed report'):'No occurrence generated.');
+  set('[data-note]',p?.evidence?.note||'No exception explanation recorded.');
+  set('[data-follow-up]',p?.followUp?'Follow-up '+p.followUp.id+' · '+p.followUp.state+' · Owner '+p.followUp.owner+'. Simulated reminder queued; no notification sent.':p?.submitted?'No follow-up required.':'No follow-up created.');
+  $('[data-history]').replaceChildren(...r.prior.map(h=>{const n=el('article');n.append(el('h4',h.id),el('p',h.status+' · Due '+h.due),el('p',h.report+' · Completed '+h.completed));return n;}));
+  $('[data-events]').replaceChildren(...r.events.map(e=>el('li',[e.type,e.id,e.owner,e.report,e.status,e.followUp].filter(Boolean).join(' · '))));
+  if(!p){set('[data-step-context]','01 / Planner');heading.textContent='Choose an evidence case';set('[data-step-copy]','Generate one fictional requirement occurrence. Choose a passing report or a comparison outside tolerance.');action('Routine verification','Both readings within tolerance.','generate',{case:'pass'},true);action('Condition exception','One reading outside tolerance.','generate',{case:'exception'});}
+  else if(!p.owner){set('[data-step-context]','02 / Accountability');heading.textContent='Assign accountable ownership';set('[data-step-copy]',p.id+' snapshots '+m.id+' revision '+m.revision+'. Confirm the default authorized owner.');action('Assign '+m.owner,'Accountable for this occurrence.','assign',{owner:m.owner},true);}
+  else if(!p.evidence){set('[data-step-context]','03 / Evidence review');heading.textContent='Inspect the supplied comparison';set('[data-step-copy]',m.asset+'. Review the report and its numerical evidence before recording it.');action('Record evidence review','Preserve the report reference and readings.','review',{},true);}
+  else if(!p.submitted){const e=r.comparison;set('[data-step-context]','04 / Lifecycle decision');heading.textContent=e.errors.length?'Evidence incomplete':e.failed?'Retain an owned exception':'Complete the requirement';set('[data-step-copy]',e.errors.length?e.errors.join(' '):e.failed?'Completion is blocked. The obligation remains unresolved until a separate follow-up is verified.':'The reviewed report and accountable owner support closure.');if(!e.errors.length){const outcome=e.failed?'Exception open':'Complete';action(e.failed?'Open owned exception':'Complete occurrence',e.failed?'Create the linked fictional follow-up.':'Lock the reviewed occurrence record.','submit',{outcome},true);}}
+  else{set('[data-step-context]','Outcome / Record locked');heading.textContent=p.status;set('[data-step-copy]',p.followUp?'The obligation is unresolved. '+p.followUp.id+' remains open with '+p.followUp.owner+'. No real notification or equipment decision occurred.':'The reviewed occurrence is complete and locked. The prior archive is unchanged.');}
+  if(move)heading.focus();
+ }
+ function request(b,label,type,payload){
+  if(pending||dialog.open)return;message.textContent='';
+  try{pending=M.preview(state,type,payload);opener=b;set('[data-confirm-title]',label);set('[data-confirm-message]','');const p=state.packet,desc={generate:'Generate a distinct fictional occurrence from the current master.',assign:'Record '+payload.owner+' as accountable owner.',review:'Record the supplied report without changing its readings.',submit:'Record '+payload.outcome+' and lock the occurrence. No real release or notification.'};let detail=desc[type];if(p&&(type==='review'||type==='submit')){const e=p.evidence||state.source.cases[p.scenario],r=M.evaluate({...p,evidence:e},state.source.asOf);detail+=' '+e.report+' · '+r.failed+' of '+r.comparisons.length+' outside tolerance.';}set('[data-confirm-copy]',(p?p.id+' · ':'')+detail);dialog.showModal();$('[data-cancel]').focus();}
+  catch(e){pending=null;message.textContent='Decision held: '+e.message;}
+ }
+ function dismiss(){pending=null;dialog.close();if(opener?.isConnected)opener.focus();opener=null;}
+ $('[data-cancel]').addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
+ $('[data-confirm]').addEventListener('click',e=>{if(!pending||!dialog.open)return;try{const action=pending.action;state=M.commit(state,pending);if(e.detail>0)lastConfirm={time:performance.now(),x:e.clientX,y:e.clientY};pending=null;dialog.close();opener=null;render(true);const p=state.packet;const confirmations={generate:'Occurrence '+p.id+' generated from the master.',assign:'Accountable owner recorded: '+p.owner+'.',review:'Comparison report '+(p.evidence?.report||'')+' reviewed; lifecycle decision still pending.',submit:p.status==='Complete'?'Occurrence completed and locked.':'Exception recorded and locked; the obligation remains unresolved.'};message.textContent=confirmations[action];}catch(error){set('[data-confirm-message]','Decision held: '+error.message);}});
+ restart.addEventListener('click',()=>{if(!state||pending)return;const cmd=M.preview(state,'reset');if(!window.confirm('Restart this demo? The current occurrence and session event trail will be cleared. Prior archive remains.'))return;try{state=M.commit(state,cmd);render(true);message.textContent='This demonstration was restarted.';}catch(e){message.textContent='Restart held: '+e.message;}});
+ try{if(!M||!F)throw Error('Scenario source is unavailable.');state=M.create(F);render();restart.disabled=false;}catch(e){actions.replaceChildren();message.textContent='Scenario source is unavailable. Guided actions are disabled.';}
 })();
