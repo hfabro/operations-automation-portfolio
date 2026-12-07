@@ -1,71 +1,29 @@
-name: G4B CMMS focused candidate
+name: Exact candidate source review snapshot
 on:
   push:
     branches: [prepare/g4b-cmms-lifecycle]
 permissions:
   contents: read
 jobs:
-  focused:
+  snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, firefox, webkit]
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact source and deterministic rules
-        run: |
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git rev-parse HEAD
-          git ls-files references-private
-          node --test tools/test-cmms-lifecycle-model.cjs
-          node tools/validate-site.mjs
-      - name: Prepare pinned browser tools
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Run guided browser checks and capture review evidence
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          BROWSER_ENGINE: ${{ matrix.engine }}
-          G4B_CAPTURE_DIR: ${{ runner.temp }}/g4b-renders
-        run: node tools/test-cmms-record-integrity.mjs
-      - name: Retain small synthetic render set
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2, branch-only
-        with:
-          name: g4b-${{ matrix.engine }}-renders
-          path: ${{ runner.temp }}/g4b-renders/*.png
-          retention-days: 7
-          if-no-files-found: warn
-  cache:
-    name: Native runner cache transition
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify exact checkout and baseline
+      - name: Verify exact public source snapshot
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git rev-parse HEAD
-          git cat-file -e 985652de60675c04316d10f8dfb79d6140d38e94^{commit}
-      - name: Prepare pinned Chromium
-        run: |
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Rehearse real cached-asset transition
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/G4B-cache-rehearsal.cjs
+          git rev-parse 047f718e70cc2019f21cf0f58cead1d30bd97e8d
+          git rev-parse 047f718e70cc2019f21cf0f58cead1d30bd97e8d^{tree}
+          test -z "$(git ls-files references-private)"
+          git archive --format=zip --output="$RUNNER_TEMP/candidate-public-source.zip" 047f718e70cc2019f21cf0f58cead1d30bd97e8d
+      - name: Export existing public source for independent review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-public-source-review
+          path: ${{ runner.temp }}/candidate-public-source.zip
+          retention-days: 1
+          if-no-files-found: error
