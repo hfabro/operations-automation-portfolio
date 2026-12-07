@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r3-qa",
+  "revision": "e4-r4-qa",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -25,9 +25,9 @@
       "place": "Aster Works",
       "family": "facility-model",
       "role": "Facilities and utilities",
-      "scope": "Conceptual manufacturing hall",
+      "scope": "Conceptual filtration fabrication and qualification hall",
       "task": "Isolate a utility branch and trace which loads lose service.",
-      "evidence": "27 × 17 m modeled hall. Cooling, compressed air and electrical have separate networks.",
+      "evidence": "27 × 17 m filtration hall: independent cooling, compressed air and electrical networks.",
       "link": {
         "url": "work/industrial-facility/#workbench",
         "label": "Trace facility utilities"
@@ -36,7 +36,7 @@
         {
           "family": "facility-model",
           "localId": "aster:works",
-          "snapshot": "industrial-facility/model.js",
+          "snapshot": "aster-hall-r2",
           "effectiveFrom": null
         }
       ],
@@ -265,24 +265,25 @@
     },
     {
       "id": "facility-model",
-      "name": "Industrial facility and cooling trace",
+      "name": "Filtration fabrication and qualification hall",
       "authority": [
         "work/industrial-facility/model.js",
         "work/industrial-facility/services.js",
         "work/industrial-facility/evidence.js",
-        "work/facility-utility-tracing/facility-model.js"
+        "tools/immersive/scene.js"
       ],
-      "scope": "Teaching hall and its cooling predecessor example. No correspondence to Lakeside assets.",
+      "scope": "Independent fictional hall. No correspondence to the legacy utility case, P2 study or Lakeside assets.",
       "scenarios": [
         "aster:works",
-        "Cooling graph: source → header → machining / packaging"
+        "aster-hall-r2",
+        "Cooling graph: source → header → fabrication / qualification"
       ],
       "grain": "Model asset, service edge, load or pipe/tray crossing.",
       "measures": [
         "m (model reference dimensions and elevations)",
-        "74 kWth connected cooling",
-        "50 Nm³/h connected compressed air",
-        "114 kW connected electrical"
+        "50 kWth connected cooling",
+        "42 Nm³/h connected compressed air",
+        "103 kW connected electrical"
       ],
       "siteId": "aster-enterprise:hall",
       "mapping": "confirmed",
@@ -291,7 +292,30 @@
       "controls": [
         "asset, layer, service, outage, view query on the hall",
         "Plan, angled and optional 3D views",
-        "Utility isolation and crossing selection"
+        "Utility isolation and crossing selection",
+        "Legacy navigation aliases, not asset continuity"
+      ]
+    },
+    {
+      "id": "facility-legacy-trace",
+      "name": "Independent legacy cooling trace",
+      "authority": [
+        "work/facility-utility-tracing/facility-model.js"
+      ],
+      "scope": "Separate fictional teaching graph, not an installed system in the hall or any confirmed site.",
+      "scenarios": [
+        "Original cooling graph"
+      ],
+      "grain": "Model node, directed path, connected thermal duty or crossing.",
+      "measures": [
+        "74 kWth connected cooling"
+      ],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [],
+      "dependencies": [],
+      "controls": [
+        "Original route and four availability cases"
       ]
     },
     {
@@ -1049,7 +1073,7 @@
       "url": "work/industrial-facility/"
     },
     {
-      "family": "facility-model",
+      "family": "facility-legacy-trace",
       "url": "work/facility-utility-tracing/"
     },
     {

@@ -102,7 +102,7 @@ const encodedFiles=new Map();
           });
           result.push(performance.now()-start);
         }
-        const resources=performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/scene.bundle.js'));
+        const resources=performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.endsWith('/scene.bundle.js'));
         const gl=canvas.getContext('webgl2');
         const gpu=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
         return {samples:result,stats:{...canvas.dataset},gpu,requests:resources.length,encoded:resources[0].encodedBodySize,transfer:resources[0].transferSize};

@@ -4,9 +4,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
 <title>Aster Works · Industrial facility explorer | David H. Fabro</title>
-<meta name="description" content="Explore an original fictional manufacturing facility and trace the operating consequences of a cooling outage.">
+<meta name="description" content="Explore an independent fictional filtration fabrication and qualification hall and trace modeled utility outages.">
 <meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow">
-<meta property="og:title" content="Aster Works · Industrial facility explorer"><meta property="og:description" content="Trace fictional manufacturing assets, utility routes and outage exposure."><meta property="og:type" content="article"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/industrial-facility/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
+<meta property="og:title" content="Aster Works · Industrial facility explorer"><meta property="og:description" content="Trace fictional filtration equipment fabrication, qualification assets and utility outage exposure."><meta property="og:type" content="article"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/industrial-facility/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
 <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/industrial-facility/">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff" data-dark="#0d1422"><script src="../../scripts/theme.js?v=20261203.4"></script>
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="plant.css?v=20261203.4">
 <script src="../../scripts/site-config.js" defer></script>
 <script src="../../scripts/app.js?v=20261203.4" defer></script>
-<script type="module" src="plant.js?v=20261203.2"></script>
+<script type="module" src="plant.js?v=20261207.hallr2"></script>
 </head><body class="hub-page showcase-page showcase-route plant-page">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
@@ -26,14 +26,14 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Aster Works</li></ol></nav>
       <div class="plant-lead">
         <div>
-          <p class="plant-overline">Aster Works <span>Fictional manufacturing facility</span></p>
+          <p class="plant-overline">Aster Works <span>Fictional filtration fabrication and qualification hall</span></p>
           <h1>What keeps the plant running?</h1>
-          <p>Follow utilities across the shop floor. Compare the reach of a modeled outage, then inspect the overhead crossing where two routes overlap in plan.</p>
+          <p>Trace laser cutting, seam welding, assembly and qualification in a fictional filtration hall. Compare utility outages and inspect an overhead crossing without a connection.</p>
         </div>
-        <div class="plant-outcome" aria-label="Example machining cooling outage">
-          <p class="plant-overline">Example · machining cooling branch offline</p>
-          <p class="plant-figure"><strong>50</strong><span> / 74 kWth</span></p>
-          <p>Cell A and the wash skid lose cooling. Packaging keeps its modeled supply.</p>
+        <div class="plant-outcome" aria-label="Example fabrication cooling outage">
+          <p class="plant-overline">Example · fabrication cooling branch offline</p>
+          <p class="plant-figure"><strong>34</strong><span> / 50 kWth</span></p>
+          <p>The laser and seam welder lose modeled cooling. The qualification bench retains supply.</p>
         </div>
       </div>
     </div>
@@ -43,8 +43,8 @@
     <noscript>
       <style>#plant-app, .plant-startup { display: none; }</style>
       <div class="plant-card"><h2>Facility and cooling dependencies</h2>
-      <p>The west utility plant serves machining and wash to the east and packaging to the southeast. At Crossing A, the independent tray is at 4.00 m and Cell A cooling at 2.64 m.</p>
-      <ul><li>Cell A and the wash skid depend on the machining branch (32 and 18 kWth).</li><li>Line B depends on the packaging branch (24 kWth).</li><li>All branches available, machining unavailable, packaging unavailable and central unavailable affect 0, 50, 24 and 74 kWth respectively.</li><li>The separate air model connects 50 Nm³/h across two branches. Electrical connected nameplate power is 114 kW across two feeders.</li></ul>
+      <p>The west utility plant serves fabrication and qualification to the east. At Crossing A, the independent tray is at 4.10 m and the laser cooling route at 2.80 m.</p>
+      <ul><li>Laser cutting and seam welding depend on the fabrication branch (21 and 13 kWth).</li><li>The thermal-cycle bench depends on the qualification branch (16 kWth).</li><li>All available, fabrication unavailable, qualification unavailable and central or source unavailable affect 0, 34, 16 and 50 kWth respectively.</li><li>The separate air model connects 42 Nm³/h. Electrical connected nameplate power is 103 kW.</li></ul>
       <p><a href="../facility-utility-tracing/#workbench">Read the original cooling case</a> · <a href="../../demos/building-operations/">Explore the separate Building Operations concept</a></p></div>
     </noscript>
     <div class="plant-startup-frame">
@@ -91,6 +91,7 @@
             <button type="button" data-camera="focus">Focus asset</button>
             <button type="button" data-camera="reset">Reset</button>
           </div>
+          <p id="hall-migration" class="plant-message" role="status" hidden></p>
           <p id="plant-message" class="plant-message" role="status">Choose an asset by tag on the plan or in the inspector.</p>
           <div id="plant-legend" class="plant-legend" aria-label="Map legend">
             <span><i class="legend-trace"></i>Selected path</span>
@@ -103,7 +104,7 @@
         <aside class="plant-inspector" aria-labelledby="inspect-title">
           <h3 id="inspect-title">Asset inspector</h3>
           <label for="asset-search">Search by tag or name</label>
-          <input type="search" id="asset-search" autocomplete="off" maxlength="70" placeholder="e.g. MC-A">
+          <input type="search" id="asset-search" autocomplete="off" maxlength="70" placeholder="e.g. LC-01">
           <label for="asset-choice">Equipment or crossing</label>
           <select id="asset-choice"></select>
           <p id="search-result" class="plant-sr" role="status"></p>
@@ -135,9 +136,9 @@
 
     <section class="plant-next" aria-labelledby="next-title">
       <h2 id="next-title">From a location to a decision</h2>
-      <p>Aster Works is independently fictional. Each outage changes one utility network at a time. Totals report connected loads in that network. The crossing reports modeled route reference elevations.</p>
+      <p>Aster Works is independently fictional. Hall source aster-hall-r2 is separate from the legacy cooling case and the unmapped capacity study. Each outage changes one utility network at a time. Totals report connected loads in that network. The crossing reports modeled route reference elevations.</p>
       <div class="plant-links">
-        <a href="../facility-utility-tracing/#workbench"><strong>Cooling decision case</strong><span>Review the source cooling graph and its four comparison cases.</span></a>
+        <a href="../facility-utility-tracing/#workbench"><strong>Cooling decision case</strong><span>Review the separate legacy cooling graph and its four comparison cases.</span></a>
         <a href="../../demos/building-operations/"><strong>Building Operations Command Center</strong><span>Open a separate scenario for locating, routing and verifying a facilities report.</span></a>
         <a href="../../demos/cmms-lifecycle/"><strong>Maintenance lifecycle</strong><span>Open a separate scenario for requesting work and verifying corrective action.</span></a>
       </div>
