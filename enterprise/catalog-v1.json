@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r8-ladder",
+  "revision": "e4-r9-kanban",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -741,18 +741,20 @@
     },
     {
       "id": "kanban",
-      "name": "Digital Kanban",
+      "name": "Independent Kanban inventory assurance",
       "authority": [
-        "demos/digital-kanban/demo-data.js",
-        "demos/digital-kanban/demo.js"
+        "demos/digital-kanban/index.html",
+        "scripts/kanban-assurance.mjs",
+        "scripts/kanban-guide.mjs",
+        "scripts/kanban-entry.js"
       ],
-      "scope": "Independent point-of-use materials example. No inventory or PO join to Lakeside.",
+      "scope": "Original fictional sample media, specimen shipping and coupon consumables. No inventory or purchase join to enterprise hall or Lakeside.",
       "scenarios": [
-        "Independent stock points and refill requests"
+        "KB-FX-17 / KB-FX-43 / KB-FX-68; four SKU and six stock-point item relationships"
       ],
-      "grain": "Stock point/item, composite open request and refill occurrence.",
+      "grain": "Stock-point item, composite open request, confirmed transfer or consumption event.",
       "measures": [
-        "Request and refill state"
+        "Open, partial, complete and shortage request counts; SKU-level conserved balances"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -761,8 +763,8 @@
       ],
       "dependencies": [],
       "controls": [
-        "QR and item route selection",
-        "Requester/restocker actions and independent queue"
+        "Exact simulated QR route; direct item or atomic eligible storefront batch; duplicate and threshold validation",
+        "Bounded confirmed transfers, partial fulfillment, consumption and committed evidence export"
       ]
     },
     {

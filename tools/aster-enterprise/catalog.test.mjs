@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r8-ladder']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r9-kanban']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   assert.equal(company.kind, 'fictional-manufacturer');
   assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
@@ -147,7 +147,7 @@ test('Source oracles retain hall utilities, workplace identity and occupancy, an
   const stock = catalog.hallStock;
   assert.equal(zones.find(zone => zone.id === stock.zoneRef).label, 'Materials & staging');
   assert.equal(catalog.entities.find(item => item.id === stock.stockPointId).sourceRefs[0].localId, 'ASTER-SP-01');
-  assert.equal(catalog.families.find(item => item.id === 'kanban').mapping, 'unmapped');
+  const kanban=catalog.families.find(item => item.id === 'kanban');assert.equal(kanban.mapping,'unmapped');assert.ok(kanban.authority.includes('scripts/kanban-assurance.mjs'));assert.deepEqual(kanban.journals,['demo-memory']);assert.ok(!kanban.authority.includes('enterprise/replenishment/stock-case.js'));
   assert.equal(catalog.industrialStudy.physicalSite,null);
   const planning = catalog.families.find(item => item.id === 'industrial-planning');
   assert.deepEqual([planning.siteId,planning.mapping,planning.dependencies],[null,'unmapped',[]]);
