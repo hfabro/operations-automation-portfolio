@@ -10,7 +10,7 @@ const hub = base + '/demos/plant-operations-hub/';
 const entries = [
   ['facility-leaks','admin','Review queue','Awaiting owner','Observation'],
   ['toolbox-talks','admin','Completion administration','LEARNING COMPLETION','Materials & quiz'],
-  ['ehs-control','report','Management snapshot','REQUIREMENT MANAGEMENT','Calendar']
+  ['ehs-control','report','Management snapshot','ENVIRONMENTAL CONTROL EVIDENCE','Calendar']
 ];
 
 const storage = page => page.evaluate(() => [Object.entries(localStorage),Object.entries(sessionStorage)]);

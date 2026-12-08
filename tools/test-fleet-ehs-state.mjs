@@ -25,20 +25,17 @@ try{
    assert.match(await page.locator('.ops-notice').innerText(),new RegExp(outcome));
   }
   await guard.fill('99');await page.locator('#evaluate-guard').click();assert.equal(await page.locator('#ops-live').innerText(),'');assert.match(await notice.innerText(),/Evaluated against 75%/);assert.equal(await error.isVisible(),true);
-  await page.goto(base+'/demos/ehs-control/');await page.locator('[data-tab="2"]').click();
-  const select=page.locator('#task-select'),status=page.locator('#task-status'),owner=page.locator('#task-owner'),note=page.locator('#task-note'),evidence=page.locator('#task-evidence');
-  await owner.selectOption('Records Coordinator');await status.selectOption('Complete');await note.fill('First task has an unsaved fictional note.');
-  await select.selectOption('1');await status.selectOption('Exception');await note.fill('Second task has a different draft note.');
-  await select.selectOption('0');assert.equal(await owner.inputValue(),'Records Coordinator');assert.equal(await status.inputValue(),'Complete');assert.equal(await note.inputValue(),'First task has an unsaved fictional note.');assert.equal(await evidence.isChecked(),false);
-  await page.locator('[data-tab="3"]').click();const complete=page.locator('.ops-kpi').nth(1).locator('strong');assert.equal(await complete.innerText(),'1');await page.locator('#refresh-compliance').click();assert.equal(await complete.innerText(),'1');
-  await page.locator('[data-tab="2"]').click();assert.equal(await status.inputValue(),'Complete');assert.equal(await note.inputValue(),'First task has an unsaved fictional note.');await page.locator('#task-form button[type=submit]').click();assert.match(await page.locator('#ops-live').innerText(),/Completion blocked/);
-  await page.locator('[data-tab="3"]').click();await page.locator('#refresh-compliance').click();assert.equal(await complete.innerText(),'1');
-  await page.locator('[data-tab="2"]').click();assert.equal(await status.inputValue(),'Complete');assert.equal(await note.inputValue(),'First task has an unsaved fictional note.');await evidence.check();await page.locator('#task-form button[type=submit]').click();assert.match(await page.locator('#ops-live').innerText(),/saved/i);
-  await page.locator('[data-tab="3"]').click();assert.equal(await complete.innerText(),'1');await page.locator('#refresh-compliance').click();assert.equal(await complete.innerText(),'2');
-  await page.locator('[data-tab="2"]').click();assert.equal(await status.inputValue(),'Complete');assert.equal(await owner.inputValue(),'Records Coordinator');assert.equal(await evidence.isChecked(),true);assert.equal(await note.inputValue(),'First task has an unsaved fictional note.');
-  await select.selectOption('1');assert.equal(await status.inputValue(),'Exception');assert.equal(await note.inputValue(),'Second task has a different draft note.');
-  await status.selectOption('In progress');await select.selectOption('0');assert.equal(await status.inputValue(),'Complete');
-  await page.locator('[data-tab="3"]').click();await page.locator('#refresh-compliance').click();assert.equal(await complete.innerText(),'2');
+  await page.goto(base+'/demos/ehs-control/');await page.locator('[data-ec-case]').first().click();
+  await page.locator('[value="return-marker-confirmed"]').check();await page.locator('[data-ec-case="EC-FX-02"]').click();await page.locator('[value="sample-identity-missing"]').check();
+  await page.locator('[data-ec-case="EC-FX-01"]').click();assert.equal(await page.locator('[value="return-marker-confirmed"]').isChecked(),true);
+  await page.locator('#report').click();const complete=page.locator('.ops-kpi').nth(1).locator('strong');assert.equal(await complete.innerText(),'1');await page.locator('[data-ec-refresh]').click();assert.equal(await complete.innerText(),'1');
+  await page.locator('#execution').click();assert.equal(await page.locator('[value="return-marker-confirmed"]').isChecked(),true);
+  await page.locator('[data-ec-prepare]').click();await page.locator('[data-ec-cancel]').click();assert.equal(await page.locator('[value="return-marker-confirmed"]').isChecked(),true);
+  await page.locator('[data-ec-prepare]').click();await page.locator('[data-ec-confirm]').click();assert.equal(await page.locator('#ec-heading').innerText(),'Independent review required');
+  await page.locator('[value="accept-evidence"]').check();await page.locator('[data-ec-prepare]').click();await page.locator('[data-ec-confirm]').click();
+  await page.locator('#report').click();assert.equal(await complete.innerText(),'1');await page.locator('[data-ec-refresh]').click();assert.equal(await complete.innerText(),'2');
+  await page.locator('#execution').click();await page.locator('[data-ec-case="EC-FX-02"]').click();assert.equal(await page.locator('[value="sample-identity-missing"]').isChecked(),true);
+  await page.locator('[data-ec-case="EC-FX-01"]').click();assert.equal(await page.locator('#ec-heading').innerText(),'Verified complete');
   assert.deepEqual(errors,[]);await page.close();
  }
  console.log('PASS: fleet invalid and boundary values, EHS independent drafts, evidence validation, save and snapshot behavior at 375/1440');

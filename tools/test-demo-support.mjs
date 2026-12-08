@@ -26,6 +26,7 @@ try {
       const before=await page.locator('main').innerText();
       if(slug==='plant-operations-hub'){assert.equal(await tools.locator('button').count(),0);assert.equal(await page.locator('main').innerText(),before);}
       else if(['service-intake','facility-leaks'].includes(slug)){await page.locator('[data-annex-mounted=true]').waitFor();const state=await page.locator('#annex-case-title').innerText();await page.locator('[data-annex-restart]').click();await page.locator('[data-annex-cancel]').click();assert.equal(await page.locator('#annex-case-title').innerText(),state);}
+      else if(slug==='ehs-control'){await page.locator('[data-ec-mounted=true]').waitFor();assert.equal(await tools.locator('button').count(),0);await page.locator('[data-ec-case]').first().click();const state=await page.locator('#ec-heading').innerText();await page.locator('[data-ec-restart]').click();await page.locator('[data-ec-cancel]').click();assert.equal(await page.locator('#ec-heading').innerText(),state);}
       else{page.once('dialog',d=>d.dismiss());await tools.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('main').innerText(),before,slug+' cancel changed session');}
     }
     // Verify real entry and workflow state, not just whether reload was called.
