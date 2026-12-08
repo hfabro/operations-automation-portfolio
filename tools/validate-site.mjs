@@ -107,7 +107,7 @@ const demoRequirements = [
   ['property="og:url"', "Open Graph URL"],
   ['property="og:image"', "Open Graph image"],
   ["demo-series.css", "shared demo navigation styles"],
-  ['src="../../scripts/demo-series.js?v=20261208.kb1"', "current shared demo navigation script"]
+  ['src="../../scripts/demo-series.js?v=20261208.ea1"', "current shared demo navigation script"]
 ];
 
 for (const file of demoFiles) {
@@ -137,7 +137,7 @@ const expectedDemoOrder = [
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
-for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example'],['digital-kanban','Independent guided example']]) {
+for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example'],['digital-kanban','Independent guided example'],['electrical-analytics','Independent guided example']]) {
   const entry=demoSeriesText.split('\n').find(line=>line.includes('slug: "'+slug+'"'));
   if(!entry?.includes('category: "'+category+'"')) report(demoSeriesFile,'incorrect independent classification for '+slug);
 }
@@ -258,7 +258,10 @@ for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations
 const laFile=join(root,"demos","toolbox-talks","index.html"),laHtml=readFileSync(laFile,"utf8");
 for(const signal of ["Independent guided teaching example","learning-assurance-r1","not a mapped site","No record has been created","scripts/learning-entry.js","data-la-root","No production connections","id=\"admin\""])if(!laHtml.includes(signal))report(laFile,"missing independent learning contract: "+signal);
 for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations.js","scripts/operations-systems.js","Employer branding, records","type=\"file\""])if(laHtml.includes(retired))report(laFile,"retired learning surface: "+retired);
-for(const slug of ["electrical-analytics","forklift-fleet"]){
+const eaFile=join(root,"demos","electrical-analytics","index.html"),eaHtml=readFileSync(eaFile,"utf8");
+for(const signal of ["Independent guided teaching example","electrical-assurance-r1","not a mapped site","No report has been calculated","scripts/electrical-entry.js","data-ea-root","id=\"evidence\"","id=\"decision\"","No production connections"])if(!eaHtml.includes(signal))report(eaFile,"missing independent electrical contract: "+signal);
+for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations.js","scripts/operations-systems.js","Employer branding, records","type=\"file\""])if(eaHtml.includes(retired))report(eaFile,"retired electrical surface: "+retired);
+for(const slug of ["forklift-fleet"]){
  const file=join(root,"demos",slug,"index.html");
  if(!readFileSync(file,"utf8").includes("Employer branding, records, URLs, identifiers, drawings, and production data have been replaced")) report(file,"missing recreation disclosure");
 }

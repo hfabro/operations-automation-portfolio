@@ -37,7 +37,7 @@ try {
       await page.keyboard.press('Tab');assert.equal(await page.locator('[data-ec-prepare]').evaluate(el=>el===document.activeElement),true);continue;
     }
     const filters = slug === 'electrical-analytics'
-      ? [['#energy-meter', 'Support', '#energy-type']]
+      ? [['#energy-meter', 'EA-FX-29', '#energy-type']]
       : slug === 'forklift-fleet'
         ? [['#fleet-truck', null, '#fleet-period']]
         : [['#task-select', '1', '#task-owner']];

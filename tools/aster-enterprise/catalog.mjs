@@ -170,11 +170,11 @@ const families = [
     ['KB-FX-17 / KB-FX-43 / KB-FX-68; four SKU and six stock-point item relationships'],'Stock-point item, composite open request, confirmed transfer or consumption event.',
     ['Open, partial, complete and shortage request counts; SKU-level conserved balances'],
     {journals:['demo-memory'],controls:['Exact simulated QR route; direct item or atomic eligible storefront batch; duplicate and threshold validation','Bounded confirmed transfers, partial fulfillment, consumption and committed evidence export']}),
-  family('energy','Electrical usage',['scripts/operations-data.js','scripts/operations-systems.js'],
-    'Independent electrical intervals. Meters have no mapping to the hall or fleet.',
-    ['September 2026: 28 days of half-hour synthetic data'],'Meter interval, shift/day roll-up.',
-    ['kWh energy consumption, interval peak and comparisons'],
-    {journals:['demo-memory'],controls:['Date, interval, metric and group selection']}),
+  family('energy','Independent electrical interval assurance',['demos/electrical-analytics/index.html','scripts/electrical-assurance.mjs','scripts/electrical-guide.mjs','scripts/electrical-entry.js'],
+    'Independent fictional media test benches and specimen conditioning room. No mapping to hall, fleet or BI.',
+    ['February 2027: two non-overlapping meters, fixed UTC half-hours, deliberate missing readings and observed zero'],'Meter-interval, complete coincident interval, matched interval pair and observed-window scenario.',
+    ['Observed kWh, coincident kW, expected/observed coverage, paired difference and modeled delivery-only opportunity'],
+    {journals:['demo-memory'],controls:['Validated source identity and filter intersections; missing differs from observed zero','Coincident aggregation, matched context, bounded non-operating reduction and selected evidence export']}),
   family('fleet','Forklift fleet',['scripts/operations-data.js','scripts/operations-systems.js'],
     'Independent 24-vehicle synthetic fleet snapshot. No mapping to workplace or plant energy records.',
     ['24 synthetic TRK-* entries'],'Vehicle and battery/service snapshot.',
@@ -308,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r9-kanban',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r10-electrical',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',

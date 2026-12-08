@@ -200,7 +200,8 @@ The systems library uses `scripts/demo-series.js` and `assets/demo-series.css` f
 - `assets/demo-polish.css`: shared demo framing and product-interface styling for Canvas and operational system recreations.
 - `assets/platform-fidelity.css`: targeted ladder and physical Kanban refinements.
 - `tools/build-system-pages.mjs`: assembles the seven new static HTML wrappers. Run only when changing wrapper metadata or structure; edit the generator rather than generated wrapper files.
-- `tools/test-system-data.mjs`: verifies interval identity, energy integration, fleet records, and charging-model arithmetic.
+- `tools/test-system-data.mjs`: verifies retained legacy fleet interval and charging-model arithmetic.
+- `tools/guided-experience/electrical-assurance.test.mjs` and `electrical-guide.test.mjs`: independent electrical interval identity, coincident aggregation, missing/zero, matched evidence, modeled opportunities and guide controls.
 
 Private visual inputs are ignored and never part of the release. Do not deploy this entire working directory indiscriminately: publish the reviewed Git tree. Temporary implementation helpers are not supported build tools and must not be committed. No Microsoft authentication, live list, upload, equipment control, or report service is connected.
 
@@ -371,3 +372,5 @@ The browser demonstrations retain explicit ownership of their saved source. Purc
 These checks use the existing Playwright/axe environment and browser-engine selector. Journal formats, financial calculations and the separate posting/payment controls remain authoritative. The contracts describe browser-local simulation behavior; authenticated production storage and multi-user authorization require a separately designed implementation.
 
 The Firefox/WebKit compatibility matrix uses the official Playwright `v1.62.1-noble` image pinned by digest, paired with `playwright@1.62.1`. Browsers and system dependencies come from the image; all existing suites and timeouts remain. Update the package and image together, and retain the executable/version admission check. See [the compatibility environment notes](tools/bi-prototype/MANAGEMENT-SOURCE-INVOICES-CONTRACT-2026-11-19.md#reproducible-compatibility-environment).
+
+The independent Electrical Analytics guide uses `scripts/electrical-assurance.mjs` for fixed UTC meter evidence, `scripts/electrical-guide.mjs` for read-only analytical views and `scripts/electrical-entry.js` for progressive enhancement. Combined intervals require both fictional meters; absent observations are not zero. Matched comparisons and delivery-only opportunities are not verified savings or a utility bill. Legacy fleet dependencies remain separate. No production connections.
