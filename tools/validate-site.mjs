@@ -107,7 +107,7 @@ const demoRequirements = [
   ['property="og:url"', "Open Graph URL"],
   ['property="og:image"', "Open Graph image"],
   ["demo-series.css", "shared demo navigation styles"],
-  ['src="../../scripts/demo-series.js?v=20261208.la1"', "current shared demo navigation script"]
+  ['src="../../scripts/demo-series.js?v=20261208.laq1"', "current shared demo navigation script"]
 ];
 
 for (const file of demoFiles) {
@@ -137,7 +137,7 @@ const expectedDemoOrder = [
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
-for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example']]) {
+for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example']]) {
   const entry=demoSeriesText.split('\n').find(line=>line.includes('slug: "'+slug+'"'));
   if(!entry?.includes('category: "'+category+'"')) report(demoSeriesFile,'incorrect independent classification for '+slug);
 }
