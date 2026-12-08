@@ -2,6 +2,25 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #72, independent ladder asset assurance and committed evidence. Owner authorized exact candidate December 8, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `4f53506519b36cc0ba13281f604b7f677025ec81` |
+| Validated integration | `569c4ba04e228abba29f799820a6a08d0817ac2f` |
+| Production merge | `bb20cf5aeeaa837632ffcf8bc28cf2e9afaaba95` |
+| Accepted candidate and deployed tree | `25dd400005df3a2c7c04d17afb066313260ad376` |
+| Immediate rollback (first parent) | PR #71 `f0fc7476bc08b566cba7605e8beab8b0b950a786` |
+| Rollback tree | `a11f8a2f1053309717af62af96d5a16e9067669d` |
+
+[Release closeout](https://github.com/hfabro/operations-automation-portfolio/pull/72#issuecomment-7518832654) · [Authorization and preflight](https://github.com/hfabro/operations-automation-portfolio/pull/72#issuecomment-7517064671) · [Premerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48057166677) · [Returning-cache rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48057310259) · [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48060963350) · [Postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48060965553) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48061059623).
+
+All six premerge and postmerge jobs, three engines at four widths and exact-parent retained-cache rehearsal passed. Actual committed JSON download verified byte-for-byte; native critical hold propagation and unresolved review preservation, missing/found reconciliation, independent disposition and retirement, scoped draft recovery, history and isolation passed. Guarded merge verified both parents and accepted tree. Pages all three jobs successful. Direct connector Pages API preflight unavailable; exact-parent live diagnostic dcf2696db9a44f16aec5c3bf2e7b2851b86887e5 verified protected main and exact Pages build. Live job 147458934531 confirmed 47 decoded response byte matches before and after browser tests (24 changed,23 retained), identical ladder, learning and environmental replay source hashes, live Chromium at 320/390/768/1440, contextual navigation, accessibility screening and actual committed download. Annex local-preview-only exclusion reported as public HTTP 200, not a confidentiality control. No automated acceptance exception. Manual consolidated owner mentions posted; actual mobile delivery unverified; automated notification workflow not implemented.
+
+Next increment: independently authored Digital Kanban and inventory replenishment, preserve public route and separate enterprise hall stock journal, explicit request identity, direct and storefront selection, duplicate prevention, replenishment and restocker handoff. No new production changes without exact owner authorization. Remaining limitations: fresh manual visual benchmark, physical devices/native AT, field performance, private-system comparison/legal clearance, independent human review and M4 off-device recovery. No Codex/Work use.
+
+## Prior accepted checkpoint — PR #71
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #71, independent bilingual awareness learning and evidence assurance. Owner authorized exact candidate December 8, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
