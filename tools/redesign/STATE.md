@@ -2,13 +2,13 @@
 
 ## Current state
 
-Protected main and GitHub Pages are the release authority for repository `1443678560`. The current accepted application revision is `c5bed8c2d2a2749736935be885a806d25f988c7c`, tree `04a057b9516d57c54c445544ad9559afe34f7653` (PR #76). Its immediate rollback is first parent `72a7c7017987e183169d4e20e2c33a77ec5dea4a`, tree `2a15d1869cc2d4b452eff0a11116914d20d14f52`. [Exact production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/76#issuecomment-7526187153).
+Protected main and GitHub Pages are the release authority for repository `1443678560`. At this preparation checkpoint, the accepted application revision is `b7fa7194fb6e06295beb5d57275b91d5d2d7baae`, tree `8d0fc1a022b2e5e2ec0becbab6cebde979bfeb80` (PR #78). Its immediate rollback is `62422800542f895170a6573126102f21f80777eb`, tree `af82ed7c6816a203dca8dc54dbea7cf2b882371b`. [Exact production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/78#issuecomment-7530507773). For any newer merge, the exact PR release receipt and protected main/Pages supersede this checkpoint; never treat a prospective candidate as accepted.
 
-All eight independent migration increments are deployed with exact-revision automated acceptance. PR #76 Pages 3/3, post-merge CI 6/6 and the live diagnostic passed; the receipt records 59 matching decoded responses and four Chromium viewport widths. This does not establish complete manual, field, provenance or legal acceptance.
+All eight independent migration increments are deployed. PR #77 isolated obsolete generator and validation dependencies; PR #78 reconciled Home and Work discovery. PR #78 Pages 3/3, postmerge CI 6/6 and live diagnostic passed: 27 matching decoded responses, 12 Chromium route/viewport checks and eight live image checks. The previously failed diagnostics remain recorded without a waiver.
 
-Next: [post-migration dependency and provenance audit](../guided-experience/POST-MIGRATION-AUDIT.md), followed by controlled maintenance and recovery consolidation. Retain all legacy candidates until complete reference and replacement-coverage review; no cleanup or new production release is authorized by this checkpoint.
+Next: [retirement and cache boundary](../guided-experience/RETIREMENT-BOUNDARY.md). Correct the final active Enterprise preview reference using its canonical projection; keep legacy paths and original bytes until the explicit stale-page transition and recovery gate is accepted. Do not rewrite history or delete rollback resources. [Exact reference audit](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48156086121).
 
-Use [RELEASE.md](../../RELEASE.md) for publication and recovery and the [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md) for earlier evidence and remaining limitations. Guided examples, captured journal reports, historical public-data analysis and planning scenarios retain separate source authority. Future E4c, E3c and S4b scope remains deferred.
+Use [RELEASE.md](../../RELEASE.md) for publication and recovery and the [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md) for historical evidence and remaining limitations. Guided examples, captured journal reports, historical public-data analysis and planning scenarios retain separate source authority. Physical-device, independent human visual benchmarking, private-system comparison, field performance and independent off-device recovery are not established. Future E4c, E3c and S4b scope remains deferred.
 
 ## Historical development record
 

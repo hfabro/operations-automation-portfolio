@@ -2,7 +2,7 @@
 
 ## Current acceptance pointer
 
-The accepted application baseline and immediate rollback are maintained in [STATE.md](STATE.md). The latest application release at this checkpoint is PR #76; [exact release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/76#issuecomment-7526187153) and the [post-migration audit](../guided-experience/POST-MIGRATION-AUDIT.md) supersede the older baseline as current authority. The E4 evidence below remains a historical acceptance record, not a fresh test of PR #76. Unverified manual acceptance and recovery limits remain open.
+The accepted application baseline and immediate rollback are maintained in [STATE.md](STATE.md). The latest accepted application release at this preparation checkpoint is PR #78; [exact release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/78#issuecomment-7530507773) and the [retirement boundary](../guided-experience/RETIREMENT-BOUNDARY.md) supersede the older baseline as current authority. The E4 evidence below remains a historical acceptance record, not a fresh test of PR #78. Unverified manual acceptance and recovery limits remain open.
 
 ## Historical E4 production baseline
 

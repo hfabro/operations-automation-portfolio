@@ -42,5 +42,7 @@ test('hall hero is the exact native browser capture from the accepted independen
  const bytes=readFileSync(new URL('../../assets/showcase/aster-hall-r2.jpg',import.meta.url));
  assert.equal(bytes.length,83631);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),'b2d8c8f7038ae1f0949a96358d9f6d43596934b23e7a05336f2bf6525e163fd7');
- const home=read('index.html');assert.ok(home.includes('src="assets/showcase/aster-hall-r2.jpg" width="967" height="553"'));assert.ok(!home.includes('assets/showcase/aster-works.webp'));
+ for(const [path,prefix] of [['index.html',''],['enterprise/index.html','../'],['tools/aster-enterprise/build.mjs','../']]){
+  const html=read(path);assert.ok(html.includes('src="'+prefix+'assets/showcase/aster-hall-r2.jpg" width="967" height="553"'),path);assert.ok(!html.includes('assets/showcase/aster-works.webp'),path);
+ }
 });

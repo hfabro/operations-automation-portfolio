@@ -83,7 +83,7 @@ const html = `<!doctype html>
             <div class="enterprise-actions">${link(executive, 'showcase-button')} ${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
           </div>
           <a class="enterprise-visual" href="${href(hall.link.url)}">
-            <img src="../assets/showcase/aster-works.webp" width="880" height="503" alt="Isometric model of the Aster manufacturing hall" fetchpriority="high" decoding="async">
+            <img src="../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" fetchpriority="high" decoding="async">
             <span><strong>Inside the manufacturing hall</strong><span>Open the facility explorer <span aria-hidden="true">↗</span></span></span>
           </a>
         </div>
