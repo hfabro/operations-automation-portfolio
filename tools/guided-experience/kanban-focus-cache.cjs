@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),{execFileSync,spawn}=require('node:child_process'),{createServer}=require('node:http'),{once}=require('node:events'),{join}=require('node:path'),{randomInt}=require('node:crypto'),{readFile}=require('node:fs/promises');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),predecessor='b83c94a943ad94e93fb33e2742a2fbd8999c1bb0',candidate='775da9623bdb90cccd4b801785f3295332d8564d',tree='721632719247006bf10dae95a7433d9f58dfe4ff',root=join(__dirname,'../..'),mount='/operations-automation-portfolio',port=randomInt(9600,9800),origin='http://127.0.0.1:'+port;
+const files=['demos/digital-kanban/index.html','scripts/kanban-entry.js','scripts/kanban-guide.mjs'];
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim(),bytes=(ref,file)=>execFileSync('git',['show',ref+':'+file],{cwd:root,maxBuffer:4*1024*1024});
+assert.equal(git('rev-parse',candidate+'^{tree}'),tree);
+const old=Object.fromEntries(files.map(f=>[f,bytes(predecessor,f)])),next=Object.fromEntries(files.map(f=>[f,bytes(candidate,f)]));
+for(const f of ['assets/operations-systems.css','assets/annex-guide.css','assets/kanban-guide.css','scripts/kanban-assurance.mjs','scripts/demo-series.js','enterprise/replenishment/stock-case.js','enterprise/replenishment/stock.js','scripts/ladder-guide.mjs','scripts/learning-guide.mjs','scripts/environmental-guide.mjs','scripts/annex-guide.mjs'])assert.deepEqual(bytes(predecessor,f),bytes(candidate,f),f);
+let stage='old',hits=[];
+const proxy=createServer(async(req,res)=>{try{const u=new URL(req.url,origin),path=u.pathname.slice(mount.length+1),file=path.endsWith('/')?path+'index.html':path;hits.push({stage,file,search:u.search});let content,type,status;if(Object.hasOwn(old,file)){content=(stage==='old'?old:next)[file];status=200;type=file.endsWith('.html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8'}else{const r=await fetch(origin+u.pathname+u.search);content=Buffer.from(await r.arrayBuffer());status=r.status;type=r.headers.get('content-type')}res.writeHead(status,{'Content-Type':type||'text/plain','Cache-Control':/\.(?:m?js|css)$/.test(file)&&status===200?'public,max-age=3600,immutable':'no-store','X-Content-Type-Options':'nosniff'});res.end(content)}catch(e){res.writeHead(500);res.end('Preview failure')}});
+(async()=>{const server=spawn(process.execPath,[join(root,'tools/serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});let browser;try{await once(server.stdout,'data');proxy.listen(0,'127.0.0.1');await once(proxy,'listening');const url='http://127.0.0.1:'+proxy.address().port+mount+'/';browser=await chromium.launch();
+ for(const width of [390,1440]){
+  stage='old';hits=[];const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  const nav=async(expected,suffix)=>{const response=await p.goto(url+'demos/digital-kanban/'+suffix);assert.equal(response.status(),200);assert.deepEqual(await response.body(),expected[files[0]]);await p.locator('[data-kb-mounted=true]').waitFor();await p.locator('#inventory[aria-pressed=true]').waitFor();await p.waitForFunction(()=>document.activeElement===document.getElementById('inventory'))};
+  const delay=()=>p.evaluate(()=>{const native=window.requestAnimationFrame;let cb=null;window.requestAnimationFrame=fn=>{cb=fn;return 987654321};try{document.getElementById('restocker').click()}finally{window.requestAnimationFrame=native}if(!cb)throw Error('Missing contextual frame');window.__kbFlush=()=>{const fn=cb;cb=null;delete window.__kbFlush;fn(performance.now())}});
+  const flush=()=>p.evaluate(()=>window.__kbFlush()),focus=async selector=>assert.equal(await p.locator(selector).evaluate(e=>document.activeElement===e),true,selector);
+  const storage=()=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));
+  await nav(old,'#inventory');await p.evaluate(()=>sessionStorage.setItem('focus-cache-sentinel','keep'));const before=await storage();
+  await delay();await p.locator('[data-kb-request=KB-R-0001]').focus();await focus('[data-kb-request=KB-R-0001]');await flush();await focus('#restocker');
+  await delay();await p.locator('[data-kb-request=KB-R-0001]').focus();await p.keyboard.press('Enter');await focus('#kb-transfer');await flush();await focus('#restocker');
+  console.log(width+'px REPRODUCED predecessor focus steal before Enter and after transfer heading');
+  for(const f of files.slice(1))assert.ok(hits.some(x=>x.stage==='old'&&x.file===f&&x.search==='?v=20261208.kb2'));
+  stage='new';await nav(next,'?return=1#inventory');
+  for(const f of files.slice(1))assert.ok(hits.some(x=>x.stage==='new'&&x.file===f&&x.search==='?v=20261208.kb3'));
+  const timings=await p.evaluate(()=>performance.getEntriesByType('resource').map(({name,transferSize,decodedBodySize})=>({name,transferSize,decodedBodySize})));for(const f of ['operations-systems.css','annex-guide.css','kanban-guide.css'])assert.ok(timings.some(t=>new URL(t.name).pathname.endsWith('/'+f)&&t.transferSize===0&&t.decodedBodySize>0),'Actual retained '+f);
+  await delay();await p.locator('[data-kb-request=KB-R-0001]').focus();await flush();await focus('[data-kb-request=KB-R-0001]');await p.keyboard.press('Enter');await focus('#kb-transfer');
+  await delay();await p.locator('[data-kb-request=KB-R-0001]').focus();await p.keyboard.press('Enter');await focus('#kb-transfer');await flush();await focus('#kb-transfer');
+  await p.locator('[data-kb-prepare=refill]').click();await p.locator('[data-kb-confirm]').click();await p.locator('#inventory').click();
+  const expected=await p.locator('[data-kb-json]').textContent(),e=JSON.parse(expected);assert.equal(e.requests[0].fulfilled,4);assert.equal(e.inventory.completed,1);assert.ok(e.inventory.rows.every(x=>x.reconciled));const promise=p.waitForEvent('download');await p.locator('[data-kb-export]').click();const d=await promise;assert.equal(await readFile(await d.path(),'utf8'),expected);await d.delete();
+  assert.deepEqual(await storage(),before);assert.deepEqual(errors,[]);console.log(width+'px PASS candidate focus preservation, exact returning-cache versions, retained CSS, committed stock/download and isolation');await context.close();
+ }
+ }finally{await browser?.close();proxy.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});

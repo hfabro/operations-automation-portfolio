@@ -1,0 +1,26 @@
+name: Kanban focus correction and returning cache
+on:
+  push:
+    branches: [diagnostics/kanban-focus-cache-20261208]
+    paths: ['.github/workflows/kanban-focus-cache.yml','tools/guided-experience/kanban-focus-cache.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm exact parent and install pinned Chromium
+        run: |
+          test "$(git rev-parse HEAD^)" = "775da9623bdb90cccd4b801785f3295332d8564d"
+          test "$(git rev-parse HEAD^^{tree})" = "721632719247006bf10dae95a7433d9f58dfe4ff"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Reproduce predecessor defect and verify exact correction with retained cache
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/kanban-focus-cache.cjs
