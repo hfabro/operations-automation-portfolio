@@ -41,6 +41,11 @@ function resolveLocalTarget(sourceFile, reference) {
   return target;
 }
 
+const retiredApplicationAssets = new Set([
+  'scripts/operations-data.js', 'scripts/operations-systems.js',
+  'scripts/workflow-contracts.js', 'scripts/workflow-recreations.js',
+  ...['ladder-inspection','digital-kanban'].flatMap(slug => ['demo.js','demo-data.js','demo.css'].map(name => `demos/${slug}/${name}`))
+].map(path => resolve(root,path)));
 const htmlFiles = walk(root, ".html");
 const idCache = new Map();
 
@@ -84,6 +89,7 @@ for (const file of htmlFiles) {
     const reference = match[1];
     if (/^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(reference)) continue;
     const target = resolveLocalTarget(file, reference);
+    if (retiredApplicationAssets.has(target)) report(file, `retired application asset referenced: "${reference}"`);
     if (!existsSync(target)) {
       report(file, `missing local target "${reference}"`);
       continue;
@@ -200,8 +206,7 @@ for (const file of demoFiles) {
 }
 const deviceStyle = readFileSync(join(root,'assets/device-preview.css'),'utf8');
 if (!deviceStyle.includes('overflow-y:auto') || !deviceStyle.includes('height:min(780px,85svh)')) report(root,'bounded device scrollport rule missing');
-const workflowSource=readFileSync(join(root,'scripts/workflow-recreations.js'),'utf8');
-if(!workflowSource.includes('data-spatial-overlay')||workflowSource.includes('class="ops-grid"')) report(root,'spatial workflow contract missing or redundant location matrix present');
+// Annex spatial geometry, location identity and evidence transitions are verified by the native annex model and browser suites.
 const kanbanSource=readFileSync(join(root,'demos/digital-kanban/index.html'),'utf8');
 for(const hook of ['Independent guided teaching example','kanban-assurance-r1','not a mapped site','No record has been created','scripts/kanban-entry.js','data-kb-root','id="kanban-console"','id="restocker"','id="inventory"','No production connections'])if(!kanbanSource.includes(hook))report(root,'missing independent Kanban contract: '+hook);
 for(const retired of ['src="demo.js','src="demo-data.js','scripts/canvas-sim.js','scripts/demo-guide.js','Employer branding, records','type="file"'])if(kanbanSource.includes(retired))report(root,'retired Kanban surface: '+retired);
