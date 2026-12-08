@@ -1,0 +1,11 @@
+/* Scoped independent Kanban guide. Preserve other demonstration surfaces. */
+.kanban-assurance{overflow-wrap:anywhere}
+.kanban-assurance select,.kanban-assurance input[type=number]{width:100%;min-width:0;max-width:100%}
+.kanban-assurance input[type=number]{font:inherit;min-height:44px;padding:.55rem .7rem;color:var(--annex-fg);background:var(--annex-bg);border:1px solid var(--annex-line);border-radius:7px}
+.kanban-assurance .ops-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+.kanban-assurance .ops-table-wrap{max-width:100%;overflow-x:auto}
+.kanban-assurance pre{max-width:100%;overflow:auto}
+.kanban-assurance .kb-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:1rem 0}
+.kanban-assurance .kb-item{border:1px solid var(--annex-line);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.kanban-assurance .kb-item button{width:100%}
+.kanban-assurance meter{width:100%;height:1.1rem}
