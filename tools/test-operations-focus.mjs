@@ -39,7 +39,7 @@ try {
     const filters = slug === 'electrical-analytics'
       ? [['#energy-meter', 'EA-FX-29', '#energy-type']]
       : slug === 'forklift-fleet'
-        ? [['#fleet-truck', null, '#fleet-period']]
+        ? [['#fleet-truck', 'FA-V23', '#fleet-threshold']]
         : [['#task-select', '1', '#task-owner']];
     for (const [selector, value, next] of filters) {
       const filter = page.locator(selector);

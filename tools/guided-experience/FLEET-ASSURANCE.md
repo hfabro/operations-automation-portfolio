@@ -14,4 +14,4 @@ Selection all or specific asset; horizon 12-hour UTC half-hours, readiness thres
 
 Native strict model tests (identity, missing/zero, freshness, faults, threshold, every selection, charger occupancy, deadline, energy conservation and coincident peak), stable filter and invalid draft handling, read-only evidence tables, guardrail and comparison views, scoped reset and exact selected JSON download. Reconcile legacy fleet scenario and keyboard tests, catalog and canonical generator. Preserve retired shared assets until reference audit confirms no consumer; no history deletion. Three engines/four widths, responsive and accessibility tests, returning-cache rehearsal and exact owner release authorization. No actual charger/battery configuration, field performance or legal clearance claims.
 
-Checkpoint: foundation only; interface, integration and acceptance pending.
+Checkpoint: native model and guide tests passed; canonical route, discovery and catalog integrated. Source inspection corrected adapted navigation dataset identifiers before browser acceptance. Browser and returning-cache verification pending.

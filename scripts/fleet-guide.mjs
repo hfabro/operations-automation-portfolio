@@ -49,13 +49,13 @@ export function renderGuide(s){const p=s.projection;return '<div class="fa-repor
 export function mountGuide(root,{win=window,source=model.fixture}={}){
  if(root.dataset.faMounted==="true")throw Error("Already mounted");
  const doc=root.ownerDocument,nav=root.querySelector("[data-fa-nav]"),filters=root.querySelector("[data-fa-filters]"),stage=root.querySelector("[data-fa-stage]"),live=root.querySelector("[data-fa-live]"),error=root.querySelector("[data-fa-error]"),buttons=nav&&[...nav.querySelectorAll("[data-fa-view]")];
- if(!filters||!stage||!live||!error||!buttons||buttons.length!==views.length||views.some(v=>!buttons.some(b=>b.dataset.eaView===v.id)))throw Error("Fleet guide markup incompatible; reload.");
+ if(!filters||!stage||!live||!error||!buttons||buttons.length!==views.length||views.some(v=>!buttons.some(b=>b.dataset.faView===v.id)))throw Error("Fleet guide markup incompatible; reload.");
  const hashView=()=>validView(win.location.hash.slice(1))?win.location.hash.slice(1):"overview";
  const guide=createGuide({initial:hashView(),source});root.classList.add("annex-guide","fleet-assurance");let frame=0;
  const selector=v=>'[data-fa-view="'+v+'"]';
  function focus(sel,contextual=false){const n=root.querySelector(sel);if(!n)return;n.focus({preventScroll:true});(contextual?nav:n).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"})}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;const v=hashView(),target=root.querySelector(selector(v)),active=doc.activeElement;if(win.location.hash&&win.location.hash!=="#system"&&v===guide.snapshot().view&&target&&!target.disabled&&(active===target||active===doc.body||active===doc.documentElement))focus(selector(v),true)})}
- function paint(focusSelector){const s=guide.snapshot();for(const b of buttons){b.disabled=false;b.hidden=false;b.textContent=views.find(v=>v.id===b.dataset.eaView).label;b.setAttribute("aria-pressed",String(b.dataset.eaView===s.view))}
+ function paint(focusSelector){const s=guide.snapshot();for(const b of buttons){b.disabled=false;b.hidden=false;b.textContent=views.find(v=>v.id===b.dataset.faView).label;b.setAttribute("aria-pressed",String(b.dataset.faView===s.view))}
   stage.innerHTML=renderGuide(s);const pre=stage.querySelector("[data-fa-json]");if(pre)pre.textContent=guide.exportEvidence();
   error.hidden=!s.error;error.textContent=s.error;live.textContent=s.error||s.notice;
   for(const el of filters.querySelectorAll("[data-fa-filter]"))el.setAttribute("aria-invalid",String(!!s.error&&["threshold","target"].includes(el.dataset.faFilter)));
@@ -68,7 +68,7 @@ export function mountGuide(root,{win=window,source=model.fixture}={}){
 
  }
  function click(e){const b=e.target.closest("button");if(!b||!root.contains(b)||b.disabled)return;
-  if(b.hasAttribute("data-fa-view"))return navigate(b.dataset.eaView,true);
+  if(b.hasAttribute("data-fa-view"))return navigate(b.dataset.faView,true);
   if(b.hasAttribute("data-fa-evaluate")){guide.evaluate();paint("[data-fa-evaluate]");return}
   if(b.hasAttribute("data-fa-reset")){guide.reset();filters.innerHTML=renderFilters(guide.snapshot());paint("[data-fa-reset]");return}
   if(b.hasAttribute("data-fa-inspect")){guide.inspectJSON();paint("[data-fa-inspect]");return}

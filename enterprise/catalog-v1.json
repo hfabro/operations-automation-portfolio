@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r10-electrical",
+  "revision": "e4-r11-fleet",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -797,18 +797,20 @@
     },
     {
       "id": "fleet",
-      "name": "Forklift fleet",
+      "name": "Independent fleet readiness and charging assurance",
       "authority": [
-        "scripts/operations-data.js",
-        "scripts/operations-systems.js"
+        "demos/forklift-fleet/index.html",
+        "scripts/fleet-assurance.mjs",
+        "scripts/fleet-guide.mjs",
+        "scripts/fleet-entry.js"
       ],
-      "scope": "Independent 24-vehicle synthetic fleet snapshot. No mapping to workplace or plant energy records.",
+      "scope": "Independent fictional touring-exhibition crate refurbishment and dispatch depot. No mapping to hall, electrical, workplace, BI or telemetry explorer.",
       "scenarios": [
-        "24 synthetic TRK-* entries"
+        "Eight fictional FA-V* vehicles, two charging bays and fixed 12-hour UTC horizon"
       ],
-      "grain": "Vehicle and battery/service snapshot.",
+      "grain": "Vehicle-battery observation, charger-vehicle half-hour assignment and coincident feeder interval.",
       "measures": [
-        "Vehicle state and model score; scoped capex examples"
+        "Snapshot readiness and evidence holds, equal charging request, allocated and unmet energy, departure SOC and coincident peak"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -817,7 +819,8 @@
       ],
       "dependencies": [],
       "controls": [
-        "Asset selection and replacement inputs"
+        "Freshness, missing and zero separation, fault and parked-state eligibility",
+        "Bounded charger occupancy and deadlines, equal requests, explicit pilot guardrail and selected evidence export"
       ]
     },
     {
