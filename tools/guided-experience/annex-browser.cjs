@@ -67,9 +67,12 @@ async function condition(page){
  const before=await storage(page);
  assert.equal(await page.locator('#admin').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#admin').evaluate(el=>el===document.activeElement),true);
+ await page.waitForFunction(()=>document.getElementById('admin')?.matches(':target'));
+ const fragmentControl=await page.locator('#admin').elementHandle();
  await audit(page);
  await control(page,'prepare').click();assert.match(await control(page,'error').innerText(),/Select an evidence outcome/);
  await record(page,'accept-review');assert.equal(await status(page),'Response required');
+ assert.equal(await page.evaluate(el=>el===document.getElementById('admin')&&el.matches(':target'),fragmentControl),true,'Fragment control identity persists across confirmed transitions');
  await record(page,'temporary-response-recorded');assert.equal(await status(page),'Independent review required');
  await record(page,'independent-check-not-clear');assert.equal(await status(page),'Additional response required');
  assert.equal(await page.locator('[data-annex-field=evidence][value=temporary-response-recorded]').count(),0);
@@ -87,6 +90,7 @@ async function condition(page){
  await page.goBack();await page.waitForURL('**/#admin');await page.locator('#admin[aria-pressed=true]').waitFor();
  await page.goForward();await page.waitForURL('**/#system');await page.locator('[data-annex-view=observe][aria-pressed=true]').waitFor();assert.equal(await control(page,'prepare').count(),0);
  await page.getByRole('button',{name:'Open case review'}).click();await page.waitForURL('**/#admin');
+ assert.equal(await page.evaluate(el=>el===document.getElementById('admin'),fragmentControl),true,'Fragment control identity persists through history navigation');
  await page.locator('[data-annex-case=CR-FX-01]').click();assert.equal(await status(page),'Verified closed in simulation');
  assert.deepEqual(await storage(page),before);
  await page.reload();await page.locator('[data-annex-mounted=true]').waitFor();

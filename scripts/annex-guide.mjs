@@ -93,7 +93,7 @@ function createGuide(kind,initialView="observe"){
 
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch])}
 
-function renderGuide(s){
+function renderGuide(s,{includeNav=true}={}){
  const f=s.fixture,r=s.record,d=s.draft,action=s.action,p=s.pending,location=api.locations.find(l=>l.id===f.location);
  const choose=api.scenarios[s.kind].map(c=>{const rec=api.findRecord(s.session,c.id);return '<button type="button" data-annex-case="'+esc(c.id)+'" aria-pressed="'+(c.id===s.id)+'"'+(p?' disabled':'')+'><strong>'+esc(api.locations.find(l=>l.id===c.location).name)+'</strong><span>'+esc(c.id+' · '+stateLabels[rec.state])+'</span></button>'}).join("");
  const nav=s.kind==="condition"?'<nav class="annex-views" aria-label="Condition views"><button type="button" data-annex-view="observe" data-tab="0" aria-pressed="'+(s.view==="observe")+'"'+(p?' disabled':'')+'>Observation</button><button id="admin" type="button" data-annex-view="review" data-tab="1" aria-pressed="'+(s.view==="review")+'"'+(p?' disabled':'')+'>Review queue</button></nav>':'';
@@ -117,7 +117,7 @@ function renderGuide(s){
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Verified closed in simulation</h3><p>The independent reviewer recorded a clear check. This is not actual equipment clearance or regulatory acceptance.</p></section>';
  }
  work=work.replace("</section>",'<p class="annex-error" data-annex-error hidden></p></section>'.replace(/\\'/g,"'"));
- return nav+'<div class="annex-layout"><aside class="annex-cases" aria-label="Choose a teaching case"><h2>Choose a case</h2>'+choose+'</aside><article class="annex-record"><div class="annex-kicker">'+esc(s.id+' · '+location.name)+'</div><h2 id="annex-case-title" tabindex="-1">'+esc(stateLabels[r.state])+'</h2><p>'+esc(f.observation)+'</p><p class="annex-owner">Accountable owner: '+esc(r.owner||"Not assigned")+'</p>'+work+map+history+(!p?'<button type="button" data-annex-restart class="annex-secondary">Restart this case</button>':'')+'</article></div>';
+ return (includeNav?nav:"")+'<div class="annex-layout"><aside class="annex-cases" aria-label="Choose a teaching case"><h2>Choose a case</h2>'+choose+'</aside><article class="annex-record"><div class="annex-kicker">'+esc(s.id+' · '+location.name)+'</div><h2 id="annex-case-title" tabindex="-1">'+esc(stateLabels[r.state])+'</h2><p>'+esc(f.observation)+'</p><p class="annex-owner">Accountable owner: '+esc(r.owner||"Not assigned")+'</p>'+work+map+history+(!p?'<button type="button" data-annex-restart class="annex-secondary">Restart this case</button>':'')+'</article></div>';
 }
 
 function mountAnnexGuide(root,{kind,win=window}={}){
@@ -125,16 +125,43 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  if(root.dataset.annexMounted==="true")throw Error("Guide is already mounted.");
  const guide=createGuide(kind,win.location.hash==="#admin"?"review":"observe");
  const doc=root.ownerDocument;
- const body=doc.createElement("div"),live=doc.createElement("p");
+ // Retain the parsed fragment element and its ancestors; replacement loses native :target in some engines.
+ const persistent=kind==="condition",body=persistent?root.querySelector(".annex-content"):doc.createElement("div");
+ const stage=persistent?body?.querySelector("[data-annex-stage-body]"):body;
+ const nav=persistent?body?.querySelector(".annex-views"):null;
+ const observe=nav?.querySelector('[data-annex-view="observe"]'),review=nav?.querySelector("#admin");
+ if(!body||!stage||(persistent&&(!observe||!review)))throw Error("Annex markup is incompatible; reload the page.");
+ const live=doc.createElement("p");
  body.className="annex-content";live.className="annex-message";live.setAttribute("role","status");live.setAttribute("aria-live","polite");live.setAttribute("aria-atomic","true");
- root.replaceChildren(body,live);root.classList.add("annex-guide");root.dataset.annexMounted="true";
- function paint(focus){const s=guide.snapshot();body.innerHTML=renderGuide(s);live.textContent=s.notice;if(focus){const target=body.querySelector(focus);target?.focus({preventScroll:true});if(target)target.scrollIntoView({block:"nearest",behavior:"instant"})}}
+ if(persistent)root.append(live);else root.replaceChildren(body,live);
+ root.classList.add("annex-guide");
+ let landingFrame=0;
+ function focusControl(selector,contextual=false){
+  const target=body.querySelector(selector);if(!target)return;
+  target.focus({preventScroll:true});
+  (contextual?nav:target).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"});
+ }
+ function landReview(){if(win.location.hash==="#admin"&&guide.snapshot().view==="review")focusControl("#admin",true)}
+ function scheduleLanding(){
+  if(landingFrame)win.cancelAnimationFrame(landingFrame);
+  landingFrame=win.requestAnimationFrame(()=>{landingFrame=0;landReview()});
+ }
+ function paint(focus){
+  const s=guide.snapshot();
+  if(persistent){
+   observe.hidden=false;review.textContent="Review queue";
+   for(const control of [observe,review]){control.disabled=!!s.pending;control.setAttribute("aria-pressed",String(control.dataset.annexView===s.view))}
+  }
+  stage.innerHTML=renderGuide(s,{includeNav:!persistent});live.textContent=s.notice;
+  if(focus)focusControl(focus,focus==="#admin");
+ }
  function notify(){const message=guide.snapshot().notice;live.textContent=message;const error=body.querySelector("[data-annex-error]");if(error){error.textContent=message;error.hidden=false}}
  function route(view,recordHistory){
-  if(!recordHistory&&guide.snapshot().view===view)return;
+  if(!recordHistory&&guide.snapshot().view===view){if(view==="review")scheduleLanding();return;}
   guide.setView(view);
   if(recordHistory){const u=new URL(win.location.href);u.hash=view==="review"?"admin":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}
-  paint(view==="review"?"#admin":'[data-annex-view="observe"]')
+  paint(view==="review"?"#admin":'[data-annex-view="observe"]');
+  if(view==="review")scheduleLanding();
  }
  function historyChanged(){if(kind==="condition"){const hash=win.location.hash;if(hash==="#admin")route("review",false);else if(hash===""||hash==="#system")route("observe",false)}}
  function onChange(event){const input=event.target.closest("[data-annex-field]");if(!input||!body.contains(input))return;guide.field(input.dataset.annexField,input.type==="checkbox"?input.checked:input.value)}
@@ -148,8 +175,13 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  }
  body.addEventListener("change",onChange);body.addEventListener("click",onClick);
  win.addEventListener("popstate",historyChanged);win.addEventListener("hashchange",historyChanged);
- paint(kind==="condition"&&win.location.hash==="#admin"?"#admin":null);
- return Object.freeze({getSnapshot:guide.snapshot,dispose(){body.removeEventListener("change",onChange);body.removeEventListener("click",onClick);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-annex-mounted")}});
+ paint(persistent&&win.location.hash==="#admin"?"#admin":null);
+ if(persistent&&win.location.hash==="#admin"){
+  if(doc.readyState==="loading"||doc.readyState==="interactive")doc.addEventListener("DOMContentLoaded",scheduleLanding,{once:true});
+  scheduleLanding();
+ }
+ root.dataset.annexMounted="true";
+ return Object.freeze({getSnapshot:guide.snapshot,dispose(){if(landingFrame)win.cancelAnimationFrame(landingFrame);doc.removeEventListener("DOMContentLoaded",scheduleLanding);body.removeEventListener("change",onChange);body.removeEventListener("click",onClick);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-annex-mounted")}});
 }
 
 export {createGuide,renderGuide,mountAnnexGuide};
