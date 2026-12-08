@@ -1,129 +1,123 @@
-name: Exact production retirement and cache boundary audit
+name: Exact legacy recovery mixed-cache acceptance
 on:
   push:
     branches: [audit/legacy-references-20261208]
 permissions:
   contents: read
 jobs:
-  audit:
+  recovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: b7fa7194fb6e06295beb5d57275b91d5d2d7baae
+          ref: 6ed740a313c8703278ac524f98a52b9f535ccbd9
           fetch-depth: 0
           persist-credentials: false
-      - name: Scan exact accepted tree (paths and match categories only)
-        shell: bash
+      - name: Verify exact source and canonical projections
         run: |
-          python3 - <<'PY'
-          from pathlib import Path, PurePosixPath
-          import subprocess, re, json
-          def git(*args):
-              return subprocess.check_output(['git', *args])
-          head=git('rev-parse','HEAD').decode().strip()
-          tree=git('rev-parse','HEAD^{tree}').decode().strip()
-          assert head=='b7fa7194fb6e06295beb5d57275b91d5d2d7baae' and tree=='8d0fc1a022b2e5e2ec0becbab6cebde979bfeb80', (head, tree)
-          targets={
-            'operations':['scripts/operations-systems.js','scripts/operations-data.js'],
-            'workflow':['scripts/workflow-recreations.js','scripts/workflow-contracts.js'],
-            'ladder':['demos/ladder-inspection/'+x for x in ('demo.js','demo-data.js','demo.css')],
-            'kanban':['demos/digital-kanban/'+x for x in ('demo.js','demo-data.js','demo.css')],
-            'shared-retain':['scripts/canvas-sim.js','scripts/demo-guide.js','assets/device-preview.css','assets/operations-systems.css'],
-            'visual-retirement':['assets/showcase/ladder.webp','assets/showcase/kanban.webp','assets/showcase/energy.webp','assets/showcase/aster-works.webp','assets/showcase/facilities.webp']
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "6ed740a313c8703278ac524f98a52b9f535ccbd9"
+          test "$(git rev-parse HEAD^{tree})" = "f5b65916f88068a62565015347ed93cd294b783f"
+          test "$(git rev-parse HEAD^1)" = "00c8184751ed227743525e83f2f2564e12bf4c6f"
+          node tools/guided-experience/build-legacy-recovery.mjs --check
+          node tools/guided-experience/build-legacy-recovery.mjs
+          git diff --exit-code
+          node --test tools/guided-experience/legacy-recovery.test.mjs
+          node tools/validate-site.mjs
+      - name: Prepare pinned browser tools
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exercise exact historical HTML and individual mixed-cache permutations
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn,execFileSync}=require('node:child_process'),{readFileSync}=require('node:fs'),{createHash}=require('node:crypto');
+          const pw=require(process.env.PLAYWRIGHT_MODULE);
+          const mount='/operations-automation-portfolio/',base='http://127.0.0.1:8743'+mount;
+          const historical='04fbaa9a5edcac832b523b92b86d8ad1e3ec617f';
+          const routes={'service-intake':'','facility-leaks':'#admin','ehs-control':'#report','toolbox-talks':'#admin','electrical-analytics':'','forklift-fleet':'','ladder-inspection':'#demo','digital-kanban':'#kanban-console'};
+          const shared=['scripts/operations-data.js','scripts/workflow-contracts.js','scripts/workflow-recreations.js','scripts/operations-systems.js'];
+          const scriptsFor=slug=>['ladder-inspection','digital-kanban'].includes(slug)?['demos/'+slug+'/demo-data.js','demos/'+slug+'/demo.js']:shared;
+          const git=p=>execFileSync('git',['show',historical+':'+p],{maxBuffer:10*1024*1024});
+          const hashes=new Map([...Object.keys(routes).map(s=>'demos/'+s+'/index.html'),...shared,...scriptsFor('ladder-inspection'),...scriptsFor('digital-kanban')].map(p=>[p,git(p)]));
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'8743',BASE_PATH:mount.slice(0,-1)},stdio:['ignore','pipe','inherit']});
+          async function testCase(browser,slug,width,single){
+            const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'});
+            const oldRoute=base+'demos/'+slug+'/?source=cache',htmlPath='demos/'+slug+'/index.html',old=hashes.get(htmlPath);
+            const assets=scriptsFor(slug),cached=single?assets.filter(p=>p!==single):[],fresh=assets.filter(p=>!cached.includes(p));
+            const errors=[],requests=[],seen=new Set();
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('request',req=>{requests.push(req.url());const u=new URL(req.url()),p=u.pathname.slice(mount.length);if(assets.includes(p))seen.add(p)});
+            await page.addInitScript(()=>{
+              localStorage.setItem('retirement-unrelated-sentinel','retained');sessionStorage.setItem('retirement-session-sentinel','retained');
+              window.__retirementWrites=[];
+              for(const name of ['setItem','removeItem','clear']){
+                const original=Storage.prototype[name];
+                Storage.prototype[name]=function(...args){window.__retirementWrites.push([name,...args]);return original.apply(this,args)};
+              }
+            });
+            await page.route(u=>u.href===oldRoute,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:old}));
+            for(const p of cached)await page.route(u=>u.pathname===mount+p,r=>r.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:hashes.get(p)}));
+            try{
+              const response=await page.goto(oldRoute+routes[slug]);assert.equal(response.status(),200);assert.deepEqual(await response.body(),old);
+              const notice=page.locator('#legacy-recovery-notice');await notice.waitFor({state:'visible'});
+              assert.equal(await notice.count(),1);
+              assert.match(await notice.innerText(),/obsolete controls are inactive.*unsubmitted entries/s);
+              assert.deepEqual([...seen].sort(),assets.slice().sort());
+              assert.ok(await page.evaluate(()=>[...document.querySelectorAll('main')].filter(m=>m!==document.getElementById('main')).every(m=>m.hidden&&m.inert)));
+              assert.equal(await page.locator('#system').count(),0);
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+              assert.deepEqual(await page.evaluate(()=>window.__retirementWrites),[]);
+              assert.equal(await page.evaluate(()=>localStorage.getItem('retirement-unrelated-sentinel')),'retained');
+              assert.equal(await page.evaluate(()=>sessionStorage.getItem('retirement-session-sentinel')),'retained');
+              assert.deepEqual(errors,[]);
+              for(const p of fresh){const res=await page.request.get(base+p);assert.equal(res.status(),200);assert.deepEqual(await res.body(),readFileSync(p))}
+              if(!single){
+                await page.evaluate(readFileSync(process.env.AXE_CORE_PATH,'utf8'));
+                assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])),[]);
+              }
+              const link=notice.getByRole('link',{name:'Open the current demonstration'});
+              const dest=new URL(await link.getAttribute('href'));assert.equal(dest.pathname,new URL(oldRoute).pathname);assert.equal(dest.searchParams.get('source'),'cache');assert.ok(dest.searchParams.has('portfolio-current'));assert.equal(dest.hash,routes[slug]);
+              assert.equal(page.url(),oldRoute+routes[slug]);
+              await link.click();await page.waitForURL(dest.href);
+              assert.equal(await page.locator('#legacy-recovery-notice').count(),0);
+              assert.match(await page.locator('main').innerText(),/Independent guided teaching example/);
+              assert.equal(await page.evaluate(()=>localStorage.getItem('retirement-unrelated-sentinel')),'retained');
+              assert.equal(await page.evaluate(()=>sessionStorage.getItem('retirement-session-sentinel')),'retained');
+              assert.deepEqual(errors,[]);assert.ok(requests.every(u=>u.startsWith(base)));
+              if(!single){
+                await page.addScriptTag({url:base+assets[0]+'?guard-test=1'});
+                assert.equal(await page.locator('#legacy-recovery-notice').count(),0);
+                assert.deepEqual(errors,[]);
+              }
+              console.log('RECOVERY_PASS '+browser.browserType().name()+' '+width+' '+slug+' '+(single||'all-current'));
+            }catch(e){console.error('RECOVERY_FAIL '+browser.browserType().name()+' '+width+' '+slug+' '+(single||'all-current')+' '+JSON.stringify({errors,seen:[...seen],url:page.url()}));throw e}finally{await page.close()}
           }
-          symbols={'operations':['OPS_DATA'],'workflow':['WORKFLOW_CONTRACTS','renderOpsLeaks','renderOpsTalks'],'ladder':['LADDER_DEMO_DATA'],'kanban':['DIGITAL_KANBAN_DATA']}
-          retired={x for k,v in targets.items() if k in ('operations','workflow','ladder','kanban','visual-retirement') for x in v}
-          paths=git('ls-files','-z').decode().split('\0')
-          paths=[p for p in paths if p]
-          assert all(p in paths for v in targets.values() for p in v)
-          def role(path):
-              if path in retired: return 'retirement-group'
-              if path.endswith(('.md','.txt','.rst')): return 'documentation'
-              if path.startswith('.github/'): return 'workflow'
-              if path.startswith(('tools/bi-prototype/preview/','tools/aster-enterprise/')) and not re.search(r'\.test\.|/test-|browser\.',path): return 'canonical-or-tool'
-              if path.startswith('tools/'): return 'tool-or-validation'
-              return 'public-source'
-          print('BASE',head,tree)
-          for p in sorted(retired):
-              b=git('show','HEAD:'+p)
-              print('CANDIDATE',p,len(b),git('rev-parse','HEAD:'+p).decode().strip())
-          print('CANDIDATE_BYTES',sum(len(git('show','HEAD:'+p)) for p in retired))
-          scanned=0; binary=[]; hits={k:[] for k in targets}; provenance=[]
-          marker=re.compile(r'employer branding, records|workflow structure|screen hierarchy|implemented recreation|synthetic recreation|employer-specific elements replaced',re.I)
-          for path in paths:
-              data=Path(path).read_bytes()
-              if b'\x00' in data:
-                  binary.append(path); continue
-              try: text=data.decode('utf-8')
-              except UnicodeDecodeError:
-                  binary.append(path); continue
-              scanned+=1
-              for group, files in targets.items():
-                  found=[]
-                  for p in files:
-                      if p==path: continue
-                      q=PurePosixPath(p)
-                      if p in text:
-                          found.append(p+' [path]')
-                      elif group in ('ladder','kanban'):
-                          if q.name in text and PurePosixPath(path).parent==q.parent:
-                              found.append(p+' [same-directory name]')
-                          elif q.name in text and q.parent.name in text:
-                              found.append(p+' [scope/name co-occurrence]')
-                      elif q.name in text:
-                          found.append(p+' [basename]')
-                  for sym in symbols.get(group,[]):
-                      if re.search(r'\b'+re.escape(sym)+r'\b',text):
-                          found.append(sym+' [symbol]')
-                  if found: hits[group].append((path,role(path),found))
-              if marker.search(text): provenance.append((path,role(path)))
-          print('COVERAGE',json.dumps({'tracked':len(paths),'utf8_text':scanned,'binary_or_nonutf8':len(binary),'excluded_paths':binary},sort_keys=True))
-          for group,rows in hits.items():
-              print('GROUP',group,'FILES',len(rows))
-              for path,kind,found in rows:
-                  print('REF',group,kind,path,'; '.join(found))
-          for path,kind in provenance:
-              print('PROVENANCE_MARKER',kind,path)
-          print('LIMITS: literal references and conservative co-occurrences only; dynamic resolution, binary contents, semantic provenance, cache compatibility and private comparison require separate review.')
-          from html.parser import HTMLParser
-          from urllib.parse import urlsplit, unquote
-          from urllib.request import Request, urlopen
-          import posixpath
-          assert git('rev-parse','HEAD^1').decode().strip()=='62422800542f895170a6573126102f21f80777eb'
-          class References(HTMLParser):
-              def __init__(self, path):
-                  super().__init__(); self.path=path; self.hits=set()
-              def handle_starttag(self, tag, attrs):
-                  for key,value in attrs:
-                      if key not in ('src','href','poster','data-src') or not value: continue
-                      u=urlsplit(value)
-                      if u.scheme or u.netloc or not u.path: continue
-                      p=unquote(u.path)
-                      if p.startswith('/operations-automation-portfolio/'):
-                          p=p[len('/operations-automation-portfolio/'):]
-                      elif p.startswith('/'): p=p.lstrip('/')
-                      else: p=posixpath.normpath(posixpath.join(posixpath.dirname(self.path),p))
-                      if p in retired: self.hits.add(p)
-          historical='04fbaa9a5edcac832b523b92b86d8ad1e3ec617f'
-          for revision in [head,'62422800542f895170a6573126102f21f80777eb',historical]:
-              files=git('ls-tree','-r','--name-only',revision).decode().splitlines()
-              checked=0; edges=[]
-              for p in files:
-                  if not p.endswith('.html') or p.startswith('tools/'): continue
-                  html=git('show',revision+':'+p).decode('utf-8')
-                  parser=References(p);parser.feed(html);checked+=1
-                  for target in sorted(parser.hits):edges.append((p,target))
-              print('HTML_EDGES',revision,'pages',checked,'edges',len(edges))
-              for source,target in edges:print('HTML_EDGE',revision,source,target)
-          # Current production headers are sampled, not a universal cache-expiry guarantee.
-          origin='https://hfabro.github.io/operations-automation-portfolio/'
-          for p in ['index.html','work/index.html','demos/ladder-inspection/index.html','demos/digital-kanban/index.html','demos/facility-leaks/index.html','scripts/operations-systems.js','assets/showcase/aster-works.webp','assets/showcase/ladder.webp']:
-              with urlopen(Request(origin+p,headers={'User-Agent':'Portfolio-retirement-audit'}),timeout=20) as res:
-                  data=res.read()
-                  expected=git('show',head+':'+p)
-                  assert res.status==200 and data==expected,p
-                  print('CACHE_HEADER',p,json.dumps({k:res.headers.get(k) for k in ['Cache-Control','Age','Expires','ETag','Last-Modified']},sort_keys=True))
-          print('RETIREMENT_LIMITS: Current and immediate-parent HTML coverage plus one historical checkpoint. Literal dependency scan is not proof of all dynamic or old cached references. HTTP headers do not establish the lifetime of open tabs, saved pages or offline copies.')
-          PY
+          (async()=>{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            for(const engine of ['chromium','firefox','webkit']){
+              const browser=await pw[engine].launch();
+              try{
+                for(const width of [390,1440])for(const slug of Object.keys(routes))await testCase(browser,slug,width,null);
+                if(engine==='chromium'){
+                  for(const slug of Object.keys(routes))for(const single of scriptsFor(slug))await testCase(browser,slug,390,single);
+                  for(const slug of Object.keys(routes)){
+                    const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});
+                    const url=base+'demos/'+slug+'/';
+                    await page.route(url,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:hashes.get('demos/'+slug+'/index.html')}));
+                    await page.goto(url+routes[slug]);assert.equal(await page.locator('#legacy-recovery-notice').count(),0);assert.ok(await page.locator('noscript').first().isVisible());await page.close();
+                    console.log('NOSCRIPT_BOUNDARY '+slug);
+                  }
+                }
+              }finally{await browser.close()}
+            }
+            console.log('PASS 48 all-current recovery cases, 28 single-current mixed-cache cases, eight no-script boundaries');
+          })().finally(()=>server.kill()).catch(e=>{console.error(e);process.exitCode=1});
+          JS
