@@ -1,0 +1,21 @@
+name: Independent learning guide validation
+on:
+  push:
+    branches: [diagnostics/learning-guide-20261208]
+    paths: ['.github/workflows/learning-guide.yml']
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and native model and guide
+        run: |
+          test "$(git rev-parse HEAD^)" = "6c4e75422be69f410ac636095576bc5c7e3e26e2"
+          test "$(git rev-parse HEAD^^{tree})" = "a7475734b9639d6629b12bb8369bf8de36c78fc3"
+          node --test tools/guided-experience/learning-assurance.test.mjs tools/guided-experience/learning-guide.test.mjs
