@@ -59,14 +59,14 @@ export function mountGuide(root,{win=window}={}){
  if(root.dataset.lqMounted==="true")throw Error("Already mounted");
  const doc=root.ownerDocument,nav=root.querySelector("[data-lq-nav]"),stage=root.querySelector("[data-lq-stage]"),live=root.querySelector("[data-lq-live]"),views=nav&&[...nav.querySelectorAll("[data-lq-view]")];
  if(!stage||!live||!views||views.length!==2||!nav.querySelector("#register"))throw Error("Ladder guide markup incompatible; reload.");
- const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide");let frame=0;
+ const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide","ladder-assurance");let frame=0;
  function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;node.focus({preventScroll:true});(contextual?nav:node).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"})}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;if(hashView()==="register"&&guide.snapshot().view==="register")focus("#register",true)})}
  function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;if(selector)focus(selector,selector==="#register")}
  function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="register"?"register":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="register"?"#register":'[data-lq-view="execute"]');if(view==="register")schedule()}
  function historyChanged(){const v=hashView();if(guide.snapshot().view!==v)route(v,false);else if(v==="register")schedule()}
  function notify(result){const s=guide.snapshot(),error=stage.querySelector("[data-lq-error]");if(error){error.hidden=false;error.textContent=s.error}live.textContent=s.error;
-  if(result.code==="six-responses-required"){const c=model.checklist.find(x=>!s.draft.responses[x.id]);if(c)focus('[data-lq-answer="'+c.id+'"]:first-of-type')}
+  if(result.code==="six-responses-required"){const c=model.checklist.find(x=>!s.draft.responses[x.id]);if(c)focus('[data-lq-answer="'+c.id+'"]')}
   if(result.code==="acknowledgment-required")focus("[data-lq-ack]");if(result.code==="exception-evidence-mismatch")focus("[data-lq-evidence]");if(result.code==="review-evidence-mismatch")focus("[data-lq-decision]");
  }
  function change(e){const x=e.target;if(!root.contains(x))return;

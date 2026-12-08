@@ -15,32 +15,9 @@ try {
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
   for(const width of [375,1440]){
     const page=await browser.newPage({viewport:{width,height:900}});
-    const record=async()=>JSON.parse(await page.locator('[data-record-json]').textContent());
-    const submit=()=>page.locator('[data-inspection-form] button[type="submit"]').click();
-    const confirm=()=>page.locator('[data-canvas-confirm]:visible').click();
-    await page.goto(base+'/demos/ladder-inspection/');
-    assert.equal((await record()).notificationGenerated,false);
-    await page.locator('[data-qr-scan]').click();
-    await page.locator('[data-scenario="exception"]').click();
-    assert.equal((await record()).status,'In progress');
-    assert.equal((await record()).exception,true);
-    assert.equal((await record()).notificationGenerated,false,'Evaluation must not claim a completed notification');
-    await page.locator('[data-certify]').check();await submit();
-    await page.getByRole('button',{name:'Cancel',exact:true}).click();
-    assert.equal((await record()).notificationGenerated,false,'Cancel must not produce a notification');
-    await submit();await confirm();
-    await page.locator('[data-screen="result"]:visible').waitFor();
-    assert.equal((await record()).notificationGenerated,true);
-    assert.equal((await record()).status,'Removed from service');
-    await page.locator('[data-reset]').click();
-    assert.equal((await record()).notificationGenerated,false);
-    await page.locator('[data-qr-scan]').click();
-    await page.locator('[data-scenario="safe"]').click();
-    await page.locator('[data-certify]').check();await submit();await confirm();
-    await page.locator('[data-screen="result"]:visible').waitFor();
-    assert.equal((await record()).exception,false);
-    assert.equal((await record()).notificationGenerated,false,'Passing submissions must skip notification');
+    await page.goto(base+'/demos/ladder-inspection/');await page.locator('[data-lq-mounted=true]').waitFor();await page.locator('[data-lq-qr]').click();for(const [field,value] of Object.entries({frame:'defect',standing:'clear',contact:'clear',marking:'clear',connection:'clear',hold:'no'}))await page.locator('[data-lq-answer="'+field+'"][value="'+value+'"]').check();await page.locator('[data-lq-evidence]').check();await page.locator('[data-lq-ack]').check();
+    await page.locator('[data-lq-prepare=inspect]').click();await page.locator('[data-lq-cancel]').click();await page.locator('#register').click();let record=JSON.parse(await page.locator('[data-lq-json]').textContent());assert.equal(record.occurrences.length,0,'Cancel must not create notice');await page.locator('[data-lq-view=execute]').click();await page.locator('[data-lq-prepare=inspect]').click();await page.locator('[data-lq-confirm]').click();await page.locator('#register').click();record=JSON.parse(await page.locator('[data-lq-json]').textContent());assert.ok(record.occurrences[0].noticeId);assert.equal(record.occurrences[0].evaluation.disposition,'Held');await page.locator('[data-lq-view=execute]').click();await page.locator('#lq-period').selectOption('2027-06');await page.locator('[data-lq-qr]').click();for(const [field,value] of Object.entries({frame:'clear',standing:'clear',contact:'clear',marking:'clear',connection:'clear',hold:'no'}))await page.locator('[data-lq-answer="'+field+'"][value="'+value+'"]').check();await page.locator('[data-lq-ack]').check();await page.locator('[data-lq-prepare=inspect]').click();await page.locator('[data-lq-confirm]').click();await page.locator('#register').click();record=JSON.parse(await page.locator('[data-lq-json]').textContent());assert.equal(record.occurrences.length,2);assert.equal(record.occurrences[1].noticeId,null);assert.ok(record.occurrences[0].noticeId);assert.match(await page.locator('.ops-table-wrap').innerText(),/Held/);
     await page.close();
   }
-  console.log('PASS: notification stays pending through draft/cancel, appears only after exception submission, clears on reset, and is skipped for passing inspections at 375/1440px');
+  console.log('PASS: simulated notice exists only on confirmed exception, survives rollover, and is skipped for clear observations at 375/1440px');
 }finally{if(browser)await browser.close();if(server)server.kill();}

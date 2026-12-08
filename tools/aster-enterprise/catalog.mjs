@@ -160,7 +160,7 @@ const families = [
     ['Bilingual awareness lessons LA-FX-01 and LA-FX-02','Environmental control occurrences EC-FX-01 through EC-FX-03','QA reference-instrument comparison cases'],'Fictional learning seat and lesson, environmental control occurrence or separate assurance comparison occurrence.',
     ['Separate learning completion scores and cohort snapshots, environmental evidence snapshots and assurance comparison outcomes'],
     {journals:['demo-memory'],controls:['Language-specific reading and drafts, five-answer acknowledgment, explicit confirmation, scoped restart and snapshot refresh','Environmental evidence eligibility, correction, independent acceptance, explicit snapshot refresh','Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder']}),
-  family('ladder','Independent ladder asset assurance',[portfolioDemo('ladder-inspection'),'scripts/ladder-assurance.mjs','scripts/ladder-guide.mjs','scripts/ladder-entry.js'],
+  family('ladder','Independent ladder asset assurance',['demos/ladder-inspection/index.html','scripts/ladder-assurance.mjs','scripts/ladder-guide.mjs','scripts/ladder-entry.js'],
     'Original fictional sample preparation studio and reference archive, separate from enterprise hall asset records. No asset mapping inferred.',
     ['LAQ-FX-21 / LAQ-FX-34 / LAQ-FX-52; May and June 2027'],'Asset, cycle occurrence, inspection, exception evidence, independent disposition or ordered history event.',
     ['Expected, due, inspected, not found, retired without occurrence, exceptions and open reviews'],
