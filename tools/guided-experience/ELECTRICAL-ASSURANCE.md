@@ -16,4 +16,4 @@ Current-half selected intervals can match exactly 14 days earlier by same weekda
 
 Native source/metric tests; guide and accessible chart/table; canonical generator and route metadata; preserve all nonmigrated shared energy/fleet assets and historical career facts. Replace legacy heatmap/weather and engine assertions with native counterparts, explicitly test observed zero, missing/flat cells, filter intersections, exact comparisons and evidence download; ensure focus not stolen by deferred callbacks (PR #74). Three browser engines/four widths, retained cache and exact owner authorization before release. No physical meter, tariff, field performance or employer-system comparison claims. No production change from this checkpoint.
 
-Checkpoint: independent native model and tests; interface not integrated.
+Checkpoint: independent native model and guide validation passed; generated route, directory and catalog integrated on candidate branch. Browser, download and returning-cache acceptance pending.

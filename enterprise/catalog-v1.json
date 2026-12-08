@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r9-kanban",
+  "revision": "e4-r10-electrical",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -769,18 +769,20 @@
     },
     {
       "id": "energy",
-      "name": "Electrical usage",
+      "name": "Independent electrical interval assurance",
       "authority": [
-        "scripts/operations-data.js",
-        "scripts/operations-systems.js"
+        "demos/electrical-analytics/index.html",
+        "scripts/electrical-assurance.mjs",
+        "scripts/electrical-guide.mjs",
+        "scripts/electrical-entry.js"
       ],
-      "scope": "Independent electrical intervals. Meters have no mapping to the hall or fleet.",
+      "scope": "Independent fictional media test benches and specimen conditioning room. No mapping to hall, fleet or BI.",
       "scenarios": [
-        "September 2026: 28 days of half-hour synthetic data"
+        "February 2027: two non-overlapping meters, fixed UTC half-hours, deliberate missing readings and observed zero"
       ],
-      "grain": "Meter interval, shift/day roll-up.",
+      "grain": "Meter-interval, complete coincident interval, matched interval pair and observed-window scenario.",
       "measures": [
-        "kWh energy consumption, interval peak and comparisons"
+        "Observed kWh, coincident kW, expected/observed coverage, paired difference and modeled delivery-only opportunity"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -789,7 +791,8 @@
       ],
       "dependencies": [],
       "controls": [
-        "Date, interval, metric and group selection"
+        "Validated source identity and filter intersections; missing differs from observed zero",
+        "Coincident aggregation, matched context, bounded non-operating reduction and selected evidence export"
       ]
     },
     {
