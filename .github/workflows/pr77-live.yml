@@ -1,0 +1,79 @@
+name: PR77 deployed acceptance
+on:
+  push:
+    branches: [diagnostics/pr77-live-20261208]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 62422800542f895170a6573126102f21f80777eb
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "62422800542f895170a6573126102f21f80777eb"
+          test "$(git rev-parse HEAD^{tree})" = "af82ed7c6816a203dca8dc54dbea7cf2b882371b"
+          test "$(git rev-parse HEAD^1)" = "c5bed8c2d2a2749736935be885a806d25f988c7c"
+          test "$(git rev-parse HEAD^2)" = "eaba4c59cbbfbaaabf6df6131932f180aad55757"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify protected main, built Pages, changed and retained bytes, representative live routes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{createHash}=require('node:crypto'),{readFileSync}=require('node:fs');
+          const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='62422800542f895170a6573126102f21f80777eb',base='c5bed8c2d2a2749736935be885a806d25f988c7c',url='https://hfabro.github.io/operations-automation-portfolio/';
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');console.log('DEPLOYMENT_OK '+release)}
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const changed=['README.md','tools/build-system-pages.mjs','tools/guided-experience/POST-MIGRATION-AUDIT.md','tools/guided-experience/STATE.md','tools/redesign/PORTFOLIO-ACCEPTANCE.md','tools/redesign/STATE.md','tools/test-system-data.mjs','tools/test-system-page-build.mjs','tools/validate-site.mjs'];
+          const routes=['index.html','work/index.html','demos/plant-operations-hub/index.html','demos/ladder-inspection/index.html','demos/digital-kanban/index.html','demos/forklift-fleet/index.html','work/industrial-facility/index.html','enterprise/executive/index.html','business-intelligence/management-overview.html'];
+          const retained=[...routes,'assets/home.css','scripts/ladder-assurance.mjs','scripts/ladder-guide.mjs','scripts/fleet-guide.mjs','scripts/operations-systems.js','scripts/workflow-recreations.js','scripts/operations-data.js','scripts/workflow-contracts.js','resume/david-h-fabro-resume.pdf'];
+          (async()=>{
+            await deployment();
+            assert.deepEqual(git('diff','--name-only',base,release).split('\n').sort(),changed.slice().sort());
+            for(const file of [...changed,...retained]){
+              const expected=execFileSync('git',['show',release+':'+file],{maxBuffer:20*1024*1024});
+              if(retained.includes(file))assert.deepEqual(expected,execFileSync('git',['show',base+':'+file],{maxBuffer:20*1024*1024}),file);
+              const res=await fetch(url+file+'?verify='+release,{redirect:'error',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(30000)});
+              assert.equal(res.status,200,file);
+              const actual=Buffer.from(await res.arrayBuffer());assert.deepEqual(actual,expected,file);
+              console.log('LIVE_BYTES '+JSON.stringify({file,bytes:actual.length,sha256:hash(actual)}));
+            }
+            const browser=await chromium.launch();
+            try{
+              for(const width of [390,1440]){
+                const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'});
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                for(const path of ['','demos/plant-operations-hub/','demos/ladder-inspection/','demos/digital-kanban/','demos/forklift-fleet/','work/industrial-facility/']){
+                  const response=await page.goto(url+path);assert.equal(response.status(),200,path);
+                  assert.ok(await page.locator('h1').first().isVisible(),path);
+                  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,path);
+                  await page.evaluate(readFileSync(process.env.AXE_CORE_PATH,'utf8'));
+                  assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])),[],path);
+                  console.log('LIVE_SMOKE '+width+' '+(path||'/'));
+                }
+                assert.deepEqual(errors,[]);await page.close();
+              }
+            }finally{await browser.close()}
+            await deployment();
+            console.log('ACCEPTANCE_PASS '+changed.length+' changed files and '+retained.length+' retained files; 12 live route/viewport checks');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
