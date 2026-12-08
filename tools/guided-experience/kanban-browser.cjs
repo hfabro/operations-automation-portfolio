@@ -17,6 +17,14 @@ const json=async p=>JSON.parse(await p.locator('[data-kb-json]').textContent());
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<768,reducedMotion:'reduce',acceptDownloads:true,colorScheme:width===320||width===768?'dark':'light'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(route+'#inventory');await p.locator('[data-kb-mounted=true]').waitFor();const before=await storage(p),fragment=await p.locator('#inventory').elementHandle();await p.waitForFunction(()=>{const x=document.getElementById('inventory'),b=x.getBoundingClientRect();return x===document.activeElement&&x.matches(':target')&&scrollY>0&&b.top>=-1&&b.bottom<=innerHeight+1});
   assert.equal(await value(p,0),'2');assert.equal((await json(p)).events.length,2);await audit(p);
+  // Deterministically hold the real route's one scheduled navigation frame.
+  // Flush it before Enter, and again after opening a request. No waiting or timing assumptions.
+  const delayNavigation=()=>p.evaluate(()=>{const native=window.requestAnimationFrame;let callback=null;window.requestAnimationFrame=fn=>{callback=fn;return 987654321};try{document.getElementById('restocker').click()}finally{window.requestAnimationFrame=native}if(!callback)throw Error('Expected scheduled contextual frame');window.__kbFlushNavigation=()=>{const fn=callback;callback=null;delete window.__kbFlushNavigation;fn(performance.now())}});
+  const flushNavigation=()=>p.evaluate(()=>window.__kbFlushNavigation());
+  await delayNavigation();await p.locator('[data-kb-request=KB-R-0001]').focus();await flushNavigation();await focus(p,'[data-kb-request=KB-R-0001]');await p.keyboard.press('Enter');await focus(p,'#kb-transfer');
+  await delayNavigation();await p.locator('[data-kb-request=KB-R-0001]').focus();await p.keyboard.press('Enter');await focus(p,'#kb-transfer');await flushNavigation();await focus(p,'#kb-transfer');
+  await p.locator('#inventory').click();assert.equal((await json(p)).events.length,2);await p.waitForFunction(()=>document.activeElement===document.getElementById('inventory'));
+
   await p.locator('[data-kb-view=requester]').click();assert.equal(await stage(p),'Resolve stock-point identity');await click(p,'scan');await focus(p,'#kb-stage');await audit(p);
   await click(p,'item=KB-S17B');await focus(p,'[data-kb-item=KB-S17B]');assert.equal(await p.locator('[data-kb-blocks]').innerText(),'1');assert.match(await p.locator('#ops-live').innerText(),/No duplicate created/);
   await click(p,'item=KB-S17A');await click(p,'item=KB-S17C');await click(p,'prepare=request');assert.equal(await p.locator('[data-kb-view]:disabled').count(),3);await audit(p);await click(p,'cancel');assert.equal(await p.locator('[data-kb-item=KB-S17A]').getAttribute('aria-pressed'),'true');
