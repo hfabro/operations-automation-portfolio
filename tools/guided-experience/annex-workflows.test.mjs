@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import * as api from '../../scripts/annex-workflows.mjs';
 
 function registerTests(api,test,assert){
-const {revision,locations,scenarios,createSession,getCase,findRecord,nextAction,commandFor,confirm,prepareRestart,restart}=api;
+const {revision,locations,scenarios,createSession,getCase,findRecord,nextAction,evidenceOptions,commandFor,confirm,prepareRestart,restart}=api;
 const I="SR-FX-01",J="SR-FX-02",C="CR-FX-01",D="CR-FX-02";
 const makeIntake=(id)=>{const f=getCase("intake",id);return {id,action:"submit",actor:"reporter",route:f.route,observation:f.observation,reference:null}};
 const apply=(s,input)=>{const p=commandFor(s,input);assert.equal(p.ok,true);const result=confirm(s,p.preview);assert.equal(result.ok,true);return result.session};
@@ -29,7 +29,19 @@ test("assignment and response reject wrong role or absent evidence",()=>{let s=c
 test("independent closure sequence and ordered evidence",()=>{const s=responded(createSession("condition"));assert.equal(nextAction(s,C),"verify");const n=apply(s,cmd(C,"verify","reviewer","independent-check-clear")),r=findRecord(n,C);assert.equal(r.state,"verified-closed");assert.equal(r.owner,"Independent reviewer");assert.deepEqual(r.history.map(e=>e.actor),["coordinator","responder","reviewer"]);assert.deepEqual(r.history.map(e=>e.sequence),[1,2,3]);assert.equal(nextAction(n,C),null);assert.equal(findRecord(n,D),findRecord(s,D));});
 test("responder cannot self-verify",()=>{const s=responded(createSession("condition"));assert.equal(commandFor(s,cmd(C,"verify","responder","independent-check-clear")).code,"wrong-role");assert.equal(commandFor(s,cmd(C,"verify","reviewer","")).code,"missing-or-invalid-evidence");});
 test("failed check requires a new response before another verification",()=>{const s=responded(createSession("condition")),n=apply(s,cmd(C,"verify","reviewer","independent-check-not-clear"));assert.equal(findRecord(n,C).state,"needs-follow-up");assert.equal(nextAction(n,C),"record-response");assert.equal(commandFor(n,cmd(C,"verify","reviewer","independent-check-clear")).code,"invalid-transition");const m=apply(n,cmd(C,"record-response","responder","follow-up-response-recorded"));const z=apply(m,cmd(C,"verify","reviewer","independent-check-clear"));assert.equal(findRecord(z,C).state,"verified-closed");assert.equal(findRecord(z,C).history.length,5);});
-test("two previews of one response cannot both commit",()=>{const s=owned(createSession("condition")),a=commandFor(s,cmd(C,"record-response","responder","temporary-response-recorded")).preview,b=commandFor(s,cmd(C,"record-response","responder","follow-up-response-recorded")).preview;const n=confirm(s,a).session;assert.equal(confirm(n,b).code,"stale-preview");assert.equal(findRecord(n,C).history.length,2);});
+test("stage-specific evidence rejects initial/follow-up interchange at preview and confirmation",()=>{
+ const s=owned(createSession("condition"));
+ const initial=cmd(C,"record-response","responder","temporary-response-recorded"),follow=cmd(C,"record-response","responder","follow-up-response-recorded");
+ assert.deepEqual(evidenceOptions(s,C),["temporary-response-recorded"]);assert.ok(Object.isFrozen(evidenceOptions(s,C)));
+ assert.equal(commandFor(s,follow).code,"missing-or-invalid-evidence");assert.equal(commandFor(s,{...follow,id:D}).code,"missing-or-invalid-evidence");
+ assert.equal(confirm(s,{...commandFor(s,initial).preview,evidence:follow.evidence}).code,"missing-or-invalid-evidence");
+ const n=apply(apply(s,initial),cmd(C,"verify","reviewer","independent-check-not-clear"));
+ assert.deepEqual(evidenceOptions(n,C),["follow-up-response-recorded"]);assert.equal(commandFor(n,initial).code,"missing-or-invalid-evidence");
+ assert.equal(confirm(n,{...commandFor(n,follow).preview,evidence:initial.evidence}).code,"missing-or-invalid-evidence");
+ assert.deepEqual(evidenceOptions(n,D),["temporary-response-recorded"]);assert.equal(findRecord(n,C).history.length,3);
+ assert.equal(findRecord(apply(n,follow),C).state,"response-recorded");
+});
+test("two previews of one response cannot both commit",()=>{const s=owned(createSession("condition")),input=cmd(C,"record-response","responder","temporary-response-recorded"),a=commandFor(s,input).preview,b=commandFor(s,input).preview;assert.notEqual(a,b);const n=confirm(s,a).session;assert.equal(confirm(n,b).code,"stale-preview");assert.equal(findRecord(n,C).history.length,2);});
 test("condition restart retains other case and invalidates prior preview",()=>{const s=responded(createSession("condition")),p=commandFor(s,cmd(C,"verify","reviewer","independent-check-clear")).preview,q=prepareRestart(s,C).preview,n=restart(s,q,true).session;assert.equal(findRecord(n,C).state,"open");assert.equal(findRecord(n,C).history.length,0);assert.equal(findRecord(n,D),findRecord(s,D));assert.equal(confirm(n,p).code,"stale-preview");});
 test("restarting seeded owned case restores its original evidence",()=>{const s=apply(createSession("condition"),cmd(D,"record-response","responder","temporary-response-recorded"));const n=restart(s,prepareRestart(s,D).preview,true).session;assert.equal(findRecord(n,D).state,"owned");assert.equal(findRecord(n,D).history.length,1);assert.equal(findRecord(n,D).version,2);});
 test("commits preserve previous immutable snapshots",()=>{const s=createSession("condition"),n=owned(s);assert.ok(Object.isFrozen(s));assert.ok(Object.isFrozen(n.cases));assert.ok(Object.isFrozen(findRecord(n,C).history[0]));assert.equal(findRecord(s,C).state,"open");assert.equal(findRecord(s,C).history.length,0);});

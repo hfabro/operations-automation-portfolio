@@ -1,5 +1,5 @@
 // Independent annex guide adapter. Unlinked until route integration and browser acceptance.
-import * as api from './annex-workflows.mjs?v=20261207.annexr1';
+import * as api from './annex-workflows.mjs?v=20261207.annexr2';
 const evidenceLabels=Object.freeze({
   "accept-review": "Accept responsibility for review",
   "temporary-response-recorded": "Initial fictional response recorded",
@@ -40,13 +40,6 @@ const errorLabels=Object.freeze({
   "unknown-case": "Choose a valid teaching case."
 });
 
-function stageOptions(state,action){
- if(action==="assign")return ["accept-review"];
- if(action==="record-response")return [state==="needs-follow-up"?"follow-up-response-recorded":"temporary-response-recorded"];
- if(action==="verify")return ["independent-check-clear","independent-check-not-clear"];
- return [];
-}
-
 function createGuide(kind,initialView="observe"){
  let session=api.createSession(kind),id=api.scenarios[kind][0].id,view=kind==="condition"&&initialView==="review"?"review":"observe",pending=null,notice="";
  const drafts=new Map();
@@ -64,7 +57,7 @@ function createGuide(kind,initialView="observe"){
    if((key==="observed"||key==="reference")&&typeof value==="boolean"){draft()[key]=value;return true}
    if(key==="route"&&["","receiving-lead","quality-lead"].includes(value)){draft().route=value;return true}
   }
-  if(s.kind==="condition"&&s.view==="review"&&key==="evidence"&&stageOptions(s.record.state,s.action).includes(value)){draft().evidence=value;return true}
+  if(s.kind==="condition"&&s.view==="review"&&key==="evidence"&&api.evidenceOptions(s.session,s.id).includes(value)){draft().evidence=value;return true}
   return false
  }
  function fail(code){notice=errorLabels[code]||"No change recorded. Review the current case.";return {ok:false,code}}
@@ -72,7 +65,7 @@ function createGuide(kind,initialView="observe"){
   if(pending)return fail("invalid-preview");
   const s=snapshot(),d=s.draft;
   if(!s.action||kind==="condition"&&view!=="review")return fail("invalid-transition");
-  const input=s.action==="submit"?{id,action:s.action,actor:"reporter",route:d.route,observation:d.observed?s.fixture.observation:"",reference:d.reference?s.fixture.reference:null}:{id,action:s.action,actor:({assign:"coordinator","record-response":"responder",verify:"reviewer"})[s.action],evidence:stageOptions(s.record.state,s.action).includes(d.evidence)?d.evidence:""};
+  const input=s.action==="submit"?{id,action:s.action,actor:"reporter",route:d.route,observation:d.observed?s.fixture.observation:"",reference:d.reference?s.fixture.reference:null}:{id,action:s.action,actor:({assign:"coordinator","record-response":"responder",verify:"reviewer"})[s.action],evidence:api.evidenceOptions(s.session,s.id).includes(d.evidence)?d.evidence:""};
   const result=api.commandFor(session,input);
   if(!result.ok)return fail(result.code);
   pending=result.preview;notice="Review the proposed change. Nothing has been recorded yet.";return {ok:true,preview:pending};
@@ -111,7 +104,7 @@ function renderGuide(s,{includeNav=true}={}){
  }else if(s.view==="observe"){
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Observed condition</h3><p>'+esc(f.urgency)+'. This is a seeded teaching observation, not a submitted real incident or a safety determination.</p><button type="button" data-annex-view="review" class="annex-primary">Open case review</button></section>';
  }else if(action){
-  const options=stageOptions(r.state,action);
+  const options=api.evidenceOptions(s.session,s.id);
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">'+esc(actionLabels[action])+'</h3><p>Acting as: '+esc(roleLabels[({assign:"coordinator","record-response":"responder",verify:"reviewer"})[action]])+'.</p><fieldset><legend>Choose the recorded outcome</legend>'+options.map(v=>'<label class="annex-check"><input type="radio" name="annex-evidence" data-annex-field="evidence" value="'+esc(v)+'"'+(d.evidence===v?' checked':'')+'> '+esc(evidenceLabels[v])+'</label>').join("")+'</fieldset><button type="button" data-annex-prepare class="annex-primary">Review decision</button></section>';
  }else{
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Verified closed in simulation</h3><p>The independent reviewer recorded a clear check. This is not actual equipment clearance or regulatory acceptance.</p></section>';
