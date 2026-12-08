@@ -1,0 +1,11 @@
+# Discovery provenance correction — prepared increment
+
+Baseline c5bed8c2d2a2749736935be885a806d25f988c7c, tree 04a057b9516d57c54c445544ad9559afe34f7653. This branch is independent of pending PR #77; no release or production update authorized. [Image audit](https://github.com/hfabro/operations-automation-portfolio/pull/77#issuecomment-7526852490).
+
+Replace the superseded portal and ladder homepage discovery previews with original, explicitly illustrative SVGs in the established independent evidence-card style. Work lead preview uses the same directory asset. Directory labels are taken from tools/plant-hub-markup.mjs. Ladder example is the native LAQ-FX-21 May 2027 confirmed critical frame observation, with Held state, corrective evidence, simulated notice and independent review pending. New native test reproduces the modeled outcome and checks the displayed identity, status and active preview links. These are editorial summaries, not replacement workflow logic or screenshots. Keep historical case-study maturity/filter identities, resume, routes, sources, records, other preview assets and application behavior unchanged.
+
+Update homepage discovery labels and metadata to separate historical implemented work from the independently authored teaching examples; do not imply one shared campus or reproduce an employer portal. Clarify the partial Kanban transfer and held ladder disposition boundaries.
+
+Aster Works hero reconciliation remains outstanding. The separate read-only capture workflow on audit/current-hall-preview-20261208 is designed to capture the exact accepted aster-hall-r2 native 3D scene with pinned Chromium and assert source identity and no external requests. Inspect actual image before replacing the hero. No fabricated rendered evidence. Reconcile maintained machine and CMMS previews to their current native source before calling visual review complete.
+
+Acceptance: candidate source test, site validation, exact generated outputs, intact navigation/filter/fragment contracts, actual desktop and mobile visual/axe checks, all six standard jobs, cache compatibility, scoped confidentiality review, rollback and separate owner approval. No retired asset deletion in this increment. Do not claim physical-device or private-system comparison.
