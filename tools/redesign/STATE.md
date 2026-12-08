@@ -2,6 +2,27 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · RELEASE ACCEPTANCE SUSPENDED** — PR #73 independent QR Kanban, owner authorized exact candidate December 8, 2026. Repository 1443678560 remains authoritative. No new production change authorized.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized PR #73 candidate | `d4b3ee4525ab98c2e5d313b2a04b194e9855e2ea` |
+| Validated PR #73 integration | `525aed251410b831b66f6ae747f2ef484e9bde3e` |
+| Deployed merge | `b83c94a943ad94e93fb33e2742a2fbd8999c1bb0` |
+| Deployed tree | `0054eddaeb9ed42f5afc6e8b263da8f148eef9a1` |
+| Immediate rollback and last fully accepted baseline (PR #72) | `bb20cf5aeeaa837632ffcf8bc28cf2e9afaaba95` |
+| Last fully accepted tree | `25dd400005df3a2c7c04d17afb066313260ad376` |
+| Corrective draft PR #74 | `775da9623bdb90cccd4b801785f3295332d8564d` |
+| Corrective tree | `721632719247006bf10dae95a7433d9f58dfe4ff` |
+
+[PR #73 suspended closeout](https://github.com/hfabro/operations-automation-portfolio/pull/73#issuecomment-7520231982) · [Premerge acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48075594968) · [Premerge cache](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48075701207) · [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48079703902) · [Postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48079705534) · [Failed job](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48079705534/job/147524088262) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48079826424).
+
+All seven premerge gates passed. Exact deployed Pages 3/3 and live verification passed: 53 decoded response matches before/after (26 changed,27 retained), Chromium Kanban and retained application journeys at 320/390/768/1440. Postmerge standard CI **5/6**, with one keyboard-focus regression failure in tools/test-toolbox-kanban.mjs:34 (transfer heading focus after keyboard activation). Source inspection identifies unguarded deferred navigation frame as likely cause; deterministic reproduction pending. No evidence of inventory data integrity failure. No acceptance exception or rerun used to suppress failure.
+
+[Draft PR #74](https://github.com/hfabro/operations-automation-portfolio/pull/74) guards deferred contextual focus against a visitor moving on or disabled navigation. Entry and module versions advanced; native inventory model unchanged. [Full corrective CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48082504681) · [Predecessor reproduction and returning-cache correction](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48082712146). Both pending at this checkpoint. Immediate rollback of a proposed PR #74 release is the deployed PR #73 tree, which is not fully accepted; last fully accepted fallback is PR #72. Release only after exact corrective acceptance and owner authorization; alternatively authorized recovery to last fully accepted baseline. Electrical Analytics held until release defect closed. Existing limitations remain: manual visual benchmark, physical devices/native AT, independent human review, private-system comparison/legal clearance, field performance, M4 off-device recovery and unverified mobile notification delivery. No Codex/Work use.
+
+## Prior accepted checkpoint — PR #72
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #72, independent ladder asset assurance and committed evidence. Owner authorized exact candidate December 8, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
