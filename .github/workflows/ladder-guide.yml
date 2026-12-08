@@ -1,0 +1,21 @@
+name: Independent ladder guide validation
+on:
+  push:
+    branches: [diagnostics/ladder-guide-20261208]
+    paths: ['.github/workflows/ladder-guide.yml']
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and native ladder model and guide
+        run: |
+          test "$(git rev-parse HEAD^)" = "78ea6bc95d36bbf740ff3bb46fccd64cdbba986e"
+          test "$(git rev-parse HEAD^^{tree})" = "6b434e0630d9e598cfd7cc389294dbc8480c41ae"
+          node --test tools/guided-experience/ladder-assurance.test.mjs tools/guided-experience/ladder-guide.test.mjs
