@@ -1,0 +1,21 @@
+name: Environmental control guide native tests
+on:
+  push:
+    branches: [diagnostics/environmental-guide-20261207]
+    paths: ['.github/workflows/environmental-guide.yml']
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and model and guide tests
+        run: |
+          test "$(git rev-parse HEAD^)" = "17ca7d6993460dc6a21f0a5e912d83f69490ff4c"
+          test "$(git rev-parse HEAD^^{tree})" = "1e070f4479c54fa3a009e765aed38ea9f1ab0250"
+          node --test tools/guided-experience/environmental-controls.test.mjs tools/guided-experience/environmental-guide.test.mjs
