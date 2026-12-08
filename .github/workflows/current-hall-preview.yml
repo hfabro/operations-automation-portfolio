@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 8
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-    options: --init
+      options: --init
     env:
       HOME: /root
     steps:
