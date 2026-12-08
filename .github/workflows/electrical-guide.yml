@@ -1,0 +1,21 @@
+name: Independent electrical guide validation
+on:
+  push:
+    branches: [diagnostics/electrical-guide-20261208]
+    paths: ['.github/workflows/electrical-guide.yml']
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and native electrical model and guide
+        run: |
+          test "$(git rev-parse HEAD^)" = "bf327af628c3068391ebe45fd9b938137df4b1cf"
+          test "$(git rev-parse HEAD^^{tree})" = "4da66fb04cc429154e4ef5c3c42e653ba6617593"
+          node --test tools/guided-experience/electrical-assurance.test.mjs tools/guided-experience/electrical-guide.test.mjs
