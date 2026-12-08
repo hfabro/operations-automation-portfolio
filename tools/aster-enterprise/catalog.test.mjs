@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r4-qa']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r5-qa']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   assert.equal(company.kind, 'fictional-manufacturer');
   assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
@@ -68,6 +68,13 @@ test('Version 1 reference identifiers, source authority, relationships and journ
   }
   assert.equal(families.find(family => family.id === 'p2p-research').mapping, 'external-research');
   assert.deepEqual(families.find(family => family.id === 'enterprise').journals, []);
+  const annex=families.find(family=>family.id==='hub-services');
+  assert.equal(annex.siteId,null);assert.equal(annex.mapping,'unmapped');
+  assert.deepEqual(annex.journals,['demo-memory']);
+  assert.ok(annex.authority.includes('scripts/annex-workflows.mjs'));
+  assert.ok(annex.authority.includes('tools/plant-hub-markup.mjs'));
+  assert.ok(!annex.authority.includes('scripts/operations-systems.js'));
+  assert.deepEqual(catalog.routes.filter(route=>route.family==='hub-services').map(route=>route.url),['demos/plant-operations-hub/','demos/service-intake/','demos/facility-leaks/']);
   const qa=families.find(family=>family.id==='training-safety');
   assert.equal(qa.siteId,null);assert.equal(qa.mapping,'unmapped');assert.deepEqual(qa.journals,['demo-memory']);
   assert.ok(qa.authority.includes('demos/compliance-workflow/independent-fixture.js'));

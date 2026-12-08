@@ -35,6 +35,7 @@ jobs:
           node --test tools/aster-enterprise/catalog.test.mjs
           node --test tools/test-building-operations.cjs
           node --test tools/test-cmms-lifecycle-model.cjs tools/test-compliance-assurance-model.cjs
+          node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-directory.test.mjs
           node --test tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
           node --test tools/aster-enterprise/e4-evidence.test.mjs
           node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs
@@ -82,7 +83,7 @@ jobs:
   browser:
     name: Responsive behavior and accessibility
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out the exact revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,6 +110,7 @@ jobs:
           node tools/test-building-operations-browser.cjs
           node tools/test-cmms-record-integrity.mjs
           node tools/test-compliance-assurance-browser.mjs
+          node tools/guided-experience/annex-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs
@@ -184,11 +186,12 @@ jobs:
           persist-credentials: false
       - name: Prepare pinned browser test tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify the maintained workflow contracts
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: node tools/run-regressions.mjs
 
   engines:
@@ -233,6 +236,7 @@ jobs:
           node tools/test-building-operations-browser.cjs
           node tools/test-cmms-record-integrity.mjs
           node tools/test-compliance-assurance-browser.mjs
+          node tools/guided-experience/annex-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs

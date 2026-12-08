@@ -24,17 +24,15 @@ try {
       assert.match(await tools.locator('p').first().innerText(),/\S.{30}/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,slug);
       const before=await page.locator('main').innerText();
-      page.once('dialog',d=>d.dismiss());await tools.getByRole('button',{name:'Restart demo',exact:true}).click();
-      assert.equal(await page.locator('main').innerText(),before,slug+' cancel changed session');
+      if(slug==='plant-operations-hub'){assert.equal(await tools.locator('button').count(),0);assert.equal(await page.locator('main').innerText(),before);}
+      else if(['service-intake','facility-leaks'].includes(slug)){await page.locator('[data-annex-mounted=true]').waitFor();const state=await page.locator('#annex-case-title').innerText();await page.locator('[data-annex-restart]').click();await page.locator('[data-annex-cancel]').click();assert.equal(await page.locator('#annex-case-title').innerText(),state);}
+      else{page.once('dialog',d=>d.dismiss());await tools.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('main').innerText(),before,slug+' cancel changed session');}
     }
     // Verify real entry and workflow state, not just whether reload was called.
     await page.goto(base+'/demos/service-intake/');
-    await page.getByRole('textbox',{name:'Description *',exact:true}).fill('Fictional restart test');
-    page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Restart demo',exact:true}).click();
-    assert.equal(await page.getByRole('textbox',{name:'Description *',exact:true}).inputValue(),'Fictional restart test');
-    page.once('dialog',d=>d.accept());
-    await Promise.all([page.waitForNavigation(),page.getByRole('button',{name:'Restart demo',exact:true}).click()]);
-    assert.equal(await page.getByRole('textbox',{name:'Description *',exact:true}).inputValue(),'');
+    await page.locator('[data-annex-field=observed]').check();await page.locator('[data-annex-field=route]').selectOption('receiving-lead');
+    await page.locator('[data-annex-restart]').click();await page.locator('[data-annex-cancel]').click();assert.equal(await page.locator('[data-annex-field=observed]').isChecked(),true);
+    await page.locator('[data-annex-restart]').click();await page.locator('[data-annex-confirm]').click();assert.equal(await page.locator('[data-annex-field=observed]').isChecked(),false);
     await page.goto(base+'/demos/ladder-inspection/');await page.locator('[data-qr-scan]').click();
     assert.equal(await page.locator('[data-screen="inspect"]').isVisible(),true);
     page.once('dialog',d=>d.accept());

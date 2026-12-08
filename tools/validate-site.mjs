@@ -107,7 +107,7 @@ const demoRequirements = [
   ['property="og:url"', "Open Graph URL"],
   ['property="og:image"', "Open Graph image"],
   ["demo-series.css", "shared demo navigation styles"],
-  ["demo-series.js", "shared demo navigation script"]
+  ['src="../../scripts/demo-series.js?v=20261207.annexr2"', "current shared demo navigation script"]
 ];
 
 for (const file of demoFiles) {
@@ -137,6 +137,10 @@ const expectedDemoOrder = [
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
+for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example']]) {
+  const entry=demoSeriesText.split('\n').find(line=>line.includes('slug: "'+slug+'"'));
+  if(!entry?.includes('category: "'+category+'"')) report(demoSeriesFile,'incorrect independent classification for '+slug);
+}
 const actualDemoOrder = Array.from(demoSeriesText.matchAll(/slug:\s*"([^"]+)"/g), (match) => match[1]);
 if (actualDemoOrder.join("|") !== expectedDemoOrder.join("|")) {
   report(demoSeriesFile, `demo sequence does not match the public library order (${actualDemoOrder.join(", ")})`);
@@ -235,7 +239,16 @@ validateSitemap(
   (file) => existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : undefined,
   (file, message) => report(join(root, file), message)
 );
-for(const slug of ["plant-operations-hub","facility-leaks","toolbox-talks","electrical-analytics","forklift-fleet","service-intake","ehs-control"]){
+const directoryPage=join(root,"demos","plant-operations-hub","index.html");
+const directorySource=readFileSync(directoryPage,"utf8");
+for(const signal of ["Independent navigation design","Directory scope and privacy","Linked applications retain their individual provenance","Planned · execution evidence not recorded","id=\"facilities-calendar\""]){if(!directorySource.includes(signal))report(directoryPage,"missing independent directory scope: "+signal);}
+if(directorySource.includes("data-demo-restart")||directorySource.includes("scripts/operations-systems.js"))report(directoryPage,"unexpected transactional or restart control on read-only directory");
+for(const slug of ["service-intake","facility-leaks"]){
+ const file=join(root,"demos",slug,"index.html"),html=readFileSync(file,"utf8");
+ for(const signal of ["Independent guided teaching example","annex-workflows-r1","not a mapped site","No record has been created","scripts/annex-entry.js","data-annex-root","No production connections"])if(!html.includes(signal))report(file,"missing independent annex contract: "+signal);
+ for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations.js","scripts/operations-systems.js","Employer branding, records","type=\"file\""])if(html.includes(retired))report(file,"retired or unqualified legacy surface: "+retired);
+}
+for(const slug of ["toolbox-talks","electrical-analytics","forklift-fleet","ehs-control"]){
  const file=join(root,"demos",slug,"index.html");
  if(!readFileSync(file,"utf8").includes("Employer branding, records, URLs, identifiers, drawings, and production data have been replaced")) report(file,"missing recreation disclosure");
 }
