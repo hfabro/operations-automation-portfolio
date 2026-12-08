@@ -168,7 +168,7 @@ async function journey(page, audit, output) {
     assert.equal(await desk(page, 'added-desk-2').count(), 0);
     await button(page, 'show-clearance').check();
     await canvas(page).scrollIntoViewIfNeeded();
-    await nextFrame(page, () => page.locator('[data-camera="angled"]').click());
+    await nextFrame(page, async () => { await page.locator('[data-camera="angled"]').click(); await canvas(page).scrollIntoViewIfNeeded(); });
     if (output) await page.locator('#spatial-stage').screenshot({ path: join(output, 'editor-desktop.jpg'), quality: 85 });
     await nextFrame(page, () => button(page, 'raise-walls').check());
     if (output) await canvas(page).screenshot({ path: join(output, 'editor-full-height.jpg'), quality: 85 });
