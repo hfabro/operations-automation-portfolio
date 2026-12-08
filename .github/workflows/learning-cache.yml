@@ -1,0 +1,26 @@
+name: Learning returning-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/learning-cache-20261208]
+    paths: ['.github/workflows/learning-cache.yml','tools/guided-experience/learning-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and install pinned browser
+        run: |
+          test "$(git rev-parse HEAD^)" = "db08c186b018ca9e373d6ff3e340ba182f38be3e"
+          test "$(git rev-parse HEAD^^{tree})" = "a11f8a2f1053309717af62af96d5a16e9067669d"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise exact old and new pages with retained cache
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/learning-cache-probe.cjs
