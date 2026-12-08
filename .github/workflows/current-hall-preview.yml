@@ -22,6 +22,7 @@ jobs:
         run: |
           test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "3d25f916426463d802639d5aa059e891b2bd5e72"
           test "$(git -c safe.directory="$PWD" rev-parse HEAD^{tree})" = "5b0a437b1b02f58443437c9601f58abe74b48274"
+          git config --global --add safe.directory "$PWD"
           node --test tools/guided-experience/discovery-provenance.test.mjs
           node tools/validate-site.mjs
       - name: Prepare pinned browser and accessibility auditor
