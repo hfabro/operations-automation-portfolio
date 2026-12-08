@@ -30,7 +30,7 @@ jobs:
         run: |
           node ./tools/validate-site.mjs
           node --test tools/test-sitemap.mjs
-          node --test tools/guided-experience/discovery-provenance.test.mjs tools/guided-experience/legacy-recovery.test.mjs
+          node --test tools/guided-experience/discovery-provenance.test.mjs tools/guided-experience/legacy-recovery.test.mjs tools/guided-experience/retired-previews.test.mjs
       - name: Verify the Aster enterprise catalog and projections
         run: |
           node --test tools/aster-enterprise/catalog.test.mjs
