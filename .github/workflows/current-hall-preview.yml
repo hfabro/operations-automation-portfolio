@@ -15,13 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3d25f916426463d802639d5aa059e891b2bd5e72
+          ref: c867b8103dc3c12e72c6be8da918d2fd8d8d36d0
           fetch-depth: 1
           persist-credentials: false
       - name: Verify exact candidate and native source contracts
         run: |
-          test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "3d25f916426463d802639d5aa059e891b2bd5e72"
-          test "$(git -c safe.directory="$PWD" rev-parse HEAD^{tree})" = "5b0a437b1b02f58443437c9601f58abe74b48274"
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "c867b8103dc3c12e72c6be8da918d2fd8d8d36d0"
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD^{tree})" = "8d0fc1a022b2e5e2ec0becbab6cebde979bfeb80"
           git config --global --add safe.directory "$PWD"
           node --test tools/guided-experience/discovery-provenance.test.mjs
           node tools/validate-site.mjs
@@ -45,6 +45,10 @@ jobs:
           async function checkImage(page,selector){
             const img=page.locator(selector);
             await img.scrollIntoViewIfNeeded();
+            const src=await img.getAttribute('src');
+            const response=await page.request.get(new URL(src,page.url()).href);
+            assert.equal(response.status(),200,src);
+            assert.match(response.headers()['content-type'],src.includes('.jpg')?/^image\/jpeg/:/^image\/svg\+xml/,src);
             await img.evaluate(el=>el.decode());
             return await img.evaluate(el=>{
               const b=el.getBoundingClientRect();
