@@ -28,8 +28,8 @@ jobs:
           const assert=require('node:assert/strict'),{spawn,execFileSync}=require('node:child_process'),{createHash}=require('node:crypto');
           const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
           (async()=>{
-            assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),'c5bed8c2d2a2749736935be885a806d25f988c7c');
-            assert.equal(execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),'04a057b9516d57c54c445544ad9559afe34f7653');
+            assert.equal(execFileSync('git',['-c','safe.directory='+process.cwd(),'rev-parse','HEAD'],{encoding:'utf8'}).trim(),'c5bed8c2d2a2749736935be885a806d25f988c7c');
+            assert.equal(execFileSync('git',['-c','safe.directory='+process.cwd(),'rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),'04a057b9516d57c54c445544ad9559afe34f7653');
             const model=await import('./work/industrial-facility/model.js');
             assert.equal(model.revision,'aster-hall-r2');
             const base='http://127.0.0.1:8739/operations-automation-portfolio';
