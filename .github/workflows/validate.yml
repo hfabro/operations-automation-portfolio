@@ -37,6 +37,7 @@ jobs:
           node --test tools/test-cmms-lifecycle-model.cjs tools/test-compliance-assurance-model.cjs
           node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-directory.test.mjs
           node --test tools/guided-experience/environmental-controls.test.mjs tools/guided-experience/environmental-guide.test.mjs
+          node --test tools/guided-experience/learning-assurance.test.mjs tools/guided-experience/learning-guide.test.mjs
           node --test tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
           node --test tools/aster-enterprise/e4-evidence.test.mjs
           node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs
@@ -113,6 +114,7 @@ jobs:
           node tools/test-compliance-assurance-browser.mjs
           node tools/guided-experience/annex-browser.cjs
           node tools/guided-experience/environmental-browser.cjs
+          node tools/guided-experience/learning-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs
@@ -240,6 +242,7 @@ jobs:
           node tools/test-compliance-assurance-browser.mjs
           node tools/guided-experience/annex-browser.cjs
           node tools/guided-experience/environmental-browser.cjs
+          node tools/guided-experience/learning-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
           node tools/aster-enterprise/e3b-browser.cjs
           node tools/aster-enterprise/p2-browser.cjs

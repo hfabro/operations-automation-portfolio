@@ -6,7 +6,7 @@
     { slug: "facility-leaks", short: "Facility Leak Management", title: "Facility Leak Management", category: "Independent guided example" },
     { slug: "ladder-inspection", short: "Ladder Inspection", title: "Ladder Inspection", category: "Implemented recreation" },
     { slug: "digital-kanban", short: "Supply Kanban", title: "Supply Kanban", category: "Implemented recreation" },
-    { slug: "toolbox-talks", short: "Toolbox Talks", title: "Toolbox Talks", category: "Implemented recreation" },
+    { slug: "toolbox-talks", short: "Toolbox Talks", title: "Toolbox Talks", category: "Independent guided example" },
     { slug: "ehs-control", short: "EHS Compliance Control", title: "EHS Compliance Control", category: "Independent guided example" },
     { slug: "electrical-analytics", short: "Electrical Usage Analytics", title: "Electrical Usage Analytics", category: "Implemented recreation" },
     { slug: "forklift-fleet", short: "Forklift Fleet & Battery", title: "Forklift Fleet & Battery", category: "Implemented recreation" },

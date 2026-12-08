@@ -37,7 +37,7 @@ const groups=[
       },
       {
         "title": "Toolbox talks",
-        "sub": "Bilingual reading and participation · existing workflow",
+        "sub": "Bilingual reading and participation · independent guide",
         "href": "../toolbox-talks/"
       },
       {
@@ -58,7 +58,7 @@ const groups=[
     "links": [
       {
         "title": "Toolbox talks admin",
-        "sub": "Completion snapshot · existing workflow",
+        "sub": "Completion snapshot · independent guide",
         "href": "../toolbox-talks/#admin"
       },
       {
