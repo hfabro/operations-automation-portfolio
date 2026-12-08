@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r5-qa",
+  "revision": "e4-r6-environmental",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -677,24 +677,26 @@
     },
     {
       "id": "training-safety",
-      "name": "Toolbox Talks, EHS and independent quality assurance",
+      "name": "Toolbox Talks, independent environmental controls and quality assurance",
       "authority": [
         "scripts/workflow-contracts.js",
         "scripts/workflow-recreations.js",
-        "scripts/operations-data.js",
+        "scripts/environmental-controls.mjs",
+        "scripts/environmental-guide.mjs",
+        "scripts/environmental-entry.js",
         "demos/compliance-workflow/independent-fixture.js",
         "demos/compliance-workflow/model.js",
         "demos/compliance-workflow/demo.js"
       ],
-      "scope": "Independent safety learning and EHS controls plus an unmapped fictional reference-instrument assurance example; no shared staff, schedule or record.",
+      "scope": "Legacy safety learning, independently authored environmental control occurrences and separate fictional reference-instrument assurance; no shared staff, site, schedule or record.",
       "scenarios": [
         "Bilingual Toolbox Talks topic fixtures",
-        "EHS control examples",
+        "Environmental control occurrences EC-FX-01 through EC-FX-03",
         "QA reference-instrument comparison cases"
       ],
-      "grain": "Training attempt, EHS record, recurring requirement or comparison occurrence.",
+      "grain": "Training attempt, environmental control occurrence or separate assurance comparison occurrence.",
       "measures": [
-        "Separate quiz scores, EHS control exceptions and assurance comparison outcomes"
+        "Separate quiz scores, environmental evidence snapshots and assurance comparison outcomes"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -704,7 +706,7 @@
       "dependencies": [],
       "controls": [
         "Topic, quiz and snapshot",
-        "EHS role and control state",
+        "Environmental evidence eligibility, correction, independent acceptance, explicit snapshot refresh",
         "Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder"
       ]
     },
