@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{createHash}=require('node:crypto');
+const repo='hfabro/operations-automation-portfolio',release='02af2aa3b50505b76ce886b47b02df152419c0bb',tree='82634f14d5e5fb552fb25a03fb6a2e578095e69f',rollback='4ffeb2866daa676432a35e99a721d22d03432933',candidate='4f773dc2db1a1cf0569d81eff04cf6c2fa4767fd',live='https://hfabro.github.io/operations-automation-portfolio/';
+const api=p=>JSON.parse(execFileSync('gh',['api','repos/'+repo+'/'+p],{encoding:'utf8',timeout:30000}));
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+(async()=>{
+ assert.equal(git('rev-parse','HEAD'),process.env.GITHUB_SHA);
+ const verify=()=>{const main=api('branches/main'),pages=api('pages/builds/latest');assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');};
+ verify();assert.equal(git('rev-parse',release+'^{tree}'),tree);assert.equal(git('rev-parse',release+'^1'),rollback);assert.equal(git('rev-parse',release+'^2'),candidate);
+ const files=["enterprise/index.html","enterprise/catalog-v1.json","work/industrial-facility/index.html","work/industrial-facility/evidence.js","work/industrial-facility/model.js","work/industrial-facility/plan.js","work/industrial-facility/plant.js","work/industrial-facility/scene.bundle.js","work/industrial-facility/services.js","work/facility-utility-tracing/index.html","work/facility-utility-tracing/facility-model.js","work/industrial-planning/index.html","enterprise/executive/index.html","demos/cmms-lifecycle/index.html","demos/compliance-workflow/index.html","resume/david-h-fabro-resume.pdf"];
+ const results=[];for(const file of files){const bytes=execFileSync('git',['show',release+':'+file],{maxBuffer:20*1024*1024});const res=await fetch(live+file+'?verify='+release,{redirect:'error',signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});assert.equal(res.status,200,file);assert.deepEqual(Buffer.from(await res.arrayBuffer()),bytes,file);results.push({file,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}verify();console.log(JSON.stringify({release,tree,rollback,pages:'built',live:results}));console.log('PASS exact deployed revision and 16 live files.');
+})().catch(error=>{console.error(error);process.exitCode=1});
