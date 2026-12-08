@@ -1,0 +1,23 @@
+name: Hall final release preflight
+on:
+  push:
+    branches: [diagnostics/hall-release-20261207]
+    paths: ['.github/workflows/hall-preflight.yml','tools/immersive/hall-preflight.cjs']
+permissions:
+  contents: read
+  pages: read
+  pull-requests: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and live rollback baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/immersive/hall-preflight.cjs
