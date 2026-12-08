@@ -39,33 +39,9 @@ try {
   assert.equal(await page.locator('[data-history]').innerText(),archive);
   assert.equal(await page.locator('[data-events] li').count(),0);
 
-  await page.goto(base + '/demos/digital-kanban/');
-  const requester = page.locator('[data-canvas-title="Replenishment Request"]');
-  const restocker = page.locator('[data-canvas-title="Restocker Queue"]');
-  assert.match(await requester.locator('[data-canvas-action="refresh"]').innerText(), /Reset scenario/);
-  await page.locator('[data-phone-scan]').click();
-  await page.locator('[data-item][data-blocked="false"]').first().waitFor();
-  await page.locator('[data-item][data-blocked="false"]').first().click();
-  assert.equal(await page.locator('[data-submit]').isEnabled(), true);
-  await requester.locator('[data-canvas-action="refresh"]').click();
-  assert.equal(await page.locator('[data-phone-scan]').isVisible(), true);
-  assert.equal(await page.locator('[data-submit]').isDisabled(), true);
-  assert.equal(await toast(requester).textContent(), 'Scenario reset to sample data.');
-  await page.locator('[data-phone-scan]').click();
-  await page.locator('[data-item][data-blocked="false"]').first().waitFor();
-  await requester.locator('[data-canvas-action="home"]').click();
-  assert.equal(await page.locator('[data-phone-scan]').isVisible(), true);
-  assert.match(await toast(requester).textContent(), /Scenario reset to sample data/);
-
-  await page.locator('[data-preview-mode="tablet"]').click();
-  assert.match(await restocker.locator('[data-canvas-action="refresh"]').innerText(), /Refresh/);
-  const previousCount = Number(await page.locator('[data-kpi-open]').textContent());
-  await restocker.locator('[data-complete]').first().click();
-  await restocker.locator('[data-canvas-confirm]').click();
-  await page.waitForFunction(count => Number(document.querySelector('[data-kpi-open]').textContent) === count - 1, previousCount);
-  await restocker.locator('[data-canvas-action="refresh"]').click();
-  assert.equal(Number(await page.locator('[data-kpi-open]').textContent()), previousCount - 1);
-  assert.equal(await toast(restocker).textContent(), 'Queue refreshed from synthetic session state.');
+  await page.goto(base + '/demos/digital-kanban/');await page.locator('[data-kb-mounted=true]').waitFor();await page.locator('[data-kb-scan]').click();await page.locator('[data-kb-item=KB-S17A]').click();await page.locator('[data-kb-prepare=request]').click();await page.locator('[data-kb-confirm]').click();
+  await page.locator('[data-kb-item=KB-S17C]').click();await page.locator('[data-kb-reset]').click();await page.locator('[data-kb-cancel]').click();assert.equal(await page.locator('[data-kb-item=KB-S17C]').getAttribute('aria-pressed'),'true');await page.locator('[data-kb-reset]').click();await page.locator('[data-kb-confirm]').click();assert.equal(await page.locator('#kb-stage').innerText(),'Resolve stock-point identity');
+  await page.locator('#restocker').click();assert.equal(await page.locator('.ops-kpi strong').first().innerText(),'3');await page.locator('[data-kb-request=KB-R-0003]').click();await page.locator('[data-kb-prepare=refill]').click();await page.locator('[data-kb-confirm]').click();assert.equal(await page.locator('.ops-kpi strong').first().innerText(),'2');await page.locator('#inventory').click();const record=JSON.parse(await page.locator('[data-kb-json]').textContent());assert.equal(record.requests.length,3);assert.equal(record.requests[2].fulfilled,6);assert.ok(record.inventory.rows.every(r=>r.reconciled));await page.locator('#restocker').click();assert.equal(await page.locator('.ops-kpi strong').first().innerText(),'2');
 
   await page.goto(base + '/demos/cmms-lifecycle/');
   const cmms = page.locator('#cmms-device');

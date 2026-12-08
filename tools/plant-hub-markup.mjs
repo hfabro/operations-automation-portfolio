@@ -32,7 +32,7 @@ const groups=[
       },
       {
         "title": "Supply replenishment",
-        "sub": "Request and confirmed refill · existing workflow",
+        "sub": "Request and confirmed transfer · independent guide",
         "href": "../digital-kanban/"
       },
       {

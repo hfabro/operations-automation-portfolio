@@ -165,11 +165,11 @@ const families = [
     ['LAQ-FX-21 / LAQ-FX-34 / LAQ-FX-52; May and June 2027'],'Asset, cycle occurrence, inspection, exception evidence, independent disposition or ordered history event.',
     ['Expected, due, inspected, not found, retired without occurrence, exceptions and open reviews'],
     {journals:['demo-memory'],controls:['Simulated QR or exact manual tag; missing does not count as inspected','Immutable confirmation, hold propagation, independent retain/retire decision and committed evidence export']}),
-  family('kanban','Digital Kanban',[portfolioDemo('digital-kanban'),'demos/digital-kanban/demo.js'],
-    'Independent point-of-use materials example. No inventory or PO join to Lakeside.',
-    ['Independent stock points and refill requests'],'Stock point/item, composite open request and refill occurrence.',
-    ['Request and refill state'],
-    {journals:['demo-memory'],controls:['QR and item route selection','Requester/restocker actions and independent queue']}),
+  family('kanban','Independent Kanban inventory assurance',['demos/digital-kanban/index.html','scripts/kanban-assurance.mjs','scripts/kanban-guide.mjs','scripts/kanban-entry.js'],
+    'Original fictional sample media, specimen shipping and coupon consumables. No inventory or purchase join to enterprise hall or Lakeside.',
+    ['KB-FX-17 / KB-FX-43 / KB-FX-68; four SKU and six stock-point item relationships'],'Stock-point item, composite open request, confirmed transfer or consumption event.',
+    ['Open, partial, complete and shortage request counts; SKU-level conserved balances'],
+    {journals:['demo-memory'],controls:['Exact simulated QR route; direct item or atomic eligible storefront batch; duplicate and threshold validation','Bounded confirmed transfers, partial fulfillment, consumption and committed evidence export']}),
   family('energy','Electrical usage',['scripts/operations-data.js','scripts/operations-systems.js'],
     'Independent electrical intervals. Meters have no mapping to the hall or fleet.',
     ['September 2026: 28 days of half-hour synthetic data'],'Meter interval, shift/day roll-up.',
@@ -308,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r8-ladder',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r9-kanban',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',

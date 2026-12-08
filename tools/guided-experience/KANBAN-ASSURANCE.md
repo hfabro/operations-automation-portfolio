@@ -1,0 +1,17 @@
+# Independent QR Kanban and inventory assurance
+
+Baseline bb20cf5aeeaa837632ffcf8bc28cf2e9afaaba95 (accepted PR #72). Keep /demos/digital-kanban/, #kanban-console, historical professional case study and separate enterprise/replenishment/ journal. Legacy standalone route supports three points, one direct item and two storefront routes, standard quantities, composite open-request blocking, requester/restocker views, simulated confirmation and audit history. Existing records are synthetic signals, not stock balance or purchasing evidence. Preserve controls rather than copy legacy screen hierarchy.
+
+## Reference scenario and boundaries
+
+Original fictional sample media assembly, specimen shipping and coupon preparation stations. Four invented consumable SKUs, six explicit point-item relationships, three fixed QR tags, integer unit quantities. No actual company item, employee, location, purchasing system, private export, camera, file upload, live authorization or actual stock transfer. No join to enterprise hall stock. Physical reorder signal is a fixed teaching count and threshold; not a forecast. Central quantities shared only between slots for the same SKU. No sum of quantities across unlike units. No procurement simulation in this route: shortage stays open rather than inventing receipts.
+
+## Controls
+
+Resolve exact tag and permitted slots. A direct route admits one item; storefront admits multiple eligible items in a single atomic request batch. Each slot uniquely identifies stock point and item; composite open-request key adds request type. Quantity is standard bounded by available local capacity. Minimum reached or below, no open signal. Batch reject if any selected slot is invalid, above threshold or has open request; no partial create. Two seeded requests provide evidence of duplicates and independent location identity. Requester records a fictional local consumption event only within available stock. Restocker confirms a bounded whole-unit transfer from central stock into the selected request's local slot, using exact generated evidence. Partial fulfillment keeps the request open and prevents duplicates; zero central stock is a visible shortage, never a completed refill. Complete only when remaining quantity reaches zero. Later consumption can create a new request with a different identity; previous receipt history retained. Exact immutable preview/version/token and explicit confirmation; cancellation, replay and invalid roles/fields cannot change confirmed state. Session-only, no persistence. Export only committed event history and reconciled inventory. Report request counts and item-level quantities: opening central + opening points = current central + current points + confirmed consumption. Transfer is conserved; no reservation or purchase promise.
+
+## Acceptance sequence
+
+Native model and tests; guided requester/restocker interface and committed evidence; route and metadata/catalog; existing regression replacement including focus, cancel, invalid/failed confirmation, queue/identity, mobile and direct/storefront paths; browser download and three engines; retained-cache rehearsal; release only after exact owner approval. No claim of live UI acceptance before testing. Draft reset must preserve committed stock and other route journals. Reload resets teaching session and must disclose that boundary.
+
+Checkpoint: independent model and guide native validation passed; public route and discovery integrated on candidate branch. Full browser and returning-cache acceptance pending.
