@@ -14,4 +14,4 @@ Every recorded mutation requires exact immutable preview and explicit confirmati
 
 Native model and tests; guide adapter; original public route and disclosure; inspectable evidence and export; metadata/catalog/source and legacy regression reconciliation; Chromium/Firefox/WebKit at responsive widths, accessibility, keyboard, confirmation/error recovery, cycle rollover, missing/found, hold propagation, no-script fallback, isolation and retained-cache rehearsal. No merge without exact owner authorization. Prior hall case and its journal remain untouched.
 
-Checkpoint: model and native tests only; no public route change.
+Checkpoint: model and guide native tests passed; independent public route integrated on candidate branch, not deployed. Legacy screenshot no longer represents the guide and has been removed from active discovery. Full browser and cache acceptance pending.
