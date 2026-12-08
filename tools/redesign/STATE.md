@@ -2,6 +2,27 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #74, corrective Kanban focus release. PR #73 incident resolved by separate owner-authorized correction; original failed evidence remains intact. Repository 1443678560 remains authoritative.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `775da9623bdb90cccd4b801785f3295332d8564d` |
+| Validated integration | `77d8cc1ad1e784d473d1473cc5161a13d5445562` |
+| Production merge | `98619fb794207ba4dd81bb2cc0e91195827dc39e` |
+| Accepted tree | `721632719247006bf10dae95a7433d9f58dfe4ff` |
+| Immediate rollback (PR #73, known focus defect; not fully accepted) | `b83c94a943ad94e93fb33e2742a2fbd8999c1bb0` |
+| Immediate rollback tree | `0054eddaeb9ed42f5afc6e8b263da8f148eef9a1` |
+| Prior fully accepted fallback (PR #72) | `bb20cf5aeeaa837632ffcf8bc28cf2e9afaaba95` |
+| Prior fully accepted tree | `25dd400005df3a2c7c04d17afb066313260ad376` |
+
+[Corrective closeout](https://github.com/hfabro/operations-automation-portfolio/pull/74#issuecomment-7521325124) · [PR #73 incident resolution](https://github.com/hfabro/operations-automation-portfolio/pull/73#issuecomment-7521330007) · [Authorization](https://github.com/hfabro/operations-automation-portfolio/pull/74#issuecomment-7520823637) · [Premerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48082504681) · [Predecessor reproduction/cache](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48082712146) · [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48087032181) · [Postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48087034567) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48087143652).
+
+All seven premerge gates passed. Deterministic predecessor focus steal reproduced at 390/1440 and corrected with real retained CSS and versioned modules. Postmerge all six standard jobs and all three Pages jobs passed; original failed keyboard assertion and 17/17 workflow regression suites passed. Exact-parent live diagnostic a96f799b64e49b00c65124c1c75ecbf8bac2e5db job 147550607704 confirmed protected main/exact Pages and 34 decoded response matches before/after (3 changed,31 retained), identical maintained corrected Kanban replay source hash 20cdd15a87aac24df774d3b8abfe1ec6e0e12cb0218b6cb3cfd03d4c08a01aa8, deterministic focus regression and retained Chromium journeys at 320/390/768/1440. Annex local-preview-only exclusion reported separately as public HTTP 200, not a confidentiality control. Native inventory authority unchanged. No exception, no rerun to erase PR #73 failure. Manual consolidated owner mention; mobile delivery unverified.
+
+Next: independent Electrical Analytics, then forklift fleet. Six of eight independent migration increments deployed and accepted. Remaining limitations: fresh manual visual benchmark, physical devices/native AT, independent human review, private-system comparison/legal clearance, field performance and M4 off-device recovery. No Codex/Work use.
+
+## Prior incident checkpoint — PR #73 (resolved by PR #74)
+
 **PRODUCTION DEPLOYED · RELEASE ACCEPTANCE SUSPENDED** — PR #73 independent QR Kanban, owner authorized exact candidate December 8, 2026. Repository 1443678560 remains authoritative. No new production change authorized.
 
 | Record | Exact identity |
