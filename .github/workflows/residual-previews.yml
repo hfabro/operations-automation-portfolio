@@ -1,4 +1,4 @@
-name: Generate neutral retirement previews
+name: Exact residual preview compatibility acceptance
 on:
   push:
     branches: [audit/residual-previews-20261208]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   previews:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -16,17 +16,111 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8f0b65497f1605f871b3bb293eb69aed3605c06c
-          fetch-depth: 2
+          ref: 9adcd86a80a828b90866bfd3e893e9c741459f7f
+          fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact generator and prepare browser
+      - name: Verify source and prepare pinned browser
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "8f0b65497f1605f871b3bb293eb69aed3605c06c"
-          test "$(git rev-parse HEAD^{tree})" = "31eb2d45287249ecaf33f05adce7431e9cea013f"
-          test "$(git rev-parse HEAD^1)" = "ec7aedb7186d31593a9966971379e43dc9cae51b"
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-      - name: Emit canonical bytes
+          test "$(git rev-parse HEAD)" = "9adcd86a80a828b90866bfd3e893e9c741459f7f"
+          test "$(git rev-parse HEAD^{tree})" = "aed787034052cfa3383b0c9770c25fe4f43a1e38"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --test tools/guided-experience/retired-previews.test.mjs
+          node tools/validate-site.mjs
+      - name: Verify canonical generation and historical asset compatibility
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/build-retired-previews.cjs --emit
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/guided-experience/build-retired-previews.cjs --check
+          node tools/guided-experience/build-retired-previews.cjs --write
+          git diff --exit-code
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn,execFileSync}=require('node:child_process'),{readFileSync}=require('node:fs');
+          const pw=require(process.env.PLAYWRIGHT_MODULE),mount='/operations-automation-portfolio/',base='http://127.0.0.1:8745'+mount;
+          const sizes={'aster-works.webp':[880,503],'facilities.webp':[888,444],'energy.webp':[888,444],'ladder.webp':[880,440],'kanban.webp':[880,440]};
+          const historical='04fbaa9a5edcac832b523b92b86d8ad1e3ec617f';
+          const routes=['','work/','demos/','enterprise/'];
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'8745',BASE_PATH:mount.slice(0,-1)},stdio:['ignore','pipe','inherit']});
+          const git=(ref,p)=>execFileSync('git',['show',ref+':'+p],{maxBuffer:10*1024*1024});
+          const cases=[];
+          for(const ref of [historical,'62422800542f895170a6573126102f21f80777eb']){
+            for(const route of routes){
+              const file=route+'index.html',html=git(ref,file);
+              const names=Object.keys(sizes).filter(name=>html.toString().includes('assets/showcase/'+name));
+              if(names.length)cases.push({ref,route,html,names});
+            }
+          }
+          assert.equal(cases.length,7);
+          async function imageCheck(page,img,name){
+            await img.scrollIntoViewIfNeeded();
+            await img.evaluate(el=>el.decode());
+            assert.deepEqual(await img.evaluate(el=>[el.naturalWidth,el.naturalHeight]),sizes[name],name);
+            const src=await img.getAttribute('src'),response=await page.request.get(new URL(src,page.url()).href);
+            assert.equal(response.status(),200,name);assert.match(response.headers()['content-type'],/^image\/webp/);
+            assert.deepEqual(await response.body(),readFileSync('assets/showcase/'+name),name);
+          }
+          (async()=>{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            for(const engine of ['chromium','firefox','webkit']){
+              const browser=await pw[engine].launch();
+              try{
+                for(const width of [390,1440]){
+                  for(const route of routes){
+                    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'});
+                    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                    try{
+                      await page.goto(base+route);
+                      assert.ok(await page.locator('h1').first().isVisible());
+                      for(const name of Object.keys(sizes))assert.equal(await page.locator('img[src*="'+name+'"]').count(),0,route);
+                      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,route);
+                      assert.deepEqual(errors,[]);
+                      console.log('CURRENT_PASS '+engine+' '+width+' '+(route||'/'));
+                    }finally{await page.close()}
+                  }
+                  for(const item of cases){
+                    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'});
+                    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                    const url=base+item.route+'?history='+item.ref;
+                    await page.route(url,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:item.html}));
+                    try{
+                      const response=await page.goto(url);assert.deepEqual(await response.body(),item.html);
+                      for(const name of item.names){
+                        const images=page.locator('img[src*="assets/showcase/'+name+'"]');assert.ok(await images.count()>0,name);
+                        for(const img of await images.all()){
+                          await imageCheck(page,img,name);
+                          const href=await img.evaluate(el=>el.closest('a')?.getAttribute('href')||null);
+                          if(href){
+                            const dest=new URL(href,page.url());assert.ok(dest.href.startsWith(base),href);
+                            dest.hash='';const target=await page.request.get(dest.href);assert.equal(target.status(),200,href);
+                          }
+                        }
+                        console.log('IMAGE_PASS '+engine+' '+width+' '+item.ref.slice(0,7)+' '+(item.route||'/')+' '+name);
+                      }
+                      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,item.route);
+                      assert.deepEqual(errors,[]);
+                      console.log('HISTORY_PASS '+engine+' '+width+' '+item.ref.slice(0,7)+' '+(item.route||'/'));
+                    }finally{await page.close()}
+                  }
+                }
+              }finally{await browser.close()}
+            }
+            const browser=await pw.chromium.launch();
+            try{
+              for(const slug of ['ladder-inspection','digital-kanban']){
+                for(const enabled of [true,false]){
+                  const page=await browser.newPage({viewport:{width:390,height:900},javaScriptEnabled:enabled});
+                  const url=base+'demos/'+slug+'/?old=1',html=git(historical,'demos/'+slug+'/index.html');
+                  await page.route(url,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html}));
+                  try{
+                    await page.goto(url);
+                    if(enabled)await page.locator('#legacy-recovery-notice').waitFor({state:'visible'});
+                    else assert.ok(await page.locator('noscript').first().isVisible());
+                    console.log('STYLE_COMPAT '+slug+' '+enabled);
+                  }finally{await page.close()}
+                }
+              }
+            }finally{await browser.close()}
+            console.log('RESIDUAL_ACCEPTANCE_PASS '+cases.length+' historical page identities');
+          })().finally(()=>server.kill()).catch(e=>{console.error(e);process.exitCode=1});
+          JS
