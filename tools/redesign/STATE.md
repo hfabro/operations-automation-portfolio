@@ -2,6 +2,25 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #69, independent operating directory, service intake and condition-response guides. Owner authorized exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `cd3db58af02bfd073c989c27e572f4964d36e9d9` |
+| Validated integration | `cc1b270065363bd7f1a798e1a1cc012a5e7c8920` |
+| Production merge | `93049929efcc9e273edbae03ab9c3ecec09e4fc9` |
+| Accepted candidate and deployed tree | `d5e1805a870567ac47f04fc13e2aacfa2750a02f` |
+| Immediate rollback (first parent) | PR #68 `02af2aa3b50505b76ce886b47b02df152419c0bb` |
+| Rollback tree | `82634f14d5e5fb552fb25a03fb6a2e578095e69f` |
+
+[Release closeout](https://github.com/hfabro/operations-automation-portfolio/pull/69#issuecomment-7504739859) · [Authorization and final preflight](https://github.com/hfabro/operations-automation-portfolio/pull/69#issuecomment-7503801542) · [Six premerge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47970372398) · [Returning-cache regression](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47970443629) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47972771414) · [Post-merge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47972772765) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47972947253).
+
+All six premerge and postmerge jobs and separate retained-cache rehearsal passed. Two original navigation failures resolved by preserving native fragment identity, focus and history; final correction centralized stage-specific evidence eligibility. Normal guarded merge verified both parents and accepted tree. Pages all three jobs successful. Diagnostic branch diagnostics/annex-live-20261207 at 34ee830a02d735c8ae72d744bb79a1914efa4b0f contains the isolated deployed test harness. Live job 147163299088 passed exact protected main, exact Pages build, 34 decoded response matches before and after public Chromium tests (24 changed public application files, 10 retained). Annex workflows at 320/390/768/1440, axe, no-script, module failure/reload, native navigation, contextual focus and history, workbench and journal isolation passed. Public test source HTTP 200 is recorded separately from the local preview server's allowlist 404; root Pages publication is public, not a confidentiality control. No automated acceptance exception.
+
+Next increment: independently redesign EHS-control on verified main, preserving route and #report fragment, truthful source maturity, route-local authority and separation from the accepted QA compliance-workflow. Use the canonical migration contract tools/guided-experience/LEGACY-INDEPENDENCE.md. Do not relabel unchanged legacy surfaces as independent. Preserve the existing professional record. No new production change without exact candidate owner authorization. Remaining limitations: fresh manual benchmark comparison, physical devices/native AT, field performance, independent human review, private employer-system comparison and legal clearance unverified. M4 independent off-device recovery remains outstanding. No Codex/Work use.
+
+## Prior accepted checkpoint
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION ACCEPTANCE** — PR #68, independent Aster Works filtration manufacturing hall and modeled utility infrastructure. Exact candidate authorized December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
