@@ -2,11 +2,13 @@
 
 ## Current state
 
-Protected main and GitHub Pages are the release authority for repository `1443678560`. The current application baseline is Aster Works E4 at `7dc069d7f5b78398f0de98a109b6130a9ad8cb67`, tree `41dc4b8f5678d6ce919deef26f831e53f5ad2865`. The immediate rollback is its first parent, P2 at `1d8c3e32f161f52160a3af2e46f774c037a203d3`. [E4 production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/59#issuecomment-7447857741)
+Protected main and GitHub Pages are the release authority for repository `1443678560`. The current accepted application revision is `c5bed8c2d2a2749736935be885a806d25f988c7c`, tree `04a057b9516d57c54c445544ad9559afe34f7653` (PR #76). Its immediate rollback is first parent `72a7c7017987e183169d4e20e2c33a77ec5dea4a`, tree `2a15d1869cc2d4b452eff0a11116914d20d14f52`. [Exact production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/76#issuecomment-7526187153).
 
-Use the [portfolio acceptance and maintenance record](PORTFOLIO-ACCEPTANCE.md) for the deployed review, accepted release chain, recovery rehearsal, retained references and remaining limitations. [RELEASE.md](../../RELEASE.md) governs publication and recovery. Exact application approval and manual acceptance limits remain in the release receipts.
+All eight independent migration increments are deployed with exact-revision automated acceptance. PR #76 Pages 3/3, post-merge CI 6/6 and the live diagnostic passed; the receipt records 59 matching decoded responses and four Chromium viewport widths. This does not establish complete manual, field, provenance or legal acceptance.
 
-Guided examples, captured journal reports, historical public-data analysis and planning scenarios retain their separate source authority. Maintenance is limited to substantiated defects, source and dependency upkeep, and documented acceptance or recovery. Future E4c, E3c and S4b scope stays deferred.
+Next: [post-migration dependency and provenance audit](../guided-experience/POST-MIGRATION-AUDIT.md), followed by controlled maintenance and recovery consolidation. Retain all legacy candidates until complete reference and replacement-coverage review; no cleanup or new production release is authorized by this checkpoint.
+
+Use [RELEASE.md](../../RELEASE.md) for publication and recovery and the [portfolio acceptance record](PORTFOLIO-ACCEPTANCE.md) for earlier evidence and remaining limitations. Guided examples, captured journal reports, historical public-data analysis and planning scenarios retain separate source authority. Future E4c, E3c and S4b scope remains deferred.
 
 ## Historical development record
 

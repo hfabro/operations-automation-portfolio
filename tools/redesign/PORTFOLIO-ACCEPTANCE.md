@@ -1,6 +1,10 @@
-# Final portfolio acceptance and maintenance
+# Portfolio acceptance and maintenance
 
-## Production baseline
+## Current acceptance pointer
+
+The accepted application baseline and immediate rollback are maintained in [STATE.md](STATE.md). The latest application release at this checkpoint is PR #76; [exact release evidence](https://github.com/hfabro/operations-automation-portfolio/pull/76#issuecomment-7526187153) and the [post-migration audit](../guided-experience/POST-MIGRATION-AUDIT.md) supersede the older baseline as current authority. The E4 evidence below remains a historical acceptance record, not a fresh test of PR #76. Unverified manual acceptance and recovery limits remain open.
+
+## Historical E4 production baseline
 
 The deployed E4 revision is `7dc069d7f5b78398f0de98a109b6130a9ad8cb67`. Its tree is `41dc4b8f5678d6ce919deef26f831e53f5ad2865`. GitHub Pages built that exact SHA. All six post-merge jobs checked out that SHA and passed. All 18 affected public files matched the committed bytes. The workflow file was excluded from Pages. [E4 release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/59#issuecomment-7447857741) · [Deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47583148018) · [Validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47583148845)
 
