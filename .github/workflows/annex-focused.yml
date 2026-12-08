@@ -1,0 +1,50 @@
+name: Annex focused native and Chromium preflight
+on:
+  push:
+    branches: [diagnostics/annex-focused-20261207]
+    paths: ['.github/workflows/annex-focused.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert exact source checkpoint
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD^)" = "7376cba227113669dc2147257f434f9e1aa9807e"
+          test "$(git rev-parse HEAD^^{tree})" = "3ff3107ba6722b5b458f1b77798bcd303ffa145d"
+      - name: Verify native contracts and canonical system/catalog generation
+        run: |
+          node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-directory.test.mjs
+          node tools/build-system-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/aster-enterprise/catalog.test.mjs
+      - name: Install pinned browser and axe tools
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exercise actual generated routes
+        env:
+          BROWSER_ENGINE: chromium
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/annex-browser.cjs
+      - name: Verify shared help and contextual landings
+        env:
+          BROWSER_ENGINE: chromium
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-demo-support.mjs
+          node tools/ux-acceptance/verify.cjs
+          node tools/test-card-links.mjs
