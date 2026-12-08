@@ -1,0 +1,26 @@
+name: Ladder returning-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/ladder-cache-20261208]
+    paths: ['.github/workflows/ladder-cache.yml','tools/guided-experience/ladder-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and install pinned browser
+        run: |
+          test "$(git rev-parse HEAD^)" = "4f53506519b36cc0ba13281f604b7f677025ec81"
+          test "$(git rev-parse HEAD^^{tree})" = "25dd400005df3a2c7c04d17afb066313260ad376"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise exact predecessor and candidate with retained cache
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/ladder-cache-probe.cjs
