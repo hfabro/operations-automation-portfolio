@@ -2,6 +2,25 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #75 independent Electrical Analytics. Repository 1443678560 remains authoritative; owner authorized exact candidate on December 8, 2026.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `405610f5d5b3de0fdd0c4109fa0333da715dc603` |
+| Validated integration | `6bdc12b4f01a24de832049e508137bbd77f0723f` |
+| Production merge | `72a7c7017987e183169d4e20e2c33a77ec5dea4a` |
+| Accepted tree | `2a15d1869cc2d4b452eff0a11116914d20d14f52` |
+| Immediate rollback (PR #74) | `98619fb794207ba4dd81bb2cc0e91195827dc39e` |
+| Immediate rollback tree | `721632719247006bf10dae95a7433d9f58dfe4ff` |
+
+[Closeout](https://github.com/hfabro/operations-automation-portfolio/pull/75#issuecomment-7524072630) · [Authorization](https://github.com/hfabro/operations-automation-portfolio/pull/75#issuecomment-7523106016) · [Premerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48099226841) · [Returning cache](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48099272472) · [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48103451821) · [Postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48103452870) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48104009237).
+
+All six premerge and postmerge jobs and all three Pages jobs passed; exact-parent cache rehearsal passed at 390/1440. Twelve premerge browser/viewport journeys, 17/17 workflow suites, pinned browser runtime and retained workplace GPU assertions passed. Earlier apt setup cancellations and corrective test preconditions remain recorded; no acceptance exception. Exact-parent live diagnostic f514dd9bb3cd4a145e9d1d0b9d3f7d6fae6f49b1 job 147610675409 verified protected main and exact Pages before/after; 55 decoded response matches each time (24 changed,31 retained). Unchanged electrical browser source SHA-256 c6b83c61e4557d5b95d50e108c1e2485c3fa1d11c1c14c26bf4b36f55eacf5a3, four live Chromium viewport journeys plus retained Kanban, ladder, learning, environmental, annex and contextual navigation passed. Annex local-preview-only exclusion reported as public HTTP 200, not confidentiality control. Electrical is independent fictional fixed-UTC interval evidence, missing/zero and coincident aggregation, matched context and delivery-only scenario. Legacy fleet dependencies preserved.
+
+Next: independent forklift fleet analytics, eighth and final migration increment. Seven of eight deployed/accepted. No new production change without exact owner authorization. Remaining limitations: manual visual benchmark, physical devices/native AT, independent human review, private-system comparison/legal clearance, field performance, M4 off-device recovery and unverified notification delivery. No Codex/Work use.
+
+## Prior accepted checkpoint — PR #74
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #74, corrective Kanban focus release. PR #73 incident resolved by separate owner-authorized correction; original failed evidence remains intact. Repository 1443678560 remains authoritative.
 
 | Record | Exact identity |
