@@ -16,12 +16,18 @@ const entries = [
 const storage = page => page.evaluate(() => [Object.entries(localStorage),Object.entries(sessionStorage)]);
 async function landing(page,id,label,content,{initial=false}={}) {
   const control = page.getByRole('button',{name:label,exact:true});
-  await page.waitForFunction(({expected,initial}) => {
+  try { await page.waitForFunction(({expected,initial}) => {
     const node = document.activeElement;
     const bounds = node.getBoundingClientRect();
     return node.id===expected && node.matches('[aria-pressed="true"]') && (!initial || node.matches(':target')) &&
       scrollY>0 && bounds.top>=-1 && bounds.bottom<=innerHeight+1;
-  },{expected:id,initial});
+  },{expected:id,initial}); } catch (error) {
+    console.error('Contextual landing diagnostic', JSON.stringify(await page.evaluate(expected => {
+      const active=document.activeElement, target=document.getElementById(expected), bounds=active.getBoundingClientRect();
+      return {url:location.href,expected,activeId:active.id,activeTag:active.tagName,pressed:active.getAttribute('aria-pressed'),activeTarget:active.matches(':target'),fragmentTarget:document.querySelector(':target')?.id??null,targetPresent:!!target,targetPressed:target?.getAttribute('aria-pressed'),scrollY,top:bounds.top,bottom:bounds.bottom,innerHeight,readyState:document.readyState};
+    },id)), {initial});
+    throw error;
+  }
   assert.equal(await control.getAttribute('id'),id);
   assert.ok(await page.getByText(content,{exact:true}).first().isVisible());
 }
@@ -44,8 +50,10 @@ async function navigation(browser,action) {
     if (action==='keyboard') await link.press('Enter');
     else await link[action]();
     await page.waitForURL(url);
+    console.log('Contextual navigation',action,route,'initial');
     await landing(page,id,label,content,{initial:true});
     await page.reload({waitUntil:'domcontentloaded'});
+    console.log('Contextual navigation',action,route,'reload');
     await landing(page,id,label,content,{initial:true});
     await page.goBack({waitUntil:'domcontentloaded'});
     await page.waitForURL(hub);
