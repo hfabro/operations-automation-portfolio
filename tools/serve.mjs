@@ -19,6 +19,7 @@ createServer(async(req,res)=>{
   if(!target.startsWith(resolve(root)+sep)&&target!==resolve(root))throw Error('blocked');
   if((await stat(target)).isDirectory())target=resolve(target,'index.html');
   const contentType=types[extname(target)]||
+   (path==='/assets/showcase/aster-hall-r2.jpg'?'image/jpeg':null)||
    (/^\/scripts\/(?:annex-(?:guide|workflows)|environmental-(?:guide|controls)|learning-(?:guide|assurance)|ladder-(?:guide|assurance)|kanban-(?:guide|assurance)|electrical-(?:guide|assurance)|fleet-(?:guide|assurance))\.mjs$/.test(path)?'text/javascript; charset=utf-8':null)||
    (/^\/work\/workplace-planning\/layout-(schema(?:-v2)?|example)\.json$/.test(path) || path==='/enterprise/catalog-v1.json'?'application/json; charset=utf-8':null);
   if(!contentType)throw Error('blocked');

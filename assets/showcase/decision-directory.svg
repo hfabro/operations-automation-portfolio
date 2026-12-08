@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="444" viewBox="0 0 888 444">
+<title>Independent operational decision directory</title>
+<rect width="888" height="444" rx="12" fill="#e9eff4"/>
+<rect x="28" y="28" width="832" height="388" rx="10" fill="#fff" stroke="#b9c6d0"/>
+<g font-family="system-ui,sans-serif" fill="#172b3d">
+<text x="60" y="74" font-size="24" font-weight="700">OPERATIONAL DECISION DIRECTORY</text>
+<text x="60" y="105" font-size="18">Three entrances · separately scoped examples</text>
+<g fill="#eef4f6" stroke="#c1d0d9">
+<rect x="60" y="130" width="768" height="66" rx="8"/>
+<rect x="60" y="208" width="768" height="66" rx="8"/>
+<rect x="60" y="286" width="768" height="66" rx="8"/>
+</g>
+<g font-size="21" font-weight="650">
+<text x="82" y="157" fill="#245c50">01</text><text x="132" y="157">Report an observation</text>
+<text x="82" y="235" fill="#245c50">02</text><text x="132" y="235">Execute or review owned work</text>
+<text x="82" y="313" fill="#245c50">03</text><text x="132" y="313">Inspect decision evidence</text>
+</g>
+<g font-size="17">
+<text x="132" y="180">Facility condition · service issue</text>
+<text x="132" y="258">Inspection · replenishment · scheduled controls</text>
+<text x="132" y="336">Learning · compliance · energy · fleet</text>
+<text x="60" y="387">Illustrative navigation · no shared journal or record creation</text>
+</g></g></svg>
