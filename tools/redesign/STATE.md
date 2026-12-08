@@ -2,6 +2,25 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #76 independent Forklift Fleet Analytics; eight of eight guided migration increments deployed and accepted. Repository 1443678560 remains authoritative; owner authorized exact candidate December 8, 2026.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `ec69ef6cd9cddcdbde850f8060592f9d3afd7828` |
+| Validated integration | `5d9b3672903eaadc8a6bb5035d2f29facfc84743` |
+| Production merge | `c5bed8c2d2a2749736935be885a806d25f988c7c` |
+| Accepted tree | `04a057b9516d57c54c445544ad9559afe34f7653` |
+| Immediate rollback (PR #75) | `72a7c7017987e183169d4e20e2c33a77ec5dea4a` |
+| Immediate rollback tree | `2a15d1869cc2d4b452eff0a11116914d20d14f52` |
+
+[Closeout](https://github.com/hfabro/operations-automation-portfolio/pull/76#issuecomment-7526187153) · [Authorization](https://github.com/hfabro/operations-automation-portfolio/pull/76#issuecomment-7525407117) · [Premerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48115316471) · [Returning cache](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48115361394) · [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48119798593) · [Postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48119800730) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48119943595).
+
+Six premerge and six postmerge jobs, three Pages jobs and exact-parent cache rehearsal passed. Twelve fleet browser/viewport journeys, 54 fleet/target selections, 216 KPI assertions, 17/17 workflow suites. Earlier obsolete test failure retained; no acceptance exception. Exact-parent live diagnostic bc5ef508753fe61ec47f83672a71e86f6a7d55cf job 147667482268 verified protected main and exact Pages before/after; 59 decoded response matches each time (23 changed,36 retained). Unchanged fleet browser source SHA-256 bef605cdee8963a3826c3b8d148ccc246c7ed5381885a0ba20d828554b9e5887; four live Chromium widths plus retained electrical, Kanban, ladder, learning, environmental, annex and contextual navigation passed. Annex local-preview exclusion reported as public HTTP 200, not a confidentiality control. Independent fictional fleet uses equal charging requests, bounded allocation and readiness guards; no real tariff or operating approval.
+
+Next: legacy dependency/reference and provenance audit, controlled maintenance/recovery consolidation. No deletion of recovery sources or production changes without authorization. Manual visual benchmark, physical devices/native AT, independent human review, private-system comparison/legal clearance, field performance, M4 off-device recovery and mobile notification delivery unverified. No Codex/Work use.
+
+## Prior accepted checkpoint — PR #75
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #75 independent Electrical Analytics. Repository 1443678560 remains authoritative; owner authorized exact candidate on December 8, 2026.
 
 | Record | Exact identity |
