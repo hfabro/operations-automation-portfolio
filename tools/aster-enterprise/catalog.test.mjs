@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r3-qa']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r4-qa']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   assert.equal(company.kind, 'fictional-manufacturer');
   assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
@@ -102,7 +102,10 @@ test('Every existing public HTML route is audited and native launches resolve to
 test('Source oracles retain hall utilities, workplace identity and occupancy, and the governed Lakeside lineage', () => {
   const [hall, workplace, lakeside] = catalog.sites.map(entry => entry.sourceRefs[0]);
   assert.deepEqual([site.id, site.width, site.depth], [hall.localId, 27, 17]);
-  assert.deepEqual(['cooling','air','power'].map(kind=>facility(kind, services[kind].scenarios[0][0]).total), [74, 50, 114]);
+  assert.equal(hall.snapshot,'aster-hall-r2');
+  assert.equal(catalog.routes.find(row=>row.url==='work/facility-utility-tracing/').family,'facility-legacy-trace');
+  assert.equal(catalog.families.find(row=>row.id==='facility-legacy-trace').siteId,null);
+  assert.deepEqual(['cooling','air','power'].map(kind=>facility(kind, services[kind].scenarios[0][0]).total), [50, 42, 103]);
   assert.deepEqual([workplace.localId, workplace.snapshot, workplace.effectiveFrom],
     [fixture.campus.id, fixture.snapshots[0].id, fixture.referenceDate]);
   assert.deepEqual(catalog.entities.slice(0,2).map(item => item.sourceRefs[0].localId), [fixture.building.id, fixture.floor.id]);

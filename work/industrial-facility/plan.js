@@ -1,4 +1,4 @@
-import { assets, aisles, selection, serviceOf, site, tray, zones } from './model.js';
+import { assets, aisles, selection, serviceOf, site, tray, zones } from './model.js?v=20261207.hallr2';
 
 const ns = 'http://www.w3.org/2000/svg';
 function add(parent, tag, attributes, text) {
@@ -9,8 +9,8 @@ function add(parent, tag, attributes, text) {
   return node;
 }
 const labels = {
-  'aster:crossing': [-9,16,'end'], 'aster:cell': [9,-8,'start'],
-  'aster:switchgear': [9,16,'start'], 'aster:packaging': [-8,16,'end']
+  'aster:crossing': [-9,16,'end'], 'aster:laser': [9,-8,'start'],
+  'aster:switchgear': [9,16,'start'], 'aster:test-cooling': [-8,16,'end']
 };
 const points = (list, project) => list.map(point => project(point).join(',')).join(' ');
 

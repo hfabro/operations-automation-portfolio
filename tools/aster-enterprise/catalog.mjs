@@ -1,6 +1,7 @@
 // Enterprise reference metadata. Listed authorities own the facts and native commands.
 import { fixture as hallLadderSource, key as hallLadderKey } from '../../enterprise/ladder/ladder-case.js';
 import { fixture as hallStockSource, key as hallStockKey } from '../../enterprise/replenishment/stock-case.js';
+import { revision as hallRevision, evaluate as hallEvaluate, services as hallServices } from '../../work/industrial-facility/model.js';
 import { source as studySource } from '../../work/industrial-planning/fixture.js';
 const bi = name => 'tools/bi-prototype/preview/' + name;
 const demo = name => 'demos/' + name + '/';
@@ -20,11 +21,11 @@ const company = {id:'aster-enterprise', name:'Aster Works', kind:'fictional-manu
     scope:'Fictional company context only; site equipment, process models and independent demonstrations retain their declared source scopes.'}};
 const sites = [
   {id:'aster-enterprise:hall', key:'hall', name:'Manufacturing hall', place:'Aster Works',
-    family:'facility-model', role:'Facilities and utilities', scope:'Conceptual manufacturing hall',
+    family:'facility-model', role:'Facilities and utilities', scope:'Conceptual filtration fabrication and qualification hall',
     task:'Isolate a utility branch and trace which loads lose service.',
-    evidence:'27 × 17 m modeled hall. Cooling, compressed air and electrical have separate networks.',
+    evidence:'27 × 17 m filtration hall: independent cooling, compressed air and electrical networks.',
     link:{url:core.hall+'#workbench', label:'Trace facility utilities'},
-    sourceRefs:[{family:'facility-model',localId:'aster:works',snapshot:'industrial-facility/model.js',effectiveFrom:null}],
+    sourceRefs:[{family:'facility-model',localId:'aster:works',snapshot:hallRevision,effectiveFrom:null}],
   },
   {id:'aster-enterprise:larkspur', key:'larkspur', name:'Larkspur Campus', place:'North Building · Level 1',
     family:'workplace', role:'Workplace planning', scope:'Workplace demand and layout scenarios',
@@ -68,12 +69,17 @@ const families = [
   family('enterprise','Enterprise reference catalog',['tools/aster-enterprise/catalog.mjs'],
     'Fictional company, site context, route/source registry and read-only navigation.',[],'Namespaced reference or exact route.',[],
     {mapping:'enterprise-overlay',controls:['Site context anchors','Roles and evidence destinations','Catalog download']}),
-  family('facility-model','Industrial facility and cooling trace',
-    ['work/industrial-facility/model.js','work/industrial-facility/services.js','work/industrial-facility/evidence.js','work/facility-utility-tracing/facility-model.js'],
-    'Teaching hall and its cooling predecessor example. No correspondence to Lakeside assets.',
-    ['aster:works','Cooling graph: source → header → machining / packaging'],'Model asset, service edge, load or pipe/tray crossing.',
-    ['m (model reference dimensions and elevations)','74 kWth connected cooling','50 Nm³/h connected compressed air','114 kW connected electrical'],
-    {siteId:sites[0].id,mapping:'confirmed',controls:['asset, layer, service, outage, view query on the hall','Plan, angled and optional 3D views','Utility isolation and crossing selection']}),
+  family('facility-model','Filtration fabrication and qualification hall',
+    ['work/industrial-facility/model.js','work/industrial-facility/services.js','work/industrial-facility/evidence.js','tools/immersive/scene.js'],
+    'Independent fictional hall. No correspondence to the legacy utility case, P2 study or Lakeside assets.',
+    ['aster:works',hallRevision,'Cooling graph: source → header → fabrication / qualification'],'Model asset, service edge, load or pipe/tray crossing.',
+    ['m (model reference dimensions and elevations)',...Object.entries(hallServices).map(([key,s])=>hallEvaluate(key,'').total+' '+s.unit+' connected '+s.label.toLowerCase())],
+    {siteId:sites[0].id,mapping:'confirmed',controls:['asset, layer, service, outage, view query on the hall','Plan, angled and optional 3D views','Utility isolation and crossing selection','Legacy navigation aliases, not asset continuity']}),
+  family('facility-legacy-trace','Independent legacy cooling trace',
+    ['work/facility-utility-tracing/facility-model.js'],
+    'Separate fictional teaching graph, not an installed system in the hall or any confirmed site.',
+    ['Original cooling graph'],'Model node, directed path, connected thermal duty or crossing.',
+    ['74 kWth connected cooling'],{controls:['Original route and four availability cases']}),
   family('hall-service','CA-01 governed service journey',['aster-hall-policy.js','aster-hall-service.js','journey-rules.js','report-model.js'].map(bi),
     'One fictional compressor service package at the Aster manufacturing hall.',
     ['ASTER-HALL-CA01-20261014-R1','ASTER-HALL-CA01-POLICY-1'],'Reviewed condition, requisition, purchase, receipt, invoice, work version and independent verification.',
@@ -229,7 +235,8 @@ const families = [
 const routeGroups = {
   portfolio:['404.html','about/','approach/','demos/','','resume/','work/','work/facilities-digital-operations/'],
   enterprise:['enterprise/'],
-  'facility-model':[core.hall,'work/facility-utility-tracing/'],
+  'facility-model':[core.hall],
+  'facility-legacy-trace':['work/facility-utility-tracing/'],
   'hall-service':['business-intelligence/aster-hall-service.html'],
   'hall-ladder':['enterprise/ladder/'],
   'hall-stock':['enterprise/replenishment/'],
@@ -301,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r3-qa',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r4-qa',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
