@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r6-environmental",
+  "revision": "e4-r7-learning",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -677,10 +677,11 @@
     },
     {
       "id": "training-safety",
-      "name": "Toolbox Talks, independent environmental controls and quality assurance",
+      "name": "Independent learning, environmental controls and quality assurance",
       "authority": [
-        "scripts/workflow-contracts.js",
-        "scripts/workflow-recreations.js",
+        "scripts/learning-assurance.mjs",
+        "scripts/learning-guide.mjs",
+        "scripts/learning-entry.js",
         "scripts/environmental-controls.mjs",
         "scripts/environmental-guide.mjs",
         "scripts/environmental-entry.js",
@@ -688,15 +689,15 @@
         "demos/compliance-workflow/model.js",
         "demos/compliance-workflow/demo.js"
       ],
-      "scope": "Legacy safety learning, independently authored environmental control occurrences and separate fictional reference-instrument assurance; no shared staff, site, schedule or record.",
+      "scope": "Original bilingual awareness lessons, independently authored environmental control occurrences and separate fictional reference-instrument assurance; no shared staff, site, schedule or record.",
       "scenarios": [
-        "Bilingual Toolbox Talks topic fixtures",
+        "Bilingual awareness lessons LA-FX-01 and LA-FX-02",
         "Environmental control occurrences EC-FX-01 through EC-FX-03",
         "QA reference-instrument comparison cases"
       ],
-      "grain": "Training attempt, environmental control occurrence or separate assurance comparison occurrence.",
+      "grain": "Fictional learning seat and lesson, environmental control occurrence or separate assurance comparison occurrence.",
       "measures": [
-        "Separate quiz scores, environmental evidence snapshots and assurance comparison outcomes"
+        "Separate learning completion scores and cohort snapshots, environmental evidence snapshots and assurance comparison outcomes"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -705,7 +706,7 @@
       ],
       "dependencies": [],
       "controls": [
-        "Topic, quiz and snapshot",
+        "Language-specific reading and drafts, five-answer acknowledgment, explicit confirmation, scoped restart and snapshot refresh",
         "Environmental evidence eligibility, correction, independent acceptance, explicit snapshot refresh",
         "Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder"
       ]

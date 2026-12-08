@@ -154,12 +154,12 @@ const families = [
     ['SR-FX-01 / SR-FX-02 intake cases','CR-FX-01 / CR-FX-02 condition cases','Independent directory and planned obligations'],'Directory link, local teaching case, confirmed request or ordered response event.',
     ['Confirmed request owner and receipt','Case state and independent verification','Planned obligations without execution evidence'],
     {journals:['demo-memory'],controls:['Read-only decision directory','Fixed observation and route confirmation','Per-case draft, explicit confirmation, independent review and scoped restart']}),
-  family('training-safety','Toolbox Talks, independent environmental controls and quality assurance',
-    ['scripts/workflow-contracts.js','scripts/workflow-recreations.js','scripts/environmental-controls.mjs','scripts/environmental-guide.mjs','scripts/environmental-entry.js','demos/compliance-workflow/independent-fixture.js','demos/compliance-workflow/model.js','demos/compliance-workflow/demo.js'],
-    'Legacy safety learning, independently authored environmental control occurrences and separate fictional reference-instrument assurance; no shared staff, site, schedule or record.',
-    ['Bilingual Toolbox Talks topic fixtures','Environmental control occurrences EC-FX-01 through EC-FX-03','QA reference-instrument comparison cases'],'Training attempt, environmental control occurrence or separate assurance comparison occurrence.',
-    ['Separate quiz scores, environmental evidence snapshots and assurance comparison outcomes'],
-    {journals:['demo-memory'],controls:['Topic, quiz and snapshot','Environmental evidence eligibility, correction, independent acceptance, explicit snapshot refresh','Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder']}),
+  family('training-safety','Independent learning, environmental controls and quality assurance',
+    ['scripts/learning-assurance.mjs','scripts/learning-guide.mjs','scripts/learning-entry.js','scripts/environmental-controls.mjs','scripts/environmental-guide.mjs','scripts/environmental-entry.js','demos/compliance-workflow/independent-fixture.js','demos/compliance-workflow/model.js','demos/compliance-workflow/demo.js'],
+    'Original bilingual awareness lessons, independently authored environmental control occurrences and separate fictional reference-instrument assurance; no shared staff, site, schedule or record.',
+    ['Bilingual awareness lessons LA-FX-01 and LA-FX-02','Environmental control occurrences EC-FX-01 through EC-FX-03','QA reference-instrument comparison cases'],'Fictional learning seat and lesson, environmental control occurrence or separate assurance comparison occurrence.',
+    ['Separate learning completion scores and cohort snapshots, environmental evidence snapshots and assurance comparison outcomes'],
+    {journals:['demo-memory'],controls:['Language-specific reading and drafts, five-answer acknowledgment, explicit confirmation, scoped restart and snapshot refresh','Environmental evidence eligibility, correction, independent acceptance, explicit snapshot refresh','Assurance occurrence ownership, evidence-derived disposition, locked history and simulated reminder']}),
   family('ladder','Ladder inspection',[portfolioDemo('ladder-inspection'),'demos/ladder-inspection/demo.js'],
     'Independent synthetic ladder and inspection register. No asset mapping inferred.',
     ['Synthetic LAD-* register'],'Asset, department/month inspection occurrence, defect and disposition.',
@@ -308,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r6-environmental',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r7-learning',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
