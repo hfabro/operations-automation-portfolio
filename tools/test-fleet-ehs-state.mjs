@@ -10,21 +10,24 @@ const browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANN
 try{
  for(const width of [375,1440]){
   const page=await browser.newPage({viewport:{width,height:812}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/demos/forklift-fleet/');await page.locator('[data-tab="3"]').click();
-  await page.locator('#fleet-truck').selectOption('TRK-17');
-  const guard=page.locator('#soc-guard'),notice=page.locator('.ops-notice'),error=page.locator('#guard-error');
-  assert.match(await notice.innerText(),/Evaluated against 30%/);
+  await page.goto(base+'/demos/forklift-fleet/');await page.locator('[data-fa-mounted=true]').waitFor();await page.locator('#pilot').click();
+  await page.locator('#fleet-truck').selectOption('FA-V17');
+  const guard=page.locator('#fleet-threshold'),notice=page.locator('[data-fa-disposition]'),error=page.locator('[data-fa-error]'),scope=page.locator('[data-fa-scope]');
+  await page.locator('[data-fa-evaluate]').click();assert.match(await scope.innerText(),/threshold 35%/);
+  const previous=await scope.innerText();
   for(const input of ['', '0', '99', '20.5']){
-   const previous=await notice.innerText();await guard.fill(input);await page.locator('#evaluate-guard').click();
+   await guard.fill(input);await guard.press('Tab');
    assert.equal(await guard.inputValue(),input);assert.equal(await error.isVisible(),true);assert.equal(await guard.getAttribute('aria-invalid'),'true');
-   assert.equal(await guard.evaluate(e=>document.activeElement===e),true);assert.equal(await notice.innerText(),previous);
+   assert.equal(await scope.innerText(),previous);await page.locator('[data-fa-evaluate]').click();assert.match(await notice.innerText(),/Evaluate guardrails before/);assert.equal(await scope.innerText(),previous);
+   await guard.focus();assert.equal(await guard.evaluate(e=>document.activeElement===e),true);
   }
-  for(const [input,outcome] of [['10','passes'],['90','fails'],['75','passes']]){
-   await guard.fill(input);await page.locator('#evaluate-guard').click();assert.equal(await page.locator('#soc-guard').inputValue(),input);
-   assert.equal(await page.locator('#guard-error').isHidden(),true);assert.match(await page.locator('.ops-notice').innerText(),new RegExp('Evaluated against '+input+'%'));
-   assert.match(await page.locator('.ops-notice').innerText(),new RegExp(outcome));
+  for(const input of ['20','80','75']){
+   await guard.fill(input);await guard.press('Tab');assert.equal(await guard.inputValue(),input);
+   assert.equal(await error.isHidden(),true);assert.match(await scope.innerText(),new RegExp('threshold '+input+'%'));
+   assert.match(await notice.innerText(),/Evaluate guardrails before/);await page.locator('[data-fa-evaluate]').click();assert.match(await notice.innerText(),/human review only|Guardrail fails/);
   }
-  await guard.fill('99');await page.locator('#evaluate-guard').click();assert.equal(await page.locator('#ops-live').innerText(),'');assert.match(await notice.innerText(),/Evaluated against 75%/);assert.equal(await error.isVisible(),true);
+  await guard.fill('99');await guard.press('Tab');assert.match(await scope.innerText(),/threshold 75%/);assert.equal(await error.isVisible(),true);await page.locator('#readiness').click();await page.locator('[data-fa-inspect]').click();assert.equal(JSON.parse(await page.locator('[data-fa-json]').textContent()).filters.threshold,75);
+  await page.locator('[data-fa-reset]').click();assert.equal(await guard.inputValue(),'35');assert.equal(await error.isHidden(),true);assert.equal(await guard.getAttribute('aria-invalid'),'false');
   await page.goto(base+'/demos/ehs-control/');await page.locator('[data-ec-case]').first().click();
   await page.locator('[value="return-marker-confirmed"]').check();await page.locator('[data-ec-case="EC-FX-02"]').click();await page.locator('[value="sample-identity-missing"]').check();
   await page.locator('[data-ec-case="EC-FX-01"]').click();assert.equal(await page.locator('[value="return-marker-confirmed"]').isChecked(),true);
