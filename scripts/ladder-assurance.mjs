@@ -32,7 +32,7 @@ const eventsFor=(s,id)=>s.events.filter(e=>e.assetId===id);
 export function assetState(s,id){
  if(!asset(id))return null;
  let state="No recorded hold";for(const e of eventsFor(s,id)){
-  if(e.kind==="missing"&&state!=="Retired"&&state!=="Held")state="Unresolved";
+  if(e.kind==="missing"&&state==="No recorded hold")state="Unresolved";
   if(e.kind==="inspect"&&state!=="Retired"){if(e.evaluation.critical)state="Held";else if(e.evaluation.exception&&state!=="Held")state="Review required";else if(!e.evaluation.exception&&state==="Unresolved")state="No recorded hold";}
   if(e.kind==="review"&&e.decision==="retire")state="Retired";
   if(e.kind==="review"&&e.decision==="retain-hold")state="Held";
