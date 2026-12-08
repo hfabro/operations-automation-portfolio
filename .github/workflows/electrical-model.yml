@@ -1,0 +1,21 @@
+name: Independent electrical model validation
+on:
+  push:
+    branches: [diagnostics/electrical-model-20261208]
+    paths: ['.github/workflows/electrical-model.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and native electrical model
+        run: |
+          test "$(git rev-parse HEAD^)" = "e0e974953f4c0e34968ff811af227e94d7330688"
+          test "$(git rev-parse HEAD^^{tree})" = "014d5dcc93d1fd0c856e28cbca7aa1f3970bfda3"
+          node --test tools/guided-experience/electrical-assurance.test.mjs
