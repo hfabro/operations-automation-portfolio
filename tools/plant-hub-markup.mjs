@@ -27,7 +27,7 @@ const groups=[
       },
       {
         "title": "Ladder inspection",
-        "sub": "Inspection and disposition · existing workflow",
+        "sub": "Inspection and disposition · independent guide",
         "href": "../ladder-inspection/"
       },
       {

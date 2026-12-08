@@ -66,7 +66,7 @@ export function mountGuide(root,{win=window}={}){
  function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="register"?"register":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="register"?"#register":'[data-lq-view="execute"]');if(view==="register")schedule()}
  function historyChanged(){const v=hashView();if(guide.snapshot().view!==v)route(v,false);else if(v==="register")schedule()}
  function notify(result){const s=guide.snapshot(),error=stage.querySelector("[data-lq-error]");if(error){error.hidden=false;error.textContent=s.error}live.textContent=s.error;
-  if(result.code==="six-responses-required"){const c=model.checklist.find(x=>!s.draft.responses[x.id]);if(c)focus('[data-lq-answer="'+c.id+'"]')}
+  if(result.code==="six-responses-required"){const c=model.checklist.find(x=>!s.draft.responses[x.id]);if(c)focus('[data-lq-answer="'+c.id+'"]:first-of-type')}
   if(result.code==="acknowledgment-required")focus("[data-lq-ack]");if(result.code==="exception-evidence-mismatch")focus("[data-lq-evidence]");if(result.code==="review-evidence-mismatch")focus("[data-lq-decision]");
  }
  function change(e){const x=e.target;if(!root.contains(x))return;

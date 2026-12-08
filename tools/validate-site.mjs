@@ -203,7 +203,8 @@ if (!deviceStyle.includes('overflow-y:auto') || !deviceStyle.includes('height:mi
 const workflowSource=readFileSync(join(root,'scripts/workflow-recreations.js'),'utf8');
 if(!workflowSource.includes('data-spatial-overlay')||workflowSource.includes('class="ops-grid"')) report(root,'spatial workflow contract missing or redundant location matrix present');
 const ladderSource=readFileSync(join(root,'demos/ladder-inspection/index.html'),'utf8');
-for(const hook of ['data-month','data-department','data-expected-assets','data-qr-scan','data-certify']) if(!ladderSource.includes(hook)) report(root,'missing ladder cycle/identity/gallery/certification hook');
+for(const hook of ['Independent guided teaching example','ladder-assurance-r1','not a mapped site','No record has been created','scripts/ladder-entry.js','data-lq-root','id="register"','No production connections']) if(!ladderSource.includes(hook)) report(root,'missing independent ladder contract: '+hook);
+for(const retired of ['src="demo.js','src="demo-data.js','scripts/canvas-sim.js','scripts/demo-guide.js','Employer branding, records','type="file"'])if(ladderSource.includes(retired))report(root,'retired ladder surface: '+retired);
 
 // Privacy hotfix: keep fictional examples qualified and preserve the approved PDF.
 for (const [page, phrase] of [
