@@ -1,0 +1,26 @@
+name: Environmental returning-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/environmental-cache-selector-20261207]
+    paths: ['.github/workflows/environmental-cache.yml','tools/guided-experience/environmental-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and install pinned browser
+        run: |
+          test "$(git rev-parse HEAD^)" = "2e51130607f4f46800a930d81a7db74982fabc70"
+          test "$(git rev-parse HEAD^^{tree})" = "6a8daca15a5fc12de9daa3cee2cab307c0f5d232"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise old and new pages with retained HTTP cache
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/environmental-cache-probe.cjs
