@@ -49,7 +49,18 @@ jobs:
             const response=await page.request.get(new URL(src,page.url()).href);
             assert.equal(response.status(),200,src);
             assert.match(response.headers()['content-type'],src.includes('.jpg')?/^image\/jpeg/:/^image\/svg\+xml/,src);
-            await img.evaluate(el=>el.decode());
+            console.log('CHECK_IMAGE '+page.context().browser().browserType().name()+' '+page.viewportSize().width+' '+src);
+            try {
+              // Wait for the actual element's lazy request, not the separate API request.
+              await page.waitForFunction(selector=>{
+                const el=document.querySelector(selector);
+                return el && el.complete && el.naturalWidth>0 && el.naturalHeight>0;
+              },selector,{timeout:15000});
+              await img.evaluate(el=>el.decode());
+            } catch(error) {
+              console.error('IMAGE_LOAD_STATE '+JSON.stringify(await img.evaluate(el=>({src:el.getAttribute('src'),currentSrc:el.currentSrc,complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,loading:el.loading,rect:el.getBoundingClientRect().toJSON()}))));
+              throw error;
+            }
             return await img.evaluate(el=>{
               const b=el.getBoundingClientRect();
               return {naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,width:b.width,height:b.height,alt:el.alt,src:el.getAttribute('src')};
@@ -72,6 +83,7 @@ jobs:
                   const errors=[],requests=[];
                   page.on('pageerror',e=>errors.push(e.message));
                   page.on('request',r=>requests.push(r.url()));
+                  page.on('requestfailed',r=>console.error('REQUEST_FAILED '+r.url()+' '+r.failure()?.errorText));
                   await page.goto(base);
                   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
                   const records=[];
