@@ -1,21 +1,57 @@
-/* Entirely invented fixture data. No site, person, identifier, or series is copied from an operating plant. */
-(function(){'use strict';
- const intervals=[];
- for(let day=1;day<=28;day++)for(let slot=0;slot<48;slot++){
-  const date=`2026-09-${String(day).padStart(2,'0')}`,dow=new Date(date+'T12:00:00Z').getUTCDay();
-  const temperature=56+(day*7%29),working=dow!==0&&dow!==6&&slot>=12&&slot<36;
-  const kw=Math.round(150+(working?240:35)+(day*13+slot*17)%62+Math.max(0,temperature-68)*3);
-  intervals.push({date,dow,slot,temperature,kw,kwh:kw/2,working,weekend:dow===0||dow===6});
- }
- // An invented campus-wide fleet scenario; these rows are not scaled from company data.
- const fleetRows=[
-  [58,'Working',4,0,68],[74,'Idle',3,0,45],[43,'Working',7,0,72],[87,'Charging',5,0,34],
-  [62,'Working',6,0,61],[51,'Idle',9,0,48],[76,'Working',2,0,57],[47,'Charging',8,0,32],
-  [64,'Working',5,0,66],[39,'Idle',19,0,39],[81,'Working',3,0,59],[55,'Charging',4,1,28],
-  [67,'Working',7,0,64],[48,'Working',12,0,70],[71,'Idle',6,0,42],[53,'Charging',5,0,36],
-  [92,'Working',4,0,54],[46,'Idle',23,0,37],[59,'Working',3,1,62],[69,'Charging',9,0,41],
-  [44,'Working',5,0,73],[78,'Idle',8,0,50],[63,'Working',4,0,60],[52,'Charging',6,0,33]
- ];
- const trucks=fleetRows.map(([soc,state,age,errors,use],i)=>({id:`TRK-${String(i+1).padStart(2,'0')}`,battery:`BAT-DEMO-${String(i+1).padStart(2,'0')}`,soc,state,age,errors,use}));
- window.OPS_DATA=Object.freeze({intervals,trucks,disclosure:'This demonstration recreates the workflow structure, screen hierarchy, controls, and operating logic of an implemented Microsoft 365 solution. Employer branding, records, URLs, identifiers, drawings, and production data have been replaced with synthetic equivalents.'});
+/* Same-path recovery for superseded fictional workflows. No historical business logic. */
+(function () {
+  'use strict';
+  const routes = {
+    'service-intake': null, 'facility-leaks': 'admin', 'ehs-control': 'report',
+    'toolbox-talks': 'admin', 'electrical-analytics': null, 'forklift-fleet': null,
+    'ladder-inspection': 'demo', 'digital-kanban': 'kanban-console'
+  };
+  const match = location.pathname.match(/\/demos\/([a-z-]+)(?:\/(?:index\.html)?)?$/);
+  if (!match || !Object.prototype.hasOwnProperty.call(routes, match[1])) return;
+  const slug = match[1];
+  // Never take over a maintained native document, including accidental old script inclusion.
+  if (document.querySelector('script[src*="annex-entry.js"],script[src*="environmental-entry.js"],script[src*="learning-entry.js"],script[src*="electrical-entry.js"],script[src*="fleet-entry.js"],script[src*="ladder-entry.js"],script[src*="kanban-entry.js"]')) return;
+  if (document.getElementById('legacy-recovery-notice')) return;
+  const previous = document.querySelector('main');
+  if (!previous) return;
+  const legacyRoot = previous.querySelector('#system');
+  const standalone = slug === 'ladder-inspection' || slug === 'digital-kanban';
+  if (standalone ? !previous.querySelector('[data-canvas-app]') : !legacyRoot || document.body.dataset.system !== slug) return;
+  // A cached data script must not initialize a cached standalone engine after recovery.
+  if (slug === 'ladder-inspection') window.LADDER_DEMO_DATA = undefined;
+  if (slug === 'digital-kanban') window.DIGITAL_KANBAN_DATA = undefined;
+  // Cached shared engine exits when its original root is absent. Keep the old DOM
+  // inert and hidden rather than erase its input values or touch any saved journal.
+  if (legacyRoot) legacyRoot.id = 'legacy-retired-system';
+  if (previous.id === 'main') previous.id = 'legacy-retired-main';
+  const fragment = routes[slug];
+  if (fragment) {
+    const oldAnchor = previous.querySelector('#' + fragment);
+    if (oldAnchor) oldAnchor.id = 'legacy-retired-' + fragment;
+  }
+  previous.inert = true;
+  previous.hidden = true;
+  previous.style.setProperty('display', 'none', 'important');
+  const main = document.createElement('main');
+  main.id = 'main';
+  const notice = document.createElement('section');
+  notice.id = 'legacy-recovery-notice';
+  notice.setAttribute('aria-labelledby', 'legacy-recovery-title');
+  notice.style.cssText = 'max-width:48rem;margin:2rem auto;padding:1.25rem;line-height:1.6';
+  const heading = document.createElement('h1');
+  heading.id = 'legacy-recovery-title';
+  heading.textContent = 'This demonstration has been updated';
+  const explanation = document.createElement('p');
+  explanation.textContent = 'This older page is no longer supported. Its obsolete controls are inactive. Open the current independent teaching example to continue.';
+  const boundary = document.createElement('p');
+  boundary.textContent = 'Nothing has been submitted or transferred by this recovery notice. Reloading starts a new fictional session; any unsubmitted entries on this older page will not carry forward.';
+  const link = document.createElement('a');
+  if (fragment) link.id = fragment;
+  const target = new URL(location.href);
+  target.searchParams.set('portfolio-current', String(Date.now()));
+  link.href = target.href;
+  link.textContent = 'Open the current demonstration';
+  notice.append(heading, explanation, boundary, link);
+  main.append(notice);
+  previous.before(main);
 })();
