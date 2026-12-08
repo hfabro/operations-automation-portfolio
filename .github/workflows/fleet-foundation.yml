@@ -1,0 +1,21 @@
+name: Fleet native assurance
+on:
+  push:
+    branches: [diagnostics/fleet-foundation-20261208]
+    paths: ['.github/workflows/fleet-foundation.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and run native tests
+        run: |
+          test "$(git rev-parse HEAD^)" = "c7b94f9754bc70de626b21a06857f22429f8f375"
+          test "$(git rev-parse HEAD^^{tree})" = "aac9d056e3243412be6112f1e9b9a1f3457c9c93"
+          node --test tools/guided-experience/fleet-assurance.test.mjs
