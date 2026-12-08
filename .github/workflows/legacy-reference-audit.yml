@@ -1,0 +1,90 @@
+name: Exact production legacy reference audit
+on:
+  push:
+    branches: [audit/legacy-references-20261208]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c5bed8c2d2a2749736935be885a806d25f988c7c
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Scan exact accepted tree (paths and match categories only)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import subprocess, re, json
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          head=git('rev-parse','HEAD').decode().strip()
+          tree=git('rev-parse','HEAD^{tree}').decode().strip()
+          assert head=='c5bed8c2d2a2749736935be885a806d25f988c7c' and tree=='04a057b9516d57c54c445544ad9559afe34f7653', (head, tree)
+          targets={
+            'operations':['scripts/operations-systems.js','scripts/operations-data.js'],
+            'workflow':['scripts/workflow-recreations.js','scripts/workflow-contracts.js'],
+            'ladder':['demos/ladder-inspection/'+x for x in ('demo.js','demo-data.js','demo.css')],
+            'kanban':['demos/digital-kanban/'+x for x in ('demo.js','demo-data.js','demo.css')],
+            'shared-retain':['scripts/canvas-sim.js','scripts/demo-guide.js','assets/device-preview.css','assets/operations-systems.css'],
+            'visual-review':['assets/showcase/ladder.webp','assets/showcase/kanban.webp','assets/showcase/energy.webp','assets/showcase/telemetry.webp','assets/showcase/facilities.webp']
+          }
+          symbols={'operations':['OPS_DATA'],'workflow':['WORKFLOW_CONTRACTS','renderOpsLeaks','renderOpsTalks'],'ladder':['LADDER_DEMO_DATA'],'kanban':['DIGITAL_KANBAN_DATA']}
+          retired={x for k,v in targets.items() if k in ('operations','workflow','ladder','kanban') for x in v}
+          paths=git('ls-files','-z').decode().split('\0')
+          paths=[p for p in paths if p]
+          assert all(p in paths for v in targets.values() for p in v)
+          def role(path):
+              if path in retired: return 'retirement-group'
+              if path.endswith(('.md','.txt','.rst')): return 'documentation'
+              if path.startswith('.github/'): return 'workflow'
+              if path.startswith(('tools/bi-prototype/preview/','tools/aster-enterprise/')) and not re.search(r'\.test\.|/test-|browser\.',path): return 'canonical-or-tool'
+              if path.startswith('tools/'): return 'tool-or-validation'
+              return 'public-source'
+          print('BASE',head,tree)
+          for p in sorted(retired):
+              b=git('show','HEAD:'+p)
+              print('CANDIDATE',p,len(b),git('rev-parse','HEAD:'+p).decode().strip())
+          print('CANDIDATE_BYTES',sum(len(git('show','HEAD:'+p)) for p in retired))
+          scanned=0; binary=[]; hits={k:[] for k in targets}; provenance=[]
+          marker=re.compile(r'employer branding, records|workflow structure|screen hierarchy|implemented recreation|synthetic recreation|employer-specific elements replaced',re.I)
+          for path in paths:
+              data=Path(path).read_bytes()
+              if b'\x00' in data:
+                  binary.append(path); continue
+              try: text=data.decode('utf-8')
+              except UnicodeDecodeError:
+                  binary.append(path); continue
+              scanned+=1
+              for group, files in targets.items():
+                  found=[]
+                  for p in files:
+                      if p==path: continue
+                      q=PurePosixPath(p)
+                      if p in text:
+                          found.append(p+' [path]')
+                      elif group in ('ladder','kanban'):
+                          if q.name in text and PurePosixPath(path).parent==q.parent:
+                              found.append(p+' [same-directory name]')
+                          elif q.name in text and q.parent.name in text:
+                              found.append(p+' [scope/name co-occurrence]')
+                      elif q.name in text:
+                          found.append(p+' [basename]')
+                  for sym in symbols.get(group,[]):
+                      if re.search(r'\b'+re.escape(sym)+r'\b',text):
+                          found.append(sym+' [symbol]')
+                  if found: hits[group].append((path,role(path),found))
+              if marker.search(text): provenance.append((path,role(path)))
+          print('COVERAGE',json.dumps({'tracked':len(paths),'utf8_text':scanned,'binary_or_nonutf8':len(binary),'excluded_paths':binary},sort_keys=True))
+          for group,rows in hits.items():
+              print('GROUP',group,'FILES',len(rows))
+              for path,kind,found in rows:
+                  print('REF',group,kind,path,'; '.join(found))
+          for path,kind in provenance:
+              print('PROVENANCE_MARKER',kind,path)
+          print('LIMITS: literal references and conservative co-occurrences only; dynamic resolution, binary contents, semantic provenance, cache compatibility and private comparison require separate review.')
+          PY
