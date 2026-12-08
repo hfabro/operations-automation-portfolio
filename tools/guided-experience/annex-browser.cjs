@@ -16,7 +16,7 @@ async function ready(page,kind,hash=''){
 }
 async function audit(page){
  assert.ok(await page.locator('.annex-guide').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Guide must not horizontally overflow');
- if(!process.env.AXE_CORE_PATH)return;
+ assert.ok(process.env.AXE_CORE_PATH,'AXE_CORE_PATH required for annex accessibility acceptance');
  await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));
  const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
  assert.deepEqual(violations,[]);
