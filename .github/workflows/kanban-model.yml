@@ -1,0 +1,21 @@
+name: Independent Kanban model validation
+on:
+  push:
+    branches: [diagnostics/kanban-model-20261208]
+    paths: ['.github/workflows/kanban-model.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and native Kanban model
+        run: |
+          test "$(git rev-parse HEAD^)" = "4a195a9fc4996ebfa11fc15202bab3df32acebcd"
+          test "$(git rev-parse HEAD^^{tree})" = "dc8cdc1c635403d11498e82e453d7a47ff3947fa"
+          node --test tools/guided-experience/kanban-assurance.test.mjs
