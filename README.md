@@ -178,7 +178,7 @@ Public workflow examples (individual provenance is stated on each route) are ava
 - `/demos/electrical-analytics/`
 - `/demos/forklift-fleet/`
 
-The independently authored hub links to `/demos/service-intake/` and `/demos/facility-leaks/`: guided, route-local fictional annex cases, separate from the historical career case study and all enterprise journals. Their source of truth is `scripts/annex-workflows.mjs`; `scripts/annex-guide.mjs` and `scripts/annex-entry.js` implement the guided interface. Other workflow recreations retain their own stated scope. Supporting architecture and concept demonstrations remain available at:
+The independently authored hub links to `/demos/service-intake/` and `/demos/facility-leaks/`: guided, route-local fictional annex cases, separate from the historical career case study and all enterprise journals. Their source of truth is `scripts/annex-workflows.mjs`; `scripts/annex-guide.mjs` and `scripts/annex-entry.js` implement the guided interface. The independent environmental-control guide at `/demos/ehs-control/` uses `scripts/environmental-controls.mjs` as native evidence authority, `scripts/environmental-guide.mjs` for its interface, and an explicitly refreshed snapshot; it is separate from QA and annex records. Other workflow recreations retain their own stated scope. Supporting architecture and concept demonstrations remain available at:
 
 - `/demos/compliance-workflow/`
 - `/demos/cmms-lifecycle/`

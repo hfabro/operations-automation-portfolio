@@ -29,7 +29,13 @@ try {
       await page.keyboard.press('Tab');
       assert.equal(await page.locator('[data-tab="2"]').evaluate(el => el === document.activeElement), true, slug + ' next Tab');
     }
-    if (slug === 'ehs-control') await page.locator('[data-tab="2"]').click();
+    if(slug==='ehs-control'){
+      await page.locator('[data-ec-view="execution"]').click();
+      await page.locator('[data-ec-case="EC-FX-02"]').focus();await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#ec-heading').evaluate(el=>el===document.activeElement),true);
+      const evidence=page.locator('[value="sample-identity-confirmed"]');await evidence.focus();await page.keyboard.press('Space');assert.equal(await evidence.isChecked(),true);
+      await page.keyboard.press('Tab');assert.equal(await page.locator('[data-ec-prepare]').evaluate(el=>el===document.activeElement),true);continue;
+    }
     const filters = slug === 'electrical-analytics'
       ? [['#energy-meter', 'Support', '#energy-type']]
       : slug === 'forklift-fleet'

@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r5-qa']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r6-environmental']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   assert.equal(company.kind, 'fictional-manufacturer');
   assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
@@ -80,6 +80,9 @@ test('Version 1 reference identifiers, source authority, relationships and journ
   assert.ok(qa.authority.includes('demos/compliance-workflow/independent-fixture.js'));
   assert.ok(qa.authority.includes('demos/compliance-workflow/model.js'));
   assert.ok(!qa.authority.includes('demos/compliance-workflow/demo-data.js'));
+  assert.ok(qa.authority.includes('scripts/environmental-controls.mjs'));
+  assert.ok(!qa.authority.includes('scripts/operations-data.js'));
+  assert.ok(qa.scenarios.includes('Environmental control occurrences EC-FX-01 through EC-FX-03'));
   assert.equal(workflow.siteId, 'aster-enterprise:lakeside');
   assert.ok(workflow.steps.every(step => Object.hasOwn(catalog.levels, step.level)));
 });

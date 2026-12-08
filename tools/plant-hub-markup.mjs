@@ -42,7 +42,7 @@ const groups=[
       },
       {
         "title": "EHS compliance control",
-        "sub": "Requirements and evidence · existing workflow",
+        "sub": "Requirements and evidence · independent guide",
         "href": "../ehs-control/"
       },
       {
@@ -63,7 +63,7 @@ const groups=[
       },
       {
         "title": "Compliance management",
-        "sub": "Dated management snapshot · existing workflow",
+        "sub": "Dated management snapshot · independent guide",
         "href": "../ehs-control/#report"
       },
       {
