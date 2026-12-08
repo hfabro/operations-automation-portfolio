@@ -8,7 +8,7 @@
     { slug: "digital-kanban", short: "Supply Kanban", title: "Supply Kanban", category: "Independent guided example" },
     { slug: "toolbox-talks", short: "Toolbox Talks", title: "Toolbox Talks", category: "Independent guided example" },
     { slug: "ehs-control", short: "EHS Compliance Control", title: "EHS Compliance Control", category: "Independent guided example" },
-    { slug: "electrical-analytics", short: "Electrical Usage Analytics", title: "Electrical Usage Analytics", category: "Implemented recreation" },
+    { slug: "electrical-analytics", short: "Electrical Usage Analytics", title: "Electrical Usage Analytics", category: "Independent guided example" },
     { slug: "forklift-fleet", short: "Forklift Fleet & Battery", title: "Forklift Fleet & Battery", category: "Implemented recreation" },
     { slug: "cmms-lifecycle", short: "CMMS architecture", title: "CMMS Lifecycle Architecture", category: "Architecture concept" },
     { slug: "connected-operations", short: "Connected operations", title: "Connected Operations Concept", category: "Architecture concept" },

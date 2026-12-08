@@ -107,7 +107,7 @@ const demoRequirements = [
   ['property="og:url"', "Open Graph URL"],
   ['property="og:image"', "Open Graph image"],
   ["demo-series.css", "shared demo navigation styles"],
-  ['src="../../scripts/demo-series.js?v=20261208.kb1"', "current shared demo navigation script"]
+  ['src="../../scripts/demo-series.js?v=20261208.ea1"', "current shared demo navigation script"]
 ];
 
 for (const file of demoFiles) {
