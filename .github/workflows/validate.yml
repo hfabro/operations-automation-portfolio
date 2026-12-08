@@ -186,11 +186,12 @@ jobs:
           persist-credentials: false
       - name: Prepare pinned browser test tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify the maintained workflow contracts
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: node tools/run-regressions.mjs
 
   engines:
