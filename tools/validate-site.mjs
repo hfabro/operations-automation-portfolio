@@ -137,7 +137,7 @@ const expectedDemoOrder = [
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
-for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example'],['digital-kanban','Independent guided example'],['electrical-analytics','Independent guided example']]) {
+for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example'],['digital-kanban','Independent guided example'],['electrical-analytics','Independent guided example'],['forklift-fleet','Independent guided example']]) {
   const entry=demoSeriesText.split('\n').find(line=>line.includes('slug: "'+slug+'"'));
   if(!entry?.includes('category: "'+category+'"')) report(demoSeriesFile,'incorrect independent classification for '+slug);
 }
@@ -261,10 +261,9 @@ for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations
 const eaFile=join(root,"demos","electrical-analytics","index.html"),eaHtml=readFileSync(eaFile,"utf8");
 for(const signal of ["Independent guided teaching example","electrical-assurance-r1","not a mapped site","No report has been calculated","scripts/electrical-entry.js","data-ea-root","id=\"evidence\"","id=\"decision\"","No production connections"])if(!eaHtml.includes(signal))report(eaFile,"missing independent electrical contract: "+signal);
 for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations.js","scripts/operations-systems.js","Employer branding, records","type=\"file\""])if(eaHtml.includes(retired))report(eaFile,"retired electrical surface: "+retired);
-for(const slug of ["forklift-fleet"]){
- const file=join(root,"demos",slug,"index.html");
- if(!readFileSync(file,"utf8").includes("Employer branding, records, URLs, identifiers, drawings, and production data have been replaced")) report(file,"missing recreation disclosure");
-}
+const faFile=join(root,"demos","forklift-fleet","index.html"),faHtml=readFileSync(faFile,"utf8");
+for(const signal of ["Independent guided teaching example","fleet-assurance-r1","not a mapped site","No report has been calculated","scripts/fleet-entry.js","data-fa-root","id=\"readiness\"","id=\"pilot\"","No production connections"])if(!faHtml.includes(signal))report(faFile,"missing independent fleet contract: "+signal);
+for(const retired of ["scripts/operations-data.js","scripts/workflow-recreations.js","scripts/operations-systems.js","Employer branding, records","type=\"file\""])if(faHtml.includes(retired))report(faFile,"retired fleet surface: "+retired);
 
 const localPrivateIndicatorsFile=join(root,'references-private/identifier-denylist.txt');
 const localPrivateIndicators=existsSync(localPrivateIndicatorsFile)
