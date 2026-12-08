@@ -68,7 +68,7 @@ const groups=[
       },
       {
         "title": "Electrical usage",
-        "sub": "Energy and demand evidence · independent example",
+        "sub": "Coincident demand, coverage and modeled decisions · independent guide",
         "href": "../electrical-analytics/"
       },
       {
