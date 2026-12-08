@@ -89,6 +89,11 @@ jobs:
     name: Responsive behavior and accessibility
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
     steps:
       - name: Check out the exact revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,7 +104,7 @@ jobs:
       - name: Prepare pinned development-only auditors
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p.chromium.executablePath();if(!fs.existsSync(executable))throw Error('Pinned image Chromium missing: '+executable);console.log('Pinned Chromium ready: '+executable);"
 
       - name: Verify navigation, discovery, device modes, and responsive pages
         env:
@@ -188,6 +193,11 @@ jobs:
     name: Workflow state, identity, and record integrity
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
     steps:
       - name: Check out the exact revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -197,7 +207,7 @@ jobs:
       - name: Prepare pinned browser test tools
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p.chromium.executablePath();if(!fs.existsSync(executable))throw Error('Pinned image Chromium missing: '+executable);console.log('Pinned Chromium ready: '+executable);"
       - name: Verify the maintained workflow contracts
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
@@ -343,6 +353,11 @@ jobs:
     name: Connected BI contracts and purchasing journey
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
     steps:
       - name: Check out the exact revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -352,7 +367,8 @@ jobs:
       - name: Prepare pinned development-only auditors
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p.chromium.executablePath();if(!fs.existsSync(executable))throw Error('Pinned image Chromium missing: '+executable);console.log('Pinned Chromium ready: '+executable);"
+          python3 --version
       - name: Verify data contracts, costs, sorting and connected recovery
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

@@ -17,3 +17,7 @@ Current-half selected intervals can match exactly 14 days earlier by same weekda
 Native source/metric tests; guide and accessible chart/table; canonical generator and route metadata; preserve all nonmigrated shared energy/fleet assets and historical career facts. Replace legacy heatmap/weather and engine assertions with native counterparts, explicitly test observed zero, missing/flat cells, filter intersections, exact comparisons and evidence download; ensure focus not stolen by deferred callbacks (PR #74). Three browser engines/four widths, retained cache and exact owner authorization before release. No physical meter, tariff, field performance or employer-system comparison claims. No production change from this checkpoint.
 
 Checkpoint: independent native model and guide validation passed; generated route, directory and catalog integrated on candidate branch. Browser, download and returning-cache acceptance pending.
+
+## Hosted acceptance infrastructure correction
+
+Initial run 48094262508 and cache 48094407179 had setup cancellations while fetching Ubuntu browser dependencies, not application assertion failures. Reuse the existing digest-pinned Playwright Noble image already used by Firefox/WebKit compatibility for the three Chromium jobs; preserve all test commands, npm versions, exact revision and six-gate requirement. Verify Chromium executable and package version; BI explicitly verifies Python 3 availability. Exact-parent cache rehearsal uses the same image. No acceptance exception. Retain initial run evidence. Revalidate resulting candidate.
