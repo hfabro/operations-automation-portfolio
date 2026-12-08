@@ -1,0 +1,19 @@
+/* Independent fleet guide only. */
+.fleet-assurance{min-width:0;overflow-wrap:anywhere}
+.fleet-assurance .fa-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-items:end;gap:10px;padding:12px;border:1px solid var(--annex-line);border-radius:8px;margin:0 0 1rem}
+.fleet-assurance .fa-filters label{min-width:0;display:flex;flex-direction:column;gap:.3rem;font-size:.875rem;font-weight:600}
+.fleet-assurance select,.fleet-assurance input[type=number]{width:100%;min-width:0;max-width:100%;min-height:44px;padding:.5rem;color:var(--annex-fg);background:var(--annex-bg);border:1px solid var(--annex-line);border-radius:7px;font:inherit}
+.fleet-assurance .fa-report{padding:clamp(4px,1vw,14px);min-width:0}
+.fleet-assurance .fa-boundary{font-weight:600;font-size:.875rem;color:var(--annex-muted);font-variant-numeric:tabular-nums}
+.fleet-assurance .ops-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr))}
+.fleet-assurance .ops-kpi strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fleet-assurance .ops-card{margin:1rem 0;min-width:0}
+.fleet-assurance .ops-table-wrap{max-width:100%;overflow:auto}
+.fleet-assurance .fa-chart{width:100%;height:auto;display:block}
+.fleet-assurance .fa-base{stroke:#69717c;stroke-width:2.5;stroke-dasharray:2 4}
+.fleet-assurance .fa-immediate{stroke:#246c83;stroke-width:3}
+.fleet-assurance .fa-staggered{stroke:#985329;stroke-width:3;stroke-dasharray:7 4}
+.fleet-assurance .fa-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.82rem}
+.fleet-assurance .fa-json{max-width:100%;max-height:25rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--annex-line);padding:12px}
+.fleet-assurance [aria-invalid=true]{border-color:#9a3827}
+@media(max-width:480px){.fleet-assurance .ops-bar-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}.fleet-assurance .ops-bar-track{grid-column:1/-1;grid-row:2}.fleet-assurance .ops-bar-row strong{text-align:right}}
