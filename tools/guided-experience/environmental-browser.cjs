@@ -5,7 +5,7 @@ const storage=p=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Obj
 const click=(p,x)=>p.locator('[data-ec-'+x+']').click();
 const status=p=>p.locator('#ec-heading').innerText();
 const choose=async(p,v)=>{await p.locator('[value="'+v+'"]').check();await click(p,'prepare');await click(p,'confirm')};
-const audit=async p=>{if(!process.env.AXE_CORE_PATH)throw Error('AXE_CORE_PATH required');await p.addScriptTag({path:process.env.AXE_CORE_PATH});const result=await p.evaluate(async()=>await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[])};
+const audit=async p=>{assert.ok(await p.locator('.annex-guide').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Guide must not horizontally overflow');assert.ok(process.env.AXE_CORE_PATH,'AXE_CORE_PATH required');await p.evaluate(await require('node:fs/promises').readFile(process.env.AXE_CORE_PATH,'utf8'));const result=await p.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[])};
 (async()=>{
  const server=process.env.SITE_URL?null:spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});
  let browser;try{
@@ -16,9 +16,9 @@ const audit=async p=>{if(!process.env.AXE_CORE_PATH)throw Error('AXE_CORE_PATH r
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<768,reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(route+'#report');await p.locator('[data-ec-mounted=true]').waitFor();const before=await storage(p),fragment=await p.locator('#report').elementHandle();
   assert.equal(await p.locator(':target').getAttribute('id'),'report');assert.equal(await p.locator('#report').evaluate(e=>document.activeElement===e),true);
-  await audit(p);await p.locator('#execution').click();await click(p,'prepare');assert.match(await p.locator('#ops-live').innerText(),/Select an eligible/);
+  await audit(p);await p.locator('#execution').click();await audit(p);await click(p,'prepare');assert.match(await p.locator('#ops-live').innerText(),/Select an eligible/);
   await p.locator('[value="return-marker-missing"]').check();await p.locator('[data-ec-case="EC-FX-02"]').click();await p.locator('[value="sample-identity-confirmed"]').check();await p.locator('[data-ec-case="EC-FX-01"]').click();assert.equal(await p.locator('[value="return-marker-missing"]').isChecked(),true);
-  await click(p,'prepare');await click(p,'cancel');assert.equal(await p.locator('[value="return-marker-missing"]').isChecked(),true);
+  await click(p,'prepare');await audit(p);await click(p,'cancel');assert.equal(await p.locator('[value="return-marker-missing"]').isChecked(),true);
   await choose(p,'return-marker-missing');assert.equal(await status(p),'Correction required');await choose(p,'return-marker-restored');assert.match(await p.locator('.annex-record').innerText(),/Open · acceptance required/);
   await choose(p,'return-for-correction');assert.equal(await status(p),'Correction required');await choose(p,'return-marker-restored');await choose(p,'accept-evidence');assert.equal(await status(p),'Verified complete');
   await p.locator('#report').click();assert.match(await p.locator('[data-ec-freshness]').innerText(),/Stale/);assert.equal(await p.locator('.ops-kpi').nth(1).locator('strong').innerText(),'1');await click(p,'refresh');assert.equal(await p.locator('.ops-kpi').nth(1).locator('strong').innerText(),'2');assert.match(await p.locator('[data-ec-freshness]').innerText(),/Current/);
