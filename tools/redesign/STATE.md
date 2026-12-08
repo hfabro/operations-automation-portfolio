@@ -2,6 +2,25 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #71, independent bilingual awareness learning and evidence assurance. Owner authorized exact candidate December 8, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `db08c186b018ca9e373d6ff3e340ba182f38be3e` |
+| Validated integration | `f81d676c6194747970cd6de7632295da67a67ee0` |
+| Production merge | `f0fc7476bc08b566cba7605e8beab8b0b950a786` |
+| Accepted candidate and deployed tree | `a11f8a2f1053309717af62af96d5a16e9067669d` |
+| Immediate rollback (first parent) | PR #70 `1e3b7bc61e8e7866305b411b3fddb5df596c0cd6` |
+| Rollback tree | `6a8daca15a5fc12de9daa3cee2cab307c0f5d232` |
+
+[Release closeout](https://github.com/hfabro/operations-automation-portfolio/pull/71#issuecomment-7516005743) · [Authorization and preflight](https://github.com/hfabro/operations-automation-portfolio/pull/71#issuecomment-7515418466) · [Premerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48046762469) · [Returning-cache rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48046887360) · [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48049794212) · [Postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48049795439) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48049989610).
+
+All six premerge and postmerge jobs and exact-parent retained-cache rehearsal passed; 15 learning native test groups and three engines at four widths passed. Guarded merge verified both parents and accepted tree. Pages all three jobs successful. Initial live diagnostic branch trigger retained predecessor date and did not run; corrected isolated exact-parent diagnostic 4cf0ed2702a5a61398d32d87a798d7a475367afa on diagnostics/learning-live-corrected-20261208, no production changes or relaxed assertions. Live job 147420942363 confirmed protected main and exact Pages build, 40 decoded response byte matches before and after tests (23 changed,17 retained), identical learning and environmental browser replay source hashes. Live Chromium learning, environmental and annex journeys at 320/390/768/1440, accessibility screening, contextual focus/history, confirmation, bilingual drafts, score, refresh, restart and storage isolation passed. Annex local preview-only source exclusion reported as public HTTP 200, not a confidentiality control. No automated acceptance exception. Manual consolidated owner mentions posted on release-readiness and closeout; actual mobile delivery unverified; automated notification workflow not implemented.
+
+Next increment: independently authored ladder asset assurance, preserve route, provenance and separate native authority; read existing contracts and maintain applicable identity, lifecycle, evidence, recovery and export controls. No new production changes without exact owner authorization. Remaining limitations: fresh manual visual benchmark, independent linguistic review, physical devices/native AT, field performance, private-system comparison/legal clearance, independent human review and M4 off-device recovery remain outstanding. No Codex/Work use.
+
+## Prior accepted checkpoint — PR #70
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #70, independently authored environmental-control evidence and reporting guide. Owner authorized exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
