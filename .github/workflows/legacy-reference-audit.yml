@@ -1,4 +1,4 @@
-name: Exact production legacy reference audit
+name: Exact production retirement and cache boundary audit
 on:
   push:
     branches: [audit/legacy-references-20261208]
@@ -11,8 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c5bed8c2d2a2749736935be885a806d25f988c7c
-          fetch-depth: 1
+          ref: b7fa7194fb6e06295beb5d57275b91d5d2d7baae
+          fetch-depth: 0
           persist-credentials: false
       - name: Scan exact accepted tree (paths and match categories only)
         shell: bash
@@ -24,17 +24,17 @@ jobs:
               return subprocess.check_output(['git', *args])
           head=git('rev-parse','HEAD').decode().strip()
           tree=git('rev-parse','HEAD^{tree}').decode().strip()
-          assert head=='c5bed8c2d2a2749736935be885a806d25f988c7c' and tree=='04a057b9516d57c54c445544ad9559afe34f7653', (head, tree)
+          assert head=='b7fa7194fb6e06295beb5d57275b91d5d2d7baae' and tree=='8d0fc1a022b2e5e2ec0becbab6cebde979bfeb80', (head, tree)
           targets={
             'operations':['scripts/operations-systems.js','scripts/operations-data.js'],
             'workflow':['scripts/workflow-recreations.js','scripts/workflow-contracts.js'],
             'ladder':['demos/ladder-inspection/'+x for x in ('demo.js','demo-data.js','demo.css')],
             'kanban':['demos/digital-kanban/'+x for x in ('demo.js','demo-data.js','demo.css')],
             'shared-retain':['scripts/canvas-sim.js','scripts/demo-guide.js','assets/device-preview.css','assets/operations-systems.css'],
-            'visual-review':['assets/showcase/ladder.webp','assets/showcase/kanban.webp','assets/showcase/energy.webp','assets/showcase/telemetry.webp','assets/showcase/facilities.webp']
+            'visual-retirement':['assets/showcase/ladder.webp','assets/showcase/kanban.webp','assets/showcase/energy.webp','assets/showcase/aster-works.webp','assets/showcase/facilities.webp']
           }
           symbols={'operations':['OPS_DATA'],'workflow':['WORKFLOW_CONTRACTS','renderOpsLeaks','renderOpsTalks'],'ladder':['LADDER_DEMO_DATA'],'kanban':['DIGITAL_KANBAN_DATA']}
-          retired={x for k,v in targets.items() if k in ('operations','workflow','ladder','kanban') for x in v}
+          retired={x for k,v in targets.items() if k in ('operations','workflow','ladder','kanban','visual-retirement') for x in v}
           paths=git('ls-files','-z').decode().split('\0')
           paths=[p for p in paths if p]
           assert all(p in paths for v in targets.values() for p in v)
@@ -87,4 +87,43 @@ jobs:
           for path,kind in provenance:
               print('PROVENANCE_MARKER',kind,path)
           print('LIMITS: literal references and conservative co-occurrences only; dynamic resolution, binary contents, semantic provenance, cache compatibility and private comparison require separate review.')
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote
+          from urllib.request import Request, urlopen
+          import posixpath
+          assert git('rev-parse','HEAD^1').decode().strip()=='62422800542f895170a6573126102f21f80777eb'
+          class References(HTMLParser):
+              def __init__(self, path):
+                  super().__init__(); self.path=path; self.hits=set()
+              def handle_starttag(self, tag, attrs):
+                  for key,value in attrs:
+                      if key not in ('src','href','poster','data-src') or not value: continue
+                      u=urlsplit(value)
+                      if u.scheme or u.netloc or not u.path: continue
+                      p=unquote(u.path)
+                      if p.startswith('/operations-automation-portfolio/'):
+                          p=p[len('/operations-automation-portfolio/'):]
+                      elif p.startswith('/'): p=p.lstrip('/')
+                      else: p=posixpath.normpath(posixpath.join(posixpath.dirname(self.path),p))
+                      if p in retired: self.hits.add(p)
+          historical='04fbaa9a5edcac832b523b92b86d8ad1e3ec617f'
+          for revision in [head,'62422800542f895170a6573126102f21f80777eb',historical]:
+              files=git('ls-tree','-r','--name-only',revision).decode().splitlines()
+              checked=0; edges=[]
+              for p in files:
+                  if not p.endswith('.html') or p.startswith('tools/'): continue
+                  html=git('show',revision+':'+p).decode('utf-8')
+                  parser=References(p);parser.feed(html);checked+=1
+                  for target in sorted(parser.hits):edges.append((p,target))
+              print('HTML_EDGES',revision,'pages',checked,'edges',len(edges))
+              for source,target in edges:print('HTML_EDGE',revision,source,target)
+          # Current production headers are sampled, not a universal cache-expiry guarantee.
+          origin='https://hfabro.github.io/operations-automation-portfolio/'
+          for p in ['index.html','work/index.html','demos/ladder-inspection/index.html','demos/digital-kanban/index.html','demos/facility-leaks/index.html','scripts/operations-systems.js','assets/showcase/aster-works.webp','assets/showcase/ladder.webp']:
+              with urlopen(Request(origin+p,headers={'User-Agent':'Portfolio-retirement-audit'}),timeout=20) as res:
+                  data=res.read()
+                  expected=git('show',head+':'+p)
+                  assert res.status==200 and data==expected,p
+                  print('CACHE_HEADER',p,json.dumps({k:res.headers.get(k) for k in ['Cache-Control','Age','Expires','ETag','Last-Modified']},sort_keys=True))
+          print('RETIREMENT_LIMITS: Current and immediate-parent HTML coverage plus one historical checkpoint. Literal dependency scan is not proof of all dynamic or old cached references. HTTP headers do not establish the lifetime of open tabs, saved pages or offline copies.')
           PY
