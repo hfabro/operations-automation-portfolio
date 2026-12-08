@@ -2,6 +2,25 @@
 
 ## Current state
 
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #70, independently authored environmental-control evidence and reporting guide. Owner authorized exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+
+| Record | Exact identity |
+| --- | --- |
+| Authorized candidate | `2e51130607f4f46800a930d81a7db74982fabc70` |
+| Validated integration | `f757a972127c7a8dc412525a1de7b50319117825` |
+| Production merge | `1e3b7bc61e8e7866305b411b3fddb5df596c0cd6` |
+| Accepted candidate and deployed tree | `6a8daca15a5fc12de9daa3cee2cab307c0f5d232` |
+| Immediate rollback (first parent) | PR #69 `93049929efcc9e273edbae03ab9c3ecec09e4fc9` |
+| Rollback tree | `d5e1805a870567ac47f04fc13e2aacfa2750a02f` |
+
+[Release closeout](https://github.com/hfabro/operations-automation-portfolio/pull/70#issuecomment-7505937728) · [Authorization and final preflight](https://github.com/hfabro/operations-automation-portfolio/pull/70#issuecomment-7505668016) · [Six premerge jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47982737373) · [Returning-cache regression](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47984740124) · [Pages deployment](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47985031678) · [Post-merge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47985032898) · [Live acceptance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47985107787).
+
+All six premerge and postmerge jobs and exact-parent retained-cache rehearsal passed. Initial cache probe's directory label omitted the canonical trailing arrow; corrected diagnostic only, no candidate change or acceptance waiver. Native environmental model and guide sixteen test groups passed, three engines and four widths passed. Guarded merge verified both parents and accepted tree. Pages all three jobs successful. Isolated deployed diagnostic 5b06a1ec44713be9651026a9a6ee6f77952c6dce on diagnostics/environmental-live-20261207. Live job 147203527161 confirmed protected main and exact Pages build, 37 decoded response byte matches before and after browser tests (23 changed public application files,14 retained). Environmental source hash identical to replay, annex public transport adaptation retains workflow assertions; public test-source HTTP 200 explicitly distinguished from local preview allowlist. Live Chromium environmental and annex workflows at 320/390/768/1440, accessibility screens, no-script and blocked module recovery, contextual navigation, snapshot refresh, drafts, scoped restart, and storage isolation passed. No automated acceptance exception.
+
+Next increment: independent Toolbox Talks and learning-assurance guide, preserve /demos/toolbox-talks/ and #admin, truthful legacy career attribution and independent environmental/QA/annex boundaries. Use tools/guided-experience/LEGACY-INDEPENDENCE.md and verified native model-first, scoped restart and persistent parsed fragment approach. Do not relabel unchanged legacy routes as independent. No new production changes without exact owner authorization. Remaining limitations: fresh manual benchmark comparison, physical devices/native AT, field performance, independent human review, private employer comparison and legal clearance unverified; M4 independent off-device recovery outstanding. No Codex/Work use.
+
+## Prior accepted checkpoint — PR #69
+
 **PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION AUTOMATED ACCEPTANCE** — PR #69, independent operating directory, service intake and condition-response guides. Owner authorized exact candidate December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
