@@ -15,3 +15,7 @@ Resolve exact tag and permitted slots. A direct route admits one item; storefron
 Native model and tests; guided requester/restocker interface and committed evidence; route and metadata/catalog; existing regression replacement including focus, cancel, invalid/failed confirmation, queue/identity, mobile and direct/storefront paths; browser download and three engines; retained-cache rehearsal; release only after exact owner approval. No claim of live UI acceptance before testing. Draft reset must preserve committed stock and other route journals. Reload resets teaching session and must disclose that boundary.
 
 Checkpoint: independent model and guide native validation passed; public route and discovery integrated on candidate branch. Full browser and returning-cache acceptance pending.
+
+## Post-release correction (PR #73)
+
+Postmerge workflow run 48079705534, job 147524088262 failed the keyboard transfer heading assertion in `tools/test-toolbox-kanban.mjs:34`; prior candidate and live journey passed. Deferred contextual navigation can race subsequent keyboard focus. Preserve synchronous contextual navigation and guard its deferred frame against focus moved to another element or disabled navigation. Test explicitly deferred real callback before and after keyboard request entry, at all four widths and three engines. Native inventory model and committed evidence format unchanged. Revalidate exact corrected candidate; do not treat prior release as completely accepted before correction or authorized recovery.
