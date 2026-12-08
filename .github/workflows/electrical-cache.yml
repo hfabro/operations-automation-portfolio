@@ -1,0 +1,31 @@
+name: Electrical returning-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/electrical-cache-pinned-20261208]
+    paths: ['.github/workflows/electrical-cache.yml','tools/guided-experience/electrical-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and install pinned browser
+        run: |
+          test "$(git rev-parse HEAD^)" = "bca824dbdaab35db3953a9a4c2ab9484337d4cae"
+          test "$(git rev-parse HEAD^^{tree})" = "8ab380037c1738441ef48f17a4910885d823026a"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');if(!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium missing');"
+      - name: Exercise exact predecessor and candidate with retained cache
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/electrical-cache-probe.cjs
