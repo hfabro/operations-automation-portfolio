@@ -1,0 +1,21 @@
+name: Independent learning model validation
+on:
+  push:
+    branches: [diagnostics/learning-model-20261207]
+    paths: ['.github/workflows/learning-model.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and native learning model
+        run: |
+          test "$(git rev-parse HEAD^)" = "8cea2076b0817a93a29469ab3c9c5fd46857d1e4"
+          test "$(git rev-parse HEAD^^{tree})" = "e740fc951a3372c2807c82754d2ed393f0e0a2f6"
+          node --test tools/guided-experience/learning-assurance.test.mjs
