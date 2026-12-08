@@ -1,52 +1,57 @@
+/* Same-path recovery for superseded fictional workflows. No historical business logic. */
 (function () {
- 'use strict';
- window.renderOpsLeaks=function(c){
-  const {root,esc,heading,tabs,wireTabs,action,select,kpis,message,focusTitle,bindEntryView}=c;
-  const cells=window.WORKFLOW_CONTRACTS.cells;
-  let view=location.hash==='#admin'?1:0,screen='location',cell='',selected=0,seq=3;
-  let draft={area:'',type:'',description:'',hazard:false,photo:false};
-  const responseDrafts=new Map();
-  const requiredSelect=(label,id,placeholder,choices)=>`<label>${label}<select id="${id}" required><option value="">${placeholder}</option>${choices.map(value=>`<option value="${value}">${value}</option>`).join('')}</select></label>`;
-  const reports=[{id:'LEAK-DEMO-01',cell:'B2',area:'Utilities',type:'Water',description:'Small drip at fictional overhead fitting.',hazard:true,state:'Open',note:'',photo:true},{id:'LEAK-DEMO-02',cell:'C3',area:'Stores',type:'Roof',description:'Damp patch after synthetic rain event.',hazard:false,state:'Assigned',note:'Assigned to Demo Facilities Coordinator.',photo:false}];
-  function plan(admin){return `<div class="ops-plan"><div class="spatial-plan" data-spatial-overlay><svg viewBox="0 0 600 360" role="img" aria-label="Independently invented L-shaped campus schematic"><path class="wall" d="M30 30H570V215H415V330H30Z M30 120H210V330 M210 30V120H415V215 M415 30V215 M210 215H415"/><path class="detail" d="M52 52H115V90H52ZM133 52H189V90H133ZM242 57H294V92H242ZM319 57H372V92H319ZM245 145H287V186H245ZM318 145H362V186H318ZM450 60H533V92H450ZM450 127H533V164H450ZM50 170H84V265H50ZM110 170H145V265H110ZM251 247H295V292H251ZM328 247H372V292H328Z"/><text x="45" y="111">RECEIVING</text><text x="232" y="115">ASSEMBLY</text><text x="438" y="194">UTILITIES</text><text x="58" y="308">STORES</text><text x="244" y="318">SUPPORT</text></svg>${admin?reports.map((r,i)=>{const p=cells.find(g=>g.id===r.cell);return r.state==='Closed'?'':`<button class="report-pin ${r.hazard?'hazard':''}" data-report="${i}" aria-label="Select ${r.id}, grid ${r.cell}, ${r.hazard?'hazard, ':''}${r.state}" aria-pressed="${selected===i}" style="left:${(p.x+p.width/2)/6}%;top:${(p.y+p.height/2)/3.6}%">${r.hazard?'!':i+1}<span>${r.cell}</span></button>`;}).join(''):cells.map(g=>`<button class="spatial-cell" data-cell="${g.id}" aria-label="Select reporting grid ${g.id}" aria-pressed="${cell===g.id}" style="left:${g.x/6}%;top:${g.y/3.6}%;width:${g.width/6}%;height:${g.height/3.6}%"><span>${g.id}</span></button>`).join('')}</div><p class="ops-caption">Fictional plan · schematic only · not to scale${admin?' · ! hazard · outlined marker selected · closed reports retained in history, not on the open map':''}</p></div>`;}
-  function render(){root.dataset.view=view;const r=reports[selected];root.innerHTML=heading('Facility Leak Management','Employee reporting / Facilities response')+tabs(['Report a leak','Facilities queue'],view,1)+`<div class="ops-pad">${view===0?(screen==='location'?`<section class="ops-card"><h2>Report a Facility Leak</h2><p>1. Select location directly on the drawing.</p>${plan(false)}<p id="cell-status" role="status">${cell?'Selected grid: '+cell:'Choose a reporting cell.'}</p>${action('Continue','continue',true)}</section>`:`<section class="ops-card"><h2>Leak Details</h2><p>2. Selected grid: <strong>${cell}</strong></p>${action('Back / Change Location','change-location')}<form id="leak-form">${requiredSelect('General Area *','leak-area','Select an area',['Receiving','Assembly','Stores','Support','Utilities','Other'])}${requiredSelect('Leak type *','leak-type','Select a leak type',['Water','Roof','Process / Utility','Condensation','Other'])}<label>Description *<textarea name="description" required minlength="10" maxlength="400" rows="3">${esc(draft.description)}</textarea></label><label class="hazard-switch"><input role="switch" type="checkbox" name="hazard" ${draft.hazard?'checked':''}>Immediate safety hazard</label><p id="hazard-state" class="ops-notice ${draft.hazard?'ops-hazard':''}">${draft.hazard?'URGENT · ':''}Use the site’s immediate safety response for an urgent hazard. This form does not replace emergency reporting.</p><div class="photo-control">${draft.photo?`<span class="ops-badge">leak-photo-demo.jpg</span>${action('Remove photo','remove-photo')}`:action('Add photo','add-photo')}<p class="ops-caption">Synthetic attachment only. No file picker, upload or storage.</p></div><button type="submit" class="primary">Submit report</button></form></section>`):`${kpis([['Open',reports.filter(x=>x.state!=='Closed').length],['Hazards',reports.filter(x=>x.hazard&&x.state!=='Closed').length],['Closed',reports.filter(x=>x.state==='Closed').length]])}<h2>Open Facility Leaks</h2>${plan(true)}<div class="ops-columns"><section class="ops-queue" aria-label="Reports and retained history"><h3>Active reports</h3>${reports.map((x,i)=>({x,i})).filter(({x})=>x.state!=='Closed').map(({x,i})=>`<button data-report="${i}" aria-pressed="${i===selected}"><strong>${x.id} · ${esc(x.area)}</strong><span class="ops-badge ${x.hazard?'ops-hazard':''}">${x.hazard?'Hazard · ':''}${x.state}</span><small>Grid ${x.cell} · ${x.type}</small></button>`).join('')}<details ${r.state==='Closed'?'open':''}><summary>Closed / History (${reports.filter(x=>x.state==='Closed').length})</summary>${reports.map((x,i)=>({x,i})).filter(({x})=>x.state==='Closed').map(({x,i})=>`<button data-report="${i}" aria-pressed="${i===selected}"><strong>${x.id} · ${esc(x.area)}</strong><span class="ops-badge ${x.hazard?'ops-hazard':''}">${x.hazard?'Hazard · ':''}${x.state}</span><small>Grid ${x.cell} · ${x.type}</small></button>`).join('')}</details></section><section class="ops-card"><h3 id="report-detail-title" tabindex="-1">${r.id}</h3><p>Selected grid: <strong>${r.cell}</strong></p><p>${esc(r.description)}</p><p>Attachment: ${r.photo?'leak-photo-demo.jpg (synthetic)':'None'}</p><p>State: <strong>${r.state}</strong></p><p>${esc(r.note)}</p>${r.state==='Closed'?'<p class="ops-notice ops-success">Verified closure recorded. Original report and response history retained.</p>':`<label>Response / verification note<textarea id="response-note" maxlength="400">${esc(responseDrafts.get(r.id)||'')}</textarea></label><div class="ops-actions">${r.state==='Open'?action('Assign to facilities','assign',true):r.state==='Assigned'?action('Record repair complete','repair',true):action('Verify and close','close',true)}</div>`}</section></div>`}</div>`;
-   wireTabs(i=>{saveDraft();view=i;render();focusTitle();});
-   root.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{cell=b.dataset.cell;root.querySelectorAll('[data-cell]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cell===cell)));root.querySelector('#cell-status').textContent='Selected grid: '+cell;});
-   root.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{selected=+b.dataset.report;render();const detail=root.querySelector('#report-detail-title');if(detail)detail.focus({preventScroll:true});});
-   const cont=root.querySelector('#continue');if(cont)cont.onclick=()=>{if(!cell){message('Select a reporting grid first.');return;}screen='details';render();root.querySelector('#leak-area').focus();};
-   const back=root.querySelector('#change-location');if(back)back.onclick=()=>{saveDraft();screen='location';render();root.querySelector(`[data-cell="${cell}"]`).focus();};
-   const form=root.querySelector('#leak-form');if(form){root.querySelector('#leak-area').value=draft.area;root.querySelector('#leak-type').value=draft.type;form.oninput=saveDraft;form.onchange=()=>{saveDraft();const h=root.querySelector('#hazard-state');h.classList.toggle('ops-hazard',draft.hazard);h.textContent=(draft.hazard?'URGENT · ':'')+'Use the site’s immediate safety response for an urgent hazard. This form does not replace emergency reporting.';};form.onsubmit=e=>{e.preventDefault();saveDraft();if(draft.description.trim().length<10){message('Enter a meaningful description of at least 10 characters.');return;}reports.unshift({...draft,id:'LEAK-DEMO-'+String(seq++).padStart(2,'0'),cell,state:'Open',note:'Submitted by Demo Reporter. '});selected=0;view=1;screen='location';cell='';draft={area:'',type:'',description:'',hazard:false,photo:false};render();message('Report created in the Facilities queue.');focusTitle();};}
-   ['add-photo','remove-photo'].forEach(id=>{const b=root.querySelector('#'+id);if(b)b.onclick=()=>{saveDraft();draft.photo=id==='add-photo';render();root.querySelector('#'+(draft.photo?'remove-photo':'add-photo')).focus();};});
-   const response=root.querySelector('#response-note');if(response)response.oninput=()=>responseDrafts.set(r.id,response.value);
-   ['assign','repair','close'].forEach(id=>{const b=root.querySelector('#'+id);if(b)b.onclick=()=>{const note=root.querySelector('#response-note').value.trim();if(note.length<10){message('Enter a meaningful note of at least 10 characters before changing state.');return;}r.state={assign:'Assigned',repair:'Awaiting verification',close:'Closed'}[id];r.note+=r.state+' · Demo Facilities Coordinator: '+note+' ';responseDrafts.delete(r.id);render();const next=root.querySelector(id==='close'?'#report-detail-title':'#response-note');if(next)next.focus({preventScroll:true});message('Recorded: '+r.state+'.');};});
+  'use strict';
+  const routes = {
+    'service-intake': null, 'facility-leaks': 'admin', 'ehs-control': 'report',
+    'toolbox-talks': 'admin', 'electrical-analytics': null, 'forklift-fleet': null,
+    'ladder-inspection': 'demo', 'digital-kanban': 'kanban-console'
+  };
+  const match = location.pathname.match(/\/demos\/([a-z-]+)(?:\/(?:index\.html)?)?$/);
+  if (!match || !Object.prototype.hasOwnProperty.call(routes, match[1])) return;
+  const slug = match[1];
+  // Never take over a maintained native document, including accidental old script inclusion.
+  if (document.querySelector('script[src*="annex-entry.js"],script[src*="environmental-entry.js"],script[src*="learning-entry.js"],script[src*="electrical-entry.js"],script[src*="fleet-entry.js"],script[src*="ladder-entry.js"],script[src*="kanban-entry.js"]')) return;
+  if (document.getElementById('legacy-recovery-notice')) return;
+  const previous = document.querySelector('main');
+  if (!previous) return;
+  const legacyRoot = previous.querySelector('#system');
+  const standalone = slug === 'ladder-inspection' || slug === 'digital-kanban';
+  if (standalone ? !previous.querySelector('[data-canvas-app]') : !legacyRoot || document.body.dataset.system !== slug) return;
+  // A cached data script must not initialize a cached standalone engine after recovery.
+  if (slug === 'ladder-inspection') window.LADDER_DEMO_DATA = undefined;
+  if (slug === 'digital-kanban') window.DIGITAL_KANBAN_DATA = undefined;
+  // Cached shared engine exits when its original root is absent. Keep the old DOM
+  // inert and hidden rather than erase its input values or touch any saved journal.
+  if (legacyRoot) legacyRoot.id = 'legacy-retired-system';
+  if (previous.id === 'main') previous.id = 'legacy-retired-main';
+  const fragment = routes[slug];
+  if (fragment) {
+    const oldAnchor = previous.querySelector('#' + fragment);
+    if (oldAnchor) oldAnchor.id = 'legacy-retired-' + fragment;
   }
-  function saveDraft(){const f=root.querySelector('#leak-form');if(f){draft.area=root.querySelector('#leak-area').value;draft.type=root.querySelector('#leak-type').value;draft.description=f.elements.description.value;draft.hazard=f.elements.hazard.checked;}}
-  render();
-  bindEntryView(open=>{saveDraft();view=open?1:0;render();});
- };
- window.renderOpsTalks=function(c){
-  const {root,esc,heading,tabs,wireTabs,action,select,kpis,table,message,bindEntryView}=c,C=window.WORKFLOW_CONTRACTS;
-  let view=location.hash==='#admin'?1:0,topic=0,dept='All',refreshed=false;
-  const states=C.topics.map(()=>C.freshTopic());
-  function focusTalk(selector){const target=root.querySelector(selector);if(target){if(!target.matches('button,input,select,textarea,a[href]'))target.tabIndex=-1;target.focus({preventScroll:true});}}
-  function records(){return C.topics.flatMap((t,i)=>[
-   {learner:'Demo Learner 01',department:'Operations',topic:i,...states[i]},
-   {learner:'Demo Learner 02',department:'Operations',topic:i,complete:true,attempts:1,score:80,language:'en'},
-   {learner:'Demo Learner 03',department:'Facilities',topic:i,complete:true,attempts:1,score:100,language:'es'},
-   {learner:'Demo Learner 04',department:'Facilities',topic:i,complete:false,attempts:0,score:null,language:'en'}
-  ]);}
-  let snapshot=JSON.parse(JSON.stringify(records()));
-  function render(){const s=states[topic],t=C.topics[topic],lang=s.language;root.dataset.platform=view===1?'report':'sharepoint';const rows=snapshot.filter(r=>r.topic===topic&&(dept==='All'||r.department===dept)),m=C.metrics(rows);
-   root.innerHTML=heading('Toolbox Talks / Charlas de seguridad','September 2026 · Synthetic learning workflow')+tabs(['Materials & quiz','Completion administration'],view,1)+`<div class="ops-pad">${view===0?`<h2>September 2026 / Septiembre 2026</h2><p>Illustrative reading and quiz only—not sufficient workplace safety training, certification or equipment authorization.</p>${select('Topic','talk-topic',C.topics.map((x,i)=>[x.title,i]))}${select('Language / Idioma','talk-language',[['English','en'],['Español','es']])}<section class="ops-card"><h3>${lang==='es'?t.titleEs:t.title}</h3>${action(lang==='es'?'Abrir presentación':'Open presentation','open-material',true)}${s.opened[lang]?`<div id="material" lang="${lang}"><h3>${lang==='es'?'Lectura ilustrativa':'Illustrative reading'}</h3><p>${t.material[lang]}</p></div>`:''}</section><form id="talk-form" lang="${lang}" novalidate><h3>${lang==='es'?'Cuestionario de cinco preguntas':'Five-question quiz'}</h3><p>${lang==='es'?'Abra primero la presentación. Responda las cinco preguntas y confirme su participación.':'Open the presentation first. Answer all five questions and acknowledge participation.'}</p><fieldset ${!s.opened[lang]||s.complete?'disabled':''} class="quiz-fields">${t.questions.map((q,i)=>`<fieldset data-quiz-question><legend>${i+1}. ${q[lang]}</legend>${q.choices[lang].map((text,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${s.answers[i]===j?'checked':''} required>${text}</label>`).join('')}</fieldset>`).join('')}<label><input type="checkbox" name="ack" ${s.ack?'checked':''} required>${lang==='es'?'Revisé el material y completé este cuestionario.':'I reviewed the material and completed this quiz.'}</label></fieldset><button type="submit" class="primary" ${!s.opened[lang]||s.complete?'disabled':''}>${s.complete?'Completion recorded':lang==='es'?'Registrar finalización':'Record completion'}</button><p>Attempts: ${s.attempts}${s.score!==null?' · Score: '+s.score+'%':''}</p>${s.complete?'<p class="ops-notice ops-success">Demo Learner 01 · Operations · September 2026 · Completion recorded. Score retained; no passing threshold asserted.</p>':''}</form>`:`<div class="ops-report-title"><strong>LEARNING COMPLETION</strong><small>${refreshed?'Refreshed session snapshot':'Seeded snapshot'} · September 2026</small></div><div class="ops-filters">${select('Year','talk-year',['2026'])}${select('Month','talk-month',['September'])}${select('Topic','admin-topic',C.topics.map((x,i)=>[x.title,i]))}${select('Department','talk-dept',['All','Operations','Facilities'])}</div>${kpis([['Departments Started',m.started],['Departments Completed',m.completed],['Employee Completions',m.employees],['Average Score',m.average===null?'No scores':m.average.toFixed(1)+'%']])}<p>Departments completed means every assigned learner in that department completed the selected topic. Scores describe submitted quizzes; no passing threshold is assumed.</p>${action('Refresh report snapshot','refresh-talk',true)}<p>Operational records update immediately. This reporting snapshot changes only on refresh.</p>${table('Employee-module detail',['Learner','Department','Topic','Status','Score','Attempts','Language'],rows.map(r=>[r.learner,r.department,C.topics[r.topic].title,r.complete?'Completed':'Required',r.score===null?'—':r.score+'%',r.attempts,r.language]))}`}</div>`;
-   wireTabs(i=>{view=i;render();focusTalk(`[data-tab="${i}"]`);});
-   ['talk-topic','admin-topic'].forEach(id=>{const b=root.querySelector('#'+id);if(b){b.value=topic;b.onchange=()=>{topic=+b.value;render();focusTalk('#'+id);};}});
-   const l=root.querySelector('#talk-language');if(l){l.value=lang;l.disabled=s.complete;l.onchange=()=>{s.language=l.value;render();focusTalk('#talk-language');};}
-   const o=root.querySelector('#open-material');if(o)o.onclick=()=>{s.opened[lang]=true;render();focusTalk('#material h3');message('Presentation opened for this topic and language.');};
-   const f=root.querySelector('#talk-form');if(f){f.onchange=()=>{const fd=new FormData(f);s.answers=t.questions.map((_,i)=>fd.has('q'+i)?+fd.get('q'+i):null);s.ack=fd.has('ack');};f.onsubmit=e=>{e.preventDefault();if(!s.opened[lang]||s.complete)return;s.attempts++;const score=C.score(t,s.answers);if(score===null||!s.ack){const missing=s.answers.findIndex(answer=>answer===null);render();focusTalk(missing>=0?'#talk-form input[name="q'+missing+'"]':'#talk-form input[name="ack"]');message('Answer all five questions and acknowledge the material. No completion recorded.');return;}s.score=score;s.complete=true;render();focusTalk('#talk-form .ops-success');message('Completion recorded with score '+score+'%. Management snapshot is unchanged until refresh.');};}
-   const d=root.querySelector('#talk-dept');if(d){d.value=dept;d.onchange=()=>{dept=d.value;render();focusTalk('#talk-dept');};}
-   const r=root.querySelector('#refresh-talk');if(r)r.onclick=()=>{snapshot=JSON.parse(JSON.stringify(records()));refreshed=true;render();focusTalk('#refresh-talk');message('Reporting snapshot refreshed from operational completion records.');};
-  }
-  render();
-  bindEntryView(open=>{view=open?1:0;render();});
- };
+  previous.inert = true;
+  previous.hidden = true;
+  previous.style.setProperty('display', 'none', 'important');
+  const main = document.createElement('main');
+  main.id = 'main';
+  const notice = document.createElement('section');
+  notice.id = 'legacy-recovery-notice';
+  notice.setAttribute('aria-labelledby', 'legacy-recovery-title');
+  notice.style.cssText = 'max-width:48rem;margin:2rem auto;padding:1.25rem;line-height:1.6';
+  const heading = document.createElement('h1');
+  heading.id = 'legacy-recovery-title';
+  heading.textContent = 'This demonstration has been updated';
+  const explanation = document.createElement('p');
+  explanation.textContent = 'This older page is no longer supported. Its obsolete controls are inactive. Open the current independent teaching example to continue.';
+  const boundary = document.createElement('p');
+  boundary.textContent = 'Nothing has been submitted or transferred by this recovery notice. Reloading starts a new fictional session; any unsubmitted entries on this older page will not carry forward.';
+  const link = document.createElement('a');
+  if (fragment) link.id = fragment;
+  const target = new URL(location.href);
+  target.searchParams.set('portfolio-current', String(Date.now()));
+  link.href = target.href;
+  link.textContent = 'Open the current demonstration';
+  notice.append(heading, explanation, boundary, link);
+  main.append(notice);
+  previous.before(main);
 })();
