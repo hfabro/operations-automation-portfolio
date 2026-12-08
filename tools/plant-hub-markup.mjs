@@ -73,7 +73,7 @@ const groups=[
       },
       {
         "title": "Forklift fleet & battery",
-        "sub": "Readiness and charging · independent example",
+        "sub": "Evidence holds, bounded charging and pilot guardrails · independent guide",
         "href": "../forklift-fleet/"
       }
     ]

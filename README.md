@@ -194,13 +194,14 @@ The systems library uses `scripts/demo-series.js` and `assets/demo-series.css` f
 
 ### Maintaining the recreated systems
 
-- `scripts/operations-data.js`: deterministic fictional interval and fleet fixtures.
+- `scripts/operations-data.js`: retained legacy fictional interval and fleet regression fixtures; not the native electrical or fleet authority.
 - `scripts/operations-systems.js`: portal, report calculations, and browser-only workflow state.
 - `assets/operations-systems.css`: source-platform-inspired presentation.
 - `assets/demo-polish.css`: shared demo framing and product-interface styling for Canvas and operational system recreations.
 - `assets/platform-fidelity.css`: targeted ladder and physical Kanban refinements.
 - `tools/build-system-pages.mjs`: assembles the seven new static HTML wrappers. Run only when changing wrapper metadata or structure; edit the generator rather than generated wrapper files.
-- `tools/test-system-data.mjs`: verifies retained legacy fleet interval and charging-model arithmetic.
+- `tools/test-system-data.mjs`: verifies retained legacy interval, fleet and workflow arithmetic.
+- `tools/guided-experience/fleet-assurance.test.mjs` and `fleet-guide.test.mjs`: independent fleet observations, bounded equal-request plans, charger occupancy, deadlines, reconciliation, guardrail and guide state.
 - `tools/guided-experience/electrical-assurance.test.mjs` and `electrical-guide.test.mjs`: independent electrical interval identity, coincident aggregation, missing/zero, matched evidence, modeled opportunities and guide controls.
 
 Private visual inputs are ignored and never part of the release. Do not deploy this entire working directory indiscriminately: publish the reviewed Git tree. Temporary implementation helpers are not supported build tools and must not be committed. No Microsoft authentication, live list, upload, equipment control, or report service is connected.
@@ -373,4 +374,6 @@ These checks use the existing Playwright/axe environment and browser-engine sele
 
 The Firefox/WebKit compatibility matrix uses the official Playwright `v1.62.1-noble` image pinned by digest, paired with `playwright@1.62.1`. Browsers and system dependencies come from the image; all existing suites and timeouts remain. Update the package and image together, and retain the executable/version admission check. See [the compatibility environment notes](tools/bi-prototype/MANAGEMENT-SOURCE-INVOICES-CONTRACT-2026-11-19.md#reproducible-compatibility-environment).
 
-The independent Electrical Analytics guide uses `scripts/electrical-assurance.mjs` for fixed UTC meter evidence, `scripts/electrical-guide.mjs` for read-only analytical views and `scripts/electrical-entry.js` for progressive enhancement. Combined intervals require both fictional meters; absent observations are not zero. Matched comparisons and delivery-only opportunities are not verified savings or a utility bill. Legacy fleet dependencies remain separate. No production connections.
+The independent Electrical Analytics guide uses `scripts/electrical-assurance.mjs` for fixed UTC meter evidence, `scripts/electrical-guide.mjs` for read-only analytical views and `scripts/electrical-entry.js` for progressive enhancement. Combined intervals require both fictional meters; absent observations are not zero. Matched comparisons and delivery-only opportunities are not verified savings or a utility bill. The independent fleet guide has its own separate native authority. No production connections.
+
+The independent Forklift Fleet guide uses `scripts/fleet-assurance.mjs`, `scripts/fleet-guide.mjs` and `scripts/fleet-entry.js` for fictional snapshot readiness and bounded charging comparison. Both plans use the same eligible energy request; withheld assets and unmet energy are explicit. No operational approval, achieved savings, actual tariff, enterprise join or production connection. Legacy assets remain until the separate reference and retirement audit.

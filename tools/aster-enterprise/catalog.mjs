@@ -175,11 +175,11 @@ const families = [
     ['February 2027: two non-overlapping meters, fixed UTC half-hours, deliberate missing readings and observed zero'],'Meter-interval, complete coincident interval, matched interval pair and observed-window scenario.',
     ['Observed kWh, coincident kW, expected/observed coverage, paired difference and modeled delivery-only opportunity'],
     {journals:['demo-memory'],controls:['Validated source identity and filter intersections; missing differs from observed zero','Coincident aggregation, matched context, bounded non-operating reduction and selected evidence export']}),
-  family('fleet','Forklift fleet',['scripts/operations-data.js','scripts/operations-systems.js'],
-    'Independent 24-vehicle synthetic fleet snapshot. No mapping to workplace or plant energy records.',
-    ['24 synthetic TRK-* entries'],'Vehicle and battery/service snapshot.',
-    ['Vehicle state and model score; scoped capex examples'],
-    {journals:['demo-memory'],controls:['Asset selection and replacement inputs']}),
+  family('fleet','Independent fleet readiness and charging assurance',['demos/forklift-fleet/index.html','scripts/fleet-assurance.mjs','scripts/fleet-guide.mjs','scripts/fleet-entry.js'],
+    'Independent fictional touring-exhibition crate refurbishment and dispatch depot. No mapping to hall, electrical, workplace, BI or telemetry explorer.',
+    ['Eight fictional FA-V* vehicles, two charging bays and fixed 12-hour UTC horizon'],'Vehicle-battery observation, charger-vehicle half-hour assignment and coincident feeder interval.',
+    ['Snapshot readiness and evidence holds, equal charging request, allocated and unmet energy, departure SOC and coincident peak'],
+    {journals:['demo-memory'],controls:['Freshness, missing and zero separation, fault and parked-state eligibility','Bounded charger occupancy and deadlines, equal requests, explicit pilot guardrail and selected evidence export']}),
   family('cmms','CMMS lifecycle',[portfolioDemo('cmms-lifecycle'),'demos/cmms-lifecycle/demo.js'],
     'Independent preventive-maintenance demonstration, separate from the Lakeside work journal.',
     ['Versioned PM plan fixtures'],'Asset, PM plan version, occurrence, evidence and disposition.',
@@ -308,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r10-electrical',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'e4-r11-fleet',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',
