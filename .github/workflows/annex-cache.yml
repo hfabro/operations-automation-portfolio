@@ -1,0 +1,32 @@
+name: Annex retained-cache rehearsal
+on:
+  push:
+    branches: [diagnostics/annex-cache-r3-20261207]
+    paths: ['.github/workflows/annex-cache.yml','tools/guided-experience/annex-cache-probe.cjs']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact successor
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD^)" = "a2897d2793090baaa0dd3742f0c9bdf326c4445f"
+          test "$(git rev-parse HEAD^^{tree})" = "9636fb3b53758bee604f1350e0337f76e6d39af0"
+      - name: Install pinned browser tools
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Rehearse actual retained HTTP cache
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/annex-cache-probe.cjs
