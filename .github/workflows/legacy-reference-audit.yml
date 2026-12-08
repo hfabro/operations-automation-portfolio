@@ -1,0 +1,17 @@
+name: Exact release legacy reference inventory
+on:
+  push:
+    branches: [diagnostics/legacy-reference-audit-20261208]
+    paths: ['.github/workflows/legacy-reference-audit.yml','tools/guided-experience/legacy-reference-audit.mjs']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node tools/guided-experience/legacy-reference-audit.mjs
