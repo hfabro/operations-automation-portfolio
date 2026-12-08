@@ -1,0 +1,21 @@
+name: Environmental control native model
+on:
+  push:
+    branches: [diagnostics/environmental-model-20261207]
+    paths: ['.github/workflows/environmental-model.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent and model tests
+        run: |
+          test "$(git rev-parse HEAD^)" = "9c5d4c850b67f344dfed04060def735fac94f557"
+          test "$(git rev-parse HEAD^^{tree})" = "d2eeddbc668e74d64d6ba7b926655707cf972417"
+          node --test tools/guided-experience/environmental-controls.test.mjs
