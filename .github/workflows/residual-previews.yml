@@ -54,7 +54,15 @@ jobs:
           assert.equal(cases.length,7);
           async function imageCheck(page,img,name){
             await img.scrollIntoViewIfNeeded();
-            await img.evaluate(el=>el.decode());
+            await img.evaluate(el=>{if(el.loading==='lazy')el.loading='eager'});
+            const handle=await img.elementHandle();
+            try{
+              await page.waitForFunction(el=>el.complete&&el.naturalWidth>0&&el.naturalHeight>0,handle,{timeout:15000});
+              await img.evaluate(el=>el.decode());
+            }catch(e){
+              console.error('IMAGE_LOAD_STATE '+name+' '+JSON.stringify(await img.evaluate(el=>({src:el.currentSrc,complete:el.complete,width:el.naturalWidth,height:el.naturalHeight,loading:el.loading}))));
+              throw e;
+            }finally{await handle.dispose()}
             assert.deepEqual(await img.evaluate(el=>[el.naturalWidth,el.naturalHeight]),sizes[name],name);
             const src=await img.getAttribute('src'),response=await page.request.get(new URL(src,page.url()).href);
             assert.equal(response.status(),200,name);assert.match(response.headers()['content-type'],/^image\/webp/);
