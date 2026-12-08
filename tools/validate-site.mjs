@@ -137,7 +137,7 @@ const expectedDemoOrder = [
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
-for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example']]) {
+for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example'],['ehs-control','Independent guided example'],['toolbox-talks','Independent guided example'],['ladder-inspection','Independent guided example'],['digital-kanban','Independent guided example']]) {
   const entry=demoSeriesText.split('\n').find(line=>line.includes('slug: "'+slug+'"'));
   if(!entry?.includes('category: "'+category+'"')) report(demoSeriesFile,'incorrect independent classification for '+slug);
 }
@@ -202,6 +202,9 @@ const deviceStyle = readFileSync(join(root,'assets/device-preview.css'),'utf8');
 if (!deviceStyle.includes('overflow-y:auto') || !deviceStyle.includes('height:min(780px,85svh)')) report(root,'bounded device scrollport rule missing');
 const workflowSource=readFileSync(join(root,'scripts/workflow-recreations.js'),'utf8');
 if(!workflowSource.includes('data-spatial-overlay')||workflowSource.includes('class="ops-grid"')) report(root,'spatial workflow contract missing or redundant location matrix present');
+const kanbanSource=readFileSync(join(root,'demos/digital-kanban/index.html'),'utf8');
+for(const hook of ['Independent guided teaching example','kanban-assurance-r1','not a mapped site','No record has been created','scripts/kanban-entry.js','data-kb-root','id="kanban-console"','id="restocker"','id="inventory"','No production connections'])if(!kanbanSource.includes(hook))report(root,'missing independent Kanban contract: '+hook);
+for(const retired of ['src="demo.js','src="demo-data.js','scripts/canvas-sim.js','scripts/demo-guide.js','Employer branding, records','type="file"'])if(kanbanSource.includes(retired))report(root,'retired Kanban surface: '+retired);
 const ladderSource=readFileSync(join(root,'demos/ladder-inspection/index.html'),'utf8');
 for(const hook of ['Independent guided teaching example','ladder-assurance-r1','not a mapped site','No record has been created','scripts/ladder-entry.js','data-lq-root','id="register"','No production connections']) if(!ladderSource.includes(hook)) report(root,'missing independent ladder contract: '+hook);
 for(const retired of ['src="demo.js','src="demo-data.js','scripts/canvas-sim.js','scripts/demo-guide.js','Employer branding, records','type="file"'])if(ladderSource.includes(retired))report(root,'retired ladder surface: '+retired);
