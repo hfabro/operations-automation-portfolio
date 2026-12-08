@@ -2,7 +2,7 @@
 
 ## Current state
 
-**PRODUCTION DEPLOYED · POST-MERGE ACCEPTANCE IN PROGRESS** — PR #67, independently fictional industrial filtration manufacturer identity, P2 component capacity planning and E4 executive evidence. Exact candidate authorized December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION ACCEPTANCE** — PR #67, independently fictional industrial filtration manufacturer identity, P2 component capacity planning and E4 executive evidence. Exact candidate authorized December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
 | --- | --- |
@@ -17,17 +17,22 @@
 
 Preflight job 146997039185 passed protected main, exact integration tree, Pages baseline, six standard jobs, previous release acceptance, cache gate and twenty decoded HTTP baseline byte comparisons. Normal guarded merge verified both parents and exact tree; Pages build, deploy and reporting jobs succeeded. Diagnostic branch diagnostics/p2-release-20261207 at 19a857271bc6c17078fc4c40e1489250ae33505c retains final preflight and read-only live harness. Live job 146998366533 passed initial twenty exact live byte comparisons and maintained P2/E4 browser assertions passed against the actual public site, with only transport and local preview lifecycle adapted; final twenty decoded HTTP byte comparisons passed. The P2 suite covered discovery, four responsive widths, both themes, plan labels, demand and capacity, physical constraints, investment alternatives, exact downloadable brief, axe and journal isolation; E4 covered role navigation, planning, coverage, responsive axe, journal isolation and replayable evidence report comparisons at 1440/768/390/320 px. Both used exact deployed test source, source and adapted hashes recorded in job log. No assertion changes..
 
-Post-merge CI snapshot after live acceptance:
-- Connected BI contracts and purchasing journey: in_progress (job 146997560676)
-- Compatibility (firefox): in_progress (job 146997561068)
-- Workflow state, identity, and record integrity: success (job 146997561100)
-- Responsive behavior and accessibility: in_progress (job 146997561125)
-- Compatibility (webkit): in_progress (job 146997561150)
-- Links, policies, metadata, and scripts: success (job 146997561264)
+Post-merge CI terminal: all six successful on deployed merge 4ffeb2866daa676432a35e99a721d22d03432933, attempt 2.
+- Responsive behavior and accessibility: success (job 147083253678)
+- Workflow state, identity, and record integrity: success (job 147083256501)
+- Compatibility (firefox): success (job 147083257107)
+- Connected BI contracts and purchasing journey: success (job 147083312123)
+- Links, policies, metadata, and scripts: success (job 147083318823)
+- Compatibility (webkit): success (job 147083327233)
+
+Original responsive job 146997561125 was cancelled during Ubuntu dependency installation after approximately 10m12s, before any browser assertion ran. Its log ends in package downloads and cancellation; no application assertion failure. Only that job retried. Retry 147083253678 checked out exact deployed SHA, successfully ran P2/E4, existing hall actual 3D, portfolio/browser/accessibility and 154 demo accessibility/viewport/theme/state checks. Retain first-attempt cancellation as infrastructure evidence; second standard attempt succeeded with all six jobs. No exception or coverage waiver. PR #67 scoped release closeout complete.
 
 PR #66 fully accepted, all six post-merge jobs and live verification passed. PR #65 owner accepted documented split-evidence exception, not a waiver of later gates. [Prior accepted release record and rollback chain](https://github.com/hfabro/operations-automation-portfolio/blob/5a9c007b43b68bdeb4568f396786b32ffb2bc85f/tools/redesign/STATE.md#current-state). 
 
-Next increment after closure: independent manufacturing hall; reconcile prepared hall source/renderer/catalog/compatibility evidence against this exact production base, preserving P2/e4-r3-qa scope, canonical generation and QA family. Annex remains separate. No new release authorized. Preserve the independent branches and rollback sources. No physical device/native AT, field performance, actual engineering/installation approval, private employer denylist or legal certification claimed. Returning-cache rehearsal was prepublication, not actual retention across the live deployment. M4 independent remote recovery remains outstanding. No Codex/Work usage.
+Next increment: [draft PR #68](https://github.com/hfabro/operations-automation-portfolio/pull/68), exact candidate 4f773dc2db1a1cf0569d81eff04cf6c2fa4767fd, integration 1fe9a5f0c1c0ecc45da32e0b672b282a03e8f9ab, tree 82634f14d5e5fb552fb25a03fb6a2e578095e69f. Prospective immediate rollback is accepted PR #67 merge and tree above. Independent filtration fabrication and qualification hall, catalog e4-r4-qa, 19 changed paths and all seven previously tested public hall blobs retained. [Focused returning-cache, actual 3D and downstream navigation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47926353364) and [all six standard jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47926453058) succeeded. Chromium and WebKit actual 3D context recovery at 390/1440; Firefox 2D fallback in hosted session lacking WebGL2. [Final independent review](https://github.com/hfabro/operations-automation-portfolio/pull/68#issuecomment-7500115757). Prior release gate now closed; await exact owner authorization, final fresh live-baseline/protected-main/rollback preflight and normal guarded merge, then exact deployed validation. No authorization yet.
+
+Separate annex development: prepare/annex-route-integration at 6f9408e0d60d8bf70486fa4a63fa9bf98c3e26f7, exact tested parent 7376cba227113669dc2147257f434f9e1aa9807e/tree 3ff3107ba6722b5b458f1b77798bcd303ffa145d. Completed all 15 shared navigation version references and validator; updated retired intake cross-engine test block. [Focused run 47950199342](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47950199342) succeeded: 44/44 native tests, seven canonical system pages, three catalog tests, 74 HTML/15 demos, actual route journeys Chromium 320/390/768/1440, scoped axe, no-script/module failure, storage, shared help/cancel, contextual landing and cards. Test-only intake engine block still requires actual cross-engine execution. [Proof and port contract](https://github.com/hfabro/operations-automation-portfolio/blob/6f9408e0d60d8bf70486fa4a63fa9bf98c3e26f7/tools/guided-experience/LEGACY-INDEPENDENCE.md). Preserve released CMMS, QA, P2 and hall when porting scoped annex changes after accepted hall; do not overwrite whole stale pages/tests or catalog. Full exact integration, Firefox/WebKit annex journeys, retained-cache and release review remain required. No new release initiated. Physical devices, native AT, field performance, complete benchmark, actual engineering/installation approval, private employer comparison and legal assurance remain unverified. M4 independent remote recovery remains outstanding. No Codex/Work usage.
+
 
 ## Historical development record
 
