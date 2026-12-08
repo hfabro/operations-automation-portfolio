@@ -2,7 +2,7 @@
 
 ## Current state
 
-**PRODUCTION DEPLOYED · POST-MERGE ACCEPTANCE IN PROGRESS** — PR #68, independent Aster Works filtration manufacturing hall and modeled utility infrastructure. Exact candidate authorized December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
+**PRODUCTION DEPLOYED · COMPLETE EXACT-REVISION ACCEPTANCE** — PR #68, independent Aster Works filtration manufacturing hall and modeled utility infrastructure. Exact candidate authorized December 7, 2026. Protected main and GitHub Pages remain release authority for repository 1443678560. This maintenance index is maintained separately from production.
 
 | Record | Exact identity |
 | --- | --- |
@@ -17,17 +17,20 @@
 
 Preflight job 147093022816 passed exact protected main, candidate and integration tree, Pages baseline, all six premerge jobs, cache gate, prior release closeout, sixteen decoded HTTP baseline byte comparisons and rollback tree. Guarded merge verified both parents and matching tree; Pages build, report and deploy passed. Diagnostic branch diagnostics/hall-release-20261207 at 73acd657dc4cfe8d8765473ca32031a558ecbe6f retains final preflight and read-only live harness. Live job 147094096641 passed the initial sixteen exact live byte comparisons; maintained hall assertions with public transport-only adaptation and final sixteen byte comparisons passed.
 
-Post-merge CI snapshot:
+Post-merge CI terminal: all six successful on deployed merge 02af2aa3b50505b76ce886b47b02df152419c0bb.
 - Links, policies, metadata, and scripts: success (job 147093434482)
-- Connected BI contracts and purchasing journey: in_progress (job 147093434732)
-- Compatibility (firefox): in_progress (job 147093434867)
-- Responsive behavior and accessibility: in_progress (job 147093434928)
-- Compatibility (webkit): in_progress (job 147093434991)
+- Connected BI contracts and purchasing journey: success (job 147093434732)
+- Compatibility (firefox): success (job 147093434867)
+- Responsive behavior and accessibility: success (job 147093434928)
+- Compatibility (webkit): success (job 147093434991)
 - Workflow state, identity, and record integrity: success (job 147093435142)
+
+Live job 147094096641 confirmed sixteen decoded response byte matches before and after actual public Chromium hall tests. Exact maintained assertions preserved; only transport/local preview lifecycle adapted. Live actual 3D at 390/1440, switch/context loss/recovery, model and legacy teaching outcomes, responsive 320–1440, both themes, accessibility screen, fallback and discovery passed. PR #68 scoped release acceptance complete with no new exception.
 
 PR #67 complete, including standard Chromium retry after dependency download cancellation; PR #66 complete; PR #65 split-evidence exception explicitly accepted, not a waiver of future gates. [Prior complete maintenance record](https://github.com/hfabro/operations-automation-portfolio/blob/ace661268296ff81f4f369ab41d1e06482fcadfb/tools/redesign/STATE.md#current-state) preserves their recovery chain.
 
-Next increment after hall closeout: isolated annex development branch prepare/annex-route-integration at 6f9408e0d60d8bf70486fa4a63fa9bf98c3e26f7; tested parent 7376cba227113669dc2147257f434f9e1aa9807e, tree 3ff3107ba6722b5b458f1b77798bcd303ffa145d. [Focused run 47950199342](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47950199342) passed 44 native tests, seven generated pages, three catalog tests, 74 HTML/15 demos, actual Chromium journeys four widths, scoped axe, shared help and contextual navigation. [Proof and port contract](https://github.com/hfabro/operations-automation-portfolio/blob/6f9408e0d60d8bf70486fa4a63fa9bf98c3e26f7/tools/guided-experience/LEGACY-INDEPENDENCE.md). Reconcile scoped annex delta onto exact released hall, preserving CMMS, QA, P2, hall, catalog and all test oracles; no stale whole-page overwrites. Full successor integration, all three actual-route browsers, retained-cache transition, visual review, standard six jobs and separate exact approval required. No next release authorized. Physical GPU/device, native AT, field performance, comprehensive benchmark, engineering/installation approval, private employer comparison and legal assurances remain unverified. Retained-cache rehearsal is prepublication, not actual cross-deployment browser retention. M4 independent remote recovery remains outstanding. No Codex/Work usage.
+Next increment: [draft PR #69](https://github.com/hfabro/operations-automation-portfolio/pull/69), candidate 3ff4835bce8f2c6c8f377ff37fd14910ec334488, integration 074134c5afdb8f5e188f079d4fa390c65276b032, tree d90c25f8ddf129d194b90cc4b41a1558611ca654; prospective immediate rollback is accepted PR #68 merge above. 43-path scoped annex integration, 31 non-overlapping blobs ported from 6f9408e0d60d8bf70486fa4a63fa9bf98c3e26f7; exact localized hunks reconcile later released pages/tests, CMMS/QA HTML change limited to series query token. Catalog e4-r5-qa changes only revision and hub-services family; canonical template baseline replay and successor projection check succeeded, native generation pending standard CI. P2, hall, executive and resume runtime unchanged. Added 44 native tests, actual annex browser journeys in three standard engines, required axe in workflows runner, and Chromium 10→20 minute job timeout after earlier setup cancellation. No coverage removed. [Prior focused proof](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47950199342) passed 44 native, generators, 74 HTML/15 demos, Chromium four widths, help/focus/cards. [Standard CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47955655474) and [retained-cache rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/47955790620) active; review terminal results and exact integration tree before independent acceptance and separate authorization. No new production release authorized. Physical GPU/device, native AT, field performance, comprehensive benchmark, actual engineering/installation approval, private employer comparison and legal assurances remain unverified. M4 independent remote recovery outstanding. No Codex/Work usage.
+
 
 ## Historical development record
 
