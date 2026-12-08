@@ -18,22 +18,11 @@ try {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const toast = root => root.locator('[data-canvas-toast-region] p');
 
-  await page.goto(base + '/demos/ladder-inspection/');
-  const ladder = page.locator('[data-canvas-title="LADDER INSPECTION APP"]');
-  assert.match(await ladder.locator('[data-canvas-action="refresh"]').innerText(), /Reset inspection/);
-  await page.locator('[data-qr-scan]').click();
-  await page.locator('[data-screen="inspect"]:visible').waitFor();
-  await ladder.locator('[data-canvas-action="refresh"]').click();
-  assert.equal(await page.locator('[data-screen="identify"]').isVisible(), true);
-  assert.equal(await toast(ladder).textContent(), 'Inspection entry cleared. Recorded history remains.');
-  await page.locator('[data-missing="LAD-104"]').click();
-  await ladder.locator('[data-canvas-action="refresh"]').click();
-  assert.match(await page.locator('[data-missing="LAD-104"]').locator('xpath=../..').innerText(), /Not found · not inspected/);
-  await page.locator('[data-qr-scan]').click();
-  await page.locator('[data-screen="inspect"]:visible').waitFor();
-  await ladder.locator('[data-canvas-action="home"]').click();
-  assert.equal(await page.locator('[data-screen="identify"]').isVisible(), true);
-  assert.match(await toast(ladder).textContent(), /Inspection entry cleared; recorded history remains/);
+  await page.goto(base + '/demos/ladder-inspection/');await page.locator('[data-lq-mounted=true]').waitFor();
+  await page.locator('[data-lq-prepare=missing]').click();await page.locator('[data-lq-confirm]').click();
+  await page.locator('[data-lq-qr]').click();await page.locator('[data-lq-answer="frame"][value="defect"]').check();await page.locator('[data-lq-reset]').click();await page.locator('[data-lq-cancel]').click();assert.equal(await page.locator('[data-lq-answer="frame"][value="defect"]').isChecked(),true);
+  await page.locator('[data-lq-reset]').click();await page.locator('[data-lq-confirm]').click();assert.equal(await page.locator('#lq-stage').innerText(),'Resolve expected asset');assert.match(await page.locator('[aria-label="Confirmed occurrence"]').innerText(),/Not found/);assert.match(await page.locator('#ops-live').innerText(),/Confirmed history retained/);
+  await page.locator('[data-lq-qr]').click();await page.locator('#register').click();await page.locator('[data-lq-view=execute]').click();assert.equal(await page.locator('#lq-stage').innerText(),'Record fictional observations');
 
   await page.goto(base + '/demos/compliance-workflow/');
   const qa=page.locator('#compliance-device');

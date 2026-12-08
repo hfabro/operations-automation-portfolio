@@ -218,9 +218,9 @@ The ladder inspection demo demonstrates:
 Demo content is separated into:
 
 - `demos/ladder-inspection/index.html` — semantic interface structure
-- `demos/ladder-inspection/demo.css` — isolated responsive presentation
-- `demos/ladder-inspection/demo-data.js` — synthetic asset, checklist, history, and architecture data
-- `demos/ladder-inspection/demo.js` — client-side workflow and deterministic rules
+- `scripts/ladder-assurance.mjs` — independent asset, occurrence, history, disposition and evidence projection
+- `scripts/ladder-guide.mjs` — guided execution, register and committed-only JSON export
+- `scripts/ladder-entry.js` — progressive enhancement entry
 
 The demonstration has no backend and does not submit, transmit, or retain visitor inputs. Refreshing or resetting the page clears the scenario.
 
@@ -294,7 +294,7 @@ The current GitHub Pages response provides HTTPS and HSTS, while the project-con
 
 ## Microsoft ecosystem presentation
 
-`scripts/learning-assurance.mjs` is the native authority for independent bilingual lessons, confirmed learning evidence and report projections; `scripts/learning-guide.mjs` implements the guided interface. The independent learning, environmental and annex routes no longer load the legacy `scripts/workflow-contracts.js` or `scripts/workflow-recreations.js` runtime. Retained legacy source and fixture tests remain separate from the independent guides. Ladder cycle/disposition/history logic remains in its route's `demo.js`. Run the system-data tests after fixture changes.
+`scripts/learning-assurance.mjs` is the native authority for independent bilingual lessons, confirmed learning evidence and report projections; `scripts/learning-guide.mjs` implements the guided interface. The independent learning, environmental and annex routes no longer load the legacy `scripts/workflow-contracts.js` or `scripts/workflow-recreations.js` runtime. Retained legacy source and fixture tests remain separate from the independent guides. Independent ladder authority is `scripts/ladder-assurance.mjs`; the guided interface is `scripts/ladder-guide.mjs` and `scripts/ladder-entry.js`. The standalone route no longer loads its legacy canvas recreation. Run the system-data tests after fixture changes.
 
 `assets/microsoft-surfaces.css` is the shared presentation-only layer, loaded after route CSS. It separates Canvas workflows, SharePoint pages, Forms questionnaires, and Power BI-style reports from portfolio branding. `scripts/operations-systems.js` sets `data-platform` when switching an operational view to a reporting snapshot. Preserve those markers when adding views. Public navigation says Systems; `/demos/` URLs stay stable. No Microsoft tenant shell, trademark logo, account profile, or live integration is simulated.
 

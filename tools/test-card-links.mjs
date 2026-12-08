@@ -80,13 +80,9 @@ try {
       await page.touchscreen.tap(box.x + box.width - 4, box.y + box.height - 4);
       await page.waitForURL('**/demos/plant-operations-hub/');
     }
-    for (const [slug, nextStep, currentScreen] of [['ladder-inspection', 'inspect', 'identify']]) {
-      await page.goto(base + '/demos/' + slug + '/');
-      const progress = page.locator('.step-indicator');
-      assert.match(await progress.evaluate(el => getComputedStyle(el, '::before').content), /Workflow progress/);
-      await page.locator(`[data-step-indicator="${nextStep}"]`).click();
-      assert.equal(await page.locator(`[data-screen="${currentScreen}"]`).isVisible(), true);
-    }
+    await page.goto(base+'/demos/ladder-inspection/');await page.locator('[data-lq-mounted=true]').waitFor();
+    assert.equal(await page.locator('[data-lq-answer]').count(),0);await page.locator('#register').click();assert.equal(await page.locator('#lq-heading').innerText(),'Inspection register and evidence');
+    await page.locator('[data-lq-view=execute]').click();assert.equal(await page.locator('[data-lq-answer]').count(),0);assert.equal(await page.locator('#lq-stage').innerText(),'Resolve expected asset');
     await page.goto(base+'/demos/compliance-workflow/');
     await page.locator('[data-case=pass]').waitFor();
     const progress=page.locator('[data-progress]');assert.equal(await progress.locator('li').count(),4);assert.equal(await progress.locator('button,a,input,[tabindex]').count(),0);

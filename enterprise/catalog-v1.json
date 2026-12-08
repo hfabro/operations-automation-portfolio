@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r7-learning",
+  "revision": "e4-r8-ladder",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -357,7 +357,7 @@
         "enterprise/ladder/ladder.js",
         "scripts/scoped-case-journal.js"
       ],
-      "scope": "One independently fictional occurrence in the manufacturing hall. The separate legacy Ladder demo keeps its own records.",
+      "scope": "One independently fictional occurrence in the manufacturing hall. The separate independent Ladder demo keeps its own records.",
       "scenarios": [
         "ASTER-HALL-LADDER-202611-R1",
         "ASTER-LAD-01-202611-R1"
@@ -713,18 +713,20 @@
     },
     {
       "id": "ladder",
-      "name": "Ladder inspection",
+      "name": "Independent ladder asset assurance",
       "authority": [
-        "demos/ladder-inspection/demo-data.js",
-        "demos/ladder-inspection/demo.js"
+        "demos/ladder-inspection/index.html",
+        "scripts/ladder-assurance.mjs",
+        "scripts/ladder-guide.mjs",
+        "scripts/ladder-entry.js"
       ],
-      "scope": "Independent synthetic ladder and inspection register. No asset mapping inferred.",
+      "scope": "Original fictional sample preparation studio and reference archive, separate from enterprise hall asset records. No asset mapping inferred.",
       "scenarios": [
-        "Synthetic LAD-* register"
+        "LAQ-FX-21 / LAQ-FX-34 / LAQ-FX-52; May and June 2027"
       ],
-      "grain": "Asset, department/month inspection occurrence, defect and disposition.",
+      "grain": "Asset, cycle occurrence, inspection, exception evidence, independent disposition or ordered history event.",
       "measures": [
-        "Found/not found, inspection and corrective state"
+        "Expected, due, inspected, not found, retired without occurrence, exceptions and open reviews"
       ],
       "siteId": null,
       "mapping": "unmapped",
@@ -733,8 +735,8 @@
       ],
       "dependencies": [],
       "controls": [
-        "QR asset lookup or manual found/not found",
-        "Inspection checklist and corrective history"
+        "Simulated QR or exact manual tag; missing does not count as inspected",
+        "Immutable confirmation, hold propagation, independent retain/retire decision and committed evidence export"
       ]
     },
     {

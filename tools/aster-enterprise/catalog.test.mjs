@@ -19,7 +19,7 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r7-learning']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r8-ladder']);
   const { company, sites, entities, families, journals, workflow } = catalog;
   assert.equal(company.kind, 'fictional-manufacturer');
   assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
@@ -143,7 +143,7 @@ test('Source oracles retain hall utilities, workplace identity and occupancy, an
   assert.deepEqual(catalog.entities.filter(item => [ladder.assetId, ladder.replacementId].includes(item.id))
     .map(item => [item.parentId, item.sourceRefs[0].localId, item.sourceRefs[0].snapshot]),
   [[ladder.siteId, 'ASTER-LAD-01', ladder.source], [ladder.siteId, 'ASTER-LAD-02', ladder.source]]);
-  assert.equal(catalog.families.find(item => item.id === 'ladder').mapping, 'unmapped');
+  const standalone=catalog.families.find(item => item.id === 'ladder');assert.equal(standalone.mapping, 'unmapped');assert.ok(standalone.authority.includes('scripts/ladder-assurance.mjs'));assert.deepEqual(standalone.journals,['demo-memory']);assert.ok(!standalone.authority.includes('enterprise/ladder/ladder-case.js'));
   const stock = catalog.hallStock;
   assert.equal(zones.find(zone => zone.id === stock.zoneRef).label, 'Materials & staging');
   assert.equal(catalog.entities.find(item => item.id === stock.stockPointId).sourceRefs[0].localId, 'ASTER-SP-01');

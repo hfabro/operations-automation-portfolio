@@ -211,27 +211,15 @@ try {
     assert.match(await page.locator('[data-ledger-status]').innerText(),/No alternative overlap/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   });
-  await check('Ladder QR/manual identity and bounded device modes remain intact',async()=>{
-    await page.setViewportSize({width:375,height:812});
-    await go('/demos/ladder-inspection/');
-    for(const mode of ['phone','tablet','system']) {
-      await page.locator(`[data-preview-mode="${mode}"]`).click();
-      assert.equal(await page.locator('#ladder-device').getAttribute('data-device-mode'),mode);
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-      if(mode!=='system') {
-        const size=await page.locator('#ladder-device .device-surface').evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight,overflow:getComputedStyle(el).overflowY}));
-        assert.ok(size.height>0&&size.height<=812);
-        assert.ok(size.scroll>size.height);
-        assert.equal(size.overflow,'auto');
-      }
+  await check('Ladder QR/manual identity and responsive native progression remain intact',async()=>{
+    for(const width of [320,375,1440]){
+      await page.setViewportSize({width,height:812});await go('/demos/ladder-inspection/');
+      await page.locator('[data-lq-mounted=true]').waitFor();assert.equal(await page.locator('[data-lq-answer]').count(),0);
+      await page.locator('[data-lq-qr]').click();assert.match(await page.locator('#lq-stage').innerText(),/Record fictional observations/);assert.match(await page.locator('[data-lq-stage]').innerText(),/TAG-LAQ-21/);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+      await page.reload();await page.locator('[data-lq-mounted=true]').waitFor();await page.getByText('Verify tag manually',{exact:true}).click();await page.locator('#lq-tag').selectOption('TAG-LAQ-34');await page.locator('[data-lq-manual]').click();assert.match(await page.locator('#ops-live').innerText(),/matching expected tag/);assert.equal(await page.locator('[data-lq-answer]').count(),0);
+      await page.locator('#lq-tag').selectOption('TAG-LAQ-21');await page.locator('[data-lq-manual]').click();assert.match(await page.locator('[data-lq-stage]').innerText(),/Manually matched tag/);
     }
-    await page.locator('[data-qr-scan]').click();
-    assert.equal(await page.locator('[data-screen="inspect"]').isVisible(),true);
-    assert.match(await page.locator('[data-screen="inspect"]').innerText(),/LAD-104/);
-    await page.reload();
-    await page.locator('[data-found="LAD-104"]').click();
-    assert.equal(await page.locator('[data-screen="inspect"]').isVisible(),true);
-    assert.match(await page.locator('[data-screen="inspect"]').innerText(),/LAD-104/);
   });
 
   await check('Connected Operations chart colors agree with its state legend',async()=>{

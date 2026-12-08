@@ -17,41 +17,12 @@ const browser = await chromium.launch({headless: true, ...(process.env.BROWSER_C
 try {
   for (const width of [375, 1440]) {
     const page = await browser.newPage({viewport: {width, height: 812}});
-    for (const demo of [
-      {slug: 'ladder-inspection', first: '[data-qr-scan]', target: '[data-inspection-form] button[type="submit"]', title: 'Validate and submit'}
-    ]) {
-      await page.goto(`${base}/demos/${demo.slug}/`);
-      await page.locator('[data-guide-start]').click();
-      await page.locator(demo.first).click();
-      await page.waitForFunction(() => document.querySelector('[data-guide-count]').textContent.startsWith('Step 2'));
-      await page.locator('[data-scenario="exception"]').click();
-      await page.waitForFunction(title => document.querySelector('[data-guide-step-title]').textContent === title, demo.title);
-      if (demo.slug === 'ladder-inspection') await page.locator('[data-certify]').check();
-      await page.locator('[data-guide-find]').click();
-      await page.waitForFunction(selector => {
-        const target = document.querySelector(selector);
-        if (document.activeElement !== target || !target.classList.contains('demo-guide-target')) return false;
-        const rect = target.getBoundingClientRect();
-        if (rect.top < 0 || rect.bottom > innerHeight || rect.left < 0 || rect.right > innerWidth) return false;
-        for (let parent = target.parentElement; parent; parent = parent.parentElement) {
-          const style = getComputedStyle(parent);
-          if (!/(auto|scroll|hidden|clip)/.test(style.overflowY)) continue;
-          const clip = parent.getBoundingClientRect();
-          if (rect.top < clip.top || rect.bottom > clip.bottom) return false;
-        }
-        return true;
-      }, demo.target);
-      assert.match(await page.locator('[data-guide-live]').textContent(), /highlighted/);
-      await page.locator(demo.target).click();
-      await page.locator('[data-canvas-confirm]:visible').click();
-      try { await page.locator('[data-guide-complete]:visible').first().waitFor({timeout: 5000}); }
-      catch (error) {
-        throw new Error(`${demo.slug} at ${width}px did not complete: ${await page.locator('[data-error-summary]').innerText()} (${await page.locator('[data-guide-count]').textContent()})`, {cause: error});
-      }
-    }
+    await page.goto(base+'/demos/ladder-inspection/');await page.locator('[data-lq-mounted=true]').waitFor();await page.locator('[data-lq-qr]').click();await page.locator('[data-lq-prepare=inspect]').click();const first=page.locator('[data-lq-answer="frame"]').first();assert.equal(await first.evaluate(e=>document.activeElement===e),true);
+    for(const [field,value] of Object.entries({frame:'defect',standing:'clear',contact:'clear',marking:'clear',connection:'clear',hold:'no'}))await page.locator('[data-lq-answer="'+field+'"][value="'+value+'"]').check();await page.locator('[data-lq-evidence]').check();await page.locator('[data-lq-ack]').check();await page.locator('[data-lq-prepare=inspect]').click();assert.equal(await page.locator('#lq-stage').evaluate(e=>document.activeElement===e),true);await page.locator('[data-lq-confirm]').focus();
+    await page.waitForFunction(()=>{const b=document.activeElement.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth});await page.keyboard.press('Enter');assert.equal(await page.locator('#lq-stage').innerText(),'Independent disposition');
     await page.close();
   }
-  console.log('PASS: guided submit controls are focused, visible within device scrollports, and complete the ladder workflow at 375px and 1440px; native assurance is exercised by its own browser suite');
+  console.log('PASS: native ladder validation and confirmation controls are focused, visible and complete the workflow at 375px and 1440px; native assurance is exercised by its own browser suite');
 } finally {
   await browser.close();
   if (server) server.kill();
