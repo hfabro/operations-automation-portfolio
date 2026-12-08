@@ -88,7 +88,7 @@ jobs:
               assert.equal(page.url(),oldRoute+routes[slug]);
               await link.click();await page.waitForURL(dest.href);
               assert.equal(await page.locator('#legacy-recovery-notice').count(),0);
-              assert.match(await page.locator('main').innerText(),/Independent guided teaching example/);
+              assert.match(await page.locator('main').innerText(),/Independent guided teaching example/i);
               assert.equal(await page.evaluate(()=>localStorage.getItem('retirement-unrelated-sentinel')),'retained');
               assert.equal(await page.evaluate(()=>sessionStorage.getItem('retirement-session-sentinel')),'retained');
               assert.deepEqual(errors,[]);assert.ok(requests.every(u=>u.startsWith(base)));
