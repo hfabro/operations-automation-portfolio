@@ -107,7 +107,7 @@ const demoRequirements = [
   ['property="og:url"', "Open Graph URL"],
   ['property="og:image"', "Open Graph image"],
   ["demo-series.css", "shared demo navigation styles"],
-  ["demo-series.js", "shared demo navigation script"]
+  ['src="../../scripts/demo-series.js?v=20261207.annexr2"', "current shared demo navigation script"]
 ];
 
 for (const file of demoFiles) {
@@ -137,6 +137,10 @@ const expectedDemoOrder = [
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
+for(const [slug,category] of [['plant-operations-hub','Independent decision directory'],['facility-leaks','Independent guided example']]) {
+  const entry=demoSeriesText.split('\n').find(line=>line.includes('slug: "'+slug+'"'));
+  if(!entry?.includes('category: "'+category+'"')) report(demoSeriesFile,'incorrect independent classification for '+slug);
+}
 const actualDemoOrder = Array.from(demoSeriesText.matchAll(/slug:\s*"([^"]+)"/g), (match) => match[1]);
 if (actualDemoOrder.join("|") !== expectedDemoOrder.join("|")) {
   report(demoSeriesFile, `demo sequence does not match the public library order (${actualDemoOrder.join(", ")})`);
