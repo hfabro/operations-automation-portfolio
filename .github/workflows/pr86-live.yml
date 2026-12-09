@@ -148,13 +148,28 @@ jobs:
                 }finally{await page.close()}
               }
             }finally{await browser.close()}
-            // Exact released native and mission suites; use their supported live transport.
+            // Local preview denies developer test files; public Pages deliberately serves tracked files.
+            // Verify the published file bytes and adapt only the local-only assertion in a disposable test copy.
+            const {writeFileSync,unlinkSync}=require('node:fs');
+            const native='tools/guided-experience/annex-browser.cjs';
+            const copy='tools/guided-experience/.annex-live-browser.cjs';
+            const publicTest='tools/guided-experience/annex-guide.test.mjs';
+            const response=await fetch(url+publicTest+'?verify='+release,{redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert.equal(response.status,200,publicTest);
+            assert.deepEqual(Buffer.from(await response.arrayBuffer()),execFileSync('git',['show',release+':'+publicTest]),publicTest);
+            console.log('PUBLIC_TEST_PARITY '+publicTest);
+            const original=readFileSync(native,'utf8');
+            const localOnly="assert.equal((await fetch(base+'/tools/guided-experience/annex-guide.test.mjs')).status,404);";
+            assert.equal(original.split(localOnly).length,2,'local-only assertion anchor');
+            writeFileSync(copy,original.replace(localOnly,"assert.equal((await fetch(base+'/tools/guided-experience/annex-guide.test.mjs')).status,200);"));
+            try {
             for(const engine of ['chromium','firefox','webkit']){
-              for(const test of ['annex-browser.cjs','annex-mission-browser.cjs']){
+              for(const test of ['.annex-live-browser.cjs','annex-mission-browser.cjs']){
                 execFileSync(process.execPath,['tools/guided-experience/'+test],{stdio:'inherit',env:{...process.env,BROWSER_ENGINE:engine,SITE_URL:url.slice(0,-1)},timeout:180000});
                 console.log('LIVE_FACILITIES_PASS '+engine+' '+test);
               }
             }
+            } finally {unlinkSync(copy)}
             await deployment();
             console.log('ACCEPTANCE_PASS '+published.length+' changed published files and '+retained.length+' retained files; 24 live route/viewport checks, 10 current image checks, eight historical recovery cases and four historical discovery pages; 24 locked-device missions and native annex regression across three engines');
           })().catch(e=>{console.error(e);process.exitCode=1});
