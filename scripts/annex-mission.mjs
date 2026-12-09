@@ -1,6 +1,6 @@
 // Presentation only. The existing route-local native records remain the sole authority.
 import {mountDeviceShell} from "./device-shell.mjs?v=20261209.d3";
-import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vo1";
+import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr1";
 export const cases=Object.freeze({intake:"SR-FX-02",condition:"CR-FX-01"});
 export function missionProgress(s){
  const id=cases[s.kind],r=s.session.cases.find(c=>c.id===id),h=r?.history||[],active=s.id===id;
@@ -23,7 +23,7 @@ export function mountMission(root,body,kind){
  const panel=doc.createElement("section");panel.className="am-mission";panel.setAttribute("aria-label","Fictional facilities mission");
  panel.innerHTML='<p class="am-kicker">Mission '+(intake?'03 · Qualification bench':'04 · Qualification bench')+'</p><h2>'+(intake?'Who should act on this problem?':'Is the problem really fixed?')+'</h2><p>'+(intake?'A worker reports an unreadable label. Send the evidence to the person responsible.':'A wet patch has been reported. Record the response and verify whether the problem is gone.')+'</p><details class="am-brief"><summary>Open observation briefing</summary><p>'+(intake?'SR-FX-02 · Qualification bench. Reference label unreadable. Include the illustrative condition card. Record the request with the quality lead; do not represent work as complete.':'CR-FX-01 · Qualification bench. Source unknown. Record ownership, initial response, a not-clear independent check, additional response, then a clear independent check. These are fictional recorded outcomes, not instructions for actual remediation.')+'</p></details><ol class="am-milestones" aria-label="Mission milestones">'+(intake?['identified:Identify','routed:Route','complete:Evidence']:['owned:Own','initial:Respond','followup:Follow up','complete:Verify']).map(x=>{const [k,l]=x.split(':');return '<li data-am-milestone="'+k+'" data-label="'+l+'">'+l+' · Open</li>'}).join('')+'</ol><button type="button" class="annex-primary" data-am-launch>Locate case</button><p data-am-feedback role="status" aria-live="polite" aria-atomic="true"></p>';
  host.classList.add("am-host");host.insertBefore(bar,root);root.insertBefore(chrome,body);root.insertBefore(panel,body);root.classList.add("am-app");const device=mountDeviceShell(root,{label:intake?"Service intake application":"Condition response application"}),buttons=[...bar.querySelectorAll("[data-am-mode]")],launch=panel.querySelector("[data-am-launch]"),feedback=panel.querySelector("[data-am-feedback]");
- const outcome=mountOutcome(panel);
+ const outcome=mountOutcome(panel,root,device);
  let snapshot=null;
  function mode(next){if(!["phone","tablet","workspace"].includes(next))return;root.dataset.amDevice=next;device.setMode(next);for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.amMode===next))}
  function click(e){const b=e.target.closest("[data-am-mode]");if(b&&bar.contains(b))mode(b.dataset.amMode)}
@@ -35,5 +35,5 @@ export function mountMission(root,body,kind){
  if(feedback.textContent!==msg)feedback.textContent=msg;
  }
  bar.addEventListener("click",click);launch.addEventListener("click",launchAction);mode("phone");
- return {update,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){device.dispose();bar.removeEventListener("click",click);launch.removeEventListener("click",launchAction);bar.remove();chrome.remove();panel.remove();root.classList.remove("am-app");root.removeAttribute("data-am-device");host.classList.remove("am-host")}};
+ return {update,presentOutcome:outcome.present,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){outcome.dispose();device.dispose();bar.removeEventListener("click",click);launch.removeEventListener("click",launchAction);bar.remove();chrome.remove();panel.remove();root.classList.remove("am-app");root.removeAttribute("data-am-device");host.classList.remove("am-host")}};
 }

@@ -1,7 +1,7 @@
 // Presentation-only challenge and device controls; the native guide owns all records.
 // Fictional observation card is not a physical inspection standard or equipment clearance.
 import {mountDeviceShell} from './device-shell.mjs?v=20261209.d3';
-import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vo1";
+import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr1";
 export const missionCase=Object.freeze({id:"LAQ-FX-21",period:"2027-05",responses:Object.freeze({frame:"defect",standing:"clear",contact:"clear",marking:"clear",connection:"clear",hold:"no"})});
 export function missionProgress(s){
  const active=s.id===missionCase.id&&s.period===missionCase.period;
@@ -27,7 +27,7 @@ export function mountMission(root){
  function click(e){const b=e.target.closest("[data-lq-mode]");if(b&&bar.contains(b))setMode(b.dataset.lqMode)}
  bar.addEventListener("click",click);setMode(mode);
  const brief=panel.querySelector("[data-lq-brief]"),explore=panel.querySelector("[data-lq-explore]"),feedback=panel.querySelector("[data-lq-mission-feedback]"),milestones=[...panel.querySelectorAll("[data-lq-milestone]")];
- const launch=panel.querySelector("[data-lq-mission-launch]"),outcome=mountOutcome(brief);
+ const launch=panel.querySelector("[data-lq-mission-launch]"),outcome=mountOutcome(brief,root,device);
  function launchAction(){const target=stage.querySelector("[data-lq-qr]");if(target&&!target.disabled){if(!device.focusWithin(target,"center")){target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"instant"})}}}
  launch.addEventListener("click",launchAction);
  function update(s){
@@ -37,5 +37,5 @@ export function mountMission(root){
   let message=p.complete?"Mission complete: the safety decision and its independent review are recorded. See what this achieved below.":p.mismatch?"The confirmed observation differs from this mission briefing. Your native record is retained; compare the evidence. This is not a mission completion.":p.matched?"The confirmed evidence matched the briefing. The native rule issued a hold; review the independent disposition.":p.identified?"Expected identity matched. Record all six observations and review before confirmation.":s.record?.status==="Not found"?"Missing observation recorded; this is not an inspection. Locate and match the expected asset to continue.":"Begin by locating and matching the fictional tag.";
   if(feedback.textContent!==message)feedback.textContent=message;
  }
- return {update,reveal:device.reveal,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){device.dispose();launch.removeEventListener("click",launchAction);bar.removeEventListener("click",click);bar.remove();chrome.remove();panel.remove();root.classList.remove("lq-framed-app");root.removeAttribute("data-lq-device");host.classList.remove("lq-device-host")}};
+ return {update,presentOutcome:outcome.present,reveal:device.reveal,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){outcome.dispose();device.dispose();launch.removeEventListener("click",launchAction);bar.removeEventListener("click",click);bar.remove();chrome.remove();panel.remove();root.classList.remove("lq-framed-app");root.removeAttribute("data-lq-device");host.classList.remove("lq-device-host")}};
 }

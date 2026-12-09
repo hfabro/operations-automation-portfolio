@@ -1,6 +1,6 @@
 // Presentation-only mission; the native inventory journal is the authority.
 import {mountDeviceShell} from "./device-shell.mjs?v=20261209.d3";
-import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vo1";
+import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr1";
 import * as model from "./kanban-assurance.mjs?v=20261208.kb1";
 export const missionCase=Object.freeze({point:"KB-FX-43",slot:"KB-S43A",item:"KB-M03",tag:"TAG-KB-43",requested:5,transfer:3,remaining:2});
 export function missionProgress(s){
@@ -23,7 +23,7 @@ export function mountMission(root){
  const chrome=doc.createElement("div");chrome.className="kb-app-chrome";chrome.innerHTML='<span class="kb-app-mark" aria-hidden="true">KB</span><div><strong>Supply replenishment</strong><small>Requester / Restocker · Fictional session</small></div>';
  const panel=doc.createElement("section");panel.className="kb-mission";panel.setAttribute("aria-label","Fictional replenishment mission");panel.innerHTML='<p class="kb-kicker">Mission 02 · Specimen shipping</p><h2>Can you keep supplies available?</h2><p>A team needs five bundles, but only three are available. Make sure the shortage is not lost.</p><details class="kb-brief"><summary>Open stock-point briefing</summary><div class="kb-brief-body"><svg viewBox="0 0 230 100" role="img" aria-label="Illustrative local bin with one bundle, central shelf with three bundles"><rect x="3" y="3" width="224" height="94" rx="8" fill="#e1edf4" stroke="#a4b9cb"/><g fill="#fff" stroke="#365a73" stroke-width="2"><rect x="16" y="20" width="86" height="54" rx="4"/><rect x="128" y="20" width="86" height="54" rx="4"/></g><g fill="#397b80"><rect x="43" y="39" width="32" height="24" rx="3"/><rect x="139" y="39" width="18" height="24" rx="2"/><rect x="162" y="39" width="18" height="24" rx="2"/><rect x="185" y="39" width="18" height="24" rx="2"/></g><g fill="#20385c" font-size="10" text-anchor="middle"><text x="59" y="15">LOCAL</text><text x="171" y="15">CENTRAL</text><text x="59" y="89">1 bundle</text><text x="171" y="89">3 bundles</text></g></svg><p>Specimen shipping station · TAG-KB-43. Separator pads: opening local stock 1 bundle, minimum 1, standard refill 5. Central opening stock 3. These are fictional opening conditions, not live stock readings.</p></div></details><ol class="kb-milestones" aria-label="Mission milestones"><li data-kb-milestone="identified">Identify · Open</li><li data-kb-milestone="request">Request · Open</li><li data-kb-milestone="partial">Transfer · Open</li></ol><button type="button" data-kb-mission-launch class="annex-primary">Locate stock point</button><p data-kb-mission-feedback role="status" aria-live="polite" aria-atomic="true"></p>';
  host.classList.add("kb-device-host");host.insertBefore(bar,root);root.insertBefore(chrome,nav);root.insertBefore(panel,stage);root.classList.add("kb-framed-app");const device=mountDeviceShell(root,{label:"Supply replenishment application"}),buttons=[...bar.querySelectorAll("[data-kb-mode]")],launch=panel.querySelector("[data-kb-mission-launch]"),feedback=panel.querySelector("[data-kb-mission-feedback]");
- const outcome=mountOutcome(panel);
+ const outcome=mountOutcome(panel,root,device);
  let snapshot=null;
  function mode(next){if(!["phone","tablet","workspace"].includes(next))return;root.dataset.kbDevice=next;device.setMode(next);for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.kbMode===next))}
  function click(e){const b=e.target.closest("[data-kb-mode]");if(b&&bar.contains(b))mode(b.dataset.kbMode)}
@@ -39,5 +39,5 @@ export function mountMission(root){
   if(feedback.textContent!==msg)feedback.textContent=msg;
  }
  bar.addEventListener("click",click);launch.addEventListener("click",launchAction);mode("phone");
- return {update,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){device.dispose();bar.removeEventListener("click",click);launch.removeEventListener("click",launchAction);bar.remove();chrome.remove();panel.remove();root.classList.remove("kb-framed-app");root.removeAttribute("data-kb-device");host.classList.remove("kb-device-host")}};
+ return {update,presentOutcome:outcome.present,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){outcome.dispose();device.dispose();bar.removeEventListener("click",click);launch.removeEventListener("click",launchAction);bar.remove();chrome.remove();panel.remove();root.classList.remove("kb-framed-app");root.removeAttribute("data-kb-device");host.classList.remove("kb-device-host")}};
 }
