@@ -24,17 +24,22 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
    await root.evaluate(e=>{e.scrollTop=0;e.focus({preventScroll:true})});await p.keyboard.press('PageDown');await p.waitForFunction(()=>document.querySelector('.sim-device-screen').scrollTop>20);
    assert.ok(Math.abs((await measure()).y-initial.y)<=1,'keyboard scroll moved outer page');
    await root.evaluate(e=>{e.scrollTop=0;e.focus({preventScroll:true})});await p.keyboard.press('Shift+Tab');assert.equal(await p.locator('[data-lq-mode=workspace]').evaluate(e=>document.activeElement===e),true,'keyboard can leave device');
-   // Keyboard exit intentionally moves focus outside the screen. Start the next independent
-   // pointer journey from a fully visible device, not the browser's post-Tab page position.
+   // No records were created in the wheel/keyboard case. Reload to separate
+   // browser-native scroll animations from the independent pointer journey.
+   assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
+   await p.reload();await p.locator('[data-lq-mounted=true]').waitFor();
    await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
-   await root.evaluate(e=>{e.scrollTop=0});
-   await p.waitForFunction(()=>{const r=document.querySelector('.sim-device-shell').getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1});
+   await p.waitForFunction(()=>{const e=document.querySelector('.sim-device-shell'),r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&e.querySelector('.sim-device-screen').scrollTop===0});
+   // Sample stable geometry over consecutive frames, with a bounded deadline.
+   await p.waitForFunction(()=>new Promise(resolve=>{let count=0,last=null;function sample(){const s=document.querySelector('.sim-device-screen'),b=s.getBoundingClientRect(),k=[scrollY,s.scrollTop,b.x,b.y,b.width,b.height].join(':');if(k===last)count++;else count=0;last=k;if(count>=5)resolve(true);else if(count===0&&s.scrollTop!==0)resolve(false);else requestAnimationFrame(sample)}requestAnimationFrame(sample)}),null,{timeout:5000});
    console.log('LOCKED_DEVICE '+engine+' '+width+' '+JSON.stringify(initial));
    assert.equal(await p.locator('[data-lq-mode=phone]').getAttribute('aria-pressed'),'true');
    const launch=p.locator('[data-lq-mission-launch]');
    const target=await launch.boundingBox();assert.ok(target&&await launch.evaluate(e=>{const r=e.getBoundingClientRect(),s=e.closest('.sim-device-screen').getBoundingClientRect();return r.top>=Math.max(0,s.top)&&r.bottom<=Math.min(innerHeight,s.bottom)+1}),'mission launch must be visible within the device');
    // Real coordinate click avoids Playwright's ancestor auto-scroll between measurement and click.
-   const beforeLaunch=await measure();await p.mouse.click(target.x+target.width/2,target.y+target.height/2);const afterLaunch=await measure();console.log('LAUNCH_SCROLL '+engine+' '+width+' '+JSON.stringify({before:beforeLaunch,after:afterLaunch}));assert.ok(afterLaunch.scroll>beforeLaunch.scroll);assert.ok(Math.abs(afterLaunch.y-beforeLaunch.y)<=1,'launch scrolled outer page');assert.equal(afterLaunch.h,initial.h);assert.equal(await p.locator('[data-lq-qr]').evaluate(e=>document.activeElement===e),true);assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
+   const beforeLaunch=await measure();assert.equal(beforeLaunch.scroll,0,'fresh pointer case must start at screen origin');assert.ok(await launch.evaluate((e,pt)=>e.contains(document.elementFromPoint(pt.x,pt.y)),{x:target.x+target.width/2,y:target.y+target.height/2}),'real pointer target is the launch control');
+   await p.mouse.click(target.x+target.width/2,target.y+target.height/2);
+   await p.waitForFunction(()=>document.activeElement?.matches('[data-lq-qr]'),null,{timeout:5000});const afterLaunch=await measure();console.log('LAUNCH_SCROLL '+engine+' '+width+' '+JSON.stringify({before:beforeLaunch,after:afterLaunch}));assert.ok(afterLaunch.scroll>beforeLaunch.scroll);assert.ok(Math.abs(afterLaunch.y-beforeLaunch.y)<=1,'launch scrolled outer page');assert.equal(afterLaunch.h,initial.h);assert.equal(await p.locator('[data-lq-qr]').evaluate(e=>document.activeElement===e),true);assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
    await p.getByText('Open field observation card',{exact:true}).click();
    assert.ok(await p.getByText('Frame: defect reported.',{exact:false}).isVisible());
    await p.locator('[data-lq-qr]').click();assert.match(await feedback.innerText(),/Expected identity matched/);
