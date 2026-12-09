@@ -1,5 +1,6 @@
 // Independent annex guide adapter. Unlinked until route integration and browser acceptance.
 import * as api from './annex-workflows.mjs?v=20261207.annexr2';
+import {mountMission} from './annex-mission.mjs?v=20261209.am1';
 const evidenceLabels=Object.freeze({
   "accept-review": "Accept responsibility for review",
   "temporary-response-recorded": "Initial fictional response recorded",
@@ -127,14 +128,13 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  const live=doc.createElement("p");
  body.className="annex-content";live.className="annex-message";live.setAttribute("role","status");live.setAttribute("aria-live","polite");live.setAttribute("aria-atomic","true");
  if(persistent)root.append(live);else root.replaceChildren(body,live);
- root.classList.add("annex-guide");
+ root.classList.add("annex-guide");const mission=root.hasAttribute("data-annex-mission-enabled")?mountMission(root,body,kind):null;
  let landingFrame=0;
  function focusControl(selector,contextual=false){
   const target=body.querySelector(selector);if(!target)return;
-  target.focus({preventScroll:true});
-  (contextual?nav:target).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"});
+  const reveal=contextual?nav:target,block=contextual?"start":"nearest";if(contextual)mission?.ensureVisible();if(!mission?.focusWithin(target,block,reveal)){target.focus({preventScroll:true});reveal.scrollIntoView({block,behavior:"instant"})}
  }
- function landReview(){if(win.location.hash==="#admin"&&guide.snapshot().view==="review")focusControl("#admin",true)}
+ function landReview(){const active=doc.activeElement;if(win.location.hash==="#admin"&&guide.snapshot().view==="review"&&!review.disabled&&(active===review||active===doc.body||active===doc.documentElement))focusControl("#admin",true)}
  function scheduleLanding(){
   if(landingFrame)win.cancelAnimationFrame(landingFrame);
   landingFrame=win.requestAnimationFrame(()=>{landingFrame=0;landReview()});
@@ -145,8 +145,8 @@ function mountAnnexGuide(root,{kind,win=window}={}){
    observe.hidden=false;review.textContent="Review queue";
    for(const control of [observe,review]){control.disabled=!!s.pending;control.setAttribute("aria-pressed",String(control.dataset.annexView===s.view))}
   }
-  stage.innerHTML=renderGuide(s,{includeNav:!persistent});live.textContent=s.notice;
-  if(focus)focusControl(focus,focus==="#admin");
+  stage.innerHTML=renderGuide(s,{includeNav:!persistent});live.textContent=s.notice;mission?.update(s);
+  if(focus)focusControl(focus,focus==="#admin"||focus==='[data-annex-view="observe"]');
  }
  function notify(){const message=guide.snapshot().notice;live.textContent=message;const error=body.querySelector("[data-annex-error]");if(error){error.textContent=message;error.hidden=false}}
  function route(view,recordHistory){
@@ -174,7 +174,7 @@ function mountAnnexGuide(root,{kind,win=window}={}){
   scheduleLanding();
  }
  root.dataset.annexMounted="true";
- return Object.freeze({getSnapshot:guide.snapshot,dispose(){if(landingFrame)win.cancelAnimationFrame(landingFrame);doc.removeEventListener("DOMContentLoaded",scheduleLanding);body.removeEventListener("change",onChange);body.removeEventListener("click",onClick);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-annex-mounted")}});
+ return Object.freeze({getSnapshot:guide.snapshot,dispose(){mission?.dispose();if(landingFrame)win.cancelAnimationFrame(landingFrame);doc.removeEventListener("DOMContentLoaded",scheduleLanding);body.removeEventListener("change",onChange);body.removeEventListener("click",onClick);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-annex-mounted")}});
 }
 
 export {createGuide,renderGuide,mountAnnexGuide};
