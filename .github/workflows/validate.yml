@@ -36,7 +36,7 @@ jobs:
           node --test tools/aster-enterprise/catalog.test.mjs
           node --test tools/test-building-operations.cjs
           node --test tools/test-cmms-lifecycle-model.cjs tools/test-compliance-assurance-model.cjs
-          node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-directory.test.mjs
+          node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-mission.test.mjs tools/guided-experience/annex-directory.test.mjs
           node --test tools/guided-experience/environmental-controls.test.mjs tools/guided-experience/environmental-guide.test.mjs
           node --test tools/guided-experience/learning-assurance.test.mjs tools/guided-experience/learning-guide.test.mjs
           node --test tools/guided-experience/ladder-assurance.test.mjs tools/guided-experience/ladder-guide.test.mjs tools/guided-experience/ladder-mission.test.mjs
@@ -123,6 +123,7 @@ jobs:
           node tools/test-cmms-record-integrity.mjs
           node tools/test-compliance-assurance-browser.mjs
           node tools/guided-experience/annex-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
           node tools/guided-experience/environmental-browser.cjs
           node tools/guided-experience/learning-browser.cjs
           node tools/guided-experience/ladder-browser.cjs
@@ -262,6 +263,7 @@ jobs:
           node tools/test-cmms-record-integrity.mjs
           node tools/test-compliance-assurance-browser.mjs
           node tools/guided-experience/annex-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
           node tools/guided-experience/environmental-browser.cjs
           node tools/guided-experience/learning-browser.cjs
           node tools/guided-experience/ladder-browser.cjs
