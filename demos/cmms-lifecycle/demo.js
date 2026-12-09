@@ -13,6 +13,25 @@
   bar.classList.add("shell");bar.innerHTML='<div><strong>Operate the maintenance app</strong><small>Scroll inside the device. Switch modes without losing the occurrence.</small></div><div class="cm-modes" role="group" aria-label="Application presentation"><button type="button" data-cm-mode="phone" aria-pressed="true">Phone</button><button type="button" data-cm-mode="tablet" aria-pressed="false">Tablet</button><button type="button" data-cm-mode="workspace" aria-pressed="false">Workspace</button></div>';
   app.before(bar);app.classList.add("cm-device-app");mission=el("section",undefined,"cm-mission");mission.setAttribute("aria-label","Maintenance mission");mission.innerHTML='<div class="cm-mission-chrome"><span aria-hidden="true" class="cm-app-mark">PM</span><div><strong>Maintenance operations</strong><small>Guided business challenge</small></div></div><p class="eyebrow" data-cm-mission>Mission 05 / 06</p><p data-cm-objective></p><details class="cm-brief"><summary>Mission briefing</summary><p>Your goal: make a reliable maintenance decision. Check the results, confirm who reviewed them and decide what to do if something looks wrong. You will see what the record proves, and what remains unverified.</p></details>';
   app.prepend(mission);device=mountDeviceShell(app,{label:"CMMS maintenance application"});
+  // In a nested device viewport, WebKit's default pointer focus can scroll the
+  // outer document between mousedown and mouseup. Keep native click activation;
+  // keyboard focus and modal focus management remain unchanged.
+  app.addEventListener("mousedown",event=>{
+   if(event.button!==0||pending||app.dataset.cmMode==="workspace")return;
+   const target=event.target.closest("button,summary");
+   if(!target||!app.contains(target)||target.closest("dialog")||target.disabled)return;
+   event.preventDefault();
+  });
+  app.addEventListener("click",event=>{
+   if(event.detail===0||app.dataset.cmMode==="workspace")return;
+   const target=event.target.closest("summary");
+   if(!target||!app.contains(target))return;
+   // A disclosure still receives focus for subsequent keyboard interaction.
+   const x=window.scrollX,y=window.scrollY,inner=app.scrollTop;
+   target.focus({preventScroll:true});
+   if(window.scrollX!==x||window.scrollY!==y)window.scrollTo({left:x,top:y,behavior:"instant"});
+   if(app.scrollTop!==inner)app.scrollTop=inner;
+  });
   const buttons=[...bar.querySelectorAll("[data-cm-mode]")];function mode(next){app.dataset.cmMode=next;device.setMode(next);for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.cmMode===next));}
   for(const b of buttons)b.addEventListener("click",()=>{if(!pending)mode(b.dataset.cmMode)});mode("phone");
  }

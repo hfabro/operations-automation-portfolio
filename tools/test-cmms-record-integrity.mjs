@@ -11,8 +11,8 @@ try{
  browser=await pw[engine].launch(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
  const url=base+'/demos/cmms-lifecycle/';
  const confirm=async(page,selector,cancel=false)=>{await page.locator(selector).click();await page.locator('[data-confirmation]').waitFor({state:'visible'});await page.locator(cancel?'[data-cancel]':'[data-confirm]').click();await page.locator('[data-confirmation]').waitFor({state:'hidden'});};
- const open=async page=>{if(!await page.locator('.cm-evidence').evaluate(n=>n.open))await page.locator('.cm-evidence summary').click();};
- for(const width of [320,390,768,1440])for(const colorScheme of ['light','dark']){
+ const open=async page=>{if(!await page.locator('.cm-evidence').evaluate(n=>n.open))await page.locator('.cm-evidence summary').click();assert.equal(await page.locator('.cm-evidence').evaluate(n=>n.open),true,'Evidence disclosure must open on the first click');await page.locator('[data-sign-state]').waitFor({state:'visible'});};
+ for(const width of [320,375,390,768,1440])for(const colorScheme of ['light','dark']){
   const context=await browser.newContext({viewport:{width,height:844},colorScheme,reducedMotion:'reduce',hasTouch:width<=390}),page=await context.newPage(),errors=[],external=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url());});
   await page.addInitScript(()=>{sessionStorage.setItem('cmms-unrelated','preserve');localStorage.setItem('cmms-unrelated','preserve');});
@@ -53,6 +53,7 @@ try{
    assert.equal(await page.locator('[data-step-actions] button').count(),2);assert.equal(await page.locator('[data-cm-debrief]').isVisible(),false);assert.equal(await page.locator('[data-cm-result-copy]').textContent(),'');
   }
   // A rapid, deliberate next decision must not be mistaken for a repeated confirmation.
+  // 375px covers the reproduced WebKit focus-induced outer-page jump.
   // Use the representative compatibility journey unchanged, without pauses or intermediate clicks.
   for(const mode of width===1440?['phone','tablet','workspace']:['phone']){
    await page.reload();await page.locator('[data-case="exception"]').waitFor();
