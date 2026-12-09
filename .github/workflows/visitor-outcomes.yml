@@ -1,0 +1,73 @@
+name: Visitor outcomes focused acceptance
+on:
+  push:
+    branches: [diagnostics/visitor-outcomes-admission-20261209]
+permissions:
+  contents: read
+jobs:
+  mission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3480826438a15a1cc602b428cba6a8ffa729d514
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact revision and unchanged native authority
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "3480826438a15a1cc602b428cba6a8ffa729d514"
+          test "$(git rev-parse HEAD^{tree})" = "8cd5dd746f533143c1ae1d6314231908f96702b0"
+          git diff --exit-code fc60659c166eabdd61ac6efa305d00f89a6a90b7 HEAD -- scripts/ladder-assurance.mjs scripts/kanban-assurance.mjs scripts/annex-workflows.mjs scripts/device-shell.mjs assets/device-shell.css demos/cmms-lifecycle
+          node tools/build-system-pages.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/guided-experience/ladder-mission.test.mjs tools/guided-experience/kanban-mission.test.mjs tools/guided-experience/annex-mission.test.mjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exact native mission and outcome acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/guided-experience/ladder-mission-browser.cjs
+          node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
+      - name: Supplemental actual outcome captures
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          for(const name of ['ladder','kanban','annex']){
+            const original='tools/guided-experience/'+name+'-mission-browser.cjs',copy='tools/guided-experience/.outcome-'+name+'.cjs';
+            let s=readFileSync(original,'utf8');
+            const widths='[320,390,768,1440]';assert.equal(s.split(widths).length,2);s=s.replace(widths,'[390,1440]');
+            const anchor="assert.equal(await p.locator('.mission-outcome').isVisible(),true);";assert.equal(s.split(anchor).length,2);
+            s=s.replace(anchor,anchor+`
+              await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+              const oldScroll=await root.evaluate(e=>e.scrollTop);
+              await root.evaluate(e=>{const n=e.querySelector('.mission-outcome');e.scrollTop+=n.getBoundingClientRect().top-e.getBoundingClientRect().top-12});
+              const rect=await shell.boundingBox();assert.ok(rect.y>=-1&&rect.y+rect.height<=901);
+              const bytes=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');
+              const label='MISSION_LABEL_'+width;
+              for(let i=0;i<bytes.length;i+=2048)console.log('OUTCOME_RENDER_'+label+' '+bytes.slice(i,i+2048));
+              await root.evaluate((e,y)=>{e.scrollTop=y},oldScroll);
+            `);
+            // Capture script contains only a literal label, not a runtime variable from the outer script.
+            s=s.replace("const label='MISSION_LABEL_'+width;","const label='"+name+"_'+width+"+(name==='annex'?"'_'+kind":"''")+";");
+            writeFileSync(copy,s);try{execFileSync(process.execPath,[copy],{stdio:'inherit',timeout:180000})}finally{unlinkSync(copy)}
+          }
+          JS
