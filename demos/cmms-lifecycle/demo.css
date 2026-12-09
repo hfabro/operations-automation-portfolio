@@ -18,3 +18,20 @@
 /* Keep the skip target out of the viewport until keyboard focus. Compact the mobile decision rather than hiding evidence. */
 body .skip-link:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;padding:0;border:0}body .skip-link:focus{clip-path:none;width:auto;height:auto;overflow:visible;transform:none}
 @media(max-width:720px){.cm-decision [data-step-copy]{margin-bottom:9px;font-size:.91rem}.cm-reading{padding:8px 10px;margin-bottom:7px}.cm-reading p{margin:2px 0;font-size:.79rem}.cm-issues{margin:5px 0 8px;font-size:.8rem}.cm-issues li{margin:2px 0}.cm-review{margin:5px 0 9px;padding:0}.cm-review dl{gap:0}.cm-review dl>div{padding:4px 0;gap:6px}.cm-review dt,.cm-review dd{font-size:.77rem;line-height:1.35}.cm-review-note{font-size:.78rem;line-height:1.4;margin:7px 0 0}.cm-actions{gap:7px}.cm-actions button{min-height:44px;padding:8px 11px}.cm-actions button span{font-size:.74rem;margin-top:1px}.cm-progress{margin-top:10px}}
+
+/* Device presentation uses the shared physical frame; the native occurrence remains authoritative. */
+.cm-mode-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-block:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:9px 12px}
+.cm-mode-bar strong,.cm-mode-bar small,.cm-mission-chrome strong,.cm-mission-chrome small{display:block}.cm-mode-bar small,.cm-mission-chrome small{font-size:.78rem;color:var(--muted)}
+.cm-modes{display:flex;gap:6px;flex-wrap:wrap}.cm-modes button{min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-size:.875rem}
+.cm-modes button[aria-pressed=true]{background:#2457e6;border-color:#2457e6;color:#fff;font-weight:700}
+.cm-device-app{width:100%;max-width:1120px}.sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.cm-device-app{padding:12px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+.cm-mission{margin:0 0 10px;padding:9px 10px;border:1px solid var(--brand-line);border-radius:10px;background:var(--panel)}
+.cm-mission-chrome{display:flex;align-items:center;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid var(--brand-line)}
+.cm-app-mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:8px;background:#20385c;color:#fff;font-size:.84rem;font-weight:800}
+.cm-mission [data-cm-objective]{font-size:.85rem;margin:0 0 5px}.cm-brief summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.83rem;font-weight:650}.cm-brief p{font-size:.8rem;margin:0 0 7px;color:var(--muted)}
+.cm-device-app[data-cm-mode=phone] .cm-grid,.cm-device-app[data-cm-mode=phone] .cm-data-grid,.cm-device-app[data-cm-mode=phone] .cm-task-list{grid-template-columns:minmax(0,1fr)}
+.cm-device-app[data-cm-mode=phone] .cm-actions{display:grid;grid-template-columns:minmax(0,1fr)}.cm-device-app[data-cm-mode=phone] .cm-decision,.cm-device-app[data-cm-mode=phone] .cm-context,.cm-device-app[data-cm-mode=phone] .cm-evidence{padding:12px}
+.cm-device-app[data-cm-mode=phone] .cm-decision h3{font-size:1.25rem}.cm-device-app[data-cm-mode=phone] .cm-progress{margin-top:10px}
+.cm-device-app[data-cm-mode=phone] .cm-actions button{min-height:44px;padding:8px 10px}
+@media(max-width:520px){.cm-mode-bar small{display:none}.cm-modes{width:100%}.cm-modes button{flex:1}.sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.cm-device-app{padding:8px}}
+@media print{.cm-mode-bar{display:none}}

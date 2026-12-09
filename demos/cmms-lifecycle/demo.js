@@ -1,12 +1,22 @@
 /* Guided presentation: all business writes go through the native model. */
-(function(){
+(async function(){
  'use strict';
  const $=s=>document.querySelector(s),M=window.CmmsLifecycleModel,data=window.CMMS_DEMO_DATA;
  const root=document.documentElement;
  function theme(next,persist){root.dataset.theme=next;const t=$('[data-theme-toggle]');t.setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');const meta=$('meta[name=theme-color]');meta.content=getComputedStyle(root).getPropertyValue('--brand-canvas').trim();if(persist)try{localStorage.setItem('portfolio-theme',next);}catch{}}
  $('[data-theme-toggle]').addEventListener('click',()=>theme(root.dataset.theme==='dark'?'light':'dark',true));theme(root.dataset.theme==='dark'?'dark':'light',false);
  const dialog=$('[data-confirmation]'),actions=$('[data-step-actions]'),heading=$('[data-step-heading]'),message=$('[data-validation]');
- let state,pending=null,opener=null,lastConfirm=null;
+ let state,pending=null,opener=null,lastConfirm=null,device=null,mission=null;
+ function focusDecision(node){if(!device?.focusWithin(node,"nearest"))node.focus();}
+ function mountMission(mountDeviceShell){
+  const app=$("#cmms-device"),bar=el("div",undefined,"cm-mode-bar");
+  bar.classList.add("shell");bar.innerHTML='<div><strong>Operate the maintenance app</strong><small>Scroll inside the device. Switch modes without losing the occurrence.</small></div><div class="cm-modes" role="group" aria-label="Application presentation"><button type="button" data-cm-mode="phone" aria-pressed="true">Phone</button><button type="button" data-cm-mode="tablet" aria-pressed="false">Tablet</button><button type="button" data-cm-mode="workspace" aria-pressed="false">Workspace</button></div>';
+  app.before(bar);app.classList.add("cm-device-app");mission=el("section",undefined,"cm-mission");mission.setAttribute("aria-label","Maintenance mission");mission.innerHTML='<div class="cm-mission-chrome"><span aria-hidden="true" class="cm-app-mark">PM</span><div><strong>Maintenance operations</strong><small>Independent fictional session</small></div></div><p class="eyebrow" data-cm-mission>Mission 05 / 06</p><p data-cm-objective></p><details class="cm-brief"><summary>Mission briefing</summary><p>Routine: record a versioned PM with supplied readings, separate technician sign-off and a locked submission. Exception: review elevated condition evidence, submit and record an accountable supervisor disposition. No disposition represents completed corrective work.</p></details>';
+  app.prepend(mission);device=mountDeviceShell(app,{label:"CMMS maintenance application"});
+  const buttons=[...bar.querySelectorAll("[data-cm-mode]")];function mode(next){app.dataset.cmMode=next;device.setMode(next);for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.cmMode===next));}
+  for(const b of buttons)b.addEventListener("click",()=>{if(!pending)mode(b.dataset.cmMode)});mode("phone");
+ }
+ function updateMission(p){if(!mission)return;set("[data-cm-mission]",!p?"Mission 05 / 06 · Choose your case":p.plannedCase==="routine"?"Mission 05 · Routine PM":"Mission 06 · Condition exception");set("[data-cm-objective]",!p?"Generate a fictional PM record. Choose routine or exception.":!p.submitted?"Review the native evidence and record each confirmed decision.":p.status==="Supervisor review"?"Review the exception signals; choose a supervisor disposition.":p.status==="Completed"?"Mission complete · Routine PM recorded and locked.":"Mission complete · Disposition recorded; corrective work is not verified.");}
  const set=(s,v)=>{$(s).textContent=v;};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  function card(title,lines,flag=false){const n=el('article',undefined,'cm-data-card');if(flag)n.dataset.exception='true';n.append(el('h4',title));for(const l of lines)n.append(el('p',l));return n;}
@@ -30,14 +40,14 @@
   $('[data-capacity]').replaceChildren(...M.capacity(state).map(w=>card(w.week,[w.planned+' / '+w.available+' h',w.percentage+'% planned'])));
   $('[data-watchlist]').replaceChildren(...M.watchlist(state).map(w=>card(w.asset+' · Score '+w.score,[w.condition+' × '+w.criticality+' × '+w.recurrence,w.reason,'Review priority: '+w.tone])));
   $('[data-history]').replaceChildren(...state.history.map(h=>el('li',h.time+' · '+h.text)));
-  evidence(p);progress(p);
+  evidence(p);progress(p);updateMission(p);
   if(!p){set('[data-step-context]','01 / Planner');heading.textContent='Choose a PM case';set('[data-step-copy]','Generate a versioned occurrence for Air Handler 14. Compare routine evidence with a condition exception.');button('Routine PM','Review normal fictional readings.','generate',{assetId:asset.id,case:'routine'},true);button('Condition exception','Review wear and an elevated reading.','generate',{assetId:asset.id,case:'exception'});}
   else if(!p.scenario){set('[data-step-context]','02 / Technician');heading.textContent='Review the planned work';set('[data-step-copy]','The occurrence retains its own asset, template revision and ordered task snapshot. Load the supplied '+p.plannedCase+' responses.');button('Review supplied task results','','load',{case:p.plannedCase},true);}
   else if(!p.signed){set('[data-step-context]','03 / Technician');heading.textContent='Review evidence and sign';set('[data-step-copy]','The fictional task responses are recorded. Review the condition and evidence before applying a separate technician sign-off.');button('Apply technician sign-off','','sign',{},true);}
   else if(!p.submitted){set('[data-step-context]','03 / Technician');heading.textContent='Validate and submit';set('[data-step-copy]','The native model validates the responses, evidence, note and sign-off. Submission locks the packet.');button('Validate and submit','','submit',{},true);}
   else if(p.status==='Supervisor review'){set('[data-step-context]','04 / Supervisor');heading.textContent='Choose a disposition';set('[data-step-copy]',M.issues(p).length+' signals need a simulated supervisor decision, not proof of completed corrective work.');button('Create corrective action','Request corrective work.','disposition',{value:M.dispositions[1]},true);button('Accept with monitoring','Record monitoring disposition.','disposition',{value:M.dispositions[0]});button('Return for rework','Keep the packet locked and unresolved.','disposition',{value:M.dispositions[2]});}
   else{set('[data-step-context]','Outcome / Record locked');heading.textContent=p.status;set('[data-step-copy]',contextCopy(p)+' Inspect the evidence and history below, or restart to compare the other case.');}
-  if(move)heading.focus();
+  if(move)focusDecision(heading);
  }
  function request(b,label,action,payload){if(pending||dialog.open)return;message.textContent='';try{
    const command=M.preview(state,action,payload);pending=command;opener=b;set('[data-confirm-title]',label);set('[data-confirm-message]','');
@@ -45,10 +55,10 @@
    const notes={generate:'Generate the '+payload.case+' case from the selected fictional plan. No real work order is created.',load:'Record only the supplied fictional task responses. Sign-off is separate.',sign:'Apply simulated technician sign-off to the reviewed occurrence.',submit:'Validate the packet and lock the record. Exceptions route to supervisor review.',disposition:'Record '+payload.value+'. This does not execute or authorize physical work.'};
    set('[data-confirm-copy]',scope+' · '+notes[action]);const summary=$('[data-confirm-evidence]');summary.replaceChildren();if(p&&p.scenario&&['sign','submit','disposition'].includes(action)){const issues=M.issues(p);summary.append(el('p',p.tasks.length+' task results · '+issues.length+' exception signals · '+(p.signed?'Signed':'Not signed')));if(issues.length){const list=el('ul');for(const issue of issues)list.append(el('li',issue));summary.append(list);}if(p.note)summary.append(el('p',p.note));}dialog.showModal();$('[data-cancel]').focus();
   }catch(e){message.textContent='Decision held: '+e.message;}}
- function dismiss(){pending=null;dialog.close();if(opener?.isConnected)opener.focus();opener=null;}
+ function dismiss(){pending=null;dialog.close();if(opener?.isConnected)focusDecision(opener);opener=null;}
  $('[data-cancel]').addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
  $('[data-confirm]').addEventListener('click',event=>{if(!pending||!dialog.open)return;try{state=M.commit(state,pending);if(event.detail>0)lastConfirm={time:performance.now(),x:event.clientX,y:event.clientY};pending=null;dialog.close();opener=null;render(true);message.textContent='Confirmed. '+contextCopy(state.packet);}catch(e){set('[data-confirm-message]','Decision held: '+e.message);}});
  const restart=$('[data-demo-restart]');
  restart.addEventListener('click',()=>{if(!state||pending)return;const token=M.preview(state,'reset');if(!window.confirm('Restart this demo? Current entries and session history will be cleared.'))return;try{state=M.commit(state,token);render(true);message.textContent='This demonstration was restarted.';}catch(e){message.textContent='Restart held: '+e.message;}});
- try{if(!M)throw Error('Scenario source is unavailable.');state=M.create(data);render();restart.disabled=false;}catch(e){actions.replaceChildren();message.textContent='Scenario source is unavailable. Guided actions are disabled.';}
+ try{if(!M)throw Error('Scenario source is unavailable.');state=M.create(data);let shell;try{shell=await import("../../scripts/device-shell.mjs?v=20261209.d3");}catch{}if(shell?.mountDeviceShell)mountMission(shell.mountDeviceShell);render();restart.disabled=false;}catch(e){actions.replaceChildren();message.textContent='Scenario source is unavailable. Guided actions are disabled.';}
 })();
