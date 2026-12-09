@@ -20,7 +20,7 @@ createServer(async(req,res)=>{
   if((await stat(target)).isDirectory())target=resolve(target,'index.html');
   const contentType=types[extname(target)]||
    (path==='/assets/showcase/aster-hall-r2.jpg'?'image/jpeg':null)||
-   (/^\/scripts\/(?:annex-(?:guide|workflows)|environmental-(?:guide|controls)|learning-(?:guide|assurance)|ladder-(?:guide|assurance)|kanban-(?:guide|assurance)|electrical-(?:guide|assurance)|fleet-(?:guide|assurance))\.mjs$/.test(path)?'text/javascript; charset=utf-8':null)||
+   (/^\/scripts\/(?:annex-(?:guide|workflows)|environmental-(?:guide|controls)|learning-(?:guide|assurance)|ladder-(?:guide|assurance|mission)|kanban-(?:guide|assurance)|electrical-(?:guide|assurance)|fleet-(?:guide|assurance))\.mjs$/.test(path)?'text/javascript; charset=utf-8':null)||
    (/^\/work\/workplace-planning\/layout-(schema(?:-v2)?|example)\.json$/.test(path) || path==='/enterprise/catalog-v1.json'?'application/json; charset=utf-8':null);
   if(!contentType)throw Error('blocked');
   const body=await readFile(target);res.writeHead(200,{'Content-Type':contentType,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body);

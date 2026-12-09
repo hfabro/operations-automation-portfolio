@@ -5,10 +5,11 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
  const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
  try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261208.m1');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
   browser=await playwright[engine].launch();
   for(const width of [320,390,768,1440]){
    const c=await browser.newContext({viewport:{width,height:900},colorScheme:width===320||width===768?'dark':'light',reducedMotion:'reduce',acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(route);await p.locator('[data-lq-mounted=true]').waitFor();
+   await p.goto(route);try{await p.locator('[data-lq-mounted=true]').waitFor({timeout:10000})}catch(e){throw Error('Native guide did not mount; page errors: '+JSON.stringify(errors),{cause:e})}
    const root=p.locator('[data-lq-root]'),feedback=p.locator('[data-lq-mission-feedback]'),storage=()=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));
    const before=await storage();assert.equal(await root.getAttribute('data-lq-device'),'phone');
    assert.equal(await p.locator('[data-lq-mode=phone]').getAttribute('aria-pressed'),'true');
