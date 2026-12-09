@@ -1,0 +1,76 @@
+name: Independent public repository recovery rehearsal
+on:
+  push:
+    branches: [audit/controlled-recovery-20261208]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify repository identity and exact deployed baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,urllib.request
+          base='https://api.github.com/repos/hfabro/operations-automation-portfolio'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}),timeout=30) as r:
+                  return json.load(r)
+          repo=get(''); main=get('/branches/main'); pages=get('/pages/builds/latest')
+          assert repo['id']==1443678560 and repo['visibility']=='public'
+          assert main['protected'] and main['commit']['sha']=='3038918d13d1ed01ef5dd823f5e58202e82dae87'
+          assert pages['commit']=='3038918d13d1ed01ef5dd823f5e58202e82dae87' and pages['status']=='built'
+          print('IDENTITY_PASS',repo['id'],main['commit']['sha'],pages['status'])
+          PY
+      - name: Independently fetch public branch and tag refs, restore temporary bundle, verify exact rollback
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          unset GH_TOKEN GITHUB_TOKEN
+          root=$(mktemp -d)
+          trap 'rm -rf "$root"' EXIT
+          url=https://github.com/hfabro/operations-automation-portfolio.git
+          git -c credential.helper= ls-remote --heads --tags --refs "$url" | sort > "$root/remote-before.tsv"
+          git init --bare --initial-branch=main "$root/source.git"
+          git -C "$root/source.git" -c credential.helper= fetch --no-tags "$url" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          git -C "$root/source.git" for-each-ref --format='%(objectname)%09%(refname)' refs/heads refs/tags | sort > "$root/source.tsv"
+          cmp "$root/remote-before.tsv" "$root/source.tsv"
+          git -C "$root/source.git" fsck --full
+          test "$(git -C "$root/source.git" rev-parse refs/heads/main)" = "3038918d13d1ed01ef5dd823f5e58202e82dae87"
+          test "$(git -C "$root/source.git" rev-parse refs/heads/main^{tree})" = "aed787034052cfa3383b0c9770c25fe4f43a1e38"
+          test "$(git -C "$root/source.git" rev-parse refs/heads/main^1)" = "ec7aedb7186d31593a9966971379e43dc9cae51b"
+          test "$(git -C "$root/source.git" rev-parse refs/heads/main^1^{tree})" = "f5b65916f88068a62565015347ed93cd294b783f"
+          git -C "$root/source.git" bundle create "$root/public-recovery.bundle" --all
+          git -C "$root/source.git" bundle verify "$root/public-recovery.bundle"
+          git clone --mirror "$root/public-recovery.bundle" "$root/restored.git"
+          git -C "$root/restored.git" for-each-ref --format='%(objectname)%09%(refname)' refs/heads refs/tags | sort > "$root/restored.tsv"
+          cmp "$root/source.tsv" "$root/restored.tsv"
+          git -C "$root/restored.git" fsck --full
+          git -c credential.helper= ls-remote --heads --tags --refs "$url" | sort > "$root/remote-after.tsv"
+          cmp "$root/remote-before.tsv" "$root/remote-after.tsv"
+          echo "REF_MANIFEST_SHA $(sha256sum "$root/source.tsv" | cut -d' ' -f1)"
+          echo "BUNDLE_SHA $(sha256sum "$root/public-recovery.bundle" | cut -d' ' -f1)"
+          echo "BUNDLE_BYTES $(stat -c%s "$root/public-recovery.bundle")"
+          echo "RESTORE_REF_COUNT $(wc -l < "$root/restored.tsv")"
+          git -C "$root/restored.git" for-each-ref --format='%(objectname) %(refname)' refs/heads | while read -r sha ref; do
+            if git -C "$root/restored.git" merge-base --is-ancestor "$sha" "3038918d13d1ed01ef5dd823f5e58202e82dae87"; then
+              echo "REF_ANCESTOR $sha $ref"
+            else
+              rc=$?; test "$rc" = 1
+              echo "REF_NONANCESTOR $sha $ref"
+            fi
+          done
+          git clone --no-local "$root/restored.git" "$root/rehearsal"
+          git -C "$root/rehearsal" remote remove origin
+          git -C "$root/rehearsal" checkout --detach "3038918d13d1ed01ef5dd823f5e58202e82dae87"
+          git -C "$root/rehearsal" -c user.name='Recovery rehearsal' -c user.email='rehearsal@example.invalid' revert --no-commit -m 1 "3038918d13d1ed01ef5dd823f5e58202e82dae87"
+          test "$(git -C "$root/rehearsal" write-tree)" = "f5b65916f88068a62565015347ed93cd294b783f"
+          echo "REVERT_TREE_PASS f5b65916f88068a62565015347ed93cd294b783f"
+          echo 'RECOVERY_PASS public refs restored and compared; exact first-parent rollback reconstructed; temporary bundle not retained or uploaded'
