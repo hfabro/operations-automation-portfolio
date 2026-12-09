@@ -217,7 +217,27 @@ jobs:
                 assert.equal(await page.locator('[data-cm-result-issues]').innerText(),'2');await page.locator('[data-cm-debrief] a').click();await page.waitForURL(url+'demos/#demo-library');assert.deepEqual(errors,[]);
                 console.log('LIVE_VISITOR_PASS '+width);await context.close();
               }
-              const nojs=await visitorBrowser.newContext({javaScriptEnabled:false});const p=await nojs.newPage();await p.goto(url);await p.getByRole('link',{name:'Try a business challenge'}).click();await p.waitForURL(url+'demos/#demo-library');assert.equal(await p.locator('.showcase-demo-featured article').count(),5);await p.locator('.showcase-demo-featured a[href="ladder-inspection/"]').click();await p.waitForURL(url+'demos/ladder-inspection/');await nojs.close();console.log('LIVE_VISITOR_NOJS_PASS');
+              // Verify real navigation and usable destination, independent of unrelated late load events.
+              for(const input of ['pointer','keyboard']){
+                const nojs=await visitorBrowser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900},reducedMotion:'reduce'}),p=await nojs.newPage(),failed=[];
+                p.on('requestfailed',r=>failed.push({url:r.url(),error:r.failure()?.errorText}));
+                try{
+                  await p.goto(url,{waitUntil:'domcontentloaded'});
+                  await p.getByRole('link',{name:'Try a business challenge'}).click({noWaitAfter:true});
+                  await p.waitForURL(url+'demos/#demo-library',{waitUntil:'domcontentloaded'});
+                  assert.equal(await p.locator('.showcase-demo-featured article').count(),5);
+                  const link=p.locator('.showcase-demo-featured a[href="ladder-inspection/"]'),dest=url+'demos/ladder-inspection/';
+                  assert.equal(await link.evaluate(n=>n.href),dest);
+                  const observed=p.waitForResponse(r=>r.url()===dest&&r.request().isNavigationRequest());
+                  if(input==='pointer')await link.click({noWaitAfter:true});
+                  else{await link.focus();await p.keyboard.press('Enter')}
+                  const res=await observed;assert.equal(res.status(),200);assert.deepEqual(await res.body(),readFileSync('demos/ladder-inspection/index.html'));
+                  await p.waitForURL(dest,{waitUntil:'domcontentloaded'});
+                  assert.ok(await p.locator('h1').first().isVisible());
+                  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+                  console.log('LIVE_VISITOR_NOJS_PASS '+input+' '+JSON.stringify({url:p.url(),failed}));
+                }catch(e){console.log('LIVE_VISITOR_NOJS_DIAGNOSTIC '+JSON.stringify({input,url:p.url(),failed}));throw e}finally{await nojs.close()}
+              }
             }finally{await visitorBrowser.close()}
             await deployment();
             console.log('ACCEPTANCE_PASS '+published.length+' changed published files and '+retained.length+' retained files; 28 live route/viewport checks, 10 current image checks, eight historical recovery cases and four historical discovery pages; retained facilities plus CMMS native/device journeys across three engines and two simulated retained-cache transitions; two visitor discovery/replay journeys and no-script discovery');
