@@ -1,0 +1,63 @@
+name: Render LinkedIn featured thumbnail
+on:
+  push:
+    branches: [design/linkedin-featured-thumbnail-20261208]
+    paths: ['.github/workflows/linkedin-thumbnail.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 88610507e5a446363918cc64a677fa91c0661b50
+          persist-credentials: false
+      - name: Render exact source image into a professional social card
+        run: |
+          set -eu
+          test "$(sha256sum assets/showcase/aster-hall-r2.jpg | cut -d' ' -f1)" = b2d8c8f7038ae1f0949a96358d9f6d43596934b23e7a05336f2bf6525e163fd7
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/portfolio-qa/node_modules/playwright"
+          node <<'JS'
+          const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const src='data:image/jpeg;base64,'+fs.readFileSync('assets/showcase/aster-hall-r2.jpg').toString('base64');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              const page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
+              await page.setContent(`<!doctype html><html lang="en"><meta charset="utf-8"><style>
+              *{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden}body{background:#111d30;color:#fff;font-family:Arial,Helvetica,sans-serif}
+              main{position:relative;width:1200px;height:630px;background:linear-gradient(120deg,#101b2e 0%,#14243d 65%,#1d3551 100%);border-top:8px solid #416fff}
+              main::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent,#000)}
+              .copy{position:absolute;left:60px;top:62px;width:650px}
+              .eyebrow{font-size:20px;font-weight:700;letter-spacing:2.6px;color:#a8c4fc;display:flex;align-items:center;gap:12px}
+              .eyebrow:before{content:"";width:32px;height:4px;background:#729bff}
+              h1{margin:44px 0 21px;font-size:63px;line-height:1.04;letter-spacing:-2.8px;font-weight:800;white-space:nowrap}
+              h2{font-size:38px;line-height:1.16;letter-spacing:-1px;margin:0;color:#fff;font-weight:700}
+              .disciplines{font-size:23px;line-height:1.45;color:#b5cdfa;font-weight:500;margin:23px 0 0;letter-spacing:-.25px}
+              figure{position:absolute;right:53px;top:119px;width:475px;margin:0;border:1px solid #557394;border-radius:9px;background:#1c3049;overflow:hidden;box-shadow:0 18px 35px #050c174d}
+              figure img{width:473px;height:auto;display:block}figcaption{padding:13px 16px 15px;color:#e5edfa;font-size:16px;letter-spacing:.65px;font-weight:700}
+              .bottom{position:absolute;bottom:0;left:0;right:0;height:139px;background:#0b1525;border-top:1px solid #415978;padding:25px 60px}
+              .exp{font-size:29px;line-height:1.1;font-weight:700;letter-spacing:-.55px}.exp strong{color:#86adff}
+              .evidence{font-size:19px;letter-spacing:1px;color:#b7c8e1;margin-top:16px;font-weight:600}
+              </style><main><section class="copy"><div class="eyebrow">PROFESSIONAL PORTFOLIO</div><h1>David H. Fabro</h1><h2>Manufacturing &amp;<br>Facilities Leadership</h2><p class="disciplines">Reliability · Business Intelligence<br>Digital Transformation</p></section><figure><img src="${src}" alt="Original fictional Aster Works facility explorer rendering"><figcaption>ASTER WORKS · FICTIONAL FACILITY MODEL</figcaption></figure><footer class="bottom"><div class="exp"><strong>20 Years</strong> in Manufacturing &amp; Operations</div><div class="evidence">INTERACTIVE SYSTEMS &nbsp; / &nbsp; DECISION MODELS &nbsp; / &nbsp; PROOF OF WORK</div></footer></main></html>`);
+              await page.locator('figure img').evaluate(img=>img.decode());
+              assert.deepEqual(await page.locator('figure img').evaluate(img=>[img.naturalWidth,img.naturalHeight]),[967,553]);
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),1200);
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),630);
+              const overlap=await page.evaluate(()=>{const t=document.querySelector('h1').getBoundingClientRect(),f=document.querySelector('figure').getBoundingClientRect();return t.left+document.querySelector('h1').scrollWidth>f.left&&t.right>f.left});
+              const buf=await page.screenshot({type:'jpeg',quality:94});
+              console.log('RENDER_SHA '+crypto.createHash('sha256').update(buf).digest('hex'));
+              console.log('RENDER_SIZE '+buf.length+' 1200x630');
+              const b64=buf.toString('base64'); for(let i=0;i<b64.length;i+=2048)console.log('THUMBNAIL_CHUNK '+b64.slice(i,i+2048));
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
