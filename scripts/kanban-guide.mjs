@@ -1,6 +1,6 @@
 // Session-local fictional requester/restocker guide. The native model is the only mutation authority.
 import * as model from "./kanban-assurance.mjs?v=20261208.kb1";
-import {mountMission,missionOutcome} from "./kanban-mission.mjs?v=20261209.vr1";
+import {mountMission,missionOutcome} from "./kanban-mission.mjs?v=20261209.vr2";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const point=id=>model.points.find(x=>x.id===id),item=id=>model.items.find(x=>x.id===id);

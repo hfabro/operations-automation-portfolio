@@ -1,6 +1,6 @@
 // Presentation-only mission; the native inventory journal is the authority.
 import {mountDeviceShell} from "./device-shell.mjs?v=20261209.d3";
-import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr1";
+import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr2";
 import * as model from "./kanban-assurance.mjs?v=20261208.kb1";
 export const missionCase=Object.freeze({point:"KB-FX-43",slot:"KB-S43A",item:"KB-M03",tag:"TAG-KB-43",requested:5,transfer:3,remaining:2});
 export function missionProgress(s){

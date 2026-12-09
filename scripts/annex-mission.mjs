@@ -1,6 +1,6 @@
 // Presentation only. The existing route-local native records remain the sole authority.
 import {mountDeviceShell} from "./device-shell.mjs?v=20261209.d3";
-import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr1";
+import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr2";
 export const cases=Object.freeze({intake:"SR-FX-02",condition:"CR-FX-01"});
 export function missionProgress(s){
  const id=cases[s.kind],r=s.session.cases.find(c=>c.id===id),h=r?.history||[],active=s.id===id;
