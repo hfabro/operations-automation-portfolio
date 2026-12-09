@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The eight independent migration increments are deployed through PR #76, with dependency isolation accepted in PR #77 and discovery corrections accepted in PR #78. See the [authoritative current state](../redesign/STATE.md), [latest accepted release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/78#issuecomment-7530507773) and [retirement boundary](RETIREMENT-BOUNDARY.md). The G2/G3 record below is historical; its candidate status, approvals and outstanding rollout instructions describe that phase only.
+The independent migration and subsequent retirement increments are accepted through PR #81. See [authoritative state](../redesign/STATE.md), [latest accepted release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/81#issuecomment-7535606063), [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md), [legacy runtime recovery](LEGACY-RECOVERY.md) and [residual assets](RESIDUAL-ASSETS.md). The G2/G3 record below is historical; its candidate status, approvals and outstanding rollout instructions describe that phase only.
 
 ## Historical G2/G3 checkpoint
 

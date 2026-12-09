@@ -1,4 +1,4 @@
-# Residual asset disposition — prepared increment
+# Residual asset disposition — accepted in PR #81
 
 Accepted baseline `ec7aedb7186d31593a9966971379e43dc9cae51b` / `f5b65916f88068a62565015347ed93cd294b783f`. [PR #80 receipt](https://github.com/hfabro/operations-automation-portfolio/pull/80#issuecomment-7534171486). The eight obsolete executable paths now serve accepted recovery responses; current native applications are unaffected.
 
@@ -17,3 +17,7 @@ Canonical generator: tools/guided-experience/build-retired-previews.cjs, pinned 
 | assets/showcase/kanban.webp | 880 × 440 | 16984 | `6f3b826f691108a103dfd6cb9c2733f3a0c44acbe5db361bcb3c091da1b46357` |
 
 Acceptance: exact canonical regeneration, current discovery exclusion, old cached Home/Work/Demos/Enterprise HTML from known historical checkpoints with candidate asset responses and native decoding across Chromium/Firefox/WebKit at mobile and desktop widths; historical links resolve to current route; no-script and native recovery preserved, no unexpected overflow/page errors. Standard six jobs, scoped diff, exact integration and rollback; separate release approval; then Pages, postmerge CI and live byte/representative browser verification. No deletion, history rewrite or off-device recovery clearance.
+
+## Acceptance receipt
+
+[PR #81 closeout](https://github.com/hfabro/operations-automation-portfolio/pull/81#issuecomment-7535606063) establishes accepted same-path markers, retained stylesheets, 160 focused checks, six postmerge CI jobs, exact deployed bytes and representative live historical page checks. The preparation baseline above is historical. The owner accepted residual compatibility limitations, including stale alt text and unavailable remote invalidation of old copies. See [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md) for the current authority.
