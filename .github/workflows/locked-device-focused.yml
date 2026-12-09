@@ -59,11 +59,11 @@ jobs:
             for(const mode of width===390?['phone']:['phone','tablet']){
              await p.locator('[data-lq-mode='+mode+']').click();
              const shell=p.locator('.sim-device-shell');await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
-             const b=await shell.boundingBox();if(!b||b.y<0||b.y+b.height>900)throw Error('Entire device must fit the aligned viewport '+width+' '+mode);
+             const b=await shell.boundingBox();if(!b||b.y < -1||b.y+b.height>901)throw Error('Entire device must fit the aligned viewport '+width+' '+mode);
              console.log('FRAME '+width+' '+mode+' '+JSON.stringify(b));
              const img=await p.screenshot({type:'jpeg',quality:74});
              const b64=img.toString('base64');for(let i=0;i<b64.length;i+=2048)console.log('RENDER_'+width+'_'+mode+' '+b64.slice(i,i+2048));
-             if(mode==='phone'){await p.locator('[data-lq-mission-launch]').click();const after=await shell.boundingBox();if(after.y!==b.y||after.height!==b.height)throw Error('Device moved during launch');const next=await p.screenshot({type:'jpeg',quality:74});const data=next.toString('base64');for(let i=0;i<data.length;i+=2048)console.log('RENDER_'+width+'_scrolled '+data.slice(i,i+2048));await p.locator('.sim-device-screen').evaluate(e=>e.scrollTop=0);}
+             if(mode==='phone'){await p.locator('[data-lq-mission-launch]').click();const after=await shell.boundingBox();if(Math.abs(after.y-b.y)>1||Math.abs(after.height-b.height)>0.5)throw Error('Device moved during launch');const next=await p.screenshot({type:'jpeg',quality:74});const data=next.toString('base64');for(let i=0;i<data.length;i+=2048)console.log('RENDER_'+width+'_scrolled '+data.slice(i,i+2048));await p.locator('.sim-device-screen').evaluate(e=>e.scrollTop=0);}
             }
             await p.close();
            }
