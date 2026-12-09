@@ -21,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 058cb8295fa8e5a72a92f1fb73af46d4c4357928
+          ref: 9624248b36a88c6868930ba2507957a1f81286de
           fetch-depth: 1
           persist-credentials: false
       - name: Exact revision and native model
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "058cb8295fa8e5a72a92f1fb73af46d4c4357928"
-          test "$(git rev-parse HEAD^{tree})" = "6e5fe1277485c865cbbed81957146271f1d5735b"
+          test "$(git rev-parse HEAD)" = "9624248b36a88c6868930ba2507957a1f81286de"
+          test "$(git rev-parse HEAD^{tree})" = "a4c5d3480a8c8018708fe8a2fcbe0940a7540d81"
           test "$(git hash-object scripts/ladder-assurance.mjs)" = "63f59a7aff6bb6835864febb7e38cb69d0bc3c1c"
           node tools/build-system-pages.mjs --check
           node --test tools/guided-experience/ladder-assurance.test.mjs tools/guided-experience/ladder-guide.test.mjs tools/guided-experience/ladder-mission.test.mjs
@@ -56,7 +56,8 @@ jobs:
             const p=await browser.newPage({viewport:{width,height:900},colorScheme:width===390?'dark':'light',reducedMotion:'reduce'});
             await p.goto('http://127.0.0.1:9871/operations-automation-portfolio/demos/ladder-inspection/');
             await p.locator('[data-lq-mounted=true]').waitFor();
-            await p.locator('#demo').evaluate(e=>e.scrollIntoView({block:'start'}));
+            await p.locator('#demo').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+            const launch=await p.locator('[data-lq-mission-launch]').boundingBox();console.log('LAUNCH_ACTION '+width+' '+JSON.stringify(launch));if(!launch||launch.y<0||launch.y+launch.height>900)throw Error('Launch outside app-aligned viewport '+width);
             const position=await p.locator('[data-lq-qr]').boundingBox();console.log('FIRST_ACTION '+width+' '+JSON.stringify(position));
             const img=await p.screenshot({type:'jpeg',quality:72});
             const b64=img.toString('base64');for(let i=0;i<b64.length;i+=2048)console.log('RENDER_'+width+' '+b64.slice(i,i+2048));
