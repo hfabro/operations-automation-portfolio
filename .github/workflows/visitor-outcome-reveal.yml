@@ -1,0 +1,71 @@
+name: Visitor completion focused acceptance
+on:
+  push:
+    branches: [diagnostics/visitor-outcome-reveal-20261209]
+permissions:
+  contents: read
+jobs:
+  mission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7c02819b28069c186c4bca0eba0d9f37c05387d6
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact revision and unchanged native authority
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "7c02819b28069c186c4bca0eba0d9f37c05387d6"
+          test "$(git rev-parse HEAD^{tree})" = "9d0f7476e5b33d41110ec4f9f000c996d4c1418a"
+          git diff --exit-code ffca816bf1dcfea7c6dff43ae2edc4f3c6833b60 HEAD -- scripts/ladder-assurance.mjs scripts/kanban-assurance.mjs scripts/annex-workflows.mjs scripts/device-shell.mjs assets/device-shell.css demos/cmms-lifecycle/model.js demos/cmms-lifecycle/demo-data.js
+          node tools/build-system-pages.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/guided-experience/ladder-mission.test.mjs tools/guided-experience/kanban-mission.test.mjs tools/guided-experience/annex-mission.test.mjs
+      - name: Prepare pinned browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exact native and immediate outcome presentation
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/guided-experience/ladder-mission-browser.cjs
+          node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
+          node tools/test-cmms-record-integrity.mjs
+      - name: Capture actual unscrolled final outcomes and rapid repeat regression
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          for(const name of ['ladder','kanban','annex']){
+            const original='tools/guided-experience/'+name+'-mission-browser.cjs',copy='tools/guided-experience/.reveal-'+name+'.cjs';
+            let s=readFileSync(original,'utf8');const widths='[320,390,768,1440]';assert.equal(s.split(widths).length,2);s=s.replace(widths,'[390,1440]');
+            const anchor="assert.equal(await p.locator('.mission-outcome').isVisible(),true);";assert.equal(s.split(anchor).length,2);
+            s=s.replace(anchor,anchor+`
+              const capture=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');
+              const label='MISSION_LABEL_'+width;
+              for(let i=0;i<capture.length;i+=2048)console.log('REVEAL_RENDER_'+label+' '+capture.slice(i,i+2048));
+            `);
+            s=s.replace("const label='MISSION_LABEL_'+width;","const label='"+name+"_'+width+"+(name==='annex'?"'_'+kind":"''")+";");
+            const target=name==='ladder'?"await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();":name==='kanban'?"await p.locator('[data-kb-prepare=refill]').click();await p.locator('[data-kb-confirm]').click();":"await choose(e);await click('prepare');await click('confirm');";
+            assert.equal(s.split(target).length,2,name);
+            s=s.replace(target,name==='ladder'?target.replace(".click();await p.locator('[data-lq-confirm]').click();",".click();await p.locator('[data-lq-confirm]').dblclick({delay:10});"):name==='kanban'?target.replace(".click();await p.locator('[data-kb-confirm]').click();",".click();await p.locator('[data-kb-confirm]').dblclick({delay:10});"):"await choose(e);await click('prepare');if(e==='independent-check-clear')await p.locator('[data-annex-confirm]').dblclick({delay:10});else await click('confirm');");
+            if(name==='annex'){const start="await click('cancel');await click('prepare');await click('confirm');";assert.equal(s.split(start).length,2);s=s.replace(start,"await click('cancel');await click('prepare');if(kind==='intake')await p.locator('[data-annex-confirm]').dblclick({delay:10});else await click('confirm');")}
+            writeFileSync(copy,s);try{execFileSync(process.execPath,[copy],{stdio:'inherit',timeout:240000})}finally{unlinkSync(copy)}
+          }
+          JS
