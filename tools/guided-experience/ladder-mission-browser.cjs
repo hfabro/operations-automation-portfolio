@@ -5,8 +5,8 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
  const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
  try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
-  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.vr1');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
-  const shared=await fetch(base+'/scripts/mission-outcome.mjs?v=20261209.vr1');assert.equal(shared.status,200);assert.match(shared.headers.get('content-type'),/javascript/);assert.match(await shared.text(),/export function mountOutcome/);
+  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.vr2');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
+  const shared=await fetch(base+'/scripts/mission-outcome.mjs?v=20261209.vr2');assert.equal(shared.status,200);assert.match(shared.headers.get('content-type'),/javascript/);assert.match(await shared.text(),/export function mountOutcome/);
   for(const path of ['/tools/serve.mjs','/scripts/not-a-public-module.mjs','/.git/config','/references-private/','/tmp/'])assert.equal((await fetch(base+path)).status,404,path);
   browser=await playwright[engine].launch();
   for(const width of [320,390,768,1440]){
