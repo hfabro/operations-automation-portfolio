@@ -1,4 +1,4 @@
-# Legacy runtime transition — prepared, not accepted
+# Legacy runtime transition — accepted in PR #80
 
 Baseline `00c8184751ed227743525e83f2f2564e12bf4c6f` / `514d0da8f796e1e2620506ec11de1073b0d74b1b`, [PR #79 release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/79#issuecomment-7531802870). The [retirement boundary](RETIREMENT-BOUNDARY.md) defines the predecessor audit and remaining risks.
 
@@ -9,3 +9,7 @@ Retain two old route-local stylesheets and five old images byte-identical in thi
 Canonical maintenance: edit tools/guided-experience/legacy-recovery.js, run node tools/guided-experience/build-legacy-recovery.mjs, then --check and node --test tools/guided-experience/legacy-recovery.test.mjs. The eight outputs are deliberate same-path projections, not independently maintained logic.
 
 Acceptance: verify canonical projection and unchanged native assets; historical exact HTML with all current compatibility scripts and each single replacement amid the remaining cached historical scripts; current pages and direct old script requests; three engines at mobile and desktop; no unexpected errors, stale controls or journal writes; explicit reload link preserves route/query/fragment and opens current native page; no-script limitation and offline/all-old boundary recorded; standard six jobs, exact integration, confidentiality, rollback and separate explicit owner authorization. Scope is the exact historical checkpoint 04fbaa9a5edcac832b523b92b86d8ad1e3ec617f and currently accepted source, not every possible historical version.
+
+## Acceptance receipt
+
+[PR #80 closeout](https://github.com/hfabro/operations-automation-portfolio/pull/80#issuecomment-7534171486) establishes the exact accepted transition, 84 focused scenarios and eight deployed historical recovery cases. The preparation baseline above is historical. The owner accepted documented cache and input migration limitations. See [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md) for the current authority.

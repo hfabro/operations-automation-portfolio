@@ -30,3 +30,7 @@ The immediate predecessor has five direct old image references. Historical pages
 4. Prepare bounded isolated candidates, verify full diff, required approvals, exact integration, rollback, Pages and live bytes/behavior. Preserve last recoverable sources and accepted baselines. Do not authorize physical deletion of recovery refs based on logical file-size arithmetic.
 
 This is a source/cache assessment, not a comprehensive forensic or legal clearance. The current scan excludes binary decoding; prior visual review and accepted native capture are reused. Physical-device and off-device recovery acceptance remain open.
+
+## Accepted successor disposition
+
+PR #79 accepted final Enterprise correction; PR #80 accepted the same-path executable recovery transition; PR #81 accepted same-dimension WebP markers and retention of two generic historical stylesheets. The preparation requirements above are historical. See [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md) and [PR #81 receipt](https://github.com/hfabro/operations-automation-portfolio/pull/81#issuecomment-7535606063) for evidence and owner-accepted limitations. No asset URL or source-history deletion occurred.
