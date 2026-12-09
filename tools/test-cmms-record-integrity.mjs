@@ -11,8 +11,8 @@ try{
  browser=await pw[engine].launch(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
  const url=base+'/demos/cmms-lifecycle/';
  const confirm=async(page,selector,cancel=false)=>{await page.locator(selector).click();await page.locator('[data-confirmation]').waitFor({state:'visible'});await page.locator(cancel?'[data-cancel]':'[data-confirm]').click();await page.locator('[data-confirmation]').waitFor({state:'hidden'});};
- const open=async page=>{if(!await page.locator('.cm-evidence').evaluate(n=>n.open))await page.locator('.cm-evidence summary').click();};
- for(const width of [320,390,768,1440])for(const colorScheme of ['light','dark']){
+ const open=async page=>{if(!await page.locator('.cm-evidence').evaluate(n=>n.open))await page.locator('.cm-evidence summary').click();assert.equal(await page.locator('.cm-evidence').evaluate(n=>n.open),true,'Evidence disclosure must open on the first click');await page.locator('[data-sign-state]').waitFor({state:'visible'});};
+ for(const width of [320,375,390,768,1440])for(const colorScheme of ['light','dark']){
   const context=await browser.newContext({viewport:{width,height:844},colorScheme,reducedMotion:'reduce',hasTouch:width<=390}),page=await context.newPage(),errors=[],external=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url());});
   await page.addInitScript(()=>{sessionStorage.setItem('cmms-unrelated','preserve');localStorage.setItem('cmms-unrelated','preserve');});
@@ -40,19 +40,32 @@ try{
    await page.locator('[data-action="sign"]').focus();await page.keyboard.press('Enter');assert.match(await page.locator('[data-confirm-evidence]').innerText(),/4 task results/);await page.keyboard.press('Escape');await page.locator('[data-confirmation]').waitFor({state:'hidden'});assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
    await confirm(page,'[data-action="sign"]');assert.match(await page.locator('[data-sign-state]').innerText(),/Signed/);
    await confirm(page,'[data-action="submit"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'In progress');
-   await page.locator('[data-action="submit"]').click();await page.locator('[data-confirm]').dblclick({delay:10});assert.equal(await page.locator('[data-packet-status]').innerText(),disposition?'Supervisor review':'Completed');assert.equal(await page.locator('[data-confirmation]').evaluate(n=>n.open),false,'Rapid duplicate confirmation opened an unintended next decision');
+   await page.locator('[data-action="submit"]').click();await page.locator('[data-confirm]').dblclick({delay:10});assert.equal(page.url(),url,'Duplicate confirmation must not navigate away from the maintenance challenge');assert.equal(await page.locator('[data-packet-status]').innerText(),disposition?'Supervisor review':'Completed');assert.equal(await page.locator('[data-confirmation]').evaluate(n=>n.open),false,'Rapid duplicate confirmation opened an unintended next decision');
    if(disposition){assert.match(await page.locator('[data-decision-evidence]').innerText(),/T02: Issue found/);assert.match(await page.locator('[data-decision-evidence]').innerText(),/T03: 5\.8 mm\/s outside/);await confirm(page,'[data-disposition="'+disposition+'"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'Supervisor review');
     if(process.env.G4B_CAPTURE_DIR&&[390,1440].includes(width)&&colorScheme==='light'&&disposition==='Corrective work requested'){await page.locator('.cm-evidence summary').click();const rect=await page.locator('.cm-decision').boundingBox();console.log(JSON.stringify({engine,width,reviewPanelHeight:rect.height}));await page.locator('.cm-decision').screenshot({path:process.env.G4B_CAPTURE_DIR+'/'+engine+'-'+width+'-review.png'});await open(page);}
     await confirm(page,'[data-disposition="'+disposition+'"]');assert.equal(await page.locator('[data-packet-status]').innerText(),disposition);}
-   assert.equal(await page.locator('[data-step-actions] button').count(),0);assert.match(await page.locator('[data-cm-objective]').innerText(),/Mission complete/);assert.equal(await page.locator('[data-task-list]').innerText(),tasks);assert.match(await page.locator('[data-packet-note]').innerText(),/packet is locked/);
+   assert.equal(await page.locator('[data-step-actions] button').count(),0);assert.match(await page.locator('[data-cm-objective]').innerText(),/Mission complete/);assert.equal(await page.locator('[data-cm-debrief]').isVisible(),true);assert.equal(await page.locator('[data-cm-result-checks]').innerText(),'4');assert.equal(await page.locator('[data-cm-result-issues]').innerText(),caseName==='routine'?'0':'2');const outcome=await page.locator('[data-cm-result-copy]').innerText();assert.match(outcome,caseName==='routine'?/does not guarantee future reliability/:disposition==='Corrective work requested'?/repair has not been verified/:disposition==='Accept with monitoring'?/risk elimination has not been verified/:/maintenance concern remains unresolved/);assert.equal(await page.locator('[data-task-list]').innerText(),tasks);assert.match(await page.locator('[data-packet-note]').innerText(),/packet is locked/);
    assert.equal((await page.locator('[data-history]').innerText()).match(/submitted/g)?.length,1);assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);
    assert.deepEqual(await page.evaluate(()=>[sessionStorage.getItem('cmms-unrelated'),localStorage.getItem('cmms-unrelated')]),['preserve','preserve']);
    const before=await page.locator('main').innerText();page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('main').innerText(),before);
    if(process.env.AXE_CORE_PATH&&[390,1440].includes(width)&&caseName==='routine'){await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const v=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(v,[]);}
-   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
-   assert.equal(await page.locator('[data-step-actions] button').count(),2);
+   assert.equal(await page.locator('[data-cm-debrief] a').getAttribute('href'),'../#demo-library');
+   // Exercise terminal action duplicate-event protection without changing the
+   // real prior double-click test or blocking deliberate keyboard activation.
+   const leave=page.locator('[data-cm-debrief] a');
+   const stayed=await leave.evaluate(n=>!n.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2})));
+   assert.equal(stayed,true,'Duplicate terminal navigation event must be cancelled');
+   assert.equal(page.url(),url);
+   const replay=page.locator('[data-cm-compare]');
+   assert.equal(await replay.evaluate(n=>!n.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2}))),true,'Duplicate replay event must be cancelled');
+   assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);
+   const compare=page.locator('[data-cm-compare]');
+   if(caseName==='routine'){page.once('dialog',d=>d.dismiss());await compare.click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Completed');assert.equal(await page.locator('[data-cm-debrief]').isVisible(),true);assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);}
+   page.once('dialog',d=>d.accept());if(caseName==='routine')await compare.click();else await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
+   assert.equal(await page.locator('[data-step-actions] button').count(),2);assert.equal(await page.locator('[data-cm-debrief]').isVisible(),false);assert.equal(await page.locator('[data-cm-result-copy]').textContent(),'');
   }
   // A rapid, deliberate next decision must not be mistaken for a repeated confirmation.
+  // 375px covers the reproduced WebKit focus-induced outer-page jump.
   // Use the representative compatibility journey unchanged, without pauses or intermediate clicks.
   for(const mode of width===1440?['phone','tablet','workspace']:['phone']){
    await page.reload();await page.locator('[data-case="exception"]').waitFor();

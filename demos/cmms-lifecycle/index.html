@@ -22,7 +22,7 @@
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/cmms-lifecycle/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/device-shell.css?v=20261208.d1">
-  <link rel="stylesheet" href="demo.css?v=20261209.cm2">
+  <link rel="stylesheet" href="demo.css?v=20261209.vf3">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
   <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
@@ -51,17 +51,18 @@
   <main id="main">
     <section class="cm-intro shell" aria-labelledby="demo-heading">
       <p class="eyebrow">Maintenance systems / synthetic case</p>
-      <h1 id="demo-heading">CMMS Lifecycle Control</h1>
-      <p class="cm-lede">Follow a preventive-maintenance record from its versioned plan to technician evidence and an accountable disposition.</p>
-      <p class="cm-boundary">Independent fictional reference system. No live CMMS, equipment control or work authorization.</p>
+      <h1 id="demo-heading">Can you catch a problem before it becomes a breakdown?</h1>
+      <p class="cm-lede">You are responsible for a piece of equipment. Review the maintenance checks, decide how to handle any warning signs and see what the record proves. No technical background required.</p>
+      <p class="cm-boundary">Interactive fictional maintenance-management (CMMS) example. No real equipment, work authorization or measured savings.</p>
     </section>
     <section class="cm-workspace shell" id="cmms-device" aria-labelledby="cm-workspace-title">
-      <h2 id="cm-workspace-title" class="cm-section-label">Guided maintenance lifecycle</h2>
+      <h2 id="cm-workspace-title" class="cm-section-label">Your maintenance challenge</h2>
       <div class="cm-grid">
         <section class="cm-decision" aria-labelledby="cm-step-heading">
           <p class="eyebrow" data-step-context>01 / Plan</p>
-          <h3 id="cm-step-heading" data-step-heading tabindex="-1">Choose a PM case</h3>
-          <p data-step-copy>Compare a routine inspection with an exception on the same fictional air handler.</p>
+          <h3 id="cm-step-heading" data-step-heading tabindex="-1">Choose your challenge</h3>
+          <p data-step-copy>Compare a routine equipment check with one that reveals a potential problem.</p>
+          <section class="cm-debrief" data-cm-debrief hidden aria-labelledby="cm-debrief-title"><p class="cm-debrief-label">Challenge finished · Fictional outcome</p><h4 id="cm-debrief-title">What your decision achieved</h4><p data-cm-result-copy></p><dl class="cm-result-metrics"><div><dt>Checks recorded</dt><dd data-cm-result-checks></dd></div><div><dt>Concerns flagged</dt><dd data-cm-result-issues></dd></div><div><dt>Record</dt><dd>Locked</dd></div></dl><p class="cm-debrief-capability"><strong>Capability demonstrated:</strong> turning maintenance evidence into an accountable business decision.</p><div class="cm-result-actions"><button type="button" data-cm-compare>Compare another case</button><a href="../#demo-library">Choose another challenge</a></div></section>
           <div data-decision-evidence></div>
           <div class="cm-actions" data-step-actions></div>
           <p data-validation role="status" aria-live="polite"></p>
@@ -76,7 +77,7 @@
           <p class="cm-small">A submitted packet is locked. A disposition does not authorize equipment operation or prove corrective work was performed.</p>
         </aside>
       </div>
-      <details class="cm-evidence"><summary>Inspect task evidence, planning capacity, reliability and session history</summary>
+      <details class="cm-evidence"><summary>Explore the technical evidence and records</summary>
         <section aria-labelledby="cm-tasks-title"><h3 id="cm-tasks-title">Current occurrence and responses</h3><p data-occurrence-id>No occurrence generated.</p><p data-sign-state>Not signed</p><div class="cm-task-list" data-task-list></div><p data-closeout-note></p></section>
         <section aria-labelledby="cm-plans-title"><h3 id="cm-plans-title">Source plans and capacity</h3><div class="cm-data-grid" data-asset-list></div><div class="cm-data-grid" data-capacity></div><p class="cm-small">Illustrative planning hours; no scheduling or staffing recommendation.</p></section>
         <section aria-labelledby="cm-watch-title"><h3 id="cm-watch-title">Reliability watchlist</h3><p>Condition × criticality × recurrence. Review priority, not predictive maintenance.</p><div class="cm-data-grid" data-watchlist></div></section>
@@ -116,7 +117,7 @@
 
   <script src="demo-data.js" defer></script>
   <script src="model.js?v=20261207.g4b3" defer></script>
-  <script src="demo.js?v=20261209.cm2" defer></script>
+  <script src="demo.js?v=20261209.vf4" defer></script>
   <script src="../../scripts/demo-series.js?v=20261208.fa1" defer></script>
 </body>
 </html>
