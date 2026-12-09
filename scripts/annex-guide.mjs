@@ -1,6 +1,6 @@
 // Independent annex guide adapter. Unlinked until route integration and browser acceptance.
 import * as api from './annex-workflows.mjs?v=20261207.annexr2';
-import {mountMission} from './annex-mission.mjs?v=20261209.am1';
+import {mountMission} from './annex-mission.mjs?v=20261209.am2';
 const evidenceLabels=Object.freeze({
   "accept-review": "Accept responsibility for review",
   "temporary-response-recorded": "Initial fictional response recorded",
@@ -150,11 +150,12 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  }
  function notify(){const message=guide.snapshot().notice;live.textContent=message;const error=body.querySelector("[data-annex-error]");if(error){error.textContent=message;error.hidden=false}}
  function route(view,recordHistory){
+  if(landingFrame){win.cancelAnimationFrame(landingFrame);landingFrame=0;}
   if(!recordHistory&&guide.snapshot().view===view){if(view==="review")scheduleLanding();return;}
   guide.setView(view);
   if(recordHistory){const u=new URL(win.location.href);u.hash=view==="review"?"admin":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}
   paint(view==="review"?"#admin":'[data-annex-view="observe"]');
-  if(view==="review")scheduleLanding();
+  if(view==="review"&&!mission)scheduleLanding();
  }
  function historyChanged(){if(kind==="condition"){const hash=win.location.hash;if(hash==="#admin")route("review",false);else if(hash===""||hash==="#system")route("observe",false)}}
  function onChange(event){const input=event.target.closest("[data-annex-field]");if(!input||!body.contains(input))return;guide.field(input.dataset.annexField,input.type==="checkbox"?input.checked:input.value)}

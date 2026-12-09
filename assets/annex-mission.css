@@ -25,3 +25,7 @@
 .am-app[data-am-device=phone] .annex-cases button{width:100%}
 @media(max-width:520px){#system.am-host{padding:0 6px}.am-mode-bar small{display:none}.am-modes{width:100%}.am-modes button{flex:1}#system .sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.am-app{border-radius:13px;padding:10px}}
 @media(forced-colors:active){.am-milestones li[data-done=true]{border-color:Highlight}.am-mark{border:1px solid ButtonText}}
+
+/* The legacy facility condition host was itself a bounded scrolling window. The
+   shared device owns the sole scrollport now; do not clip the frame or its bezel. */
+[data-system="facility-leaks"] #system.am-host{height:auto;min-height:0;max-height:none;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto;scroll-padding:0;border:0;border-radius:0;box-shadow:none}
