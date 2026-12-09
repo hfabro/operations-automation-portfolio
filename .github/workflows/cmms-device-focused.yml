@@ -1,0 +1,70 @@
+name: Focused CMMS device missions acceptance
+on:
+  push:
+    branches: [diagnostics/cmms-device-missions-20261209]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 348a3914f170cc6e1691ccc46a0f520f0d279233
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact revision and native authority
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "348a3914f170cc6e1691ccc46a0f520f0d279233"
+          test "$(git rev-parse HEAD^{tree})" = "48b01db3486788b9448762948bd1ee4bc265f4ab"
+          test "$(git hash-object demos/cmms-lifecycle/model.js)" = "e9245765413a8ed9f2e61478c49e6884273dae73"
+          test "$(git hash-object demos/cmms-lifecycle/demo-data.js)" = "62abc09d311e72f755759242f762fcaed5816691"
+          test "$(git hash-object scripts/device-shell.mjs)" = "b6a2480080056e3944af748cc17b643c4e519ee5"
+          node tools/validate-site.mjs
+          node --test tools/test-cmms-lifecycle-model.cjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exact native and device acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-cmms-record-integrity.mjs
+      - name: Actual device renders and fallback
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'9873',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            browser=await chromium.launch();
+            const url='http://127.0.0.1:9873/operations-automation-portfolio/demos/cmms-lifecycle/';
+            for(const width of [390,1440])for(const colorScheme of ['dark','light']){
+              const p=await browser.newPage({viewport:{width,height:900},colorScheme,reducedMotion:'reduce'}),errors=[];
+              p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.locator('[data-case=exception]').waitFor();
+              const shell=p.locator('.sim-device-shell');
+              async function capture(name){await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));const b=await shell.boundingBox();assert.ok(b.y>=-1&&b.y+b.height<=901);const data=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');for(let i=0;i<data.length;i+=2048)console.log('CM_RENDER_'+width+'_'+colorScheme+'_'+name+' '+data.slice(i,i+2048))}
+              await capture('opening');
+              for(const selector of ['[data-case=exception]','[data-action=load]','[data-action=sign]','[data-action=submit]']){await p.locator(selector).click();await p.locator('[data-confirm]').click();}
+              await capture('supervisor');
+              await p.locator('[data-cm-mode=tablet]').click();await capture('tablet');
+              await p.locator('[data-disposition="Returned for rework"]').click();await p.locator('[data-confirm]').click();assert.match(await p.locator('[data-packet-status]').innerText(),/Returned for rework/);await capture('terminal');
+              assert.deepEqual(errors,[]);await p.close();
+            }
+            const fallback=await browser.newPage();await fallback.route('**/scripts/device-shell.mjs*',r=>r.abort());await fallback.goto(url);await fallback.locator('[data-case=routine]').waitFor();assert.equal(await fallback.locator('.sim-device-shell').count(),0);await fallback.locator('[data-case=routine]').click();await fallback.locator('[data-confirm]').click();assert.equal(await fallback.locator('[data-packet-status]').innerText(),'In progress');await fallback.close();console.log('CM_FALLBACK_PASS');
+          }finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
