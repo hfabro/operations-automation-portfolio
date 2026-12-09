@@ -21,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ffdcbfbde4f9a1e5d38768885bb081fbcadd2119
+          ref: 82aab2f850cb75eda1067b5e92b3699160e0c6ac
           fetch-depth: 1
           persist-credentials: false
       - name: Exact revision and native model
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "ffdcbfbde4f9a1e5d38768885bb081fbcadd2119"
-          test "$(git rev-parse HEAD^{tree})" = "66df420d46047b6c3a9da7107f777775b43d983e"
+          test "$(git rev-parse HEAD)" = "82aab2f850cb75eda1067b5e92b3699160e0c6ac"
+          test "$(git rev-parse HEAD^{tree})" = "e25b86e5b78b7a762cc60d7e7f12306a74aec23a"
           test "$(git hash-object scripts/ladder-assurance.mjs)" = "63f59a7aff6bb6835864febb7e38cb69d0bc3c1c"
           node tools/build-system-pages.mjs --check
           node --test tools/guided-experience/ladder-assurance.test.mjs tools/guided-experience/ladder-guide.test.mjs tools/guided-experience/ladder-mission.test.mjs
