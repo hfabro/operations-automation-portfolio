@@ -32,13 +32,21 @@ export function mountDeviceShell(root,{label="Application",initial="phone"}={}){
  }
  // Direct fragment entry may need to bring the physical device into view once.
  // Ordinary internal focus and launch actions never scroll the outer document.
+ function focusWithin(node,block="nearest",target=node){
+  if(mode==="workspace"||!root.contains(node)||!root.contains(target))return false;
+  // Reveal before focus: focusing an off-screen descendant can move an ancestor
+  // even with preventScroll in some browser/scrollport combinations.
+  reveal(target,block);
+  node.focus({preventScroll:true});
+  return true;
+ }
  function ensureVisible(){
   if(mode==="workspace")return;
   const b=shell.getBoundingClientRect();
   if(b.top<0||b.bottom>win.innerHeight)shell.scrollIntoView({block:"nearest",behavior:"instant"});
  }
  setMode(initial);
- return {setMode,reveal,ensureVisible,dispose(){
+ return {setMode,reveal,focusWithin,ensureVisible,dispose(){
   parent.insertBefore(root,shell);shell.remove();root.classList.remove("sim-device-screen");
   for(const [k,v] of Object.entries(previous))v===null?root.removeAttribute(k):root.setAttribute(k,v);
  }};

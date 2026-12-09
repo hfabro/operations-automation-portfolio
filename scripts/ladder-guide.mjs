@@ -1,6 +1,6 @@
 // Isolated teaching interface; no camera, upload, external notification or persistent storage.
 import * as model from "./ladder-assurance.mjs?v=20261208.laq2";
-import {mountMission} from "./ladder-mission.mjs?v=20261208.d2";
+import {mountMission} from "./ladder-mission.mjs?v=20261209.d3";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const fresh=()=>({identity:null,tag:null,responses:{},evidence:null,acknowledged:false,decision:null});
@@ -61,7 +61,7 @@ export function mountGuide(root,{win=window}={}){
  const doc=root.ownerDocument,nav=root.querySelector("[data-lq-nav]"),stage=root.querySelector("[data-lq-stage]"),live=root.querySelector("[data-lq-live]"),views=nav&&[...nav.querySelectorAll("[data-lq-view]")];
  if(!stage||!live||!views||views.length!==2||!nav.querySelector("#register"))throw Error("Ladder guide markup incompatible; reload.");
  const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide","ladder-assurance");const mission=root.hasAttribute("data-lq-mission-enabled")?mountMission(root):null;let frame=0;
- function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;node.focus({preventScroll:true});const target=contextual?nav:node;if(!mission?.reveal(target,contextual?"start":"nearest"))target.scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"});else if(contextual)mission.ensureVisible()}
+ function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;const target=contextual?nav:node,block=contextual?"start":"nearest";if(contextual)mission?.ensureVisible();if(!mission?.focusWithin(node,block,target)){node.focus({preventScroll:true});target.scrollIntoView({block,behavior:"instant"})}}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;if(hashView()==="register"&&guide.snapshot().view==="register")focus("#register",true)})}
  function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;mission?.update(s);if(selector)focus(selector,selector==="#register"||selector==='[data-lq-view="execute"]')}
  function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="register"?"register":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="register"?"#register":'[data-lq-view="execute"]');if(view==="register")schedule()}
