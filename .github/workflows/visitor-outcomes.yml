@@ -67,7 +67,7 @@ jobs:
               await root.evaluate((e,y)=>{e.scrollTop=y},oldScroll);
             `);
             // Capture script contains only a literal label, not a runtime variable from the outer script.
-            s=s.replace("const label='${name}_'+width+(name==='annex'?'_'+kind:'');","const label='"+name+"_'+width+"+(name==='annex'?"'_'+kind":"''")+";");
+            s=s.replace("const label='MISSION_LABEL_'+width;","const label='"+name+"_'+width+"+(name==='annex'?"'_'+kind":"''")+";");
             writeFileSync(copy,s);try{execFileSync(process.execPath,[copy],{stdio:'inherit',timeout:180000})}finally{unlinkSync(copy)}
           }
           JS
