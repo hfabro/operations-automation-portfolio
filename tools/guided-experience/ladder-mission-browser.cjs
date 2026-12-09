@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{randomInt}=require('node:crypto'),{join}=require('node:path'),{readFile}=require('node:fs/promises');
+const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium',port=randomInt(9801,9998),base='http://127.0.0.1:'+port+'/operations-automation-portfolio',route=base+'/demos/ladder-inspection/';
+(async()=>{
+ const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
+ try{
+  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261208.m2');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
+  browser=await playwright[engine].launch();
+  for(const width of [320,390,768,1440]){
+   const c=await browser.newContext({viewport:{width,height:900},colorScheme:width===320||width===768?'dark':'light',reducedMotion:'reduce',acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(route);try{await p.locator('[data-lq-mounted=true]').waitFor({timeout:10000})}catch(e){throw Error('Native guide did not mount; page errors: '+JSON.stringify(errors),{cause:e})}
+   const root=p.locator('[data-lq-root]'),feedback=p.locator('[data-lq-mission-feedback]'),storage=()=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));
+   const before=await storage();assert.equal(await root.getAttribute('data-lq-device'),'phone');
+   assert.equal(await p.locator('[data-lq-mode=phone]').getAttribute('aria-pressed'),'true');
+   const launch=p.locator('[data-lq-mission-launch]');await launch.scrollIntoViewIfNeeded();assert.ok(await launch.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),'mission launch must be visible');await launch.click();assert.equal(await p.locator('[data-lq-qr]').evaluate(e=>document.activeElement===e),true);assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
+   await p.getByText('Open field observation card',{exact:true}).click();
+   assert.ok(await p.getByText('Frame: defect reported.',{exact:false}).isVisible());
+   await p.locator('[data-lq-qr]').click();assert.match(await feedback.innerText(),/Expected identity matched/);
+   for(const [field,value] of Object.entries({frame:'defect',standing:'clear',contact:'clear',marking:'clear',connection:'clear',hold:'no'}))await p.locator('[data-lq-answer="'+field+'"][value="'+value+'"]').check();
+   await p.locator('[data-lq-ack]').check();await p.locator('[data-lq-evidence]').check();
+   await p.locator('[data-lq-prepare=inspect]').click();assert.match(await p.locator('#lq-stage').innerText(),/Review inspection evidence/);
+   for(const mode of ['tablet','workspace','phone']){
+    await p.locator('[data-lq-mode='+mode+']').click();assert.equal(await root.getAttribute('data-lq-device'),mode);assert.match(await p.locator('#lq-stage').innerText(),/Review inspection evidence/);
+    assert.equal(await p.locator('[data-lq-mode='+mode+']').getAttribute('aria-pressed'),'true');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+mode+' '+width);
+    assert.ok(await root.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'app overflow '+mode+' '+width);
+   }
+   await p.locator('[data-lq-cancel]').click();assert.equal(await p.locator('[data-lq-answer=frame][value=defect]').isChecked(),true);
+   await p.locator('[data-lq-prepare=inspect]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/native rule issued a hold/);
+   assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),2);
+   await p.locator('[data-lq-decision][value=retain-hold]').check();await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/Mission complete/);
+   assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),3);
+   await p.locator('#register').click();assert.equal(await p.locator('.lq-mission').isVisible(),false);
+   const json=await p.locator('[data-lq-json]').textContent();await p.locator('[data-lq-mode=workspace]').click();assert.equal(await p.locator('[data-lq-json]').textContent(),json);
+   assert.match(json,/retain-hold/);assert.equal(await storage(),before);
+   await p.locator('[data-lq-view=execute]').click();assert.match(await feedback.innerText(),/Mission complete/);
+   await p.locator('#lq-period').selectOption('2027-06');assert.equal(await p.locator('[data-lq-explore]').isVisible(),true);
+   await p.locator('#lq-period').selectOption('2027-05');assert.match(await feedback.innerText(),/Mission complete/);
+   assert.ok(process.env.AXE_CORE_PATH);await p.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const axe=await p.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));assert.deepEqual(axe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);
+   assert.deepEqual(errors,[]);console.log('MISSION_PASS '+engine+' '+width+' device modes, pending confirmation, exact evidence, native completion, register, no storage writes and axe');await c.close();
+  }
+ }finally{if(browser)await browser.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});
