@@ -1,0 +1,50 @@
+name: Diagnose Kanban WebKit storefront overflow
+on:
+  push:
+    branches: [diagnostics/kanban-device-mission-20261209]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ba6ee41e83868ab5a3f174936c341611afdd4978
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact revision and native model
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "ba6ee41e83868ab5a3f174936c341611afdd4978"
+          test "$(git rev-parse HEAD^{tree})" = "5e9923d71c36cbaccd8eb0f19304a5c3c63be095"
+          test "$(git hash-object scripts/kanban-assurance.mjs)" = "a69af809e590a074eb0539f14694c127689a2c26"
+          node tools/build-system-pages.mjs --check
+          node --test tools/guided-experience/kanban-assurance.test.mjs tools/guided-experience/kanban-guide.test.mjs tools/guided-experience/kanban-mission.test.mjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Capture exact storefront geometry
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const {readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          const original='tools/guided-experience/kanban-browser.cjs',temp='tools/guided-experience/.kanban-diagnostic.cjs';
+          let s=readFileSync(original,'utf8');
+          const a="assert.ok(await p.locator('.kanban-assurance').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Guide overflow');";
+          if(s.split(a).length!==2)throw Error('anchor missing');
+          s=s.replace(a,"const geometry=await p.locator('.kanban-assurance').evaluate(el=>{const b=el.getBoundingClientRect();return {width:innerWidth,client:el.clientWidth,scroll:el.scrollWidth,root:b.toJSON(),stage:document.querySelector('#kb-stage')?.textContent,offenders:[...el.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width&&(x.getBoundingClientRect().right>b.left+el.clientWidth+1||x.scrollWidth>x.clientWidth+1)).map(x=>({tag:x.tagName,cls:x.className?.baseVal||x.className,text:x.textContent.slice(0,90),rect:x.getBoundingClientRect().toJSON(),scroll:x.scrollWidth,client:x.clientWidth,min:getComputedStyle(x).minWidth,display:getComputedStyle(x).display,overflow:getComputedStyle(x).overflowX})).slice(0,35)}});if(geometry.scroll>geometry.client+1){console.log('OVERFLOW '+JSON.stringify(geometry));const data=(await p.screenshot({type:'jpeg',quality:70})).toString('base64');for(let i=0;i<data.length;i+=2048)console.log('OVERFLOW_RENDER '+data.slice(i,i+2048));}assert.ok(geometry.scroll<=geometry.client+1,'Guide overflow');");
+          writeFileSync(temp,s);try{execFileSync(process.execPath,[temp],{stdio:'inherit'})}finally{unlinkSync(temp)}
+          JS
