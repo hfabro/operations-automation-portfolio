@@ -5,15 +5,41 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
  const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
  try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
-  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261208.m2');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
+  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.d3');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
   browser=await playwright[engine].launch();
   for(const width of [320,390,768,1440]){
    const c=await browser.newContext({viewport:{width,height:900},colorScheme:width===320||width===768?'dark':'light',reducedMotion:'reduce',acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto(route);try{await p.locator('[data-lq-mounted=true]').waitFor({timeout:10000})}catch(e){throw Error('Native guide did not mount; page errors: '+JSON.stringify(errors),{cause:e})}
    const root=p.locator('[data-lq-root]'),feedback=p.locator('[data-lq-mission-feedback]'),storage=()=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));
    const before=await storage();assert.equal(await root.getAttribute('data-lq-device'),'phone');
+   const shell=p.locator('.sim-device-shell'),measure=()=>shell.evaluate(e=>{const r=e.getBoundingClientRect(),s=e.querySelector('.sim-device-screen');return {w:r.width,h:r.height,top:r.top,bottom:r.bottom,scroll:s.scrollTop,extent:s.scrollHeight,client:s.clientHeight,y:scrollY,overflow:getComputedStyle(s).overflowY,contain:getComputedStyle(s).overscrollBehaviorY}});
+   await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));const initial=await measure();
+   assert.ok(initial.h<=900&&initial.h>400&&initial.w<=Math.min(width,430)+1);assert.equal(initial.overflow,'auto');assert.equal(initial.contain,'contain');assert.ok(initial.extent>initial.client);
+   assert.equal(await root.getAttribute('tabindex'),'0');assert.match(await root.getAttribute('aria-label'),/scrollable phone screen/);
+   const box=await root.boundingBox();await p.mouse.move(box.x+box.width/2,Math.min(850,box.y+box.height/2));await p.mouse.wheel(0,260);
+   await p.waitForFunction(()=>document.querySelector('.sim-device-screen').scrollTop>20);
+   const scrolled=await measure();assert.ok(Math.abs(scrolled.y-initial.y)<=1,'outer page moved on device wheel');assert.equal(scrolled.h,initial.h);
+   await root.evaluate(e=>{e.scrollTop=e.scrollHeight});await p.mouse.wheel(0,300);await p.waitForTimeout(200);
+   assert.ok(Math.abs((await measure()).y-initial.y)<=1,'wheel chained to outer page at bottom');
+   await root.evaluate(e=>{e.scrollTop=0;e.focus({preventScroll:true})});await p.keyboard.press('PageDown');await p.waitForFunction(()=>document.querySelector('.sim-device-screen').scrollTop>20);
+   assert.ok(Math.abs((await measure()).y-initial.y)<=1,'keyboard scroll moved outer page');
+   await root.evaluate(e=>{e.scrollTop=0;e.focus({preventScroll:true})});await p.keyboard.press('Shift+Tab');assert.equal(await p.locator('[data-lq-mode=workspace]').evaluate(e=>document.activeElement===e),true,'keyboard can leave device');
+   // No records were created in the wheel/keyboard case. Reload to separate
+   // browser-native scroll animations from the independent pointer journey.
+   assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
+   await p.reload();await p.locator('[data-lq-mounted=true]').waitFor();
+   await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+   await p.waitForFunction(()=>{const e=document.querySelector('.sim-device-shell'),r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&e.querySelector('.sim-device-screen').scrollTop===0});
+   // Sample stable geometry over consecutive frames, with a bounded deadline.
+   await p.waitForFunction(()=>new Promise(resolve=>{let count=0,last=null;function sample(){const s=document.querySelector('.sim-device-screen'),b=s.getBoundingClientRect(),k=[scrollY,s.scrollTop,b.x,b.y,b.width,b.height].join(':');if(k===last)count++;else count=0;last=k;if(count>=5)resolve(true);else if(count===0&&s.scrollTop!==0)resolve(false);else requestAnimationFrame(sample)}requestAnimationFrame(sample)}),null,{timeout:5000});
+   console.log('LOCKED_DEVICE '+engine+' '+width+' '+JSON.stringify(initial));
    assert.equal(await p.locator('[data-lq-mode=phone]').getAttribute('aria-pressed'),'true');
-   const launch=p.locator('[data-lq-mission-launch]');await launch.scrollIntoViewIfNeeded();assert.ok(await launch.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),'mission launch must be visible');await launch.click();assert.equal(await p.locator('[data-lq-qr]').evaluate(e=>document.activeElement===e),true);assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
+   const launch=p.locator('[data-lq-mission-launch]');
+   const target=await launch.boundingBox();assert.ok(target&&await launch.evaluate(e=>{const r=e.getBoundingClientRect(),s=e.closest('.sim-device-screen').getBoundingClientRect();return r.top>=Math.max(0,s.top)&&r.bottom<=Math.min(innerHeight,s.bottom)+1}),'mission launch must be visible within the device');
+   // Real coordinate click avoids Playwright's ancestor auto-scroll between measurement and click.
+   const beforeLaunch=await measure();assert.equal(beforeLaunch.scroll,0,'fresh pointer case must start at screen origin');assert.ok(await launch.evaluate((e,pt)=>e.contains(document.elementFromPoint(pt.x,pt.y)),{x:target.x+target.width/2,y:target.y+target.height/2}),'real pointer target is the launch control');
+   await p.mouse.click(target.x+target.width/2,target.y+target.height/2);
+   await p.waitForFunction(()=>document.activeElement?.matches('[data-lq-qr]'),null,{timeout:5000});const afterLaunch=await measure();console.log('LAUNCH_SCROLL '+engine+' '+width+' '+JSON.stringify({before:beforeLaunch,after:afterLaunch}));assert.ok(afterLaunch.scroll>beforeLaunch.scroll);assert.ok(Math.abs(afterLaunch.y-beforeLaunch.y)<=1,'launch scrolled outer page');assert.equal(afterLaunch.h,initial.h);assert.equal(await p.locator('[data-lq-qr]').evaluate(e=>document.activeElement===e),true);assert.equal(await storage(),before);assert.equal(await p.locator('[aria-label="Confirmed occurrence"]').count(),0);
    await p.getByText('Open field observation card',{exact:true}).click();
    assert.ok(await p.getByText('Frame: defect reported.',{exact:false}).isVisible());
    await p.locator('[data-lq-qr]').click();assert.match(await feedback.innerText(),/Expected identity matched/);
@@ -25,9 +51,13 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
     assert.equal(await p.locator('[data-lq-mode='+mode+']').getAttribute('aria-pressed'),'true');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+mode+' '+width);
     assert.ok(await root.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'app overflow '+mode+' '+width);
+    const m=await measure();
+    if(mode==='workspace'){assert.equal(await root.getAttribute('tabindex'),null);assert.notEqual(m.overflow,'auto');}
+    else {assert.equal(m.overflow,'auto');assert.ok(m.h<=900&&m.h>400);assert.ok(m.w<=Math.min(width,mode==='phone'?430:920)+1);assert.equal(await root.getAttribute('tabindex'),'0');if(mode==='phone')assert.equal(m.h,initial.h);}
+    console.log('DEVICE_MODE '+engine+' '+width+' '+mode+' '+JSON.stringify(m));
    }
    await p.locator('[data-lq-cancel]').click();assert.equal(await p.locator('[data-lq-answer=frame][value=defect]').isChecked(),true);
-   await p.locator('[data-lq-prepare=inspect]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/native rule issued a hold/);
+   await p.locator('[data-lq-prepare=inspect]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/native rule issued a hold/);assert.equal((await measure()).h,initial.h);
    assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),2);
    await p.locator('[data-lq-decision][value=retain-hold]').check();await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/Mission complete/);
    assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),3);

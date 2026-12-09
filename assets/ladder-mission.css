@@ -1,4 +1,4 @@
-/* Device presentation for the native independent ladder guide. No nested vertical scroll. */
+/* Ladder-specific mission presentation; physical dimensions owned by device-shell.css. */
 #demo.lq-device-host{background:transparent;border:0;box-shadow:none;padding:0 12px}
 .lq-mode-bar{max-width:980px;margin:0 auto 16px;padding:12px 16px;border:1px solid #bdc9da;border-radius:12px;background:#fff;color:#1e314e;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .lq-mode-bar strong,.lq-mode-bar small{display:block}.lq-mode-bar small{font-size:.84rem;color:#405469}
@@ -7,8 +7,6 @@
 #demo .lq-modes button[aria-pressed=true]{background:#20385c;border-color:#20385c;color:#fff;font-weight:700}
 #demo .lq-modes button:focus-visible{outline:3px solid #2457e6;outline-offset:2px}
 #demo .lq-framed-app{margin:0 auto;width:100%;max-width:1240px;min-width:0;border:1px solid #b9c6d0;border-radius:14px;background:#fff;box-shadow:0 12px 36px #15243b16;overflow-wrap:anywhere}
-#demo .lq-framed-app[data-lq-device=phone]{max-width:480px;border:7px solid #233249;border-radius:26px}
-#demo .lq-framed-app[data-lq-device=tablet]{max-width:860px;border:8px solid #233249;border-radius:20px}
 .lq-app-chrome{display:flex;gap:12px;align-items:center;padding:13px 15px;margin:0 0 14px;border-radius:9px;background:#142640;color:#fff}
 .lq-app-chrome strong,.lq-app-chrome small{display:block}.lq-app-chrome small{font-size:.82rem;color:#c9d8ef}
 .lq-app-mark{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:9px;background:#e8efff;color:#20385c;font-weight:800}
@@ -26,7 +24,7 @@
 .lq-milestones li[data-done=true]{border-color:#1b7253;color:#16533e;background:#e9f4ef}
 .lq-mission .lq-feedback{margin:10px 0 0;font-weight:650}
 @media(min-width:760px){.lq-framed-app:not([data-lq-device=phone]) .lq-clue-body{grid-template-columns:minmax(120px,220px) 1fr;align-items:center}.lq-framed-app:not([data-lq-device=phone]) .lq-milestones{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){#demo.lq-device-host{padding:0 6px}#demo .lq-framed-app:is([data-lq-device=phone],[data-lq-device=tablet]){border:1px solid #b9c6d0;border-radius:12px}.lq-mode-bar{padding:10px}.lq-modes{width:100%}.lq-modes button{flex:1}.lq-mission{padding:12px}}
+@media(max-width:520px){#demo.lq-device-host{padding:0 6px}.lq-mode-bar{padding:10px}.lq-modes{width:100%}.lq-modes button{flex:1}.lq-mission{padding:12px}}
 @media(forced-colors:active){.lq-milestones li[data-done=true]{border-color:Highlight}.lq-app-mark{border:1px solid ButtonText}}
 
 /* Keep mission navigation compact and the primary next action reachable without collapsing native controls. */
@@ -43,3 +41,7 @@
 #demo .lq-mission-launch{width:100%;min-height:44px;border-radius:7px;margin:2px 0 4px}
 .lq-mission .lq-feedback{margin:5px 0 0;font-size:.84rem;line-height:1.35}
 @media(max-width:520px){#demo .lq-framed-app{padding:10px}.lq-mode-bar small{display:none}.lq-app-chrome small{font-size:.76rem}}
+
+/* Keep the native guide inside the shared physical frame rather than drawing a second frame. */
+#demo .sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.lq-framed-app{border:0;border-radius:19px;max-width:none;box-shadow:none;margin:0;padding:clamp(10px,2vw,18px)}
+@media(max-width:520px){#demo .sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.lq-framed-app{border-radius:13px;padding:10px}}

@@ -1,6 +1,6 @@
 // Isolated teaching interface; no camera, upload, external notification or persistent storage.
 import * as model from "./ladder-assurance.mjs?v=20261208.laq2";
-import {mountMission} from "./ladder-mission.mjs?v=20261208.m2";
+import {mountMission} from "./ladder-mission.mjs?v=20261209.d3";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const fresh=()=>({identity:null,tag:null,responses:{},evidence:null,acknowledged:false,decision:null});
@@ -61,9 +61,9 @@ export function mountGuide(root,{win=window}={}){
  const doc=root.ownerDocument,nav=root.querySelector("[data-lq-nav]"),stage=root.querySelector("[data-lq-stage]"),live=root.querySelector("[data-lq-live]"),views=nav&&[...nav.querySelectorAll("[data-lq-view]")];
  if(!stage||!live||!views||views.length!==2||!nav.querySelector("#register"))throw Error("Ladder guide markup incompatible; reload.");
  const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide","ladder-assurance");const mission=root.hasAttribute("data-lq-mission-enabled")?mountMission(root):null;let frame=0;
- function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;node.focus({preventScroll:true});(contextual?nav:node).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"})}
+ function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;const target=contextual?nav:node,block=contextual?"start":"nearest";if(contextual)mission?.ensureVisible();if(!mission?.focusWithin(node,block,target)){node.focus({preventScroll:true});target.scrollIntoView({block,behavior:"instant"})}}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;if(hashView()==="register"&&guide.snapshot().view==="register")focus("#register",true)})}
- function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;mission?.update(s);if(selector)focus(selector,selector==="#register")}
+ function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;mission?.update(s);if(selector)focus(selector,selector==="#register"||selector==='[data-lq-view="execute"]')}
  function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="register"?"register":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="register"?"#register":'[data-lq-view="execute"]');if(view==="register")schedule()}
  function historyChanged(){const v=hashView();if(guide.snapshot().view!==v)route(v,false);else if(v==="register")schedule()}
  function notify(result){const s=guide.snapshot(),error=stage.querySelector("[data-lq-error]");if(error){error.hidden=false;error.textContent=s.error}live.textContent=s.error;
@@ -73,7 +73,7 @@ export function mountGuide(root,{win=window}={}){
  function change(e){const x=e.target;if(!root.contains(x))return;
   if(x.id==="lq-period"){if(guide.selectPeriod(x.value))paint("#lq-period");return}
   if(x.id==="lq-group"){if(guide.selectGroup(x.value))paint("#lq-group");return}
-  if(x.id==="lq-asset"){if(guide.selectAsset(x.value))paint("#lq-asset");return}
+  if(x.id==="lq-asset"){const s=guide.snapshot();if(x.value===s.id&&!s.notice&&!s.error)return;if(guide.selectAsset(x.value))paint("#lq-asset");return}
   if(x.hasAttribute("data-lq-answer")){if(guide.answer(x.dataset.lqAnswer,x.value)){const p=stage.querySelector("[data-lq-prerequisites]");if(p)p.innerHTML=prerequisites(guide.snapshot())}}
   else if(x.hasAttribute("data-lq-evidence"))guide.evidence(x.checked);
   else if(x.hasAttribute("data-lq-ack"))guide.acknowledge(x.checked);
