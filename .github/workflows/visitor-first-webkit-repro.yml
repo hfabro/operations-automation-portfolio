@@ -36,7 +36,7 @@ jobs:
           (async()=>{let browser;try{
             await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
             browser=await webkit.launch();let failures=0;
-            const anchor='if(event.detail>1||(event.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)<=6)){message.textContent='Repeated click held. Select the current decision again.';return;}';
+            const anchor=`if(event.detail>1||(event.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)<=6)){message.textContent='Repeated click held. Select the current decision again.';return;}`;
             const source=readFileSync('demos/cmms-lifecycle/demo.js','utf8');assert.equal(source.split(anchor).length,2);
             const traced=source.replace(anchor,anchor.replace('return;','console.log("CM_GUARD "+JSON.stringify({action,detail:event.detail,x:event.clientX,y:event.clientY,lastConfirm,elapsed:lastConfirm?performance.now()-lastConfirm.time:null}));return;'));
             for(const instrument of [false,true])for(let i=0;i<12;i++){
