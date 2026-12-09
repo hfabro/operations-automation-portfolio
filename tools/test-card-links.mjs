@@ -41,7 +41,12 @@ try {
     await page.locator('.home-project .project-case').first().click();
     await page.waitForURL('**/work/facilities-digital-operations/');
     await page.goto(base + '/demos/');
-    await tapSurface('.systems-page .work-summary-card h3');
+    const featured=page.locator('.showcase-demo-featured .work-summary-card');
+    assert.equal(await featured.first().locator('a').getAttribute('href'),'cmms-lifecycle/');
+    await tapSurface(featured.first().locator('h3'));
+    await page.waitForURL('**/demos/cmms-lifecycle/');
+    await page.goto(base+'/demos/');
+    await tapSurface(featured.filter({has:page.locator('a[href="ladder-inspection/"]')}).locator('h3'));
     await page.waitForURL('**/demos/ladder-inspection/');
     await page.goto(base + '/demos/');
     for (const name of ['More workflow examples', 'Architecture & strategy concepts', 'Supporting technical views']) {
@@ -103,7 +108,7 @@ try {
   await page.goto(base + '/demos/');
   await page.locator('.systems-page .work-summary-card > a').first().focus();
   await page.keyboard.press('Enter');
-  await page.waitForURL('**/demos/ladder-inspection/');
+  await page.waitForURL('**/demos/cmms-lifecycle/');
   await page.goto(base + '/demos/');
   await page.getByText('More workflow examples', {exact: true}).focus();
   await page.keyboard.press('Enter');

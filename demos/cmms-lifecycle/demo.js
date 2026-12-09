@@ -18,7 +18,7 @@
   // keyboard focus and modal focus management remain unchanged.
   app.addEventListener("mousedown",event=>{
    if(event.button!==0||pending||app.dataset.cmMode==="workspace")return;
-   const target=event.target.closest("button,summary");
+   const target=event.target.closest("button,summary,.cm-result-actions a");
    if(!target||!app.contains(target)||target.closest("dialog")||target.disabled)return;
    event.preventDefault();
   });
@@ -39,7 +39,8 @@
  const set=(s,v)=>{$(s).textContent=v;};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  function card(title,lines,flag=false){const n=el('article',undefined,'cm-data-card');if(flag)n.dataset.exception='true';n.append(el('h4',title));for(const l of lines)n.append(el('p',l));return n;}
- function button(label,description,action,payload,primary=false){const b=el('button',label,primary?'cm-primary':'');b.type='button';b.dataset.action=action;if(payload.case)b.dataset.case=payload.case;if(action==='disposition')b.dataset.disposition=payload.value;if(description)b.append(el('span',description));b.addEventListener('click',event=>{if(event.detail>1||(event.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)<=6)){message.textContent='Repeated click held. Select the current decision again.';return;}request(b,label,action,payload);});actions.append(b);}
+ function repeatedActivation(event){return event.detail>1||(event.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)<=6);}
+ function button(label,description,action,payload,primary=false){const b=el('button',label,primary?'cm-primary':'');b.type='button';b.dataset.action=action;if(payload.case)b.dataset.case=payload.case;if(action==='disposition')b.dataset.disposition=payload.value;if(description)b.append(el('span',description));b.addEventListener('click',event=>{if(repeatedActivation(event)){message.textContent='Repeated click held. Select the current decision again.';return;}request(b,label,action,payload);});actions.append(b);}
  function facts(asset,p){const pairs=[['Asset ID',asset.id],['Template',asset.template+' · Rev '+asset.revision],['Cadence / due',asset.cadence+' · '+asset.due],['Estimated work',asset.hours.toFixed(1)+' hours'],['Criticality',asset.criticality],['Occurrence',p?p.id:'Not generated']];const d=$('[data-plan-facts]');d.replaceChildren(...pairs.map(([k,v])=>{const n=el('div');n.append(el('dt',k),el('dd',v));return n;}));}
  function debrief(p){const box=$("[data-cm-debrief]");if(!box)return;const complete=!!p?.submitted&&p.status!=="Supervisor review";box.hidden=!complete;if(!complete){set("[data-cm-result-copy]","");set("[data-cm-result-checks]","");set("[data-cm-result-issues]","");return;}const outcomes={"Completed":"The routine check was recorded, signed and locked. The team can show which checks were performed; this does not guarantee future reliability.","Corrective work requested":"The warning signs are documented and corrective work was requested. The risk is visible, but a repair has not been verified.","Accept with monitoring":"Monitoring was selected rather than immediate corrective work. The concern remains visible; a repair or risk elimination has not been verified.","Returned for rework":"The submitted record is protected and sent back for review. The exercise is complete, but the maintenance concern remains unresolved."};set("[data-cm-result-copy]",outcomes[p.status]||"A decision was recorded. No repair is verified.");set("[data-cm-result-checks]",String(p.tasks.length));set("[data-cm-result-issues]",String(M.issues(p).length));}
  function contextCopy(p){if(!p)return 'Generation snapshots the applicable template revision.';if(!p.submitted)return p.signed?'Technician sign-off recorded. Submission is still pending.':'Review the versioned task evidence before submitting.';return 'The packet is locked. '+(p.status==='Supervisor review'?'Supervisor disposition is required.':p.status==='Completed'?'Routine work recorded as complete.':p.status==='Returned for rework'?'Returned work remains unresolved.':'The recorded disposition is a simulated decision, not completed corrective work.');}
@@ -79,6 +80,13 @@
  $('[data-cancel]').addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
  $('[data-confirm]').addEventListener('click',event=>{if(!pending||!dialog.open)return;try{state=M.commit(state,pending);if(event.detail>0)lastConfirm={time:performance.now(),x:event.clientX,y:event.clientY};pending=null;dialog.close();opener=null;render(true);message.textContent='Confirmed. '+contextCopy(state.packet);}catch(e){set('[data-confirm-message]','Decision held: '+e.message);}});
  const restart=$('[data-demo-restart]');
+ // The second click of a modal confirmation can hit newly revealed terminal
+ // controls in the same location. Use the same guard as native decisions,
+ // including on links and replay; keyboard activation remains available.
+ $('[data-cm-debrief]').addEventListener('click',event=>{
+  if(!event.target.closest('.cm-result-actions button,.cm-result-actions a'))return;
+  if(repeatedActivation(event)){event.preventDefault();event.stopImmediatePropagation();message.textContent='Repeated click held. Select your next challenge action again.';}
+ },true);
  $('[data-cm-compare]').addEventListener('click',()=>restart.click());
  restart.addEventListener('click',()=>{if(!state||pending)return;const token=M.preview(state,'reset');if(!window.confirm('Restart this demo? Current entries and session history will be cleared.'))return;try{state=M.commit(state,token);render(true);message.textContent='This demonstration was restarted.';}catch(e){message.textContent='Restart held: '+e.message;}});
  try{if(!M)throw Error('Scenario source is unavailable.');state=M.create(data);let shell;try{shell=await import("../../scripts/device-shell.mjs?v=20261209.d3");}catch{}if(shell?.mountDeviceShell)mountMission(shell.mountDeviceShell);render();restart.disabled=false;}catch(e){actions.replaceChildren();message.textContent='Scenario source is unavailable. Guided actions are disabled.';}

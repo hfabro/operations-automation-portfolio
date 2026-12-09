@@ -40,7 +40,7 @@ try{
    await page.locator('[data-action="sign"]').focus();await page.keyboard.press('Enter');assert.match(await page.locator('[data-confirm-evidence]').innerText(),/4 task results/);await page.keyboard.press('Escape');await page.locator('[data-confirmation]').waitFor({state:'hidden'});assert.equal(await page.locator('[data-sign-state]').innerText(),'Not signed');
    await confirm(page,'[data-action="sign"]');assert.match(await page.locator('[data-sign-state]').innerText(),/Signed/);
    await confirm(page,'[data-action="submit"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'In progress');
-   await page.locator('[data-action="submit"]').click();await page.locator('[data-confirm]').dblclick({delay:10});assert.equal(await page.locator('[data-packet-status]').innerText(),disposition?'Supervisor review':'Completed');assert.equal(await page.locator('[data-confirmation]').evaluate(n=>n.open),false,'Rapid duplicate confirmation opened an unintended next decision');
+   await page.locator('[data-action="submit"]').click();await page.locator('[data-confirm]').dblclick({delay:10});assert.equal(page.url(),url,'Duplicate confirmation must not navigate away from the maintenance challenge');assert.equal(await page.locator('[data-packet-status]').innerText(),disposition?'Supervisor review':'Completed');assert.equal(await page.locator('[data-confirmation]').evaluate(n=>n.open),false,'Rapid duplicate confirmation opened an unintended next decision');
    if(disposition){assert.match(await page.locator('[data-decision-evidence]').innerText(),/T02: Issue found/);assert.match(await page.locator('[data-decision-evidence]').innerText(),/T03: 5\.8 mm\/s outside/);await confirm(page,'[data-disposition="'+disposition+'"]',true);assert.equal(await page.locator('[data-packet-status]').innerText(),'Supervisor review');
     if(process.env.G4B_CAPTURE_DIR&&[390,1440].includes(width)&&colorScheme==='light'&&disposition==='Corrective work requested'){await page.locator('.cm-evidence summary').click();const rect=await page.locator('.cm-decision').boundingBox();console.log(JSON.stringify({engine,width,reviewPanelHeight:rect.height}));await page.locator('.cm-decision').screenshot({path:process.env.G4B_CAPTURE_DIR+'/'+engine+'-'+width+'-review.png'});await open(page);}
     await confirm(page,'[data-disposition="'+disposition+'"]');assert.equal(await page.locator('[data-packet-status]').innerText(),disposition);}
@@ -50,6 +50,15 @@ try{
    const before=await page.locator('main').innerText();page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('main').innerText(),before);
    if(process.env.AXE_CORE_PATH&&[390,1440].includes(width)&&caseName==='routine'){await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const v=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(v,[]);}
    assert.equal(await page.locator('[data-cm-debrief] a').getAttribute('href'),'../#demo-library');
+   // Exercise terminal action duplicate-event protection without changing the
+   // real prior double-click test or blocking deliberate keyboard activation.
+   const leave=page.locator('[data-cm-debrief] a');
+   const stayed=await leave.evaluate(n=>!n.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2})));
+   assert.equal(stayed,true,'Duplicate terminal navigation event must be cancelled');
+   assert.equal(page.url(),url);
+   const replay=page.locator('[data-cm-compare]');
+   assert.equal(await replay.evaluate(n=>!n.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2}))),true,'Duplicate replay event must be cancelled');
+   assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);
    const compare=page.locator('[data-cm-compare]');
    if(caseName==='routine'){page.once('dialog',d=>d.dismiss());await compare.click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Completed');assert.equal(await page.locator('[data-cm-debrief]').isVisible(),true);assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);}
    page.once('dialog',d=>d.accept());if(caseName==='routine')await compare.click();else await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
