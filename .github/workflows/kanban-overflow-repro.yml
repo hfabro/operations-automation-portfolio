@@ -21,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ba6ee41e83868ab5a3f174936c341611afdd4978
+          ref: 71c817b2f3e69ce0266e79fb2108e23c6a58cabc
           fetch-depth: 1
           persist-credentials: false
       - name: Exact revision and native model
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "ba6ee41e83868ab5a3f174936c341611afdd4978"
-          test "$(git rev-parse HEAD^{tree})" = "5e9923d71c36cbaccd8eb0f19304a5c3c63be095"
+          test "$(git rev-parse HEAD)" = "71c817b2f3e69ce0266e79fb2108e23c6a58cabc"
+          test "$(git rev-parse HEAD^{tree})" = "1f5c2bff332880dd796c998aebf5ba14b7be918f"
           test "$(git hash-object scripts/kanban-assurance.mjs)" = "a69af809e590a074eb0539f14694c127689a2c26"
           node tools/build-system-pages.mjs --check
           node --test tools/guided-experience/kanban-assurance.test.mjs tools/guided-experience/kanban-guide.test.mjs tools/guided-experience/kanban-mission.test.mjs
