@@ -1,0 +1,53 @@
+name: Diagnose CMMS mobile confirmation sequence
+on:
+  push:
+    branches: [diagnostics/visitor-first-missions-20261209]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: webkit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 147ca7c6497e1add326115e683b50f5c1dac1382
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Admit exact revision
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "147ca7c6497e1add326115e683b50f5c1dac1382"
+          test "$(git rev-parse HEAD^{tree})" = "a73eedd8f2083cd6d8fcd38188535b73ad2ad261"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Repeat unmodified mobile workflow with browser event and guard diagnostics
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{readFileSync}=require('node:fs'),{webkit}=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'9874'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            browser=await webkit.launch();let failures=0;
+            const anchor='if(event.detail>1||(event.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)<=6)){message.textContent='Repeated click held. Select the current decision again.';return;}';
+            const source=readFileSync('demos/cmms-lifecycle/demo.js','utf8');assert.equal(source.split(anchor).length,2);
+            const traced=source.replace(anchor,anchor.replace('return;','console.log("CM_GUARD "+JSON.stringify({action,detail:event.detail,x:event.clientX,y:event.clientY,lastConfirm,elapsed:lastConfirm?performance.now()-lastConfirm.time:null}));return;'));
+            for(const instrument of [false,true])for(let i=0;i<12;i++){
+              const p=await browser.newPage({viewport:{width:375,height:900},locale:'en-US',reducedMotion:'reduce'}),trace=[];
+              p.on('console',m=>{if(m.text().startsWith('CM_GUARD'))trace.push(m.text())});p.on('pageerror',e=>trace.push(e.message));
+              await p.addInitScript(()=>{window.__cmTrace=[];for(const type of ['pointerdown','pointerup','click','focusin','scroll'])document.addEventListener(type,e=>{const t=e.target,b=t.closest?.('button');window.__cmTrace.push({type,action:b?.dataset.action||b?.dataset.disposition||b?.hasAttribute('data-confirm')&&'confirm'||null,detail:e.detail,x:e.clientX,y:e.clientY,time:performance.now(),open:document.querySelector('[data-confirmation]')?.open,outer:scrollY,inner:document.getElementById('cmms-device')?.scrollTop})},true)});
+              if(instrument)await p.route('**/demos/cmms-lifecycle/demo.js*',r=>r.fulfill({status:200,contentType:'text/javascript',body:traced}));
+              await p.goto('http://127.0.0.1:9874/demos/cmms-lifecycle/');
+              let step='opening';
+              try{for(const selector of ['[data-case="exception"][data-action="generate"]','[data-action="load"]','[data-action="sign"]','[data-action="submit"]','[data-disposition="Corrective work requested"]']){step=selector;await p.locator(selector).click({timeout:3000});await p.locator('[data-confirm]').click({timeout:1500});}assert.equal(await p.locator('[data-packet-status]').innerText(),'Corrective work requested');console.log('CM_REPEAT_PASS '+instrument+' '+i)}catch(e){failures++;console.log('CM_REPEAT_FAIL '+JSON.stringify({instrument,i,step,error:e.message,guard:trace,events:await p.evaluate(()=>window.__cmTrace.slice(-30))}))}finally{await p.close()}
+            }
+            console.log('CM_DIAGNOSTIC_RESULT failures='+failures+' runs=24');if(failures)process.exitCode=1;
+          }finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
