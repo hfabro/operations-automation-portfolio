@@ -75,6 +75,10 @@ async function verifyWidth(browser,width) {
     await page.waitForURL(base+'demos/#demo-library');
     const cards=page.locator('.showcase-demo-featured article');
     assert.equal(await cards.count(),5);
+    assert.equal(await cards.first().locator('a').getAttribute('href'),'cmms-lifecycle/');
+    assert.equal(await cards.first().getByText('Start here',{exact:true}).count(),1);
+    assert.equal(await page.locator('.visitor-challenge-path li').count(),3);
+    assert.equal(await cards.getByText('What this demonstrates:',{exact:true}).count(),5);
     for(const path of ['ladder-inspection/','digital-kanban/','service-intake/','facility-leaks/','cmms-lifecycle/'])assert.equal(await cards.locator('a[href="'+path+'"]').count(),1);
     assert.equal(await fits(page),true);await screen(page);await page.goBack();
     for(const [label,path] of Object.entries(links)) {

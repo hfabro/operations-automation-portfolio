@@ -79,6 +79,7 @@
  $('[data-cancel]').addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
  $('[data-confirm]').addEventListener('click',event=>{if(!pending||!dialog.open)return;try{state=M.commit(state,pending);if(event.detail>0)lastConfirm={time:performance.now(),x:event.clientX,y:event.clientY};pending=null;dialog.close();opener=null;render(true);message.textContent='Confirmed. '+contextCopy(state.packet);}catch(e){set('[data-confirm-message]','Decision held: '+e.message);}});
  const restart=$('[data-demo-restart]');
+ $('[data-cm-compare]').addEventListener('click',()=>restart.click());
  restart.addEventListener('click',()=>{if(!state||pending)return;const token=M.preview(state,'reset');if(!window.confirm('Restart this demo? Current entries and session history will be cleared.'))return;try{state=M.commit(state,token);render(true);message.textContent='This demonstration was restarted.';}catch(e){message.textContent='Restart held: '+e.message;}});
  try{if(!M)throw Error('Scenario source is unavailable.');state=M.create(data);let shell;try{shell=await import("../../scripts/device-shell.mjs?v=20261209.d3");}catch{}if(shell?.mountDeviceShell)mountMission(shell.mountDeviceShell);render();restart.disabled=false;}catch(e){actions.replaceChildren();message.textContent='Scenario source is unavailable. Guided actions are disabled.';}
 })();

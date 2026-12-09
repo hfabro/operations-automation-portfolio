@@ -49,7 +49,10 @@ try{
    assert.deepEqual(await page.evaluate(()=>[sessionStorage.getItem('cmms-unrelated'),localStorage.getItem('cmms-unrelated')]),['preserve','preserve']);
    const before=await page.locator('main').innerText();page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('main').innerText(),before);
    if(process.env.AXE_CORE_PATH&&[390,1440].includes(width)&&caseName==='routine'){await page.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const v=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(v,[]);}
-   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
+   assert.equal(await page.locator('[data-cm-debrief] a').getAttribute('href'),'../#demo-library');
+   const compare=page.locator('[data-cm-compare]');
+   if(caseName==='routine'){page.once('dialog',d=>d.dismiss());await compare.click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Completed');assert.equal(await page.locator('[data-cm-debrief]').isVisible(),true);assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);}
+   page.once('dialog',d=>d.accept());if(caseName==='routine')await compare.click();else await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
    assert.equal(await page.locator('[data-step-actions] button').count(),2);assert.equal(await page.locator('[data-cm-debrief]').isVisible(),false);assert.equal(await page.locator('[data-cm-result-copy]').textContent(),'');
   }
   // A rapid, deliberate next decision must not be mistaken for a repeated confirmation.
