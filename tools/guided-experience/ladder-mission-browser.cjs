@@ -5,8 +5,8 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
  const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
  try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
-  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.vo1');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
-  const shared=await fetch(base+'/scripts/mission-outcome.mjs?v=20261209.vo1');assert.equal(shared.status,200);assert.match(shared.headers.get('content-type'),/javascript/);assert.match(await shared.text(),/export function mountOutcome/);
+  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.vr1');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
+  const shared=await fetch(base+'/scripts/mission-outcome.mjs?v=20261209.vr1');assert.equal(shared.status,200);assert.match(shared.headers.get('content-type'),/javascript/);assert.match(await shared.text(),/export function mountOutcome/);
   for(const path of ['/tools/serve.mjs','/scripts/not-a-public-module.mjs','/.git/config','/references-private/','/tmp/'])assert.equal((await fetch(base+path)).status,404,path);
   browser=await playwright[engine].launch();
   for(const width of [320,390,768,1440]){
@@ -61,12 +61,12 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
    await p.locator('[data-lq-cancel]').click();assert.equal(await p.locator('[data-lq-answer=frame][value=defect]').isChecked(),true);
    await p.locator('[data-lq-prepare=inspect]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/native rule issued a hold/);assert.equal((await measure()).h,initial.h);
    assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),2);
-   await p.locator('[data-lq-decision][value=retain-hold]').check();await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/Mission complete/);assert.equal(await p.locator('.mission-outcome').isVisible(),true);assert.deepEqual(await p.locator('.mission-outcome dd').allTextContents(),['6','Held','Retain hold']);
+   await p.locator('[data-lq-decision][value=retain-hold]').check();await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/Mission complete/);assert.equal(await p.locator('.mission-outcome').isVisible(),true);assert.equal(await p.locator('.mission-outcome h3').evaluate(e=>document.activeElement===e),true,'Final confirmation must focus the outcome heading');const visible=await p.locator('.mission-outcome').evaluate(e=>{const r=e.getBoundingClientRect(),s=e.closest('.sim-device-screen').getBoundingClientRect(),h=e.querySelector('h3').getBoundingClientRect();return {top:r.top,bottom:r.bottom,screenTop:s.top,screenBottom:s.bottom,headingVisible:h.top>=Math.max(0,s.top)-1&&h.bottom<=Math.min(innerHeight,s.bottom)+1,fullyVisible:r.top>=Math.max(0,s.top)-1&&r.bottom<=Math.min(innerHeight,s.bottom)+1}});assert.ok(visible.headingVisible,JSON.stringify(visible));if(width>=390)assert.ok(visible.fullyVisible,JSON.stringify(visible));console.log('OUTCOME_REVEAL_PASS '+engine+' '+width+' '+JSON.stringify(visible));assert.deepEqual(await p.locator('.mission-outcome dd').allTextContents(),['6','Held','Retain hold']);
    assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),3);
    await p.locator('#register').click();assert.equal(await p.locator('.lq-mission').isVisible(),false);
    const json=await p.locator('[data-lq-json]').textContent();await p.locator('[data-lq-mode=workspace]').click();assert.equal(await p.locator('[data-lq-json]').textContent(),json);
    assert.match(json,/retain-hold/);assert.equal(await storage(),before);
-   await p.locator('[data-lq-view=execute]').click();assert.match(await feedback.innerText(),/Mission complete/);
+   await p.locator('[data-lq-view=execute]').click();assert.match(await feedback.innerText(),/Mission complete/);assert.notEqual(await p.locator('.mission-outcome h3').evaluate(e=>document.activeElement===e),true,'Returning to a record must not refocus the result');
    await p.locator('#lq-period').selectOption('2027-06');assert.equal(await p.locator('[data-lq-explore]').isVisible(),true);
    await p.locator('#lq-period').selectOption('2027-05');assert.match(await feedback.innerText(),/Mission complete/);
    assert.ok(process.env.AXE_CORE_PATH);await p.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const axe=await p.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));assert.deepEqual(axe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);
