@@ -70,6 +70,7 @@
   else{set('[data-step-context]','Outcome / Record locked');heading.textContent=p.status;set('[data-step-copy]',contextCopy(p)+' Review what your decision achieved, then compare the other challenge.');}
   if(move){const result=$('[data-cm-debrief]'),title=$('#cm-debrief-title');
    if(result&&!result.hidden&&title){
+    device?.ensureVisible();
     if(!device?.focusWithin(title,"start",result)){title.focus({preventScroll:true});result.scrollIntoView({block:"start",behavior:"instant"});}
    }else focusDecision(heading);
   }
@@ -83,6 +84,11 @@
  function dismiss(){pending=null;dialog.close();if(opener?.isConnected)focusDecision(opener);opener=null;}
  $('[data-cancel]').addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
  $('[data-confirm]').addEventListener('click',event=>{if(!pending||!dialog.open)return;try{state=M.commit(state,pending);if(event.detail>0)lastConfirm={time:performance.now(),x:event.clientX,y:event.clientY};pending=null;dialog.close();opener=null;render(true);message.textContent='Confirmed. '+contextCopy(state.packet);}catch(e){set('[data-confirm-message]','Decision held: '+e.message);}});
+ // Suppress a second pointer activation at the old modal confirmation position
+ // before native focus can leave the newly revealed result, even outside the frame.
+ function protectTerminal(event){if(event.detail===0||!lastConfirm||performance.now()-lastConfirm.time>=350||Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)>6||$('[data-cm-debrief]').hidden)return;event.preventDefault();event.stopImmediatePropagation();}
+ document.addEventListener('mousedown',protectTerminal,true);
+ document.addEventListener('click',protectTerminal,true);
  const restart=$('[data-demo-restart]');
  // The second click of a modal confirmation can hit newly revealed terminal
  // controls in the same location. Use the same guard as native decisions,
