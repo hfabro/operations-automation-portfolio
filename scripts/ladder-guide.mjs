@@ -1,5 +1,6 @@
 // Isolated teaching interface; no camera, upload, external notification or persistent storage.
 import * as model from "./ladder-assurance.mjs?v=20261208.laq2";
+import {mountMission} from "./ladder-mission.mjs?v=20261208.m1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const fresh=()=>({identity:null,tag:null,responses:{},evidence:null,acknowledged:false,decision:null});
@@ -59,10 +60,10 @@ export function mountGuide(root,{win=window}={}){
  if(root.dataset.lqMounted==="true")throw Error("Already mounted");
  const doc=root.ownerDocument,nav=root.querySelector("[data-lq-nav]"),stage=root.querySelector("[data-lq-stage]"),live=root.querySelector("[data-lq-live]"),views=nav&&[...nav.querySelectorAll("[data-lq-view]")];
  if(!stage||!live||!views||views.length!==2||!nav.querySelector("#register"))throw Error("Ladder guide markup incompatible; reload.");
- const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide","ladder-assurance");let frame=0;
+ const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide","ladder-assurance");const mission=root.hasAttribute("data-lq-mission-enabled")?mountMission(root):null;let frame=0;
  function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;node.focus({preventScroll:true});(contextual?nav:node).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"})}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;if(hashView()==="register"&&guide.snapshot().view==="register")focus("#register",true)})}
- function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;if(selector)focus(selector,selector==="#register")}
+ function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;mission?.update(s);if(selector)focus(selector,selector==="#register")}
  function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="register"?"register":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="register"?"#register":'[data-lq-view="execute"]');if(view==="register")schedule()}
  function historyChanged(){const v=hashView();if(guide.snapshot().view!==v)route(v,false);else if(v==="register")schedule()}
  function notify(result){const s=guide.snapshot(),error=stage.querySelector("[data-lq-error]");if(error){error.hidden=false;error.textContent=s.error}live.textContent=s.error;
@@ -77,7 +78,7 @@ export function mountGuide(root,{win=window}={}){
   else if(x.hasAttribute("data-lq-evidence"))guide.evidence(x.checked);
   else if(x.hasAttribute("data-lq-ack"))guide.acknowledge(x.checked);
   else if(x.hasAttribute("data-lq-decision"))guide.decision(x.value);else return;
-  const error=stage.querySelector("[data-lq-error]");if(error){error.hidden=true;error.textContent=""}live.textContent="";
+  const error=stage.querySelector("[data-lq-error]");if(error){error.hidden=true;error.textContent=""}live.textContent="";mission?.update(guide.snapshot());
  }
  function click(e){const b=e.target.closest("button");if(!b||!root.contains(b)||b.disabled)return;
   if(b.hasAttribute("data-lq-view"))return route(b.dataset.lqView,true);
@@ -89,5 +90,5 @@ export function mountGuide(root,{win=window}={}){
  }
  root.addEventListener("click",click);root.addEventListener("change",change);win.addEventListener("popstate",historyChanged);win.addEventListener("hashchange",historyChanged);
  paint(hashView()==="register"?"#register":null);if(hashView()==="register"){if(doc.readyState!=="complete")doc.addEventListener("DOMContentLoaded",schedule,{once:true});schedule()}root.dataset.lqMounted="true";
- return Object.freeze({getSnapshot:guide.snapshot,dispose(){if(frame)win.cancelAnimationFrame(frame);doc.removeEventListener("DOMContentLoaded",schedule);root.removeEventListener("click",click);root.removeEventListener("change",change);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-lq-mounted")}});
+ return Object.freeze({getSnapshot:guide.snapshot,dispose(){mission?.dispose();if(frame)win.cancelAnimationFrame(frame);doc.removeEventListener("DOMContentLoaded",schedule);root.removeEventListener("click",click);root.removeEventListener("change",change);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-lq-mounted")}});
 }
