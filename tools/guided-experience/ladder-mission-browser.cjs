@@ -6,6 +6,8 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
  try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
   const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.vo1');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
+  const shared=await fetch(base+'/scripts/mission-outcome.mjs?v=20261209.vo1');assert.equal(shared.status,200);assert.match(shared.headers.get('content-type'),/javascript/);assert.match(await shared.text(),/export function mountOutcome/);
+  for(const path of ['/tools/serve.mjs','/scripts/not-a-public-module.mjs','/.git/config','/references-private/','/tmp/'])assert.equal((await fetch(base+path)).status,404,path);
   browser=await playwright[engine].launch();
   for(const width of [320,390,768,1440]){
    const c=await browser.newContext({viewport:{width,height:900},colorScheme:width===320||width===768?'dark':'light',reducedMotion:'reduce',acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
