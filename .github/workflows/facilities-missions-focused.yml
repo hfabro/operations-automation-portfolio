@@ -21,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d4aa85119acff2ba98cb9e906efeaf2f43593ecf
+          ref: 2f1e09ad6daba993e8c8caa018a8428e560edc4f
           fetch-depth: 1
           persist-credentials: false
       - name: Exact revision and native model
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "d4aa85119acff2ba98cb9e906efeaf2f43593ecf"
-          test "$(git rev-parse HEAD^{tree})" = "a1b38b5835ae646dc6322bb6f52965e9b5bb2374"
+          test "$(git rev-parse HEAD)" = "2f1e09ad6daba993e8c8caa018a8428e560edc4f"
+          test "$(git rev-parse HEAD^{tree})" = "4a03629ed46a9de5513e7b4bd571e9a5da9a1867"
           test "$(git hash-object scripts/annex-workflows.mjs)" = "c938ab7729b41289381152e076d80a0982a9c3ab"
           node tools/build-system-pages.mjs --check
           node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-mission.test.mjs

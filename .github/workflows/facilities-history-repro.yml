@@ -1,0 +1,51 @@
+name: Repeat facility WebKit history navigation
+on:
+  push:
+    branches: [diagnostics/facilities-device-missions-20261209]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2f1e09ad6daba993e8c8caa018a8428e560edc4f
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact revision and native model
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "2f1e09ad6daba993e8c8caa018a8428e560edc4f"
+          test "$(git rev-parse HEAD^{tree})" = "4a03629ed46a9de5513e7b4bd571e9a5da9a1867"
+          test "$(git hash-object scripts/annex-workflows.mjs)" = "c938ab7729b41289381152e076d80a0982a9c3ab"
+          node tools/build-system-pages.mjs --check
+          node --test tools/guided-experience/annex-workflows.test.mjs tools/guided-experience/annex-guide.test.mjs tools/guided-experience/annex-mission.test.mjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Repeat original native history journey with event diagnostics
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const {readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          const file='tools/guided-experience/annex-browser.cjs',temp='tools/guided-experience/.annex-diagnostic.cjs';
+          let s=readFileSync(file,'utf8');
+          const a="await page.getByRole('button',{name:'Open case review'}).click();await page.waitForURL('**/#admin');";
+          if(s.split(a).length!==2)throw Error('anchor missing');
+          s=s.replace(a,`await page.evaluate(()=>{window.__trace=[];for(const type of ['pointerdown','pointerup','click','focusin','scroll'])document.addEventListener(type,e=>{const t=e.target;window.__trace.push({type,tag:t.tagName,id:t.id,view:t.dataset?.annexView,text:t.tagName==='BUTTON'?t.textContent:'',x:e.clientX,y:e.clientY,hash:location.hash,outer:scrollY,host:document.getElementById('system').scrollTop,inner:document.querySelector('.sim-device-screen').scrollTop})},true)});try{await page.getByRole('button',{name:'Open case review'}).click();await page.waitForURL('**/#admin',{timeout:5000})}finally{console.log('HISTORY_TRACE '+JSON.stringify(await page.evaluate(()=>({width:innerWidth,hash:location.hash,events:window.__trace.slice(-35)}))))}`);
+          s=s.replace('for(const width of [320,390,768,1440])','for(const width of [320,390,768,1440,1440,1440,1440])');
+          writeFileSync(temp,s);try{execFileSync(process.execPath,[temp],{stdio:'inherit'})}finally{unlinkSync(temp)}
+          JS
