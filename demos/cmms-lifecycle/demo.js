@@ -68,7 +68,11 @@
   else if(!p.submitted){set('[data-step-context]','03 / Technician');heading.textContent='Make the record accountable';set('[data-step-copy]','The system checks that the required information and sign-off are present. Submitting protects this record and sends warning signs for review.');button('Validate and submit','','submit',{},true);}
   else if(p.status==='Supervisor review'){set('[data-step-context]','04 / Supervisor');heading.textContent='What should happen next?';set('[data-step-copy]',M.issues(p).length+' concerns are flagged. You are the supervisor: choose a response. A decision is not proof that the equipment has been repaired.');button('Create corrective action','Request work to investigate or correct the concern.','disposition',{value:M.dispositions[1]},true);button('Accept with monitoring','Keep the concern visible for follow-up.','disposition',{value:M.dispositions[0]});button('Return for rework','Ask for further review; the issue remains unresolved.','disposition',{value:M.dispositions[2]});}
   else{set('[data-step-context]','Outcome / Record locked');heading.textContent=p.status;set('[data-step-copy]',contextCopy(p)+' Review what your decision achieved, then compare the other challenge.');}
-  if(move)focusDecision(heading);
+  if(move){const result=$('[data-cm-debrief]'),title=$('#cm-debrief-title');
+   if(result&&!result.hidden&&title){
+    if(!device?.focusWithin(title,"start",result)){title.focus({preventScroll:true});result.scrollIntoView({block:"start",behavior:"instant"});}
+   }else focusDecision(heading);
+  }
  }
  function request(b,label,action,payload){if(pending||dialog.open)return;message.textContent='';try{
    const command=M.preview(state,action,payload);pending=command;opener=b;set('[data-confirm-title]',label);set('[data-confirm-message]','');
