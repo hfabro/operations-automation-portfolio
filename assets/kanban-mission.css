@@ -1,0 +1,39 @@
+/* Kanban presentation only; physical dimensions and scrolling owned by device-shell.css. */
+#kanban-console.kb-device-host{background:transparent;border:0;box-shadow:none;padding:0 12px}
+.kb-mode-bar{max-width:980px;margin:0 auto 10px;padding:9px 12px;border:1px solid #bdc9da;border-radius:12px;background:#fff;color:#1e314e;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kb-mode-bar strong,.kb-mode-bar small,.kb-app-chrome strong,.kb-app-chrome small{display:block}
+.kb-mode-bar small{font-size:.84rem;color:#405469}
+.kb-modes{display:flex;gap:6px;flex-wrap:wrap}
+#kanban-console .kb-modes button{border:1px solid #6f849d;border-radius:7px;background:#fff;color:#20385c;min-height:44px;padding:8px 12px;font-size:.875rem}
+#kanban-console .kb-modes button[aria-pressed=true]{background:#20385c;color:#fff;font-weight:700}
+#kanban-console .kb-modes button:focus-visible{outline:3px solid #2457e6;outline-offset:2px}
+#kanban-console .kb-framed-app{margin:0 auto;width:100%;max-width:1240px;min-width:0;border:1px solid #b9c6d0;border-radius:14px;background:#fff;box-shadow:0 12px 36px #15243b16;overflow-wrap:anywhere}
+#kanban-console .sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.kb-framed-app{border:0;border-radius:19px;max-width:none;box-shadow:none;margin:0;padding:clamp(10px,2vw,18px)}
+.kb-app-chrome{display:flex;gap:10px;align-items:center;padding:9px 12px;margin:0 0 10px;border-radius:9px;background:#142640;color:#fff}
+.kb-app-chrome small{font-size:.8rem;color:#c9d8ef}
+.kb-app-mark{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:9px;background:#e8efff;color:#20385c;font-weight:800}
+#kanban-console .kb-framed-app .annex-views{margin-bottom:10px}
+.kb-mission{margin:0 0 12px;border:1px solid #b5c5db;border-radius:10px;padding:10px 12px;background:#f0f5fc;color:#172b3d}
+.kb-mission[hidden]{display:none}
+.kb-mission .kb-kicker{color:#284c83;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;font-weight:800;margin:0 0 3px}
+.kb-mission h2{font-size:1.25rem;line-height:1.25;margin:0 0 5px}
+.kb-mission p{margin:0 0 8px;font-size:.93rem}
+.kb-brief{border:1px solid #8fa4bf;border-radius:8px;background:#fff;padding:0 10px;margin:7px 0}
+.kb-brief summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+.kb-brief-body{display:grid;gap:8px;padding:6px 0 12px}
+.kb-brief-body svg{width:min(100%,250px);height:auto;display:block;margin:auto}
+.kb-milestones{margin:7px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;list-style:none}
+.kb-milestones li{border-top:3px solid #8499b4;padding:5px;background:#fff;border-radius:3px;font-size:.72rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.kb-milestones li[data-done=true]{border-color:#1b7253;color:#16533e;background:#e9f4ef}
+#kanban-console [data-kb-mission-launch]{width:100%;min-height:44px;border-radius:7px;margin:2px 0 4px}
+.kb-mission [data-kb-mission-feedback]{margin:5px 0 0;font-size:.84rem;line-height:1.35;font-weight:650}
+@media(max-width:520px){#kanban-console.kb-device-host{padding:0 6px}.kb-mode-bar{padding:10px}.kb-mode-bar small{display:none}.kb-modes{width:100%}.kb-modes button{flex:1}#kanban-console .sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.kb-framed-app{border-radius:13px;padding:10px}}
+@media(forced-colors:active){.kb-milestones li[data-done=true]{border-color:Highlight}.kb-app-mark{border:1px solid ButtonText}}
+
+/* Native select option text must fit the bounded 320px host, including WebKit's intrinsic option sizing. Full point name remains visible in the workflow. */
+#kanban-console .kb-framed-app .annex-field{min-inline-size:0;max-inline-size:100%}
+#kanban-console .kb-framed-app #kb-point{min-inline-size:0;max-inline-size:100%;inline-size:100%;contain:inline-size;text-overflow:ellipsis}
+#kanban-console.kb-device-host{margin-bottom:20px}
+#kanban-console.kb-device-host+.physical-signal{padding:16px 20px}
+#kanban-console.kb-device-host+.physical-signal h2{margin:0 0 8px}
+#kanban-console.kb-device-host+.physical-signal p{margin:0}
