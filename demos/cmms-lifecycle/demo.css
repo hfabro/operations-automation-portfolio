@@ -35,3 +35,8 @@ body .skip-link:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:h
 .cm-device-app[data-cm-mode=phone] .cm-actions button{min-height:44px;padding:8px 10px}
 @media(max-width:520px){.cm-mode-bar small{display:none}.cm-modes{width:100%}.cm-modes button{flex:1}.sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.cm-device-app{padding:8px}}
 @media print{.cm-mode-bar{display:none}}
+
+/* Keep the modal confirmation target separate from the next central workflow action.
+   The two controls remain distinct on phone, tablet and workspace; cancel retains focus. */
+.cm-device-app .cm-dialog[data-confirmation] > .cm-actions,.cm-dialog[data-confirmation] > .cm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.cm-dialog[data-confirmation] > .cm-actions button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}

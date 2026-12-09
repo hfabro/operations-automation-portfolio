@@ -52,7 +52,16 @@ try{
    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restart demo',exact:true}).click();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');
    assert.equal(await page.locator('[data-step-actions] button').count(),2);
   }
-  await page.reload();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');if(width<=390){await page.locator('[data-case="routine"]').tap();await page.locator('[data-confirm]').tap();assert.equal(await page.locator('[data-packet-status]').innerText(),'In progress');}assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await context.close();
+  // A rapid, deliberate next decision must not be mistaken for a repeated confirmation.
+  // Use the representative compatibility journey unchanged, without pauses or intermediate clicks.
+  for(const mode of width===1440?['phone','tablet','workspace']:['phone']){
+   await page.reload();await page.locator('[data-case="exception"]').waitFor();
+   if(mode!=='phone')await page.locator('[data-cm-mode='+mode+']').click();
+   for(const selector of ['[data-case="exception"][data-action="generate"]','[data-action="load"]','[data-action="sign"]','[data-action="submit"]','[data-disposition="Corrective work requested"]']){await page.locator(selector).click();await page.locator('[data-confirm]').click({timeout:5000});}
+   assert.equal(await page.locator('[data-packet-status]').innerText(),'Corrective work requested');assert.equal(await page.locator('[data-confirmation]').evaluate(n=>n.open),false);assert.equal(await page.locator('[data-step-actions] button').count(),0);
+   console.log('CM_RAPID_PASS '+engine+' '+width+' '+colorScheme+' '+mode);
+  }
+  await page.reload();await page.locator('[data-case="routine"]').waitFor();assert.equal(await page.locator('[data-packet-status]').innerText(),'Awaiting plan');if(width<=390){await page.locator('[data-case="routine"]').tap();await page.locator('[data-confirm]').tap();assert.equal(await page.locator('[data-packet-status]').innerText(),'In progress');}assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await context.close();
  }
  const missing=await browser.newContext(),p=await missing.newPage();await p.route('**/cmms-lifecycle/demo-data.js',r=>r.abort());await p.goto(url);assert.match(await p.locator('[data-validation]').innerText(),/Scenario source is unavailable/);assert.equal(await p.locator('[data-step-actions] button').count(),0);await missing.close();
  const plain=await browser.newContext({javaScriptEnabled:false}),q=await plain.newPage();await q.goto(url);assert.match(await q.locator('noscript').innerText(),/JavaScript is required/);assert.equal(await q.locator('[data-step-actions] button').count(),0);await plain.close();
