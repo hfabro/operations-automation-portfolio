@@ -1,6 +1,6 @@
 // Isolated teaching interface; no camera, upload, external notification or persistent storage.
 import * as model from "./ladder-assurance.mjs?v=20261208.laq2";
-import {mountMission} from "./ladder-mission.mjs?v=20261209.vo1";
+import {mountMission,missionOutcome} from "./ladder-mission.mjs?v=20261209.vr2";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const fresh=()=>({identity:null,tag:null,responses:{},evidence:null,acknowledged:false,decision:null});
@@ -63,7 +63,7 @@ export function mountGuide(root,{win=window}={}){
  const hashView=()=>win.location.hash==="#register"?"register":"execute",guide=createGuide(hashView());root.classList.add("annex-guide","ladder-assurance");const mission=root.hasAttribute("data-lq-mission-enabled")?mountMission(root):null;let frame=0;
  function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;const target=contextual?nav:node,block=contextual?"start":"nearest";if(contextual)mission?.ensureVisible();if(!mission?.focusWithin(node,block,target)){node.focus({preventScroll:true});target.scrollIntoView({block,behavior:"instant"})}}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;if(hashView()==="register"&&guide.snapshot().view==="register")focus("#register",true)})}
- function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;mission?.update(s);if(selector)focus(selector,selector==="#register"||selector==='[data-lq-view="execute"]')}
+ function paint(selector,completionEvent=null){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.lqView==="register"?"Register and evidence":"Inspection";b.setAttribute("aria-pressed",String(b.dataset.lqView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice;mission?.update(s);if(completionEvent&&mission?.presentOutcome?.(completionEvent))return;if(selector)focus(selector,selector==="#register"||selector==='[data-lq-view="execute"]')}
  function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="register"?"register":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="register"?"#register":'[data-lq-view="execute"]');if(view==="register")schedule()}
  function historyChanged(){const v=hashView();if(guide.snapshot().view!==v)route(v,false);else if(v==="register")schedule()}
  function notify(result){const s=guide.snapshot(),error=stage.querySelector("[data-lq-error]");if(error){error.hidden=false;error.textContent=s.error}live.textContent=s.error;
@@ -85,7 +85,7 @@ export function mountGuide(root,{win=window}={}){
   if(b.hasAttribute("data-lq-qr")||b.hasAttribute("data-lq-manual")){const qr=b.hasAttribute("data-lq-qr"),r=guide.identify(qr?"qr":"manual",qr?guide.snapshot().asset.tag:stage.querySelector("#lq-tag")?.value);if(r.ok)paint("#lq-stage");else notify(r);return}
   if(b.hasAttribute("data-lq-prepare")||b.hasAttribute("data-lq-reset")){const r=b.hasAttribute("data-lq-reset")?guide.beginReset():guide.begin(b.dataset.lqPrepare);if(r.ok)paint("#lq-stage");else notify(r);return}
   if(b.hasAttribute("data-lq-cancel")){const p=guide.snapshot().pending,selector=p?.action==="reset-draft"?"[data-lq-reset]":'[data-lq-prepare="'+p?.payload?.action+'"]';guide.cancel();paint(selector);return}
-  if(b.hasAttribute("data-lq-confirm")){const r=guide.commit(guide.snapshot().pending);if(r.ok)paint("#lq-stage");else notify(r);return}
+  if(b.hasAttribute("data-lq-confirm")){const before=guide.snapshot(),complete=!!missionOutcome({...before,pending:null});const r=guide.commit(before.pending);if(r.ok)paint("#lq-stage",!complete&&missionOutcome(guide.snapshot())?e:null);else notify(r);return}
   if(b.hasAttribute("data-lq-export")){try{const url=win.URL.createObjectURL(new win.Blob([guide.exportEvidence()],{type:"application/json"})),a=doc.createElement("a");a.href=url;a.download="fictional-ladder-assurance.json";doc.body.append(a);a.click();a.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);live.textContent="Fictional committed evidence download requested."}catch{live.textContent="Download unavailable. Open the committed JSON evidence instead."}}
  }
  root.addEventListener("click",click);root.addEventListener("change",change);win.addEventListener("popstate",historyChanged);win.addEventListener("hashchange",historyChanged);

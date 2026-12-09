@@ -24,8 +24,8 @@ async function audit(page){
 const field=(page,key)=>page.locator('[data-annex-field="'+key+'"]');
 const control=(page,key)=>page.locator('[data-annex-'+key+']');
 const status=page=>page.locator('#annex-case-title').innerText();
-async function confirm(page){await control(page,'confirm').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#annex-stage').evaluate(el=>el===document.activeElement),true);}
-async function record(page,value){await page.locator('[data-annex-field=evidence][value="'+value+'"]').check();await control(page,'prepare').click();await confirm(page)}
+async function confirm(page,final=false){await control(page,'confirm').focus();await page.keyboard.press('Enter');assert.equal(await page.locator(final?'.mission-outcome h3':'#annex-stage').evaluate(el=>el===document.activeElement),true);}
+async function record(page,value,final=false){await page.locator('[data-annex-field=evidence][value="'+value+'"]').check();await control(page,'prepare').click();await confirm(page,final)}
 async function intake(page){
  await ready(page,'intake');
  await audit(page);
@@ -76,7 +76,7 @@ async function condition(page){
  await record(page,'temporary-response-recorded');assert.equal(await status(page),'Independent review required');
  await record(page,'independent-check-not-clear');assert.equal(await status(page),'Additional response required');
  assert.equal(await page.locator('[data-annex-field=evidence][value=temporary-response-recorded]').count(),0);
- await record(page,'follow-up-response-recorded');await record(page,'independent-check-clear');
+ await record(page,'follow-up-response-recorded');await record(page,'independent-check-clear',true);
  assert.equal(await status(page),'Verified closed in simulation');
  await page.getByText('Case history · 5 recorded events',{exact:true}).click();
  assert.equal(await page.locator('.annex-details ol li').count(),5);

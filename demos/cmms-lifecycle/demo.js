@@ -68,7 +68,12 @@
   else if(!p.submitted){set('[data-step-context]','03 / Technician');heading.textContent='Make the record accountable';set('[data-step-copy]','The system checks that the required information and sign-off are present. Submitting protects this record and sends warning signs for review.');button('Validate and submit','','submit',{},true);}
   else if(p.status==='Supervisor review'){set('[data-step-context]','04 / Supervisor');heading.textContent='What should happen next?';set('[data-step-copy]',M.issues(p).length+' concerns are flagged. You are the supervisor: choose a response. A decision is not proof that the equipment has been repaired.');button('Create corrective action','Request work to investigate or correct the concern.','disposition',{value:M.dispositions[1]},true);button('Accept with monitoring','Keep the concern visible for follow-up.','disposition',{value:M.dispositions[0]});button('Return for rework','Ask for further review; the issue remains unresolved.','disposition',{value:M.dispositions[2]});}
   else{set('[data-step-context]','Outcome / Record locked');heading.textContent=p.status;set('[data-step-copy]',contextCopy(p)+' Review what your decision achieved, then compare the other challenge.');}
-  if(move)focusDecision(heading);
+  if(move){const result=$('[data-cm-debrief]'),title=$('#cm-debrief-title');
+   if(result&&!result.hidden&&title){
+    device?.ensureVisible();
+    if(!device?.focusWithin(title,"start",result)){title.focus({preventScroll:true});result.scrollIntoView({block:"start",behavior:"instant"});}
+   }else focusDecision(heading);
+  }
  }
  function request(b,label,action,payload){if(pending||dialog.open)return;message.textContent='';try{
    const command=M.preview(state,action,payload);pending=command;opener=b;set('[data-confirm-title]',label);set('[data-confirm-message]','');
@@ -79,6 +84,11 @@
  function dismiss(){pending=null;dialog.close();if(opener?.isConnected)focusDecision(opener);opener=null;}
  $('[data-cancel]').addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
  $('[data-confirm]').addEventListener('click',event=>{if(!pending||!dialog.open)return;try{state=M.commit(state,pending);if(event.detail>0)lastConfirm={time:performance.now(),x:event.clientX,y:event.clientY};pending=null;dialog.close();opener=null;render(true);message.textContent='Confirmed. '+contextCopy(state.packet);}catch(e){set('[data-confirm-message]','Decision held: '+e.message);}});
+ // Suppress a second pointer activation at the old modal confirmation position
+ // before native focus can leave the newly revealed result, even outside the frame.
+ function protectTerminal(event){if(event.detail===0||!lastConfirm||performance.now()-lastConfirm.time>=350||Math.hypot(event.clientX-lastConfirm.x,event.clientY-lastConfirm.y)>6||$('[data-cm-debrief]').hidden)return;event.preventDefault();event.stopImmediatePropagation();}
+ document.addEventListener('mousedown',protectTerminal,true);
+ document.addEventListener('click',protectTerminal,true);
  const restart=$('[data-demo-restart]');
  // The second click of a modal confirmation can hit newly revealed terminal
  // controls in the same location. Use the same guard as native decisions,
