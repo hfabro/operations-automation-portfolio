@@ -1,0 +1,60 @@
+name: Visitor outcomes returning-browser cache
+on:
+  push:
+    branches: [diagnostics/visitor-outcomes-cache-20261209]
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a446995dc0f724ddeac46725025c095d6f715714
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and prepare browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "a446995dc0f724ddeac46725025c095d6f715714"
+          test "$(git rev-parse HEAD^{tree})" = "8092b0710ba5cb22d10e4c0e7755a4b16f1beea6"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Rehearse actual warm browser caches on each affected route
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),http=require('node:http'),{execFileSync}=require('node:child_process'),{readFileSync}=require('node:fs'),{resolve}=require('node:path'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const baseline='fc60659c166eabdd61ac6efa305d00f89a6a90b7',mount='/operations-automation-portfolio/',types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',webp:'image/webp',jpg:'image/jpeg',woff2:'font/woff2'};
+          let candidate=false;const old=new Map();
+          const server=http.createServer((req,res)=>{try{let u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname);assert(p.startsWith(mount));p=p.slice(mount.length);assert(!p.includes('..')&&!p.startsWith('.')&&!p.startsWith('tools/')&&!p.startsWith('tmp/')&&!p.startsWith('references-private/'));if(p.endsWith('/'))p+='index.html';const type=types[p.split('.').pop()];assert(type);if(!candidate&&!old.has(p))old.set(p,execFileSync('git',['show',baseline+':'+p],{maxBuffer:20*1024*1024}));const bytes=candidate?readFileSync(resolve(p)):old.get(p);res.writeHead(200,{'Content-Type':type,'Cache-Control':type==='text/html'?'no-store':'public,max-age=3600','Content-Length':bytes.length});res.end(bytes)}catch{res.writeHead(404);res.end('Not found')}});
+          const routes=[['ladder-inspection','ladder','lq','20261209.d3','20261209.d3','20261209.d3'],['digital-kanban','kanban','kb','20261209.km2','20261209.km2','20261209.km1'],['service-intake','annex','annex','20261209.am2','20261209.am2','20261209.am2'],['facility-leaks','annex','annex','20261209.am2','20261209.am2','20261209.am2']];
+          (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port+mount,browser=await chromium.launch();
+            try{const sessions=[];
+              for(const [slug,kind,prefix,entry,guide,mission] of routes)for(const width of [390,1440]){
+                const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],cached=new Set(),urls=new Map();
+                page.on('pageerror',e=>errors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');cdp.on('Network.requestWillBeSent',e=>urls.set(e.requestId,e.request.url));cdp.on('Network.requestServedFromCache',e=>cached.add(urls.get(e.requestId)));cdp.on('Network.responseReceived',e=>{if(e.response.fromDiskCache)cached.add(e.response.url)});
+                const route='demos/'+slug+'/',url=origin+route,mounted='[data-'+prefix+'-mounted=true]';
+                await page.goto(url);await page.locator(mounted).waitFor();await page.goto(url+'?baseline-repeat=1');await page.locator(mounted).waitFor();
+                assert.equal(await page.locator('.mission-outcome').count(),0);
+                for(const path of [kind+'-entry.js?v='+entry,kind+'-guide.mjs?v='+guide,kind+'-mission.mjs?v='+mission])assert([...cached].some(x=>x?.endsWith(path)),'Prior cache reuse not observed: '+path);
+                assert.deepEqual(errors,[]);sessions.push({slug,kind,prefix,context,page,errors,width,route,url,mounted});
+              }
+              candidate=true;
+              for(const {slug,kind,prefix,context,page,errors,width,route,url,mounted} of sessions){
+                const requests=[],responses=new Map();page.on('request',r=>requests.push(r.url()));page.on('response',r=>responses.set(r.url(),r));
+                const response=await page.goto(url+'?candidate=1');assert.equal(response.status(),200);assert.deepEqual(await response.body(),readFileSync(route+'index.html'));
+                await page.locator(mounted).waitFor();await page.locator('.sim-device-shell').waitFor();assert.equal(await page.locator('.mission-outcome').count(),1);assert.equal(await page.locator('.mission-outcome').isVisible(),false);
+                const changed=['scripts/'+kind+'-entry.js?v=20261209.vo1','scripts/'+kind+'-guide.mjs?v=20261209.vo1','scripts/'+kind+'-mission.mjs?v=20261209.vo1','scripts/mission-outcome.mjs?v=20261209.vo1','assets/mission-outcome.css?v=20261209.vo2'];
+                for(const path of changed){const key=origin+path;assert(requests.includes(key),path);const r=responses.get(key);assert(r,path+' response');assert.equal(r.status(),200);assert.deepEqual(await r.body(),readFileSync(path.split('?')[0]),path)}
+                assert.deepEqual(errors,[]);console.log('OUTCOME_CACHE_PASS '+JSON.stringify({slug,width,oldEntryGuideMissionReused:true,newHtmlExact:true,changedAssetsExact:5,initialOutcomeHidden:true,errors}));await context.close();
+              }
+            }finally{await browser.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
