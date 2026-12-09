@@ -14,7 +14,7 @@ const pdfHash='c478358f914b53292a240a3a2438173380872d328ec55c64de923d0a4a995acc'
 const links={
   'Evaluate a Smart Factory pilot':'smart-factory/',
   'Compare repair and replacement':'work/repair-or-replace/#workbench',
-  'Verify an inspection exception':'demos/ladder-inspection/'
+  'Keep unsafe equipment out of service':'demos/ladder-inspection/'
 };
 const snapshots=page=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
 
@@ -37,9 +37,9 @@ async function verifyWidth(browser,width) {
   await page.goto(base,{waitUntil:'domcontentloaded'});
   const home=page.locator('.home-position');
   const aster=page.locator('.home-aster');
-  assert.match(await page.locator('h1').textContent(),/plant-floor risk.*accountable decisions/);
+  assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
   assert.match(await home.innerText(),/20 years in manufacturing and operations.*15 years in direct production operations/s);
-  for(const item of [home.getByRole('link',{name:'Start management review'}),
+  for(const item of [home.getByRole('link',{name:'Try a business challenge'}),home.getByRole('link',{name:'Review business performance'}),
     home.getByRole('link',{name:'View résumé'}),aster.locator('h2')]) {
     assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
   }
@@ -56,7 +56,7 @@ async function verifyWidth(browser,width) {
     await page.goBack();
   }
   if(width===390 || width===1440){
-    await home.getByRole('link',{name:'Start management review'}).press('Enter');
+    await home.getByRole('link',{name:'Review business performance'}).press('Enter');
     await page.waitForURL(base+review);
     assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');
     assert.match(await page.locator('#management-status').innerText(),/Guided management example.*Read-only/);
@@ -71,6 +71,12 @@ async function verifyWidth(browser,width) {
     assert.equal(await page.locator('canvas').count(),0);
     await page.goBack();
     const before=await snapshots(page);
+    await home.getByRole('link',{name:'Try a business challenge'}).click();
+    await page.waitForURL(base+'demos/#demo-library');
+    const cards=page.locator('.showcase-demo-featured article');
+    assert.equal(await cards.count(),5);
+    for(const path of ['ladder-inspection/','digital-kanban/','service-intake/','facility-leaks/','cmms-lifecycle/'])assert.equal(await cards.locator('a[href="'+path+'"]').count(),1);
+    assert.equal(await fits(page),true);await screen(page);await page.goBack();
     for(const [label,path] of Object.entries(links)) {
       await page.getByRole('link',{name:label,exact:true}).click();
       await page.waitForURL(base+path);
@@ -107,7 +113,9 @@ async function withoutScript(browser) {
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   await page.goto(base);
   assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
-  await page.locator('.home-position').getByRole('link',{name:'Start management review'}).click();
+  await page.locator('.home-position').getByRole('link',{name:'Try a business challenge'}).click();
+  await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);await page.goBack();
+  await page.locator('.home-position').getByRole('link',{name:'Review business performance'}).click();
   await page.waitForURL(base+review);
   await page.goBack();
   await page.locator('.home-position').getByRole('link',{name:'View résumé'}).click();
