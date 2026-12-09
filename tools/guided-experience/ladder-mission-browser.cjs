@@ -5,7 +5,7 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
  const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
  try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
-  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.d3');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
+  const moduleResponse=await fetch(base+'/scripts/ladder-mission.mjs?v=20261209.vo1');assert.equal(moduleResponse.status,200);assert.match(moduleResponse.headers.get('content-type'),/javascript/);
   browser=await playwright[engine].launch();
   for(const width of [320,390,768,1440]){
    const c=await browser.newContext({viewport:{width,height:900},colorScheme:width===320||width===768?'dark':'light',reducedMotion:'reduce',acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -59,7 +59,7 @@ const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=pro
    await p.locator('[data-lq-cancel]').click();assert.equal(await p.locator('[data-lq-answer=frame][value=defect]').isChecked(),true);
    await p.locator('[data-lq-prepare=inspect]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/native rule issued a hold/);assert.equal((await measure()).h,initial.h);
    assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),2);
-   await p.locator('[data-lq-decision][value=retain-hold]').check();await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/Mission complete/);
+   await p.locator('[data-lq-decision][value=retain-hold]').check();await p.locator('[data-lq-prepare=review]').click();await p.locator('[data-lq-confirm]').click();assert.match(await feedback.innerText(),/Mission complete/);assert.equal(await p.locator('.mission-outcome').isVisible(),true);assert.deepEqual(await p.locator('.mission-outcome dd').allTextContents(),['6','Held','Retain hold']);
    assert.equal(await p.locator('[data-lq-milestone][data-done=true]').count(),3);
    await p.locator('#register').click();assert.equal(await p.locator('.lq-mission').isVisible(),false);
    const json=await p.locator('[data-lq-json]').textContent();await p.locator('[data-lq-mode=workspace]').click();assert.equal(await p.locator('[data-lq-json]').textContent(),json);
