@@ -1,5 +1,6 @@
 // Session-local fictional requester/restocker guide. The native model is the only mutation authority.
 import * as model from "./kanban-assurance.mjs?v=20261208.kb1";
+import {mountMission} from "./kanban-mission.mjs?v=20261209.km1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const point=id=>model.points.find(x=>x.id===id),item=id=>model.items.find(x=>x.id===id);
@@ -65,12 +66,12 @@ export function renderGuide(s){return (s.pending?confirmation(s):s.view==="reque
 export function mountGuide(root,{win=window}={}){
  if(root.dataset.kbMounted==="true")throw Error("Already mounted");
  const doc=root.ownerDocument,nav=root.querySelector("[data-kb-nav]"),stage=root.querySelector("[data-kb-stage]"),live=root.querySelector("[data-kb-live]"),views=nav&&[...nav.querySelectorAll("[data-kb-view]")];if(!stage||!live||!views||views.length!==3||!nav.querySelector("#inventory")||!nav.querySelector("#restocker"))throw Error("Kanban guide markup incompatible; reload.");
- const hashView=()=>win.location.hash==="#inventory"?"register":win.location.hash==="#restocker"?"restocker":"requester",guide=createGuide(hashView());root.classList.add("annex-guide","kanban-assurance");let frame=0;
- function focus(selector,contextual=false){const n=root.querySelector(selector);if(!n)return;n.focus({preventScroll:true});(contextual?nav:n).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"})}
+ const hashView=()=>win.location.hash==="#inventory"?"register":win.location.hash==="#restocker"?"restocker":"requester",guide=createGuide(hashView());root.classList.add("annex-guide","kanban-assurance");const mission=root.hasAttribute("data-kb-mission-enabled")?mountMission(root):null;let frame=0;
+ function focus(selector,contextual=false){const n=root.querySelector(selector);if(!n)return;const target=contextual?nav:n,block=contextual?"start":"nearest";if(contextual)mission?.ensureVisible();if(!mission?.focusWithin(n,block,target)){n.focus({preventScroll:true});target.scrollIntoView({block,behavior:"instant"})}}
  const navSelector=v=>v==="register"?"#inventory":v==="restocker"?"#restocker":'[data-kb-view="requester"]';
  // A deferred contextual scroll must never steal focus from a visitor who has already moved on.
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;const v=hashView(),target=root.querySelector(navSelector(v)),active=doc.activeElement;if(v!=="requester"&&v===guide.snapshot().view&&target&&!target.disabled&&(active===target||active===doc.body||active===doc.documentElement))focus(navSelector(v),true)})}
- function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=({requester:"Requester",restocker:"Restocker",register:"Inventory and evidence"})[b.dataset.kbView];b.setAttribute("aria-pressed",String(b.dataset.kbView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice||s.error;if(selector)focus(selector,selector==="#inventory"||selector==="#restocker")}
+ function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=({requester:"Requester",restocker:"Restocker",register:"Inventory and evidence"})[b.dataset.kbView];b.setAttribute("aria-pressed",String(b.dataset.kbView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice||s.error;mission?.update(s);if(selector)focus(selector,selector==="#inventory"||selector==="#restocker"||selector===navSelector("requester"))}
  function route(v,history){if(history){const u=new URL(win.location.href);u.hash=v==="register"?"inventory":v==="restocker"?"restocker":"kanban-console";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(v);paint(navSelector(v));if(v!=="requester")schedule()}
  function historyChanged(){const v=hashView();if(v!==guide.snapshot().view)route(v,false);else if(v!=="requester")schedule()}
  function notify(){const s=guide.snapshot(),e=stage.querySelector("[data-kb-error]");if(e){e.hidden=false;e.textContent=s.error}live.textContent=s.error}
@@ -88,5 +89,5 @@ export function mountGuide(root,{win=window}={}){
  }
  root.addEventListener("click",click);root.addEventListener("change",change);root.addEventListener("input",change);win.addEventListener("popstate",historyChanged);win.addEventListener("hashchange",historyChanged);
  const initial=hashView();paint(initial==="requester"?null:navSelector(initial));if(initial!=="requester"){if(doc.readyState!=="complete")doc.addEventListener("DOMContentLoaded",schedule,{once:true});schedule()}root.dataset.kbMounted="true";
- return Object.freeze({getSnapshot:guide.snapshot,dispose(){if(frame)win.cancelAnimationFrame(frame);doc.removeEventListener("DOMContentLoaded",schedule);root.removeEventListener("click",click);root.removeEventListener("change",change);root.removeEventListener("input",change);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-kb-mounted")}});
+ return Object.freeze({getSnapshot:guide.snapshot,dispose(){mission?.dispose();if(frame)win.cancelAnimationFrame(frame);doc.removeEventListener("DOMContentLoaded",schedule);root.removeEventListener("click",click);root.removeEventListener("change",change);root.removeEventListener("input",change);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-kb-mounted")}});
 }
