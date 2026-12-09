@@ -1,6 +1,6 @@
 // Independent annex guide adapter. Unlinked until route integration and browser acceptance.
 import * as api from './annex-workflows.mjs?v=20261207.annexr2';
-import {mountMission} from './annex-mission.mjs?v=20261209.am2';
+import {mountMission} from './annex-mission.mjs?v=20261209.vo1';
 const evidenceLabels=Object.freeze({
   "accept-review": "Accept responsibility for review",
   "temporary-response-recorded": "Initial fictional response recorded",

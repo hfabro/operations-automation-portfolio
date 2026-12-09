@@ -1,6 +1,6 @@
 // Isolated teaching interface; no camera, upload, external notification or persistent storage.
 import * as model from "./ladder-assurance.mjs?v=20261208.laq2";
-import {mountMission} from "./ladder-mission.mjs?v=20261209.d3";
+import {mountMission} from "./ladder-mission.mjs?v=20261209.vo1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const fresh=()=>({identity:null,tag:null,responses:{},evidence:null,acknowledged:false,decision:null});
