@@ -1,3 +1,3 @@
-import {mountGuide} from "./kanban-guide.mjs?v=20261209.vo1";
+import {mountGuide} from "./kanban-guide.mjs?v=20261209.vr1";
 const root=document.querySelector("[data-kb-root]");
 if(root)mountGuide(root);

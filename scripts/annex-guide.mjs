@@ -1,6 +1,6 @@
 // Independent annex guide adapter. Unlinked until route integration and browser acceptance.
 import * as api from './annex-workflows.mjs?v=20261207.annexr2';
-import {mountMission} from './annex-mission.mjs?v=20261209.vo1';
+import {mountMission,missionOutcome} from './annex-mission.mjs?v=20261209.vr1';
 const evidenceLabels=Object.freeze({
   "accept-review": "Accept responsibility for review",
   "temporary-response-recorded": "Initial fictional response recorded",
@@ -139,13 +139,14 @@ function mountAnnexGuide(root,{kind,win=window}={}){
   if(landingFrame)win.cancelAnimationFrame(landingFrame);
   landingFrame=win.requestAnimationFrame(()=>{landingFrame=0;landReview()});
  }
- function paint(focus){
+ function paint(focus,completionEvent=null){
   const s=guide.snapshot();
   if(persistent){
    observe.hidden=false;review.textContent="Review queue";
    for(const control of [observe,review]){control.disabled=!!s.pending;control.setAttribute("aria-pressed",String(control.dataset.annexView===s.view))}
   }
   stage.innerHTML=renderGuide(s,{includeNav:!persistent});live.textContent=s.notice;mission?.update(s);
+  if(completionEvent&&mission?.presentOutcome?.(completionEvent))return;
   if(focus)focusControl(focus,focus==="#admin"||focus==='[data-annex-view="observe"]');
  }
  function notify(){const message=guide.snapshot().notice;live.textContent=message;const error=body.querySelector("[data-annex-error]");if(error){error.textContent=message;error.hidden=false}}
@@ -165,7 +166,7 @@ function mountAnnexGuide(root,{kind,win=window}={}){
   if(btn.hasAttribute("data-annex-prepare")){if(guide.prepare().ok)paint("#annex-stage");else notify();return}
   if(btn.hasAttribute("data-annex-restart")){if(guide.requestRestart().ok)paint("#annex-stage");else notify();return}
   if(btn.hasAttribute("data-annex-cancel")){const isRestart=guide.snapshot().pending?.action==="restart";guide.cancel();paint(isRestart?"[data-annex-restart]":"[data-annex-prepare]");return}
-  if(btn.hasAttribute("data-annex-confirm")){guide.commit(guide.snapshot().pending);paint("#annex-stage")}
+  if(btn.hasAttribute("data-annex-confirm")){const before=guide.snapshot(),complete=!!missionOutcome({...before,pending:null});const r=guide.commit(before.pending);paint("#annex-stage",r.ok&&!complete&&missionOutcome(guide.snapshot())?event:null)}
  }
  body.addEventListener("change",onChange);body.addEventListener("click",onClick);
  win.addEventListener("popstate",historyChanged);win.addEventListener("hashchange",historyChanged);

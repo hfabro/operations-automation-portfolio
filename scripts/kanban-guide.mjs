@@ -1,6 +1,6 @@
 // Session-local fictional requester/restocker guide. The native model is the only mutation authority.
 import * as model from "./kanban-assurance.mjs?v=20261208.kb1";
-import {mountMission} from "./kanban-mission.mjs?v=20261209.vo1";
+import {mountMission,missionOutcome} from "./kanban-mission.mjs?v=20261209.vr1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 const point=id=>model.points.find(x=>x.id===id),item=id=>model.items.find(x=>x.id===id);
@@ -73,7 +73,7 @@ export function mountGuide(root,{win=window}={}){
  const navSelector=v=>v==="register"?"#inventory":v==="restocker"?"#restocker":'[data-kb-view="requester"]';
  // A deferred contextual scroll must never steal focus from a visitor who has already moved on.
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;const v=hashView(),target=root.querySelector(navSelector(v)),active=doc.activeElement;if(v!=="requester"&&v===guide.snapshot().view&&target&&!target.disabled&&(active===target||active===doc.body||active===doc.documentElement))focus(navSelector(v),true)})}
- function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=({requester:"Requester",restocker:"Restocker",register:"Inventory and evidence"})[b.dataset.kbView];b.setAttribute("aria-pressed",String(b.dataset.kbView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice||s.error;mission?.update(s);if(selector)focus(selector,selector==="#inventory"||selector==="#restocker"||selector===navSelector("requester"))}
+ function paint(selector,completionEvent=null){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=({requester:"Requester",restocker:"Restocker",register:"Inventory and evidence"})[b.dataset.kbView];b.setAttribute("aria-pressed",String(b.dataset.kbView===s.view))}stage.innerHTML=renderGuide(s);live.textContent=s.notice||s.error;mission?.update(s);if(completionEvent&&mission?.presentOutcome?.(completionEvent))return;if(selector)focus(selector,selector==="#inventory"||selector==="#restocker"||selector===navSelector("requester"))}
  function route(v,history){if(history){const u=new URL(win.location.href);u.hash=v==="register"?"inventory":v==="restocker"?"restocker":"kanban-console";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(v);paint(navSelector(v));if(v!=="requester")schedule()}
  function historyChanged(){const v=hashView();if(v!==guide.snapshot().view)route(v,false);else if(v!=="requester")schedule()}
  function notify(){const s=guide.snapshot(),e=stage.querySelector("[data-kb-error]");if(e){e.hidden=false;e.textContent=s.error}live.textContent=s.error}
@@ -86,7 +86,7 @@ export function mountGuide(root,{win=window}={}){
  if(b.hasAttribute("data-kb-request")){if(guide.selectRequest(b.dataset.kbRequest))paint("#kb-transfer");return}
  if(b.hasAttribute("data-kb-prepare")||b.hasAttribute("data-kb-reset")){const p=b.hasAttribute("data-kb-reset")?guide.beginReset():guide.begin(b.dataset.kbPrepare);if(p.ok)paint("#kb-stage");else notify();return}
  if(b.hasAttribute("data-kb-cancel")){const p=guide.snapshot().pending,selector=p.action==="reset-draft"?"[data-kb-reset]":'[data-kb-prepare="'+p.payload.action+'"]';guide.cancel();paint(selector);return}
- if(b.hasAttribute("data-kb-confirm")){const p=guide.commit(guide.snapshot().pending);if(p.ok)paint("#kb-stage");else notify();return}
+ if(b.hasAttribute("data-kb-confirm")){const before=guide.snapshot(),complete=!!missionOutcome({...before,pending:null});const p=guide.commit(before.pending);if(p.ok)paint("#kb-stage",!complete&&missionOutcome(guide.snapshot())?e:null);else notify();return}
  if(b.hasAttribute("data-kb-export")){try{const url=win.URL.createObjectURL(new win.Blob([guide.exportEvidence()],{type:"application/json"})),a=doc.createElement("a");a.href=url;a.download="fictional-kanban-assurance.json";doc.body.append(a);a.click();a.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);live.textContent="Fictional committed evidence download requested."}catch{live.textContent="Download unavailable. Open committed JSON evidence instead."}}
  }
  root.addEventListener("click",click);root.addEventListener("change",change);root.addEventListener("input",change);win.addEventListener("popstate",historyChanged);win.addEventListener("hashchange",historyChanged);
