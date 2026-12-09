@@ -1,0 +1,71 @@
+name: Focused Kanban device mission acceptance
+on:
+  push:
+    branches: [diagnostics/kanban-device-mission-20261209]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ba6ee41e83868ab5a3f174936c341611afdd4978
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact revision and native model
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "ba6ee41e83868ab5a3f174936c341611afdd4978"
+          test "$(git rev-parse HEAD^{tree})" = "5e9923d71c36cbaccd8eb0f19304a5c3c63be095"
+          test "$(git hash-object scripts/kanban-assurance.mjs)" = "a69af809e590a074eb0539f14694c127689a2c26"
+          node tools/build-system-pages.mjs --check
+          node --test tools/guided-experience/kanban-assurance.test.mjs tools/guided-experience/kanban-guide.test.mjs tools/guided-experience/kanban-mission.test.mjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Native regression and mission interactions
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/guided-experience/kanban-browser.cjs
+          node tools/guided-experience/kanban-mission-browser.cjs
+      - name: Representative visual evidence
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const {spawn}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'9871',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+           await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+           browser=await chromium.launch();
+           for(const width of [390,1440]){
+            const p=await browser.newPage({viewport:{width,height:900},colorScheme:width===390?'dark':'light',reducedMotion:'reduce'});
+            await p.goto('http://127.0.0.1:9871/operations-automation-portfolio/demos/digital-kanban/');
+            await p.locator('[data-kb-mounted=true]').waitFor();
+            for(const mode of width===390?['phone']:['phone','tablet']){
+             await p.locator('[data-kb-mode='+mode+']').click();
+             const shell=p.locator('.sim-device-shell');await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+             const b=await shell.boundingBox();if(!b||b.y < -1||b.y+b.height>901)throw Error('Entire device must fit the aligned viewport '+width+' '+mode);
+             console.log('FRAME '+width+' '+mode+' '+JSON.stringify(b));
+             const img=await p.screenshot({type:'jpeg',quality:74});
+             const b64=img.toString('base64');for(let i=0;i<b64.length;i+=2048)console.log('RENDER_'+width+'_'+mode+' '+b64.slice(i,i+2048));
+             if(mode==='phone'){await p.locator('[data-kb-mission-launch]').click();const after=await shell.boundingBox();if(Math.abs(after.y-b.y)>1||Math.abs(after.height-b.height)>0.5)throw Error('Device moved during launch');const next=await p.screenshot({type:'jpeg',quality:74});const data=next.toString('base64');for(let i=0;i<data.length;i+=2048)console.log('RENDER_'+width+'_scrolled '+data.slice(i,i+2048));await p.locator('.sim-device-screen').evaluate(e=>e.scrollTop=0);}
+            }
+            await p.close();
+           }
+          }finally{if(browser)await browser.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
