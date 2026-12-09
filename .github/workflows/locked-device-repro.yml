@@ -1,0 +1,70 @@
+name: Isolate WebKit missing confirmation regression
+on:
+  push:
+    branches: [diagnostics/locked-device-viewport-20261208]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a6e170b25ce6813e8ad22a5e1d68eb03371dddf0
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact revision and native model
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "a6e170b25ce6813e8ad22a5e1d68eb03371dddf0"
+          test "$(git rev-parse HEAD^{tree})" = "97eacde8a49c8f48ce784be0bf8a77ff5b417824"
+          test "$(git hash-object scripts/ladder-assurance.mjs)" = "63f59a7aff6bb6835864febb7e38cb69d0bc3c1c"
+          node tools/build-system-pages.mjs --check
+          node --test tools/guided-experience/ladder-assurance.test.mjs tools/guided-experience/ladder-guide.test.mjs tools/guided-experience/ladder-mission.test.mjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Reproduce the original register-to-missing journey with event and geometry evidence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const {spawn}=require('node:child_process'),{readFileSync}=require('node:fs'),{webkit}=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'9871',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+           await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+           browser=await webkit.launch();
+           let failures=0;
+           for(const width of [320,390,768,1440,768,768,768]){
+            const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<768,reducedMotion:'reduce',acceptDownloads:true,colorScheme:width===320||width===768?'dark':'light'}),p=await context.newPage();
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.addInitScript(()=>{window.trace=[];for(const type of ['pointerdown','pointerup','click','change','focusin','hashchange','popstate'])document.addEventListener(type,e=>{const t=e.target;window.trace.push({type,tag:t.tagName,id:t.id,attrs:[...t.attributes||[]].filter(a=>a.name.startsWith('data-lq')).map(a=>a.name+'='+a.value),text:t.tagName==='BUTTON'?t.textContent:'',x:e.clientX,y:e.clientY,scroll:document.querySelector('.sim-device-screen')?.scrollTop,outer:scrollY,hash:location.hash})},true)});
+            const measure=()=>p.evaluate(()=>{const s=document.querySelector('.sim-device-screen'),b=document.querySelector('[data-lq-prepare=missing]'),r=b?.getBoundingClientRect();return {outer:scrollY,inner:s.scrollTop,rect:r?.toJSON(),hit:r?document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,220):null,stage:document.querySelector('#lq-stage')?.textContent,notice:document.querySelector('#ops-live')?.textContent,focus:document.activeElement?.outerHTML.slice(0,180),hash:location.hash,trace:window.trace.slice(-30)}});
+            try{
+             await p.goto('http://127.0.0.1:9871/operations-automation-portfolio/demos/ladder-inspection/#register');await p.locator('[data-lq-mounted=true]').waitFor();
+             await p.waitForFunction(()=>{const x=document.getElementById('register'),b=x.getBoundingClientRect();return x===document.activeElement&&x.matches(':target')&&scrollY>0&&b.top>=-1&&b.bottom<=innerHeight+1});
+             await p.evaluate(readFileSync(process.env.AXE_CORE_PATH,'utf8'));await p.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
+             await p.locator('#lq-group').selectOption('archive');await p.locator('#lq-group').selectOption('all');
+             await p.locator('[data-lq-view=execute]').click();await p.locator('#lq-asset').selectOption('LAQ-FX-21');
+             console.log('BEFORE '+width+' '+JSON.stringify(await measure()));
+             await p.locator('[data-lq-prepare=missing]').click();
+             console.log('AFTER '+width+' '+JSON.stringify(await measure()));
+             await p.locator('[data-lq-cancel]').waitFor({timeout:3000});await p.locator('[data-lq-cancel]').click();
+             console.log('REPRO_PASS '+width);
+            }catch(e){failures++;console.log('REPRO_FAIL '+width+' '+e.message+' '+JSON.stringify(await measure())+' errors '+JSON.stringify(errors))}
+            await context.close();
+           }
+           console.log('REPRO_FAILURES '+failures);if(failures)process.exitCode=1;
+          }finally{if(browser)await browser.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
