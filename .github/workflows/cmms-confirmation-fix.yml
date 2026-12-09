@@ -1,0 +1,131 @@
+name: CMMS confirmation correction and warm cache acceptance
+on:
+  push:
+    branches: [diagnostics/cmms-confirmation-fix-20261209]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dddd7c8131312640a44985357e652cfb579e1770
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact revision and native authority
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "dddd7c8131312640a44985357e652cfb579e1770"
+          test "$(git rev-parse HEAD^{tree})" = "b694eb0bb793ad85eadbbe06be46c433b8c3d487"
+          test "$(git hash-object demos/cmms-lifecycle/model.js)" = "e9245765413a8ed9f2e61478c49e6884273dae73"
+          test "$(git hash-object demos/cmms-lifecycle/demo-data.js)" = "62abc09d311e72f755759242f762fcaed5816691"
+          test "$(git hash-object scripts/device-shell.mjs)" = "b6a2480080056e3944af748cc17b643c4e519ee5"
+          node tools/validate-site.mjs
+          node --test tools/test-cmms-lifecycle-model.cjs
+      - name: Prepare pinned development browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exact native and device acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-cmms-record-integrity.mjs
+      - name: Actual device renders and fallback
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'9873',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            browser=await chromium.launch();
+            const url='http://127.0.0.1:9873/operations-automation-portfolio/demos/cmms-lifecycle/';
+            for(const width of [390,1440])for(const colorScheme of ['dark','light']){
+              const p=await browser.newPage({viewport:{width,height:900},colorScheme,reducedMotion:'reduce'}),errors=[];
+              p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.locator('[data-case=exception]').waitFor();
+              const shell=p.locator('.sim-device-shell');
+              async function capture(name){await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));const b=await shell.boundingBox();assert.ok(b.y>=-1&&b.y+b.height<=901);const data=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');for(let i=0;i<data.length;i+=2048)console.log('CM_RENDER_'+width+'_'+colorScheme+'_'+name+' '+data.slice(i,i+2048))}
+              await capture('opening');
+              await p.locator('[data-case=exception]').click();await p.locator('[data-confirmation]').waitFor({state:'visible'});
+              await capture('confirmation');await p.locator('[data-cancel]').click();
+              for(const selector of ['[data-case=exception]','[data-action=load]','[data-action=sign]','[data-action=submit]']){await p.locator(selector).click();await p.locator('[data-confirm]').click();}
+              await capture('supervisor');
+              await p.locator('[data-cm-mode=tablet]').click();await capture('tablet');
+              await p.locator('[data-disposition="Returned for rework"]').click();await p.locator('[data-confirm]').click();assert.match(await p.locator('[data-packet-status]').innerText(),/Returned for rework/);await capture('terminal');
+              assert.deepEqual(errors,[]);await p.close();
+            }
+            const fallback=await browser.newPage();await fallback.route('**/scripts/device-shell.mjs*',r=>r.abort());await fallback.goto(url);await fallback.locator('[data-case=routine]').waitFor();assert.equal(await fallback.locator('.sim-device-shell').count(),0);await fallback.locator('[data-case=routine]').click();await fallback.locator('[data-confirm]').click();assert.equal(await fallback.locator('[data-packet-status]').innerText(),'In progress');await fallback.close();console.log('CM_FALLBACK_PASS');
+          }finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - name: Repeat original rapid Firefox desktop sequence
+        if: matrix.engine == 'firefox'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{firefox}=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'9874'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            browser=await firefox.launch();
+            for(let i=0;i<24;i++){
+              const p=await browser.newPage({viewport:{width:1440,height:900},locale:'en-US',reducedMotion:'reduce'});
+              try{await p.goto('http://127.0.0.1:9874/demos/cmms-lifecycle/');
+                for(const selector of ['[data-case="exception"][data-action="generate"]','[data-action="load"]','[data-action="sign"]','[data-action="submit"]','[data-disposition="Corrective work requested"]']){
+                  await p.locator(selector).click({timeout:3000});await p.locator('[data-confirm]').click({timeout:1500});
+                }
+                assert.equal(await p.locator('[data-packet-status]').innerText(),'Corrective work requested');assert.equal(await p.locator('[data-confirmation]').evaluate(n=>n.open),false);console.log('CM_REPEAT_PASS '+i);
+              }finally{await p.close()}
+            }
+            console.log('CM_REPEAT_RESULT 24/24');
+          }finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - name: Real returning-browser cache transition
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),http=require('node:http'),{execFileSync}=require('node:child_process'),{readFileSync}=require('node:fs'),{resolve}=require('node:path');
+          const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const baseline='dcd17b08f5e878f5a6ce4f1c079a6f29eab7a5cd',mount='/operations-automation-portfolio/',route='demos/cmms-lifecycle/',types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',webp:'image/webp',jpg:'image/jpeg',woff2:'font/woff2'};
+          execFileSync('git',['cat-file','-e',baseline+'^{commit}']);
+          let candidate=false;
+          const server=http.createServer((req,res)=>{try{let u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname);assert(p.startsWith(mount));p=p.slice(mount.length);assert(!p.includes('..')&&!p.startsWith('.')&&!p.startsWith('tools/')&&!p.startsWith('tmp/')&&!p.startsWith('references-private/'));if(p.endsWith('/'))p+='index.html';const type=types[p.split('.').pop()];assert(type);const bytes=candidate?readFileSync(resolve(p)):execFileSync('git',['show',baseline+':'+p],{maxBuffer:20*1024*1024});res.writeHead(200,{'Content-Type':type,'Cache-Control':type==='text/html'?'no-store':'public,max-age=3600','Content-Length':bytes.length});res.end(bytes)}catch{res.writeHead(404);res.end('Not found')}});
+          (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+mount+route;
+            const browser=await chromium.launch();try{const sessions=[];
+              for(const width of [390,1440]){
+                const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],cached=new Set(),urls=new Map();
+                page.on('pageerror',e=>errors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');
+                cdp.on('Network.requestWillBeSent',e=>urls.set(e.requestId,e.request.url));cdp.on('Network.requestServedFromCache',e=>cached.add(urls.get(e.requestId)));cdp.on('Network.responseReceived',e=>{if(e.response.fromDiskCache)cached.add(e.response.url)});
+                await page.goto(base);await page.locator('[data-case=routine]').waitFor();await page.goto(base+'?baseline-repeat=1');await page.locator('[data-case=routine]').waitFor();
+                for(const path of ['demo.js?v=20261207.g4b3','demo.css?v=20261207.g4b3'])assert([...cached].some(x=>x?.endsWith(path)),'Old cache reuse not observed: '+path);
+                assert.deepEqual(errors,[]);sessions.push({context,page,errors,width,cached});
+              }
+              candidate=true;
+              for(const {context,page,errors,width,cached} of sessions){
+                const requests=[],responses=new Map();page.on('request',r=>requests.push(r.url()));page.on('response',r=>responses.set(r.url(),r));
+                const response=await page.goto(base+'?candidate=1');assert.equal(response.status(),200);assert.deepEqual(await response.body(),readFileSync(route+'index.html'));
+                await page.locator('[data-case=routine]').waitFor();await page.locator('.sim-device-shell').waitFor();assert.equal(await page.locator('[data-step-actions] button').count(),2);
+                for(const path of ['demo.js?v=20261209.cm2','demo.css?v=20261209.cm2','device-shell.mjs?v=20261209.d3','device-shell.css?v=20261208.d1'])assert(requests.some(u=>u.endsWith(path)),path+' missing');
+                for(const name of ['demo.js','demo.css']){const key=requests.find(u=>u.endsWith(name+'?v=20261209.cm2'));assert.deepEqual(await responses.get(key).body(),readFileSync(route+name))}
+                for(const selector of ['[data-case="exception"][data-action="generate"]','[data-action="load"]','[data-action="sign"]','[data-action="submit"]','[data-disposition="Corrective work requested"]']){await page.locator(selector).click();await page.locator('[data-confirm]').click({timeout:5000})}
+                assert.equal(await page.locator('[data-packet-status]').innerText(),'Corrective work requested');assert.deepEqual(errors,[]);
+                console.log('CM_CACHE_PASS '+JSON.stringify({width,oldCssJsReused:true,newHtmlExact:true,newCssJsExact:true,newDeviceAssets:true,rapidJourney:true,errors}));await context.close();
+              }
+            }finally{await browser.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
