@@ -29,3 +29,11 @@
 .kb-mission [data-kb-mission-feedback]{margin:5px 0 0;font-size:.84rem;line-height:1.35;font-weight:650}
 @media(max-width:520px){#kanban-console.kb-device-host{padding:0 6px}.kb-mode-bar{padding:10px}.kb-mode-bar small{display:none}.kb-modes{width:100%}.kb-modes button{flex:1}#kanban-console .sim-device-shell:is([data-sim-mode=phone],[data-sim-mode=tablet])>.kb-framed-app{border-radius:13px;padding:10px}}
 @media(forced-colors:active){.kb-milestones li[data-done=true]{border-color:Highlight}.kb-app-mark{border:1px solid ButtonText}}
+
+/* Native select option text must fit the bounded 320px host, including WebKit's intrinsic option sizing. Full point name remains visible in the workflow. */
+#kanban-console .kb-framed-app .annex-field{min-inline-size:0;max-inline-size:100%}
+#kanban-console .kb-framed-app #kb-point{min-inline-size:0;max-inline-size:100%;inline-size:100%;contain:inline-size;text-overflow:ellipsis}
+#kanban-console.kb-device-host{margin-bottom:20px}
+#kanban-console.kb-device-host+.physical-signal{padding:16px 20px}
+#kanban-console.kb-device-host+.physical-signal h2{margin:0 0 8px}
+#kanban-console.kb-device-host+.physical-signal p{margin:0}
