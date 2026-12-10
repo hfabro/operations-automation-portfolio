@@ -1,0 +1,119 @@
+name: Visitor decision feedback cache and aligned captures
+on:
+  push:
+    branches: [diagnostics/visitor-feedback-cache-20261210]
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e7556160826df40ca13b6cf9b2fb0f311e339c7
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and prepare browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "0e7556160826df40ca13b6cf9b2fb0f311e339c7"
+          test "$(git rev-parse HEAD^{tree})" = "0aeac126774a107d9153a18bfc65c918e216efbd"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Rehearse actual warm browser caches on each affected route
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),http=require('node:http'),{execFileSync}=require('node:child_process'),{readFileSync}=require('node:fs'),{resolve}=require('node:path'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const baseline='563b3af7e372c71eed8b8b054f174da84f9b222c',mount='/operations-automation-portfolio/',types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',webp:'image/webp',jpg:'image/jpeg',woff2:'font/woff2'};
+          let candidate=false;const old=new Map();
+          const server=http.createServer((req,res)=>{try{let u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname);assert(p.startsWith(mount));p=p.slice(mount.length);assert(!p.includes('..')&&!p.startsWith('.')&&!p.startsWith('tools/')&&!p.startsWith('tmp/')&&!p.startsWith('references-private/'));if(p.endsWith('/'))p+='index.html';const type=types[p.split('.').pop()];assert(type);if(!candidate&&!old.has(p))old.set(p,execFileSync('git',['show',baseline+':'+p],{maxBuffer:20*1024*1024}));const bytes=candidate?readFileSync(resolve(p)):old.get(p);res.writeHead(200,{'Content-Type':type,'Cache-Control':type==='text/html'?'no-store':'public,max-age=3600','Content-Length':bytes.length});res.end(bytes)}catch{res.writeHead(404);res.end('Not found')}});
+          const routes=[['ladder-inspection','ladder','lq'],['digital-kanban','kanban','kb'],['service-intake','annex','annex'],['facility-leaks','annex','annex'],['cmms-lifecycle','cmms','cm']];
+          (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port+mount,browser=await chromium.launch();
+            try{const sessions=[];
+              for(const [slug,kind,prefix] of routes)for(const width of [390,1440]){
+                const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],cached=new Set(),urls=new Map();
+                page.on('pageerror',e=>errors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');cdp.on('Network.requestWillBeSent',e=>urls.set(e.requestId,e.request.url));cdp.on('Network.requestServedFromCache',e=>cached.add(urls.get(e.requestId)));cdp.on('Network.responseReceived',e=>{if(e.response.fromDiskCache)cached.add(e.response.url)});
+                const route='demos/'+slug+'/',url=origin+route,mounted=kind==='cmms'?'[data-case=routine]':'[data-'+prefix+'-mounted=true]';
+                await page.goto(url);await page.locator(mounted).waitFor();await page.goto(url+'?baseline-repeat=1');await page.locator(mounted).waitFor();
+                const outcome=page.locator(kind==='cmms'?'[data-cm-debrief]':'.mission-outcome');assert.equal(await outcome.count(),1);assert.equal(await outcome.isVisible(),false);
+                for(const path of kind==='cmms'?['demo.js?v=20261209.vr2']: [kind+'-entry.js?v=20261209.vr2',kind+'-guide.mjs?v=20261209.vr2',kind+'-mission.mjs?v=20261209.vr2'])assert([...cached].some(x=>x?.endsWith(path)),'Prior cache reuse not observed: '+path);
+                assert.deepEqual(errors,[]);sessions.push({slug,kind,prefix,context,page,errors,width,route,url,mounted});
+              }
+              candidate=true;
+              for(const {slug,kind,prefix,context,page,errors,width,route,url,mounted} of sessions){
+                const requests=[],responses=new Map();page.on('request',r=>requests.push(r.url()));page.on('response',r=>responses.set(r.url(),r));
+                const response=await page.goto(url+'?candidate=1');assert.equal(response.status(),200);assert.deepEqual(await response.body(),readFileSync(route+'index.html'));
+                await page.locator(mounted).waitFor();await page.locator('.sim-device-shell').waitFor();const outcome=page.locator(kind==='cmms'?'[data-cm-debrief]':'.mission-outcome');assert.equal(await outcome.count(),1);assert.equal(await outcome.isVisible(),false);
+                const changed=kind==='cmms'?[route+'demo.js?v=20261209.df1']:['scripts/'+kind+'-entry.js?v=20261209.df1','scripts/'+kind+'-guide.mjs?v=20261209.df1','scripts/'+kind+'-mission.mjs?v=20261209.df1'];
+                for(const path of changed){const key=origin+path;assert(requests.includes(key),path);const r=responses.get(key);assert(r,path+' response');assert.equal(r.status(),200);assert.deepEqual(await r.body(),readFileSync(path.split('?')[0]),path)}
+                assert.deepEqual(errors,[]);console.log('OUTCOME_CACHE_PASS '+JSON.stringify({slug,width,oldChangedAssetsReused:true,newHtmlExact:true,changedAssetsExact:changed.length,initialOutcomeHidden:true,errors}));await context.close();
+              }
+            }finally{await browser.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e7556160826df40ca13b6cf9b2fb0f311e339c7
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact revision and prepare browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "0e7556160826df40ca13b6cf9b2fb0f311e339c7"
+          test "$(git rev-parse HEAD^{tree})" = "0aeac126774a107d9153a18bfc65c918e216efbd"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Inspect aligned native decision context
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          const original='tools/guided-experience/ladder-mission-browser.cjs',copy='tools/guided-experience/.aligned-feedback-ladder.cjs';
+          let s=readFileSync(original,'utf8');const widths='[320,390,768,1440]';assert.equal(s.split(widths).length,2);s=s.replace(widths,'[390,1440]');
+          const anchor="assert.match(await root.locator('.annex-decision').first().innerText(),/no return-to-service decision/);";assert.equal(s.split(anchor).length,2);
+          s=s.replace(anchor,anchor+`
+            await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+            const decision=root.locator('.annex-decision').first();
+            await root.evaluate(e=>{const r=e.getBoundingClientRect(),t=e.querySelector('.annex-decision').getBoundingClientRect();e.scrollTop+=t.top-r.top-8});
+            const bounds=await decision.evaluate(e=>{const r=e.getBoundingClientRect(),h=e.querySelector('h3').getBoundingClientRect(),s=e.closest('.sim-device-screen').getBoundingClientRect();return {top:r.top,bottom:r.bottom,heading:h.top>=s.top&&h.bottom<=s.bottom,frameTop:s.top,frameBottom:s.bottom}});
+            assert.ok(bounds.heading,JSON.stringify(bounds));console.log('ALIGNED_DECISION_PASS '+width+' '+JSON.stringify(bounds));
+            const capture=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');for(let i=0;i<capture.length;i+=2048)console.log('ALIGNED_RENDER_ladder_'+width+' '+capture.slice(i,i+2048));
+          `);
+          writeFileSync(copy,s);try{execFileSync(process.execPath,[copy],{stdio:'inherit',timeout:240000})}finally{unlinkSync(copy)}
+          JS
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const port=8793,base='http://127.0.0.1:'+port+'/operations-automation-portfolio/demos/cmms-lifecycle/';
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+            await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+            browser=await chromium.launch();
+            for(const width of [390,1440])for(const kind of ['routine','exception']){
+              const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});await p.goto(base);const shell=p.locator('.sim-device-shell');await shell.waitFor();
+              for(const sel of ['[data-action=generate][data-case='+kind+']','[data-action=load]']){await p.locator(sel).click();await p.locator('[data-confirm]').click()}
+              assert.match(await p.locator('[data-cm-objective]').innerText(),/signature records accountability, not a repair/);
+              await shell.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+              const objective=p.locator('[data-cm-objective]');await objective.evaluate(e=>{const s=e.closest('.sim-device-screen');s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-24});
+              assert.ok(await objective.evaluate(e=>{const b=e.getBoundingClientRect(),r=e.closest('.sim-device-screen').getBoundingClientRect();return b.top>=Math.max(0,r.top)-1&&b.bottom<=Math.min(innerHeight,r.bottom)+1}));
+              const capture=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');for(let i=0;i<capture.length;i+=2048)console.log('ALIGNED_RENDER_'+kind+'_'+width+' '+capture.slice(i,i+2048));console.log('ALIGNED_DECISION_PASS '+kind+' '+width);await p.close();
+            }
+          }finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
