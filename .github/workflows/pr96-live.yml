@@ -1,0 +1,48 @@
+name: PR96 deployed acceptance
+on:
+  push:
+    branches: [diagnostics/pr96-live-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 69b8a3d91b2cbf42d1f8aaeaa98f5aa7811bcef5
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "69b8a3d91b2cbf42d1f8aaeaa98f5aa7811bcef5"
+          test "$(git rev-parse HEAD^{tree})" = "7a366c6cfed55fc0215e13df562ca5a42078128f"
+          test "$(git rev-parse HEAD^1)" = "e34709ec62f93949f8ade348f6c23210cd2334c5"
+          test "$(git rev-parse HEAD^2)" = "1255ae9bc9e1bf0d8a4d912bf72f6c56a5df51db"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify exact deployed documents and retained runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='69b8a3d91b2cbf42d1f8aaeaa98f5aa7811bcef5',base='e34709ec62f93949f8ade348f6c23210cd2334c5',origin='https://hfabro.github.io/operations-automation-portfolio/';
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim(),bytes=(ref,path)=>execFileSync('git',['show',ref+':'+path],{maxBuffer:20*1024*1024});
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){for(let i=0;i<30;i++){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);if(pages.commit===release&&pages.status==='built'){console.log('DEPLOYMENT_OK '+release);return}await new Promise(r=>setTimeout(r,10000))}throw Error('Exact Pages build not observed')}
+          const docs=['tools/guided-experience/STATE.md','tools/redesign/CLOSEOUT-ACCEPTANCE.md','tools/redesign/PORTFOLIO-ACCEPTANCE.md','tools/redesign/STATE.md'];
+          const routes=['','work/','demos/','enterprise/executive/','business-intelligence/management-overview.html','work/industrial-facility/','demos/ladder-inspection/','demos/digital-kanban/','demos/service-intake/','demos/facility-leaks/','demos/cmms-lifecycle/'];
+          const retained=[...routes.map(p=>p.endsWith('.html')?p:p+'index.html'),'assets/device-shell.css','scripts/ladder-entry.js','scripts/kanban-entry.js','scripts/annex-entry.js'];
+          (async()=>{await deployment();assert.deepEqual(git('diff','--name-only',base,release).split('\n').sort(),docs.sort());for(const path of [...docs,...retained]){let r=await fetch(origin+path,{cache:'no-store',signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,path);assert.ok(Buffer.from(await r.arrayBuffer()).equals(bytes(release,path)),path+' live bytes');if(retained.includes(path))assert.ok(bytes(base,path).equals(bytes(release,path)));console.log('LIVE_BYTES '+path)}
+          const browser=await chromium.launch();try{for(const width of [390,1440])for(const path of routes){const p=await browser.newPage({viewport:{width,height:900},colorScheme:width===390?'dark':'light',reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));try{const r=await p.goto(origin+path);assert.equal(r.status(),200);assert.ok(await p.locator('h1').first().isVisible());assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);console.log('LIVE_SMOKE '+width+' '+(path||'/'))}finally{await p.close()}}}finally{await browser.close()}await deployment();console.log('ACCEPTANCE_PASS 19 exact public files; 22 retained route checks; runtime unchanged')})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
