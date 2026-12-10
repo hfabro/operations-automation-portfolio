@@ -1,0 +1,61 @@
+name: PR94 deployed performance baseline
+on:
+  push:
+    branches: [diagnostics/pr94-performance-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e09095b19ccc19a86925ae96a3d87a40f2423c85
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "e09095b19ccc19a86925ae96a3d87a40f2423c85"
+          test "$(git rev-parse HEAD^{tree})" = "6bf80c39aa47d89e6bbf1c6a780e88a58f9c656a"
+          test "$(git rev-parse HEAD^1)" = "39f1a6e6d55142c9eae0906a2f2ecaec97bef63b"
+          test "$(git rev-parse HEAD^2)" = "92dec310a1879a448c3064d12ad836e5be60a52a"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Measure exact deployed routes in fresh Chromium contexts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='e09095b19ccc19a86925ae96a3d87a40f2423c85',origin='https://hfabro.github.io/operations-automation-portfolio/';
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');console.log('PERF_DEPLOYMENT '+release)}
+          const routes=['','demos/','demos/ladder-inspection/','demos/digital-kanban/','demos/service-intake/','demos/cmms-lifecycle/','business-intelligence/management-overview.html','work/industrial-facility/'];
+          function observe(){window.__perf={lcp:0,shifts:[],events:[],supported:PerformanceObserver.supportedEntryTypes};for(const type of ['largest-contentful-paint','layout-shift','event']){if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;new PerformanceObserver(list=>{for(const e of list.getEntries()){if(type==='largest-contentful-paint')window.__perf.lcp=e.startTime;if(type==='layout-shift'&&!e.hadRecentInput)window.__perf.shifts.push({time:e.startTime,value:e.value,nodes:e.sources.map(s=>s.node?.id||s.node?.className?.baseVal||String(s.node?.className||s.node?.nodeName||''))});if(type==='event'&&e.interactionId)window.__perf.events.push({id:e.interactionId,name:e.name,duration:e.duration})}}).observe(type==='event'?{type,buffered:true,durationThreshold:16}:{type,buffered:true})}}
+          function cls(shifts){let max=0,score=0,first=0,last=-Infinity;for(const e of shifts){if(e.time-last>1000||e.time-first>5000){score=0;first=e.time}score+=e.value;last=e.time;max=Math.max(max,score)}return max}
+          async function sample(browser,route,width,constrained,repeat){
+           const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:width===390?2:1,colorScheme:width===390?'dark':'light',reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
+           page.on('pageerror',e=>errors.push(e.message));try{
+           await page.addInitScript(observe);
+           if(constrained){const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})}
+           const response=await page.goto(origin+route,{waitUntil:'load',timeout:90000});assert.equal(response.status(),200);assert.ok(await page.locator('h1').first().isVisible());
+           await page.waitForFunction(()=>window.__perf.lcp>0,{},{timeout:15000});await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1200);
+           const initial=await page.evaluate(()=>{const entries=[performance.getEntriesByType('navigation')[0],...performance.getEntriesByType('resource')].filter(Boolean);return {lcp:window.__perf.lcp,shifts:window.__perf.shifts,supported:window.__perf.supported,resources:entries.length,encodedBytes:entries.reduce((n,e)=>n+e.encodedBodySize,0),transferBytes:entries.reduce((n,e)=>n+e.transferSize,0),overflow:document.documentElement.scrollWidth>innerWidth}});
+           const toggle=page.locator('[data-theme-toggle]').first();let theme='not-visible',events=[];
+           if(await toggle.isVisible()){const before=await toggle.getAttribute('aria-pressed');await toggle.click();await page.waitForFunction(b=>document.querySelector('[data-theme-toggle]').getAttribute('aria-pressed')!==b,before,{timeout:5000});await page.waitForTimeout(500);events=await page.evaluate(()=>window.__perf.events);theme='toggled'}
+           const result={route:route||'/',width,profile:constrained?'constrained':'unthrottled',repeat,lcp:initial.lcp,cls:cls(initial.shifts),shifts:initial.shifts,resources:initial.resources,encodedBytes:initial.encodedBytes,transferBytes:initial.transferBytes,overflow:initial.overflow,theme,eventTimingSupported:initial.supported.includes('event'),observedEventMaxMs:events.length?Math.max(...events.map(e=>e.duration)):null,errors};
+           console.log('PERF_SAMPLE '+JSON.stringify(result));return result;
+           }finally{await context.close()}}
+          (async()=>{await deployment();const browser=await chromium.launch(),rows=[];try{for(const route of routes)for(const width of [390,1440])for(const constrained of [false,true])for(let repeat=1;repeat<=(constrained?3:1);repeat++)rows.push(await sample(browser,route,width,constrained,repeat))}finally{await browser.close()}
+           for(const route of routes.map(r=>r||'/'))for(const width of [390,1440])for(const profile of ['unthrottled','constrained']){const a=rows.filter(x=>x.route===route&&x.width===width&&x.profile===profile);const l=a.map(x=>x.lcp).sort((a,b)=>a-b);console.log('PERF_GROUP '+JSON.stringify({route,width,profile,n:a.length,lcpMedian:l[Math.floor(l.length/2)],lcpWorst:Math.max(...l),clsWorst:Math.max(...a.map(x=>x.cls)),bytesMax:Math.max(...a.map(x=>x.encodedBytes)),eventObservations:a.filter(x=>x.observedEventMaxMs!==null).length,eventMaxMs:a.some(x=>x.observedEventMaxMs!==null)?Math.max(...a.map(x=>x.observedEventMaxMs??0)):null,overflow:a.some(x=>x.overflow),errors:a.flatMap(x=>x.errors)}))}
+           await deployment();console.log('PERF_COMPLETE '+rows.length+' cold browser contexts; lab observations only, not field CWV or INP certification');})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
