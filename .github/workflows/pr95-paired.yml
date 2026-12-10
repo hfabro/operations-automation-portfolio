@@ -1,0 +1,54 @@
+name: PR95 paired startup acceptance
+on:
+  push:
+    branches: [diagnostics/pr95-paired-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56372905e9b44c76480c5e0ea57a14440331998a
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "56372905e9b44c76480c5e0ea57a14440331998a"
+          test "$(git rev-parse HEAD^{tree})" = "b401c0f9312f1fbcc4f88a557a37d816f69789cf"
+          test "$(git rev-parse HEAD^1)" = "e09095b19ccc19a86925ae96a3d87a40f2423c85"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Paired actual source performance and mixed-cache acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{spawn,execFileSync}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const base='e09095b19ccc19a86925ae96a3d87a40f2423c85',head='56372905e9b44c76480c5e0ea57a14440331998a',mount='/operations-automation-portfolio/',origins={baseline:'http://127.0.0.1:4273'+mount,candidate:'http://127.0.0.1:4274'+mount};
+          const cases=[['ladder-inspection','[data-lq-root]','lq'],['digital-kanban','[data-kb-root]','kb'],['service-intake','[data-annex-root]','am'],['facility-leaks','[data-annex-root]','am']];
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+          const bytes=(ref,path)=>execFileSync('git',['show',ref+':'+path],{maxBuffer:10*1024*1024});
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          function observe(){window.__perf={lcp:0,shifts:[]};new PerformanceObserver(list=>{for(const e of list.getEntries())window.__perf.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__perf.shifts.push({time:e.startTime,value:e.value})}).observe({type:'layout-shift',buffered:true})}
+          function cls(a){let max=0,total=0,first=0,last=-Infinity;for(const e of a){if(e.time-last>1000||e.time-first>5000){total=0;first=e.time}total+=e.value;last=e.time;max=Math.max(max,total)}return max}
+          async function measure(browser,kind,c,width,slow,repeat,capture){const [slug,root]=c,context=await browser.newContext({viewport:{width,height:900},colorScheme:width===390?'dark':'light',reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));try{
+          await p.addInitScript(observe);if(slow){const cdp=await context.newCDPSession(p);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})}
+          const response=await p.goto(origins[kind]+'demos/'+slug+'/',{waitUntil:'load',timeout:60000});assert.equal(response.status(),200);await p.locator('.sim-device-shell[data-sim-mode=phone]').waitFor({state:'visible'});await p.waitForFunction(()=>window.__perf.lcp>0);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(1000);
+          const d=await p.evaluate(()=>{const a=[performance.getEntriesByType('navigation')[0],...performance.getEntriesByType('resource')],f=document.querySelector('.sim-device-shell').getBoundingClientRect();return {lcp:window.__perf.lcp,shifts:window.__perf.shifts,bytes:a.reduce((n,e)=>n+e.encodedBodySize,0),resources:a.length,overflow:document.documentElement.scrollWidth>innerWidth,frame:[f.x,f.y,f.width,f.height]}});const result={kind,slug,width,slow,repeat,lcp:d.lcp,cls:cls(d.shifts),bytes:d.bytes,resources:d.resources,frame:d.frame,overflow:d.overflow,errors};assert.ok(!d.overflow);assert.deepEqual(errors,[]);if(kind==='candidate'){assert.ok(result.cls<=.1);assert.ok(result.lcp<=2500)}console.log('PAIR_SAMPLE '+JSON.stringify(result));let screenshot=null;if(capture){await p.evaluate(()=>scrollTo(0,0));screenshot=await p.screenshot({animations:'disabled',caret:'hide'})}return {result,screenshot}
+          }finally{await context.close()}}
+          async function pixelDiff(browser,a,b){if(a.equals(b))return {identical:true,differentPixels:0};const page=await browser.newPage();try{return await page.evaluate(async ([a,b])=>{const load=s=>new Promise((ok,no)=>{const im=new Image;im.onload=()=>ok(im);im.onerror=no;im.src='data:image/png;base64,'+s});const [x,y]=await Promise.all([load(a),load(b)]);if(x.width!==y.width||x.height!==y.height)return {identical:false,dimensionMismatch:true};const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(x,0,0);const p=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const q=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<p.length;i+=4)if(p[i]!==q[i]||p[i+1]!==q[i+1]||p[i+2]!==q[i+2]||p[i+3]!==q[i+3])n++;return {identical:n===0,differentPixels:n,totalPixels:cv.width*cv.height}},[a.toString('base64'),b.toString('base64')])}finally{await page.close()}}
+          async function cache(browser,c,width,mode){const [slug,root,prefix]=c,p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));try{if(mode==='old-html-new-css'){await p.route(u=>u.pathname===new URL('demos/'+slug+'/',origins.candidate).pathname,async r=>{await r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:bytes(base,'demos/'+slug+'/index.html')})})}else{await p.route(u=>u.pathname.endsWith('/assets/device-shell.css'),async r=>{await r.fulfill({status:200,contentType:'text/css; charset=utf-8',body:bytes(base,'assets/device-shell.css')})})}
+          await p.goto(origins.candidate+'demos/'+slug+'/');await p.locator('.sim-device-shell[data-sim-mode=phone]').waitFor({state:'visible'});const native=p.locator(root),before=await p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));assert.equal(await p.locator('.sim-device-shell').count(),1);assert.equal(await native.getAttribute('tabindex'),'0');for(const m of ['tablet','workspace','phone']){await p.locator('[data-'+prefix+'-mode='+m+']').click();await p.locator('.sim-device-shell[data-sim-mode='+m+']').waitFor({state:'visible'})}assert.equal(await p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)])),before);assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);console.log('CACHE_PASS '+slug+' '+width+' '+mode)}finally{await p.close()}}
+          (async()=>{assert.equal(git('rev-parse','HEAD'),head);assert.equal(git('rev-parse','HEAD^1'),base);const work=process.env.RUNNER_TEMP+'/pr95-baseline';execFileSync('git',['worktree','add','--detach',work,base]);const servers=[];let browser;try{for(const [cwd,port] of [[work,4273],[process.cwd(),4274]])servers.push(spawn(process.execPath,['tools/serve.mjs'],{cwd,env:{...process.env,PORT:String(port),BASE_PATH:mount.slice(0,-1)},stdio:['ignore','inherit','inherit']}));for(const url of Object.values(origins)){for(let i=0;;i++){try{if((await fetch(url)).ok)break}catch{}assert.ok(i<30,'server startup');await sleep(500)}}browser=await chromium.launch();let n=0;for(const c of cases)for(const width of [390,768,1440])for(const slow of [false,true])for(let repeat=1;repeat<=(slow?2:1);repeat++){const a=await measure(browser,'baseline',c,width,slow,repeat,!slow),b=await measure(browser,'candidate',c,width,slow,repeat,!slow);n+=2;assert.deepEqual(b.result.frame,a.result.frame,'settled frame geometry');if(!slow){let d=await pixelDiff(browser,a.screenshot,b.screenshot);console.log('RENDER_PARITY '+JSON.stringify({slug:c[0],width,...d}))}}for(const c of cases)for(const width of [390,1440])for(const mode of ['old-html-new-css','new-html-old-css'])await cache(browser,c,width,mode);console.log('PAIR_COMPLETE '+n+' samples, 12 render comparisons, 16 mixed-cache cases; lab only')}finally{if(browser)await browser.close();for(const s of servers)s.kill();execFileSync('git',['worktree','remove','--force',work])}})().catch(e=>{console.error(e);process.exitCode=1});
+          
+          JS
