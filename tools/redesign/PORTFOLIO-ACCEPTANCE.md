@@ -2,7 +2,7 @@
 
 ## Current acceptance pointer
 
-[STATE.md](STATE.md) indexes the accepted application baseline and immediate rollback. At this preparation checkpoint PR #81 is accepted; [exact release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/81#issuecomment-7535606063) and [controlled maintenance](CONTROLLED-MAINTENANCE.md) supersede the earlier baseline as current authority. The historical E4 evidence below is not a fresh test of PR #81. [Independent public-source recovery rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48194602285) restored all 160 observed public heads and reconstructed the exact first-parent rollback tree. Durable off-device recovery and unverified manual acceptance limits remain open.
+[STATE.md](STATE.md) is the authoritative current application/rollback index. PR #95 is accepted, deployed and verified: [exact release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/95#issuecomment-7593488923). [Closeout acceptance register](CLOSEOUT-ACCEPTANCE.md) separates implementation completion from outstanding independent acceptance. [Controlled maintenance](CONTROLLED-MAINTENANCE.md) records the earlier independent transition through PR #81, not the current production SHA. The historical E4 evidence below is not a fresh test of PR #95. [Independent public-source recovery rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/48194602285) restored all 160 then-observed public heads and reconstructed the exact first-parent rollback tree. Durable off-device recovery and unverified manual acceptance remain open.
 
 ## Historical E4 production baseline
 

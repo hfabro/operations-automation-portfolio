@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The independent migration and subsequent retirement increments are accepted through PR #81. See [authoritative state](../redesign/STATE.md), [latest accepted release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/81#issuecomment-7535606063), [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md), [legacy runtime recovery](LEGACY-RECOVERY.md) and [residual assets](RESIDUAL-ASSETS.md). The G2/G3 record below is historical; its candidate status, approvals and outstanding rollout instructions describe that phase only.
+Accepted through PR #95: `e34709ec62f93949f8ade348f6c23210cd2334c5`, tree `b401c0f9312f1fbcc4f88a557a37d816f69789cf`. [Authoritative state](../redesign/STATE.md) · [latest accepted release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/95#issuecomment-7593488923) · [startup stability](STARTUP-STABILITY.md) · [native decision trade-offs](NATIVE-DECISION-TRADEOFFS.md) · [closeout acceptance register](../redesign/CLOSEOUT-ACCEPTANCE.md). PR #94 is the immediate rollback and preserves PR #93 application behavior. The guided migration/retirement evidence through PR #81 remains in [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md), [legacy runtime recovery](LEGACY-RECOVERY.md) and [residual assets](RESIDUAL-ASSETS.md). The G2/G3 record below is historical; its candidate status, approvals and outstanding rollout instructions describe that phase only.
 
 ## Historical G2/G3 checkpoint
 
