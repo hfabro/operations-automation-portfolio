@@ -1,0 +1,53 @@
+name: PR94 deployed acceptance
+on:
+  push:
+    branches: [diagnostics/pr94-live-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e09095b19ccc19a86925ae96a3d87a40f2423c85
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "e09095b19ccc19a86925ae96a3d87a40f2423c85"
+          test "$(git rev-parse HEAD^{tree})" = "6bf80c39aa47d89e6bbf1c6a780e88a58f9c656a"
+          test "$(git rev-parse HEAD^1)" = "39f1a6e6d55142c9eae0906a2f2ecaec97bef63b"
+          test "$(git rev-parse HEAD^2)" = "92dec310a1879a448c3064d12ad836e5be60a52a"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify deployed document and unchanged application routes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='e09095b19ccc19a86925ae96a3d87a40f2423c85',base='39f1a6e6d55142c9eae0906a2f2ecaec97bef63b',url='https://hfabro.github.io/operations-automation-portfolio/',doc='tools/redesign/STATE.md';
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+          const bytes=(ref,file)=>execFileSync('git',['show',ref+':'+file],{maxBuffer:20*1024*1024});
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');console.log('DEPLOYMENT_OK '+release)}
+          (async()=>{
+            for(let attempt=0;;attempt++){const p=await api('pages/builds/latest');if(p.commit===release&&p.status==='built')break;assert.ok(attempt<36,'Pages did not build exact revision');await new Promise(r=>setTimeout(r,5000))}
+            await deployment();assert.equal(git('diff','--name-only',base,release),doc);
+            const routes=['index.html','demos/index.html','work/index.html','demos/ladder-inspection/index.html','demos/digital-kanban/index.html','demos/cmms-lifecycle/index.html','business-intelligence/management-overview.html'];
+            const retained=[...routes,'scripts/ladder-entry.js','scripts/kanban-entry.js','scripts/annex-entry.js','scripts/ladder-guide.mjs','scripts/kanban-guide.mjs','scripts/annex-guide.mjs','demos/cmms-lifecycle/demo.js','assets/device-shell.css','scripts/device-shell.mjs'];
+            for(const file of [doc,...retained]){const expected=bytes(release,file);if(file!==doc)assert.deepEqual(expected,bytes(base,file),file);const response=await fetch(url+file+'?verify='+release,{redirect:'error',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(30000)});assert.equal(response.status,200,file);assert.deepEqual(Buffer.from(await response.arrayBuffer()),expected,file);console.log('LIVE_BYTES '+file)}
+            const browser=await chromium.launch();try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'}),errors=[];page.on('pageerror',e=>errors.push(e.message));for(const file of routes){const response=await page.goto(url+file);assert.equal(response.status(),200,file);assert.ok(await page.locator('h1').first().isVisible(),file);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,file);console.log('LIVE_SMOKE '+width+' '+file)}assert.deepEqual(errors,[]);await page.close()}}finally{await browser.close()}
+            await deployment();console.log('ACCEPTANCE_PASS 1 changed document, '+retained.length+' retained files, '+routes.length*2+' route/viewport checks');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
