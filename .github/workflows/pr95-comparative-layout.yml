@@ -1,0 +1,47 @@
+name: PR95 comparative layout evidence
+on:
+  push:
+    branches: [diagnostics/pr95-comparative-layout-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e34709ec62f93949f8ade348f6c23210cd2334c5
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "e34709ec62f93949f8ade348f6c23210cd2334c5"
+          test "$(git rev-parse HEAD^{tree})" = "b401c0f9312f1fbcc4f88a557a37d816f69789cf"
+          test "$(git rev-parse HEAD^1)" = "e09095b19ccc19a86925ae96a3d87a40f2423c85"
+          test "$(git rev-parse HEAD^2)" = "56372905e9b44c76480c5e0ea57a14440331998a"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Measure reference and exact deployed portfolio layout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{createHash}=require('node:crypto'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='e34709ec62f93949f8ade348f6c23210cd2334c5',origin='https://hfabro.github.io/operations-automation-portfolio/',benchmark='https://www.aboutamazon.com/amazon-ergo';
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');console.log('LAYOUT_DEPLOYMENT '+release)}
+          const routes=[['reference',benchmark],['home',origin],['work',origin+'work/'],['systems',origin+'demos/'],['executive',origin+'enterprise/executive/'],['management',origin+'business-intelligence/management-overview.html?review=1#management-review-guide'],['plant',origin+'work/industrial-facility/'],['ladder',origin+'demos/ladder-inspection/'],['kanban',origin+'demos/digital-kanban/']];
+          async function measure(browser,key,url,width,theme){const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);try{const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});if(!response||!response.ok())throw Error('HTTP '+response?.status());await page.locator('h1').first().waitFor({state:'visible',timeout:15000});await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2000))]).then(()=>document.fonts.status));await page.waitForTimeout(1200);
+          const d=await page.evaluate(()=>{const main=document.querySelector('main,article,[role=main]')||document.body;const rect=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:Math.round(r.x),y:Math.round(r.y+scrollY),w:Math.round(r.width),h:Math.round(r.height),size:s.fontSize,line:s.lineHeight,weight:s.fontWeight}};const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.closest('[hidden],[inert],[aria-hidden=true]')};const heading=document.querySelector('h1'),text=(e,n=100)=>(e.innerText||e.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,n);const actions=[...main.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),summary')].filter(visible);const first=actions.filter(e=>e.getBoundingClientRect().bottom>0&&e.getBoundingClientRect().top<innerHeight);const headings=[...main.querySelectorAll('h2,h3')].filter(visible).slice(0,5);const p=[...main.querySelectorAll('p')].filter(e=>visible(e)&&text(e).length>45).slice(0,2);const graphic=[...main.querySelectorAll('svg,canvas,figure,img,table,[role=img]')].filter(e=>visible(e)&&e.getBoundingClientRect().width>=100&&e.getBoundingClientRect().height>=50).slice(0,4);return {viewport:[innerWidth,innerHeight],docWidth:document.documentElement.scrollWidth,docHeight:document.documentElement.scrollHeight,scroll:scrollY,h1:rect(heading),h1Text:text(heading),lead:p.map(e=>({length:(e.innerText||'').trim().length,...rect(e)})),headingLocations:headings.map(e=>({tag:e.tagName,...rect(e)})),firstActions:actions.slice(0,6).map(e=>({tag:e.tagName,...rect(e)})),visibleActionCount:first.length,visualLocations:graphic.map(e=>({tag:e.tagName,...rect(e)})),dialogVisible:[...document.querySelectorAll('[role=dialog],dialog[open]')].filter(visible).length,fonts:document.fonts.status}};
+          });const png=await page.screenshot({animations:'disabled',caret:'hide',timeout:15000});console.log('LAYOUT_SAMPLE '+JSON.stringify({key,width,theme,status:response.status(),renderDigest:createHash('sha256').update(png).digest('hex'),...d,errors:errors.slice(0,3)}));if(key!=='reference'){assert.ok(d.docWidth<=width+1,'document overflow '+key);assert.deepEqual(errors,[])}return true}catch(e){console.log('LAYOUT_UNAVAILABLE '+JSON.stringify({key,width,theme,reason:String(e).slice(0,300)}));if(key!=='reference')throw e;return false}finally{await page.close()}}
+          (async()=>{await deployment();const browser=await chromium.launch();let own=0,ref=0;try{for(const [key,url] of routes)for(const width of [390,1440])for(const theme of key==='reference'?['light']:['light','dark']){const ok=await measure(browser,key,url,width,theme);if(ok){if(key==='reference')ref++;else own++}}}finally{await browser.close()}await deployment();console.log('LAYOUT_COMPLETE '+JSON.stringify({own,ref,expectedOwn:32,expectedRef:2,scope:'browser layout metrics and screenshot hashes, not visual inspection or independent user acceptance; reference screenshots not retained'}));assert.equal(own,32)})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
