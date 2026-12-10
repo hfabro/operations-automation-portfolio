@@ -1,0 +1,261 @@
+name: PR92 deployed acceptance
+on:
+  push:
+    branches: [diagnostics/pr92-live-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6fd6ffd3eb55901284b353c6bdb324df0a56ec9f
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "6fd6ffd3eb55901284b353c6bdb324df0a56ec9f"
+          test "$(git rev-parse HEAD^{tree})" = "4f83083333fbbe068f1fd08782971e8e0743bf79"
+          test "$(git rev-parse HEAD^1)" = "b1f1728943e164873035d13bda41430b62cd3015"
+          test "$(git rev-parse HEAD^2)" = "8de2f9099635e5d10f0c29672088ab5e82ed4d60"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify protected main, built Pages, changed and retained bytes, representative live routes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{createHash}=require('node:crypto'),{readFileSync}=require('node:fs');
+          const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='6fd6ffd3eb55901284b353c6bdb324df0a56ec9f',base='b1f1728943e164873035d13bda41430b62cd3015',url='https://hfabro.github.io/operations-automation-portfolio/';
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');console.log('DEPLOYMENT_OK '+release)}
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const changed=["demos/cmms-lifecycle/demo.js","demos/cmms-lifecycle/index.html","demos/digital-kanban/index.html","demos/facility-leaks/index.html","demos/ladder-inspection/index.html","demos/service-intake/index.html","scripts/annex-entry.js","scripts/annex-guide.mjs","scripts/kanban-entry.js","scripts/kanban-guide.mjs","scripts/ladder-entry.js","scripts/ladder-guide.mjs","tools/build-system-pages.mjs","tools/guided-experience/INTERMEDIATE-DECISION-ALIGNMENT.md","tools/guided-experience/annex-mission-browser.cjs","tools/guided-experience/kanban-mission-browser.cjs","tools/guided-experience/ladder-mission-browser.cjs","tools/test-cmms-record-integrity.mjs"];
+          const published=changed.filter(p=>!p.startsWith('.github/'));
+          const routes=['demos/plant-operations-hub/index.html','demos/ladder-inspection/index.html','demos/digital-kanban/index.html','demos/forklift-fleet/index.html','work/industrial-facility/index.html','enterprise/executive/index.html','business-intelligence/management-overview.html'];
+          const retained=['scripts/mission-outcome.mjs','assets/mission-outcome.css','tools/serve.mjs',...routes.filter(p=>!changed.includes(p)),'assets/showcase/aster-works.webp','assets/showcase/energy.webp','assets/showcase/facilities.webp','assets/showcase/kanban.webp','assets/showcase/ladder.webp','scripts/operations-data.js','scripts/operations-systems.js','scripts/workflow-contracts.js','scripts/workflow-recreations.js','demos/ladder-inspection/demo-data.js','demos/ladder-inspection/demo.js','demos/digital-kanban/demo-data.js','demos/digital-kanban/demo.js','enterprise/index.html','demos/ehs-control/index.html','demos/toolbox-talks/index.html','demos/electrical-analytics/index.html','work/index.html','enterprise/catalog-v1.json','assets/showcase/aster-hall-r2.jpg','assets/showcase/decision-directory.svg','assets/showcase/ladder-assurance.svg','demos/ladder-inspection/demo.css','demos/digital-kanban/demo.css','assets/home.css','assets/device-shell.css','scripts/device-shell.mjs','scripts/annex-workflows.mjs','scripts/annex-entry.js','scripts/annex-guide.mjs','scripts/annex-mission.mjs','assets/annex-mission.css','demos/service-intake/index.html','demos/facility-leaks/index.html','demos/cmms-lifecycle/model.js','demos/cmms-lifecycle/demo-data.js','scripts/kanban-assurance.mjs','scripts/kanban-entry.js','scripts/kanban-guide.mjs','scripts/kanban-mission.mjs','assets/kanban-mission.css','scripts/ladder-guide.mjs','scripts/ladder-mission.mjs','assets/ladder-mission.css','scripts/ladder-entry.js','scripts/ladder-assurance.mjs','scripts/fleet-guide.mjs','resume/david-h-fabro-resume.pdf','index.html','demos/index.html','assets/visitor-challenges.css','demos/cmms-lifecycle/index.html','demos/cmms-lifecycle/demo.js','demos/cmms-lifecycle/demo.css'].filter(p=>!changed.includes(p));
+          (async()=>{
+            for(let attempt=0;;attempt++){const p=await api('pages/builds/latest');if(p.commit===release&&p.status==='built')break;assert.ok(attempt<24,'Pages did not build exact revision');await new Promise(r=>setTimeout(r,5000))}
+            await deployment();
+            assert.deepEqual(git('diff','--name-only',base,release).split('\n').sort(),changed.slice().sort());
+            for(const file of [...published,...retained]){
+              const expected=execFileSync('git',['show',release+':'+file],{maxBuffer:20*1024*1024});
+              if(retained.includes(file))assert.deepEqual(expected,execFileSync('git',['show',base+':'+file],{maxBuffer:20*1024*1024}),file);
+              const res=await fetch(url+file+'?verify='+release,{redirect:'error',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(30000)});
+              assert.equal(res.status,200,file);
+              const actual=Buffer.from(await res.arrayBuffer());assert.deepEqual(actual,expected,file);
+              console.log('LIVE_BYTES '+JSON.stringify({file,bytes:actual.length,sha256:hash(actual)}));
+            }
+            const browser=await chromium.launch();
+            try{
+              for(const width of [390,1440]){
+                const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'});
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                for(const path of ['','demos/','work/','enterprise/','demos/service-intake/','demos/facility-leaks/','demos/ehs-control/','demos/toolbox-talks/','demos/electrical-analytics/','demos/forklift-fleet/','demos/ladder-inspection/','demos/digital-kanban/','demos/cmms-lifecycle/','work/industrial-facility/']){
+                  const response=await page.goto(url+path);assert.equal(response.status(),200,path);
+                  assert.ok(await page.locator('h1').first().isVisible(),path);
+                  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,path);
+                  await page.evaluate(readFileSync(process.env.AXE_CORE_PATH,'utf8'));
+                  assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])),[],path);
+                  if(path===''||path==='work/'||path==='enterprise/'){
+                    const selectors=path===''?['.home-aster img','img[src*="decision-directory.svg"]','img[src*="ladder-assurance.svg"]']:path==='enterprise/'?['.enterprise-visual img']:['img[src*="decision-directory.svg"]'];
+                    for(const selector of selectors){
+                      const img=page.locator(selector);
+                      await img.scrollIntoViewIfNeeded();
+                      await page.waitForFunction(s=>{const el=document.querySelector(s);return el&&el.complete&&el.naturalWidth>0&&el.naturalHeight>0},selector,{timeout:15000});
+                      await img.evaluate(el=>el.decode());
+                      const src=await img.getAttribute('src');
+                      const response=await page.request.get(new URL(src,page.url()).href);
+                      assert.equal(response.status(),200,src);
+                      assert.match(response.headers()['content-type'],src.includes('.jpg')?/^image\/jpeg/:/^image\/svg\+xml/,src);
+                      assert.ok((await img.getAttribute('alt')).trim());
+                      console.log('LIVE_IMAGE '+width+' '+src);
+                    }
+                    if(path==='')assert.equal(await page.locator('.home-aster img').evaluate(el=>el.naturalWidth),967);
+                    if(path==='enterprise/'){
+                      assert.equal(await page.locator('.enterprise-visual img').getAttribute('src'),'../assets/showcase/aster-hall-r2.jpg');
+                      assert.equal(await page.locator('.enterprise-visual img').evaluate(el=>el.naturalWidth),967);
+                      const link=page.locator('.enterprise-visual');const href=await link.getAttribute('href');await link.click();await page.waitForURL(new URL(href,url+'enterprise/').href);assert.ok(await page.locator('h1').first().isVisible());
+                    }
+                  }
+                  assert.equal(await page.locator('#legacy-recovery-notice').count(),0,path);
+                  for(const name of ['aster-works','facilities','ladder','energy','kanban'])assert.equal(await page.locator('img[src*="assets/showcase/'+name+'.webp"]').count(),0,path);
+                  console.log('LIVE_SMOKE '+width+' '+(path||'/'));
+                }
+                assert.deepEqual(errors,[]);await page.close();
+              }
+              const historic='04fbaa9a5edcac832b523b92b86d8ad1e3ec617f';
+              for(const [slug,fragment] of Object.entries({'service-intake':'','facility-leaks':'#admin','ehs-control':'#report','toolbox-talks':'#admin','electrical-analytics':'','forklift-fleet':'','ladder-inspection':'#demo','digital-kanban':'#kanban-console'})){
+                const page=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+                const oldUrl=url+'demos/'+slug+'/?source=cache&verify='+release;
+                const old=execFileSync('git',['show',historic+':demos/'+slug+'/index.html']);
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                await page.addInitScript(()=>{localStorage.setItem('retirement-unrelated-sentinel','retained');sessionStorage.setItem('retirement-session-sentinel','retained');window.__retirementWrites=[];for(const name of ['setItem','removeItem','clear']){const original=Storage.prototype[name];Storage.prototype[name]=function(...args){window.__retirementWrites.push([name,...args]);return original.apply(this,args)}}});
+                await page.route(u=>u.href===oldUrl,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:old}));
+                try{
+                  const response=await page.goto(oldUrl+fragment);assert.equal(response.status(),200);assert.deepEqual(await response.body(),old);
+                  const notice=page.locator('#legacy-recovery-notice');await notice.waitFor({state:'visible'});assert.equal(await notice.count(),1);
+                  assert.match(await notice.innerText(),/obsolete controls are inactive.*unsubmitted entries/s);
+                  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('main')].filter(m=>m!==document.getElementById('main')).every(m=>m.hidden&&m.inert)));
+                  assert.equal(await page.locator('#system').count(),0);assert.deepEqual(await page.evaluate(()=>window.__retirementWrites),[]);
+                  const link=notice.getByRole('link',{name:'Open the current demonstration'}),dest=new URL(await link.getAttribute('href'));
+                  assert.equal(dest.pathname,new URL(oldUrl).pathname);assert.equal(dest.searchParams.get('source'),'cache');assert.equal(dest.searchParams.get('verify'),release);assert.equal(dest.hash,fragment);assert.ok(dest.searchParams.has('portfolio-current'));
+                  await link.click();await page.waitForURL(dest.href);assert.equal(await page.locator('#legacy-recovery-notice').count(),0);
+                  assert.match(await page.locator('main').innerText(),/Independent guided teaching example/i);
+                  assert.equal(await page.evaluate(()=>localStorage.getItem('retirement-unrelated-sentinel')),'retained');assert.equal(await page.evaluate(()=>sessionStorage.getItem('retirement-session-sentinel')),'retained');assert.deepEqual(errors,[]);
+                  console.log('LIVE_RECOVERY '+slug);
+                }finally{await page.close()}
+              }
+              const sizes={'aster-works.webp':[880,503],'facilities.webp':[888,444],'energy.webp':[888,444],'ladder.webp':[880,440],'kanban.webp':[880,440]};
+              for(const route of ['','work/','demos/','enterprise/']){
+                const page=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+                const oldUrl=url+route+'?history='+historic;
+                const old=execFileSync('git',['show',historic+':'+route+'index.html']);
+                const names=Object.keys(sizes).filter(name=>old.toString().includes('assets/showcase/'+name));
+                assert.ok(names.length,route);
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                await page.route(oldUrl,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:old}));
+                try{
+                  const response=await page.goto(oldUrl);assert.deepEqual(await response.body(),old);
+                  for(const name of names){
+                    const images=page.locator('img[src*="assets/showcase/'+name+'"]');assert.ok(await images.count()>0,name);
+                    for(const img of await images.all()){
+                      await img.scrollIntoViewIfNeeded();await img.evaluate(el=>{if(el.loading==='lazy')el.loading='eager'});
+                      const handle=await img.elementHandle();
+                      try{await page.waitForFunction(el=>el.complete&&el.naturalWidth>0&&el.naturalHeight>0,handle,{timeout:15000});await img.evaluate(el=>el.decode())}finally{await handle.dispose()}
+                      assert.deepEqual(await img.evaluate(el=>[el.naturalWidth,el.naturalHeight]),sizes[name],name);
+                      const src=await img.getAttribute('src'),res=await page.request.get(new URL(src,page.url()).href);assert.equal(res.status(),200,name);assert.match(res.headers()['content-type'],/^image\/webp/);assert.deepEqual(await res.body(),readFileSync('assets/showcase/'+name),name);
+                      const href=await img.evaluate(el=>el.closest('a')?.getAttribute('href')||null);
+                      if(href){const dest=new URL(href,page.url());assert.ok(dest.href.startsWith(url));dest.hash='';assert.equal((await page.request.get(dest.href)).status(),200)}
+                    }
+                    console.log('LIVE_HISTORICAL_IMAGE '+(route||'/')+' '+name);
+                  }
+                  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);
+                  console.log('LIVE_HISTORICAL_PAGE '+(route||'/'));
+                }finally{await page.close()}
+              }
+            }finally{await browser.close()}
+            // Local preview denies developer test files; public Pages deliberately serves tracked files.
+            // Verify the published file bytes and adapt only the local-only assertion in a disposable test copy.
+            const {writeFileSync,unlinkSync}=require('node:fs');
+            const native='tools/guided-experience/annex-browser.cjs';
+            const copy='tools/guided-experience/.annex-live-browser.cjs';
+            const publicTest='tools/guided-experience/annex-guide.test.mjs';
+            const response=await fetch(url+publicTest+'?verify='+release,{redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert.equal(response.status,200,publicTest);
+            assert.deepEqual(Buffer.from(await response.arrayBuffer()),execFileSync('git',['show',release+':'+publicTest]),publicTest);
+            console.log('PUBLIC_TEST_PARITY '+publicTest);
+            const original=readFileSync(native,'utf8');
+            const localOnly="assert.equal((await fetch(base+'/tools/guided-experience/annex-guide.test.mjs')).status,404);";
+            assert.equal(original.split(localOnly).length,2,'local-only assertion anchor');
+            writeFileSync(copy,original.replace(localOnly,"assert.equal((await fetch(base+'/tools/guided-experience/annex-guide.test.mjs')).status,200);"));
+            try {
+            for(const engine of ['chromium','firefox','webkit']){
+              for(const test of ['.annex-live-browser.cjs','annex-mission-browser.cjs']){
+                execFileSync(process.execPath,['tools/guided-experience/'+test],{stdio:'inherit',env:{...process.env,BROWSER_ENGINE:engine,SITE_URL:url.slice(0,-1)},timeout:180000});
+                console.log('LIVE_FACILITIES_PASS '+engine+' '+test);
+              }
+            }
+            } finally {unlinkSync(copy)}
+            // The exact released Ladder browser suite defaults to a loopback origin.
+            // Adapt only the origin and local-preview denial checks in a disposable copy.
+            // Public Pages serves tracked tools; the original local denial checks remain in CI.
+            const ladderPath='tools/guided-experience/ladder-mission-browser.cjs',ladderCopy='tools/guided-experience/.ladder-live-browser.cjs';
+            const ladderOriginal=readFileSync(ladderPath,'utf8');
+            const originAnchor="base='http://127.0.0.1:'+port+'/operations-automation-portfolio'";
+            const denialAnchor="for(const path of ['/tools/serve.mjs','/scripts/not-a-public-module.mjs','/.git/config','/references-private/','/tmp/'])assert.equal((await fetch(base+path)).status,404,path);";
+            assert.equal(ladderOriginal.split(originAnchor).length,2);
+            assert.equal(ladderOriginal.split(denialAnchor).length,2);
+            const serveBytes=await fetch(url+'tools/serve.mjs?verify='+release);
+            assert.equal(serveBytes.status,200);assert.deepEqual(Buffer.from(await serveBytes.arrayBuffer()),readFileSync('tools/serve.mjs'));
+            writeFileSync(ladderCopy,ladderOriginal.replace(originAnchor,"base=process.env.SITE_URL||'http://127.0.0.1:'+port+'/operations-automation-portfolio'").replace(denialAnchor,"assert.equal((await fetch(base+'/tools/serve.mjs')).status,200);"));
+            try{
+              for(const engine of ['chromium','firefox','webkit']){
+                for(const test of ['.ladder-live-browser.cjs','kanban-mission-browser.cjs']){
+                  execFileSync(process.execPath,['tools/guided-experience/'+test],{stdio:'inherit',env:{...process.env,BROWSER_ENGINE:engine,SITE_URL:url.slice(0,-1)},timeout:240000});
+                  console.log('LIVE_OUTCOME_PASS '+engine+' '+test);
+                }
+              }
+            }finally{unlinkSync(ladderCopy)}
+            // Run the exact released CMMS native suite against live Pages in all engines.
+            for(const engine of ['chromium','firefox','webkit']){
+              execFileSync(process.execPath,['tools/test-cmms-record-integrity.mjs'],{stdio:'inherit',env:{...process.env,BROWSER_ENGINE:engine,SITE_URL:url.slice(0,-1)},timeout:240000});
+              console.log('LIVE_CMMS_PASS '+engine);
+            }
+            // Simulate retained PR91 HTML and prior module responses on the live origin.
+            // This is not actual visitor CDN observation; real warm-cache contexts passed before release.
+            const cacheBrowser=await chromium.launch();
+            try{
+              for(const [slug,kind,prefix,entry,guide,mission] of [['ladder-inspection','ladder','lq','20261209.df1','20261209.df1','20261209.df1'],['digital-kanban','kanban','kb','20261209.df1','20261209.df1','20261209.df1'],['service-intake','annex','annex','20261209.df1','20261209.df1','20261209.df1'],['facility-leaks','annex','annex','20261209.df1','20261209.df1','20261209.df1']])for(const width of [390,1440]){
+                const page=await cacheBrowser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[],oldResponses=new Set();
+                const route='demos/'+slug+'/',oldUrl=url+route+'?retained='+base,mounted='[data-'+prefix+'-mounted=true]';
+                const oldHtml=execFileSync('git',['show',base+':'+route+'index.html']);
+                page.on('pageerror',e=>errors.push(e.message));
+                await page.route(oldUrl,r=>r.fulfill({status:200,contentType:'text/html',body:oldHtml}));
+                for(const [file,v] of [['scripts/'+kind+'-entry.js',entry],['scripts/'+kind+'-guide.mjs',guide],['scripts/'+kind+'-mission.mjs',mission],['scripts/mission-outcome.mjs','20261209.vr2']]){
+                  const oldAsset=url+file+'?v='+v,bytes=execFileSync('git',['show',base+':'+file]);
+                  await page.route(oldAsset,r=>{oldResponses.add(file);return r.fulfill({status:200,contentType:'text/javascript',body:bytes})});
+                }
+                await page.goto(oldUrl);await page.locator(mounted).waitFor();assert.equal(await page.locator('.mission-outcome').count(),1);assert.equal(await page.locator('.mission-outcome').isVisible(),false);assert.equal(oldResponses.size,4);
+                await page.unrouteAll({behavior:'wait'});
+                const res=await page.goto(url+route+'?verify='+release);assert.deepEqual(await res.body(),readFileSync(route+'index.html'));
+                await page.locator(mounted).waitFor();await page.locator('.sim-device-shell').waitFor();assert.equal(await page.locator('.mission-outcome').count(),1);assert.equal(await page.locator('.mission-outcome').isVisible(),false);assert.deepEqual(errors,[]);
+                console.log('LIVE_OUTCOME_RETAINED_TRANSITION '+slug+' '+width);await page.close();
+              }
+            }finally{await cacheBrowser.close()}
+            const visitorBrowser=await chromium.launch();
+            try{
+              for(const width of [390,1440]){
+                const context=await visitorBrowser.newContext({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'}),page=await context.newPage(),errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                await page.goto(url);await page.getByRole('link',{name:'Try a business challenge'}).click();await page.waitForURL(url+'demos/#demo-library');
+                const cards=page.locator('.showcase-demo-featured article');assert.equal(await cards.count(),5);assert.equal(await cards.first().locator('a').getAttribute('href'),'cmms-lifecycle/');assert.equal(await page.locator('.visitor-challenge-path li').count(),3);
+                for(const path of ['ladder-inspection/','digital-kanban/','service-intake/','facility-leaks/','cmms-lifecycle/'])assert.equal(await cards.locator('a[href="'+path+'"]').count(),1);
+                await cards.getByRole('link',{name:'Start maintenance challenge'}).click();await page.waitForURL(url+'demos/cmms-lifecycle/');
+                for(const selector of ['[data-case="routine"]','[data-action="load"]','[data-action="sign"]','[data-action="submit"]']){await page.locator(selector).click();await page.locator('[data-confirm]').click({timeout:5000})}
+                assert.equal(await page.locator('[data-cm-debrief]').isVisible(),true);assert.equal(await page.locator('[data-cm-result-checks]').innerText(),'4');assert.equal(await page.locator('[data-cm-result-issues]').innerText(),'0');
+                const id=await page.locator('[data-occurrence-id]').textContent();page.once('dialog',d=>d.dismiss());await page.locator('[data-cm-compare]').click();assert.equal(await page.locator('[data-occurrence-id]').textContent(),id);
+                page.once('dialog',d=>d.accept());await page.locator('[data-cm-compare]').click();assert.equal(await page.locator('[data-cm-debrief]').isVisible(),false);
+                for(const selector of ['[data-case="exception"]','[data-action="load"]','[data-action="sign"]','[data-action="submit"]','[data-disposition="Corrective work requested"]']){await page.locator(selector).click();await page.locator('[data-confirm]').click({timeout:5000})}
+                assert.equal(await page.locator('[data-cm-result-issues]').innerText(),'2');await page.locator('[data-cm-debrief] a').click();await page.waitForURL(url+'demos/#demo-library');assert.deepEqual(errors,[]);
+                console.log('LIVE_VISITOR_PASS '+width);await context.close();
+              }
+              // Verify real navigation and usable destination, independent of unrelated late load events.
+              for(const input of ['pointer','keyboard']){
+                const nojs=await visitorBrowser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900},reducedMotion:'reduce'}),p=await nojs.newPage(),failed=[];
+                p.on('requestfailed',r=>failed.push({url:r.url(),error:r.failure()?.errorText}));
+                try{
+                  await p.goto(url,{waitUntil:'domcontentloaded'});
+                  await p.getByRole('link',{name:'Try a business challenge'}).click({noWaitAfter:true});
+                  await p.waitForURL(url+'demos/#demo-library',{waitUntil:'domcontentloaded'});
+                  assert.equal(await p.locator('.showcase-demo-featured article').count(),5);
+                  const link=p.locator('.showcase-demo-featured a[href="ladder-inspection/"]'),dest=url+'demos/ladder-inspection/';
+                  assert.equal(await link.evaluate(n=>n.href),dest);
+                  const observed=p.waitForResponse(r=>r.url()===dest&&r.request().isNavigationRequest());
+                  if(input==='pointer')await link.click({noWaitAfter:true});
+                  else{await link.focus();await p.keyboard.press('Enter')}
+                  const res=await observed;assert.equal(res.status(),200);assert.deepEqual(await res.body(),readFileSync('demos/ladder-inspection/index.html'));
+                  await p.waitForURL(dest,{waitUntil:'domcontentloaded'});
+                  assert.ok(await p.locator('h1').first().isVisible());
+                  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+                  console.log('LIVE_VISITOR_NOJS_PASS '+input+' '+JSON.stringify({url:p.url(),failed}));
+                }catch(e){console.log('LIVE_VISITOR_NOJS_DIAGNOSTIC '+JSON.stringify({input,url:p.url(),failed}));throw e}finally{await nojs.close()}
+              }
+            }finally{await visitorBrowser.close()}
+            await deployment();
+            console.log('ACCEPTANCE_PASS '+published.length+' changed published files and '+retained.length+' retained files; 28 live route/viewport checks, 10 current image checks, eight historical recovery cases and four historical discovery pages; facilities, Ladder, Kanban and CMMS native/device journeys across three engines and eight simulated retained-cache transitions; two visitor discovery/replay journeys and no-script discovery');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
