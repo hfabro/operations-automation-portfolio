@@ -1,0 +1,47 @@
+name: PR94 startup geometry investigation
+on:
+  push:
+    branches: [diagnostics/pr94-startup-geometry-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e09095b19ccc19a86925ae96a3d87a40f2423c85
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "e09095b19ccc19a86925ae96a3d87a40f2423c85"
+          test "$(git rev-parse HEAD^{tree})" = "6bf80c39aa47d89e6bbf1c6a780e88a58f9c656a"
+          test "$(git rev-parse HEAD^1)" = "39f1a6e6d55142c9eae0906a2f2ecaec97bef63b"
+          test "$(git rev-parse HEAD^2)" = "92dec310a1879a448c3064d12ad836e5be60a52a"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Isolate startup mount geometry on exact deployed routes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='e09095b19ccc19a86925ae96a3d87a40f2423c85',origin='https://hfabro.github.io/operations-automation-portfolio/';
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);assert.equal(pages.commit,release);assert.equal(pages.status,'built');console.log('GEOMETRY_DEPLOYMENT '+release)}
+          const cases=[{slug:'ladder-inspection',entry:'ladder-entry.js',host:'#demo',root:'[data-lq-root]',bar:'.lq-mode-bar'},{slug:'digital-kanban',entry:'kanban-entry.js',host:'#kanban-console',root:'[data-kb-root]',bar:'.kb-mode-bar'},{slug:'service-intake',entry:'annex-entry.js',host:'#system',root:'[data-annex-root]',bar:'.am-mode-bar'},{slug:'facility-leaks',entry:'annex-entry.js',host:'#system',root:'[data-annex-root]',bar:'.am-mode-bar'}];
+          const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+          function observe(){window.__geometryShifts=[];new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__geometryShifts.push({time:e.startTime,value:e.value,nodes:e.sources.map(s=>({node:s.node?.id||String(s.node?.className||s.node?.nodeName),from:s.previousRect.toJSON(),to:s.currentRect.toJSON()}))})}).observe({type:'layout-shift',buffered:true})}
+          async function measure(page,c){return page.evaluate(c=>{const host=document.querySelector(c.host),rect=el=>{if(!el)return null;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {top:r.top,height:r.height,width:r.width,bottom:r.bottom,display:s.display,padding:s.padding,margin:s.margin,boxSizing:s.boxSizing,minHeight:s.minHeight,maxHeight:s.maxHeight,overflow:s.overflow}};return {host:rect(host),root:rect(document.querySelector(c.root)),bar:rect(document.querySelector(c.bar)),frame:rect(document.querySelector('.sim-device-shell')),next:rect(host?.nextElementSibling),relationship:rect(document.querySelector('.system-relationship')),footer:rect(document.querySelector('.ops-footer')),viewport:{width:innerWidth,height:innerHeight,scroll:scrollY},shifts:window.__geometryShifts.slice()}},c)}
+          (async()=>{await deployment();const browser=await chromium.launch();try{for(const c of cases)for(const width of [320,390,768,1440]){const page=await browser.newPage({viewport:{width,height:900},colorScheme:width<768?'dark':'light',reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));let unblock,seen;const gate=new Promise(r=>unblock=r),requested=new Promise(r=>seen=r);await page.addInitScript(observe);await page.route(u=>u.pathname.endsWith('/scripts/'+c.entry),async r=>{seen();await gate;await r.continue()});try{const response=await page.goto(origin+'demos/'+c.slug+'/',{waitUntil:'commit'});assert.equal(response.status(),200);await page.locator(c.root).waitFor({state:'attached'});await requested;await page.evaluate(()=>document.fonts.ready);await frames(page);await page.waitForTimeout(250);assert.equal(await page.locator('.sim-device-shell').count(),0);const before=await measure(page,c);unblock();await page.locator('.sim-device-shell[data-sim-mode=phone]').waitFor({state:'visible'});await page.waitForLoadState('load');await frames(page);await page.waitForTimeout(350);const after=await measure(page,c);assert.deepEqual(errors,[]);assert.ok(after.frame.height>0);console.log('GEOMETRY_SAMPLE '+JSON.stringify({slug:c.slug,width,before,after,deltaHost:after.host.height-before.host.height,deltaFooter:after.footer.top-before.footer.top,errors}))}finally{unblock();await page.close()}}}finally{await browser.close()}await deployment();console.log('GEOMETRY_COMPLETE 16 held-entry samples; geometry and shift attribution, not a candidate fix')})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
