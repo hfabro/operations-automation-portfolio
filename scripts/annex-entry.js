@@ -1,3 +1,3 @@
-import {mountAnnexGuide} from './annex-guide.mjs?v=20261209.vr2';
+import {mountAnnexGuide} from './annex-guide.mjs?v=20261209.df1';
 const root=document.querySelector('[data-annex-root]');
 if(root)mountAnnexGuide(root,{kind:root.dataset.kind});
