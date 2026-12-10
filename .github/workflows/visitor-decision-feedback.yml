@@ -1,0 +1,64 @@
+name: Visitor decision feedback focused acceptance
+on:
+  push:
+    branches: [diagnostics/visitor-decision-feedback-20261209]
+permissions:
+  contents: read
+jobs:
+  mission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e7556160826df40ca13b6cf9b2fb0f311e339c7
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact revision and unchanged native authority
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "0e7556160826df40ca13b6cf9b2fb0f311e339c7"
+          test "$(git rev-parse HEAD^{tree})" = "0aeac126774a107d9153a18bfc65c918e216efbd"
+          git diff --exit-code 563b3af7e372c71eed8b8b054f174da84f9b222c HEAD -- scripts/ladder-assurance.mjs scripts/kanban-assurance.mjs scripts/annex-workflows.mjs scripts/device-shell.mjs assets/device-shell.css demos/cmms-lifecycle/model.js demos/cmms-lifecycle/demo-data.js
+          node tools/build-system-pages.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/guided-experience/ladder-mission.test.mjs tools/guided-experience/kanban-mission.test.mjs tools/guided-experience/annex-mission.test.mjs
+      - name: Prepare pinned browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exact native and immediate outcome presentation
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/guided-experience/ladder-mission-browser.cjs
+          node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
+          node tools/test-cmms-record-integrity.mjs
+      - name: Inspect actual intermediate decision presentation
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          for(const name of ['ladder','kanban','annex']){
+            const original='tools/guided-experience/'+name+'-mission-browser.cjs',copy='tools/guided-experience/.feedback-'+name+'.cjs';let s=readFileSync(original,'utf8');
+            const widths='[320,390,768,1440]';assert.equal(s.split(widths).length,2);s=s.replace(widths,'[390,1440]');
+            const anchor=name==='ladder'?"assert.match(await root.locator('.annex-decision').first().innerText(),/no return-to-service decision/);":name==='kanban'?"assert.match(await p.locator('[data-kb-mission-feedback]').innerText(),/0 of 5 bundles transferred; 5 still needed/);":"assert.match(await root.locator('.annex-decision').innerText(),kind==='intake'?/Submission is not completed work/:/named owner makes the next step accountable/);";
+            assert.equal(s.split(anchor).length,2,name);
+            const label=name==='annex'?"kind+'_'+width":JSON.stringify(name)+"+'_'+width";
+            s=s.replace(anchor,anchor+"const capture=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');for(let i=0;i<capture.length;i+=2048)console.log('FEEDBACK_RENDER_'+("+label+")+' '+capture.slice(i,i+2048));");
+            writeFileSync(copy,s);try{execFileSync(process.execPath,[copy],{stdio:'inherit',timeout:240000})}finally{unlinkSync(copy)}
+          }
+          JS
