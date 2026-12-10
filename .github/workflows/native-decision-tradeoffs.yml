@@ -1,0 +1,64 @@
+name: Native decision trade-off acceptance
+on:
+  push:
+    branches: [diagnostics/native-decision-tradeoffs-20261210]
+permissions:
+  contents: read
+jobs:
+  mission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: aefcca19dede63b71c02de7bc7f47b47708fa9f0
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact revision and unchanged native authority
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "aefcca19dede63b71c02de7bc7f47b47708fa9f0"
+          test "$(git rev-parse HEAD^{tree})" = "45bdc5709923cd17f1fa24498f142ba45ed4df7d"
+          git diff --exit-code 6fd6ffd3eb55901284b353c6bdb324df0a56ec9f HEAD -- scripts/ladder-assurance.mjs scripts/kanban-assurance.mjs scripts/annex-workflows.mjs scripts/device-shell.mjs assets/device-shell.css demos/cmms-lifecycle/model.js demos/cmms-lifecycle/demo-data.js
+          node tools/build-system-pages.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/guided-experience/ladder-mission.test.mjs tools/guided-experience/kanban-mission.test.mjs tools/guided-experience/annex-mission.test.mjs
+      - name: Prepare pinned browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exact native and immediate outcome presentation
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/guided-experience/ladder-mission-browser.cjs
+          node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
+          node tools/test-cmms-record-integrity.mjs
+      - name: Capture actual pending decision consequences
+        if: matrix.engine == 'chromium'
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{readFileSync,writeFileSync,unlinkSync}=require('node:fs'),{execFileSync}=require('node:child_process');
+          for(const name of ['ladder','kanban','annex']){
+            const original='tools/guided-experience/'+name+'-mission-browser.cjs',copy='tools/guided-experience/.alignment-'+name+'.cjs';let s=readFileSync(original,'utf8');
+            const widths='[320,390,768,1440]';assert.equal(s.split(widths).length,2);s=s.replace(widths,'[320,390,1440]');
+            const anchor=name==='ladder'?"console.log('TRADEOFF_PASS '+engine+' '+width+' ladder');":name==='kanban'?"console.log('TRADEOFF_PASS '+engine+' '+width+' kanban');":"console.log('TRADEOFF_PASS '+engine+' '+width+' '+kind);";
+            assert.equal(s.split(anchor).length,2,name);
+            const label=name==='annex'?"kind+'_'+width":JSON.stringify(name)+"+'_'+width";
+            s=s.replace(anchor,anchor+"const capture=(await p.screenshot({type:'jpeg',quality:72})).toString('base64');for(let i=0;i<capture.length;i+=2048)console.log('TRADEOFF_RENDER_'+("+label+")+' '+capture.slice(i,i+2048));");
+            writeFileSync(copy,s);try{execFileSync(process.execPath,[copy],{stdio:'inherit',timeout:240000})}finally{unlinkSync(copy)}
+          }
+          JS
