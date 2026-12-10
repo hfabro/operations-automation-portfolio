@@ -1,0 +1,7 @@
+# Decision-and-consequence feedback
+
+Accepted baseline 563b3af7e372c71eed8b8b054f174da84f9b222c / 4c9fa5f24456f00d42fca88ceb971fbe8ec90542 (PR90 closeout 7570669453).
+
+Scope: explain business purpose in existing mission status and native decision copy; no additional interactive controls, game state, model writes, CSS or shared device changes. Preserve native eligibility, record authority and confirmation, draft isolation, modes, focus, repeat guard, outcome presentation, reset, evidence and URLs. Safety: identity and independent review. Inventory: confirmed requested quantity, actual transferred and outstanding from native progress; request is not delivery or reservation. Intake: accountable owner and evidence; submission is not work completion. Condition: ownership, response, independent not-clear and follow-up states. CMMS: reviewed checks, sign-off, locked submission and disposition limits. Existing teaching scope retained; no actual improvement or clearance claims.
+
+Acceptance: exact standard CI, focused three-engine browser journeys with intermediate copy assertions, native evidence and storage checks, unchanged terminal focus/geometry, actual rendered intermediate states (including 320px launch reachability), cache version chain, scope/confidentiality review and explicit owner authorization. Independent comprehension, physical device/AT, field performance and fresh comparative visual review remain unverified. No production authorization.
