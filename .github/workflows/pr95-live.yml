@@ -1,0 +1,54 @@
+name: PR95 deployed acceptance
+on:
+  push:
+    branches: [diagnostics/pr95-live-20261210]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e34709ec62f93949f8ade348f6c23210cd2334c5
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact released tree and prepare pinned browser
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "e34709ec62f93949f8ade348f6c23210cd2334c5"
+          test "$(git rev-parse HEAD^{tree})" = "b401c0f9312f1fbcc4f88a557a37d816f69789cf"
+          test "$(git rev-parse HEAD^1)" = "e09095b19ccc19a86925ae96a3d87a40f2423c85"
+          test "$(git rev-parse HEAD^2)" = "56372905e9b44c76480c5e0ea57a14440331998a"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify deployed scaffold geometry, recovery and retained routes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          const release='e34709ec62f93949f8ade348f6c23210cd2334c5',base='e09095b19ccc19a86925ae96a3d87a40f2423c85',origin='https://hfabro.github.io/operations-automation-portfolio/';
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim(),bytes=(ref,path)=>execFileSync('git',['show',ref+':'+path],{maxBuffer:20*1024*1024});
+          const api=async p=>{const r=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+p,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,p);return r.json()};
+          async function deployment(){for(let i=0;i<30;i++){const [main,pages]=await Promise.all([api('branches/main'),api('pages/builds/latest')]);assert.equal(main.protected,true);assert.equal(main.commit.sha,release);if(pages.commit===release&&pages.status==='built'){console.log('DEPLOYMENT_OK '+release);return}await new Promise(r=>setTimeout(r,10000))}throw Error('Exact Pages build not observed')}
+          const cases=[['ladder-inspection','ladder-entry.js','#demo','[data-lq-root]','lq'],['digital-kanban','kanban-entry.js','#kanban-console','[data-kb-root]','kb'],['service-intake','annex-entry.js','#system','[data-annex-root]','am'],['facility-leaks','annex-entry.js','#system','[data-annex-root]','am']];
+          const changed=['assets/device-shell.css',...cases.map(c=>'demos/'+c[0]+'/index.html'),'tools/build-system-pages.mjs','tools/guided-experience/STARTUP-STABILITY.md','tools/guided-experience/startup-geometry-browser.cjs'],retained=['index.html','demos/index.html','work/index.html','business-intelligence/management-overview.html','demos/cmms-lifecycle/index.html','work/industrial-facility/index.html','scripts/device-shell.mjs','scripts/ladder-entry.js','scripts/kanban-entry.js','scripts/annex-entry.js','scripts/ladder-guide.mjs','scripts/kanban-guide.mjs','scripts/annex-guide.mjs','scripts/ladder-mission.mjs','scripts/kanban-mission.mjs','scripts/annex-mission.mjs'];
+          function bounded(p,label,ms=15000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timeout '+label)),ms)})]).finally(()=>clearTimeout(timer))}
+          const frames=p=>bounded(p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),'frames');
+          function observe(){window.__shifts=[];new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__shifts.push({time:e.startTime,value:e.value})}).observe({type:'layout-shift',buffered:true})}
+          function cls(a){let max=0,total=0,first=0,last=-Infinity;for(const e of a){if(e.time-last>1000||e.time-first>5000){total=0;first=e.time}total+=e.value;last=e.time;max=Math.max(max,total)}return max}
+          (async()=>{await deployment();assert.deepEqual(git('diff','--name-only',base,release).split('\n').sort(),[...changed,'.github/workflows/validate.yml'].sort());for(const path of [...changed,...retained]){let res=await fetch(origin+path,{cache:'no-store',signal:AbortSignal.timeout(30000)});assert.equal(res.status,200,path);assert.ok(Buffer.from(await res.arrayBuffer()).equals(bytes(release,path)),path+' live bytes');if(retained.includes(path))assert.ok(bytes(base,path).equals(bytes(release,path)),path+' retained');console.log('LIVE_BYTES '+path)}
+          const browser=await chromium.launch();try{for(const [slug,entry,host,root,prefix] of cases){for(const [width,height] of [[320,667],[390,844],[768,900],[1440,900]]){const p=await browser.newPage({viewport:{width,height},colorScheme:width<768?'dark':'light',reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(15000);let releaseEntry,seen;const gate=new Promise(r=>releaseEntry=r),requested=new Promise(r=>seen=r);try{await p.addInitScript(observe);await p.route(u=>u.pathname.endsWith('/scripts/'+entry),async r=>{seen();await gate;await r.continue()});await p.goto(origin+'demos/'+slug+'/',{waitUntil:'commit'});await p.locator(root).waitFor({state:'attached'});await bounded(requested,'entry request');await bounded(p.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2000))]).then(()=>document.fonts.status)),'fonts');await frames(p);await p.waitForTimeout(200);const before=await p.locator(host).evaluate(e=>e.getBoundingClientRect().height);assert.equal(await p.locator('.startup-mode-placeholder').evaluate(e=>getComputedStyle(e).visibility),'hidden');assert.ok(await p.locator(root+' a').first().isVisible());releaseEntry();await p.locator('.sim-device-shell[data-sim-mode=phone]').waitFor({state:'visible'});await p.waitForLoadState('load');await frames(p);await p.waitForTimeout(250);const after=await p.locator(host).evaluate(e=>e.getBoundingClientRect().height),shift=await p.evaluate(()=>window.__shifts);assert.ok(Math.abs(after-before)<=1);assert.ok(cls(shift)<=.1);assert.equal(await p.locator('.startup-mode-placeholder').evaluate(e=>getComputedStyle(e).display),'none');for(const mode of ['tablet','workspace','phone']){await p.locator('[data-'+prefix+'-mode='+mode+']').click();await p.locator('.sim-device-shell[data-sim-mode='+mode+']').waitFor({state:'visible'})}assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);console.log('LIVE_GEOMETRY '+JSON.stringify({slug,width,height,delta:after-before,cls:cls(shift)}))}finally{releaseEntry();await p.close()}}
+          for(const mode of ['nojs','blocked']){const p=await browser.newPage({javaScriptEnabled:mode!=='nojs',viewport:{width:390,height:844}});try{if(mode==='blocked')await p.route(u=>u.pathname.endsWith('/scripts/'+entry),r=>r.abort());await p.goto(origin+'demos/'+slug+'/');assert.match(await p.locator(root).innerText(),/JavaScript is needed/);assert.ok(await p.locator(root+' a').first().isVisible());assert.equal(await p.locator('.sim-device-shell').count(),0);console.log('LIVE_RECOVERY '+slug+' '+mode)}finally{await p.close()}}}
+          for(const width of [390,1440])for(const path of ['','demos/','work/','business-intelligence/management-overview.html','demos/cmms-lifecycle/','work/industrial-facility/']){const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));try{const r=await p.goto(origin+path);assert.equal(r.status(),200);assert.ok(await p.locator('h1').first().isVisible());assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);console.log('LIVE_SMOKE '+width+' '+(path||'/'))}finally{await p.close()}}
+          }finally{await browser.close()}await deployment();console.log('ACCEPTANCE_PASS 24 live byte comparisons, 16 geometry and mode checks, eight recovery and 12 retained route checks')})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
