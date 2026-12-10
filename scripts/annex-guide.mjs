@@ -132,7 +132,7 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  let landingFrame=0;
  function focusControl(selector,contextual=false){
   const target=body.querySelector(selector);if(!target)return;
-  const reveal=contextual?nav:target,block=contextual?"start":"nearest";if(contextual)mission?.ensureVisible();if(!mission?.focusWithin(target,block,reveal)){target.focus({preventScroll:true});reveal.scrollIntoView({block,behavior:"instant"})}
+  const reveal=contextual?nav:target,decision=!!mission&&selector==="#annex-stage",block=contextual||decision?"start":"nearest";if(contextual||decision)mission?.ensureVisible();if(!mission?.focusWithin(target,block,reveal)){target.focus({preventScroll:true});reveal.scrollIntoView({block,behavior:"instant"})}
  }
  function landReview(){const active=doc.activeElement;if(win.location.hash==="#admin"&&guide.snapshot().view==="review"&&!review.disabled&&(active===review||active===doc.body||active===doc.documentElement))focusControl("#admin",true)}
  function scheduleLanding(){

@@ -1,0 +1,7 @@
+# Intermediate decision alignment
+
+Accepted base and immediate rollback b1f1728943e164873035d13bda41430b62cd3015 / 0aeac126774a107d9153a18bfc65c918e216efbd (PR91 closeout 7572122111).
+
+Scope: reuse existing device ensureVisible and focusWithin start alignment for explicitly requested native decision headings (Ladder, Kanban, Annex) and confirmed nonterminal CMMS records. Preserve ordinary launch, selector, cancellation, error, fragment, free navigation and terminal outcome behavior. No new storage, model, game state, controls, or device geometry. Existing native heading remains focus owner; relevant explanation follows it. Long decisions retain ordinary internal scroll. Kanban requester explanation clarifies confirmed demand is not delivery. New entry and guide cache versions ia1; unchanged mission/helper/device modules retain versions. Annex generator and projections updated together.
+
+Acceptance: exact CI, three-browser focused journeys, heading focus plus actual viewport visibility of decision explanation without test scrolling, unchanged terminal reveal, rapid confirmation, cancellation, geometry, native records and storage. Inspect actual intermediate renders, warm-cache transitions, scope and confidentiality before exact owner authorization. Independent visitor comprehension, physical devices, native assistive technology, field performance and fresh comparative benchmark remain outstanding.
