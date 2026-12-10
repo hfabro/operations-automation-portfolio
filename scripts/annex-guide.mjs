@@ -87,6 +87,13 @@ function createGuide(kind,initialView="observe"){
 
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch])}
 
+function previewConsequence(p){
+ if(p.action==="submit")return p.reference?"The request would reach its accountable owner with linked evidence; work remains incomplete.":"The request would reach its accountable owner without a linked evidence reference; work remains incomplete.";
+ if(p.action==="assign")return "An owner would be recorded; the condition would still require a response.";
+ if(p.action==="record-response")return "A response would be recorded; independent verification would still be required.";
+ if(p.action==="verify")return p.evidence==="independent-check-clear"?"The case would close in the simulation based on the recorded independent check; this is not real repair verification.":"The case would stay open and require additional response; the unresolved condition remains visible.";
+ return "";
+}
 function renderGuide(s,{includeNav=true}={}){
  const f=s.fixture,r=s.record,d=s.draft,action=s.action,p=s.pending,location=api.locations.find(l=>l.id===f.location);
  const choose=api.scenarios[s.kind].map(c=>{const rec=api.findRecord(s.session,c.id);return '<button type="button" data-annex-case="'+esc(c.id)+'" aria-pressed="'+(c.id===s.id)+'"'+(p?' disabled':'')+'><strong>'+esc(api.locations.find(l=>l.id===c.location).name)+'</strong><span>'+esc(c.id+' · '+stateLabels[rec.state])+'</span></button>'}).join("");
@@ -96,7 +103,7 @@ function renderGuide(s,{includeNav=true}={}){
  let work="";
  if(p){
   const details=p.action==="restart"?'<p>Restore '+esc(f.id)+' to its original fictional state. Other cases remain unchanged.</p>':p.action==="submit"?'<p>'+esc(p.observation)+'</p><dl><dt>Accountable role</dt><dd>'+esc(f.owner)+'</dd><dt>Reference</dt><dd>'+esc(p.reference||'None')+'</dd></dl>':'<p>'+esc(evidenceLabels[p.evidence])+'</p><p>Recorded by: '+esc(roleLabels[p.actor])+'</p>';
-  work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Confirm '+esc(actionLabels[p.action].toLowerCase())+'</h3>'+details+'<p>No change is saved until confirmed.</p><div class="annex-actions"><button type="button" data-annex-confirm class="annex-primary">'+esc(p.action==="restart"?"Confirm restart":"Confirm decision")+'</button><button type="button" data-annex-cancel>Cancel</button></div></section>';
+  work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Confirm '+esc(actionLabels[p.action].toLowerCase())+'</h3>'+details+(previewConsequence(p)?'<p data-annex-tradeoff><strong>If confirmed:</strong> '+esc(previewConsequence(p))+'</p>':'')+'<p>No change is saved until confirmed.</p><div class="annex-actions"><button type="button" data-annex-confirm class="annex-primary">'+esc(p.action==="restart"?"Confirm restart":"Confirm decision")+'</button><button type="button" data-annex-cancel>Cancel</button></div></section>';
  }else if(s.kind==="intake"&&r.receipt){
   const receipt=r.receipt;
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Request recorded</h3><dl><dt>Receipt</dt><dd>'+esc(receipt.id)+'</dd><dt>Next owner</dt><dd>'+esc(receipt.owner)+'</dd><dt>Evidence reference</dt><dd>'+esc(receipt.reference||"None")+'</dd></dl><p>Only the simulated request is recorded. No execution or closure is represented.</p></section>';
@@ -106,7 +113,7 @@ function renderGuide(s,{includeNav=true}={}){
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Observed condition</h3><p>'+esc(f.urgency)+'. This is a seeded teaching observation, not a submitted real incident or a safety determination.</p><button type="button" data-annex-view="review" class="annex-primary">Open case review</button></section>';
  }else if(action){
   const options=api.evidenceOptions(s.session,s.id);
-  work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">'+esc(actionLabels[action])+'</h3><p>Acting as: '+esc(roleLabels[({assign:"coordinator","record-response":"responder",verify:"reviewer"})[action]])+'.</p><p>Why this matters: '+esc(action==="assign"?"A named owner makes the next step accountable.":action==="record-response"?"Recording a response shows what was done in the simulation; it does not prove the condition is gone.":"An independent check separates a response from a verified outcome. A not-clear result keeps the case open.")+'</p><fieldset><legend>Choose the recorded outcome</legend>'+options.map(v=>'<label class="annex-check"><input type="radio" name="annex-evidence" data-annex-field="evidence" value="'+esc(v)+'"'+(d.evidence===v?' checked':'')+'> '+esc(evidenceLabels[v])+'</label>').join("")+'</fieldset><button type="button" data-annex-prepare class="annex-primary">Review decision</button></section>';
+  work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">'+esc(actionLabels[action])+'</h3><p>Acting as: '+esc(roleLabels[({assign:"coordinator","record-response":"responder",verify:"reviewer"})[action]])+'.</p><p>Why this matters: '+esc(action==="assign"?"A named owner makes the next step accountable.":action==="record-response"?"Recording a response shows what was done in the simulation; it does not prove the condition is gone.":"Record what the independent check actually found: clear closes the simulated case; not clear keeps it open for additional response.")+'</p><fieldset><legend>Choose the recorded outcome</legend>'+options.map(v=>'<label class="annex-check"><input type="radio" name="annex-evidence" data-annex-field="evidence" value="'+esc(v)+'"'+(d.evidence===v?' checked':'')+'> '+esc(evidenceLabels[v])+'</label>').join("")+'</fieldset><button type="button" data-annex-prepare class="annex-primary">Review decision</button></section>';
  }else{
   work='<section class="annex-decision" aria-labelledby="annex-stage"><h3 id="annex-stage" tabindex="-1">Verified closed in simulation</h3><p>The independent reviewer recorded a clear check. This is not actual equipment clearance or regulatory acceptance.</p></section>';
  }
