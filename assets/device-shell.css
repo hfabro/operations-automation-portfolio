@@ -32,3 +32,18 @@
  .sim-device-shell:is([data-sim-mode="phone"],[data-sim-mode="tablet"])>.sim-device-screen{height:auto;overflow:visible}
  .sim-device-bezel-top,.sim-device-bezel-bottom{display:none}
 }
+
+/* Startup footprint only. Hidden, disabled mode-bar replicas reserve native wrapping;
+   existing root fallback stays readable. After mount the direct sibling no longer
+   matches. Older markup, script-disabled browsers and print retain prior behavior. */
+@media screen and (scripting: enabled) {
+:is(#demo:has(> .startup-mode-placeholder + [data-lq-root][data-lq-mission-enabled]),#kanban-console:has(> .startup-mode-placeholder + [data-kb-root][data-kb-mission-enabled]),#system:has(> .startup-mode-placeholder + [data-annex-root][data-annex-mission-enabled])) {background:transparent;border:0;box-shadow:none;padding:0 12px}
+[data-system="facility-leaks"] #system:has(> .startup-mode-placeholder + [data-annex-root][data-annex-mission-enabled]) {height:auto;max-height:none;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto;scroll-padding:0;border:0;border-radius:0;box-shadow:none}
+#kanban-console:has(> .startup-mode-placeholder + [data-kb-root][data-kb-mission-enabled]) {margin-bottom:20px}
+#kanban-console:has(> .startup-mode-placeholder + [data-kb-root][data-kb-mission-enabled])+.physical-signal {padding:16px 20px}
+#kanban-console:has(> .startup-mode-placeholder + [data-kb-root][data-kb-mission-enabled])+.physical-signal h2 {margin:0 0 8px}
+#kanban-console:has(> .startup-mode-placeholder + [data-kb-root][data-kb-mission-enabled])+.physical-signal p {margin:0}
+:is(#demo,#kanban-console,#system):has(> .startup-mode-placeholder + :is([data-lq-root][data-lq-mission-enabled],[data-kb-root][data-kb-mission-enabled],[data-annex-root][data-annex-mission-enabled]))>.startup-mode-placeholder {display:flow-root!important;visibility:hidden}
+:is(#demo,#kanban-console,#system)>.startup-mode-placeholder + :is([data-lq-root],[data-kb-root],[data-annex-root]) {box-sizing:border-box;min-height:min(780px,82svh);max-width:430px;margin:0 auto;padding:12px;border:2px solid #53657d;border-radius:24px;background:#fff;color:#172337;overflow-wrap:anywhere}
+@media(max-width:520px) {:is(#demo:has(> .startup-mode-placeholder + [data-lq-root][data-lq-mission-enabled]),#kanban-console:has(> .startup-mode-placeholder + [data-kb-root][data-kb-mission-enabled]),#system:has(> .startup-mode-placeholder + [data-annex-root][data-annex-mission-enabled])) {padding:0 6px}}
+}
