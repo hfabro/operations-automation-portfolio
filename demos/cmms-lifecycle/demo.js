@@ -72,7 +72,7 @@
    if(result&&!result.hidden&&title){
     device?.ensureVisible();
     if(!device?.focusWithin(title,"start",result)){title.focus({preventScroll:true});result.scrollIntoView({block:"start",behavior:"instant"});}
-   }else focusDecision(heading);
+   }else if(p){device?.ensureVisible();if(!device?.focusWithin(heading,"start")){heading.focus({preventScroll:true});heading.scrollIntoView({block:"start",behavior:"instant"});}}else focusDecision(heading);
   }
  }
  function request(b,label,action,payload){if(pending||dialog.open)return;message.textContent='';try{
