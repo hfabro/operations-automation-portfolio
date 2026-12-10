@@ -130,6 +130,7 @@ jobs:
           node tools/guided-experience/ladder-mission-browser.cjs
           node tools/guided-experience/kanban-browser.cjs
           node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/startup-geometry-browser.cjs
           node tools/guided-experience/electrical-browser.cjs
           node tools/guided-experience/fleet-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
@@ -270,6 +271,7 @@ jobs:
           node tools/guided-experience/ladder-mission-browser.cjs
           node tools/guided-experience/kanban-browser.cjs
           node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/startup-geometry-browser.cjs
           node tools/guided-experience/electrical-browser.cjs
           node tools/guided-experience/fleet-browser.cjs
           node tools/aster-enterprise/e3a-browser.cjs
