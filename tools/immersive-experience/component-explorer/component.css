@@ -25,7 +25,7 @@
 .component-stage::after{content:"";position:absolute;top:1rem;right:1rem;height:5px;width:36px;border-radius:2px;background:var(--alloy-lime);box-shadow:0 0 0 1px var(--alloy-graphite);pointer-events:none}
 .component-stage figure{margin:0;display:none}
 #component-assembled:checked~.component-stage #component-assembled-view,#component-exploded:checked~.component-stage #component-exploded-view{display:block}
-.component-stage img{display:block;width:100%;height:clamp(178px,32vw,405px);object-fit:contain;filter:drop-shadow(0 7px 10px #152B4228)}
+.component-stage img{display:block;width:100%;height:clamp(280px,38vw,405px);object-fit:contain;filter:drop-shadow(0 7px 10px #152B4228)}
 .component-stage figcaption{font-size:.82rem;line-height:1.35;font-weight:650;color:var(--alloy-graphite);background:var(--alloy-ceramic);padding:.45rem .7rem;border-radius:.5rem;display:table;max-width:100%;margin:0 auto}
 .component-boundary{font-size:.82rem;color:var(--component-muted);margin:.8rem 0 1.8rem}
 .component-context{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(1rem,3vw,3rem);border-top:1px solid var(--component-line);padding-top:1.25rem}
