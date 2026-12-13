@@ -48,3 +48,22 @@
  .bright-product img{height:clamp(155px,48vw,220px)}.bright-gallery figure{border-radius:1rem}
 }
 @media(prefers-reduced-motion:reduce){.bright-stage{transition:none}}
+
+/* Intermediate widths: retain both opening paths without stacking the new exhibit below the introduction. */
+@media(min-width:601px) and (max-width:820px){
+ .home-page .home-intro-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:1rem}
+ .home-page .home-intro{padding-block:1.35rem}
+ .home-page .home-intro h1{font-size:clamp(2.1rem,4.6vw,2.75rem);line-height:1.04;max-width:none}
+ .home-page .home-intro-lead{font-size:1rem;line-height:1.45;margin:.65rem 0}
+ .home-page .home-experience{font-size:.85rem}
+ .home-page .home-actions{gap:.15rem .8rem;margin-top:.65rem}
+ .home-page .home-quick-links{column-gap:.8rem}
+ .home-page .home-quick-links a{font-size:.82rem}
+ .bright-exhibit>label{font-size:.75rem;padding-inline:.15rem}
+ .bright-product img{height:clamp(170px,26vw,230px)}
+ .home-page .bright-stage .home-aster{grid-template-columns:minmax(0,1fr);align-items:start}
+ .home-page .bright-stage .home-aster>div{grid-row:1;padding:.65rem}
+ .home-page .bright-stage .home-aster img{max-height:105px}
+ .home-page .bright-stage .home-aster h2{font-size:1.35rem}
+ .bright-stage{padding:.7rem}
+}

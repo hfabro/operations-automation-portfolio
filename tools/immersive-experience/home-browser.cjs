@@ -27,7 +27,7 @@ async function run(){
  try{
   if(process.env.GITHUB_ACTIONS==='true')assert.equal(fs.readFileSync(path.join(root,'.git','HEAD'),'utf8').trim(),report.revision);
   await start();browser=await pw.chromium.launch({timeout:30000});report.browser=browser.version();
-  for(const [width,height] of [[320,844],[390,844],[1440,900]])for(const theme of ['light','dark']){
+  for(const [width,height] of [[320,844],[390,844],[720,900],[768,900],[1440,900]])for(const theme of ['light','dark']){
    const page=await browser.newPage({viewport:{width,height},colorScheme:theme,reducedMotion:'reduce',deviceScaleFactor:1,hasTouch:width<500});
    const item={width,height,theme,issues:[],states:[],camera:[]};report.cases.push(item);
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url())});
@@ -42,7 +42,13 @@ async function run(){
     assert.equal(initial.theme,theme);assert.ok(initial.scrollWidth<=width+1,'opening overflow');
     const aster=page.locator('a.home-aster');assert.equal(await aster.getAttribute('href'),'work/industrial-facility/#workbench');
     assert.equal(await aster.locator('img').getAttribute('src'),'assets/showcase/aster-hall-r2.jpg');
-    assert.ok((await aster.locator('h2').boundingBox()).y<height,'native facility entry below opening viewport');
+    const openingEntries=[['business challenge',page.locator('.home-position').getByRole('link',{name:'Try a business challenge'})],['business performance',page.locator('.home-position').getByRole('link',{name:'Review business performance'})],['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')]];
+    item.openingEntries=[];
+    for(const [name,locator] of openingEntries){
+     const box=await locator.boundingBox();
+     item.openingEntries.push({name,box});
+     if(!box||box.y>=height)item.issues.push('opening entry below viewport: '+name);
+    }
     if(width!==320&&theme==='light')await page.screenshot({path:path.join(out,'home-'+width+'-assets.png'),animations:'disabled'});
     for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
      await page.locator('label[for=home-'+choice+']').click();
@@ -58,7 +64,7 @@ async function run(){
       const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(x=>({id:x.id,targets:x.nodes.map(n=>n.target)})));
       if(violations.length)item.issues.push({choice,violations});
      }
-     if(width!==320&&theme==='light'&&choice!=='assets'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+choice+'.png'),animations:'disabled'})}
+     if((width===390||width===1440)&&theme==='light'&&choice!=='assets'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+choice+'.png'),animations:'disabled'})}
     }
     await page.locator('#home-assets').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-workflows').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-assets').isChecked());
     for(const choice of ['second','first']){
@@ -73,7 +79,7 @@ async function run(){
     }
     await page.locator('#home-camera-first').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-camera-second').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-camera-first').isChecked());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'full page overflow');
-    if(width!==320&&theme==='light'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-full.png'),fullPage:true,animations:'disabled'})}
+    if((width===390||width===1440)&&theme==='light'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-full.png'),fullPage:true,animations:'disabled'})}
    }catch(e){item.issues.push(String(e))}finally{item.issues.push(...errors);await page.close()}
   }
   for(const width of [390,1440]){
