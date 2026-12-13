@@ -36,6 +36,9 @@ async function verifyWidth(browser,width) {
   page.on('request',request=>requests.push(request.url()));
   await page.goto(base,{waitUntil:'domcontentloaded'});
   const home=page.locator('.home-position');
+  const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
+  assert.equal(await quick.count(),1);
+  assert.equal(await quick.getByRole('link').count(),3);
   const aster=page.locator('.home-aster');
   assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
   assert.match(await home.innerText(),/20 years in manufacturing and operations.*15 years in direct production operations/s);
@@ -87,7 +90,7 @@ async function verifyWidth(browser,width) {
       await page.goBack();
     }
     assert.deepEqual(await snapshots(page),before);
-    await home.getByRole('link',{name:'Education and credentials'}).click();
+    await quick.getByRole('link',{name:'Education and credentials',exact:true}).click();
     await page.waitForURL(base+'about/#credentials');
     assert.match(await page.locator('#credentials').innerText(),/Lean Six Sigma Green Belt/);
     await screen(page);
@@ -100,7 +103,7 @@ async function verifyWidth(browser,width) {
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
     await screen(page);
     await page.goBack();
-    await home.getByRole('link',{name:'Contact',exact:true}).click();
+    await quick.getByRole('link',{name:'Contact',exact:true}).click();
     await page.waitForURL(base+'#contact');
     const channel=page.locator('#contact [data-contact-link]');
     assert.match(await channel.getAttribute('href'),/^https:\/\/www\.linkedin\.com\/in\//);

@@ -39,6 +39,17 @@ async function run(){
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,scrollWidth:document.documentElement.scrollWidth,lab:window.__brightLab,resources:performance.getEntriesByType('resource').filter(x=>/skid-studio|industrial-gallery/.test(x.name)).map(x=>({name:x.name,encoded:x.encodedBodySize,transfer:x.transferSize}))}));
     item.initial=initial;
+    const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
+    assert.equal(await quick.count(),1);
+    assert.equal(await quick.getByRole('link').count(),3);
+    item.secondaryPaths=[];
+    for(const [name,href] of [['Explore the Aster Works enterprise','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
+     const link=quick.getByRole('link',{name,exact:true});
+     assert.equal(await link.count(),1);
+     assert.equal(await link.getAttribute('href'),href);
+     assert.ok(await link.isVisible());
+     item.secondaryPaths.push({name,href});
+    }
     assert.equal(initial.theme,theme);assert.ok(initial.scrollWidth<=width+1,'opening overflow');
     const aster=page.locator('a.home-aster');assert.equal(await aster.getAttribute('href'),'work/industrial-facility/#workbench');
     assert.equal(await aster.locator('img').getAttribute('src'),'assets/showcase/aster-hall-r2.jpg');
