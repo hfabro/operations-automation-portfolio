@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { randomInt } = require('node:crypto');
 const { join } = require('node:path');
+const fs = require('node:fs');
 const { once } = require('node:events');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
@@ -16,17 +17,49 @@ const pages = [
   'demos/plant-operations-hub/',
   'demos/ladder-inspection/',
   'demos/cmms-lifecycle/',
-  'work/industrial-facility/'
+  'work/industrial-facility/',
+  'enterprise/',
+  'business-intelligence/',
+  'demos/',
+  'about/'
 ];
-const light = '#ffffff';
-const dark = '#0d1422';
+const light = '#f7fafc';
+const dark = '#101e2c';
+
+const approvedAlloy = {cobalt:'#2256d8',graphite:'#152b42',cyan:'#00b7d4',jade:'#00a67d',lime:'#b6dd42',metal:'#a9b9c9',slate:'#486074',glacier:'#e4eef5',ceramic:'#f7fafc'};
+const captureRoutes = new Set(['','work/','enterprise/','demos/plant-operations-hub/','business-intelligence/management-overview.html?review=1']);
+const captures = [];
+async function captureBrand(page, route, width, theme) {
+  const dir = process.env.BRAND_VISUAL_OUTPUT;
+  if (!dir || ![390,1440].includes(width) || !captureRoutes.has(route)) return;
+  fs.mkdirSync(dir,{recursive:true});
+  await page.waitForLoadState('load');
+  await page.evaluate(()=>document.fonts.ready);
+  const name = (route || 'home').replace(/[^a-zA-Z0-9]+/g,'-') + '-' + width + '-' + theme;
+  const observed = await page.evaluate(()=>({
+    bodyBackground:getComputedStyle(document.body).backgroundColor,
+    bodyColor:getComputedStyle(document.body).color,
+    headerBackground:getComputedStyle(document.querySelector('.site-header,.ops-header,.demo-header,.topbar')||document.body).backgroundColor
+  }));
+  const result={route,width,theme,observed};
+  await page.screenshot({path:join(dir,name+'.png'),animations:'disabled'});
+  if(process.env.AXE_CORE_PATH){
+    await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
+    result.violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
+  }
+  captures.push(result);
+  fs.writeFileSync(join(dir,'captures.json'),JSON.stringify(captures,null,2)+'\n');
+  if(result.violations)assert.deepEqual(result.violations,[],route+' '+width+' '+theme+' axe');
+}
 
 async function checkTheme(page, route, color) {
-  const result = await page.evaluate(() => ({
+  const result = await page.evaluate(keys => ({
+    alloy:Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim().toLowerCase()])),
     color: getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),
     chrome: [...document.querySelectorAll('meta[name="theme-color"]')].map(node => node.content),
     fits: document.documentElement.scrollWidth <= innerWidth
-  }));
+  }),Object.keys(approvedAlloy));
+  assert.deepEqual(result.alloy,approvedAlloy,route+' approved tokens');
   assert.equal(result.color, color, route + ' brand canvas');
   assert.deepEqual(result.chrome, [color], route + ' initial browser chrome');
   assert.equal(result.fits, true, route + ' document overflow');
@@ -44,6 +77,7 @@ async function checkLayouts(browser) {
         if (route === 'demos/plant-operations-hub/') {
           assert.equal(await page.locator('.ops-app').evaluate(node => getComputedStyle(node).colorScheme), 'light');
         }
+        await captureBrand(page,route,width,colorScheme);
       }
       assert.deepEqual(errors, []);
       await page.close();

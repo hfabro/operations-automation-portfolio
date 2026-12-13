@@ -1,28 +1,5 @@
-/* Alloy & Current — controlling owner-approved palette, 2026-12-13.
-   Brand roles only; native domain and safety/status colors remain with their owning applications.
-   Canonical palette contract: tools/immersive-experience/ALLOY-CURRENT.md. */
-:root{
- --alloy-cobalt:#2256D8;--alloy-graphite:#152B42;--alloy-cyan:#00B7D4;
- --alloy-jade:#00A67D;--alloy-lime:#B6DD42;--alloy-metal:#A9B9C9;
- --alloy-slate:#486074;--alloy-glacier:#E4EEF5;--alloy-ceramic:#F7FAFC;
- /* Derived accessible roles, not additions to the primary swatch. */
- --alloy-jade-ink:#00684F;--alloy-cyan-ink:#006F84;--alloy-jade-tint:#E1F4ED;
-}
-body.home-page{
- --brand-canvas:var(--alloy-ceramic);--brand-surface:#E4EEF5;--brand-raised:#FFFFFF;
- --brand-ink:var(--alloy-graphite);--brand-muted:#486074;--brand-line:#A9B9C9;
- --brand-accent:var(--alloy-cobalt);--brand-tint:var(--alloy-glacier);
- --brand-control-line:#486074;
- --bg:var(--brand-canvas);--surface:var(--brand-surface);--surface-strong:var(--brand-raised);
- --paper:var(--brand-raised);--soft:var(--brand-surface);--ink:var(--brand-ink);--muted:var(--brand-muted);--line:var(--brand-line);
- --accent:var(--brand-accent);--accent-dark:var(--brand-accent);--accent-soft:var(--brand-tint);
- --green:var(--brand-accent);--green-soft:var(--brand-tint);
-}
-[data-theme=dark] body.home-page{
- --brand-canvas:#101E2C;--brand-surface:#152B42;--brand-raised:#21384B;
- --brand-ink:#F7FAFC;--brand-muted:#C4D4E1;--brand-line:#526B80;
- --brand-accent:#B4D4FF;--brand-tint:#254461;--brand-control-line:#A9B9C9;
-}
+/* Alloy & Current tokens are owned by the canonical shared block in styles.css.
+   This stylesheet owns homepage composition only, not a separate brand. */
 .home-page .brand-mark{background:var(--alloy-cobalt);color:white;border-radius:10px}
 .home-page .site-header .theme-toggle{border-radius:999px}
 

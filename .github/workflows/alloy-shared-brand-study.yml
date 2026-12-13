@@ -1,0 +1,66 @@
+name: Alloy shared brand projection study
+on:
+  push:
+    branches: [design/alloy-shared-brand-study]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Regenerate and verify canonical brand projections in disposable checkout
+        env:
+          BRAND_AUDIT_OUTPUT: ${{ runner.temp }}/alloy-shared-brand
+        run: |
+          set -eu
+          node tools/design-system/brand.mjs
+          node tools/build-system-pages.mjs
+          node tools/build-bi-pages.mjs
+          node tools/aster-enterprise/build.mjs
+          node tools/design-system/brand.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/design-system/alloy-projection-audit.mjs
+          node tools/test-system-page-build.mjs
+          node tools/test-bi-page-build.mjs
+      - name: Prepare pinned development-only auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify shared palette, first-load theme and representative route visuals
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          BROWSER_ENGINE=chromium BRAND_VISUAL_OUTPUT="$RUNNER_TEMP/alloy-shared-brand/routes" node tools/design-system/verify.cjs
+          BROWSER_ENGINE=firefox node tools/design-system/verify.cjs
+          BROWSER_ENGINE=webkit node tools/design-system/verify.cjs
+      - name: Preserve homepage and component acceptance checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          VISUAL_OUTPUT="$RUNNER_TEMP/home-pilot" node tools/immersive-experience/home-browser.cjs
+          cp "$RUNNER_TEMP/home-pilot/report.json" "$RUNNER_TEMP/alloy-shared-brand/home-report.json"
+          VISUAL_OUTPUT="$RUNNER_TEMP/component-pilot" node tools/immersive-experience/component-explorer/browser.cjs
+          cp "$RUNNER_TEMP/component-pilot/report.json" "$RUNNER_TEMP/alloy-shared-brand/component-report.json"
+      - name: Retain compact projection and actual visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alloy-shared-brand-study
+          path: ${{ runner.temp }}/alloy-shared-brand/
+          retention-days: 7
+          if-no-files-found: warn
