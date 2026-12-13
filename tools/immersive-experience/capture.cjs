@@ -11,9 +11,9 @@ const out=path.resolve(process.env.VISUAL_OUTPUT||path.join(root,'tmp','immersiv
 const mount='/operations-automation-portfolio/';
 const prefix='tools/immersive-experience/';
 const pages=['a','b','c','d'].map(x=>prefix+'composition-'+x+'.html');
-const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-clean.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp'];
+const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-clean.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp','assets/showcase/ladder-assurance.svg'];
 const bytes=new Map(inputs.map(p=>[p,fs.readFileSync(path.join(root,p))]));
-const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg'};
+const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');
@@ -123,6 +123,21 @@ async function main(){
       if(!image||!visual||image.x<visual.x-1||image.y<visual.y-1||image.x+image.width>visual.x+visual.width+1||image.y+image.height>visual.y+visual.height+1)entry.issues.push('image framing '+choice);
       if(width!==320&&theme==='light'&&choice!=='asset')await page.screenshot({path:path.join(out,'d-'+width+'-'+choice+'.png'),animations:'disabled'});
      }
+     // Preserve first-viewport checks above; inspect the complete narrative separately.
+     await page.locator('label[for=asset]').click();
+     await page.locator('.journey-link').click();
+     if(new URL(page.url()).hash!=='#journey')entry.issues.push('journey navigation');
+     entry.chapters=await page.evaluate(()=>[...document.querySelectorAll('.journey .chapter')].map(el=>{
+      const r=el.getBoundingClientRect(),img=el.querySelector('img'),i=img.getBoundingClientRect();
+      const a=el.querySelector('.primary-link'),ab=a.getBoundingClientRect();
+      return {id:el.id,heading:el.querySelector('h3').textContent,href:a.getAttribute('href'),decoded:img.complete&&img.naturalWidth>0,contained:r.left>=-1&&r.right<=innerWidth+1&&i.left>=r.left-1&&i.right<=r.right+1,actionHeight:ab.height};
+     }));
+     const expectedChapters={'chapter-facility':'../../work/industrial-facility/index.html#workbench','chapter-inspection':'../../demos/ladder-inspection/index.html','chapter-business':'../../business-intelligence/machine-intelligence.html'};
+     if(entry.chapters.length!==3||entry.chapters.some(x=>!x.decoded||!x.contained||x.actionHeight<43||expectedChapters[x.id]!==x.href))entry.issues.push('chapter integrity');
+     if(await page.locator('#professional a').count()!==3)entry.issues.push('professional navigation');
+     await page.evaluate(()=>window.scrollTo(0,0));
+     if(width!==320&&theme==='light')await page.screenshot({path:path.join(out,'d-'+width+'-full.png'),fullPage:true,animations:'disabled'});
+
     }
    }catch(e){entry.issues.push(String(e));}
    finally{await context.close();}
