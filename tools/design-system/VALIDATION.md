@@ -1,5 +1,7 @@
 # Design system validation
 
+**Historical validation record.** The evidence below belongs to the December 3 design harmonization initiative and its exact revisions. It is not a statement of current main, current Pages, or acceptance of the owner-approved Alloy & Current identity. For new creative acceptance use [creative state](../immersive-experience/STATE.md), [creative contract](../immersive-experience/CONTRACT.md) and the exact candidate's browser/regression evidence.
+
 **Production baseline:** `1c0ba025e79473e52a83a85027a1f4c75ec023b8`. **Contract:** `fa05b8628507a3d390c263fed4054b055bb9d548`. **Four-surface pilot:** `9e8c8bd`. The draft PR identifies the exact integration commit and hosted run. Production still uses the baseline.
 
 ## Visual decision
