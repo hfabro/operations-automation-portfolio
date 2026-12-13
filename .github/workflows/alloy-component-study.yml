@@ -31,7 +31,11 @@ jobs:
             "$b/component" 320 200 4 "$b/check-$view.pam" "$view" >> "$e/environment.txt"
             "$b/component" 320 200 4 "$b/repeat-$view.pam" "$view" >> "$e/environment.txt"
             cmp "$b/check-$view.pam" "$b/repeat-$view.pam"
-            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$view.txt" "$b/component" 1100 680 24 "$b/view-$view.pam" "$view" >> "$e/environment.txt"
+            height=680
+            if [ "$view" = 1 ]; then height=460; fi
+            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$view.txt" "$b/component" 1100 "$height" 48 "$b/view-$view.pam" "$view" >> "$e/environment.txt"
+            "$b/component" 1100 "$height" 48 "$b/high-repeat-$view.pam" "$view" >> "$e/environment.txt"
+            cmp "$b/view-$view.pam" "$b/high-repeat-$view.pam"
             python "$root/encode.py" "$b/view-$view.pam" "$e/component-$view.webp"
             sha256sum "$e/component-$view.webp" >> "$e/environment.txt"
           done
