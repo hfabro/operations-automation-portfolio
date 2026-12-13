@@ -67,3 +67,30 @@
  .home-page .bright-stage .home-aster h2{font-size:1.35rem}
  .bright-stage{padding:.7rem}
 }
+
+/* Mobile-first visual pacing: secondary navigation follows the exhibit in DOM and visual order. */
+.home-page .home-intro-grid>.home-quick-links{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.2rem}
+@media(max-width:600px){
+ .home-page .home-intro-grid{gap:.7rem}
+ .home-page .home-intro{padding-block:.85rem}
+ .home-page .home-intro .home-position .showcase-label{margin:0 0 .35rem}
+ .home-page .home-intro-lead{margin:.45rem 0;font-size:.92rem}
+ .home-page .home-actions{margin:.4rem 0 0}
+ .home-page .bright-stage .home-aster>div{padding:.55rem}
+ .home-page .bright-stage .home-aster p:not(.showcase-label){margin:.25rem 0;font-size:.8rem;line-height:1.35}
+ .home-page .bright-stage .home-aster .showcase-label{font-size:.68rem;margin:0 0 .25rem}
+ .home-page .bright-stage .home-aster h2{font-size:1.28rem;line-height:1.1}
+ .home-page .bright-stage .home-aster-action{font-size:.8rem}
+ .bright-stage{padding:.65rem}
+ .bright-product img{height:clamp(150px,43vw,205px)}
+ .bright-product figcaption{font-size:.69rem}
+ .home-page .home-intro-grid>.home-quick-links{gap:0 .8rem}
+}
+@media(min-width:366px) and (max-width:600px){
+ .home-page .bright-stage .home-aster{grid-row:auto}
+}
+@media(max-width:365px){
+ .home-page .home-intro h1{font-size:2rem}
+ .home-page .bright-stage .home-aster{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+ .bright-product img{height:145px}
+}

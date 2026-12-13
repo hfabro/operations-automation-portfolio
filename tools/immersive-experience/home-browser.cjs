@@ -47,9 +47,13 @@ async function run(){
     for(const [name,locator] of openingEntries){
      const box=await locator.boundingBox();
      item.openingEntries.push({name,box});
-     if(!box||box.y>=height)item.issues.push('opening entry below viewport: '+name);
+     if(!box||box.y<0||box.y+box.height>height+1)item.issues.push('opening entry not fully visible: '+name);
     }
-    if(width!==320&&theme==='light')await page.screenshot({path:path.join(out,'home-'+width+'-assets.png'),animations:'disabled'});
+    const artwork=await page.locator('#home-assets-panel .bright-product img').boundingBox();
+    const visibleHeight=artwork?Math.max(0,Math.min(height,artwork.y+artwork.height)-Math.max(0,artwork.y)):0;
+    item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0};
+    if(width<=390&&(!artwork||visibleHeight<100||visibleHeight/artwork.height<.6))item.issues.push('mobile opening procedural image framing');
+    if(theme==='light')await page.screenshot({path:path.join(out,'home-'+width+'-assets.png'),animations:'disabled'});
     for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
      await page.locator('label[for=home-'+choice+']').click();
      const panel=page.locator('#home-'+choice+'-panel');
