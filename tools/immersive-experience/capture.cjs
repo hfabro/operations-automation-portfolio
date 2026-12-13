@@ -43,6 +43,7 @@ async function main(){
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
   browser=await pw.chromium.launch({timeout:30000});
   report.browser=browser.version();
+  let aDesktopLightProbe=null;
   for(const name of ['a','b','c'])for(const [width,height] of [[320,844],[390,844],[1440,900]])for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,colorScheme:theme,reducedMotion:'reduce'});
    const page=await context.newPage();
@@ -59,11 +60,37 @@ async function main(){
     assert.equal(r.status(),200);
     await page.evaluate(()=>document.fonts.ready);
     await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
-    entry.geometry=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,images:[...document.images].map(i=>({decoded:i.complete&&i.naturalWidth>0,width:i.naturalWidth,height:i.naturalHeight}))}));
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    entry.geometry=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,images:[...document.images].map(i=>({decoded:i.complete&&i.naturalWidth>0,width:i.naturalWidth,height:i.naturalHeight,renderedWidth:i.getBoundingClientRect().width,renderedHeight:i.getBoundingClientRect().height}))}));
     if(entry.geometry.scrollWidth>width+1)entry.issues.push('horizontal overflow');
     if(entry.geometry.headings!==1)entry.issues.push('heading count');
     if(!entry.geometry.images.length||entry.geometry.images.some(i=>!i.decoded))entry.issues.push('image decode');
-    if(width!==320)await page.screenshot({path:path.join(out,name+'-'+width+'-'+theme+'.png'),animations:'disabled'});
+    if(entry.geometry.images.some(i=>i.renderedWidth<1||i.renderedHeight<1))entry.issues.push('image has no rendered area');
+    if(name==='a'&&width===1440){
+     const probe=await page.locator('.scene img').evaluate(i=>{
+      const r=i.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height*.35);
+      return {x:x-24,y:y-24,width:48,height:48,hit:document.elementFromPoint(x,y)===i};
+     });
+     if(!probe.hit)entry.issues.push('facility image is not the top hit target in its unobscured area');
+     const {hit,...clip}=probe;
+     const png=await page.screenshot({clip,animations:'disabled'});
+     entry.facilityProbeHash=hash(png);
+     if(theme==='light')aDesktopLightProbe=entry.facilityProbeHash;
+     else if(entry.facilityProbeHash!==aDesktopLightProbe)entry.issues.push('theme-invariant facility image probe differs');
+    }
+    if(width!==320){
+     const target=path.join(out,name+'-'+width+'-'+theme+'.png');
+     let previous=await page.screenshot({animations:'disabled'}),stable=false;
+     for(let attempt=0;attempt<3;attempt++){
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const current=await page.screenshot({animations:'disabled'});
+      stable=current.equals(previous);previous=current;
+      if(stable)break;
+     }
+     entry.stableCapture=stable;
+     fs.writeFileSync(target,previous);
+     if(!stable)entry.issues.push('viewport screenshot did not stabilize');
+    }
     await page.keyboard.press('Tab');
     if(await page.locator(':focus').getAttribute('class')!=='skip-link')entry.issues.push('first focus is not skip link');
     else{
