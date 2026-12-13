@@ -1,0 +1,89 @@
+// Focused integration diagnostics, served through the existing public preview boundary.
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const {randomInt}=require('node:crypto');
+const fs=require('node:fs');
+const path=require('node:path');
+const {once}=require('node:events');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const root=path.resolve(__dirname,'../..');
+const out=process.env.VISUAL_OUTPUT||path.join(root,'tmp','bright-home');
+const port=randomInt(7600,7900);
+const mount='/operations-automation-portfolio';
+const url='http://127.0.0.1:'+port+mount+'/';
+const report={scope:'actual public homepage; unthrottled lab diagnostic; no field performance or full accessibility claim',revision:process.env.GITHUB_SHA||null,cases:[]};
+const server=spawn(process.execPath,['tools/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','pipe']});
+let browser;
+async function start(){
+ for(let i=0;i<80;i++){
+  if(server.exitCode!==null)throw Error('preview exited');
+  try{const r=await fetch(url);if(r.ok)return;}catch{}
+  await new Promise(r=>setTimeout(r,100));
+ }
+ throw Error('preview startup timeout');
+}
+async function run(){
+ fs.mkdirSync(out,{recursive:true});
+ try{
+  if(process.env.GITHUB_ACTIONS==='true')assert.equal(fs.readFileSync(path.join(root,'.git','HEAD'),'utf8').trim(),report.revision);
+  await start();browser=await pw.chromium.launch({timeout:30000});report.browser=browser.version();
+  for(const [width,height] of [[320,844],[390,844],[1440,900]])for(const theme of ['light','dark']){
+   const page=await browser.newPage({viewport:{width,height},colorScheme:theme,reducedMotion:'reduce',deviceScaleFactor:1,hasTouch:width<500});
+   const item={width,height,theme,issues:[],states:[],camera:[]};report.cases.push(item);
+   const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url())});
+   try{
+    await page.addInitScript(()=>{window.__brightLab={lcp:0,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__brightLab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__brightLab.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
+    await page.goto(url,{waitUntil:'load',timeout:20000});
+    await page.evaluate(()=>document.fonts.ready);
+    await page.locator('#home-assets-panel .bright-product img').evaluate(i=>i.decode());
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,scrollWidth:document.documentElement.scrollWidth,lab:window.__brightLab,resources:performance.getEntriesByType('resource').filter(x=>/skid-studio|industrial-gallery/.test(x.name)).map(x=>({name:x.name,encoded:x.encodedBodySize,transfer:x.transferSize}))}));
+    item.initial=initial;
+    assert.equal(initial.theme,theme);assert.ok(initial.scrollWidth<=width+1,'opening overflow');
+    const aster=page.locator('a.home-aster');assert.equal(await aster.getAttribute('href'),'work/industrial-facility/#workbench');
+    assert.equal(await aster.locator('img').getAttribute('src'),'assets/showcase/aster-hall-r2.jpg');
+    assert.ok((await aster.locator('h2').boundingBox()).y<height,'native facility entry below opening viewport');
+    if(width!==320&&theme==='light')await page.screenshot({path:path.join(out,'home-'+width+'-assets.png'),animations:'disabled'});
+    for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
+     await page.locator('label[for=home-'+choice+']').click();
+     const panel=page.locator('#home-'+choice+'-panel');
+     assert.ok(await page.locator('#home-'+choice).isChecked());
+     assert.equal(await page.locator('.bright-panel:visible').count(),1);
+     await panel.locator('.bright-product img').evaluate(i=>i.decode());
+     assert.equal(await panel.locator('a').first().getAttribute('href'),href);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     item.states.push({choice,href,decoded:true});
+     if(process.env.AXE_CORE_PATH){
+      if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
+      const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(x=>({id:x.id,targets:x.nodes.map(n=>n.target)})));
+      if(violations.length)item.issues.push({choice,violations});
+     }
+     if(width!==320&&theme==='light'&&choice!=='assets'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+choice+'.png'),animations:'disabled'})}
+    }
+    await page.locator('#home-assets').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-workflows').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-assets').isChecked());
+    for(const choice of ['second','first']){
+     await page.locator('label[for=home-camera-'+choice+']').click();
+     const active=page.locator('#home-gallery-'+choice);await active.evaluate(i=>i.decode());
+     assert.equal(await page.locator('.bright-gallery-frame img:visible').count(),1);
+     assert.ok(await page.locator('#home-camera-'+choice).isChecked());
+     const image=await active.boundingBox(),frame=await page.locator('.bright-gallery-frame').boundingBox();
+     assert.ok(image&&frame&&image.x>=frame.x-1&&image.x+image.width<=frame.x+frame.width+1&&image.y>=frame.y-1&&image.y+image.height<=frame.y+frame.height+1);
+     item.camera.push({choice,image,frame});
+     if(width!==320&&theme==='light'&&choice==='second')await page.locator('.bright-gallery figure').screenshot({path:path.join(out,'home-'+width+'-gallery.png'),animations:'disabled'});
+    }
+    await page.locator('#home-camera-first').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-camera-second').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-camera-first').isChecked());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'full page overflow');
+    if(width!==320&&theme==='light'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-full.png'),fullPage:true,animations:'disabled'})}
+   }catch(e){item.issues.push(String(e))}finally{item.issues.push(...errors);await page.close()}
+  }
+  for(const width of [390,1440]){
+   const page=await browser.newPage({viewport:{width,height:844},javaScriptEnabled:false,colorScheme:'light',reducedMotion:'reduce'});
+   const item={width,mode:'no-script',issues:[]};report.cases.push(item);
+   try{await page.goto(url,{waitUntil:'load'});await page.locator('label[for=home-workflows]').click();assert.ok(await page.locator('#home-workflows-panel').isVisible());await page.locator('label[for=home-camera-second]').click();assert.ok(await page.locator('#home-gallery-second').isVisible());await page.locator('label[for=home-assets]').click();await page.locator('a.home-aster').click();await page.waitForURL(url+'work/industrial-facility/#workbench');}catch(e){item.issues.push(String(e))}finally{await page.close()}
+  }
+ }catch(e){report.fatal=String(e);throw e}
+ finally{try{if(browser)await browser.close()}finally{if(server.exitCode===null){server.kill();await Promise.race([once(server,'exit'),new Promise(r=>setTimeout(r,1000))])}fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n')}}
+ const failures=report.cases.filter(c=>c.issues.length);
+ console.log(JSON.stringify({revision:report.revision,browser:report.browser,cases:report.cases.length,failures}));assert.equal(failures.length,0);
+}
+run().catch(e=>{console.error(e);process.exitCode=1});
