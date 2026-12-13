@@ -45,12 +45,16 @@ async function run(){
      assert.ok(geometry.fittedWidth>=Math.min(width*.65,420),JSON.stringify(geometry));
      await section.evaluate(e=>e.scrollIntoView({block:'start'}));
      const boxes=await section.locator('.component-stage').boundingBox();
-     assert.ok(boxes.y>=0&&boxes.y+boxes.height<=height+1,JSON.stringify(boxes));
+     const control=await label.boundingBox();
+     const header=await page.locator('.site-header').boundingBox();
+     item.lastGeometry={state,geometry,stage:boxes,control,header};
+     assert.ok(control.y>=0&&control.y+control.height<=height+1,JSON.stringify(item.lastGeometry));
+     assert.ok(boxes.y>=0&&boxes.y+boxes.height<=height+1,JSON.stringify(item.lastGeometry));
      await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
      const violations=await page.evaluate(async()=> (await axe.run('#component-explorer',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
      assert.deepEqual(violations,[]);
      item.states.push({state,geometry,stage:boxes,violations});
-     if([320,390,1440].includes(width))await page.screenshot({path:path.join(out,'component-'+width+'-'+theme+'-'+state+'.png'),animations:'disabled'});
+     await page.screenshot({path:path.join(out,'component-'+width+'-'+theme+'-'+state+'.png'),animations:'disabled'});
     }
     await section.locator('#component-exploded').focus();await page.keyboard.press('ArrowLeft');assert.ok(await section.locator('#component-assembled').isChecked());
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

@@ -36,5 +36,10 @@
 .component-details dd{margin:.3rem 0 0;color:var(--component-muted);font-size:.9rem;line-height:1.45}
 .component-destinations{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin-top:1.4rem}
 .component-destinations a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:var(--component-action);text-decoration:underline;text-underline-offset:.25em}
+/* Preserve desktop product scale; recover opening height from editorial spacing. */
+@media(min-width:1024px){
+ .component-explorer{padding-block-start:clamp(1.5rem,2vw,2rem)}
+ .component-heading{margin-bottom:.9rem}
+}
 @media(max-width:680px){.component-heading,.component-context{grid-template-columns:1fr;gap:.65rem}.component-heading h2{font-size:clamp(2rem,8vw,2.65rem)}.component-heading{margin-bottom:1rem}.component-details{grid-template-columns:1fr;gap:.7rem}.component-stage img{height:clamp(155px,48vw,260px);filter:none}.component-boundary{margin-bottom:1.2rem}}
 @media(forced-colors:active){.component-stage::before,.component-stage::after{display:none}.component-stage,.component-stage figcaption{background:Canvas;color:CanvasText}.component-stage img{filter:none}.component-views>label{border:1px solid ButtonText}#component-assembled:checked~label[for=component-assembled],#component-exploded:checked~label[for=component-exploded]{border:3px solid Highlight}}
