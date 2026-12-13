@@ -41,11 +41,41 @@ h1{font-size:clamp(3rem,6.5vw,6.7rem);letter-spacing:-.078em;line-height:.94;fon
 .foot{padding:1.3rem 0 2rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.foot p{font-size:.78rem;color:var(--muted)}
 @media(max-width:760px){.wrap{width:calc(100% - 2rem)}.mast{flex-direction:column;align-items:flex-start;gap:.6rem}.mast nav{gap:.45rem .9rem;font-size:.85rem}.headline{grid-template-columns:1fr;gap:.8rem}h1{font-size:clamp(2.65rem,11vw,4.4rem);max-width:13ch}.exhibit{margin-top:1.2rem;gap:.3rem}.tab{padding:.6rem .25rem;gap:.3rem;min-height:46px;font-size:.79rem}.tab b{font-size:.65rem}.stage{grid-template-columns:1fr;min-height:auto}.visual{min-height:200px;aspect-ratio:1.42}.visual img{max-height:100%;width:100%;height:100%}.visual figcaption{font-size:.65rem;left:.5rem;bottom:.5rem;right:.5rem}.panel{padding:1.15rem 1.25rem 1.4rem;gap:.65rem}.panel h2{font-size:2.15rem;max-width:none}.foot{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.visual img,.stage,.panel a{transition:none}.panel a:hover{transform:none}}
+
+/* D2: first-viewport refinement; retain bright stage and native radio interaction. */
+.mast{padding:.85rem 0}.hero{padding-block:clamp(1.2rem,2.35vw,2.1rem)}
+h1{font-size:clamp(3rem,5.25vw,5.2rem);line-height:1.01;letter-spacing:-.035em;max-width:none}h1 span{display:block}
+.lead{font-size:clamp(1rem,1.2vw,1.16rem);max-width:38ch}.exhibit{margin-top:1.1rem}
+#asset:checked~label[for=asset],#work:checked~label[for=work],#evidence:checked~label[for=evidence]{text-decoration:underline;text-underline-offset:.2em;box-shadow:inset 0 -2px 0 currentColor}
+.stage{min-height:0;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.visual{min-height:0;grid-template-rows:minmax(0,1fr) auto;padding:.7rem 1rem .5rem}
+.visual:before{width:56%;border-width:1px}
+.visual:after{inset:auto 17% 2.6rem;height:8%;border:0;background:radial-gradient(ellipse,#17374338,transparent 72%);border-radius:50%}
+.visual img{width:100%;height:clamp(300px,27vw,390px);max-height:none;transform:none;object-fit:contain}
+#work:checked~.stage .visual img{transform:scale(.97)}#evidence:checked~.stage .visual img{transform:scale(.94)}
+.visual figcaption{position:relative;inset:auto;background:transparent;padding:.15rem 0;max-width:none;text-align:center;font-size:.72rem;color:#263b44}
+.panel{padding:clamp(1.25rem,2.5vw,2.8rem);gap:.8rem}
+.panel h2{font-size:clamp(2.1rem,3.55vw,3.35rem);line-height:1.05;letter-spacing:-.035em;max-width:13ch}
+.panel p{max-width:35ch}.panel a{min-height:46px}
+@media(max-width:760px){
+ .mast{padding:.65rem 0;gap:.4rem}.mast nav{gap:.25rem .85rem}.hero{padding-block:1rem}
+ .hero>.eyebrow{margin-bottom:.55rem;letter-spacing:.085em;font-size:.68rem}
+ .headline{gap:.65rem}h1{font-size:clamp(1.8rem,8.25vw,3.7rem);line-height:1.02;letter-spacing:-.03em}
+ .lead{font-size:.95rem;line-height:1.4;margin:0}.exhibit{margin-top:1rem}
+ .tab{min-height:44px}.stage{grid-template-columns:minmax(0,1fr)}
+ .visual{min-height:0;aspect-ratio:auto;padding:.4rem .75rem 0}
+ .visual img{height:clamp(155px,48vw,220px);width:100%;max-height:none}
+ .visual:after{bottom:1.5rem}.visual figcaption{font-size:.65rem;line-height:1.2}
+ .panel{padding:.9rem 1.15rem 1.1rem;gap:.5rem}.panel h2{font-size:2rem;max-width:none}
+ .panel p{font-size:.93rem;line-height:1.45}.panel .eyebrow{font-size:.68rem}
+ .panel a{min-height:44px;padding:.6rem .9rem;font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){.visual img,.stage,.panel a{transition:none}.panel a:hover{transform:none}}
 </style></head><body>
-<a class="skip-link" href="#main">Skip to main content</a><div class="notice">Design study D · Bright editorial direction · Fictional demonstration</div>
+<a class="skip-link" href="#main">Skip to main content</a><div class="notice">Design study D2 · Bright editorial direction · Fictional demonstration</div>
 <header class="wrap mast"><a class="brand" href="../../index.html">DAVID H. FABRO</a><nav aria-label="Portfolio"><a href="../../work/index.html">Work</a><a href="../../demos/index.html">Demos</a><a href="../../business-intelligence/index.html">Business intelligence</a><a href="../../resume/index.html">Résumé</a></nav></header>
-<main id="main" class="wrap hero"><p class="eyebrow">Operations · Reliability · Digital transformation</p><div class="headline"><h1>Better operations. <span>Built to work.</span></h1><p class="lead">Explore how equipment, people and data come together to improve manufacturing. Pick a perspective and follow it into a working system.</p></div>
+<main id="main" class="wrap hero"><p class="eyebrow">Operations · Reliability · Digital transformation</p><div class="headline"><h1>Better operations. <span>Built to work.</span></h1><p class="lead">Explore how equipment, people and data improve manufacturing. Choose a perspective.</p></div>
 <fieldset class="exhibit"><legend>Choose a perspective</legend><input class="choice" type="radio" name="perspective" id="asset" checked aria-controls="asset-panel"><input class="choice" type="radio" name="perspective" id="work" aria-controls="work-panel"><input class="choice" type="radio" name="perspective" id="evidence" aria-controls="evidence-panel"><label class="tab" for="asset"><b>01</b> Assets</label><label class="tab" for="work"><b>02</b> Workflows</label><label class="tab" for="evidence"><b>03</b> Evidence</label>
-<div class="stage"><figure class="visual"><img src="offline-render/skid.webp" width="1000" height="760" alt="Original conceptual filtration skid with three metallic vessels, manifold, valves and control enclosure" fetchpriority="high"><figcaption>Offline C++ render · Illustrative geometry, not an equipment specification</figcaption></figure><article class="panel" id="asset-panel"><p class="eyebrow">01 / Understand</p><h2>See the system.</h2><p>Investigate equipment relationships, utility dependencies and operational consequences in the fictional Aster Works facility.</p><a href="../../work/industrial-facility/index.html#workbench">Explore Aster Works →</a></article><article class="panel" id="work-panel"><p class="eyebrow">02 / Execute</p><h2>Make a decision.</h2><p>Explore the native operational demonstrations, from inspection and maintenance to controlled work and corrective action.</p><a href="../../demos/index.html#demo-library">Open working demos →</a></article><article class="panel" id="evidence-panel"><p class="eyebrow">03 / Verify</p><h2>Trace the outcome.</h2><p>Review the fictional enterprise evidence, business measures and decision ownership in the existing executive experience.</p><a href="../../enterprise/executive/index.html">Review executive evidence →</a></article></div></fieldset>
+<div class="stage"><figure class="visual"><img src="offline-render/skid-clean.webp" width="1000" height="760" alt="Original conceptual filtration skid with three metallic vessels, manifold, valves and control enclosure" fetchpriority="high"><figcaption>Original C++ illustration · Fictional geometry</figcaption></figure><article class="panel" id="asset-panel"><p class="eyebrow">01 / Understand</p><h2>See the system.</h2><p>Explore equipment relationships and utility dependencies in fictional Aster Works.</p><a href="../../work/industrial-facility/index.html#workbench">Explore Aster Works →</a></article><article class="panel" id="work-panel"><p class="eyebrow">02 / Execute</p><h2>Make a decision.</h2><p>Explore inspection, maintenance and corrective action in working demonstrations.</p><a href="../../demos/index.html#demo-library">Open working demos →</a></article><article class="panel" id="evidence-panel"><p class="eyebrow">03 / Verify</p><h2>Trace the outcome.</h2><p>Connect decisions to fictional enterprise evidence and business measures.</p><a href="../../enterprise/executive/index.html">Review executive evidence →</a></article></div></fieldset>
 <p class="boundary">The illustration is a standalone fictional concept. Perspective changes are editorial framing, not simulated equipment states or live controls. Each destination is an independent native experience.</p></main>
 <footer class="wrap foot"><p>Development composition only · David H. Fabro</p><nav aria-label="Professional context"><a href="../../smart-factory/index.html">Smart Factory</a><a href="../../about/index.html">About</a><a href="../../index.html#contact">Contact</a></nav></footer></body></html>

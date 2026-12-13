@@ -11,7 +11,7 @@ const out=path.resolve(process.env.VISUAL_OUTPUT||path.join(root,'tmp','immersiv
 const mount='/operations-automation-portfolio/';
 const prefix='tools/immersive-experience/';
 const pages=['a','b','c','d'].map(x=>prefix+'composition-'+x+'.html');
-const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid.webp','assets/showcase/aster-hall-r2.jpg'];
+const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-clean.webp','assets/showcase/aster-hall-r2.jpg'];
 const bytes=new Map(inputs.map(p=>[p,fs.readFileSync(path.join(root,p))]));
 const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg'};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -105,7 +105,20 @@ async function main(){
      }
      await page.locator('label[for=work]').click();
      if(!await page.locator('#work-panel').isVisible())entry.issues.push('pointer perspective selection');
-     if(width!==320&&theme==='dark')await page.screenshot({path:path.join(out,'d-'+width+'-workflows.png'),animations:'disabled'});
+     entry.perspectives=[];
+     for(const [choice,panel] of [['asset','asset-panel'],['work','work-panel'],['evidence','evidence-panel']]){
+      await page.locator('label[for='+choice+']').click();
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const bounds=await page.locator('#'+panel+' a').boundingBox();
+      const image=await page.locator('.visual img').boundingBox();
+      const visual=await page.locator('.visual').boundingBox();
+      entry.perspectives.push({choice,action:bounds,image,visual});
+      if(!bounds||!await page.locator('#'+choice).isChecked()||await page.locator('.panel:visible').count()!==1)entry.issues.push('perspective state '+choice);
+      if(width!==320&&(!bounds||bounds.y<0||bounds.y+bounds.height>height+1))entry.issues.push('action below opening viewport '+choice);
+      if(!image||!visual||image.x<visual.x-1||image.y<visual.y-1||image.x+image.width>visual.x+visual.width+1||image.y+image.height>visual.y+visual.height+1)entry.issues.push('image framing '+choice);
+      if(width!==320&&theme==='light'&&choice!=='asset')await page.screenshot({path:path.join(out,'d-'+width+'-'+choice+'.png'),animations:'disabled'});
+     }
     }
    }catch(e){entry.issues.push(String(e));}
    finally{await context.close();}
