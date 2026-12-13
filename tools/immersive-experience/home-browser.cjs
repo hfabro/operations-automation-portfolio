@@ -64,7 +64,7 @@ async function run(){
     const visibleHeight=artwork?Math.max(0,Math.min(height,artwork.y+artwork.height)-Math.max(0,artwork.y)):0;
     item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0};
     if(width<=390&&(!artwork||visibleHeight<100||visibleHeight/artwork.height<.6))item.issues.push('mobile opening procedural image framing');
-    if(theme==='light')await page.screenshot({path:path.join(out,'home-'+width+'-assets.png'),animations:'disabled'});
+    await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-assets.png'),animations:'disabled'});
     for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
      await page.locator('label[for=home-'+choice+']').click();
      const panel=page.locator('#home-'+choice+'-panel');
@@ -73,13 +73,21 @@ async function run(){
      await panel.locator('.bright-product img').evaluate(i=>i.decode());
      assert.equal(await panel.locator('a').first().getAttribute('href'),href);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-     item.states.push({choice,href,decoded:true});
+     await page.evaluate(()=>window.scrollTo(0,0));
+     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     const action=choice==='assets'?panel.locator('.home-aster-action'):panel.locator('.bright-copy a');
+     const actionBox=await action.boundingBox();
+     const controlBox=await page.locator('label[for=home-'+choice+']').boundingBox();
+     const actionVisible=!!actionBox&&actionBox.y>=0&&actionBox.y+actionBox.height<=height+1;
+     const controlVisible=!!controlBox&&controlBox.y>=0&&controlBox.y+controlBox.height<=height+1;
+     item.states.push({choice,href,decoded:true,actionBox,controlBox,actionVisible,controlVisible});
+     if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
      if(process.env.AXE_CORE_PATH){
       if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
       const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(x=>({id:x.id,targets:x.nodes.map(n=>n.target)})));
       if(violations.length)item.issues.push({choice,violations});
      }
-     if((width===390||width===1440)&&theme==='light'&&choice!=='assets'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+choice+'.png'),animations:'disabled'})}
+     if((width===320||width===390||width===1440)&&choice!=='assets'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-'+choice+'.png'),animations:'disabled'})}
     }
     await page.locator('#home-assets').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-workflows').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-assets').isChecked());
     for(const choice of ['second','first']){
@@ -90,11 +98,11 @@ async function run(){
      const image=await active.boundingBox(),frame=await page.locator('.bright-gallery-frame').boundingBox();
      assert.ok(image&&frame&&image.x>=frame.x-1&&image.x+image.width<=frame.x+frame.width+1&&image.y>=frame.y-1&&image.y+image.height<=frame.y+frame.height+1);
      item.camera.push({choice,image,frame});
-     if(width!==320&&theme==='light'&&choice==='second')await page.locator('.bright-gallery figure').screenshot({path:path.join(out,'home-'+width+'-gallery.png'),animations:'disabled'});
+     if((width===390||width===1440))await page.locator('.bright-gallery figure').screenshot({path:path.join(out,'home-'+width+'-'+theme+'-gallery-'+choice+'.png'),animations:'disabled'});
     }
     await page.locator('#home-camera-first').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-camera-second').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-camera-first').isChecked());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'full page overflow');
-    if((width===390||width===1440)&&theme==='light'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-full.png'),fullPage:true,animations:'disabled'})}
+    if(width===390||width===1440){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-full.png'),fullPage:true,animations:'disabled'})}
    }catch(e){item.issues.push(String(e))}finally{item.issues.push(...errors);await page.close()}
   }
   for(const width of [390,1440]){

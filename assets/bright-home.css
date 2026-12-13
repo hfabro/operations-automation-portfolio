@@ -94,3 +94,15 @@
  .home-page .bright-stage .home-aster{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
  .bright-product img{height:145px}
 }
+
+/* Visual review: put the selected destination before its noninteractive preview on small screens.
+   Preserve the existing desktop composition, default asset view and native link behavior. */
+#home-workflows-panel .bright-copy,#home-evidence-panel .bright-copy{grid-row:2}
+#home-workflows-panel .bright-product,#home-evidence-panel .bright-product{grid-row:1}
+@media(max-width:600px){
+ #home-workflows-panel .bright-copy,#home-evidence-panel .bright-copy{grid-row:1;padding:.7rem}
+ #home-workflows-panel .bright-product,#home-evidence-panel .bright-product{grid-row:2}
+ #home-workflows-panel .bright-copy .showcase-label,#home-evidence-panel .bright-copy .showcase-label{margin:0 0 .25rem;font-size:.72rem}
+ #home-workflows-panel .bright-copy h2,#home-evidence-panel .bright-copy h2{font-size:1.45rem}
+ #home-workflows-panel .bright-copy p:not(.showcase-label),#home-evidence-panel .bright-copy p:not(.showcase-label){margin:.45rem 0 .1rem;font-size:.9rem;line-height:1.4}
+}
