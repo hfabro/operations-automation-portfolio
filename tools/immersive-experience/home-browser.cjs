@@ -39,9 +39,9 @@ async function run(){
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,scrollWidth:document.documentElement.scrollWidth,lab:window.__brightLab,resources:performance.getEntriesByType('resource').filter(x=>/skid-studio|industrial-gallery/.test(x.name)).map(x=>({name:x.name,encoded:x.encodedBodySize,transfer:x.transferSize}))}));
     item.initial=initial;
-    const approvedSpectrum={'cobalt':'#3155E7','indigo':'#172344','cyan':'#12B8D2','jade':'#00B887','azure':'#0088F0','violet':'#7955D9','ice':'#DFEEFF','lavender':'#E9E3FA','porcelain':'#FAF9F6'};
-    item.spectrum=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--spectrum-'+k).trim()])),Object.keys(approvedSpectrum));
-    assert.deepEqual(Object.fromEntries(Object.entries(item.spectrum).map(([k,v])=>[k,v.toLowerCase()])),Object.fromEntries(Object.entries(approvedSpectrum).map(([k,v])=>[k,v.toLowerCase()])));
+    const approvedAlloy={cobalt:'#2256D8',graphite:'#152B42',cyan:'#00B7D4',jade:'#00A67D',lime:'#B6DD42',metal:'#A9B9C9',slate:'#486074',glacier:'#E4EEF5',ceramic:'#F7FAFC'};
+    item.alloy=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim()])),Object.keys(approvedAlloy));
+    assert.deepEqual(Object.fromEntries(Object.entries(item.alloy).map(([k,v])=>[k,v.toLowerCase()])),Object.fromEntries(Object.entries(approvedAlloy).map(([k,v])=>[k,v.toLowerCase()])));
 
     const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
     assert.equal(await quick.count(),1);
@@ -92,12 +92,14 @@ async function run(){
      const canvas=await page.locator('.home-canvas').evaluate(el=>({palette:getComputedStyle(el).getPropertyValue('--canvas').trim(),background:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,adaptive:CSS.supports('selector(:has(*))')}));
      item.states.push({choice,href,decoded:true,actionBox,controlBox,actionVisible,controlVisible,canvas});
      if(canvas.adaptive){
-      const expected=theme==='dark'?{assets:'#223B69',workflows:'#17423E',evidence:'#383061'}:{assets:'#DFEEFF',workflows:'#DDF8F0',evidence:'#E9E3FA'};
+      const expected=theme==='dark'?{assets:'#244461',workflows:'#17423E',evidence:'#20354A'}:{assets:'#E4EEF5',workflows:'#E1F4ED',evidence:'#E4EEF5'};
       if(canvas.palette.toLowerCase()!==expected[choice].toLowerCase())item.issues.push('canvas perspective palette '+choice);
       const field=await panel.locator('.bright-product').evaluate(el=>({energy:getComputedStyle(el).getPropertyValue('--canvas-energy').trim(),wave:getComputedStyle(el).getPropertyValue('--canvas-wave').trim(),background:getComputedStyle(el,'::before').backgroundImage}));
-      const hues={assets:['#12B8D2','#0088F0'],workflows:['#00B887','#12B8D2'],evidence:['#7955D9','#3155E7']};
+      const hues={assets:['#2256D8','#00B7D4'],workflows:['#00684F','#00A67D'],evidence:['#152B42','#2256D8']};
       item.states[item.states.length-1].visualField=field;
-      if(field.energy.toLowerCase()!==hues[choice][0].toLowerCase()||field.wave.toLowerCase()!==hues[choice][1].toLowerCase()||!field.background.includes('linear-gradient'))item.issues.push('approved spectrum field '+choice);
+      const lime=await panel.locator('.bright-product').evaluate(el=>getComputedStyle(el,'::after').backgroundColor);
+      assert.equal(lime,'rgb(182, 221, 66)');
+      if(field.energy.toLowerCase()!==hues[choice][0].toLowerCase()||field.wave.toLowerCase()!==hues[choice][1].toLowerCase()||!field.background.includes('linear-gradient'))item.issues.push('approved alloy field '+choice);
      }
      if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
      if(process.env.AXE_CORE_PATH){
