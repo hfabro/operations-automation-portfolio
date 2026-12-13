@@ -1,6 +1,8 @@
 name: Bright homepage integration proof
 
 on:
+  push:
+    branches: [design/alloy-component-integration]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -14,7 +16,7 @@ concurrency:
 
 jobs:
   visual:
-    if: (github.head_ref == 'design/bright-home-integration' || github.head_ref == 'design/bright-home-mobile' || github.head_ref == 'design/bright-home-visual-review' || github.head_ref == 'design/bright-home-canvas' || github.head_ref == 'design/modern-spectrum' || github.head_ref == 'design/alloy-current') && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || ((github.head_ref == 'design/bright-home-integration' || github.head_ref == 'design/bright-home-mobile' || github.head_ref == 'design/bright-home-visual-review' || github.head_ref == 'design/bright-home-canvas' || github.head_ref == 'design/modern-spectrum' || github.head_ref == 'design/alloy-current') && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
@@ -27,6 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Prepare pinned development-only auditors
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
@@ -36,6 +39,16 @@ jobs:
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           VISUAL_OUTPUT: ${{ runner.temp }}/bright-home
         run: node tools/immersive-experience/home-browser.cjs
+      - name: Verify committed component explorer in three browser engines
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          if [ -f tools/immersive-experience/component-explorer/browser.cjs ]; then
+            for engine in chromium firefox webkit; do
+              BROWSER_ENGINE="$engine" VISUAL_OUTPUT="$RUNNER_TEMP/bright-home/component-$engine" node tools/immersive-experience/component-explorer/browser.cjs
+            done
+          fi
       - name: Retain screenshots and report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

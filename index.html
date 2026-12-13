@@ -20,6 +20,7 @@
 <script src="business-intelligence/machine-rules.js" defer></script>
 <script src="scripts/machine-preview.js?v=1" defer></script>
 <script src="scripts/showcase-gallery.js?v=20261201.3" defer></script>
+  <link rel="stylesheet" href="assets/component-explorer.css?v=20261213.1">
 </head>
 <body class="hub-page home-page showcase-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -116,6 +117,43 @@
             <p>An inspection finds a problem. See how the system records a hold and prevents a later passing inspection from silently releasing it.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="component-explorer" id="component-explorer" aria-labelledby="component-explorer-title">
+      <div class="container">
+        <header class="component-heading">
+          <div><p class="component-kicker">01 / Physical intelligence</p><h2 id="component-explorer-title">See the system.<br>Understand the work.</h2></div>
+          <p>Explore an original conceptual filtration assembly, then connect physical conditions to maintenance decisions and evidence.</p>
+        </header>
+        <fieldset class="component-views">
+          <legend>Compare component configurations</legend>
+          <input class="component-radio" type="radio" name="component-view" id="component-assembled" checked aria-controls="component-assembled-view">
+          <input class="component-radio" type="radio" name="component-view" id="component-exploded" aria-controls="component-exploded-view">
+          <label for="component-assembled">01 / Assembled</label>
+          <label for="component-exploded">02 / Exploded</label>
+          <div class="component-stage">
+            <figure id="component-assembled-view">
+              <img src="assets/showcase/component-assembled.webp" width="1100" height="680" loading="lazy" decoding="async" alt="Original fictional cylindrical filtration assembly with metallic housing, cobalt collar and visible cover">
+              <figcaption>Assembled configuration — housing and cover.</figcaption>
+            </figure>
+            <figure id="component-exploded-view">
+              <img src="assets/showcase/component-exploded.webp" width="1100" height="460" loading="lazy" decoding="async" alt="The same fictional filtration component groups separated along their common axis: housing, ribbed media, seals and cover">
+              <figcaption>Exploded configuration — housing, media, seals and cover.</figcaption>
+            </figure>
+          </div>
+        </fieldset>
+        <p class="component-boundary">Original offline C++ illustration · Fictional geometry, not an Aster Works model, manufacturing drawing or maintenance procedure.</p>
+        <div class="component-context">
+          <div><p class="component-kicker">From structure to decisions</p><h3>What evidence matters?</h3><p>The illustration introduces general reliability questions. It does not establish operating values or a failure condition.</p></div>
+          <dl class="component-details">
+            <div><dt>01 / Housing</dt><dd>Condition history and evidence of deterioration.</dd></div>
+            <div><dt>02 / Filter media</dt><dd>Performance trends compared with approved criteria.</dd></div>
+            <div><dt>03 / Seals</dt><dd>Recorded leakage observations and inspection findings.</dd></div>
+            <div><dt>04 / Cover</dt><dd>Documented inspection and work-record completeness.</dd></div>
+          </dl>
+        </div>
+        <nav class="component-destinations" aria-label="Related reliability demonstrations"><a href="demos/cmms-lifecycle/">Explore the CMMS lifecycle →</a><a href="work/repair-or-replace/#workbench">Compare repair and replacement →</a></nav>
       </div>
     </section>
 
