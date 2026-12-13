@@ -11,7 +11,7 @@ const out=path.resolve(process.env.VISUAL_OUTPUT||path.join(root,'tmp','immersiv
 const mount='/operations-automation-portfolio/';
 const prefix='tools/immersive-experience/';
 const pages=['a','b','c','d'].map(x=>prefix+'composition-'+x+'.html');
-const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-studio.webp',prefix+'offline-render/industrial-gallery.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp','assets/showcase/ladder-assurance.svg'];
+const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-studio.webp',prefix+'offline-render/industrial-gallery.webp',prefix+'offline-render/industrial-gallery-alt.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp','assets/showcase/ladder-assurance.svg'];
 const bytes=new Map(inputs.map(p=>[p,fs.readFileSync(path.join(root,p))]));
 const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -143,7 +143,23 @@ async function main(){
       entry.chapterNavigation.push({id,hash:new URL(page.url()).hash,target});
       if(new URL(page.url()).hash!=='#'+id||!target||target.y< -1||target.y>=height)entry.issues.push('chapter anchor '+id);
      }
-     const motionImage=page.locator('#chapter-facility figure img');
+     const gallery=page.locator('.gallery-viewer');
+     entry.galleryViews=[];
+     for(const [choice,img,src] of [['second','gallery-second-image','offline-render/industrial-gallery-alt.webp'],['first','gallery-first-image','offline-render/industrial-gallery.webp']]){
+      await gallery.locator('label[for=gallery-'+choice+']').click();
+      const active=page.locator('#'+img);
+      await active.evaluate(i=>i.decode());
+      const rect=await active.boundingBox(),frame=await gallery.locator('.gallery-frame').boundingBox();
+      entry.galleryViews.push({choice,source:await active.getAttribute('src'),rect,frame});
+      if(!await gallery.locator('#gallery-'+choice).isChecked()||await gallery.locator('img:visible').count()!==1||!await active.isVisible()||await active.getAttribute('src')!==src||!rect||!frame||rect.x<frame.x-1||rect.x+rect.width>frame.x+frame.width+1||rect.y<frame.y-1||rect.y+rect.height>frame.y+frame.height+1)entry.issues.push('gallery view '+choice);
+      if(choice==='second'&&width!==320&&theme==='light')await gallery.screenshot({path:path.join(out,'d-'+width+'-gallery-alternate.png'),animations:'disabled'});
+     }
+     await gallery.locator('#gallery-first').focus();
+     await page.keyboard.press('ArrowRight');
+     if(!await gallery.locator('#gallery-second').isChecked()||!await page.locator('#gallery-second-image').isVisible())entry.issues.push('gallery keyboard next');
+     await page.keyboard.press('ArrowLeft');
+     if(!await gallery.locator('#gallery-first').isChecked()||!await page.locator('#gallery-first-image').isVisible())entry.issues.push('gallery keyboard previous');
+     const motionImage=page.locator('#gallery-first-image');
      entry.reducedMotion=await motionImage.evaluate(el=>({animation:getComputedStyle(el).animationName,transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity}));
      if(entry.reducedMotion.animation!=='none'||entry.reducedMotion.transform!=='none'||entry.reducedMotion.opacity!=='1')entry.issues.push('reduced motion chapter');
      // Run a real no-preference motion probe at both common viewport widths.
