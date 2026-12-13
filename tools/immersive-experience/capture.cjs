@@ -11,7 +11,7 @@ const out=path.resolve(process.env.VISUAL_OUTPUT||path.join(root,'tmp','immersiv
 const mount='/operations-automation-portfolio/';
 const prefix='tools/immersive-experience/';
 const pages=['a','b','c','d'].map(x=>prefix+'composition-'+x+'.html');
-const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-clean.webp','assets/showcase/aster-hall-r2.jpg'];
+const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-clean.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp'];
 const bytes=new Map(inputs.map(p=>[p,fs.readFileSync(path.join(root,p))]));
 const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg'};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -61,11 +61,11 @@ async function main(){
     await page.evaluate(()=>document.fonts.ready);
     await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    entry.geometry=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,images:[...document.images].map(i=>({decoded:i.complete&&i.naturalWidth>0,width:i.naturalWidth,height:i.naturalHeight,renderedWidth:i.getBoundingClientRect().width,renderedHeight:i.getBoundingClientRect().height}))}));
+    entry.geometry=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,images:[...document.images].map(i=>({decoded:i.complete&&i.naturalWidth>0,width:i.naturalWidth,height:i.naturalHeight,renderedWidth:i.getBoundingClientRect().width,renderedHeight:i.getBoundingClientRect().height,visible:i.getClientRects().length>0}))}));
     if(entry.geometry.scrollWidth>width+1)entry.issues.push('horizontal overflow');
     if(entry.geometry.headings!==1)entry.issues.push('heading count');
     if(!entry.geometry.images.length||entry.geometry.images.some(i=>!i.decoded))entry.issues.push('image decode');
-    if(entry.geometry.images.some(i=>i.renderedWidth<1||i.renderedHeight<1))entry.issues.push('image has no rendered area');
+    if(!entry.geometry.images.some(i=>i.visible)||entry.geometry.images.some(i=>i.visible&&(i.renderedWidth<1||i.renderedHeight<1)))entry.issues.push('image has no rendered area');
     if(name==='a'&&width===1440){
      const probe=await page.locator('.scene img').evaluate(i=>{
       const r=i.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height*.35);
@@ -111,11 +111,15 @@ async function main(){
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const bounds=await page.locator('#'+panel+' a').boundingBox();
-      const image=await page.locator('.visual img').boundingBox();
-      const visual=await page.locator('.visual').boundingBox();
-      entry.perspectives.push({choice,action:bounds,image,visual});
+      const active=page.locator('#'+choice+'-visual');
+      const image=await active.locator('img').boundingBox();
+      const visual=await active.boundingBox();
+      const visualSource=await active.locator('img').getAttribute('src');
+      const expectedSources={asset:'offline-render/skid-clean.webp',work:'../../assets/showcase/maintenance.webp',evidence:'../../assets/showcase/machine.webp'};
+      entry.perspectives.push({choice,action:bounds,image,visual,visualSource});
+      if(await page.locator('.visual:visible').count()!==1||!await active.isVisible()||visualSource!==expectedSources[choice])entry.issues.push('visual perspective '+choice);
       if(!bounds||!await page.locator('#'+choice).isChecked()||await page.locator('.panel:visible').count()!==1)entry.issues.push('perspective state '+choice);
-      if(width!==320&&(!bounds||bounds.y<0||bounds.y+bounds.height>height+1))entry.issues.push('action below opening viewport '+choice);
+      if(!bounds||bounds.y<0||bounds.y+bounds.height>height+1)entry.issues.push('action below opening viewport '+choice);
       if(!image||!visual||image.x<visual.x-1||image.y<visual.y-1||image.x+image.width>visual.x+visual.width+1||image.y+image.height>visual.y+visual.height+1)entry.issues.push('image framing '+choice);
       if(width!==320&&theme==='light'&&choice!=='asset')await page.screenshot({path:path.join(out,'d-'+width+'-'+choice+'.png'),animations:'disabled'});
      }
