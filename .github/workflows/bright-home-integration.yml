@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   visual:
-    if: (github.head_ref == 'design/bright-home-integration' || github.head_ref == 'design/bright-home-mobile' || github.head_ref == 'design/bright-home-visual-review') && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.head_ref == 'design/bright-home-integration' || github.head_ref == 'design/bright-home-mobile' || github.head_ref == 'design/bright-home-visual-review' || github.head_ref == 'design/bright-home-canvas') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:

@@ -62,7 +62,12 @@ async function run(){
     }
     const artwork=await page.locator('#home-assets-panel .bright-product img').boundingBox();
     const visibleHeight=artwork?Math.max(0,Math.min(height,artwork.y+artwork.height)-Math.max(0,artwork.y)):0;
-    item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0};
+    const artworkLayout=await page.locator('#home-assets-panel .bright-product img').evaluate(i=>{
+     const r=i.getBoundingClientRect(),scale=Math.min(r.width/i.naturalWidth,r.height/i.naturalHeight);
+     return {objectFit:getComputedStyle(i).objectFit,fitWidth:i.naturalWidth*scale,fitHeight:i.naturalHeight*scale,sourceWidth:i.naturalWidth,sourceHeight:i.naturalHeight};
+    });
+    item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0,...artworkLayout};
+    if(width===1440&&artworkLayout.fitWidth<525)item.issues.push('desktop asset canvas size below target');
     if(width<=390&&(!artwork||visibleHeight<100||visibleHeight/artwork.height<.6))item.issues.push('mobile opening procedural image framing');
     await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-assets.png'),animations:'disabled'});
     for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
@@ -80,7 +85,12 @@ async function run(){
      const controlBox=await page.locator('label[for=home-'+choice+']').boundingBox();
      const actionVisible=!!actionBox&&actionBox.y>=0&&actionBox.y+actionBox.height<=height+1;
      const controlVisible=!!controlBox&&controlBox.y>=0&&controlBox.y+controlBox.height<=height+1;
-     item.states.push({choice,href,decoded:true,actionBox,controlBox,actionVisible,controlVisible});
+     const canvas=await page.locator('.home-canvas').evaluate(el=>({palette:getComputedStyle(el).getPropertyValue('--canvas').trim(),background:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,adaptive:CSS.supports('selector(:has(*))')}));
+     item.states.push({choice,href,decoded:true,actionBox,controlBox,actionVisible,controlVisible,canvas});
+     if(canvas.adaptive){
+      const expected=theme==='dark'?{assets:'#18363a',workflows:'#3b2a18',evidence:'#28273f'}:{assets:'#b8efe3',workflows:'#ffdc99',evidence:'#d8d9fb'};
+      if(canvas.palette!==expected[choice])item.issues.push('canvas perspective palette '+choice);
+     }
      if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
      if(process.env.AXE_CORE_PATH){
       if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
