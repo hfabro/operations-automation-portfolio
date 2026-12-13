@@ -11,7 +11,15 @@ async function ready(){for(let i=0;i<80;i++){if(server.exitCode!==null)throw Err
 async function run(){
  fs.mkdirSync(out,{recursive:true});
  try{
-  assert.equal(fs.readFileSync(path.join(root,'.git','HEAD'),'utf8').trim(),report.revision);
+  const gitHead=fs.readFileSync(path.join(root,'.git','HEAD'),'utf8').trim();
+  let checkedRevision=gitHead;
+  if(gitHead.startsWith('ref: ')){
+   const ref=gitHead.slice(5);
+   assert.equal(ref,'refs/heads/design/alloy-component-explorer');
+   checkedRevision=fs.readFileSync(path.join(root,'.git',ref),'utf8').trim();
+  }
+  assert.match(checkedRevision,/^[0-9a-f]{40}$/);
+  assert.equal(checkedRevision,report.revision);
   await ready();browser=await pw.chromium.launch();report.browser=browser.version();
   for(const [width,height] of [[320,844],[390,844],[720,900],[768,900],[1440,900]])for(const theme of ['light','dark']){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,colorScheme:theme,reducedMotion:'reduce',hasTouch:width<500});
@@ -38,7 +46,7 @@ async function run(){
      await section.evaluate(e=>e.scrollIntoView({block:'start'}));
      const boxes=await section.locator('.component-stage').boundingBox();
      assert.ok(boxes.y>=0&&boxes.y+boxes.height<=height+1,JSON.stringify(boxes));
-     await page.addScriptTag({path:process.env.AXE_CORE_PATH});
+     await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
      const violations=await page.evaluate(async()=> (await axe.run('#component-explorer',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
      assert.deepEqual(violations,[]);
      item.states.push({state,geometry,stage:boxes,violations});
