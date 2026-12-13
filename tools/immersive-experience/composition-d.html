@@ -102,8 +102,54 @@ h1{font-size:clamp(3rem,5.25vw,5.2rem);line-height:1.01;letter-spacing:-.035em;m
 .professional p:not(.eyebrow){color:var(--muted);max-width:42ch}.professional .chapter-links{margin-top:1rem}
 @media(max-width:760px){.journey{padding-top:2.5rem}.journey-intro,.professional{grid-template-columns:minmax(0,1fr);gap:1rem}.journey-intro{margin-bottom:1.2rem}.journey h2,.professional h2{font-size:2.6rem}.chapter,.chapter.inspection{grid-template-columns:minmax(0,1fr);gap:1.1rem;padding:1.15rem;margin-bottom:.9rem}.chapter h3{font-size:2rem;max-width:none}.chapter.inspection figure,.chapter.inspection .chapter-copy{grid-column:auto;grid-row:auto}.chapter figure img{border-width:4px;border-radius:.7rem}.chapter-links{gap:.3rem .9rem}.chapter-links a,.professional a{font-size:.9rem}}
 @media(prefers-reduced-motion:no-preference){.chapter-links .primary-link,.professional .primary-link{transition:transform .2s ease}.chapter-links .primary-link:hover,.professional .primary-link:hover{transform:translateY(-2px)}}
+
+/* D5: editorial pacing, distinct chapter compositions and optional motion. */
+.chapter-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;margin:0 0 clamp(2rem,4vw,4rem);border-block:1px solid var(--line)}
+.chapter-index a{display:flex;align-items:center;gap:.7rem;min-height:58px;text-decoration:none;font-size:clamp(.85rem,1.3vw,1.05rem);font-weight:720}
+.chapter-index a:hover{text-decoration:underline;text-underline-offset:.25em}
+.chapter-index a>span:last-child{margin-inline-start:auto}
+.index-number{font-size:.73rem;font-weight:820;color:#455963;letter-spacing:.05em}
+.chapter{position:relative;isolation:isolate;background:none!important;border-radius:0;padding:clamp(2.2rem,4vw,4rem) 0;margin:0 0 clamp(1.1rem,3vw,3rem);border-top:1px solid var(--line);gap:clamp(1.25rem,3.5vw,3rem)}
+.chapter-rule{position:absolute;inset:0 auto auto 0;height:5px;width:clamp(80px,15vw,210px);background:var(--chapter-color);transform-origin:left center}
+.chapter.facility{--chapter-color:#159b98;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+.facility .chapter-copy{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);column-gap:clamp(1.5rem,4vw,4rem);align-items:end}
+.facility .chapter-copy .eyebrow{grid-column:1/-1}
+.facility .chapter-copy h3{grid-column:1;grid-row:2/4;max-width:15ch;font-size:clamp(2.7rem,5.6vw,5.5rem)}
+.facility .chapter-copy p:not(.eyebrow){grid-column:2;grid-row:2;margin-top:0}
+.facility .chapter-links{grid-column:2;grid-row:3;margin-top:1rem}
+.facility figure{background:linear-gradient(150deg,#c1e9e5,#e4f7f2);padding:clamp(1rem,3vw,2.5rem);border-radius:clamp(1rem,2vw,1.75rem);display:grid;justify-items:center}
+.facility figure img{width:min(100%,970px);border:0;box-shadow:0 16px 42px #164f5522;border-radius:.7rem}
+.facility figcaption{width:min(100%,970px);color:#21434a}
+.chapter.inspection{--chapter-color:#d68c15;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.chapter.inspection .chapter-copy{grid-column:1;grid-row:1}
+.chapter.inspection figure{grid-column:2;grid-row:1;background:#ffdfa0;padding:clamp(1rem,2.4vw,2rem);border-radius:1.5rem;transform:none}
+.inspection figure img{border:0;box-shadow:0 12px 30px #634c3222}
+.inspection figcaption{color:#583e21}
+.chapter.inspection h3{font-size:clamp(2.5rem,4.5vw,4.5rem)}
+.chapter.business{--chapter-color:#6c69d5;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center}
+.business figure{grid-column:1;grid-row:1;background:#dedcfc;padding:clamp(1rem,2.4vw,2rem);border-radius:1.5rem}
+.business .chapter-copy{grid-column:2;grid-row:1}
+.business figure img{border:0;box-shadow:0 12px 30px #39368024}
+.business figcaption{color:#37386b}
+.business h3{font-size:clamp(2.5rem,4.4vw,4.4rem)}
+.professional{border-top:1px solid var(--line)}
+@media(max-width:760px){
+ .chapter-index{grid-template-columns:1fr;gap:0;margin-bottom:1.3rem}.chapter-index a{min-height:48px}.chapter-index a+a{border-top:1px solid var(--line)}
+ .chapter,.chapter.inspection,.chapter.business{grid-template-columns:minmax(0,1fr);padding:1.6rem 0;gap:1rem;margin-bottom:.9rem}
+ .facility .chapter-copy{display:block}.facility .chapter-copy h3,.chapter.inspection h3,.business h3{font-size:clamp(2rem,8.3vw,3rem);max-width:none}.facility .chapter-copy p:not(.eyebrow){margin-top:.65rem}
+ .chapter.inspection .chapter-copy,.chapter.inspection figure,.business .chapter-copy,.business figure{grid-column:auto;grid-row:auto}
+ .facility figure,.chapter.inspection figure,.business figure{padding:.8rem;border-radius:1rem}
+}
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%){
+ @media(prefers-reduced-motion:no-preference){
+  .chapter figure img{animation:editorial-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  .chapter-rule{animation:chapter-progress linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+ }
+}
+@keyframes editorial-arrival{from{transform:translateY(9px) scale(.985);opacity:.88}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes chapter-progress{from{transform:scaleX(.22)}to{transform:scaleX(1)}}
 </style></head><body>
-<a class="skip-link" href="#main">Skip to main content</a><div class="notice">Design study D4 · Bright editorial direction · Fictional demonstration</div>
+<a class="skip-link" href="#main">Skip to main content</a><div class="notice">Design study D5 · Bright editorial direction · Fictional demonstration</div>
 <header class="wrap mast"><a class="brand" href="../../index.html">DAVID H. FABRO</a><nav aria-label="Portfolio"><a href="../../work/index.html">Work</a><a href="../../demos/index.html">Demos</a><a href="../../business-intelligence/index.html">Business intelligence</a><a href="../../resume/index.html">Résumé</a></nav></header>
 <main id="main" class="wrap hero"><p class="eyebrow">Operations · Reliability · Digital transformation</p><div class="headline"><h1>Better operations. <span>Built to work.</span></h1><p class="lead">Explore how equipment, people and data improve manufacturing. Choose a perspective.</p></div>
 <fieldset class="exhibit"><legend>Choose a perspective</legend><input class="choice" type="radio" name="perspective" id="asset" checked aria-controls="asset-panel"><input class="choice" type="radio" name="perspective" id="work" aria-controls="work-panel"><input class="choice" type="radio" name="perspective" id="evidence" aria-controls="evidence-panel"><label class="tab" for="asset"><b>01</b> Assets</label><label class="tab" for="work"><b>02</b> Workflows</label><label class="tab" for="evidence"><b>03</b> Evidence</label>
@@ -112,9 +158,14 @@ h1{font-size:clamp(3rem,5.25vw,5.2rem);line-height:1.01;letter-spacing:-.035em;m
 <a class="journey-link" href="#journey">Continue through the portfolio ↓</a>
 <section class="journey" id="journey" aria-labelledby="journey-title">
 <div class="journey-intro"><div><p class="eyebrow">The operating system behind the operation</p><h2 id="journey-title">From the floor to the boardroom.</h2></div><p>Three ways to explore how physical operations, governed work and analytical evidence inform decisions. Each chapter opens an independent fictional experience.</p></div>
-<article class="chapter facility" id="chapter-facility" aria-labelledby="facility-title"><div class="chapter-copy"><p class="eyebrow">01 / Physical operations</p><h3 id="facility-title">See what depends on what.</h3><p>Explore the fictional filtration fabrication and qualification hall. Inspect equipment and utility relationships in the existing facility workbench.</p><div class="chapter-links"><a class="primary-link" href="../../work/industrial-facility/index.html#workbench">Explore the facility →</a><a href="../../work/index.html">Work and case studies</a></div></div><figure><img src="../../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall with utility routes and overhead crossing" decoding="async"><figcaption>Existing native 3D view · Fictional facility model, not an employer site.</figcaption></figure></article>
-<article class="chapter inspection" id="chapter-inspection" aria-labelledby="inspection-title"><div class="chapter-copy"><p class="eyebrow">02 / Governed work</p><h3 id="inspection-title">A decision is not a completed repair.</h3><p>Investigate a fictional critical ladder observation. Follow the inspection, corrective record and independent review rather than treating a recorded action as equipment release.</p><div class="chapter-links"><a class="primary-link" href="../../demos/ladder-inspection/index.html">Try ladder assurance →</a><a href="../../demos/cmms-lifecycle/index.html">Explore lifecycle control</a></div></div><figure><img src="../../assets/showcase/ladder-assurance.svg" width="880" height="440" alt="Illustrative fictional ladder assurance occurrence LAQ-FX-21: held, corrective record and notice generated, independent review pending" decoding="async"><figcaption>Existing illustrative model evidence · Not a screenshot or actual inspection.</figcaption></figure></article>
-<article class="chapter business" id="chapter-business" aria-labelledby="business-title"><div class="chapter-copy"><p class="eyebrow">03 / Decision intelligence</p><h3 id="business-title">Make the evidence inspectable.</h3><p>Review the fictional machine-intelligence replay, including operating states, vibration observations and the owned maintenance decision. Then explore the broader business context and methods.</p><div class="chapter-links"><a class="primary-link" href="../../business-intelligence/machine-intelligence.html">Inspect machine intelligence →</a><a href="../../enterprise/executive/index.html">Executive review</a><a href="../../business-intelligence/data-and-methods.html">Data and methods</a></div></div><figure><img src="../../assets/showcase/machine.webp" width="1024" height="560" alt="Existing fictional machine intelligence workspace showing operating-state intervals, vibration observations and maintenance decision" decoding="async"><figcaption>Existing fictional analytical preview · Open the native application to inspect the model.</figcaption></figure></article>
+<nav class="chapter-index" aria-label="Explore the portfolio chapters">
+<a href="#chapter-facility"><span class="index-number">01</span> Physical operations <span aria-hidden="true">↓</span></a>
+<a href="#chapter-inspection"><span class="index-number">02</span> Governed work <span aria-hidden="true">↓</span></a>
+<a href="#chapter-business"><span class="index-number">03</span> Decision intelligence <span aria-hidden="true">↓</span></a>
+</nav>
+<article class="chapter facility" id="chapter-facility" aria-labelledby="facility-title"><span class="chapter-rule" aria-hidden="true"></span><div class="chapter-copy"><p class="eyebrow">01 / Physical operations</p><h3 id="facility-title">See what depends on what.</h3><p>Explore the fictional filtration fabrication and qualification hall. Inspect equipment and utility relationships in the existing facility workbench.</p><div class="chapter-links"><a class="primary-link" href="../../work/industrial-facility/index.html#workbench">Explore the facility →</a><a href="../../work/index.html">Work and case studies</a></div></div><figure><img src="../../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall with utility routes and overhead crossing" decoding="async"><figcaption>Existing native 3D view · Fictional facility model, not an employer site.</figcaption></figure></article>
+<article class="chapter inspection" id="chapter-inspection" aria-labelledby="inspection-title"><span class="chapter-rule" aria-hidden="true"></span><div class="chapter-copy"><p class="eyebrow">02 / Governed work</p><h3 id="inspection-title">A decision is not a completed repair.</h3><p>Investigate a fictional critical ladder observation. Follow the inspection, corrective record and independent review rather than treating a recorded action as equipment release.</p><div class="chapter-links"><a class="primary-link" href="../../demos/ladder-inspection/index.html">Try ladder assurance →</a><a href="../../demos/cmms-lifecycle/index.html">Explore lifecycle control</a></div></div><figure><img src="../../assets/showcase/ladder-assurance.svg" width="880" height="440" alt="Illustrative fictional ladder assurance occurrence LAQ-FX-21: held, corrective record and notice generated, independent review pending" decoding="async"><figcaption>Existing illustrative model evidence · Not a screenshot or actual inspection.</figcaption></figure></article>
+<article class="chapter business" id="chapter-business" aria-labelledby="business-title"><span class="chapter-rule" aria-hidden="true"></span><div class="chapter-copy"><p class="eyebrow">03 / Decision intelligence</p><h3 id="business-title">Make the evidence inspectable.</h3><p>Review the fictional machine-intelligence replay, including operating states, vibration observations and the owned maintenance decision. Then explore the broader business context and methods.</p><div class="chapter-links"><a class="primary-link" href="../../business-intelligence/machine-intelligence.html">Inspect machine intelligence →</a><a href="../../enterprise/executive/index.html">Executive review</a><a href="../../business-intelligence/data-and-methods.html">Data and methods</a></div></div><figure><img src="../../assets/showcase/machine.webp" width="1024" height="560" alt="Existing fictional machine intelligence workspace showing operating-state intervals, vibration observations and maintenance decision" decoding="async"><figcaption>Existing fictional analytical preview · Open the native application to inspect the model.</figcaption></figure></article>
 </section>
 <section class="professional" id="professional" aria-labelledby="professional-title"><div><p class="eyebrow">The person behind the systems</p><h2 id="professional-title">Experience. Applied.</h2></div><div><p>Explore professional experience, education and credentials separately from the fictional demonstrations, or investigate the architecture and sequencing of a Smart Factory pilot.</p><div class="chapter-links"><a class="primary-link" href="../../resume/index.html">View résumé →</a><a href="../../about/index.html">About David Fabro</a><a href="../../smart-factory/index.html">Smart Factory</a></div></div></section>
 </main>

@@ -135,6 +135,33 @@ async function main(){
      const expectedChapters={'chapter-facility':'../../work/industrial-facility/index.html#workbench','chapter-inspection':'../../demos/ladder-inspection/index.html','chapter-business':'../../business-intelligence/machine-intelligence.html'};
      if(entry.chapters.length!==3||entry.chapters.some(x=>!x.decoded||!x.contained||x.actionHeight<43||expectedChapters[x.id]!==x.href))entry.issues.push('chapter integrity');
      if(await page.locator('#professional a').count()!==3)entry.issues.push('professional navigation');
+     entry.chapterNavigation=[];
+     for(const id of ['chapter-facility','chapter-inspection','chapter-business']){
+      await page.locator('.chapter-index a[href="#'+id+'"]').click();
+      const target=await page.locator('#'+id).boundingBox();
+      entry.chapterNavigation.push({id,hash:new URL(page.url()).hash,target});
+      if(new URL(page.url()).hash!=='#'+id||!target||target.y< -1||target.y>=height)entry.issues.push('chapter anchor '+id);
+     }
+     const motionImage=page.locator('#chapter-facility figure img');
+     entry.reducedMotion=await motionImage.evaluate(el=>({animation:getComputedStyle(el).animationName,transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity}));
+     if(entry.reducedMotion.animation!=='none'||entry.reducedMotion.transform!=='none'||entry.reducedMotion.opacity!=='1')entry.issues.push('reduced motion chapter');
+     // Run a real no-preference motion probe at both common viewport widths.
+     if(theme==='light'&&width!==320){
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      const support=await page.evaluate(()=>CSS.supports('animation-timeline','view()')&&CSS.supports('animation-range','entry 0% entry 100%'));
+      entry.motion={supported:support};
+      if(support){
+       const sample=async position=>{
+        await motionImage.evaluate((el,part)=>{const y=el.getBoundingClientRect().top+window.scrollY;window.scrollTo(0,Math.max(0,y-innerHeight*part));},position);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        return motionImage.evaluate(el=>({name:getComputedStyle(el).animationName,transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity,top:el.getBoundingClientRect().top}));
+       };
+       entry.motion.entry=await sample(.96);entry.motion.later=await sample(.18);
+       if(entry.motion.entry.name!=='editorial-arrival'||entry.motion.later.name!=='editorial-arrival'||entry.motion.entry.transform===entry.motion.later.transform||Number(entry.motion.later.opacity)<Number(entry.motion.entry.opacity))entry.issues.push('scroll motion did not progress');
+       await page.screenshot({path:path.join(out,'d-'+width+'-motion.png'),animations:'allow'});
+      }
+      await page.emulateMedia({reducedMotion:'reduce'});
+     }
      await page.evaluate(()=>window.scrollTo(0,0));
      if(width!==320&&theme==='light')await page.screenshot({path:path.join(out,'d-'+width+'-full.png'),fullPage:true,animations:'disabled'});
 
