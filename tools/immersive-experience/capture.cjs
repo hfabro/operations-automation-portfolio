@@ -22,17 +22,32 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':types[path.extname(key)],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
  res.end(bytes.get(key));
 });
+function checkedRevision(){
+ // CI checkout is detached at the integration revision. Verify the actual HEAD
+ // against the event SHA without changing Git ownership/trust configuration.
+ if(process.env.GITHUB_ACTIONS==='true'){
+  const expected=process.env.GITHUB_SHA;
+  assert.match(expected||'',/^[0-9a-f]{40}$/);
+  const actual=fs.readFileSync(path.join(root,'.git','HEAD'),'utf8').trim();
+  assert.equal(actual,expected,'checkout HEAD differs from event integration SHA');
+  return actual;
+ }
+ return cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+}
 async function main(){
  fs.mkdirSync(out,{recursive:true});
- await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
  let browser;
- const report={revision:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),scope:'isolated composition fixture; destination navigation and reference sites not tested',files:Object.fromEntries(inputs.map(k=>[k,hash(bytes.get(k))])),cases:[]};
+ const report={revision:null,scope:'isolated composition fixture; destination navigation and reference sites not tested',files:Object.fromEntries(inputs.map(k=>[k,hash(bytes.get(k))])),cases:[]};
  try{
-  browser=await pw.chromium.launch();
+  report.revision=checkedRevision();
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  browser=await pw.chromium.launch({timeout:30000});
   report.browser=browser.version();
   for(const name of ['a','b','c'])for(const [width,height] of [[320,844],[390,844],[1440,900]])for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,colorScheme:theme,reducedMotion:'reduce'});
    const page=await context.newPage();
+   page.setDefaultTimeout(10000);
+   page.setDefaultNavigationTimeout(15000);
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url());});
@@ -58,10 +73,13 @@ async function main(){
    }catch(e){entry.issues.push(String(e));}
    finally{await context.close();}
   }
- }finally{
-  if(browser)await browser.close();
-  await new Promise(resolve=>server.close(resolve));
-  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
+ }catch(e){report.fatal=String(e);throw e;}
+ finally{
+  try{if(browser)await browser.close();}
+  finally{
+   try{if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}
+   finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');}
+  }
  }
  const failures=report.cases.filter(c=>c.issues.length||c.errors.length);
  console.log(JSON.stringify({revision:report.revision,browser:report.browser,cases:report.cases.length,failures}));
