@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="assets/polish.css?v=20261203.4">
 <link rel="stylesheet" href="assets/showcase.css?v=20261203.4">
 <link rel="stylesheet" href="assets/home.css?v=20261205.1">
+<link rel="stylesheet" href="assets/bright-home.css?v=20261213.1">
 <script src="business-intelligence/machine-samples.js" defer></script>
 <script src="business-intelligence/machine-rules.js" defer></script>
 <script src="scripts/machine-preview.js?v=1" defer></script>
@@ -49,8 +50,17 @@
             <a href="#contact">Contact</a>
           </nav>
         </div>
-        <a class="home-aster" href="work/industrial-facility/#workbench">
-          <img src="assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" fetchpriority="high" decoding="async">
+        <fieldset class="bright-exhibit" id="explore-perspectives">
+          <legend>Explore the portfolio</legend>
+          <input class="bright-radio" type="radio" name="home-perspective" id="home-assets" checked aria-controls="home-assets-panel">
+          <input class="bright-radio" type="radio" name="home-perspective" id="home-workflows" aria-controls="home-workflows-panel">
+          <input class="bright-radio" type="radio" name="home-perspective" id="home-evidence" aria-controls="home-evidence-panel">
+          <label for="home-assets">01 Assets</label><label for="home-workflows">02 Workflows</label><label for="home-evidence">03 Evidence</label>
+          <div class="bright-stage">
+            <article class="bright-panel" id="home-assets-panel">
+              <figure class="bright-product"><img src="assets/showcase/skid-studio.webp" width="1000" height="760" alt="Original conceptual filtration skid with stainless vessels and instrumentation" fetchpriority="high" decoding="async"><figcaption>Original C++ illustration · Fictional geometry</figcaption></figure>
+              <a class="home-aster" href="work/industrial-facility/#workbench">
+          <img src="assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" loading="lazy" decoding="async">
           <div>
             <p class="showcase-label">Fictional facility model</p>
             <h2>Aster Works</h2>
@@ -58,6 +68,18 @@
             <span class="home-aster-action">Open the facility explorer</span>
           </div>
         </a>
+            </article>
+            <article class="bright-panel" id="home-workflows-panel">
+              <figure class="bright-product"><img src="assets/showcase/maintenance.webp?v=20261201.2" width="856" height="428" alt="Existing fictional CMMS lifecycle preview, showing corrective work and a recorded disposition" loading="lazy" decoding="async"><figcaption>Existing fictional application preview</figcaption></figure>
+              <div class="bright-copy"><p class="showcase-label">Governed work</p><h2>Make a decision.</h2><p>Explore inspection, maintenance and corrective action in working demonstrations.</p><a href="demos/#demo-library">Open working demos →</a></div>
+            </article>
+            <article class="bright-panel" id="home-evidence-panel">
+              <figure class="bright-product"><img src="assets/showcase/machine.webp" width="1024" height="560" alt="Existing fictional machine-intelligence preview with operating states, vibration observations and a maintenance decision" loading="lazy" decoding="async"><figcaption>Existing fictional analytical preview</figcaption></figure>
+              <div class="bright-copy"><p class="showcase-label">Decision intelligence</p><h2>Trace the outcome.</h2><p>Inspect fictional business measures, ownership and supporting evidence.</p><a href="enterprise/executive/">Review executive evidence →</a></div>
+            </article>
+          </div>
+          <p class="bright-boundary">Independent fictional experiences. The illustrations do not represent live equipment or controls.</p>
+        </fieldset>
       </div>
     </section>
 
@@ -93,6 +115,13 @@
             <p>An inspection finds a problem. See how the system records a hold and prevents a later passing inspection from silently releasing it.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="bright-gallery" id="industrial-illustration" aria-labelledby="industrial-illustration-title">
+      <div class="container bright-gallery-layout">
+        <div><p class="showcase-label">Original visual engineering</p><h2 id="industrial-illustration-title">Explore the illustration.</h2><p>Two views of the same independently fictional industrial exhibition. Offline C++ rendering, consistent geometry and materials; no real-time rendering required.</p><a class="showcase-link" href="work/industrial-facility/#workbench">Inspect the authoritative fictional facility model</a></div>
+        <figure><fieldset class="bright-camera"><legend>Choose a camera angle</legend><input class="bright-radio" type="radio" name="home-camera" id="home-camera-first" checked aria-controls="home-gallery-first"><input class="bright-radio" type="radio" name="home-camera" id="home-camera-second" aria-controls="home-gallery-second"><label for="home-camera-first">01 Right angle</label><label for="home-camera-second">02 Left angle</label><div class="bright-gallery-frame"><img id="home-gallery-first" src="assets/showcase/industrial-gallery.webp" width="1100" height="760" alt="Conceptual industrial exhibition cutaway with vessels, stations and a turquoise walkway, right camera angle" loading="lazy" decoding="async"><img id="home-gallery-second" src="assets/showcase/industrial-gallery-alt.webp" width="1100" height="760" alt="The same conceptual industrial exhibition from the left camera angle" loading="lazy" decoding="async"></div></fieldset><figcaption>Original procedural editorial illustration · Not Aster Works geometry, actual equipment or a facility layout.</figcaption></figure>
       </div>
     </section>
 
