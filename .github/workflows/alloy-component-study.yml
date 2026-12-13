@@ -1,0 +1,46 @@
+name: Alloy component offline rendering study
+on:
+  push:
+    branches: [design/alloy-component-study]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Build isolated CPU study
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/component-build" "$RUNNER_TEMP/component-evidence"
+          b="$RUNNER_TEMP/component-build"
+          e="$RUNNER_TEMP/component-evidence"
+          root=tools/immersive-experience/offline-render
+          python "$root/build_component.py" "$root" "$b/component.cpp"
+          g++ -std=c++17 -O3 -pthread -Wall -Wextra -Werror "$b/component.cpp" -o "$b/component"
+          { g++ --version; python --version; git rev-parse HEAD; sha256sum "$b/component.cpp"; } > "$e/environment.txt"
+          python -m pip install --disable-pip-version-check --target "$b/deps" --no-deps Pillow==12.3.0
+          export PYTHONPATH="$b/deps"
+          python -c 'from PIL import __version__, features; print(__version__, features.version("webp"))' >> "$e/environment.txt"
+          for view in 0 1; do
+            "$b/component" 320 200 4 "$b/check-$view.pam" "$view" >> "$e/environment.txt"
+            "$b/component" 320 200 4 "$b/repeat-$view.pam" "$view" >> "$e/environment.txt"
+            cmp "$b/check-$view.pam" "$b/repeat-$view.pam"
+            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$view.txt" "$b/component" 1100 680 24 "$b/view-$view.pam" "$view" >> "$e/environment.txt"
+            python "$root/encode.py" "$b/view-$view.pam" "$e/component-$view.webp"
+            sha256sum "$e/component-$view.webp" >> "$e/environment.txt"
+          done
+          python "$root/component_preview.py" "$e"
+      - name: Retain study outputs outside public site tree
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alloy-component-study
+          path: ${{ runner.temp }}/component-evidence/
+          retention-days: 7
+          if-no-files-found: warn
