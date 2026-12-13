@@ -11,7 +11,7 @@ const out=path.resolve(process.env.VISUAL_OUTPUT||path.join(root,'tmp','immersiv
 const mount='/operations-automation-portfolio/';
 const prefix='tools/immersive-experience/';
 const pages=['a','b','c','d'].map(x=>prefix+'composition-'+x+'.html');
-const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-clean.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp','assets/showcase/ladder-assurance.svg'];
+const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid-studio.webp',prefix+'offline-render/industrial-gallery.webp','assets/showcase/aster-hall-r2.jpg','assets/showcase/maintenance.webp','assets/showcase/machine.webp','assets/showcase/ladder-assurance.svg'];
 const bytes=new Map(inputs.map(p=>[p,fs.readFileSync(path.join(root,p))]));
 const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -115,7 +115,7 @@ async function main(){
       const image=await active.locator('img').boundingBox();
       const visual=await active.boundingBox();
       const visualSource=await active.locator('img').getAttribute('src');
-      const expectedSources={asset:'offline-render/skid-clean.webp',work:'../../assets/showcase/maintenance.webp',evidence:'../../assets/showcase/machine.webp'};
+      const expectedSources={asset:'offline-render/skid-studio.webp',work:'../../assets/showcase/maintenance.webp',evidence:'../../assets/showcase/machine.webp'};
       entry.perspectives.push({choice,action:bounds,image,visual,visualSource});
       if(await page.locator('.visual:visible').count()!==1||!await active.isVisible()||visualSource!==expectedSources[choice])entry.issues.push('visual perspective '+choice);
       if(!bounds||!await page.locator('#'+choice).isChecked()||await page.locator('.panel:visible').count()!==1)entry.issues.push('perspective state '+choice);
@@ -130,10 +130,11 @@ async function main(){
      entry.chapters=await page.evaluate(()=>[...document.querySelectorAll('.journey .chapter')].map(el=>{
       const r=el.getBoundingClientRect(),img=el.querySelector('img'),i=img.getBoundingClientRect();
       const a=el.querySelector('.primary-link'),ab=a.getBoundingClientRect();
-      return {id:el.id,heading:el.querySelector('h3').textContent,href:a.getAttribute('href'),decoded:img.complete&&img.naturalWidth>0,contained:r.left>=-1&&r.right<=innerWidth+1&&i.left>=r.left-1&&i.right<=r.right+1,actionHeight:ab.height};
+      return {id:el.id,heading:el.querySelector('h3').textContent,href:a.getAttribute('href'),source:img.getAttribute('src'),decoded:img.complete&&img.naturalWidth>0,contained:r.left>=-1&&r.right<=innerWidth+1&&i.left>=r.left-1&&i.right<=r.right+1,actionHeight:ab.height};
      }));
      const expectedChapters={'chapter-facility':'../../work/industrial-facility/index.html#workbench','chapter-inspection':'../../demos/ladder-inspection/index.html','chapter-business':'../../business-intelligence/machine-intelligence.html'};
      if(entry.chapters.length!==3||entry.chapters.some(x=>!x.decoded||!x.contained||x.actionHeight<43||expectedChapters[x.id]!==x.href))entry.issues.push('chapter integrity');
+     if(entry.chapters.find(x=>x.id==='chapter-facility')?.source!=='offline-render/industrial-gallery.webp')entry.issues.push('facility editorial asset identity');
      if(await page.locator('#professional a').count()!==3)entry.issues.push('professional navigation');
      entry.chapterNavigation=[];
      for(const id of ['chapter-facility','chapter-inspection','chapter-business']){
