@@ -10,8 +10,8 @@ const root=path.resolve(__dirname,'../..');
 const out=path.resolve(process.env.VISUAL_OUTPUT||path.join(root,'tmp','immersive-visual'));
 const mount='/operations-automation-portfolio/';
 const prefix='tools/immersive-experience/';
-const pages=['a','b','c'].map(x=>prefix+'composition-'+x+'.html');
-const inputs=[...pages,prefix+'offline-render/pump.webp','assets/showcase/aster-hall-r2.jpg'];
+const pages=['a','b','c','d'].map(x=>prefix+'composition-'+x+'.html');
+const inputs=[...pages,prefix+'offline-render/pump.webp',prefix+'offline-render/skid.webp','assets/showcase/aster-hall-r2.jpg'];
 const bytes=new Map(inputs.map(p=>[p,fs.readFileSync(path.join(root,p))]));
 const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg'};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -44,7 +44,7 @@ async function main(){
   browser=await pw.chromium.launch({timeout:30000});
   report.browser=browser.version();
   let aDesktopLightProbe=null;
-  for(const name of ['a','b','c'])for(const [width,height] of [[320,844],[390,844],[1440,900]])for(const theme of ['light','dark']){
+  for(const name of ['a','b','c','d'])for(const [width,height] of [[320,844],[390,844],[1440,900]])for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,colorScheme:theme,reducedMotion:'reduce'});
    const page=await context.newPage();
    page.setDefaultTimeout(10000);
@@ -96,6 +96,16 @@ async function main(){
     else{
      await page.keyboard.press('Enter');
      if(new URL(page.url()).hash!=='#main')entry.issues.push('skip link does not reach main');
+    }
+    if(name==='d'){
+     await page.locator('#asset').focus();
+     for(const [choice,panel] of [['work','work-panel'],['evidence','evidence-panel'],['asset','asset-panel']]){
+      await page.keyboard.press('ArrowRight');
+      if(!await page.locator('#'+choice).isChecked()||!await page.locator('#'+panel).isVisible()||await page.locator('.panel:visible').count()!==1)entry.issues.push('keyboard perspective '+choice);
+     }
+     await page.locator('label[for=work]').click();
+     if(!await page.locator('#work-panel').isVisible())entry.issues.push('pointer perspective selection');
+     if(width!==320&&theme==='dark')await page.screenshot({path:path.join(out,'d-'+width+'-workflows.png'),animations:'disabled'});
     }
    }catch(e){entry.issues.push(String(e));}
    finally{await context.close();}

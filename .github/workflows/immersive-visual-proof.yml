@@ -2,7 +2,7 @@ name: Immersive composition visual proof
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, design/immersive-experience]
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   visual:
-    if: github.head_ref == 'design/immersive-experience' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.head_ref == 'design/immersive-experience' && github.base_ref == 'main' || github.head_ref == 'design/filtration-skid-study' && github.base_ref == 'design/immersive-experience') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 8
     container:
