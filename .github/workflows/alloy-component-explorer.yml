@@ -1,0 +1,46 @@
+name: Alloy component explorer visual study
+on:
+  push:
+    branches: [design/alloy-component-explorer]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Reuse verified original component renders
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: alloy-component-study
+          run-id: 49175820283
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/component-source
+      - name: Prepare pinned development-only auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Stage exact original images and scoped explorer in disposable checkout
+        run: node tools/immersive-experience/component-explorer/stage.cjs "$RUNNER_TEMP/component-source"
+      - name: Verify staged homepage explorer
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          VISUAL_OUTPUT: ${{ runner.temp }}/component-explorer
+        run: node tools/immersive-experience/component-explorer/browser.cjs
+      - name: Retain actual visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alloy-component-explorer-visuals
+          path: ${{ runner.temp }}/component-explorer/
+          retention-days: 7
+          if-no-files-found: warn
