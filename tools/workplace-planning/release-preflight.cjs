@@ -7,8 +7,8 @@ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const expected=[".github/workflows/validate.yml","tools/workplace-planning/FRAME-RECOVERY-STUDY.md","tools/workplace-planning/browser.cjs","tools/workplace-planning/editor-browser.cjs","tools/workplace-planning/frame-recovery-browser.cjs","tools/workplace-planning/renovation-browser.cjs","tools/workplace-planning/scene.js","tools/workplace-planning/walkthrough-browser.cjs","work/workplace-planning/editor.js","work/workplace-planning/scene.bundle.js","work/workplace-planning/studio.html","work/workplace-planning/studio.js"];
 const origin='https://hfabro.github.io/operations-automation-portfolio/';
 const api=async suffix=>{
- const response=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio/'+suffix,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});
- assert.equal(response.status,200,suffix);return response.json();
+ const response=await fetch('https://api.github.com/repos/hfabro/operations-automation-portfolio'+(suffix?'/'+suffix:''),{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(30000)});
+ assert.equal(response.status,200,suffix||'repository metadata');return response.json();
 };
 async function deployment(){
  const [repo,main,pages]=await Promise.all([api(''),api('branches/main'),api('pages/builds/latest')]);

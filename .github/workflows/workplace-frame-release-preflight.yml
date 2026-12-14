@@ -27,7 +27,7 @@ jobs:
       - name: Verify fetched graph and pinned canonical renderer
         working-directory: integration
         run: |
-          set -eu
+          set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = "1443678560"
           test "$(git -C ../audit rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "95584bc79c987d80b1144849be9204a24fcaa61c"
@@ -44,7 +44,7 @@ jobs:
       - name: Rehearse normal first-parent revert in disposable checkout
         working-directory: integration
         run: |
-          set -eu
+          set -euo pipefail
           test -z "$(git status --porcelain)"
           git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "95584bc79c987d80b1144849be9204a24fcaa61c"
           restored="$(git write-tree)"
