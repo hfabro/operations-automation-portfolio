@@ -119,9 +119,14 @@ async function run(){
      assert.ok(await page.locator('#home-camera-'+choice).isChecked());
      const image=await active.boundingBox(),frame=await page.locator('.bright-gallery-frame').boundingBox();
      assert.ok(image&&frame&&image.x>=frame.x-1&&image.x+image.width<=frame.x+frame.width+1&&image.y>=frame.y-1&&image.y+image.height<=frame.y+frame.height+1);
-     item.camera.push({choice,image,frame});
+     const control=await page.locator('label[for=home-camera-'+choice+']').boundingBox();
+     assert.ok(control&&control.height>=44&&control.width>=44,'camera target');
+     if(width===1440)assert.ok(image.width>=860,JSON.stringify({width,theme,choice,image,minimum:860}));
+     if(width===390)assert.ok(image.width>=330,JSON.stringify({width,theme,choice,image,minimum:330}));
+     item.camera.push({choice,image,frame,control});
      if((width===390||width===1440))await page.locator('.bright-gallery figure').screenshot({path:path.join(out,'home-'+width+'-'+theme+'-gallery-'+choice+'.png'),animations:'disabled'});
     }
+    if(width===390||width===1440){await page.locator('.bright-gallery').evaluate(el=>el.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-gallery-editorial.png'),animations:'disabled'})}
     await page.locator('#home-camera-first').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-camera-second').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-camera-first').isChecked());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'full page overflow');
     if(width===390||width===1440){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-full.png'),fullPage:true,animations:'disabled'})}
