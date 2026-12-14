@@ -2,7 +2,7 @@
 
 ## Start here
 
-For release status, evidence, recovery references and maintenance scope, see the [current state](tools/redesign/STATE.md). For the active creative modernization, read the [creative scope and acceptance contract](tools/immersive-experience/CONTRACT.md), [authoritative Alloy & Current palette](tools/immersive-experience/ALLOY-CURRENT.md) and [creative initiative state](tools/immersive-experience/STATE.md). These distinguish approved direction and draft work from deployed behavior.
+For release status, evidence, recovery references and maintenance scope, see the [current state](tools/redesign/STATE.md). For the accepted creative direction and its historical modernization, read the [creative scope and acceptance contract](tools/immersive-experience/CONTRACT.md), [authoritative Alloy & Current palette](tools/immersive-experience/ALLOY-CURRENT.md) and [creative initiative state](tools/immersive-experience/STATE.md). These distinguish approved direction and draft work from deployed behavior.
 
 The portfolio is a working, browser-only presentation. Company scenarios use fictional records; historical public-data research has its own attribution and measurement boundaries. The connected workflows, financial rules and evidence checks execute in HTML, CSS and JavaScript.
 
