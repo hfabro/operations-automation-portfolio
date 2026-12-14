@@ -21,6 +21,8 @@ async function run(){
   assert.match(checkedRevision,/^[0-9a-f]{40}$/);
   assert.equal(checkedRevision,report.revision);
   const expectedAssets={'component-assembled.webp':'3aca23017c9c631c3bde647810ca4480a67be57f690373e9f7cb87fd489ad0f2','component-exploded.webp':'2a9c4046d82a404a3765f9371f2da7882b3f14a66669de270ca29eb8cd4c9739'};
+  const motionHashes=["9564eae78481c379a4b0e2dda10d016fac98bc1d692a2423fdbfddadb1147f90","f1899806f00d5a59849a06c90eec956cd73cedaee5676394f643f062488f41ee","df1dac8b017a8b66f6f286d5dda6eba624187345b300a99688616c978652af78","95cdb67ff24dbc7eb2a60871f41bb1bf90465d53c1b699177e3236799551432a","ebfb6bcd6c567c03d23dada4b2af1a3eefd8d928ea534021d4b5f1836ccaa6a4","d991e1afb8e92601ad160c8d56b37b01e2523a13ad2c29e16bd1911ffbf9debc","29f816c6fd51ef83f4fb264d4c838ed13c133e909d5f2151685a69b03d8d78ec","26514c4f83a0f4da35e39e23c030e774e07c788f231108f3a8426797b800bf3a","4f46c5dea74679daf0ba404786e5fdcbf363c3a943d3de9e42af9d47f4fcbb53"];
+  motionHashes.forEach((hash,i)=>expectedAssets['component-motion/motion-0'+i+'.webp']=hash);
   report.assets={};
   for(const [name,expected] of Object.entries(expectedAssets)){
    const bytes=fs.readFileSync(path.join(root,'assets/showcase',name)),actual=createHash('sha256').update(bytes).digest('hex');
@@ -38,6 +40,8 @@ async function run(){
     assert.equal(await nav.getByRole('link',{name:'Explore the CMMS lifecycle →'}).getAttribute('href'),'demos/cmms-lifecycle/');
     assert.equal(await nav.getByRole('link',{name:'Compare repair and replacement →'}).getAttribute('href'),'work/repair-or-replace/#workbench');
     const initial=await page.evaluate(()=>Object.entries(sessionStorage));
+    assert.equal(await section.locator('#component-motion-controls').isVisible(),false);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>x.name.includes('/component-motion/')).length),0);
     for(const state of ['assembled','exploded']){
      const label=section.locator('label[for=component-'+state+']');
      assert.ok((await label.boundingBox()).height>=44);
@@ -118,14 +122,66 @@ async function run(){
      assert.equal(await section.locator('.component-evidence-detail[open]').count(),0);
     }
 
+    const motion=section.locator('#component-motion-position'),motionStatus=section.locator('#component-motion-status');
+    await section.locator('label[for=component-motion]').click();
+    await page.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 1 of 9 is displayed.');
+    assert.ok(await section.locator('#component-motion-view').isVisible());
+    assert.equal(await section.locator('#component-assembled-view').isVisible(),false);
+    assert.equal(await section.locator('#component-exploded-view').isVisible(),false);
+    assert.ok(await section.locator('#component-motion-controls').isVisible());
+    item.motionGeometry=[];
+    for(let n=0;n<9;n++){
+     await motion.evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}))},n);
+     await page.waitForFunction(n=>document.querySelector('#component-motion-status').textContent==='View '+(n+1)+' of 9 is displayed.'&&document.querySelector('#component-motion-subject img')?.naturalWidth===900,n);
+     const g=await section.locator('#component-motion-subject').evaluate(el=>{
+      const a=el.getBoundingClientRect(),img=el.querySelector('img'),b=img.getBoundingClientRect(),k=Math.min(b.width/img.naturalWidth,b.height/img.naturalHeight);
+      return {subject:{left:a.left,right:a.right,top:a.top,bottom:a.bottom,width:a.width,height:a.height},image:{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height},fitWidth:img.naturalWidth*k,fitHeight:img.naturalHeight*k,objectFit:getComputedStyle(img).objectFit};
+     });
+     assert.ok(g.objectFit==='contain'&&g.image.left>=g.subject.left-1&&g.image.right<=g.subject.right+1&&g.image.top>=g.subject.top-1&&g.image.bottom<=g.subject.bottom+1,JSON.stringify({n,width,theme,g}));
+     assert.ok(g.fitWidth>=Math.min(width*.60,400)&&g.fitHeight<=g.subject.height+1,JSON.stringify({n,width,theme,g}));
+     item.motionGeometry.push(g);
+    }
+    assert.ok(await section.locator('#component-motion-next').isDisabled());
+    await motion.focus();await page.keyboard.press('Home');
+    await page.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 1 of 9 is displayed.');
+    await section.locator('#component-motion-next').click();
+    await page.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 2 of 9 is displayed.');
+    const motionViolations=await page.evaluate(async()=> (await axe.run('#component-explorer',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
+    assert.deepEqual(motionViolations,[]);
+    await section.evaluate(el=>el.scrollIntoView({block:'start'}));
+    const opening=await section.evaluate(el=>{const box=s=>{const r=el.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}};return {stage:box('.component-stage'),range:box('#component-motion-position'),buttons:box('.component-motion-actions'),viewport:innerHeight,headerBottom:Math.max(0,...['.site-header','.home-contents'].flatMap(s=>[...document.querySelectorAll(s)].filter(n=>getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom)))}});
+    assert.ok(opening.range.top>=opening.headerBottom-1&&opening.buttons.bottom<=opening.viewport+1&&opening.stage.top>=opening.buttons.bottom-1&&opening.stage.bottom<=opening.viewport+1,JSON.stringify({width,theme,opening}));
+    item.motion={states:9,violations:motionViolations,opening};
+    if((width===390||width===1440)&&engine==='chromium'){
+     await motion.evaluate(el=>{el.value='4';el.dispatchEvent(new Event('input',{bubbles:true}))});
+     await page.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 5 of 9 is displayed.');
+     await section.evaluate(el=>el.scrollIntoView({block:'start'}));
+     const file='motion-integrated-'+width+'-'+theme+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled'});capture(file);
+    }
+    await section.locator('label[for=component-assembled]').click();
+    assert.ok(await section.locator('#component-assembled-view').isVisible());
+    assert.equal(await section.locator('#component-motion-controls').isVisible(),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(await page.evaluate(()=>Object.entries(sessionStorage)),initial);
     assert.deepEqual(errors,[]);
    }finally{await page.close()}
   }
+  const failure=await browser.newPage({viewport:{width:390,height:844}});
+  try{
+   await failure.route('**/component-motion/motion-00.webp',route=>route.abort());
+   await failure.goto(url);await failure.locator('label[for=component-motion]').click();
+   await failure.waitForFunction(()=>document.querySelector('#component-motion-status').textContent.includes('could not load'));
+   await failure.unroute('**/component-motion/motion-00.webp');await failure.locator('#component-motion-retry').click();
+   await failure.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 1 of 9 is displayed.');
+   await failure.route('**/component-motion/motion-05.webp',async route=>{await new Promise(r=>setTimeout(r,250));await route.continue()});
+   await failure.locator('#component-motion-position').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));el.value='6';el.dispatchEvent(new Event('input',{bubbles:true}))});
+   await failure.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 7 of 9 is displayed.');
+   await failure.waitForTimeout(350);assert.equal(await failure.locator('#component-motion-status').innerText(),'View 7 of 9 is displayed.');
+   report.motionRecovery=true;report.motionLatestWins=true;
+  }finally{await failure.close()}
   const plain=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
-  try{await plain.goto(url);await plain.locator('label[for=component-exploded]').click();assert.ok(await plain.locator('#component-exploded-view').isVisible());assert.ok(await plain.locator('#component-explorer a[href="demos/cmms-lifecycle/"]').isVisible());const lens=plain.locator('[data-component-evidence="media"]');await lens.locator('summary').click();assert.ok(await lens.locator('.component-evidence-panel').isVisible());assert.equal(await lens.evaluate(el=>el.open),true);report.noScript=true;report.noScriptEvidence=true}finally{await plain.close()}
-  if(engine==='chromium')assert.equal(report.evidenceCaptures?.length,8,'Expected eight desktop/mobile light/dark detail and normal viewport renders');
+  try{await plain.goto(url);await plain.locator('label[for=component-exploded]').click();assert.ok(await plain.locator('#component-exploded-view').isVisible());assert.ok(await plain.locator('#component-explorer a[href="demos/cmms-lifecycle/"]').isVisible());const lens=plain.locator('[data-component-evidence="media"]');await lens.locator('summary').click();assert.ok(await lens.locator('.component-evidence-panel').isVisible());assert.equal(await lens.evaluate(el=>el.open),true);assert.equal(await plain.locator('label[for=component-motion]').isVisible(),false);report.noScript=true;report.noScriptEvidence=true}finally{await plain.close()}
+  if(engine==='chromium')assert.equal(report.evidenceCaptures?.length,12,'Expected eight evidence and four integrated motion renders');
   report.passed=true;
  }finally{if(browser)await browser.close();server.kill();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n')}
 }
