@@ -24,6 +24,9 @@ jobs:
           BRAND_AUDIT_OUTPUT: ${{ runner.temp }}/alloy-shared-brand
         run: |
           set -eu
+          for source in tools/design-system/brand.mjs tools/design-system/alloy-projection-audit.mjs tools/design-system/verify.cjs tools/build-system-pages.mjs tools/build-bi-pages.mjs tools/aster-enterprise/build.mjs; do
+            node --check "$source"
+          done
           node tools/design-system/alloy-projection-audit.mjs --before
           node tools/design-system/brand.mjs
           node tools/build-system-pages.mjs

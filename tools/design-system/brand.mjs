@@ -81,7 +81,7 @@ function projectPage(root, path, check) {
     if ((original.match(themeTag) || []).length === 1 && /<meta name="theme-color"[^>]*>\s*<script src="[^"]*scripts\/theme\.js/.test(original)) {
       next = original.replace(themeTag, themeMeta(root));
     } else {
-      next = original.replace(themeTag, '').replace(/<script src="[^"]*scripts\/theme\.js/, themeMeta(root) + '    next = original.replace(themeTag, '').replace(/<script src="[^"]*scripts\/theme\.js/, themeMeta(root) + '$&');');
+      next = original.replace(themeTag, '').replace(/<script src="[^"]*scripts\/theme\.js/, match => themeMeta(root) + match);
     }
   }
   next = brandStyleRefs(next);
