@@ -105,7 +105,7 @@ async function verifyRenovation(browser, url, audit, output) {
         assert.notEqual(revised.source.proposalFingerprint, baseline.source.proposalFingerprint);
         assert.equal(revised.source.scenario.growth, baseline.source.scenario.growth + 1);
       }
-      assert.ok(!requests.some(request => request.endsWith('/scene.bundle.js')), 'Renovation is usable without loading WebGL.');
+      assert.ok(!requests.some(request => new URL(request).pathname.endsWith('/scene.bundle.js')), 'Renovation is usable without loading WebGL.');
       assert.ok(requests.every(request => request.startsWith(new URL(url).origin)));
       assert.deepEqual(errors, []);
       assert.deepEqual(await page.evaluate(keys => [keys.map(key => localStorage.getItem(key)), Object.keys(sessionStorage)], journalKeys),

@@ -43,7 +43,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     assert.equal(await walk.isVisible(), true);
     await page.locator('#layout-exchange > summary').tap();
     const original = await download();
-    assert.equal(incoming.some(path => path.endsWith('/scene.bundle.js')), false);
+    assert.equal(incoming.some(path => new URL(path).pathname.endsWith('/scene.bundle.js')), false);
     await get('move-mode').tap();
     await walk.tap();
     await page.waitForFunction(() => document.querySelector('#view-3d').textContent !== 'Cancel 3D');

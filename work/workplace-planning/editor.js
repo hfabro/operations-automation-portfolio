@@ -543,7 +543,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     get('scene-status').hidden = false;
     get('scene-status').textContent = 'Loading the 3D floor.';
     try {
-      const { createOfficeScene } = await import('./scene.bundle.js');
+      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.frame1');
       if (attempt !== generation) return;
       scene = createOfficeScene(get('spatial-canvas'),
         () => leaveScene('3D graphics context was lost. Continue in Plan or choose 3D to reconnect.'));

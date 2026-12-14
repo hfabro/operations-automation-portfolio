@@ -35,7 +35,7 @@ export function createOfficeScene(host, onLoss) {
   let topologyKey, focused, architectureBuilds = 0;
   const pickIds = new Map();
   const primaryPart = new Map();
-  let wallMode, visible = true, stopped = false;
+  let wallMode, dirty = true, stopped = false;
   const labels = [];
   let yaw = angle, pitch = tilt, zoom = 1;
   let first = true;
@@ -275,8 +275,26 @@ export function createOfficeScene(host, onLoss) {
     }
   }
 
+  // Intersection notifications are wake-ups, not the authoritative visibility
+  // state: fast scrolling can leave a delivered entry stale after re-entry.
+  // This host is in the document's normal layout, not a virtualized scrollport.
+  function hostInView() {
+    const rect = host.getBoundingClientRect();
+    const viewport = document.documentElement;
+    return host.isConnected && rect.width > 0 && rect.height > 0 &&
+      rect.right > 0 && rect.bottom > 0 &&
+      rect.left < viewport.clientWidth && rect.top < viewport.clientHeight;
+  }
+
+  function schedulePaint() {
+    if (!stopped && dirty && !raf && !document.hidden && hostInView()) {
+      raf = requestAnimationFrame(paint);
+    }
+  }
+
   function requestPaint() {
-    if (!stopped && !raf && visible && !document.hidden) raf = requestAnimationFrame(paint);
+    dirty = true;
+    schedulePaint();
   }
 
   function updateCamera() {
@@ -317,7 +335,8 @@ export function createOfficeScene(host, onLoss) {
   function paint() {
     raf = 0;
     const w = host.clientWidth, h = host.clientHeight;
-    if (!floor || stopped || !visible || document.hidden || !w || !h) return;
+    if (!floor || stopped || document.hidden || !w || !h || !hostInView()) return;
+    dirty = false;
     const dpr = Math.min(devicePixelRatio, w < 650 ? 1.25 : 1.5);
     if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) renderer.setSize(w, h, false);
@@ -493,10 +512,15 @@ export function createOfficeScene(host, onLoss) {
     resize = new ResizeObserver(requestPaint);
     resize.observe(host);
     intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) requestPaint();
+      if (entry.isIntersecting) requestPaint();
     });
     intersection.observe(host);
+    // Recover a pending invalidation on actual viewport re-entry even when
+    // an observer transition was coalesced or missed. Clean scrolling does
+    // not schedule a GPU frame. Abort on the existing disposal signal.
+    window.addEventListener('scroll', schedulePaint, {
+      capture: true, passive: true, signal: input.signal
+    });
     theme = new MutationObserver(requestPaint);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.addEventListener('visibilitychange', requestPaint, { signal: input.signal });
