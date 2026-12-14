@@ -46,3 +46,6 @@ Validated draft ee4dd1d7cb60f81d90beb72218a83ae4f2040288 remains unchanged. Moti
 
 ## Motion admission checkpoint
 Corrected study baa8262d9526276bf7db0084b29495a3b2cc8881 passed 49282191353 and actual light desktop/mobile inspection; see component-explorer/MOTION-INTEGRATION.md. Retain validated predecessor ee4dd1d7cb60f81d90beb72218a83ae4f2040288. Resolve new exact draft head from Git; full standard and focused validation required. Next: C6 matched desktop/mobile comparative review and remaining creative/independent acceptance gaps; C5 canonical JS baseline disposition retained. Main unchanged.
+
+## C6 comparative checkpoint and editorial study
+Exact draft dfcde635c463968a5f56dba038a9116ff3221e01 passed 49284054673 (6/6) and 49284054619. Fresh matched reference run 49288181578 completed and six reference PNGs verified/inspected privately. See C6-COMPARATIVE-REVIEW.md for observations, scope and study targets. No benchmark parity; prioritize larger subject/continuous composition and subsequent material and evidence storytelling refinement. Study isolated; current draft retained until selected successor validates. Resolve active study head/run via Git.

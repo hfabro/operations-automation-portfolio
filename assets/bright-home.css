@@ -229,3 +229,34 @@
 .home-page .home-canvas .home-experience{border-inline-start-color:var(--alloy-cobalt)}
 [data-theme=dark] .home-page .home-canvas .home-experience{border-inline-start-color:#B4D4FF}
 @media(forced-colors:active){.home-page .home-canvas .bright-product::after{display:none}}
+
+/* C6 matched-reference study: larger original subject, continuous material/color field.
+   No change to shared brand tokens, native perspective controls or source image. */
+.home-page .home-canvas{
+ background:radial-gradient(ellipse at 87% 37%,var(--canvas) 0%,transparent 66%),linear-gradient(120deg,var(--canvas-halo) 28%,var(--canvas) 100%);
+}
+.home-page .home-canvas .bright-product::before{
+ clip-path:none;border-radius:45% 12% 28% 37% / 50% 20% 32% 45%;
+ background:radial-gradient(ellipse at 54% 46%,var(--canvas-wave),transparent 65%),linear-gradient(140deg,var(--canvas-energy),var(--canvas-wave));
+}
+.home-page .home-canvas .bright-product img{filter:drop-shadow(0 18px 18px #152B4240)}
+@media(min-width:1200px){
+ .home-page .home-canvas{padding-block:clamp(1.1rem,1.7vw,1.65rem)}
+ .home-page .home-canvas .home-intro-grid{width:min(calc(100% - 4rem),1320px);max-width:1320px;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(1rem,2vw,2rem)}
+ .home-page .home-canvas h1{font-size:clamp(3.25rem,4.65vw,4.8rem);max-width:13ch;line-height:.99}
+ .home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(440px,55vh,510px)}
+ .home-page .home-canvas .bright-stage .home-aster img{max-height:98px}
+ .home-page .home-canvas .bright-stage .home-aster>div{padding:.35rem 0}
+}
+@media(min-width:366px) and (max-width:600px){
+ .home-page .home-canvas{padding-block:.6rem}
+ .home-page .home-canvas .home-intro-grid{gap:.4rem}
+ .home-page .home-canvas h1{line-height:1.01}
+ .home-page .home-canvas .home-intro-lead{margin:.3rem 0}
+ .home-page .home-canvas .home-actions{margin-top:.25rem}
+ .home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(190px,54vw,245px)}
+ .home-page .home-canvas .bright-stage .home-aster>div{padding:.25rem 0}
+}
+@media(max-width:365px){.home-page .home-canvas{padding-block:.6rem}.home-page .home-canvas .home-intro-grid{gap:.35rem}.home-page .home-canvas .home-intro-lead{margin:.3rem 0}}
+@media(max-width:600px){.home-page .home-canvas .bright-product img{filter:none}.home-page .home-canvas .bright-product::before{border-radius:38% 12% 24% 35% / 48% 20% 32% 45%}}
+@media(forced-colors:active){.home-page .home-canvas{background:Canvas;color:CanvasText}.home-page .home-canvas .bright-product img{filter:none}}

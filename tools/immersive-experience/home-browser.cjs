@@ -71,7 +71,9 @@ async function run(){
      return {objectFit:getComputedStyle(i).objectFit,fitWidth:i.naturalWidth*scale,fitHeight:i.naturalHeight*scale,sourceWidth:i.naturalWidth,sourceHeight:i.naturalHeight};
     });
     item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0,...artworkLayout};
-    if(width===1440&&artworkLayout.fitWidth<525)item.issues.push('desktop asset canvas size below target');
+    if(width===1440&&artworkLayout.fitWidth<630)item.issues.push('C6 desktop asset canvas below 630px target');
+    if(width===390&&artworkLayout.fitWidth<270)item.issues.push('C6 mobile asset canvas below 270px target');
+    if(width===1440||width===390){if(item.openingArtwork.visibleFraction<.999)item.issues.push('C6 original image not fully visible in matched opening viewport');}
     if(width<=390&&(!artwork||visibleHeight<100||visibleHeight/artwork.height<.6))item.issues.push('mobile opening procedural image framing');
     await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-assets.png'),animations:'disabled'});
     for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
