@@ -28,6 +28,23 @@ async function screen(page) {
 }
 const fits=page=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
 const top=loc=>loc.evaluate(node=>node.getBoundingClientRect().top);
+// The unchanged career statement now occupies the designated hero proof rail.
+// Keep the professional-positioning contract tied to that visible element,
+// rather than searching all page text (which could match hidden or unrelated copy).
+async function verifyCareerProof(page,width) {
+  const proof=page.locator('.home-intro .home-intro-grid > .home-experience');
+  assert.equal(await page.locator('.home-intro .home-experience').count(),1,'one hero career statement');
+  assert.equal(await proof.count(),1,'career statement must be in the hero proof rail');
+  assert.equal(await proof.innerText(),'20 years in manufacturing and operations, including 15 years in direct production operations.');
+  assert.deepEqual(await proof.locator('strong').allTextContents(),['20 years in manufacturing and operations','15 years in direct production operations']);
+  assert.ok(await proof.isVisible(),'career proof must be visible');
+  const geometry=await proof.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),hero=el.closest('.home-intro').getBoundingClientRect();
+    return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,heroTop:hero.top,heroBottom:hero.bottom,viewport:innerHeight,opacity:getComputedStyle(el).opacity};
+  });
+  assert.ok(geometry.width>0&&geometry.height>0&&Number(geometry.opacity)>0&&geometry.left>=-1&&geometry.right<=width+1&&geometry.top>=geometry.heroTop-1&&geometry.bottom<=geometry.heroBottom+1,JSON.stringify({width,geometry}));
+  if(width===1440)assert.ok(geometry.top>=0&&geometry.bottom<=geometry.viewport+1,'desktop career proof must be in opening viewport: '+JSON.stringify(geometry));
+}
 async function verifyWidth(browser,width) {
   const page=await browser.newPage({viewport:{width,height:width<500?844:900},
     reducedMotion:'reduce',colorScheme:width===320||width===768?'dark':'light',hasTouch:width<=390});
@@ -36,9 +53,12 @@ async function verifyWidth(browser,width) {
   page.on('request',request=>requests.push(request.url()));
   await page.goto(base,{waitUntil:'domcontentloaded'});
   const home=page.locator('.home-position');
+  const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
+  assert.equal(await quick.count(),1);
+  assert.equal(await quick.getByRole('link').count(),3);
   const aster=page.locator('.home-aster');
   assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
-  assert.match(await home.innerText(),/20 years in manufacturing and operations.*15 years in direct production operations/s);
+  await verifyCareerProof(page,width);
   for(const item of [home.getByRole('link',{name:'Try a business challenge'}),home.getByRole('link',{name:'Review business performance'}),
     home.getByRole('link',{name:'View résumé'}),aster.locator('h2')]) {
     assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
@@ -87,7 +107,7 @@ async function verifyWidth(browser,width) {
       await page.goBack();
     }
     assert.deepEqual(await snapshots(page),before);
-    await home.getByRole('link',{name:'Education and credentials'}).click();
+    await quick.getByRole('link',{name:'Education and credentials',exact:true}).click();
     await page.waitForURL(base+'about/#credentials');
     assert.match(await page.locator('#credentials').innerText(),/Lean Six Sigma Green Belt/);
     await screen(page);
@@ -100,7 +120,7 @@ async function verifyWidth(browser,width) {
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
     await screen(page);
     await page.goBack();
-    await home.getByRole('link',{name:'Contact',exact:true}).click();
+    await quick.getByRole('link',{name:'Contact',exact:true}).click();
     await page.waitForURL(base+'#contact');
     const channel=page.locator('#contact [data-contact-link]');
     assert.match(await channel.getAttribute('href'),/^https:\/\/www\.linkedin\.com\/in\//);
@@ -116,6 +136,7 @@ async function verifyWidth(browser,width) {
 async function withoutScript(browser) {
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   await page.goto(base);
+  await verifyCareerProof(page,390);
   assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
   await page.locator('.home-position').getByRole('link',{name:'Try a business challenge'}).click();
   await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);await page.goBack();

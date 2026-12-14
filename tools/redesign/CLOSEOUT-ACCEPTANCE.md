@@ -1,5 +1,7 @@
 # Portfolio closeout acceptance register
 
+**Scope boundary:** This register retains the completed eight-workstream application scope and its outstanding independent acceptance. The subsequently authorized [Alloy & Current creative initiative](../immersive-experience/CONTRACT.md) has a separate scope, state and acceptance gates; its development does not reopen the completed application workstreams or mark any outstanding item here complete.
+
 Application baseline: PR #95 `e34709ec62f93949f8ade348f6c23210cd2334c5`, tree `b401c0f9312f1fbcc4f88a557a37d816f69789cf`. [Release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/95#issuecomment-7593488923). This register defines the remaining acceptance work, not additional authorization or a claim that manual checks passed.
 
 ## Implementation disposition
@@ -23,7 +25,7 @@ Future E4c, E3c and S4b expansions are excluded; do not reopen without separate 
 
 | ID | Owner / evidence boundary | Acceptance and disposition |
 | --- | --- | --- |
-| A-01 | Maintainer; current actual browser renders | Compare fresh desktop/mobile portfolio renders to Amazon Ergo for editorial hierarchy, typography, early value/action, evidence and interaction quality; record route, viewport, theme, revision, material gaps and correction/defer decision. Do not copy protected branding/assets or claim pixel parity is comparative design review. |
+| A-01 | Maintainer; current actual browser renders | Compare fresh desktop/mobile portfolio renders to Amazon Ergo for editorial hierarchy, typography, early value/action, evidence and interaction quality; for the separate creative initiative also compare Fruup for art direction, material fidelity, visual engagement and responsive interaction under its creative contract; record route, viewport, theme, revision, material gaps and correction/defer decision. Do not copy protected branding/assets or claim pixel parity is comparative design review. |
 | A-02 | Owner / independent representative visitors | Test executive, recruiter, hiring manager, technology leader and prospective-client journeys without coaching. Capture task completion, time, decision comprehension, evidence provenance and friction; avoid identifiable public participant records. Distinguish reviewer walkthrough from independent visitor results. |
 | A-03 | Owner / physical devices and native AT | Exercise current iOS Safari and Android Chrome, touch and inner/outer scroll, native zoom/reflow and keyboard, reduced motion and representative screen-reader workflows; document device/browser versions, observed defects, evidence and disposition. Playwright WebKit is not iOS hardware; automated axe is not WCAG certification. |
 | A-04 | Owner or designated maintainer; independent storage | Inventory exact current refs, accepted/rollback trees, canonical sources and essential evidence. Store a verified durable backup outside GitHub and the AI workspace using approved storage; test restoration in isolated environment without depending on chat or device. Record hash, manifest, restore result and owner; no destructive cleanup without separate authorization. |

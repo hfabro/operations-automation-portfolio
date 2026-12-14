@@ -1,7 +1,7 @@
 // Project the same versioned reference catalog into the launch page and download.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { themeMeta } from '../design-system/brand.mjs';
+import { themeMeta, brandStyleRefs } from '../design-system/brand.mjs';
 import { catalog } from './catalog.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -142,7 +142,7 @@ const html = `<!doctype html>
 `;
 
 const projection = new Map([
-  ['enterprise/index.html', html],
+  ['enterprise/index.html', brandStyleRefs(html)],
   ['enterprise/catalog-v1.json', JSON.stringify(catalog, null, 2) + '\n'],
 ]);
 const args = process.argv.slice(2);

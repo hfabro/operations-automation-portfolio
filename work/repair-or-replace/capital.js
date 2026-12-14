@@ -80,6 +80,7 @@ function render() {
   hours.setAttribute('aria-valuetext', selectedHours + ' hours per year');
   get('repair').textContent = format(selected.repairCost);
   get('replace').textContent = format(selected.replacementCost);
+  get('capital-break-even').textContent = selected.breakEven + ' h/yr';
   get('decision').textContent = selected.delta === 0
     ? 'The two options break even at this setting.'
     : (selected.delta > 0 ? 'Replacement' : 'Repair') + ' costs ' + format(Math.abs(selected.delta)) + ' less.';

@@ -1,34 +1,48 @@
 /* Generated brand block from styles.css. Edit tokens there. */
 /* BEGIN portfolio brand */
+/* Alloy & Current — approved 2026-12-13. Canonical portfolio-owned roles. */
 :root {
-  --brand-canvas: #ffffff;
-  --brand-surface: #f3f5f8;
+  --alloy-cobalt: #2256d8;
+  --alloy-graphite: #152b42;
+  --alloy-cyan: #00b7d4;
+  --alloy-jade: #00a67d;
+  --alloy-lime: #b6dd42;
+  --alloy-metal: #a9b9c9;
+  --alloy-slate: #486074;
+  --alloy-glacier: #e4eef5;
+  --alloy-ceramic: #f7fafc;
+  --alloy-jade-ink: #00684f;
+  --alloy-cyan-ink: #006f84;
+  --alloy-jade-tint: #e1f4ed;
+  --brand-canvas: #f7fafc;
+  --brand-surface: var(--alloy-glacier);
   --brand-raised: #ffffff;
-  --brand-ink: #151b26;
-  --brand-muted: #506079;
-  --brand-line: #c9d1df;
-  --brand-accent: #2457e6;
-  --brand-tint: #e6eeff;
-  --brand-inverse: #111e34;
+  --brand-ink: var(--alloy-graphite);
+  --brand-muted: var(--alloy-slate);
+  --brand-line: var(--alloy-metal);
+  --brand-accent: var(--alloy-cobalt);
+  --brand-tint: var(--alloy-glacier);
+  --brand-inverse: var(--alloy-graphite);
   --brand-inverse-ink: #ffffff;
-  --brand-inverse-muted: #c1cde1;
-  --brand-control-line: color-mix(in srgb, var(--brand-muted) 74%, var(--brand-line));
+  --brand-inverse-muted: #c4d4e1;
+  --brand-control-line: var(--alloy-slate);
   --brand-editorial: radial-gradient(ellipse at 86% 3%, var(--brand-tint), transparent 70%);
   --brand-workspace: linear-gradient(180deg, var(--brand-surface), var(--brand-canvas) 34rem);
-  --brand-depth: linear-gradient(145deg, #1c3460, var(--brand-inverse) 72%);
+  --brand-depth: linear-gradient(145deg, #244461, var(--brand-inverse) 72%);
   --brand-grid-line: color-mix(in srgb, var(--brand-accent) 10%, transparent);
   --brand-grid: linear-gradient(to right, var(--brand-grid-line) 1px, transparent 1px) 50% 0 / 32px 32px,
                 linear-gradient(to bottom, var(--brand-grid-line) 1px, transparent 1px) 50% 0 / 32px 32px;
 }
 :root:is([data-theme="dark"], [data-brand-theme="dark"]) {
-  --brand-canvas: #0d1422;
-  --brand-surface: #152134;
-  --brand-raised: #1a283e;
-  --brand-ink: #f2f6ff;
-  --brand-muted: #bdc9dc;
-  --brand-line: #40506b;
-  --brand-accent: #9cbaff;
-  --brand-tint: #253956;
+  --brand-canvas: #101e2c;
+  --brand-surface: var(--alloy-graphite);
+  --brand-raised: #21384b;
+  --brand-ink: var(--alloy-ceramic);
+  --brand-muted: #c4d4e1;
+  --brand-line: #526b80;
+  --brand-accent: #b4d4ff;
+  --brand-tint: #254461;
+  --brand-control-line: var(--alloy-metal);
 }
 @media (forced-colors: active) {
   :root { --brand-editorial: none; --brand-workspace: none; --brand-depth: none; --brand-grid: none; }
@@ -172,7 +186,8 @@
 [data-brand-shell] > .topbar button { background: var(--brand-surface); border-color: var(--brand-control-line); }
 [data-brand-shell] > main > :is(.demo-intro,.hero,.demo-workspace) { background: transparent; }
 [data-brand-shell] .ops-intro,
-[data-brand-shell] :is(.workspace-heading,.section-heading) { color: var(--brand-ink); }
+[data-brand-shell] :is(.workspace-heading,.section-heading:not([data-canvas-app] *)) { color: var(--brand-ink); }
+/* Native fixed-light Canvas headings retain their domain ink even with a dark portfolio frame. */
 [data-brand-shell] > main > .hero::before,
 [data-brand-shell] > main > .hero::after { display: none; }
 [data-brand-shell] > main > .hero .boundary-card { background: var(--brand-surface); color: var(--brand-ink); }

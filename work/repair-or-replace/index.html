@@ -1,23 +1,26 @@
 <!doctype html><html lang="en"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
   <title>Repair or replace? | David H. Fabro</title><meta name="description" content="Compare modeled five-year repair and replacement costs, and find the downtime threshold that changes the decision."><meta name="author" content="David H. Fabro"><meta name="robots" content="index, follow"><meta property="og:title" content="Repair or replace?"><meta property="og:description" content="Compare modeled five-year repair and replacement costs, and find the downtime threshold that changes the decision."><meta property="og:type" content="article"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/work/repair-or-replace/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png">
-<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/repair-or-replace/"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#ffffff" data-dark="#0d1422"><script src="../../scripts/theme.js?v=20261203.4"></script><link rel="stylesheet" href="../../styles.css?v=20261203.4"><link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4"><script src="../../scripts/site-config.js" defer></script><script src="../../scripts/app.js?v=20261203.4" defer></script>
+<link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/work/repair-or-replace/"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#f7fafc" data-dark="#101e2c"><script src="../../scripts/theme.js?v=20261203.4"></script><link rel="stylesheet" href="../../styles.css?v=20261213.ac1"><link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4"><script src="../../scripts/site-config.js" defer></script><script src="../../scripts/app.js?v=20261203.4" defer></script>
 <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/bi-discovery.css?v=20261115.1">
 <link rel="stylesheet" href="../../assets/showcase.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/decision-cases.css">
-<script type="module" src="capital.js"></script>
+<link rel="stylesheet" href="capital-editorial.css?v=20261214.1">
+<script type="module" src="capital.js?v=20261214.1"></script>
 </head><body class="hub-page showcase-page showcase-route showcase-case"><a class="skip-link" href="#main">Skip to main content</a><header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
-<main id="main" class="decision-case"><section class="hub-hero" id="top"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Repair or replace?</li></ol></nav>
+<main id="main" class="decision-case capital-editorial"><section class="hub-hero" id="top"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Repair or replace?</li></ol></nav>
       <p class="eyebrow">Independent fictional case / Capital decision</p>
       <h1>When does downtime justify replacement?</h1>
-      <p class="hub-lead">Compare repair and replacement over five years. Change the expected downtime and the lost contribution per hour to see which option costs less under the model.</p>
+      <p class="hub-lead">Replacement can cost more upfront and less over time. Explore how expected downtime and lost contribution shift the five-year cost comparison.</p>
+      <nav class="capital-jumps" aria-label="Capital case sections"><a href="#workbench">Explore the decision</a><a href="#capital-assumptions">Read model boundaries</a></nav>
     </div></section>
 <section id="workbench" class="container decision-body" aria-label="Decision workbench">
     <noscript><p>At USD 250 an hour the two options tie at 42 repair downtime hours per year, at USD 97,500 each.</p></noscript>
     <section class="grid" id="decision-controls" hidden aria-label="Capital decision calculator">
-      <div class="panel">
-        <h2>Set the operating scenario</h2>
+      <div class="panel capital-controls">
+        <p class="capital-kicker">01 / SET THE SCENARIO</p>
+        <h2>What does downtime cost?</h2>
         <label for="hours">Expected annual repair downtime <output id="hours-value" for="hours">42 h</output></label>
         <input type="range" id="hours" min="0" max="120" value="42">
         <label for="rate">Lost contribution per downtime hour</label>
@@ -26,36 +29,51 @@
           <option value="250" selected>USD 250</option>
           <option value="500">USD 500</option>
         </select>
-        <p class="decision" id="decision" role="status"></p>
+        <div class="capital-result"><p class="capital-kicker">MODELED COST OUTCOME</p><p class="decision" id="decision" role="status"></p>
         <p class="muted">Modeled undiscounted five-year cost · USD</p>
         <dl class="totals">
           <div><dt>Repair, 5 years</dt><dd id="repair"></dd></div>
           <div><dt>Replace, 5 years</dt><dd id="replace"></dd></div>
         </dl>
-        <div id="component-bars" aria-hidden="true"></div>
-        <table>
-          <caption>Modeled cost components · USD</caption>
-          <thead><tr><th scope="col">Component</th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead>
-          <tbody id="cost-components"></tbody>
-        </table>
+        </div>
       </div>
-      <div class="panel">
+      <div class="panel capital-chart">
+        <p class="capital-kicker">02 / FIND THE CROSSOVER</p>
         <h2>Where the decision changes</h2>
-        <p class="muted">Five-year repair cost minus replacement cost. Above zero, replacement costs less.</p>
+        <p class="capital-threshold"><strong id="capital-break-even"></strong> <span>repair downtime per year at the selected hourly loss</span></p>
+        <p class="muted">Five-year repair cost minus replacement cost. Above zero, replacement costs less; below zero, repair costs less.</p>
         <svg id="sensitivity" viewBox="0 0 560 260" role="img" aria-labelledby="chart-title chart-desc">
           <title id="chart-title">Cost difference by repair downtime</title>
           <desc id="chart-desc"></desc>
           <g id="plot"></g>
         </svg>
         <ul id="series-legend" class="series-legend" aria-label="Sensitivity rates"></ul>
+      </div>
+      <div class="capital-evidence">
+      <section class="capital-detail" aria-labelledby="capital-cost-title">
+        <p class="capital-kicker">03 / TRACE THE COST</p>
+        <h2 id="capital-cost-title">What drives the difference?</h2>
+        <p>Compare the three cost components using a common total-cost scale.</p>
+        <div id="component-bars" aria-hidden="true"></div>
+        <table>
+          <caption>Modeled cost components · USD</caption>
+          <thead><tr><th scope="col">Component</th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead>
+          <tbody id="cost-components"></tbody>
+        </table>
+      </section>
+      <section class="capital-detail" aria-labelledby="capital-sensitivity-title">
+        <p class="capital-kicker">04 / TEST THE ASSUMPTION</p>
+        <h2 id="capital-sensitivity-title">If hourly losses change</h2>
+        <p>Compare each supported loss rate at the same selected repair downtime.</p>
         <table>
           <caption>Sensitivity at the selected downtime</caption>
           <thead><tr><th scope="col">Hourly loss</th><th scope="col">Break-even</th><th scope="col">Repair − replace</th></tr></thead>
           <tbody id="scenarios"></tbody>
         </table>
+      </section>
       </div>
     </section>
-    <section class="assumptions">
+    <section class="assumptions" id="capital-assumptions">
       <h2>What the model counts</h2>
       <p>Repair costs $15,000 upfront and $6,000 per year in upkeep. Replacement costs $80,000 upfront and $2,000 per year in upkeep, with six downtime hours per year. Both options use the selected lost contribution per hour.</p>
       <p class="muted">Five years in constant USD. The model excludes discounting, tax, salvage, safety valuation, uncertainty and costs beyond year five. A full lifecycle decision requires failure and repair uncertainty, feasibility, safety, projected service life and financing assumptions. These fictional assumptions illustrate a decision method and carry no connection to the portfolio’s operating journals.</p>

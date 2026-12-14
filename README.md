@@ -2,7 +2,7 @@
 
 ## Start here
 
-For release status, evidence, recovery references and maintenance scope, see the [current state](tools/redesign/STATE.md).
+For release status, evidence, recovery references and maintenance scope, see the [current state](tools/redesign/STATE.md). For the active creative modernization, read the [creative scope and acceptance contract](tools/immersive-experience/CONTRACT.md), [authoritative Alloy & Current palette](tools/immersive-experience/ALLOY-CURRENT.md) and [creative initiative state](tools/immersive-experience/STATE.md). These distinguish approved direction and draft work from deployed behavior.
 
 The portfolio is a working, browser-only presentation. Company scenarios use fictional records; historical public-data research has its own attribution and measurement boundaries. The connected workflows, financial rules and evidence checks execute in HTML, CSS and JavaScript.
 
@@ -20,7 +20,7 @@ The portfolio is a working, browser-only presentation. Company scenarios use fic
 | Responsibility | Authoritative source or procedure |
 | --- | --- |
 | Shared portfolio navigation, theme and interactions | [scripts/app.js](scripts/app.js), [styles.css](styles.css) and the page-specific assets described below |
-| Portfolio visual design | The brand tokens in [styles.css](styles.css), [design projection](tools/design-system/brand.mjs) and [design validation](tools/design-system/VALIDATION.md) |
+| Portfolio visual design | Approved identity: [Alloy & Current](tools/immersive-experience/ALLOY-CURRENT.md); active [creative contract](tools/immersive-experience/CONTRACT.md). Runtime shared tokens remain in [styles.css](styles.css), projected by [brand.mjs](tools/design-system/brand.mjs); homepage candidate overrides are transitional in [bright-home.css](assets/bright-home.css). See [design-system contract](tools/design-system/CONTRACT.md) and [validation history](tools/design-system/VALIDATION.md). |
 | Seven generated system pages | [tools/build-system-pages.mjs](tools/build-system-pages.mjs); preserve each system's application logic when regenerating its framing |
 | BI interfaces, rules and scenario fixtures | [tools/bi-prototype/preview/](tools/bi-prototype/preview/); [tools/build-bi-pages.mjs](tools/build-bi-pages.mjs) generates the public BI pages |
 | BI source/output boundaries and route catalog | [Projection contract](tools/bi-prototype/PUBLIC-PROJECTION-2026-11-15.md), the generator's `BI_PAGES`, and generated [manifest](tools/bi-public-manifest.json) |
