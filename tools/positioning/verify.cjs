@@ -113,7 +113,7 @@ async function verifyWidth(browser,width) {
     assert.ok(bundleRequests.every(url=>new URL(url).pathname.endsWith('/work/industrial-facility/scene.bundle.js')));
     // Plan selection adds an explicit history entry. Return to the homepage by its existing link,
     // not by assuming the preceding entry is still the homepage.
-    await page.locator('.brand').click();
+    await page.getByRole('banner').getByRole('link',{name:'David H. Fabro'}).click();
     await page.waitForURL(base);
     inSpatialVisit=false;
     const before=await snapshots(page);
