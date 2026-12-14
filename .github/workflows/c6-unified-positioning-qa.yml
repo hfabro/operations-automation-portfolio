@@ -1,0 +1,34 @@
+name: Isolated C6 positioning contract proof
+on:
+  push:
+    branches: [qa/c6-unified-positioning-contract]
+permissions:
+  contents: read
+jobs:
+  positioning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install pinned development-only auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify exact revision and existing positioning paths in all engines
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          test "$(cat .git/HEAD)" = "$GITHUB_SHA"
+          node --check tools/positioning/verify.cjs
+          for engine in chromium firefox webkit; do
+            BROWSER_ENGINE="$engine" node tools/positioning/verify.cjs
+          done
