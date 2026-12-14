@@ -45,11 +45,12 @@
 @media(forced-colors:active){.component-stage::before,.component-stage::after{display:none}.component-stage,.component-stage figcaption{background:Canvas;color:CanvasText}.component-stage img{filter:none}.component-views>label{border:1px solid ButtonText}#component-assembled:checked~label[for=component-assembled],#component-exploded:checked~label[for=component-exploded]{border:3px solid Highlight}}
 
 /* C4 evidence lenses: native disclosure, independent of illustration geometry. */
-.component-details{align-items:start}
+.component-details{align-items:start;min-width:0}
+.component-details>div,.component-details dd{min-width:0}
 .component-evidence-detail{margin-top:.5rem;border-top:1px solid var(--component-line)}
-.component-evidence-detail summary{min-height:44px;padding:.65rem 0;cursor:pointer;color:var(--component-action);font-weight:750;line-height:1.45;text-decoration:underline;text-underline-offset:.2em}
+.component-evidence-detail summary{display:list-item;list-style-position:inside;box-sizing:border-box;inline-size:100%;min-block-size:48px;min-inline-size:48px;padding:.75rem .5rem;cursor:pointer;color:var(--component-action);font-weight:750;line-height:1.5;text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere;border-radius:.35rem;background:var(--component-field)}
 .component-evidence-detail summary:focus-visible{outline:3px solid var(--component-action);outline-offset:3px}
-.component-evidence-detail[open] summary{border-bottom:1px solid var(--component-line)}
+.component-evidence-detail[open] summary{border-bottom:1px solid var(--component-line);margin-bottom:.25rem}
 .component-evidence-panel{display:grid;gap:.65rem;padding:.85rem .65rem .85rem 0}
 .component-context .component-evidence-panel p{max-width:none;margin:0;color:var(--component-muted);font-size:.87rem;line-height:1.45}
 .component-context .component-evidence-panel .component-evidence-question{font-weight:750;color:var(--component-ink);font-size:.96rem}

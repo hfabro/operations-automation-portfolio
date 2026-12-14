@@ -55,13 +55,19 @@ jobs:
           BROWSER_ENGINE: ${{ matrix.engine }}
           VISUAL_OUTPUT: ${{ runner.temp }}/component-study
         run: node tools/immersive-experience/component-explorer/browser.cjs
+      - name: Collect explicit study evidence
+        if: always()
+        env:
+          VISUAL_OUTPUT: ${{ runner.temp }}/component-study
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/component-evidence-export"
+          node -e 'const fs=require("fs"),p=require("path"),out=process.env.VISUAL_OUTPUT,dest=p.join(process.env.RUNNER_TEMP,"component-evidence-export"),report=p.join(out,"report.json");if(!fs.existsSync(report))throw Error("Missing report");fs.copyFileSync(report,p.join(dest,"report.json"));const r=JSON.parse(fs.readFileSync(report));if(process.env.BROWSER_ENGINE==="chromium"&&r.passed){const expected=["evidence-390-light.png","evidence-390-dark.png","evidence-1440-light.png","evidence-1440-dark.png"];for(const name of expected){const source=p.join(out,name);if(!fs.existsSync(source)||fs.statSync(source).size<=1000)throw Error("Missing or invalid capture "+name);fs.copyFileSync(source,p.join(dest,name));}if(r.evidenceCaptures?.length!==4)throw Error("Capture report count mismatch");}console.log("Evidence files:",fs.readdirSync(dest));'
       - name: Retain compact study evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: component-evidence-${{ matrix.engine }}
-          path: |
-            ${{ runner.temp }}/component-study/report.json
-            ${{ runner.temp }}/component-study/evidence-*.png
+          path: ${{ runner.temp }}/component-evidence-export/
           retention-days: 7
-          if-no-files-found: warn
+          if-no-files-found: error
