@@ -1,0 +1,54 @@
+name: Isolated workplace camera timing diagnostic
+on:
+  push:
+    branches: [qa/workplace-frame-diagnostic-8830a4b]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Prepare pinned development-only auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Diagnose repeated unchanged native workplace journeys
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+          REQUIRE_WORKPLACE_GPU: 1
+        run: |
+          set -eu
+          test "$(cat .git/HEAD)" = "$GITHUB_SHA"
+          node --check tools/workplace-planning/editor-browser.cjs
+          mkdir -p "$RUNNER_TEMP/workplace-frame"
+          status=0
+          for trial in 1 2 3; do
+            echo "Diagnostic trial $trial"
+            if node tools/workplace-planning/browser.cjs > "$RUNNER_TEMP/workplace-frame/trial-$trial.log" 2>&1; then
+              echo "Trial $trial passed"
+            else
+              status=1
+              echo "Trial $trial failed; retaining observations"
+            fi
+            grep -E 'FRAME_TIMEOUT|responsive, accessible, interactive and download checks passed|TimeoutError' "$RUNNER_TEMP/workplace-frame/trial-$trial.log" || true
+          done
+          exit "$status"
+      - name: Retain observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workplace-frame-diagnostic
+          path: ${{ runner.temp }}/workplace-frame/
+          retention-days: 7
+          if-no-files-found: warn

@@ -34,9 +34,25 @@ async function activate(page, requireGpu) {
 }
 
 async function nextFrame(page, action) {
+  const snapshot = () => page.evaluate(() => {
+    const c=document.querySelector('#spatial-canvas canvas'), host=document.querySelector('#spatial-canvas');
+    const rect=el=>{const r=el?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom}:null};
+    return {time:performance.now(),scrollY,viewport:[innerWidth,innerHeight],visibility:document.visibilityState,canvas:rect(c),host:rect(host),frame:c?.dataset.frames,active:document.activeElement?.id,action:document.activeElement?.dataset.camera||null,contextLost:c?.getContext('webgl2')?.isContextLost(),events:(window.__frameTrace||[]).slice(-24)};
+  });
+  // Observe, do not alter, the original scheduling or native action.
   const before = Number(await canvas(page).getAttribute('data-frames'));
-  await action();
-  await page.waitForFunction(count => Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames) > count, before);
+  const pre=await snapshot();
+  try {
+    await action();
+    const post=await snapshot();
+    try {
+      await page.waitForFunction(count => Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames) > count, before);
+    } catch (error) {
+      console.log('FRAME_TIMEOUT '+JSON.stringify({before,pre,post,last:await snapshot()}));
+      throw error;
+    }
+    console.log('FRAME_PASS '+JSON.stringify({before,pre,post,last:await snapshot()}));
+  } catch (error) { throw error; }
 }
 
 async function fillPoint(page, x, y) {
@@ -76,6 +92,16 @@ async function drag(page, from, to) {
 }
 
 async function journey(page, audit, output) {
+  await page.evaluate(() => {
+    window.__frameTrace=[];
+    const record=(type,extra={})=>{window.__frameTrace.push({type,time:performance.now(),scrollY,frame:document.querySelector('#spatial-canvas canvas')?.dataset.frames,...extra});if(window.__frameTrace.length>80)window.__frameTrace.shift()};
+    document.addEventListener('click',e=>{const action=e.target.closest('[data-camera]')?.dataset.camera;if(action)record('camera',{action});},true);
+    document.addEventListener('visibilitychange',()=>record('visibility',{state:document.visibilityState}));
+    window.addEventListener('scroll',()=>record('scroll'),{passive:true});
+    const host=document.querySelector('#spatial-canvas');
+    if(host){const observer=new IntersectionObserver(([entry])=>record('intersection',{intersecting:entry.isIntersecting,ratio:entry.intersectionRatio}));observer.observe(host);host.addEventListener('webglcontextlost',()=>record('contextlost'),true);host.addEventListener('webglcontextrestored',()=>record('contextrestored'),true);}
+  });
+
   const layout = button(page, 'layout');
   const selection = button(page, 'desk-object');
   await layout.selectOption('reconfigure');
