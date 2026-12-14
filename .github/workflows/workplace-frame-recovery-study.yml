@@ -1,0 +1,57 @@
+name: Isolated workplace pending-frame recovery study
+on:
+  push:
+    branches: [fix/workplace-frame-visibility-study]
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Prepare pinned development-only auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Reproduce baseline and verify source-generated correction
+        shell: bash
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+          REQUIRE_WORKPLACE_GPU: 1
+        run: |
+          set -eu
+          set -o pipefail
+          test "$(cat .git/HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/frame-recovery"
+          node --check tools/workplace-planning/frame-recovery-browser.cjs
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object work/workplace-planning/scene.bundle.js)" = "08477234b6a99bc36526df034b061989fbdb3386"
+          node tools/workplace-planning/frame-recovery-browser.cjs baseline | tee "$RUNNER_TEMP/frame-recovery/baseline.log"
+          node tools/immersive/build-scene.mjs --workplace
+          node tools/immersive/build-scene.mjs --workplace --check
+          git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code -- work/workplace-planning/THREE-LICENSE.txt
+          cp work/workplace-planning/scene.bundle.js "$RUNNER_TEMP/frame-recovery/"
+          sha256sum "$RUNNER_TEMP/frame-recovery/scene.bundle.js" > "$RUNNER_TEMP/frame-recovery/bundle.sha256"
+          for trial in 1 2 3; do
+            node tools/workplace-planning/frame-recovery-browser.cjs candidate > "$RUNNER_TEMP/frame-recovery/recovery-$trial.log" 2>&1 || { cat "$RUNNER_TEMP/frame-recovery/recovery-$trial.log"; exit 1; }
+            grep CANDIDATE_RECOVERY_PASS "$RUNNER_TEMP/frame-recovery/recovery-$trial.log"
+            node tools/workplace-planning/browser.cjs > "$RUNNER_TEMP/frame-recovery/workplace-$trial.log" 2>&1 || { tail -60 "$RUNNER_TEMP/frame-recovery/workplace-$trial.log"; exit 1; }
+            tail -1 "$RUNNER_TEMP/frame-recovery/workplace-$trial.log"
+          done
+      - name: Retain evidence and generated candidate bundle
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workplace-frame-recovery-study
+          path: ${{ runner.temp }}/frame-recovery/
+          retention-days: 7
+          if-no-files-found: warn
