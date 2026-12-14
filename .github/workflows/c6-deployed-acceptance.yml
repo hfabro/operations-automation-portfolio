@@ -1,0 +1,57 @@
+name: Isolated C6 deployed acceptance
+on:
+  push:
+    branches: [qa/c6-deployed-verification-b8a7038]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - name: Check out exact audit instructions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          path: audit
+      - name: Check out exact release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8a7038983954822e7388751fec340a1144bae59
+          fetch-depth: 2
+          persist-credentials: false
+          path: release
+      - name: Verify release identity and prepare pinned browser
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(cat audit/.git/HEAD)" = "$GITHUB_SHA"
+          git -c safe.directory="$GITHUB_WORKSPACE/release" -C release rev-parse HEAD
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE/release" -C release rev-parse HEAD)" = "b8a7038983954822e7388751fec340a1144bae59"
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE/release" -C release rev-parse HEAD^{tree})" = "30669335d931c6b0c6c9dbd33fc7180448f220ee"
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE/release" -C release rev-parse HEAD^1)" = "69b8a3d91b2cbf42d1f8aaeaa98f5aa7811bcef5"
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE/release" -C release rev-parse HEAD^2)" = "455f1bc65cf304ecc8623ca0af5f80f7b1e5f955"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify live deployment, bytes and representative journeys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          LIVE_OUTPUT: ${{ runner.temp }}/c6-live
+        run: node audit/tools/immersive-experience/c6-live.cjs release
+      - name: Retain compact verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-deployed-acceptance
+          path: ${{ runner.temp }}/c6-live/
+          retention-days: 7
+          if-no-files-found: warn
