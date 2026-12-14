@@ -1,0 +1,45 @@
+name: Isolated C6 material and detail rendering study
+on:
+  push:
+    branches: [design/alloy-c6-material-study]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Render matched original study variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/skid-material-build"
+          e="$RUNNER_TEMP/skid-material-evidence"
+          mkdir -p "$b" "$e"
+          root=tools/immersive-experience/offline-render
+          python "$root/build_skid_material_study.py" "$root" "$b"
+          { g++ --version; python --version; git rev-parse HEAD; sha256sum "$b"/{baseline,finish,detail}.cpp; } > "$e/environment.txt"
+          python -m pip install --disable-pip-version-check --target "$b/deps" --no-deps Pillow==12.3.0
+          export PYTHONPATH="$b/deps"
+          python -c 'from PIL import __version__,features;print(__version__,features.version("webp"))' >> "$e/environment.txt"
+          for variant in baseline finish detail; do
+            g++ -std=c++17 -O3 -pthread -Wall -Wextra -Werror "$b/$variant.cpp" -o "$b/$variant"
+            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$variant.txt" "$b/$variant" 1000 760 32 "$b/frame.pam" >> "$e/environment.txt"
+            python "$root/encode.py" "$b/frame.pam" "$e/$variant.webp"
+          done
+          "$b/detail" 320 244 4 "$b/repeat1.pam" >> "$e/environment.txt"
+          "$b/detail" 320 244 4 "$b/repeat2.pam" >> "$e/environment.txt"
+          cmp "$b/repeat1.pam" "$b/repeat2.pam"
+          python "$root/skid_material_report.py" "$e" "$(git rev-parse HEAD)"
+      - name: Retain original study evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-skid-material-study
+          path: ${{ runner.temp }}/skid-material-evidence/
+          retention-days: 7
+          if-no-files-found: error
