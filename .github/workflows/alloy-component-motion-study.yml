@@ -7,7 +7,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -44,6 +44,19 @@ jobs:
             python "$root/encode.py" "$b/frame.pam" "$e/baseline-$name.webp"
           done
           python "$root/component_motion_report.py" "$e" "$(git rev-parse HEAD)"
+      - name: Evaluate actual equipment-led browser prototype
+        shell: bash
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/motion-prototype"
+          e="$RUNNER_TEMP/component-motion-evidence"
+          mkdir -p "$site/frames" "$e/browser"
+          cp tools/immersive-experience/motion-prototype/{index.html,study.css,study.js} "$site/"
+          cp "$e"/motion-*.webp "$site/frames/"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+          node --check tools/immersive-experience/motion-prototype/study.js
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/portfolio-qa/node_modules/playwright" AXE_CORE_PATH="$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" MOTION_STUDY_ROOT="$site" MOTION_BROWSER_OUTPUT="$e/browser" node tools/immersive-experience/motion-prototype/browser.mjs
       - name: Retain compact study evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
