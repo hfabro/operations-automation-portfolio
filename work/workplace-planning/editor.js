@@ -6,6 +6,7 @@ import { architecturalVersion, objectLimit } from './exchange.js';
 import { canWalk, navigationGeometry, spawnWalkthrough } from './walkthrough.js';
 import { createWalkthroughView } from './walkthrough-ui.js';
 import { confirmArchitecture, previewArchitecture } from './topology.js';
+import { whenSpatialVisible } from '../../scripts/spatial-default.js?v=20261214.3dfirst';
 
 const get = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -26,6 +27,8 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   let grouping = false;
   let dragging = false;
   let loading = false;
+  let prefer3D = new URLSearchParams(location.search).get('view') !== 'plan';
+  let cancelDefault = () => {};
   let generation = 0;
   let walk;
   const walkButton = get('view-walk');
@@ -503,6 +506,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
       return;
     }
     const fromPlan = !scene;
+    cancelDefault();
     if (fromPlan) await toggleScene();
     if (!scene) return;
     if (layout !== source || hasPending()) {
@@ -516,6 +520,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   }
 
   function leaveScene(message = '') {
+    cancelDefault();
     const focusInside = get('scene-view').contains(document.activeElement);
     clearWalk();
     ++generation;
@@ -537,13 +542,14 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   async function toggleScene() {
     if (scene) return leaveScene();
     if (loading) return leaveScene('3D activation canceled.');
+    if (!window.WebGL2RenderingContext) return leaveScene('3D is unavailable. Plan editing and numeric controls are available.');
     loading = true;
     const attempt = ++generation;
     get('view-3d').textContent = 'Cancel 3D';
     get('scene-status').hidden = false;
     get('scene-status').textContent = 'Loading the 3D floor.';
     try {
-      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.frame1');
+      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.3dfirst');
       if (attempt !== generation) return;
       scene = createOfficeScene(get('spatial-canvas'),
         () => leaveScene('3D graphics context was lost. Continue in Plan or choose 3D to reconnect.'));
@@ -562,8 +568,23 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     }
   }
 
-  get('view-plan').onclick = () => leaveScene(loading ? '3D activation canceled.' : '');
-  get('view-3d').onclick = () => walk ? exitWalk({ keepOrbit: true }) : toggleScene();
+  function startDefaultView() {
+    cancelDefault();
+    if (!prefer3D || scene || loading) return;
+    cancelDefault = whenSpatialVisible(get('spatial-stage'), () => {
+      // Do not interrupt an edit or gesture the visitor has already started in Plan.
+      if (!hasPending()) void toggleScene();
+    });
+  }
+  get('view-plan').onclick = () => {
+    prefer3D = false;
+    leaveScene(loading ? '3D activation canceled.' : '');
+  };
+  get('view-3d').onclick = () => {
+    cancelDefault();
+    prefer3D = !!walk || (!scene && !loading);
+    return walk ? exitWalk({ keepOrbit: true }) : toggleScene();
+  };
   walkButton.onclick = enterWalk;
   document.addEventListener('click', event => {
     if (walk && event.target.closest('#undo-layout, #redo-layout, #duplicate-layout, #discard-layout, #example-layout, #import-layout')) {
@@ -672,6 +693,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     cancelPlacement();
   });
   window.addEventListener('pagehide', () => leaveScene());
+  window.addEventListener('pageshow', event => { if (event.persisted) startDefaultView(); });
 
   function architectureSource() {
     return draft()?.history ?? { past: [], present: { objects: layout.objects, selection, group: selectedIds }, future: [] };
@@ -699,7 +721,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     return { id: target.id, changed: true };
   }
   return {
-    present, layouts, importDraft, previewPlan, confirmPlan, refreshUndo, paintScene, find: id => drafts.get(id),
+    present, layouts, importDraft, previewPlan, confirmPlan, refreshUndo, paintScene, startDefaultView, find: id => drafts.get(id),
     hasPending,
     canImport: document => drafts.size < maxDrafts || !!matchingImport(document),
     reset() {
