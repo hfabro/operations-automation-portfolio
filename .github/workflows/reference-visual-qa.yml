@@ -1,0 +1,38 @@
+name: Isolated public reference visual QA
+
+on:
+  push:
+    branches: [qa/reference-visual-20261214-dfcde63]
+
+permissions:
+  contents: read
+
+jobs:
+  reference-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Prepare pinned browser
+        run: npm install --prefix "$RUNNER_TEMP/reference-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Capture public reference layouts and encrypt in memory
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/reference-qa/node_modules/playwright
+          REFERENCE_OUTPUT: ${{ runner.temp }}/reference-visuals
+        run: node tools/immersive-experience/reference-capture.cjs
+      - name: Retain only encrypted captures and capture manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: encrypted-reference-visuals
+          path: ${{ runner.temp }}/reference-visuals/
+          retention-days: 1
+          if-no-files-found: warn
