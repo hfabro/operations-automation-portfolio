@@ -70,3 +70,29 @@
 
 /* Keep narrow-screen evidence controls clear of the existing floating return-to-top target. */
 @media(max-width:680px){.component-evidence-detail summary{inline-size:calc(100% - 3.25rem);margin-inline-end:3.25rem}}
+
+/* C4 selected original procedural states, opt-in alongside native endpoint comparison. */
+.component-views [hidden]{display:none!important}
+.component-views[data-motion-ready]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#component-motion:checked~label[for=component-motion]{background:var(--alloy-cobalt);color:white;border-color:var(--alloy-cobalt);text-decoration:underline;text-underline-offset:.25em}
+[data-theme=dark] #component-motion:checked~label[for=component-motion]{background:#B4D4FF;color:var(--alloy-graphite);border-color:#B4D4FF}
+#component-motion:focus-visible~label[for=component-motion]{outline:3px solid var(--component-action);outline-offset:3px}
+#component-motion:checked~.component-stage #component-motion-view{display:block}
+#component-motion-view .component-motion-subject{position:relative;display:grid;place-items:center;height:clamp(280px,38vw,405px);background:radial-gradient(ellipse at 50% 48%,#E4EEF5 0%,#A9B9C9 22%,#00B7D4 47%,#2256D8 76%);border-radius:.7rem;overflow:hidden}
+#component-motion-view .component-motion-subject:before{content:"";position:absolute;inset:12% 8%;border:1px solid #F7FAFC80;border-radius:50%;transform:rotate(-8deg);pointer-events:none}
+#component-motion-view img{position:relative;width:100%;height:100%;object-fit:contain}
+#component-motion-view figcaption{margin-top:.45rem}
+#component-motion-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem 1rem;padding:.5rem 0}
+.component-motion-range{min-width:0}
+.component-motion-range label,.component-motion-ends{display:flex;justify-content:space-between;gap:.5rem}
+.component-motion-range label{font-weight:750;color:var(--component-ink)}
+.component-motion-range input{width:100%;height:44px;margin:0;accent-color:var(--component-action)}
+.component-motion-ends,.component-motion-status{font-size:.8rem;color:var(--component-muted)}
+.component-motion-status{grid-column:1/-1;margin:0;min-height:1.3em}
+.component-motion-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.component-motion-actions button{font:inherit;min-height:44px;padding:.5rem .75rem;border:1px solid var(--component-action);color:var(--component-action);background:var(--component-bg);border-radius:.4rem;font-weight:700;cursor:pointer}
+.component-motion-actions button:disabled{opacity:.55;cursor:default}
+.component-motion-actions button:focus-visible,.component-motion-range input:focus-visible{outline:3px solid var(--component-action);outline-offset:3px}
+@media(max-width:680px){.component-views[data-motion-ready]>label{font-size:.75rem;padding:.35rem .2rem;text-align:center}#component-motion-view .component-motion-subject{height:clamp(155px,48vw,260px)}#component-motion-controls{grid-template-columns:minmax(0,1fr);padding-right:3.25rem}.component-motion-actions button{flex:1}}
+@media(prefers-reduced-motion:no-preference){#component-motion-view img{animation:component-motion-reveal .14s ease-out}@keyframes component-motion-reveal{from{opacity:.72}to{opacity:1}}}
+@media(forced-colors:active){#component-motion-view .component-motion-subject{background:Canvas}#component-motion-view .component-motion-subject:before{display:none}#component-motion:checked~label[for=component-motion]{border:3px solid Highlight}}

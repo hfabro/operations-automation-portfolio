@@ -20,7 +20,8 @@
 <script src="business-intelligence/machine-rules.js" defer></script>
 <script src="scripts/machine-preview.js?v=1" defer></script>
 <script src="scripts/showcase-gallery.js?v=20261201.3" defer></script>
-  <link rel="stylesheet" href="assets/component-explorer.css?v=20261213.4">
+<script src="scripts/component-motion.js?v=20261214.1" defer></script>
+  <link rel="stylesheet" href="assets/component-explorer.css?v=20261214.1">
 </head>
 <body class="hub-page home-page showcase-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -132,6 +133,8 @@
           <input class="component-radio" type="radio" name="component-view" id="component-exploded" aria-controls="component-exploded-view">
           <label for="component-assembled">01 / Assembled</label>
           <label for="component-exploded">02 / Exploded</label>
+          <input class="component-radio" type="radio" name="component-view" id="component-motion" aria-controls="component-motion-view component-motion-controls" hidden disabled>
+          <label for="component-motion" hidden>03 / Explore 9 views</label>
           <div class="component-stage">
             <figure id="component-assembled-view">
               <img src="assets/showcase/component-assembled.webp" width="1100" height="680" loading="lazy" decoding="async" alt="Original fictional cylindrical filtration assembly with metallic housing, cobalt collar and visible cover">
@@ -141,6 +144,19 @@
               <img src="assets/showcase/component-exploded.webp" width="1100" height="460" loading="lazy" decoding="async" alt="The same fictional filtration component groups separated along their common axis: housing, ribbed media, seals and cover">
               <figcaption>Exploded configuration — housing, media, seals and cover.</figcaption>
             </figure>
+            <figure id="component-motion-view" hidden>
+              <div class="component-motion-subject" id="component-motion-subject"></div>
+              <figcaption id="component-motion-title">Original procedural view</figcaption>
+            </figure>
+          </div>
+          <div id="component-motion-controls" hidden>
+            <div class="component-motion-range">
+              <label for="component-motion-position">Explore visual states <output id="component-motion-output" for="component-motion-position">1 of 9</output></label>
+              <input type="range" id="component-motion-position" min="0" max="8" step="1" value="0" aria-valuetext="View 1 of 9, assembled">
+              <div class="component-motion-ends"><span>Assembled</span><span>Separated</span></div>
+            </div>
+            <div class="component-motion-actions"><button type="button" id="component-motion-prev" disabled>Previous</button><button type="button" id="component-motion-next">Next</button><button type="button" id="component-motion-retry" hidden>Retry view</button></div>
+            <p class="component-motion-status" id="component-motion-status" role="status">Select a visual state.</p>
           </div>
         </fieldset>
         <p class="component-boundary">Original offline C++ illustration · Fictional geometry, not an Aster Works model, manufacturing drawing or maintenance procedure.</p>

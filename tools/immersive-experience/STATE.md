@@ -1,5 +1,5 @@
 # Immersive creative initiative — current checkpoint
-As of 2026-12-13, C3 standard and focused validation passed; C4 supporting evidence interaction admission in progress. Follow [CONTRACT.md](CONTRACT.md), [ALLOY-CURRENT.md](ALLOY-CURRENT.md) and [root state](../redesign/STATE.md).
+As of 2026-12-13, C3 standard and focused validation passed; C4 supporting evidence integration passed; motion integration study in progress. Follow [CONTRACT.md](CONTRACT.md), [ALLOY-CURRENT.md](ALLOY-CURRENT.md) and [root state](../redesign/STATE.md).
 
 | Control | Exact verified checkpoint |
 | --- | --- |
@@ -40,3 +40,6 @@ Draft bf79260b3819043ad207a176d123241484851c70, tree 427250109acfe485c78c96f9414
 
 ## C3 automated acceptance and C4 admission boundary
 C3 head 6282044e14b4f1efcd3412444389fbc2274d6743, tree 84fd9f65267692f41436a01c2f0fe2a13ecdcd8c, test merge bf2b6fc5e5d009187b30e0ab6547e8040e1437df. Standard 49202219917 6/6 and focused 49202219788 passed; all earlier C3 regression failures reconciled. This is an automated implementation checkpoint, not visual, human or production acceptance. C4 exact isolated refined study 841db790ce88820da03069231f763cb2d63ed616 passed 49200525388; see component-explorer/C4-EVIDENCE-STUDY.md for independently verified archive and scoped mobile correction. Admit only selected source/diagnostics and receipt; no temporary workflow, new imagery, dependency, business logic or canonical model change. Resolve current draft successor from Git. Run standard and focused gates; retain C3 as recoverable fallback. Creative priority: procedural material fidelity, cinematic composition, equipment-led interactions and decision narrative. C5 evaluation and C6 comparative acceptance remain open. Main unchanged; no release authorization.
+
+## C4 motion selection checkpoint
+Validated draft ee4dd1d7cb60f81d90beb72218a83ae4f2040288 remains unchanged. Motion study cbfe1bc passed three engines and 216 state checks; exact nine assets transferred and reconciled. See component-explorer/MOTION-INTEGRATION.md. Isolated integration study pending; do not promote temporary workflows. C5 canonical JS baseline measured; C6 visual parity and independent acceptance open.
