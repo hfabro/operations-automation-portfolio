@@ -291,3 +291,53 @@
  .home-page .bright-gallery-frame::before{display:none}
  .home-page .bright-gallery .bright-camera legend,.home-page .bright-gallery figcaption{color:CanvasText}
 }
+
+/* C6 unified environment study. Existing brand roles, artwork, radio state and
+   direct destinations are authoritative; no extra asset or runtime dependency. */
+.home-page .home-canvas{
+ background:radial-gradient(ellipse at 82% 46%,color-mix(in srgb,var(--canvas-wave) 24%,var(--canvas-halo)) 0%,transparent 65%),linear-gradient(112deg,var(--canvas-halo) 18%,var(--canvas) 76%,color-mix(in srgb,var(--canvas-wave) 12%,var(--canvas-halo)));
+}
+.home-page .home-canvas .bright-product::before{
+ inset:-.3rem -0.45rem 1.25rem;
+ border-radius:0;
+ clip-path:none;
+ background:linear-gradient(132deg,transparent 2%,color-mix(in srgb,var(--canvas-energy) 82%,transparent) 31%,color-mix(in srgb,var(--canvas-wave) 86%,transparent) 72%,transparent 99%);
+ mask-image:radial-gradient(ellipse at 53% 47%,#000 0%,#000 42%,transparent 76%);
+}
+.home-page .home-canvas .bright-product::after{inset:10% 8% auto auto}
+.home-page .home-canvas .home-intro-grid>.home-experience{min-width:0;max-width:54ch;margin:0;align-self:start}
+.home-page .home-canvas .home-intro-grid>.home-quick-links{grid-area:links}
+.home-page .home-canvas .home-position{grid-area:position}
+.home-page .home-canvas .bright-exhibit{grid-area:exhibit}
+.home-page .home-canvas .home-intro-grid>.home-experience{grid-area:proof}
+@media(min-width:601px){
+ .home-page .home-canvas .home-intro-grid{grid-template-areas:"position exhibit" "proof exhibit" "links links";grid-template-rows:auto auto auto;align-items:start;row-gap:.75rem}
+ .home-page .home-canvas .home-position{align-self:end}
+ .home-page .home-canvas .bright-exhibit{align-self:center}
+}
+@media(min-width:1200px){
+ .home-page .home-canvas .home-intro-grid{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
+ .home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(460px,58vh,525px)}
+ .home-page .home-canvas .home-position h1{font-size:clamp(3.25rem,4.65vw,4.8rem)}
+}
+@media(min-width:601px) and (max-width:820px){
+ .home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(196px,30vw,245px)}
+}
+@media(max-width:600px){
+ .home-page .home-canvas{padding-block:.6rem;background:radial-gradient(ellipse at 50% 61%,color-mix(in srgb,var(--canvas-wave) 18%,var(--canvas-halo)),transparent 58%),linear-gradient(170deg,var(--canvas-halo) 12%,var(--canvas) 77%,var(--canvas-halo))}
+ .home-page .home-canvas .home-intro-grid{grid-template-areas:"position" "exhibit" "proof" "links";gap:.4rem}
+ .home-page .home-canvas .home-intro-grid>.home-experience{padding-block:.3rem;margin-block:.2rem}
+ .home-page .home-canvas .bright-product::before{inset:0 -.4rem 1rem;mask-image:radial-gradient(ellipse at 50% 48%,#000 0%,#000 40%,transparent 75%)}
+ .home-page .home-canvas .home-position .showcase-label{margin-bottom:.3rem}
+ .home-page .home-canvas .home-intro-lead{margin:.25rem 0}
+}
+@media(min-width:366px) and (max-width:600px){
+ .home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(242px,64vw,275px)}
+}
+@media(max-width:365px){
+ .home-page .home-canvas #home-assets-panel .bright-product img{height:166px}
+}
+@media(forced-colors:active){
+ .home-page .home-canvas{background:Canvas;color:CanvasText}
+ .home-page .home-canvas .bright-product::before,.home-page .home-canvas .bright-product::after{display:none}
+}
