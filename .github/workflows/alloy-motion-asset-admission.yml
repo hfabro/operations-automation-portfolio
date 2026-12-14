@@ -1,0 +1,72 @@
+name: Admit exact verified motion assets to isolated branch
+on:
+  push:
+    branches: [design/alloy-motion-asset-admission]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: alloy-motion-asset-admission
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.repository_id == '1443678560' && github.ref == 'refs/heads/design/alloy-motion-asset-admission'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out exact isolated admission revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Verify source artifact and transfer only selected images
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'hfabro/operations-automation-portfolio'
+          test "$GITHUB_REF" = 'refs/heads/design/alloy-motion-asset-admission'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          export ARCHIVE="$RUNNER_TEMP/verified-motion.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16746237155/zip" > "$ARCHIVE"
+          python - <<'PY'
+          from pathlib import Path
+          import os, hashlib, zipfile, json
+          raw=Path(os.environ["ARCHIVE"]).read_bytes()
+          assert len(raw)==1544446
+          assert hashlib.sha256(raw).hexdigest()=="53953933f9846d3122f0d54fb2aecdb1eae45f6c648ff7e32a95e8eb8e0761a0"
+          expected=json.loads('[{"file":"motion-00.webp","bytes":34478,"sha256":"9564eae78481c379a4b0e2dda10d016fac98bc1d692a2423fdbfddadb1147f90"},{"file":"motion-01.webp","bytes":35412,"sha256":"f1899806f00d5a59849a06c90eec956cd73cedaee5676394f643f062488f41ee"},{"file":"motion-02.webp","bytes":37382,"sha256":"df1dac8b017a8b66f6f286d5dda6eba624187345b300a99688616c978652af78"},{"file":"motion-03.webp","bytes":38796,"sha256":"95cdb67ff24dbc7eb2a60871f41bb1bf90465d53c1b699177e3236799551432a"},{"file":"motion-04.webp","bytes":37310,"sha256":"ebfb6bcd6c567c03d23dada4b2af1a3eefd8d928ea534021d4b5f1836ccaa6a4"},{"file":"motion-05.webp","bytes":36146,"sha256":"d991e1afb8e92601ad160c8d56b37b01e2523a13ad2c29e16bd1911ffbf9debc"},{"file":"motion-06.webp","bytes":33618,"sha256":"29f816c6fd51ef83f4fb264d4c838ed13c133e909d5f2151685a69b03d8d78ec"},{"file":"motion-07.webp","bytes":32200,"sha256":"26514c4f83a0f4da35e39e23c030e774e07c788f231108f3a8426797b800bf3a"},{"file":"motion-08.webp","bytes":31284,"sha256":"4f46c5dea74679daf0ba404786e5fdcbf363c3a943d3de9e42af9d47f4fcbb53"}]')
+          dest=Path("assets/showcase/component-motion")
+          assert not dest.exists()
+          with zipfile.ZipFile(Path(os.environ["ARCHIVE"])) as z:
+              assert z.testzip() is None
+              r=json.loads(z.read("report.json"))
+              assert r["revision"]=="cbfe1bc8664a238eab73a1afe8d66d30baa11882"
+              byname={f["file"]:f for f in r["frames"]}
+              for engine in ["chromium","firefox","webkit"]:
+                  v=json.loads(z.read(f"browser/{engine}/prototype-report.json"))
+                  assert v["revision"]==r["revision"] and v["passed"] and len(v["cases"])==8
+              dest.mkdir()
+              for item in expected:
+                  b=z.read(item["file"])
+                  assert len(b)==item["bytes"] and hashlib.sha256(b).hexdigest()==item["sha256"]
+                  assert all(byname[item["file"]][k]==item[k] for k in ["bytes","sha256"])
+                  assert b[:4]==b"RIFF" and b[8:12]==b"WEBP"
+                  (dest/item["file"]).write_bytes(b)
+                  print(item["file"],len(b),hashlib.sha1(b"blob "+str(len(b)).encode()+b"\x00"+b).hexdigest())
+              assert sum(p.stat().st_size for p in dest.iterdir())==316626
+          PY
+          git add -- assets/showcase/component-motion/motion-*.webp
+          test "$(git diff --cached --name-only | wc -l)" -eq 9
+          test "$(git diff --cached --name-only | grep -c '^assets/showcase/component-motion/motion-0[0-8]\.webp$')" -eq 9
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Preserve nine exact verified procedural motion images'
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/design/alloy-motion-asset-admission
+          git rev-parse HEAD HEAD^{tree}
