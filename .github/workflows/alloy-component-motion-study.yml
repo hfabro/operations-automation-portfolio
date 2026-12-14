@@ -1,0 +1,54 @@
+name: Alloy component motion and finish study
+on:
+  push:
+    branches: [design/alloy-component-motion-study]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Build and verify isolated procedural study
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/component-motion-build"
+          e="$RUNNER_TEMP/component-motion-evidence"
+          mkdir -p "$b" "$e"
+          root=tools/immersive-experience/offline-render
+          python "$root/build_component_motion.py" "$root" "$b/motion.cpp"
+          g++ -std=c++17 -O3 -pthread -Wall -Wextra -Werror "$b/motion.cpp" -o "$b/motion"
+          g++ -std=c++17 -O3 -pthread -Wall -Wextra -Werror -DMOTION_BASELINE "$b/motion.cpp" -o "$b/baseline"
+          { g++ --version; python --version; git rev-parse HEAD; sha256sum "$b/motion.cpp"; } > "$e/environment.txt"
+          python -m pip install --disable-pip-version-check --target "$b/deps" --no-deps Pillow==12.3.0
+          export PYTHONPATH="$b/deps"
+          python -c 'from PIL import __version__, features; print(__version__, features.version("webp"))' >> "$e/environment.txt"
+          for view in 0 4 8; do
+            "$b/motion" 320 168 4 "$b/check-$view.pam" "$view" >> "$e/environment.txt"
+            "$b/motion" 320 168 4 "$b/repeat-$view.pam" "$view" >> "$e/environment.txt"
+            cmp "$b/check-$view.pam" "$b/repeat-$view.pam"
+          done
+          for view in $(seq 0 8); do
+            name=$(printf "%02d" "$view")
+            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$name.txt" "$b/motion" 900 470 24 "$b/frame.pam" "$view" >> "$e/environment.txt"
+            python "$root/encode.py" "$b/frame.pam" "$e/motion-$name.webp"
+          done
+          for view in 0 8; do
+            name=$(printf "%02d" "$view")
+            "$b/baseline" 900 470 24 "$b/frame.pam" "$view" >> "$e/environment.txt"
+            python "$root/encode.py" "$b/frame.pam" "$e/baseline-$name.webp"
+          done
+          python "$root/component_motion_report.py" "$e" "$(git rev-parse HEAD)"
+      - name: Retain compact study evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: alloy-component-motion-study
+          path: ${{ runner.temp }}/component-motion-evidence/
+          retention-days: 7
+          if-no-files-found: error
