@@ -1,0 +1,56 @@
+name: Isolated leadership release preflight
+on:
+  push:
+    branches: [qa/leadership-release-preflight-17486ef]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0d55864dd134caca5c89059a9e01f73aeb848fa0
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify identity and canonical route projection
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C ../audit rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "0d55864dd134caca5c89059a9e01f73aeb848fa0"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/leadership-preflight"
+          node tools/aster-enterprise/build.mjs --check | tee "$RUNNER_TEMP/leadership-preflight/projection.txt"
+          test -z "$(git status --porcelain)"
+      - name: Verify exact scope and current protected main and Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/leadership-preflight
+        run: node audit/tools/redesign/leadership-release-preflight.cjs integration
+      - name: Rehearse normal first-parent revert in disposable checkout
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "0d55864dd134caca5c89059a9e01f73aeb848fa0"
+          restored="$(git write-tree)"
+          test "$restored" = "d1f96caecbd8ab7a9ec3529737aa26e2c4b90382"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "0d55864dd134caca5c89059a9e01f73aeb848fa0" "$restored" "d1f96caecbd8ab7a9ec3529737aa26e2c4b90382" | tee "$RUNNER_TEMP/leadership-preflight/rollback.txt"
+      - name: Retain compact evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: leadership-release-preflight
+          path: ${{ runner.temp }}/leadership-preflight/
+          retention-days: 7
+          if-no-files-found: warn
