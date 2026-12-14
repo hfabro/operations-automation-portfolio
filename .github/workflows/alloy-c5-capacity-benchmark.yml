@@ -1,0 +1,32 @@
+name: Alloy C5 capacity computation benchmark
+on:
+  push:
+    branches: [design/alloy-c5-capacity-benchmark]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify canonical capacity contracts and run measured baseline
+        shell: bash
+        env:
+          C5_OUTPUT: ${{ runner.temp }}/c5-capacity-benchmark
+        run: |
+          set -euo pipefail
+          node --version
+          node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs
+          node --check tools/immersive-experience/computation/capacity-benchmark.mjs
+          node tools/immersive-experience/computation/capacity-benchmark.mjs
+      - name: Retain benchmark receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c5-capacity-baseline
+          path: ${{ runner.temp }}/c5-capacity-benchmark/
+          retention-days: 7
+          if-no-files-found: error
