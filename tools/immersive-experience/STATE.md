@@ -1,6 +1,18 @@
 # Immersive creative initiative — current checkpoint
 
-## Accepted production release (2026-12-14)
+## Current accepted application baseline — PR #108 (2026-12-14)
+
+Repository 1443678560. Protected main and Pages verified at application merge `1c24e47c5abb48557788ea6451f467790439300e`, tree `52e592a1a8bf550227b490637582bc06b41e2cbb`; authorized second parent `8347f5cab8776593121f7739c47a9937dc55496d`. Immediate first-parent rollback `3be6a3b93347ed4d5d3f228eeb7460f1e64a9d67`, tree `094c1a1ca939c8a82260707a1a8c92762b21910f`. The exact application baseline remains PR108 if later documentation-only commits are released; verify current remote main, Pages and actual immediate first parent before publication or recovery.
+
+- [PR108 final closure](https://github.com/hfabro/operations-automation-portfolio/pull/108#issuecomment-7716950497), [postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49411697124) 6/6, [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49411694782) 3/3, [live audit](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49411811735) passed: 13 direct byte comparisons, 18 browser response comparisons, four native 3D startup profiles, eight fallback cases, four nonspatial routes without scene requests. Existing model and scene bundle bytes preserved. Prior independent acceptance remains open; Firefox hosted fallback and workplace automatic lab CLS near 0.1 are recorded limitations.
+- PR107 Manufacturing Leadership Review remains released; [final closure](https://github.com/hfabro/operations-automation-portfolio/pull/107#issuecomment-7715133378), [postmerge CI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49397886184) 6/6. PR106 and earlier historical receipts retain their original revision and evidence boundaries.
+- [Engineering direction](ENGINEERING-DIRECTION.md) is a proposed governing policy for future separately scoped studies, not authorization for speculative functional expansion. Preserve Alloy & Current, 3D-first, native controls and the acceptance register. No new Rust/WASM/TypeScript/WebGPU application, dependency, security change or performance claim is admitted by this documentation update.
+
+The current documentation candidate is to be identified by the draft PR and exact Git revision, not a self-referential embedded hash. No production merge or release without exact owner authorization. Continue controlled maintenance; scope and benchmark the next study separately.
+
+## Historical Alloy & Current creative acceptance (PR #104, 2026-12-14)
+
+The following original creative release record is retained for lineage and recovery; its production and rollback pointers describe PR104, not current main.
 
 Alloy & Current is released and independently verified within the owner-authorized implementation scope. No speculative feature expansion or further production operation is authorized. Use [CONTRACT.md](CONTRACT.md), [ALLOY-CURRENT.md](ALLOY-CURRENT.md), [root state](../redesign/STATE.md) and [PR #104 final release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/104#issuecomment-7709874210).
 
