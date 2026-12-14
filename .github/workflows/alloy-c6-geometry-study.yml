@@ -1,0 +1,55 @@
+name: Isolated C6 detailed original geometry and finish study
+on:
+  push:
+    branches: [design/alloy-c6-geometry-study]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Generate and compare matched original geometry and finishes
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/geometry-build"
+          e="$RUNNER_TEMP/geometry-evidence"
+          mkdir -p "$b" "$e"
+          root=tools/immersive-experience/offline-render
+          python "$root/build_skid_geometry_study.py" "$root" "$b"
+          { g++ --version; python --version; git rev-parse HEAD; sha256sum "$b"/{perspective,geometry,finish}.cpp; } > "$e/environment.txt"
+          python -m pip install --disable-pip-version-check --target "$b/deps" --no-deps Pillow==12.3.0
+          export PYTHONPATH="$b/deps"
+          python -c 'from PIL import __version__,features;print(__version__,features.version("webp"))' >> "$e/environment.txt"
+          for variant in perspective geometry finish; do
+            g++ -std=c++17 -O3 -pthread -Wall -Wextra -Werror "$b/$variant.cpp" -o "$b/$variant"
+          done
+          render() {
+            local variant="$1" name="$2" view="$3"
+            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$name.txt" "$b/$variant" 1000 760 32 "$b/frame.pam" "$view" >> "$e/environment.txt"
+            python "$root/encode.py" "$b/frame.pam" "$e/$name.webp"
+          }
+          render perspective baseline 2
+          render geometry geometry 2
+          render finish geometry-finish 2
+          render perspective baseline-detail 3
+          render finish geometry-finish-detail 3
+          for variant in geometry finish; do
+            "$b/$variant" 320 244 4 "$b/repeat1.pam" 2 >> "$e/environment.txt"
+            "$b/$variant" 320 244 4 "$b/repeat2.pam" 2 >> "$e/environment.txt"
+            cmp "$b/repeat1.pam" "$b/repeat2.pam"
+          done
+          python "$root/skid_geometry_report.py" "$e" "$(git rev-parse HEAD)"
+      - name: Retain original study evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-geometry-study
+          path: ${{ runner.temp }}/geometry-evidence/
+          retention-days: 7
+          if-no-files-found: error
