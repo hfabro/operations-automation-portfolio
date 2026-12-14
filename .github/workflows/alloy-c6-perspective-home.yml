@@ -1,0 +1,131 @@
+name: Isolated C6 selected perspective homepage proof
+on:
+  push:
+    branches: [design/alloy-c6-perspective-home]
+permissions:
+  contents: read
+concurrency:
+  group: c6-perspective-home
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/design/alloy-c6-perspective-home' && github.repository == 'hfabro/operations-automation-portfolio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      revision: ${{ steps.asset.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Transfer exact verified asset into isolated branch
+        id: asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'hfabro/operations-automation-portfolio'
+          test "$GITHUB_REF" = 'refs/heads/design/alloy-c6-perspective-home'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test ! -e assets/showcase/skid-vessel-perspective.webp
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts/16763672016/zip" > "$RUNNER_TEMP/selected.zip"
+          python - <<'PY'
+          import hashlib,zipfile,json
+          from pathlib import Path
+          import os
+          p=Path(os.environ["RUNNER_TEMP"])/"selected.zip"
+          assert p.stat().st_size==65535
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=="c7b61eff092f1225a894b41e1ea140a1497cbe284d771cec19b141b336415e01"
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              r=json.loads(z.read("report.json"))
+              assert r["revision"]=="d1fb31520434a8d3bedab28862d43cdeb6a6c855" and r["view"]==2 and r["samples_per_pixel"]==64
+              assert r["same_runner_full_resolution_pam_repeat"] and r["same_runner_encoded_repeat"]
+              b=z.read("skid-vessel-perspective.webp")
+              assert len(b)==64386 and hashlib.sha256(b).hexdigest()=="301b4a36b4289ebf0f48b7156b7b40a94596143632adb6ef3f6d77eec5942165"
+              Path("assets/showcase/skid-vessel-perspective.webp").write_bytes(b)
+          PY
+          git add -- assets/showcase/skid-vessel-perspective.webp
+          test "$(git diff --cached --name-only)" = assets/showcase/skid-vessel-perspective.webp
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Transfer exact verified vessel perspective asset'
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          git push origin "HEAD:$GITHUB_REF"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  visual:
+    needs: transfer
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      STUDY_REVISION: ${{ needs.transfer.outputs.revision }}
+    steps:
+      - name: Check out exact integration revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.transfer.outputs.revision }}
+          persist-credentials: false
+      - name: Verify exact transferred asset and checkout
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$STUDY_REVISION"
+          echo '301b4a36b4289ebf0f48b7156b7b40a94596143632adb6ef3f6d77eec5942165  assets/showcase/skid-vessel-perspective.webp' | sha256sum -c -
+      - name: Prepare pinned development-only auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify actual public homepage and capture visual evidence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          VISUAL_OUTPUT: ${{ runner.temp }}/bright-home
+        run: GITHUB_SHA="$STUDY_REVISION" node tools/immersive-experience/home-browser.cjs
+      - name: Verify committed component explorer in three browser engines
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          if [ -f tools/immersive-experience/component-explorer/browser.cjs ]; then
+            for engine in chromium firefox webkit; do
+              GITHUB_SHA="$STUDY_REVISION" BROWSER_ENGINE="$engine" VISUAL_OUTPUT="$RUNNER_TEMP/bright-home/component-$engine" node tools/immersive-experience/component-explorer/browser.cjs
+            done
+          fi
+      - name: Verify canonical shared brand and capture representative route visuals
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          if grep -q '20261213.ac1' tools/design-system/brand.mjs; then
+            set -eu
+            node --check tools/design-system/brand.mjs
+            node --check tools/design-system/verify.cjs
+            node tools/design-system/brand.mjs --check
+            node tools/build-system-pages.mjs --check
+            node tools/build-bi-pages.mjs --check
+            node tools/aster-enterprise/build.mjs --check
+            for engine in chromium firefox webkit; do
+              if [ "$engine" = chromium ]; then
+                BROWSER_ENGINE="$engine" BRAND_VISUAL_OUTPUT="$RUNNER_TEMP/bright-home/shared-brand" node tools/design-system/verify.cjs
+              else
+                BROWSER_ENGINE="$engine" node tools/design-system/verify.cjs
+              fi
+            done
+          fi
+      - name: Retain screenshots and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-perspective-home-visuals
+          path: ${{ runner.temp }}/bright-home/
+          retention-days: 7
+          if-no-files-found: warn
