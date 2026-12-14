@@ -1,0 +1,62 @@
+name: Isolated C6 utility editorial proof
+on:
+  push:
+    branches: [design/alloy-c6-utility-editorial]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - name: Exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact validated comparison
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b3f8310060a79af572f9c9766fec43c6edee4869
+          path: baseline
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install pinned development auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify canonical parity and existing decision cases
+        working-directory: candidate
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          cmp work/facility-utility-tracing/facility-model.js ../baseline/work/facility-utility-tracing/facility-model.js
+          cmp work/facility-utility-tracing/facility.js ../baseline/work/facility-utility-tracing/facility.js
+          cmp work/facility-utility-tracing/facility.css ../baseline/work/facility-utility-tracing/facility.css
+          node tools/design-system/brand.mjs --check
+          node tools/test-decision-cases.cjs
+      - name: Capture matched baseline and test candidate in three engines
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          STUDY_ROOT="$GITHUB_WORKSPACE/baseline" STUDY_VARIANT=baseline STUDY_REVISION=b3f8310060a79af572f9c9766fec43c6edee4869 BROWSER_ENGINE=chromium STUDY_OUTPUT="$RUNNER_TEMP/utility-editorial/baseline" node candidate/tools/immersive-experience/utility-editorial.cjs
+          for engine in chromium firefox webkit; do
+            STUDY_ROOT="$GITHUB_WORKSPACE/candidate" STUDY_VARIANT=candidate STUDY_REVISION="$GITHUB_SHA" BROWSER_ENGINE="$engine" STUDY_OUTPUT="$RUNNER_TEMP/utility-editorial/$engine" node candidate/tools/immersive-experience/utility-editorial.cjs
+          done
+      - name: Retain matched visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-utility-editorial
+          path: ${{ runner.temp }}/utility-editorial/
+          retention-days: 7
+          if-no-files-found: error
