@@ -8,7 +8,25 @@ concurrency:
   group: alloy-c4-evidence-study
   cancel-in-progress: true
 jobs:
+  static:
+    name: Canonical source and confidentiality checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact study revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify static and canonical source consistency
+        run: |
+          git rev-parse --is-inside-work-tree
+          node --check tools/immersive-experience/component-explorer/browser.cjs
+          node tools/validate-site.mjs
+          node tools/design-system/brand.mjs --check
   study:
+    needs: static
     name: Evidence lens (${{ matrix.engine }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -28,11 +46,6 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - name: Verify static and canonical source consistency
-        run: |
-          node --check tools/immersive-experience/component-explorer/browser.cjs
-          node tools/validate-site.mjs
-          node tools/design-system/brand.mjs --check
       - name: Prepare pinned development-only browser auditors
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Verify existing component states and evidence interactions
