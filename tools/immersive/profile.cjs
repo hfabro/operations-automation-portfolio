@@ -8,11 +8,12 @@ const { once }=require('node:events');
 
 const mount='/operations-automation-portfolio';
 const workplace=process.argv.includes('--workplace');
+const auto=process.argv.includes('--default');
 const originPort=randomInt(5910,6290);
 const proxyPort=randomInt(6300,6500);
 const origin='http://127.0.0.1:'+originPort;
 const target='http://127.0.0.1:'+proxyPort+mount+
-  (workplace?'/work/workplace-planning/studio.html':'/work/industrial-facility/');
+  (workplace?'/work/workplace-planning/studio.html':'/work/industrial-facility/')+(auto?'':'?view=plan');
 const encodedFiles=new Map();
 
 (async()=>{
@@ -66,12 +67,15 @@ const encodedFiles=new Map();
         return {...window.labData,requests:entries.length,encoded:entries.reduce((sum,item)=>sum+item.encodedBodySize,0),
           transfer:entries.reduce((sum,item)=>sum+item.transferSize,0),sceneRequests:entries.filter(item=>item.name.includes('scene.bundle.js')).length};
       });
-      const activation=await page.evaluate(async workplace=>{
+      const activation=await page.evaluate(async ({workplace,auto})=>{
         const trigger=document.querySelector(workplace?'#view-3d':'[data-mode="scene"]');
-        trigger.scrollIntoView({block:'center'});
-        await new Promise(resolve=>requestAnimationFrame(resolve));
         const start=performance.now();
-        trigger.click();
+        if(auto) document.querySelector(workplace?'#spatial-stage':'#plant-viewport').scrollIntoView({block:'center'});
+        else {
+          trigger.scrollIntoView({block:'center'});
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          trigger.click();
+        }
         return new Promise((resolve,reject)=>{
           const check=()=>{
             const canvas=document.querySelector('canvas[data-frames]');
@@ -84,7 +88,7 @@ const encodedFiles=new Map();
           };
           requestAnimationFrame(check);
         });
-      },workplace);
+      },{workplace,auto});
       const frame=await page.evaluate(async()=>{
         const result=[];
         const canvas=document.querySelector('canvas');
@@ -110,7 +114,7 @@ const encodedFiles=new Map();
       results.push({initial,activation,frame});
       await context.close();
     }
-    console.log(JSON.stringify({browser:browser.version(),results},null,2));
+    console.log(JSON.stringify({browser:browser.version(),presentation:auto?'automatic 3D':'explicit Plan, manual activation',results},null,2));
   } finally {
     await browser?.close();
     proxy.close();

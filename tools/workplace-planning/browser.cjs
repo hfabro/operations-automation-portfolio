@@ -16,6 +16,7 @@ const port = randomInt(8700, 9000);
 const mount = '/operations-automation-portfolio';
 const base = 'http://127.0.0.1:' + port + mount + '/';
 const studio = 'work/workplace-planning/studio.html';
+const planStudio = studio + '?view=plan';
 const story = 'work/workplace-planning/';
 const engine = process.env.BROWSER_ENGINE || 'chromium';
 const output = process.env.WORKPLACE_CAPTURE_DIR;
@@ -103,7 +104,7 @@ async function layouts(browser) {
     page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     page.on('request', r => requests.push(r.url()));
     await page.addInitScript(observeStartup);
-    await page.goto(base + studio);
+    await page.goto(base + planStudio);
     await page.locator('#studio-results').waitFor();
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -132,16 +133,16 @@ async function layouts(browser) {
       await page.screenshot({ path: name + '-plan.jpg', quality: 82 });
     }
     if (width === 390 && colorScheme === 'dark') await journey(page);
-    assert.ok(!requests.some(url => new URL(url).pathname.endsWith('/scene.bundle.js')), 'Initial plan must stay free of the 3D bundle.');
+    assert.ok(!requests.some(url => new URL(url).pathname.endsWith('/scene.bundle.js')), 'Explicit Plan must stay free of the 3D bundle.');
     if (width === 390 && colorScheme === 'dark') {
-      await page.goto(base + studio);
+      await page.goto(base + planStudio);
       await editor.mobile(page, output);
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(base + studio);
+      await page.goto(base + planStudio);
       await exchange.mobile(page, audit, output);
     } else if (width === 1440 && colorScheme === 'light') {
       await editor.journey(page, audit, output);
-      await page.goto(base + studio);
+      await page.goto(base + planStudio);
       await exchange.journey(page, audit, output);
     } else if (!process.env.WORKPLACE_FOCUSED) {
       const webgl = await editor.activate(page, process.env.REQUIRE_WORKPLACE_GPU === '1');
@@ -161,6 +162,44 @@ async function layouts(browser) {
   }
 }
 
+async function defaultView(browser) {
+  for(const width of [390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',hasTouch:width===390});
+    const requests=[],errors=[];
+    page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('/scene.bundle.js')) requests.push(r.url())});
+    page.on('pageerror',e=>errors.push(e.message));
+    try{
+      await page.goto(base+studio+'#workspace');
+      await page.locator('#studio-results').waitFor();
+      await page.locator('#spatial-stage').scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.querySelector('#spatial-canvas canvas')||document.querySelector('#scene-status').textContent.startsWith('3D is unavailable'));
+      const canvas=page.locator('#spatial-canvas canvas');
+      if(await canvas.count()){
+        await canvas.scrollIntoViewIfNeeded();
+        await page.waitForFunction(()=>Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames)>0);
+        assert.equal(await page.locator('#view-3d').getAttribute('aria-pressed'),'true');
+        assert.equal(requests.length,1);
+        const before=Number(await canvas.getAttribute('data-frames'));
+        await page.locator('[data-camera="top"]').click();
+        await page.waitForFunction(n=>Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames)>n,before);
+        if(output) await page.screenshot({path:join(output,'default-3d-'+width+'.png')});
+      }else{
+        assert.notEqual(process.env.REQUIRE_WORKPLACE_GPU,'1','Default requires real WebGL in this run');
+        assert.equal(await page.locator('#view-plan').getAttribute('aria-pressed'),'true');
+      }
+      assert.match(await page.locator('#demand-strip').innerText(),/139/);
+      await page.locator('#view-plan').click();
+      assert.equal(await canvas.count(),0);
+      assert.equal(await page.locator('#view-plan').getAttribute('aria-pressed'),'true');
+      await page.locator('#spatial-stage').scrollIntoViewIfNeeded();
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.equal(await canvas.count(),0);
+      assert.deepEqual(await page.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage)]),[[],[]]);
+      assert.deepEqual(errors,[]);
+      console.log('DEFAULT_3D',engine,width,'workplace preference and explicit Plan verified');
+    }finally{await page.close()}
+  }
+}
 async function discovery(browser) {
   const page = await browser.newPage();
   await page.goto(base + 'work/');
@@ -199,13 +238,14 @@ async function main() {
       : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
     const browser = await playwright[engine].launch(config);
     try {
-      await verifyS2Plan(browser, base + studio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
-      await verifyWalkthrough(browser, base + studio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
-      await verifyRenovation(browser, base + studio, audit, output);
+      await verifyS2Plan(browser, base + planStudio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
+      await verifyWalkthrough(browser, base + planStudio, audit, process.env.REQUIRE_WORKPLACE_GPU === '1');
+      await verifyRenovation(browser, base + planStudio, audit, output);
       await layouts(browser);
+      await defaultView(browser);
       await discovery(browser);
-      await editor.fallback(browser, base + studio);
-      await verifyS1(browser, base + studio, output, process.env.REQUIRE_WORKPLACE_GPU === '1', audit);
+      await editor.fallback(browser, base + planStudio);
+      await verifyS1(browser, base + planStudio, output, process.env.REQUIRE_WORKPLACE_GPU === '1', audit);
       console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and download checks passed.');
     } finally {
       await browser.close();

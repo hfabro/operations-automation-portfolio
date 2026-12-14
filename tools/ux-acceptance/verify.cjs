@@ -86,7 +86,7 @@ async function primaryModuleFailure(browser) {
   const requests = [];
   page.on('request',request=>requests.push(request.url()));
   await page.route(modulePath,fail);
-  await page.goto(base+'/work/industrial-facility/#workbench');
+  await page.goto(base+'/work/industrial-facility/?view=plan#workbench');
   const recovery = page.getByRole('link',{name:'open the original cooling case'});
   assert.equal(blocked,1);
   assert.equal(await page.locator('#plant-app').getAttribute('inert'),'');
@@ -118,9 +118,15 @@ async function workbench(browser) {
   await page.goto(base+'/');
   await page.locator('a.home-aster').tap();
   await page.waitForURL(base+pathname+'#workbench');
+  await page.locator('#plant-app:not([inert])').waitFor();
+  const y = await page.locator('#work-title').evaluate(node=>node.getBoundingClientRect().top);
+  assert.ok(y >= 0 && y < 844);
+  // Test plan-only startup independently of the newly automatic spatial presentation.
+  await page.goto(base+pathname+'?view=plan#workbench');
+  requested.length=0;
   for (const load of [
     () => page.reload({waitUntil:'domcontentloaded'}),
-    () => page.goto(base+pathname,{waitUntil:'domcontentloaded'}),
+    () => page.goto(base+pathname+'?view=plan',{waitUntil:'domcontentloaded'}),
     () => page.goto(base+pathname+'?layer=air&outage=air-process&view=angled#workbench',{waitUntil:'domcontentloaded'})
   ]) {
     await page.locator('#plant-app:not([inert])').waitFor();

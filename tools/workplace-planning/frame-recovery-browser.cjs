@@ -12,7 +12,7 @@ const mode=process.argv[2], captureLabel=process.argv[3]||mode;
 const captureDir=process.env.FRAME_CAPTURE_DIR;
 assert.ok(['baseline','candidate'].includes(mode));
 const port=randomInt(8700,9000),mount='/operations-automation-portfolio';
-const url='http://127.0.0.1:'+port+mount+'/work/workplace-planning/studio.html';
+const url='http://127.0.0.1:'+port+mount+'/work/workplace-planning/studio.html?view=plan';
 const digest=x=>createHash('sha256').update(x).digest('hex');
 const frames=page=>page.locator('#spatial-canvas canvas').getAttribute('data-frames').then(Number);
 const settle=page=>page.evaluate(()=>new Promise(resolve=>{let count=0;const tick=()=>++count>=12?resolve():requestAnimationFrame(tick);requestAnimationFrame(tick)}));
@@ -69,7 +69,7 @@ async function probe(browser){
  });
  try{
   await page.goto(url);await page.locator('#studio-results').waitFor();
-  assert.equal(moduleRequests('scene.bundle.js').length,0,'initial Plan must not request the scene');
+  assert.equal(moduleRequests('scene.bundle.js').length,0,'explicit Plan must not request the scene');
   let version;
   if(mode==='candidate'){
    const studio=moduleRequests('studio.js'),editorModule=moduleRequests('editor.js');
