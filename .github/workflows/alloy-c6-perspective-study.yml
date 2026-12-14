@@ -1,4 +1,4 @@
-name: Isolated C6 perspective and editorial detail study
+name: Isolated C6 selected perspective final quality proof
 on:
   push:
     branches: [design/alloy-c6-perspective-study]
@@ -27,23 +27,18 @@ jobs:
           export PYTHONPATH="$b/deps"
           python -c 'from PIL import __version__,features;print(__version__,features.version("webp"))' >> "$e/environment.txt"
           g++ -std=c++17 -O3 -pthread -Wall -Wextra -Werror "$b/perspective.cpp" -o "$b/render"
-          names=(orthographic front-perspective vessel-perspective editorial-detail)
-          for i in 0 1 2 3; do
-            name="${names[$i]}"
-            /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-$name.txt" "$b/render" 1000 760 32 "$b/frame.pam" "$i" >> "$e/environment.txt"
-            python "$root/encode.py" "$b/frame.pam" "$e/$name.webp"
-          done
-          for i in 1 2; do
-            "$b/render" 320 244 4 "$b/repeat1.pam" "$i" >> "$e/environment.txt"
-            "$b/render" 320 244 4 "$b/repeat2.pam" "$i" >> "$e/environment.txt"
-            cmp "$b/repeat1.pam" "$b/repeat2.pam"
-          done
-          python "$root/skid_perspective_report.py" "$e" "$(git rev-parse HEAD)"
+          /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing.txt" "$b/render" 1000 760 64 "$b/frame.pam" 2 >> "$e/environment.txt"
+          python "$root/encode.py" "$b/frame.pam" "$e/skid-vessel-perspective.webp"
+          /usr/bin/time -f 'elapsed_seconds=%e peak_kib=%M' -o "$e/timing-repeat.txt" "$b/render" 1000 760 64 "$b/repeat.pam" 2 >> "$e/environment.txt"
+          cmp "$b/frame.pam" "$b/repeat.pam"
+          python "$root/encode.py" "$b/repeat.pam" "$b/repeat.webp"
+          cmp "$e/skid-vessel-perspective.webp" "$b/repeat.webp"
+          python "$root/selected_perspective_report.py" "$e" "$b" "$(git rev-parse HEAD)"
       - name: Retain original visual evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: c6-perspective-study
+          name: c6-perspective-final
           path: ${{ runner.temp }}/perspective-evidence/
           retention-days: 7
           if-no-files-found: error
