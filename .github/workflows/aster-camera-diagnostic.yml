@@ -1,0 +1,44 @@
+name: Isolated Aster camera focus diagnostic
+on:
+  push:
+    branches: [qa/aster-camera-focus-diagnostic]
+permissions:
+  contents: read
+jobs:
+  camera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Prepare pinned auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Repeat unchanged mobile sequence with camera diagnostics
+        shell: bash
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+          REQUIRE_IMMERSIVE_GPU: '1'
+          CAMERA_DIAGNOSTIC: '1'
+          CAMERA_DIAG_OUTPUT: ${{ runner.temp }}/camera-diagnostic
+        run: |
+          set -euo pipefail
+          mkdir -p "$CAMERA_DIAG_OUTPUT"
+          node --check tools/immersive/camera-diagnostic.cjs
+          node tools/immersive/camera-diagnostic.cjs 2>&1 | tee "$CAMERA_DIAG_OUTPUT/trace.txt"
+      - name: Retain focused diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aster-camera-diagnostic
+          path: ${{ runner.temp }}/camera-diagnostic/
+          retention-days: 7
+          if-no-files-found: warn
