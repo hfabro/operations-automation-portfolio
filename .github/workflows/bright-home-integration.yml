@@ -2,7 +2,7 @@ name: Bright homepage integration proof
 
 on:
   push:
-    branches: [design/alloy-component-integration]
+    branches: [design/alloy-component-integration, design/alloy-shared-brand-integration]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -47,6 +47,27 @@ jobs:
           if [ -f tools/immersive-experience/component-explorer/browser.cjs ]; then
             for engine in chromium firefox webkit; do
               BROWSER_ENGINE="$engine" VISUAL_OUTPUT="$RUNNER_TEMP/bright-home/component-$engine" node tools/immersive-experience/component-explorer/browser.cjs
+            done
+          fi
+      - name: Verify canonical shared brand and capture representative route visuals
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          if grep -q '20261213.ac1' tools/design-system/brand.mjs; then
+            set -eu
+            node --check tools/design-system/brand.mjs
+            node --check tools/design-system/verify.cjs
+            node tools/design-system/brand.mjs --check
+            node tools/build-system-pages.mjs --check
+            node tools/build-bi-pages.mjs --check
+            node tools/aster-enterprise/build.mjs --check
+            for engine in chromium firefox webkit; do
+              if [ "$engine" = chromium ]; then
+                BROWSER_ENGINE="$engine" BRAND_VISUAL_OUTPUT="$RUNNER_TEMP/bright-home/shared-brand" node tools/design-system/verify.cjs
+              else
+                BROWSER_ENGINE="$engine" node tools/design-system/verify.cjs
+              fi
             done
           fi
       - name: Retain screenshots and report
