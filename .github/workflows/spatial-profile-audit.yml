@@ -1,0 +1,50 @@
+name: Isolated matched 3D-first performance profiles
+on:
+  push:
+    branches: [qa/spatial-profile-ad23aab]
+permissions:
+  contents: read
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [workplace]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ad23aab113a48858163d5e84c40d0b6d6fff0a67
+          persist-credentials: false
+      - name: Verify exact candidate and prepare pinned browser
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "ad23aab113a48858163d5e84c40d0b6d6fff0a67"
+          test "$(git rev-parse HEAD^{tree})" = "b7fce28e2c6206566f995611826fc9626f80983d"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Matched cold mobile Plan and automatic 3D profiles
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          SCENE: ${{ matrix.scene }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/spatial-profile"
+          args=()
+          if [[ "$SCENE" = workplace ]]; then args+=(--workplace); fi
+          node tools/immersive/profile.cjs "${args[@]}" | tee "$RUNNER_TEMP/spatial-profile/plan.json"
+          node tools/immersive/profile.cjs "${args[@]}" --default | tee "$RUNNER_TEMP/spatial-profile/auto.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: spatial-profile-${{ matrix.scene }}
+          path: ${{ runner.temp }}/spatial-profile/
+          retention-days: 7
+          if-no-files-found: warn
