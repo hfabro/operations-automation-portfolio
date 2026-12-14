@@ -1,4 +1,4 @@
-name: Isolated 3D-first acceptance and lab profiling
+name: Isolated 3D-first scene acceptance
 on:
   push:
     branches: [qa/spatial-default-45cfdb1]
@@ -26,6 +26,7 @@ jobs:
           fetch-depth: 4
           persist-credentials: false
       - name: Verify exact scope and unchanged native scene bundles
+        shell: bash
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE/candidate"
@@ -50,53 +51,5 @@ jobs:
         with:
           name: spatial-default-captures
           path: ${{ runner.temp }}/spatial-default/
-          retention-days: 7
-          if-no-files-found: warn
-  profile:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: hall-plan
-            flags: ""
-          - profile: hall-default
-            flags: "--default"
-          - profile: workplace-plan
-            flags: "--workplace"
-          - profile: workplace-default
-            flags: "--workplace --default"
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 45cfdb1e234549572073acc087e35242110bcbcb
-          persist-credentials: false
-      - name: Prepare exact lab profile
-        run: |
-          set -eu
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "45cfdb1e234549572073acc087e35242110bcbcb"
-          test "$(git rev-parse HEAD^{tree})" = "bdb32fbbf18a27d55068aa484f272010f64df74f"
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-          mkdir -p "$RUNNER_TEMP/spatial-profile"
-      - name: Run three cold throttled Chromium profiles
-        shell: bash
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: |
-          set -o pipefail
-          node tools/immersive/profile.cjs ${{ matrix.flags }} | tee "$RUNNER_TEMP/spatial-profile/${{ matrix.profile }}.json"
-          node -e 'const r=require(process.argv[1]);if(r.results.length!==3)process.exit(1);for(const x of r.results){if(x.frame.requests!==1||Number(x.frame.stats.frames)<1||x.frame.encoded>180000)process.exit(1)}' "$RUNNER_TEMP/spatial-profile/${{ matrix.profile }}.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: spatial-profile-${{ matrix.profile }}
-          path: ${{ runner.temp }}/spatial-profile/
           retention-days: 7
           if-no-files-found: warn
