@@ -8,11 +8,12 @@ const { once }=require('node:events');
 
 const mount='/operations-automation-portfolio';
 const workplace=process.argv.includes('--workplace');
+const auto=process.argv.includes('--default');
 const originPort=randomInt(5910,6290);
 const proxyPort=randomInt(6300,6500);
 const origin='http://127.0.0.1:'+originPort;
 const target='http://127.0.0.1:'+proxyPort+mount+
-  (workplace?'/work/workplace-planning/studio.html':'/work/industrial-facility/');
+  (workplace?'/work/workplace-planning/studio.html':'/work/industrial-facility/')+(auto?'':'?view=plan');
 const encodedFiles=new Map();
 
 (async()=>{
@@ -39,7 +40,7 @@ const encodedFiles=new Map();
     await once(backend.stdout,'data');
     proxy.listen(proxyPort,'127.0.0.1');
     await once(proxy,'listening');
-    browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{});
+    browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const results=[];
     for (let run=0;run<3;run++) {
       const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
@@ -50,32 +51,45 @@ const encodedFiles=new Map();
       await session.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});
       await session.send('Emulation.setCPUThrottlingRate',{rate:4});
       await page.addInitScript(()=>{
-        window.labData={lcp:0,cls:0};
+        window.labData={lcp:null,cls:0,shifts:[]};
         new PerformanceObserver(obs=>{
           for(const entry of obs.getEntries()) window.labData.lcp=entry.startTime;
         }).observe({type:'largest-contentful-paint',buffered:true});
         new PerformanceObserver(obs=>{
-          for(const entry of obs.getEntries()) if(!entry.hadRecentInput) window.labData.cls+=entry.value;
+          for(const entry of obs.getEntries()) if(!entry.hadRecentInput) {
+            window.labData.shifts.push([entry.startTime,entry.value]);
+            let max=0,total=0,start=0,last=-Infinity;
+            for(const [time,value] of window.labData.shifts){if(time-last>1000||time-start>5000){start=time;total=0}total+=value;last=time;max=Math.max(max,total)}
+            window.labData.cls=max;
+          }
         }).observe({type:'layout-shift',buffered:true});
       });
-      await page.goto(target,{waitUntil:'load'});
-      await page.waitForFunction(()=>window.labData.lcp>0);
+      const response=await page.goto(target,{waitUntil:'load'});
+      if(response.status()!==200) throw Error('Profile navigation HTTP '+response.status()+' '+target);
+      await page.locator(workplace?'#studio-results':'#plant-app:not([inert])').waitFor();
+      // LCP is a browser observation, not an application readiness signal. Keep missing samples explicit.
+      try { await page.waitForFunction(()=>window.labData.lcp!==null,{},{timeout:5000}); }
+      catch (error) { if(error.name!=='TimeoutError') throw error; }
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
       const initial=await page.evaluate(()=>{
         const entries=performance.getEntriesByType('resource');
         entries.push(performance.getEntriesByType('navigation')[0]);
-        return {...window.labData,requests:entries.length,encoded:entries.reduce((sum,item)=>sum+item.encodedBodySize,0),
+        return {...window.labData,visibility:document.visibilityState,paint:performance.getEntriesByType('paint').map(e=>({name:e.name,startTime:e.startTime})),viewport:[innerWidth,innerHeight],requests:entries.length,encoded:entries.reduce((sum,item)=>sum+item.encodedBodySize,0),
           transfer:entries.reduce((sum,item)=>sum+item.transferSize,0),sceneRequests:entries.filter(item=>item.name.includes('scene.bundle.js')).length};
       });
-      const activation=await page.evaluate(async workplace=>{
+      const activation=await page.evaluate(async ({workplace,auto})=>{
         const trigger=document.querySelector(workplace?'#view-3d':'[data-mode="scene"]');
-        trigger.scrollIntoView({block:'center'});
-        await new Promise(resolve=>requestAnimationFrame(resolve));
         const start=performance.now();
-        trigger.click();
+        if(auto) document.querySelector(workplace?'#spatial-stage':'#plant-viewport').scrollIntoView({block:'center'});
+        else {
+          trigger.scrollIntoView({block:'center'});
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          trigger.click();
+        }
         return new Promise((resolve,reject)=>{
           const check=()=>{
             const canvas=document.querySelector('canvas[data-frames]');
-            if(canvas) requestAnimationFrame(()=>resolve(performance.now()-start));
+            if(canvas && Number(canvas.dataset.frames)>0) requestAnimationFrame(()=>resolve(performance.now()-start));
             else if(performance.now()-start>12000) reject(Error('Scene did not render'));
             else {
               if (workplace) document.querySelector('#spatial-canvas canvas')?.scrollIntoView({block:'center'});
@@ -84,7 +98,7 @@ const encodedFiles=new Map();
           };
           requestAnimationFrame(check);
         });
-      },workplace);
+      },{workplace,auto});
       const frame=await page.evaluate(async()=>{
         const result=[];
         const canvas=document.querySelector('canvas');
@@ -107,10 +121,11 @@ const encodedFiles=new Map();
         const gpu=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
         return {samples:result,stats:{...canvas.dataset},gpu,requests:resources.length,encoded:resources[0].encodedBodySize,transfer:resources[0].transferSize};
       });
-      results.push({initial,activation,frame});
+      const after=await page.evaluate(()=>({lcp:window.labData.lcp,cls:window.labData.cls,visibility:document.visibilityState}));
+      results.push({initial,activation,frame,after});
       await context.close();
     }
-    console.log(JSON.stringify({browser:browser.version(),results},null,2));
+    console.log(JSON.stringify({browser:browser.version(),presentation:auto?'automatic 3D':'explicit Plan, manual activation',results},null,2));
   } finally {
     await browser?.close();
     proxy.close();

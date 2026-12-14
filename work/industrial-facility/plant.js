@@ -1,6 +1,7 @@
 import * as model from './model.js?v=20261207.hallr2';
 import { paintPlan } from './plan.js?v=20261207.hallr2';
 import { evidenceFor } from './evidence.js?v=20261207.hallr2';
+import { whenSpatialVisible } from '../../scripts/spatial-default.js?v=20261214.3dfirst';
 
 const el = id => document.getElementById(id);
 const nodes = selector => [...document.querySelectorAll(selector)];
@@ -22,6 +23,8 @@ let layer;
 let retainedService;
 let outage;
 let mode;
+let preferred = 'scene';
+let cancelDefault = () => {};
 let scene;
 let ticket = 0;
 let loading = false;
@@ -47,7 +50,8 @@ function readURL() {
   outage = model.services[serviceKey()].scenarios.some(([value]) => value === choice) ? choice : defaultOutage();
   const migrated = key && Object.hasOwn(model.assetAliases,key) || originalOutage !== choice;
   migrationNotice(migrated?'An earlier hall selection opens the corresponding new teaching scenario. This is navigation only, not asset or record continuity.':'');
-  if (mode !== 'scene') mode = query.get('view') === 'angled' ? 'angled' : 'plan';
+  const view = query.get('view');
+  preferred = view === 'plan' || view === 'angled' ? view : 'scene';
 }
 function record() {
   const url = new URL(location.href);
@@ -58,10 +62,8 @@ function record() {
     if (value === initial) url.searchParams.delete(name);
     else url.searchParams.set(name, value);
   }
-  if (mode !== 'scene') {
-    if (mode === 'angled') url.searchParams.set('view', 'angled');
-    else url.searchParams.delete('view');
-  }
+  if (preferred === 'scene') url.searchParams.delete('view');
+  else url.searchParams.set('view', preferred);
   if (url.href !== location.href) history.pushState(null, '', url);
 }
 function note(text) { message.textContent = text; }
@@ -80,9 +82,18 @@ function setMode(next, alert = true) {
     : 'Choose an asset by tag on the plan or in the inspector.');
   refresh();
 }
+function restoreView() {
+  cancelDefault();
+  if (preferred === 'scene' && scene) {
+    refresh();
+    return;
+  }
+  setMode(preferred === 'scene' ? 'plan' : preferred);
+  if (preferred === 'scene') cancelDefault = whenSpatialVisible(viewport, () => { void activate(); });
+}
 function loadSceneModule() {
   if (sceneModule) return sceneModule;
-  const url = new URL('./scene.bundle.js?v=20261207.hallr2', import.meta.url);
+  const url = new URL('./scene.bundle.js?v=20261214.3dfirst', import.meta.url);
   if (failedImports) url.searchParams.set('retry', String(failedImports));
   sceneModule = import(url.href).catch(error => {
     sceneModule = undefined;
@@ -285,8 +296,13 @@ for (const button of nodes('[data-layer]')) button.addEventListener('click', () 
 });
 for (const button of nodes('[data-mode]')) button.addEventListener('click', () => {
   const next = button.dataset.mode;
-  if (next === 'scene') void activate();
-  else {
+  cancelDefault();
+  if (next === 'scene') {
+    preferred = loading ? mode : 'scene';
+    record();
+    void activate();
+  } else {
+    preferred = next;
     setMode(next);
     record();
   }
@@ -300,7 +316,11 @@ el('show-crossing').addEventListener('click', () => {
   if (scene) {
     refresh();
     scene.focus(true);
-  } else setMode('angled');
+  } else {
+    cancelDefault();
+    preferred = 'angled';
+    setMode('angled');
+  }
   record();
   viewport.scrollIntoView({block:'center'});
 });
@@ -314,15 +334,18 @@ for (const control of nodes('[data-camera]')) control.addEventListener('click', 
   if (scene) cameraActions[control.dataset.camera]();
 });
 window.addEventListener('popstate', () => {
-  if (loading) setMode(mode);
   readURL();
-  refresh();
+  restoreView();
 });
 window.addEventListener('pagehide', () => {
+  cancelDefault();
   if (scene || loading) setMode('plan',false);
 });
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restoreView();
+});
 readURL();
-refresh();
+restoreView();
 const focusOnRecovery = document.activeElement.closest('.plant-startup');
 app.inert = false;
 if (focusOnRecovery) {

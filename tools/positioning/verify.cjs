@@ -48,9 +48,14 @@ async function verifyCareerProof(page,width) {
 async function verifyWidth(browser,width) {
   const page=await browser.newPage({viewport:{width,height:width<500?844:900},
     reducedMotion:'reduce',colorScheme:width===320||width===768?'dark':'light',hasTouch:width<=390});
-  const errors=[],requests=[];
+  const errors=[],requests=[],spatialRequests=[];
+  let inSpatialVisit=false;
   page.on('pageerror',error=>errors.push(error.message));
-  page.on('request',request=>requests.push(request.url()));
+  page.on('request',request=>{
+    const url=request.url();
+    requests.push(url);
+    if(inSpatialVisit) spatialRequests.push(url);
+  });
   await page.goto(base,{waitUntil:'domcontentloaded'});
   const home=page.locator('.home-position');
   const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
@@ -84,12 +89,33 @@ async function verifyWidth(browser,width) {
     await page.locator('#management-allocations button').first().click();
     assert.match(await page.locator('#management-record-detail').innerText(),/Allocation source evidence.*Originating request/s);
     await page.goBack();
+    assert.ok(requests.every(url=>!/scene\.bundle|\/vendor\/|three\.(module|core)/.test(url)), 'No scene on home or BI');
+    inSpatialVisit=true;
     await aster.click();
     await page.waitForURL(base+'work/industrial-facility/#workbench');
-    assert.equal(await page.locator('[data-mode="plan"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#plant-app:not([inert])').waitFor();
+    await page.locator('#plant-viewport').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('#plant-scene canvas') || /3D is unavailable|3D could not start/.test(document.querySelector('#plant-message').textContent));
+    const canvas=page.locator('#plant-scene canvas');
+    const bundleRequests=spatialRequests.filter(url=>new URL(url).pathname.endsWith('/scene.bundle.js'));
+    if(await canvas.count()){
+      await canvas.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>Number(document.querySelector('#plant-scene canvas')?.dataset.frames)>0);
+      assert.equal(await page.locator('[data-mode="scene"]').getAttribute('aria-pressed'),'true');
+      assert.equal(bundleRequests.length,1);
+    }else{
+      assert.equal(await page.locator('[data-mode="plan"]').getAttribute('aria-pressed'),'true');
+      assert.ok(bundleRequests.length<=1);
+    }
     assert.match(await page.locator('#impact-result').textContent(),/34 of 50 kWth/);
-    assert.equal(await page.locator('canvas').count(),0);
-    await page.goBack();
+    await page.locator('[data-mode="plan"]').click();
+    assert.equal(await canvas.count(),0);
+    assert.ok(bundleRequests.every(url=>new URL(url).pathname.endsWith('/work/industrial-facility/scene.bundle.js')));
+    // Plan selection adds an explicit history entry. Return to the homepage by its existing link,
+    // not by assuming the preceding entry is still the homepage.
+    await page.getByRole('banner').getByRole('link',{name:'David H. Fabro'}).click();
+    await page.waitForURL(base);
+    inSpatialVisit=false;
     const before=await snapshots(page);
     await home.getByRole('link',{name:'Try a business challenge'}).click();
     await page.waitForURL(base+'demos/#demo-library');
@@ -128,7 +154,8 @@ async function verifyWidth(browser,width) {
     assert.equal(await fits(page),true);
   }
   assert.deepEqual(errors,[]);
-  assert.ok(requests.every(url=>url.startsWith(base) && !/scene\.bundle|\/vendor\/|three\.(module|core)/.test(url)));
+  assert.ok(requests.every(url=>url.startsWith(base) && !/\/vendor\/|three\.(module|core)/.test(url)));
+  assert.deepEqual(requests.filter(url=>/scene\.bundle/.test(url)),spatialRequests.filter(url=>/scene\.bundle/.test(url)), 'Scene requests must be confined to spatial visit');
   await page.close();
   console.log(width+' CSS px positioning checks passed');
 }

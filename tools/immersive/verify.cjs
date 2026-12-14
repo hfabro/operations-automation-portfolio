@@ -9,6 +9,7 @@ const port = randomInt(5490,5900);
 const base = 'http://127.0.0.1:' + port + mount;
 const route = '/work/industrial-facility/';
 const target = base + route;
+const planTarget = target + '?view=plan';
 const expected = {
   cooling: [['',0],['fab-cooling',34],['test-cooling',16],['header',50],['source',50]],
   air: [['',0],['air-process',21],['air-pack',21],['compressor',42]],
@@ -123,7 +124,7 @@ async function checkViews(browser,name,width) {
   const errors=[], requests=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',req=>requests.push(req.url()));
-  await page.goto(target,{waitUntil:'domcontentloaded'});
+  await page.goto(planTarget,{waitUntil:'domcontentloaded'});
   const saved=await storage(page);
   console.log(name,width,'default view ready');
   assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
@@ -168,7 +169,7 @@ async function checkViews(browser,name,width) {
   await screen(page);
   const real3DTest=width===390 || width===1440;
   if (real3DTest) {
-    await page.goto(target,{waitUntil:'domcontentloaded'});
+    await page.goto(planTarget,{waitUntil:'domcontentloaded'});
     await capture(page,width,'plan');
     await activate(page);
     if (await detect3D(page)) {
@@ -231,6 +232,43 @@ async function checkViews(browser,name,width) {
   await page.close();
 }
 
+async function defaultView(browser,name) {
+  for (const width of [390,1440]) {
+    const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',hasTouch:width===390});
+    const requests=[],errors=[];
+    page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('/scene.bundle.js')) requests.push(r.url())});
+    page.on('pageerror',e=>errors.push(e.message));
+    try {
+      await page.goto(target+'#workbench');
+      await page.locator('#plant-app:not([inert])').waitFor();
+      const saved=await storage(page);
+      await page.locator('#plant-viewport').scrollIntoViewIfNeeded();
+      if(await detect3D(page)){
+        await page.waitForFunction(()=>Number(document.querySelector('canvas[data-frames]')?.dataset.frames)>0);
+        assert.equal(await mode(page,'scene').getAttribute('aria-pressed'),'true');
+        assert.equal(requests.length,1);
+        await camera(page,'left');
+        await capture(page,width,'default-3d');
+      }else{
+        assert.notEqual(process.env.REQUIRE_IMMERSIVE_GPU,'1','Default requires real WebGL in this run');
+        assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
+      }
+      assert.match(await page.locator('#impact-result').textContent(),/34 of 50 kWth/);
+      await mode(page,'plan').click();
+      assert.equal(new URL(page.url()).searchParams.get('view'),'plan');
+      const before=requests.length;
+      await page.reload();
+      await page.locator('#plant-app:not([inert])').waitFor();
+      await page.locator('#plant-viewport').scrollIntoViewIfNeeded();
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.equal(requests.length,before);
+      assert.equal(await mode(page,'plan').getAttribute('aria-pressed'),'true');
+      assert.equal(await canvas(page).count(),0);
+      assert.deepEqual(await storage(page),saved);assert.deepEqual(errors,[]);
+      console.log('DEFAULT_3D',name,width,'hall preference and explicit Plan verified');
+    }finally{await page.close()}
+  }
+}
 async function failureModes(browser) {
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true});
   const scriptPattern=/\/scene\.bundle\.js(?:\?|$)/;
@@ -240,7 +278,7 @@ async function failureModes(browser) {
   await page.route(scriptPattern,async route=>{
     arrived();await gate;await route.continue();
   });
-  await page.goto(target+'?asset=constructor&outage=wrong&layer=__proto__',{waitUntil:'domcontentloaded'});
+  await page.goto(planTarget+'&asset=constructor&outage=wrong&layer=__proto__',{waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('#asset-choice').inputValue(),'aster:crossing');
   await activate(page);
   await request;
@@ -255,7 +293,7 @@ async function failureModes(browser) {
 
   const blocked=await browser.newPage();
   await blocked.route(scriptPattern,route=>route.abort(),{times:1});
-  await blocked.goto(target);
+  await blocked.goto(planTarget);
   await activate(blocked);
   assert.equal(await detect3D(blocked),false);
   assert.match(await blocked.locator('#plant-message').textContent(),/could not start/);
@@ -274,7 +312,7 @@ async function failureModes(browser) {
       return type==='webgl2' ? null : get.call(this,type,...args);
     };
   });
-  await disabled.goto(target);
+  await disabled.goto(planTarget);
   await activate(disabled);
   assert.equal(await detect3D(disabled),false);
   assert.equal(await disabled.locator('canvas').count(),0);
@@ -282,7 +320,7 @@ async function failureModes(browser) {
 
   const stale=await browser.newPage();
   await stale.route(scriptPattern,route=>route.fulfill({contentType:'text/javascript',body:"export const sceneRevision='legacy';export function createScene(host){host.dataset.staleScene='executed';}"}));
-  await stale.goto(target);
+  await stale.goto(planTarget);
   await activate(stale);
   assert.equal(await detect3D(stale),false);
   assert.equal(await stale.locator('#plant-scene').getAttribute('data-stale-scene'),null);
@@ -344,6 +382,7 @@ async function discovery(browser) {
       const browser=await playwright[name].launch(options);
       try {
         for (const width of [320,390,768,1440]) await checkViews(browser,name,width);
+        await defaultView(browser,name);
         await failureModes(browser);
         await discovery(browser);
         console.log(name,'project-path, 320–1440 px, both themes, accessibility screen, fallback and discovery checks passed');

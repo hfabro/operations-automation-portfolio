@@ -4,7 +4,7 @@ import { connectArchitecture } from './architecture-ui.js';
 import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
-import { createEditor } from './editor.js?v=20261214.frame1';
+import { createEditor } from './editor.js?v=20261214.3dfirst';
 import { connectExchange, lineageLabel } from './exchange-ui.js';
 import { connectRenovation } from './renovation-ui.js';
 
@@ -408,7 +408,7 @@ html('sources', '<dl>' + fixture.snapshots.map(source => '<div><dt>' + esc(sourc
 
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', () => update());
-form.addEventListener('reset', event => { event.preventDefault(); if (editor.reset()) reset(); });
+form.addEventListener('reset', event => { event.preventDefault(); if (editor.reset()) { reset(); editor.startDefaultView(); } });
 layoutControl.addEventListener('change', () => showLayout(layoutControl.value));
 zoneControl.addEventListener('change', () => showZone(zoneControl.value));
 get('option-cards').addEventListener('click', event => {
@@ -447,3 +447,4 @@ reset();
 if (location.hash === '#layout-exchange') get('layout-exchange').open = true;
 get('studio-app').hidden = false;
 get('studio-startup').hidden = true;
+editor.startDefaultView();
