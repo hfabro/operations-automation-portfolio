@@ -1,0 +1,49 @@
+name: Isolated spatial default release preflight
+on:
+  push:
+    branches: [qa/spatial-release-preflight-942c8ef]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dc2b234de4407db03008ba23c7478eb64898f689
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact scope, renderer identity and baseline deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/spatial-preflight
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          git -C integration fsck --full
+          mkdir -p "$PREFLIGHT_OUTPUT"
+          node audit/tools/immersive-experience/spatial-release-preflight.cjs integration
+      - name: Rehearse normal first-parent revert in disposable checkout
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "dc2b234de4407db03008ba23c7478eb64898f689"
+          restored="$(git write-tree)"
+          test "$restored" = "094c1a1ca939c8a82260707a1a8c92762b21910f"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "dc2b234de4407db03008ba23c7478eb64898f689" "$restored" "094c1a1ca939c8a82260707a1a8c92762b21910f" | tee "$RUNNER_TEMP/spatial-preflight/rollback.txt"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spatial-release-preflight
+          path: ${{ runner.temp }}/spatial-preflight/
+          retention-days: 7
+          if-no-files-found: warn
