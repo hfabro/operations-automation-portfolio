@@ -129,9 +129,17 @@ async function run(){
     assert.equal(await section.locator('#component-assembled-view').isVisible(),false);
     assert.equal(await section.locator('#component-exploded-view').isVisible(),false);
     assert.ok(await section.locator('#component-motion-controls').isVisible());
+    item.motionGeometry=[];
     for(let n=0;n<9;n++){
      await motion.evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}))},n);
      await page.waitForFunction(n=>document.querySelector('#component-motion-status').textContent==='View '+(n+1)+' of 9 is displayed.'&&document.querySelector('#component-motion-subject img')?.naturalWidth===900,n);
+     const g=await section.locator('#component-motion-subject').evaluate(el=>{
+      const a=el.getBoundingClientRect(),img=el.querySelector('img'),b=img.getBoundingClientRect(),k=Math.min(b.width/img.naturalWidth,b.height/img.naturalHeight);
+      return {subject:{left:a.left,right:a.right,top:a.top,bottom:a.bottom,width:a.width,height:a.height},image:{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height},fitWidth:img.naturalWidth*k,fitHeight:img.naturalHeight*k,objectFit:getComputedStyle(img).objectFit};
+     });
+     assert.ok(g.objectFit==='contain'&&g.image.left>=g.subject.left-1&&g.image.right<=g.subject.right+1&&g.image.top>=g.subject.top-1&&g.image.bottom<=g.subject.bottom+1,JSON.stringify({n,width,theme,g}));
+     assert.ok(g.fitWidth>=Math.min(width*.60,400)&&g.fitHeight<=g.subject.height+1,JSON.stringify({n,width,theme,g}));
+     item.motionGeometry.push(g);
     }
     assert.ok(await section.locator('#component-motion-next').isDisabled());
     await motion.focus();await page.keyboard.press('Home');
@@ -139,7 +147,11 @@ async function run(){
     await section.locator('#component-motion-next').click();
     await page.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 2 of 9 is displayed.');
     const motionViolations=await page.evaluate(async()=> (await axe.run('#component-explorer',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
-    assert.deepEqual(motionViolations,[]);item.motion={states:9,violations:motionViolations};
+    assert.deepEqual(motionViolations,[]);
+    await section.evaluate(el=>el.scrollIntoView({block:'start'}));
+    const opening=await section.evaluate(el=>{const box=s=>{const r=el.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}};return {stage:box('.component-stage'),range:box('#component-motion-position'),buttons:box('.component-motion-actions'),viewport:innerHeight,headerBottom:Math.max(0,...['.site-header','.home-contents'].flatMap(s=>[...document.querySelectorAll(s)].filter(n=>getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom)))}});
+    assert.ok(opening.range.top>=opening.headerBottom-1&&opening.buttons.bottom<=opening.viewport+1&&opening.stage.top>=opening.buttons.bottom-1&&opening.stage.bottom<=opening.viewport+1,JSON.stringify({width,theme,opening}));
+    item.motion={states:9,violations:motionViolations,opening};
     if((width===390||width===1440)&&engine==='chromium'){
      await motion.evaluate(el=>{el.value='4';el.dispatchEvent(new Event('input',{bubbles:true}))});
      await page.waitForFunction(()=>document.querySelector('#component-motion-status').textContent==='View 5 of 9 is displayed.');
