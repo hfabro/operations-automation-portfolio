@@ -33,6 +33,7 @@ jobs:
           set -o pipefail
           test "$(cat .git/HEAD)" = "$GITHUB_SHA"
           mkdir -p "$RUNNER_TEMP/frame-recovery"
+          export FRAME_CAPTURE_DIR="$RUNNER_TEMP/frame-recovery/captures"
           node --check tools/workplace-planning/frame-recovery-browser.cjs
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object work/workplace-planning/scene.bundle.js)" = "08477234b6a99bc36526df034b061989fbdb3386"
           node tools/workplace-planning/frame-recovery-browser.cjs baseline | tee "$RUNNER_TEMP/frame-recovery/baseline.log"
@@ -42,7 +43,7 @@ jobs:
           cp work/workplace-planning/scene.bundle.js "$RUNNER_TEMP/frame-recovery/"
           sha256sum "$RUNNER_TEMP/frame-recovery/scene.bundle.js" > "$RUNNER_TEMP/frame-recovery/bundle.sha256"
           for trial in 1 2 3; do
-            node tools/workplace-planning/frame-recovery-browser.cjs candidate > "$RUNNER_TEMP/frame-recovery/recovery-$trial.log" 2>&1 || { cat "$RUNNER_TEMP/frame-recovery/recovery-$trial.log"; exit 1; }
+            node tools/workplace-planning/frame-recovery-browser.cjs candidate "candidate-$trial" > "$RUNNER_TEMP/frame-recovery/recovery-$trial.log" 2>&1 || { cat "$RUNNER_TEMP/frame-recovery/recovery-$trial.log"; exit 1; }
             grep CANDIDATE_RECOVERY_PASS "$RUNNER_TEMP/frame-recovery/recovery-$trial.log"
             node tools/workplace-planning/browser.cjs > "$RUNNER_TEMP/frame-recovery/workplace-$trial.log" 2>&1 || { tail -60 "$RUNNER_TEMP/frame-recovery/workplace-$trial.log"; exit 1; }
             tail -1 "$RUNNER_TEMP/frame-recovery/workplace-$trial.log"
