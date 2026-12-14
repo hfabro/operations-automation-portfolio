@@ -1,0 +1,41 @@
+name: Isolated exact workplace renderer artifact transfer
+on:
+  push:
+    branches: [qa/workplace-frame-bundle-transfer]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Admit only the exact previously validated generated bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/qa/workplace-frame-bundle-transfer | cut -f1)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "8830a4b9f4046ce3e92265eb94289c60b7abf012"
+          test "$(git hash-object tools/workplace-planning/scene.js)" = "8d34df6ddb8e65e14d028a3c9be6c8831c6233be"
+          test "$(git hash-object work/workplace-planning/scene.bundle.js)" = "08477234b6a99bc36526df034b061989fbdb3386"
+          gh run download 49373731841 --repo hfabro/operations-automation-portfolio --name workplace-frame-recovery-study --dir "$RUNNER_TEMP/validated-renderer"
+          f="$RUNNER_TEMP/validated-renderer/scene.bundle.js"
+          test "$(wc -c < "$f")" -eq 584483
+          printf '%s  %s\n' 'c0cff38abc64c689c385b64b8490a033037a187cfb8987766a2c1443752e390d' "$f" | sha256sum --check
+          test "$(git hash-object "$f")" = "d3c36543299232f51a020f73eb5803f0f7c48503"
+          cp "$f" work/workplace-planning/scene.bundle.js
+          git add -- work/workplace-planning/scene.bundle.js
+          test "$(git diff --cached --name-only)" = "work/workplace-planning/scene.bundle.js"
+          git -c user.name="Portfolio validated artifact transfer" -c user.email="portfolio-qa@example.invalid" commit -m "Admit exact verified workplace renderer bundle"
+          test "$(git ls-remote origin refs/heads/qa/workplace-frame-bundle-transfer | cut -f1)" = "$GITHUB_SHA"
+          git push origin "HEAD:refs/heads/qa/workplace-frame-bundle-transfer"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
