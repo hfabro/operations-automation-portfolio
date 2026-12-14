@@ -37,7 +37,7 @@ async function run(){
     await page.evaluate(()=>document.fonts.ready);
     await page.locator('#home-assets-panel .bright-product img').evaluate(i=>i.decode());
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-    const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,scrollWidth:document.documentElement.scrollWidth,lab:window.__brightLab,resources:performance.getEntriesByType('resource').filter(x=>/skid-studio|industrial-gallery/.test(x.name)).map(x=>({name:x.name,encoded:x.encodedBodySize,transfer:x.transferSize}))}));
+    const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,scrollWidth:document.documentElement.scrollWidth,lab:window.__brightLab,resources:performance.getEntriesByType('resource').filter(x=>/skid-(?:studio|vessel-perspective)|industrial-gallery/.test(x.name)).map(x=>({name:x.name,encoded:x.encodedBodySize,transfer:x.transferSize}))}));
     item.initial=initial;
     const approvedAlloy={cobalt:'#2256D8',graphite:'#152B42',cyan:'#00B7D4',jade:'#00A67D',lime:'#B6DD42',metal:'#A9B9C9',slate:'#486074',glacier:'#E4EEF5',ceramic:'#F7FAFC'};
     item.alloy=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim()])),Object.keys(approvedAlloy));
