@@ -1,0 +1,40 @@
+name: Isolated deployed engineering documentation verification
+on:
+  push:
+    branches: [qa/engineering-docs-live-091f88a]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 091f88a94b12cc3e88344c84dc727f84c546dfce
+          path: release
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact published documentation and unchanged runtime files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_OUTPUT: ${{ runner.temp }}/engineering-docs-live
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          mkdir -p "$REVIEW_OUTPUT"
+          node audit/tools/immersive-experience/engineering-docs-live.cjs release
+      - name: Retain verification report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: engineering-docs-live
+          path: ${{ runner.temp }}/engineering-docs-live/
+          retention-days: 7
+          if-no-files-found: warn
