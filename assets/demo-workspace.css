@@ -186,7 +186,8 @@
 [data-brand-shell] > .topbar button { background: var(--brand-surface); border-color: var(--brand-control-line); }
 [data-brand-shell] > main > :is(.demo-intro,.hero,.demo-workspace) { background: transparent; }
 [data-brand-shell] .ops-intro,
-[data-brand-shell] :is(.workspace-heading,.section-heading) { color: var(--brand-ink); }
+[data-brand-shell] :is(.workspace-heading,.section-heading:not([data-canvas-app] *)) { color: var(--brand-ink); }
+/* Native fixed-light Canvas headings retain their domain ink even with a dark portfolio frame. */
 [data-brand-shell] > main > .hero::before,
 [data-brand-shell] > main > .hero::after { display: none; }
 [data-brand-shell] > main > .hero .boundary-card { background: var(--brand-surface); color: var(--brand-ink); }
