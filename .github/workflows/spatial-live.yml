@@ -1,0 +1,53 @@
+name: Isolated deployed 3D-first acceptance
+on:
+  push:
+    branches: [qa/spatial-live-1c24e47]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  scenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1c24e47c5abb48557788ea6451f467790439300e
+          path: release
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact release and pinned tooling
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/release"
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C release rev-parse HEAD)" = "1c24e47c5abb48557788ea6451f467790439300e"
+          test "$(git -C release rev-parse HEAD^{tree})" = "52e592a1a8bf550227b490637582bc06b41e2cbb"
+          test "$(git -C release rev-parse HEAD^1)" = "3be6a3b93347ed4d5d3f228eeb7460f1e64a9d67"
+          test "$(git -C release rev-parse HEAD^2)" = "8347f5cab8776593121f7739c47a9937dc55496d"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify public bytes and automatic 3D
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          REVIEW_OUTPUT: ${{ runner.temp }}/spatial-live
+        run: node audit/tools/immersive/spatial-live-audit.cjs release
+      - name: Retain actual captures and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spatial-live-1c24e47
+          path: ${{ runner.temp }}/spatial-live/
+          retention-days: 7
+          if-no-files-found: warn
