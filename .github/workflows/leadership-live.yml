@@ -1,0 +1,53 @@
+name: Isolated leadership deployed acceptance
+on:
+  push:
+    branches: [qa/leadership-live-3be6a3b]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3be6a3b93347ed4d5d3f228eeb7460f1e64a9d67
+          path: release
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact release and prepare pinned tooling
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/release"
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C release rev-parse HEAD)" = "3be6a3b93347ed4d5d3f228eeb7460f1e64a9d67"
+          test "$(git -C release rev-parse HEAD^{tree})" = "094c1a1ca939c8a82260707a1a8c92762b21910f"
+          test "$(git -C release rev-parse HEAD^1)" = "520be6867f9bc710eec65711e056391130198a30"
+          test "$(git -C release rev-parse HEAD^2)" = "17486ef016330676e41241ef7bd7ff1cef1c9ae4"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify public bytes and executive review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          REVIEW_OUTPUT: ${{ runner.temp }}/leadership-review
+        run: node audit/tools/redesign/leadership-live-browser.cjs release
+      - name: Retain actual captures and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: leadership-live-3be6a3b
+          path: ${{ runner.temp }}/leadership-review/
+          retention-days: 7
+          if-no-files-found: warn
