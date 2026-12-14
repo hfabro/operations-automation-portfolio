@@ -1,0 +1,40 @@
+/* Supplemental executive review. Shared Alloy & Current tokens remain authoritative. */
+.leadership-page .leadership-hero{background:var(--brand-editorial),var(--brand-canvas);padding:clamp(2rem,5vw,5rem) 0;border-bottom:1px solid var(--brand-line)}
+.leadership-hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(1.4rem,4vw,4rem);align-items:center}
+.leadership-page h1{font-size:clamp(2.35rem,4.65vw,4.7rem);letter-spacing:-.055em;line-height:1.04;margin:.55rem 0 1.15rem;max-width:17ch}
+.leadership-page h1 em{font-style:normal;color:var(--brand-accent)}
+.leadership-lead{font-size:clamp(1rem,1.5vw,1.24rem);max-width:57ch;color:var(--brand-muted);margin:0 0 1.4rem}
+.leadership-actions{display:flex;flex-wrap:wrap;gap:.7rem}
+.leadership-page .leadership-actions a{min-height:44px;max-width:100%;white-space:normal;text-align:center}
+.leadership-boundary{font-size:.86rem;color:var(--brand-muted);margin:1rem 0 0}
+.leadership-figure{margin:0;min-width:0}
+.leadership-figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#e4eef5;border-radius:1.2rem}
+.leadership-figure figcaption{font-size:.8rem;color:var(--brand-muted);margin:.55rem 0 0}
+.leadership-credentials{background:var(--brand-surface);border-bottom:1px solid var(--brand-line)}
+.leadership-credentials-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;padding-block:1.35rem}
+.leadership-credentials-grid div{display:grid;gap:.25rem;align-content:start}
+.leadership-credentials-grid strong{font-size:1.04rem;line-height:1.3}
+.leadership-credentials-grid span{font-size:.83rem;color:var(--brand-muted)}
+.leadership-section{padding-block:clamp(2.5rem,6vw,5rem)}
+.leadership-section-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(1rem,3vw,3rem);align-items:end;margin-bottom:1.75rem}
+.leadership-section-heading h2,.leadership-close h2{font-size:clamp(1.8rem,3.5vw,3.1rem);letter-spacing:-.045em;line-height:1.1;margin:.4rem 0 0}
+.leadership-section-heading>p,.leadership-close p{margin:0;color:var(--brand-muted)}
+.leadership-lane{display:grid;grid-template-columns:3rem minmax(0,1fr) minmax(0,.57fr);gap:clamp(.8rem,2vw,2rem);padding:1.45rem 0;border-top:1px solid var(--brand-line);align-items:start}
+.leadership-number{font-size:1.3rem;font-weight:750;color:var(--brand-accent);line-height:1.2}
+.leadership-lane h3,.leadership-cadence h3{font-size:clamp(1.15rem,1.8vw,1.5rem);line-height:1.25;margin:.35rem 0 .5rem}
+.leadership-lane p,.leadership-cadence p{margin:.4rem 0;color:var(--brand-muted)}
+.leadership-page .eyebrow{color:var(--brand-accent);font-size:.78rem;letter-spacing:.1em;font-weight:750}
+.leadership-measures{font-size:.86rem}
+.leadership-links{display:grid;align-content:start;gap:.4rem}
+.leadership-links a{display:flex;align-items:center;min-height:44px;padding:.6rem .75rem;border:1px solid var(--brand-control-line);background:var(--brand-raised);border-radius:.5rem;font-weight:650;font-size:.91rem;color:var(--brand-ink);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
+.leadership-links a:hover{background:var(--brand-tint)}
+.leadership-rhythm{background:var(--brand-surface);border-block:1px solid var(--brand-line)}
+.leadership-cadence{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2rem);padding:0;margin:0}
+.leadership-cadence li{border-top:3px solid var(--brand-accent);padding-top:1rem;min-width:0}
+.leadership-cadence li>strong{color:var(--brand-accent);font-size:.9rem}
+.leadership-principle{margin:2rem 0 0;border-left:3px solid var(--brand-accent);padding:.8rem 1rem;font-size:clamp(1.1rem,2vw,1.4rem);font-weight:650;max-width:70ch}
+.leadership-close{background:var(--brand-surface);border-top:1px solid var(--brand-line)}
+.leadership-close p:not(.eyebrow){margin:1rem 0 1.4rem;max-width:72ch}
+@media(max-width:800px){.leadership-hero-grid,.leadership-section-heading{grid-template-columns:1fr}.leadership-credentials-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.leadership-lane{grid-template-columns:2rem minmax(0,1fr)}.leadership-links{grid-column:2}.leadership-cadence{grid-template-columns:1fr}.leadership-figure img{aspect-ratio:16/10}}
+@media(max-width:400px){.leadership-actions{display:grid;grid-template-columns:1fr}.leadership-lane{gap:.6rem}.leadership-credentials-grid{gap:.7rem}.leadership-page .brand-copy small{max-width:18ch}}
+@media(forced-colors:active){.leadership-figure img{border:1px solid CanvasText}.leadership-lane,.leadership-cadence li,.leadership-links a{border-color:CanvasText}}

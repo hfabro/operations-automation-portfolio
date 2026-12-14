@@ -1,5 +1,5 @@
 const project = new URL("https://hfabro.github.io/operations-automation-portfolio/");
-const excluded = new Set(["resume/", "404.html"]);
+const excluded = new Set(["resume/", "404.html", "leadership/"]);
 
 function attributes(tag) {
   return Object.fromEntries(Array.from(
