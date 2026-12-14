@@ -63,13 +63,37 @@ async function run(){
      await page.screenshot({path:path.join(out,'component-'+width+'-'+theme+'-'+state+'.png'),animations:'disabled'});
     }
     await section.locator('#component-exploded').focus();await page.keyboard.press('ArrowLeft');assert.ok(await section.locator('#component-assembled').isChecked());
+    // Native evidence disclosures must work independently of the image view.
+    const lenses=section.locator('.component-evidence-detail');assert.equal(await lenses.count(),4);
+    item.evidenceLenses=[];
+    for(const key of ['housing','media','seals','cover']){
+     const lens=section.locator('[data-component-evidence="'+key+'"]'),summary=lens.locator('summary'),panel=lens.locator('.component-evidence-panel');
+     assert.equal(await lens.evaluate(el=>el.open),false);
+     assert.ok((await summary.boundingBox()).height>=44);
+     if(width<500)await summary.tap();else await summary.click();
+     assert.equal(await lens.evaluate(el=>el.open),true);assert.ok(await panel.isVisible());
+     assert.equal(await panel.locator('strong').allTextContents().then(v=>v.join('|')),'Evidence to review|Decision boundary');
+     assert.ok((await panel.locator('.component-evidence-question').innerText()).endsWith('?'));
+     await summary.focus();await page.keyboard.press('Enter');
+     assert.equal(await lens.evaluate(el=>el.open),false);assert.equal(await panel.isVisible(),false);
+     assert.equal(await summary.evaluate(el=>el===document.activeElement),true);
+     item.evidenceLenses.push({key,opened:true,keyboardClosed:true});
+    }
+    for(let n=0;n<4;n++)await lenses.nth(n).locator('summary').click();
+    assert.equal(await section.locator('.component-evidence-detail[open]').count(),4);
+    const openViolations=await page.evaluate(async()=> (await axe.run('#component-explorer',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
+    assert.deepEqual(openViolations,[]);item.expandedViolations=openViolations;
+    if((width===390||width===1440)&&engine==='chromium')await section.locator('.component-context').screenshot({path:path.join(out,'evidence-'+width+'-'+theme+'.png'),animations:'disabled'});
+    for(let n=0;n<4;n++)await lenses.nth(n).locator('summary').click();
+    assert.equal(await section.locator('.component-evidence-detail[open]').count(),0);assert.ok(await section.locator('#component-assembled').isChecked());
+
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(await page.evaluate(()=>Object.entries(sessionStorage)),initial);
     assert.deepEqual(errors,[]);
    }finally{await page.close()}
   }
   const plain=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
-  try{await plain.goto(url);await plain.locator('label[for=component-exploded]').click();assert.ok(await plain.locator('#component-exploded-view').isVisible());assert.ok(await plain.locator('#component-explorer a[href="demos/cmms-lifecycle/"]').isVisible());report.noScript=true}finally{await plain.close()}
+  try{await plain.goto(url);await plain.locator('label[for=component-exploded]').click();assert.ok(await plain.locator('#component-exploded-view').isVisible());assert.ok(await plain.locator('#component-explorer a[href="demos/cmms-lifecycle/"]').isVisible());const lens=plain.locator('[data-component-evidence="media"]');await lens.locator('summary').click();assert.ok(await lens.locator('.component-evidence-panel').isVisible());assert.equal(await lens.evaluate(el=>el.open),true);report.noScript=true;report.noScriptEvidence=true}finally{await plain.close()}
   report.passed=true;
  }finally{if(browser)await browser.close();server.kill();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n')}
 }

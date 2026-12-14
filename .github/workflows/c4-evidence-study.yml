@@ -1,0 +1,54 @@
+name: C4 component evidence study
+on:
+  push:
+    branches: [design/alloy-c4-evidence-study]
+permissions:
+  contents: read
+concurrency:
+  group: alloy-c4-evidence-study
+  cancel-in-progress: true
+jobs:
+  study:
+    name: Evidence lens (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - name: Check out exact study revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify static and canonical source consistency
+        run: |
+          node --check tools/immersive-experience/component-explorer/browser.cjs
+          node tools/validate-site.mjs
+          node tools/design-system/brand.mjs --check
+      - name: Prepare pinned development-only browser auditors
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify existing component states and evidence interactions
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: ${{ runner.temp }}/component-study
+        run: node tools/immersive-experience/component-explorer/browser.cjs
+      - name: Retain compact study evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: component-evidence-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/component-study/report.json
+            ${{ runner.temp }}/component-study/evidence-*.png
+          retention-days: 7
+          if-no-files-found: warn

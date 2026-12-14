@@ -20,7 +20,7 @@
 <script src="business-intelligence/machine-rules.js" defer></script>
 <script src="scripts/machine-preview.js?v=1" defer></script>
 <script src="scripts/showcase-gallery.js?v=20261201.3" defer></script>
-  <link rel="stylesheet" href="assets/component-explorer.css?v=20261213.1">
+  <link rel="stylesheet" href="assets/component-explorer.css?v=20261213.2">
 </head>
 <body class="hub-page home-page showcase-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -147,10 +147,46 @@
         <div class="component-context">
           <div><p class="component-kicker">From structure to decisions</p><h3>What evidence matters?</h3><p>The illustration introduces general reliability questions. It does not establish operating values or a failure condition.</p></div>
           <dl class="component-details">
-            <div><dt>01 / Housing</dt><dd>Condition history and evidence of deterioration.</dd></div>
-            <div><dt>02 / Filter media</dt><dd>Performance trends compared with approved criteria.</dd></div>
-            <div><dt>03 / Seals</dt><dd>Recorded leakage observations and inspection findings.</dd></div>
-            <div><dt>04 / Cover</dt><dd>Documented inspection and work-record completeness.</dd></div>
+            <div><dt>01 / Housing</dt><dd>Condition history and evidence of deterioration.
+              <details class="component-evidence-detail" data-component-evidence="housing">
+                <summary>Inspect housing evidence</summary>
+                <div class="component-evidence-panel">
+                  <p class="component-evidence-question">Is the observed condition new, recurring or already assessed?</p>
+                  <p><strong>Evidence to review</strong>Dated condition observations, asset identity, prior inspection records and relevant service history.</p>
+                  <p><strong>Decision boundary</strong>A visual observation alone does not establish remaining life or an acceptable condition.</p>
+                </div>
+              </details>
+            </dd></div>
+            <div><dt>02 / Filter media</dt><dd>Performance trends compared with approved criteria.
+              <details class="component-evidence-detail" data-component-evidence="media">
+                <summary>Inspect filter media evidence</summary>
+                <div class="component-evidence-panel">
+                  <p class="component-evidence-question">Has performance changed under comparable operating conditions?</p>
+                  <p><strong>Evidence to review</strong>Time-aligned measurements, operating context, documented performance criteria and previous work records.</p>
+                  <p><strong>Decision boundary</strong>The illustration supplies no operating limits, measured differential pressure or replacement interval.</p>
+                </div>
+              </details>
+            </dd></div>
+            <div><dt>03 / Seals</dt><dd>Recorded leakage observations and inspection findings.
+              <details class="component-evidence-detail" data-component-evidence="seals">
+                <summary>Inspect seals evidence</summary>
+                <div class="component-evidence-panel">
+                  <p class="component-evidence-question">Is a reported leakage condition supported by repeatable evidence?</p>
+                  <p><strong>Evidence to review</strong>Location, observation time, operating context, inspection findings and the responsible review owner.</p>
+                  <p><strong>Decision boundary</strong>An observed symptom is not proof of its root cause or a validated repair decision.</p>
+                </div>
+              </details>
+            </dd></div>
+            <div><dt>04 / Cover</dt><dd>Documented inspection and work-record completeness.
+              <details class="component-evidence-detail" data-component-evidence="cover">
+                <summary>Inspect cover evidence</summary>
+                <div class="component-evidence-panel">
+                  <p class="component-evidence-question">Can the completed work be traced to its approved scope and verification?</p>
+                  <p><strong>Evidence to review</strong>Asset-linked work order, authorized scope, completion evidence and documented verification outcome.</p>
+                  <p><strong>Decision boundary</strong>A closed record alone does not establish technical acceptance or readiness for service.</p>
+                </div>
+              </details>
+            </dd></div>
           </dl>
         </div>
         <nav class="component-destinations" aria-label="Related reliability demonstrations"><a href="demos/cmms-lifecycle/">Explore the CMMS lifecycle →</a><a href="work/repair-or-replace/#workbench">Compare repair and replacement →</a></nav>
