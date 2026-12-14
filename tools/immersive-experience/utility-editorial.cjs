@@ -25,14 +25,19 @@ let browser;
   try{
    await page.goto(route);await page.locator('#decision-controls').waitFor();await page.evaluate(()=>document.fonts.ready);
    const saved=await page.evaluate(()=>Object.entries(sessionStorage));
-   const geometry=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}};return {heading:rect('h1'),diagram:rect('#network'),selector:rect('#station'),plan:rect('#plan'),spatial:rect('#spatial'),evidence:rect('#loads'),overflow:document.documentElement.scrollWidth>innerWidth}});
+   const geometry=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}};return {heading:rect('h1'),diagram:rect('#network'),selector:rect('#station'),plan:rect('#plan'),spatial:rect('#spatial'),evidence:rect('#loads'),evidencePanel:rect('section.panel.utility-evidence, #loads'),scenarioPanel:rect('#decision-controls>.panel:first-child'),schematicPanel:rect('#facility-view'),overflow:document.documentElement.scrollWidth>innerWidth}});
    assert.equal(geometry.overflow,false);
    if(variant==='candidate'){
     assert.ok(await page.locator('.utility-jumps a[href="#workbench"]').isVisible());
     assert.ok(geometry.diagram.width>=Math.min(width*.78,530),JSON.stringify({width,theme,geometry}));
     assert.ok(geometry.diagram.left>=0&&geometry.diagram.right<=width+1);
     for(const c of ['selector','plan','spatial'])assert.ok(geometry[c].height>=44,JSON.stringify({width,theme,c,geometry}));
-    assert.ok(geometry.evidence.top>=geometry.diagram.bottom-1);
+    if(width>960){
+     assert.ok(geometry.evidencePanel.right<=geometry.schematicPanel.left+1,JSON.stringify({width,theme,geometry,reason:'evidence must stay beside schematic'}));
+     assert.ok(geometry.evidencePanel.top>=geometry.scenarioPanel.bottom-1&&geometry.evidencePanel.top-geometry.scenarioPanel.bottom<=36,JSON.stringify({width,theme,geometry,reason:'evidence must follow scenario without large gap'}));
+     assert.ok(geometry.evidence.top<geometry.diagram.bottom,JSON.stringify({width,theme,geometry,reason:'evidence must begin before schematic ends'}));
+     assert.ok(geometry.evidence.left>=geometry.evidencePanel.left&&geometry.evidence.right<=geometry.evidencePanel.right+1,JSON.stringify({width,theme,geometry,reason:'table containment'}));
+    }else assert.ok(geometry.evidence.top>=geometry.diagram.bottom-1,JSON.stringify({width,theme,geometry}));
    }
    const capture=async(name)=>{const file=variant+'-'+width+'-'+theme+'-'+name+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled'});const bytes=fs.readFileSync(path.join(out,file));report.captures.push({file,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')})};
    if(engine==='chromium'&&(width===390||width===1440)){await capture('opening');await page.locator('#facility-view').evaluate(el=>el.scrollIntoView({block:'start'}));await capture('schematic');await page.evaluate(()=>scrollTo(0,0))}

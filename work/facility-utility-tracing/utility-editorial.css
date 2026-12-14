@@ -18,6 +18,14 @@
 .utility-editorial .utility-evidence th,.utility-editorial .utility-evidence td{padding:.75rem .25rem}
 .utility-editorial #utility-boundary{scroll-margin-top:104px}
 .utility-editorial #facility-view{scroll-margin-top:104px}
+/* Desktop: keep the reconciled evidence in the scenario rail, alongside the
+   larger schematic; DOM reading order remains scenario, schematic, evidence. */
+@media(min-width:961px){
+ .utility-editorial #decision-controls:not([hidden]){grid-template-rows:max-content 1fr;align-content:start}
+ .utility-editorial #decision-controls>.panel:first-child{grid-column:1;grid-row:1}
+ .utility-editorial #facility-view{grid-column:2;grid-row:1/3}
+ .utility-editorial .utility-evidence{grid-column:1;grid-row:2}
+}
 @media(max-width:960px){.utility-editorial .grid:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){
  .utility-editorial #workbench{width:calc(100% - 1.25rem)}
