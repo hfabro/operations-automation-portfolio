@@ -1,0 +1,39 @@
+name: Isolated spatial navigation regression proof
+on:
+  push:
+    branches: [qa/spatial-regression-8347f5c]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+        suite: [positioning, ux-acceptance, immersive]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8347f5cab8776593121f7739c47a9937dc55496d
+          persist-credentials: false
+      - name: Verify exact candidate and pinned browser tooling
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "8347f5cab8776593121f7739c47a9937dc55496d"
+          test "$(git rev-parse HEAD^{tree})" = "52e592a1a8bf550227b490637582bc06b41e2cbb"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify spatial policy across connected navigation suites
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: |
+          node tools/${{ matrix.suite }}/verify.cjs
