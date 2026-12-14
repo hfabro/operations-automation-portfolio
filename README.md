@@ -15,6 +15,8 @@ The portfolio is a working, browser-only presentation. Company scenarios use fic
 | Understand the tables, relationships and measures | [Data model and methods](https://hfabro.github.io/operations-automation-portfolio/business-intelligence/data-and-methods.html) |
 | Explore the original systems and case studies | [Work library](https://hfabro.github.io/operations-automation-portfolio/work/) |
 
+Future engineering evaluations follow the [engineering direction and admission gates](tools/immersive-experience/ENGINEERING-DIRECTION.md) and [3D-first presentation contract](tools/immersive-experience/SPATIAL-DEFAULT.md). These describe standards and proposed evaluation priorities, not additional deployed features. Existing canonical JavaScript models, native Three.js scenes and offline C++/Python asset recipes remain authoritative within their respective boundaries.
+
 ### Source and maintenance map
 
 | Responsibility | Authoritative source or procedure |

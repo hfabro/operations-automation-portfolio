@@ -29,7 +29,11 @@ No bug-bounty program, payment, response-time guarantee, or authorization to tes
 
 ## Aster Works rendering dependency
 
-The optional scene loads one same-origin, version-pinned Three.js build after explicit activation. The area uses the existing static CSP with no network connections, workers, external textures or runtime package installs. The build checks registry tarball integrity before extraction and compares the generated bundle and MIT notice byte for byte. Review dependency advisories and [the scoped verification record](tools/immersive/VALIDATION.md) before updating the pin.
+The Aster Works scene loads one same-origin, version-pinned Three.js build when the default spatial workspace becomes visible or when a visitor explicitly activates 3D. Explicit Plan/Angled, cancellation and unsupported-GPU fallbacks remain available. The area uses the existing static CSP with no network connections, workers, external textures or runtime package installs. The build checks registry tarball integrity before extraction and compares the generated bundle and MIT notice byte for byte. Review dependency advisories and [the scoped verification record](tools/immersive/VALIDATION.md) before updating the pin.
+
+## Future computational and graphics capabilities
+
+The [engineering admission policy](tools/immersive-experience/ENGINEERING-DIRECTION.md) requires explicit evaluation of WebAssembly, Workers, SIMD, WebGPU, host headers, MIME/loading, CSP, dependency integrity, resource limits, cancellation and recovery before any such capability is adopted. Existing route policies are authoritative; no new permission, host capability, cross-origin isolation, remote service or security-policy relaxation is implied by this direction. Material security-policy changes require separate owner review and authorization. The engineering roadmap does not establish any deployed capability.
 
 ## Supported version
 
