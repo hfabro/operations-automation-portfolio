@@ -280,7 +280,7 @@ async function journey(page, audit, output) {
 
 async function mobile(page, audit, output) {
   await page.getByRole('navigation', { name: 'Planning studio sections' }).getByRole('link', { name: 'Layout exchange' }).tap();
-  await page.waitForURL('**/studio.html#layout-exchange');
+  await page.waitForURL(url => url.pathname.endsWith('/studio.html') && url.hash === '#layout-exchange');
   assert.equal(new URL(page.url()).hash, '#layout-exchange');
   assert.equal(await id(page, 'import-layout').isVisible(), true);
   const example = await download(page, page.getByRole('link', { name: 'Download six-desk example' }));

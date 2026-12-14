@@ -51,7 +51,7 @@ const encodedFiles=new Map();
       await session.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});
       await session.send('Emulation.setCPUThrottlingRate',{rate:4});
       await page.addInitScript(()=>{
-        window.labData={lcp:0,cls:0,shifts:[]};
+        window.labData={lcp:null,cls:0,shifts:[]};
         new PerformanceObserver(obs=>{
           for(const entry of obs.getEntries()) window.labData.lcp=entry.startTime;
         }).observe({type:'largest-contentful-paint',buffered:true});
@@ -64,12 +64,17 @@ const encodedFiles=new Map();
           }
         }).observe({type:'layout-shift',buffered:true});
       });
-      await page.goto(target,{waitUntil:'load'});
-      await page.waitForFunction(()=>window.labData.lcp>0);
+      const response=await page.goto(target,{waitUntil:'load'});
+      if(response.status()!==200) throw Error('Profile navigation HTTP '+response.status()+' '+target);
+      await page.locator(workplace?'#studio-results':'#plant-app:not([inert])').waitFor();
+      // LCP is a browser observation, not an application readiness signal. Keep missing samples explicit.
+      try { await page.waitForFunction(()=>window.labData.lcp!==null,{},{timeout:5000}); }
+      catch (error) { if(error.name!=='TimeoutError') throw error; }
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
       const initial=await page.evaluate(()=>{
         const entries=performance.getEntriesByType('resource');
         entries.push(performance.getEntriesByType('navigation')[0]);
-        return {...window.labData,requests:entries.length,encoded:entries.reduce((sum,item)=>sum+item.encodedBodySize,0),
+        return {...window.labData,visibility:document.visibilityState,paint:performance.getEntriesByType('paint').map(e=>({name:e.name,startTime:e.startTime})),viewport:[innerWidth,innerHeight],requests:entries.length,encoded:entries.reduce((sum,item)=>sum+item.encodedBodySize,0),
           transfer:entries.reduce((sum,item)=>sum+item.transferSize,0),sceneRequests:entries.filter(item=>item.name.includes('scene.bundle.js')).length};
       });
       const activation=await page.evaluate(async ({workplace,auto})=>{
@@ -116,7 +121,7 @@ const encodedFiles=new Map();
         const gpu=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
         return {samples:result,stats:{...canvas.dataset},gpu,requests:resources.length,encoded:resources[0].encodedBodySize,transfer:resources[0].transferSize};
       });
-      const after=await page.evaluate(()=>({lcp:window.labData.lcp,cls:window.labData.cls}));
+      const after=await page.evaluate(()=>({lcp:window.labData.lcp,cls:window.labData.cls,visibility:document.visibilityState}));
       results.push({initial,activation,frame,after});
       await context.close();
     }
