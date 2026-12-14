@@ -1,0 +1,51 @@
+name: Isolated manufacturing leadership review acceptance
+on:
+  push:
+    branches: [qa/manufacturing-leadership-review-db6cf39]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: db6cf39aeb38b4ab2bda84e7c7dae92d464c7ee7
+          path: candidate
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact scope and prepare browser tooling
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/candidate"
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C candidate rev-parse HEAD)" = "db6cf39aeb38b4ab2bda84e7c7dae92d464c7ee7"
+          test "$(git -C candidate rev-parse HEAD^{tree})" = "d139a875e102c40169e1249b781e89eabf25800d"
+          test "$(git -C candidate rev-parse HEAD^)" = "520be6867f9bc710eec65711e056391130198a30"
+          git -C candidate diff --name-status HEAD^ HEAD
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Exercise executive review at responsive widths, themes and native links
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          REVIEW_OUTPUT: ${{ runner.temp }}/leadership-review
+        run: node audit/tools/redesign/leadership-review-browser.cjs candidate
+      - name: Retain actual captures and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: manufacturing-leadership-review
+          path: ${{ runner.temp }}/leadership-review/
+          retention-days: 7
+          if-no-files-found: warn
