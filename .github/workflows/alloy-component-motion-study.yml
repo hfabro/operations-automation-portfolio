@@ -54,9 +54,11 @@ jobs:
           cp tools/immersive-experience/motion-prototype/{index.html,study.css,study.js} "$site/"
           cp "$e"/motion-*.webp "$site/frames/"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/portfolio-qa/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
           node --check tools/immersive-experience/motion-prototype/study.js
-          PLAYWRIGHT_MODULE="$RUNNER_TEMP/portfolio-qa/node_modules/playwright" AXE_CORE_PATH="$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" MOTION_STUDY_ROOT="$site" MOTION_BROWSER_OUTPUT="$e/browser" node tools/immersive-experience/motion-prototype/browser.mjs
+          for engine in chromium firefox webkit; do
+            BROWSER_ENGINE="$engine" PLAYWRIGHT_MODULE="$RUNNER_TEMP/portfolio-qa/node_modules/playwright" AXE_CORE_PATH="$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" MOTION_STUDY_ROOT="$site" MOTION_BROWSER_OUTPUT="$e/browser/$engine" node tools/immersive-experience/motion-prototype/browser.mjs
+          done
       - name: Retain compact study evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
