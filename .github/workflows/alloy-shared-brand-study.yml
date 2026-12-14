@@ -24,6 +24,7 @@ jobs:
           BRAND_AUDIT_OUTPUT: ${{ runner.temp }}/alloy-shared-brand
         run: |
           set -eu
+          node tools/design-system/alloy-projection-audit.mjs --before
           node tools/design-system/brand.mjs
           node tools/build-system-pages.mjs
           node tools/build-bi-pages.mjs
@@ -33,6 +34,7 @@ jobs:
           node tools/build-bi-pages.mjs --check
           node tools/aster-enterprise/build.mjs --check
           node tools/design-system/alloy-projection-audit.mjs
+          rm "$BRAND_AUDIT_OUTPUT/before.json"
           node tools/test-system-page-build.mjs
           node tools/test-bi-page-build.mjs
       - name: Prepare pinned development-only auditors
