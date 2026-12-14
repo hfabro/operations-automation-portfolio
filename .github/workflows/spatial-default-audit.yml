@@ -86,6 +86,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
           mkdir -p "$RUNNER_TEMP/spatial-profile"
       - name: Run three cold throttled Chromium profiles
+        shell: bash
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
         run: |
