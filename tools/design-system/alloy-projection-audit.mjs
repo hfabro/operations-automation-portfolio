@@ -20,6 +20,8 @@ const manifest='tools/bi-public-manifest.json',workspace='assets/demo-workspace.
 const oldMeta='<meta name="theme-color" content="#ffffff" data-dark="#0d1422">';
 const newMeta=themeMeta(root);
 assert.equal(newMeta,'<meta name="theme-color" content="#f7fafc" data-dark="#101e2c">');
+const isPublicPage=p=>p.endsWith('.html')&&!p.startsWith('tools/')&&!p.startsWith('.github/');
+const expectedStyles=s=>s.replace(/(href="(?:\.\.\/)*(?:assets\/)?(?:styles|demo-workspace|bright-home)\.css)(?:\?v=[^"]+)?"/g,'$1?v=20261213.ac1"');
 const marker=/\/\* BEGIN portfolio brand \*\/[\s\S]*?\/\* END portfolio brand \*\//;
 function inventory(){
  const entries={};
@@ -45,12 +47,11 @@ if(process.argv[2]==='--before'){
   if(p===workspace){
    const s=read(p).toString('utf8');assert.ok(marker.test(s));
    expected[p]=sha(Buffer.from(s.replace(marker,brand(root))));
-  }else if(p.endsWith('.html')){
+  }else if(isPublicPage(p)){
    const s=read(p).toString('utf8');
-   if(s.includes(oldMeta)){
-    assert.equal(s.split(oldMeta).length,2,p+' duplicate baseline meta');
-    expected[p]=sha(Buffer.from(s.replace(oldMeta,newMeta)));
-   }
+   if(s.includes(oldMeta))assert.equal(s.split(oldMeta).length,2,p+' duplicate baseline meta');
+   const next=expectedStyles(s.replace(oldMeta,newMeta));
+   if(next!==s)expected[p]=sha(Buffer.from(next));
   }
  }
  writeFileSync(snapshot,JSON.stringify({revision,files,expected,manifest:JSON.parse(read(manifest))}));
@@ -61,7 +62,8 @@ if(process.argv[2]==='--before'){
  assert.equal(pre.revision,revision);
  assert.deepEqual(Object.keys(post).sort(),Object.keys(pre.files).sort(),'added or removed files');
  const names=Object.keys(post).filter(p=>post[p].sha256!==pre.files[p].sha256).sort();
- const changedHtml=new Set(names.filter(p=>p.endsWith('.html')));
+ const changedHtml=new Set(names.filter(isPublicPage));
+ assert.deepEqual(names.filter(p=>p!==manifest).sort(),Object.keys(pre.expected).sort(),'projection missing an expected public page or introduced an unexpected change');
  assert.ok(names.includes(workspace)&&names.includes(manifest)&&changedHtml.size>=8);
  for(const p of Object.keys(post))assert.equal(post[p].mode,pre.files[p].mode,p+' mode change');
  for(const p of names){
@@ -75,9 +77,12 @@ if(process.argv[2]==='--before'){
   }
  }
  const cacheRefs={};
- for(const p of Object.keys(post).filter(p=>p.endsWith('.html'))){
+ for(const p of Object.keys(post).filter(isPublicPage)){
+  const markup=read(p).toString('utf8');
+  assert.ok(!markup.includes(oldMeta),p+' stale browser chrome');
+  assert.equal(markup,expectedStyles(markup),p+' stale stylesheet version');
   for(const match of read(p).toString('utf8').matchAll(/href="([^"]+)"/g)){
-   if(!/(?:^|\/)(?:styles|demo-workspace)\.css(?:\?|$)/.test(match[1]))continue;
+   if(!/(?:^|\/)(?:styles|demo-workspace|bright-home)\.css(?:\?|$)/.test(match[1]))continue;
    const k=match[1].split('/').pop();(cacheRefs[k]??=[]).push(p);
   }
  }

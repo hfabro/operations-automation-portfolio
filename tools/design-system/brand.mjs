@@ -20,6 +20,11 @@ export function themeMeta(root) {
   return `<meta name="theme-color" content="${light}" data-dark="${dark}">`;
 }
 
+// Shared CSS cache version. Canonical generators and authored pages consume the same owner.
+export function brandStyleRefs(markup) {
+  return markup.replace(/(href="(?:\.\.\/)*(?:assets\/)?(?:styles|demo-workspace|bright-home)\.css)(?:\?v=[^"]+)?"/g, '$1?v=20261213.ac1"');
+}
+
 export function demoTheme(root, shellOnly = true) {
   // An early inline boot reuses the existing preference without adding a request.
   const script = read(root, 'scripts/theme.js').trim();
@@ -50,7 +55,17 @@ const themeTag = /<meta name="theme-color"[^>]*>/g;
 function projectPage(root, path, check) {
   const original = read(root, path);
   let next = original;
-  if (original.includes('class="demo-workspace-page"') && !original.includes(' data-system=')) {
+  // The generated theme marker identifies authored demo wrappers even when they have data-system.
+  // System-generator wrappers have data-system but no authored marker.
+  if (original.includes('class="demo-workspace-page"') && original.includes(' data-system=') && !generatedHead.test(original)) return;
+  if (original.includes('class="demo-workspace-page"') && original.includes(' data-system=') && generatedHead.test(original)) {
+    const shell = demoTheme(root, !original.includes('data-demo-theme="adaptive"'));
+    const previousScript = original.match(generatedHead)?.[0].match(/<script[^>]*>([\s\S]*?)<\/script>/)?.[1];
+    if (!previousScript) throw Error('Missing authored theme boot in ' + path);
+    const previousPolicy = " 'sha256-" + createHash('sha256').update(previousScript).digest('base64') + "'";
+    if (original.split(previousPolicy).length !== 2) throw Error('Unexpected authored theme CSP in ' + path);
+    next = original.replace(previousPolicy, shell.policy).replace(generatedHead, match => headStart + shell.markup + headEnd + (match.endsWith('\n') ? '\n' : ''));
+  } else if (original.includes('class="demo-workspace-page"') && !original.includes(' data-system=')) {
     const shell = demoTheme(root, !original.includes('data-demo-theme="adaptive"'));
     const previousScript = original.match(generatedHead)?.[0].match(/<script[^>]*>([\s\S]*?)<\/script>/)?.[1];
     if (previousScript) {
@@ -63,15 +78,22 @@ function projectPage(root, path, check) {
     next = next.replace('</head>', headStart + shell.markup + headEnd + '\n</head>');
   } else if (original.includes('/scripts/theme.js') || original.includes('"scripts/theme.js')) {
     // Keep browser chrome metadata before the existing early preference script.
-    next = original.replace(themeTag, '').replace(/<script src="[^"]*scripts\/theme\.js/, themeMeta(root) + '$&');
+    if ((original.match(themeTag) || []).length === 1 && /<meta name="theme-color"[^>]*>\s*<script src="[^"]*scripts\/theme\.js/.test(original)) {
+      next = original.replace(themeTag, themeMeta(root));
+    } else {
+      next = original.replace(themeTag, '').replace(/<script src="[^"]*scripts\/theme\.js/, themeMeta(root) + '    next = original.replace(themeTag, '').replace(/<script src="[^"]*scripts\/theme\.js/, themeMeta(root) + '$&');');
+    }
   }
-  if (check && original !== next) throw new Error('Out-of-date theme markup in ' + path);
+  next = brandStyleRefs(next);
+  if (check && original !== next) throw new Error('Out-of-date theme markup or brand stylesheet version in ' + path);
   if (!check && original !== next) writeFileSync(resolve(root, path), next);
 }
 
 function projectAuthoredPages(root, check) {
   for (const page of ['index.html', '404.html', 'about/index.html', 'approach/index.html',
-    'resume/index.html', 'smart-factory/index.html', 'work/index.html', 'demos/index.html']) {
+    'resume/index.html', 'smart-factory/index.html', 'work/index.html', 'demos/index.html',
+    'work/workplace-planning/studio.html', 'enterprise/executive/index.html',
+    'enterprise/ladder/index.html', 'enterprise/replenishment/index.html']) {
     projectPage(root, page, check);
   }
   for (const section of ['work', 'demos']) {

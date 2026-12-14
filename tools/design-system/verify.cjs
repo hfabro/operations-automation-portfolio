@@ -21,7 +21,12 @@ const pages = [
   'enterprise/',
   'business-intelligence/',
   'demos/',
-  'about/'
+  'about/',
+  'demos/digital-kanban/',
+  'enterprise/executive/',
+  'enterprise/ladder/',
+  'enterprise/replenishment/',
+  'work/workplace-planning/studio.html'
 ];
 const light = '#f7fafc';
 const dark = '#101e2c';
@@ -57,11 +62,14 @@ async function checkTheme(page, route, color) {
     alloy:Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim().toLowerCase()])),
     color: getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),
     chrome: [...document.querySelectorAll('meta[name="theme-color"]')].map(node => node.content),
+    styleRefs:[...document.querySelectorAll('link[rel=stylesheet]')].map(node=>node.getAttribute('href')).filter(href=>/(?:^|\/)(?:styles|demo-workspace|bright-home)\.css(?:\?|$)/.test(href)),
     fits: document.documentElement.scrollWidth <= innerWidth
   }),Object.keys(approvedAlloy));
   assert.deepEqual(result.alloy,approvedAlloy,route+' approved tokens');
   assert.equal(result.color, color, route + ' brand canvas');
   assert.deepEqual(result.chrome, [color], route + ' initial browser chrome');
+  assert.ok(result.styleRefs.length>0,route+' shared stylesheet missing');
+  assert.ok(result.styleRefs.every(href=>href.endsWith('?v=20261213.ac1')),route+' shared CSS cache version');
   assert.equal(result.fits, true, route + ' document overflow');
 }
 
