@@ -29,3 +29,6 @@
 .capital-editorial .assumptions{background:transparent;border:0;border-top:1px solid var(--brand-line);padding:1.25rem 0;margin-top:1.6rem;border-radius:0;scroll-margin-top:104px}
 @media(max-width:750px){.capital-editorial .grid:not([hidden]),.capital-evidence{grid-template-columns:minmax(0,1fr)}.capital-editorial .hub-hero h1{font-size:clamp(2.15rem,8vw,3.2rem)}.capital-editorial .capital-chart svg text{font-size:18px}.capital-jumps{gap:0 .75rem}.capital-jumps a{font-size:.85rem}.capital-editorial .capital-detail{padding-inline:.35rem}}
 @media(forced-colors:active){.capital-editorial .panel{background:Canvas;color:CanvasText;border:1px solid CanvasText}.capital-editorial .plot-active{stroke:Highlight}.capital-editorial .plot-mark{fill:Highlight}.capital-editorial .component-bar i{border:1px solid CanvasText}}
+
+/* Tablet retains a full-width analytical chart; use split composition only when both columns fit. */
+@media(min-width:751px) and (max-width:960px){.capital-editorial .grid:not([hidden]){grid-template-columns:minmax(0,1fr)}.capital-editorial .capital-chart svg{max-height:none}}

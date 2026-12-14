@@ -32,7 +32,7 @@ let browser;
    if(engine==='chromium'&&(width===390||width===1440)){await capture('opening');await page.locator('#workbench').evaluate(el=>el.scrollIntoView({block:'start'}));await capture('workbench');await page.evaluate(()=>scrollTo(0,0))}
    if(variant==='candidate'){
     assert.ok(await page.locator('.capital-jumps a[href="#workbench"]').isVisible());
-    assert.ok(geometry.chart.width>=Math.min(width*.72,480));
+    assert.ok(geometry.chart.width>=Math.min(width*.72,480),JSON.stringify({width,theme,geometry,minimum:Math.min(width*.72,480)}));
     assert.ok(geometry.chart.left>=0&&geometry.chart.right<=width+1);
     assert.ok(geometry.range.height>=44&&geometry.rate.height>=44);
     if(width===1440)assert.ok(geometry.chart.top<height&&geometry.range.bottom<=height,JSON.stringify(geometry));
