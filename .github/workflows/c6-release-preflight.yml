@@ -1,0 +1,71 @@
+name: Isolated C6 release and recovery preflight
+on:
+  push:
+    branches: [qa/c6-release-preflight-455f1bc]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out exact audit instructions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Fetch exact tested integration and its two parents
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cedf5e989e9d283f5a9ee0be16d1d64cbbddb3a4
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify identity, commit parents and recovered trees
+        working-directory: integration
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C ../audit rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "cedf5e989e9d283f5a9ee0be16d1d64cbbddb3a4"
+          test "$(git rev-parse HEAD^1)" = "69b8a3d91b2cbf42d1f8aaeaa98f5aa7811bcef5"
+          test "$(git rev-parse HEAD^2)" = "455f1bc65cf304ecc8623ca0af5f80f7b1e5f955"
+          test "$(git rev-parse HEAD^{tree})" = "30669335d931c6b0c6c9dbd33fc7180448f220ee"
+          test "$(git rev-parse HEAD^2^{tree})" = "30669335d931c6b0c6c9dbd33fc7180448f220ee"
+          test "$(git rev-parse HEAD^1^{tree})" = "7a366c6cfed55fc0215e13df562ca5a42078128f"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/c6-preflight"
+          printf 'Exact integration and both parent trees verified; fetched object graph passed fsck.\n' > "$RUNNER_TEMP/c6-preflight/identity.txt"
+      - name: Inspect new original assets and cache references
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/c6-image-qa"
+          "$RUNNER_TEMP/c6-image-qa/bin/python" -m pip install --disable-pip-version-check --no-cache-dir Pillow==12.3.0
+          "$RUNNER_TEMP/c6-image-qa/bin/python" audit/tools/immersive-experience/release-preflight.py integration "$RUNNER_TEMP/c6-preflight"
+      - name: Verify exact protected main, Pages build and representative live bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/c6-preflight
+        run: node audit/tools/immersive-experience/release-baseline.cjs integration
+      - name: Rehearse normal first-parent revert in disposable checkout
+        working-directory: integration
+        run: |
+          set -eu
+          test -z "$(git status --porcelain)"
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "cedf5e989e9d283f5a9ee0be16d1d64cbbddb3a4"
+          restored="$(git write-tree)"
+          test "$restored" = "7a366c6cfed55fc0215e13df562ca5a42078128f"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "cedf5e989e9d283f5a9ee0be16d1d64cbbddb3a4" "$restored" "7a366c6cfed55fc0215e13df562ca5a42078128f" > "$RUNNER_TEMP/c6-preflight/rollback.txt"
+          cat "$RUNNER_TEMP/c6-preflight/rollback.txt"
+      - name: Retain compact release rehearsal evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c6-release-preflight
+          path: ${{ runner.temp }}/c6-preflight/
+          retention-days: 7
+          if-no-files-found: warn
