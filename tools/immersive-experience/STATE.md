@@ -52,3 +52,6 @@ Exact draft dfcde635c463968a5f56dba038a9116ff3221e01 passed 49284054673 (6/6) an
 
 ## C6 editorial admission checkpoint
 See C6-COMPARATIVE-REVIEW.md for fresh matched reference evidence, corrected full focused study 86a2c85bbed1fc2623a82cfcff09ddf87aa6cf29 / 49294074859 and material disposition 92da6b1d21518bd1d8beadc52f3838c73e671834 / 49294462469. Select four study paths and extend permanent focused job timeout to 20 minutes; no temporary workflows or new imagery. Keep prior validated draft dfcde635c463968a5f56dba038a9116ff3221e01. Full fresh exact PR checks pending. Next: stronger original visual subject/camera and evidence-led secondary-page composition. Main unchanged.
+
+## C6 capital editorial admission checkpoint
+Previous draft 2f80474bd6ef1b7f8a9cd945adb7ab7c43bb9719 passed standard 49295523087 6/6 and focused 49295523361. Corrected isolated study 46105d7c808dd3c572886c48e5ca48e65ea3d4be / 49301429706 passed; exact archive, 16 captures, 24 cases and 288 candidate scenarios verified. See C6-CAPITAL-EDITORIAL.md. Select five study paths without temporary workflow, update state; resolve exact draft head and fresh runs from Git. Preserve previous validated baseline. Model unchanged. Further original visual quality and evidence-led storytelling, C6 comparative and independent acceptance remain open. Main unchanged.

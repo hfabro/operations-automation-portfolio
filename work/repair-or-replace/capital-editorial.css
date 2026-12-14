@@ -1,0 +1,34 @@
+/* Scoped editorial presentation; preserve native calculator, chart and domain colors. */
+.capital-editorial .hub-hero{padding:clamp(1.25rem,3vw,2.75rem) 0;background:var(--brand-editorial),var(--brand-canvas)}
+.capital-editorial .hub-hero h1{font-size:clamp(2.4rem,5vw,4.7rem);line-height:1.01;letter-spacing:-.055em;max-width:17ch}
+.capital-editorial .hub-lead{margin:.7rem 0 0;max-width:68ch}
+.capital-jumps{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;margin-top:.5rem}
+.capital-jumps a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-accent);font-weight:700;text-underline-offset:.22em}
+.capital-editorial #workbench{padding-top:clamp(.85rem,2vw,1.65rem)}
+.capital-editorial .grid:not([hidden]){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(.8rem,2vw,1.65rem);align-items:stretch}
+.capital-editorial .panel{min-width:0;border:none;padding:clamp(1rem,2.2vw,1.8rem);border-radius:.8rem}
+.capital-editorial .capital-controls{background:var(--brand-surface);color:var(--brand-ink)}
+.capital-editorial .capital-chart{background:var(--brand-raised);border:1px solid var(--brand-line)}
+.capital-kicker{font-size:.72rem;font-weight:800;letter-spacing:.09em;color:var(--brand-accent);margin:0 0 .45rem}
+.capital-editorial h2{font-size:clamp(1.3rem,2.4vw,2.1rem);line-height:1.1;letter-spacing:-.035em;margin:.2rem 0 .75rem}
+.capital-editorial label output{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15}
+.capital-editorial input[type=range]{margin-bottom:.45rem}
+.capital-editorial select{margin:.25rem 0 .65rem;border-color:var(--brand-control-line)}
+.capital-result{padding:.85rem 0 0;border-top:1px solid var(--brand-control-line)}
+.capital-editorial .decision{border:0;padding:0;margin:.2rem 0;font-size:clamp(1.1rem,1.8vw,1.5rem);line-height:1.3}
+.capital-editorial .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.5rem 0 0}
+.capital-editorial .totals dt{font-size:.8rem}
+.capital-editorial .totals dd{font-size:clamp(1.25rem,2.8vw,2.25rem);line-height:1.15;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.capital-threshold{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .75rem;margin:.2rem 0 .5rem;color:var(--brand-muted)}
+.capital-threshold strong{font-size:clamp(2rem,4.4vw,3.7rem);line-height:1.06;letter-spacing:-.04em;color:var(--brand-accent);font-variant-numeric:tabular-nums}
+.capital-threshold span{max-width:29ch;font-size:.88rem}
+.capital-editorial .capital-chart .muted{font-size:.9rem;margin:.4rem 0}
+.capital-editorial .capital-chart svg{max-height:340px}
+.capital-evidence{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,2.5rem);border-top:2px solid var(--brand-line);padding-top:clamp(1rem,3vw,2rem)}
+.capital-detail{min-width:0}.capital-detail>p:not(.capital-kicker){color:var(--brand-muted);font-size:.92rem}
+.capital-editorial .assumptions{background:transparent;border:0;border-top:1px solid var(--brand-line);padding:1.25rem 0;margin-top:1.6rem;border-radius:0;scroll-margin-top:104px}
+@media(max-width:750px){.capital-editorial .grid:not([hidden]),.capital-evidence{grid-template-columns:minmax(0,1fr)}.capital-editorial .hub-hero h1{font-size:clamp(2.15rem,8vw,3.2rem)}.capital-editorial .capital-chart svg text{font-size:18px}.capital-jumps{gap:0 .75rem}.capital-jumps a{font-size:.85rem}.capital-editorial .capital-detail{padding-inline:.35rem}}
+@media(forced-colors:active){.capital-editorial .panel{background:Canvas;color:CanvasText;border:1px solid CanvasText}.capital-editorial .plot-active{stroke:Highlight}.capital-editorial .plot-mark{fill:Highlight}.capital-editorial .component-bar i{border:1px solid CanvasText}}
+
+/* Tablet retains a full-width analytical chart; use split composition only when both columns fit. */
+@media(min-width:751px) and (max-width:960px){.capital-editorial .grid:not([hidden]){grid-template-columns:minmax(0,1fr)}.capital-editorial .capital-chart svg{max-height:none}}
