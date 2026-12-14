@@ -1,4 +1,36 @@
 # Immersive creative initiative — current checkpoint
+
+## Accepted production release (2026-12-14)
+
+Alloy & Current is released and independently verified within the owner-authorized implementation scope. No speculative feature expansion or further production operation is authorized. Use [CONTRACT.md](CONTRACT.md), [ALLOY-CURRENT.md](ALLOY-CURRENT.md), [root state](../redesign/STATE.md) and [PR #104 final release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/104#issuecomment-7709874210).
+
+| Control | Exact verified checkpoint |
+| --- | --- |
+| Repository | hfabro/operations-automation-portfolio, ID 1443678560 |
+| Accepted production application | PR #104 `b8a7038983954822e7388751fec340a1144bae59`; tree `30669335d931c6b0c6c9dbd33fc7180448f220ee` |
+| Immediate first-parent rollback | PR #96 `69b8a3d91b2cbf42d1f8aaeaa98f5aa7811bcef5`; tree `7a366c6cfed55fc0215e13df562ca5a42078128f` |
+| Authorized candidate / second parent | `455f1bc65cf304ecc8623ca0af5f80f7b1e5f955` |
+| Premerge validation | [49352059953](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49352059953) 6/6; [49352059941](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49352059941) 1/1 |
+| Release preflight | [49356804738](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49356804738) 1/1; ten exact baseline live byte matches, 15 image integrity/metadata checks, three cache reference separations, normal first-parent revert rehearsal exact rollback tree |
+| Postmerge validation | [49357938577](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49357938577) 6/6 |
+| Pages | [49357934502](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49357934502) 3/3 |
+| Independent live verification | [49358148586](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49358148586) 1/1; 82 exact file byte comparisons, 20 responsive route profiles, six homepage perspective selections; exact protected main and built Pages verified before/after |
+
+### Workstream disposition
+
+- C1: definitive bright Alloy & Current art direction implemented and validated. No palette reopening.
+- C2: 15 original procedural WebP assets totaling 749388 bytes admitted, with reproducible source and selected recipe evidence. Stylized materials remain below photorealistic benchmark fidelity; rejected geometry/finish variants preserved only in their isolated histories.
+- C3: shared visual identity and canonical projections implemented and cross-browser validated; native domain semantics retained.
+- C4: native perspective and gallery controls, component disclosures and nine demand-loaded illustrative visual states, capital and utility editorial sequences and unified homepage implemented and validated. Canonical native data and business models unchanged. Mobile career claim is below initial viewport by deliberate accepted trade-off.
+- C5: measured canonical JavaScript retained; no new Rust/WASM computational engine warranted by benchmark. No new runtime dependency.
+- C6: actual matched reference review, iterative corrections, exact integration, owner disposition, publication and rollback rehearsal complete. No benchmark parity or comprehensive independent acceptance claim. Review [C6-COMPARATIVE-REVIEW.md](C6-COMPARATIVE-REVIEW.md), [C6-UNIFIED-HOME.md](C6-UNIFIED-HOME.md) and final receipt.
+
+Actual deployed desktop light and mobile dark captures were independently verified and inspected; archive 16794286016 (1192814 bytes, SHA-256 0188ce39be6c09b817935934bd6f79fa6731a78959dff57232f3ab25f6c542e5). Essential evidence indexed in the final receipt; transient Actions retention does not establish durable storage. Source and exact recovery revisions preserved. Owner accepted documented comparative, confidentiality-review and independent acceptance limitations for the exact release; [outstanding acceptance register](../redesign/CLOSEOUT-ACCEPTANCE.md) remains open for independent visitors, physical devices/native AT, field CWV, durable off-device backup and private employer-specific comparison. Preserve historical browser failures, exact retry and positioning correction receipts. No reference deletions. Transition to controlled maintenance; recheck protected main, Pages, exact first parent and release authority for any later publication. A documentation-only successor does not replace the accepted application baseline.
+
+## Historical creative development record
+
+All prior checkpoints below are retained as historical records, including their original draft statuses, pending actions and baseline references. They are not current release instructions.
+
 As of 2026-12-13, C3 standard and focused validation passed; C4 supporting evidence integration passed; motion integration study in progress. Follow [CONTRACT.md](CONTRACT.md), [ALLOY-CURRENT.md](ALLOY-CURRENT.md) and [root state](../redesign/STATE.md).
 
 | Control | Exact verified checkpoint |
