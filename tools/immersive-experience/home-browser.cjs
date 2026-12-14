@@ -71,8 +71,16 @@ async function run(){
      return {objectFit:getComputedStyle(i).objectFit,fitWidth:i.naturalWidth*scale,fitHeight:i.naturalHeight*scale,sourceWidth:i.naturalWidth,sourceHeight:i.naturalHeight};
     });
     item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0,...artworkLayout};
-    if(width===1440&&artworkLayout.fitWidth<630)item.issues.push('C6 desktop asset canvas below 630px target');
-    if(width===390&&artworkLayout.fitWidth<270)item.issues.push('C6 mobile asset canvas below 270px target');
+    if(width===1440&&artworkLayout.fitWidth<680)item.issues.push('C6 unified desktop asset canvas below 680px target');
+    if(width===390&&artworkLayout.fitWidth<315)item.issues.push('C6 unified mobile asset canvas below 315px target');
+    if(width===390&&artwork&&artwork.y>445)item.issues.push('C6 unified mobile artwork begins too late: '+artwork.y);
+    if(width===320&&artworkLayout.fitWidth<210)item.issues.push('C6 unified narrow asset canvas below 210px target');
+    if(width===320&&item.openingArtwork.visibleFraction<.999)item.issues.push('C6 narrow original image not fully visible');
+    const proofRail=page.locator('.home-intro-grid>.home-experience');
+    assert.equal(await proofRail.count(),1);
+    assert.equal(await proofRail.textContent(),'20 years in manufacturing and operations, including 15 years in direct production operations.');
+    assert.ok(await proofRail.isVisible());
+    item.proofRail=await proofRail.boundingBox();
     if(width===1440||width===390){if(item.openingArtwork.visibleFraction<.999)item.issues.push('C6 original image not fully visible in matched opening viewport');}
     if(width<=390&&(!artwork||visibleHeight<100||visibleHeight/artwork.height<.6))item.issues.push('mobile opening procedural image framing');
     await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-assets.png'),animations:'disabled'});
@@ -104,6 +112,8 @@ async function run(){
       if(field.energy.toLowerCase()!==hues[choice][0].toLowerCase()||field.wave.toLowerCase()!==hues[choice][1].toLowerCase()||!field.background.includes('linear-gradient'))item.issues.push('approved alloy field '+choice);
      }
      if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
+     if(!controlBox||controlBox.width<44||controlBox.height<44)item.issues.push('selected perspective target below 44px: '+choice);
+     if(actionVisible&&actionBox){const reachable=await action.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit)||hit.contains(el));});if(!reachable)item.issues.push('selected perspective action obscured: '+choice);}
      if(process.env.AXE_CORE_PATH){
       if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
       const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(x=>({id:x.id,targets:x.nodes.map(n=>n.target)})));
