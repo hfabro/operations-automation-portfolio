@@ -57,3 +57,13 @@
 .component-evidence-panel strong{display:block;color:var(--component-ink);margin-bottom:.15rem;font-weight:750}
 @media(prefers-reduced-motion:no-preference){.component-evidence-detail[open] .component-evidence-panel{animation:component-evidence-reveal .18s ease-out}@keyframes component-evidence-reveal{from{opacity:0}to{opacity:1}}}
 @media(forced-colors:active){.component-evidence-detail summary{color:LinkText}.component-evidence-detail summary:focus-visible{outline-color:Highlight}}
+
+/* C4 editorial refinement: distribute evidence across the available width. */
+.component-context{grid-template-columns:minmax(0,1fr);gap:clamp(1rem,2.5vw,1.8rem);padding-top:clamp(1rem,2.5vw,1.75rem)}
+.component-context-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:1rem}
+.component-context-intro h3{margin-bottom:0}
+.component-context-intro>p{justify-self:end}
+.component-details{gap:clamp(.8rem,2vw,1.6rem)}
+.component-details>div{padding-inline-start:clamp(.75rem,1.6vw,1.25rem)}
+.component-evidence-panel{padding-right:clamp(.5rem,2vw,1rem)}
+@media(max-width:680px){.component-context-intro{grid-template-columns:minmax(0,1fr);gap:.6rem}.component-context-intro>p{justify-self:start}}

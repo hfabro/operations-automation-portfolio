@@ -93,14 +93,25 @@ async function run(){
     await section.locator('.component-context').evaluate(el=>el.scrollIntoView({block:'start'}));
     const openViolations=await page.evaluate(async()=> (await axe.run('#component-explorer',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,any:n.any.map(c=>({id:c.id,data:c.data,message:c.message}))}))})));
     item.expandedViolations=openViolations;assert.deepEqual(openViolations,[]);
+    const capture=(name)=>{const bytes=fs.readFileSync(path.join(out,name));assert.ok(bytes.length>1000&&bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a');(report.evidenceCaptures??=[]).push({name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')})};
     if((width===390||width===1440)&&engine==='chromium'){
-     const name='evidence-'+width+'-'+theme+'.png',dest=path.join(out,name);
-     await section.locator('.component-context').screenshot({path:dest,animations:'disabled'});
-     const bytes=fs.readFileSync(dest);assert.ok(bytes.length>1000&&bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a');
-     (report.evidenceCaptures??=[]).push({name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+     const name='evidence-'+width+'-'+theme+'.png';
+     // Detail capture only: exclude sticky/fixed overlays from this cropped record.
+     // Normal viewport evidence below retains all overlays and actual interaction.
+     await section.locator('.component-context').screenshot({path:path.join(out,name),animations:'disabled',style:'.site-header,.home-contents,.back-to-top{visibility:hidden!important}'});
+     capture(name);
     }
     for(let n=0;n<4;n++)await lenses.nth(n).locator('summary').click();
     assert.equal(await section.locator('.component-evidence-detail[open]').count(),0);assert.ok(await section.locator('#component-assembled').isChecked());
+    if((width===390||width===1440)&&engine==='chromium'){
+     await lenses.first().locator('summary').click();
+     assert.equal(await section.locator('.component-evidence-detail[open]').count(),1);
+     await section.locator('.component-context').evaluate(el=>{const bottom=Math.max(0,...['.site-header','.home-contents'].flatMap(selector=>[...document.querySelectorAll(selector)].filter(node=>getComputedStyle(node).position==='sticky'&&node.getBoundingClientRect().height>0).map(node=>node.getBoundingClientRect().bottom)));window.scrollTo({top:scrollY+el.getBoundingClientRect().top-bottom-12,behavior:'instant'})});
+     const name='evidence-single-'+width+'-'+theme+'.png';
+     await page.screenshot({path:path.join(out,name),animations:'disabled'});capture(name);
+     await lenses.first().locator('summary').click();
+     assert.equal(await section.locator('.component-evidence-detail[open]').count(),0);
+    }
 
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(await page.evaluate(()=>Object.entries(sessionStorage)),initial);
@@ -109,7 +120,7 @@ async function run(){
   }
   const plain=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
   try{await plain.goto(url);await plain.locator('label[for=component-exploded]').click();assert.ok(await plain.locator('#component-exploded-view').isVisible());assert.ok(await plain.locator('#component-explorer a[href="demos/cmms-lifecycle/"]').isVisible());const lens=plain.locator('[data-component-evidence="media"]');await lens.locator('summary').click();assert.ok(await lens.locator('.component-evidence-panel').isVisible());assert.equal(await lens.evaluate(el=>el.open),true);report.noScript=true;report.noScriptEvidence=true}finally{await plain.close()}
-  if(engine==='chromium')assert.equal(report.evidenceCaptures?.length,4,'Expected all four desktop/mobile light/dark evidence renders');
+  if(engine==='chromium')assert.equal(report.evidenceCaptures?.length,8,'Expected eight desktop/mobile light/dark detail and normal viewport renders');
   report.passed=true;
  }finally{if(browser)await browser.close();server.kill();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n')}
 }
