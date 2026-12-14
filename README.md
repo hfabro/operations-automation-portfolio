@@ -52,7 +52,7 @@ Numerical scenario inputs and demonstration workload sizes are independently inv
 - Synthetic HTML/CSS product visuals and architecture diagrams
 - Restrictive browser content policy and no-referrer policy on every page
 - Static hosting with no backend, tracking, analytics, or runtime requests to a package registry
-- Aster Works and Workplace Planning Studio load their own self-hosted Three.js 0.187.0 (MIT) bundles only when a visitor activates 3D. esbuild 0.28.2 reproduces the checked-in bundles. [Aster Works dependency record](tools/immersive/VALIDATION.md) · [Workplace Planning Studio validation](tools/workplace-planning/VALIDATION.md)
+- Aster Works and Workplace Planning Studio load their own self-hosted Three.js 0.187.0 (MIT) bundles when their spatial workspace becomes visible in the default 3D presentation, or when a visitor explicitly activates 3D. Plan remains a usable fallback and can be requested directly with `?view=plan`. esbuild 0.28.2 reproduces the checked-in bundles. [Aster Works dependency record](tools/immersive/VALIDATION.md) · [Workplace Planning Studio validation](tools/workplace-planning/VALIDATION.md)
 
 The checked-in site runs on a static host without installing packages or running a build.
 
@@ -185,7 +185,7 @@ The independently authored hub links to `/demos/service-intake/` and `/demos/fac
 - `/demos/telemetry-explorer/`
 - `/demos/connected-operations/`
 - `/demos/building-operations/`
-- `/work/industrial-facility/` — Aster Works, a fictional manufacturing facility with a semantic dependency table, plan, angled map and explicitly activated 3D. See the [scene build and model verification](tools/immersive/VALIDATION.md).
+- `/work/industrial-facility/` — Aster Works, a fictional manufacturing facility with a semantic dependency table, plan, angled map and default 3D when the spatial workspace is visible. See the [3D-first presentation contract](tools/immersive-experience/SPATIAL-DEFAULT.md) and [scene build and model verification](tools/immersive/VALIDATION.md).
 - `/demos/smart-factory-roadmap/`
 
 The original eight demos retain optional guided runs. The shared `scripts/demo-guide.js` configuration points to real interactive controls and advances on confirmed state signals where required. The new platform recreations use direct, labeled task steps instead of an additional guide overlay.

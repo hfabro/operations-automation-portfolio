@@ -179,10 +179,11 @@ async function defaultView(browser) {
         await page.waitForFunction(()=>Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames)>0);
         assert.equal(await page.locator('#view-3d').getAttribute('aria-pressed'),'true');
         assert.equal(requests.length,1);
+        if(output) await page.locator('#spatial-stage').screenshot({path:join(output,'default-3d-'+width+'.png')});
         const before=Number(await canvas.getAttribute('data-frames'));
         await page.locator('[data-camera="top"]').click();
+        await canvas.scrollIntoViewIfNeeded();
         await page.waitForFunction(n=>Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames)>n,before);
-        if(output) await page.screenshot({path:join(output,'default-3d-'+width+'.png')});
       }else{
         assert.notEqual(process.env.REQUIRE_WORKPLACE_GPU,'1','Default requires real WebGL in this run');
         assert.equal(await page.locator('#view-plan').getAttribute('aria-pressed'),'true');

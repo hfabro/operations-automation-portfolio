@@ -40,7 +40,7 @@ const encodedFiles=new Map();
     await once(backend.stdout,'data');
     proxy.listen(proxyPort,'127.0.0.1');
     await once(proxy,'listening');
-    browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{});
+    browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const results=[];
     for (let run=0;run<3;run++) {
       const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
@@ -51,12 +51,17 @@ const encodedFiles=new Map();
       await session.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});
       await session.send('Emulation.setCPUThrottlingRate',{rate:4});
       await page.addInitScript(()=>{
-        window.labData={lcp:0,cls:0};
+        window.labData={lcp:0,cls:0,shifts:[]};
         new PerformanceObserver(obs=>{
           for(const entry of obs.getEntries()) window.labData.lcp=entry.startTime;
         }).observe({type:'largest-contentful-paint',buffered:true});
         new PerformanceObserver(obs=>{
-          for(const entry of obs.getEntries()) if(!entry.hadRecentInput) window.labData.cls+=entry.value;
+          for(const entry of obs.getEntries()) if(!entry.hadRecentInput) {
+            window.labData.shifts.push([entry.startTime,entry.value]);
+            let max=0,total=0,start=0,last=-Infinity;
+            for(const [time,value] of window.labData.shifts){if(time-last>1000||time-start>5000){start=time;total=0}total+=value;last=time;max=Math.max(max,total)}
+            window.labData.cls=max;
+          }
         }).observe({type:'layout-shift',buffered:true});
       });
       await page.goto(target,{waitUntil:'load'});
@@ -79,7 +84,7 @@ const encodedFiles=new Map();
         return new Promise((resolve,reject)=>{
           const check=()=>{
             const canvas=document.querySelector('canvas[data-frames]');
-            if(canvas) requestAnimationFrame(()=>resolve(performance.now()-start));
+            if(canvas && Number(canvas.dataset.frames)>0) requestAnimationFrame(()=>resolve(performance.now()-start));
             else if(performance.now()-start>12000) reject(Error('Scene did not render'));
             else {
               if (workplace) document.querySelector('#spatial-canvas canvas')?.scrollIntoView({block:'center'});
@@ -111,7 +116,8 @@ const encodedFiles=new Map();
         const gpu=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
         return {samples:result,stats:{...canvas.dataset},gpu,requests:resources.length,encoded:resources[0].encodedBodySize,transfer:resources[0].transferSize};
       });
-      results.push({initial,activation,frame});
+      const after=await page.evaluate(()=>({lcp:window.labData.lcp,cls:window.labData.cls}));
+      results.push({initial,activation,frame,after});
       await context.close();
     }
     console.log(JSON.stringify({browser:browser.version(),presentation:auto?'automatic 3D':'explicit Plan, manual activation',results},null,2));

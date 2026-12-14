@@ -539,7 +539,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     if (focusInside) get('view-plan').focus();
   }
 
-  async function toggleScene() {
+  async function toggleScene({ automatic = false } = {}) {
     if (scene) return leaveScene();
     if (loading) return leaveScene('3D activation canceled.');
     if (!window.WebGL2RenderingContext) return leaveScene('3D is unavailable. Plan editing and numeric controls are available.');
@@ -551,6 +551,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     try {
       const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.3dfirst');
       if (attempt !== generation) return;
+      if (automatic && hasPending()) return leaveScene('Plan retained while the edit is active. Choose 3D when ready.');
       scene = createOfficeScene(get('spatial-canvas'),
         () => leaveScene('3D graphics context was lost. Continue in Plan or choose 3D to reconnect.'));
       sceneGesture = bindViewport(scene.canvas, scene.point, scene.pick, scene.navigation, scene.zoneAt);
@@ -573,7 +574,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     if (!prefer3D || scene || loading) return;
     cancelDefault = whenSpatialVisible(get('spatial-stage'), () => {
       // Do not interrupt an edit or gesture the visitor has already started in Plan.
-      if (!hasPending()) void toggleScene();
+      if (!hasPending()) void toggleScene({ automatic: true });
     });
   }
   get('view-plan').onclick = () => {
