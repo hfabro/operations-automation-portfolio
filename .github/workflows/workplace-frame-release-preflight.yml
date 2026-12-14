@@ -1,0 +1,60 @@
+name: Isolated workplace frame release preflight
+on:
+  push:
+    branches: [qa/workplace-frame-release-preflight-69d8b02]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out isolated audit instructions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out exact integration and parents
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 95584bc79c987d80b1144849be9204a24fcaa61c
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify fetched graph and pinned canonical renderer
+        working-directory: integration
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C ../audit rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "95584bc79c987d80b1144849be9204a24fcaa61c"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/workplace-preflight"
+          node tools/immersive/build-scene.mjs --workplace --check | tee "$RUNNER_TEMP/workplace-preflight/rebuild.txt"
+          test -z "$(git status --porcelain)"
+      - name: Verify exact scope and current protected main and Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/workplace-preflight
+        run: node audit/tools/workplace-planning/release-preflight.cjs integration
+      - name: Rehearse normal first-parent revert in disposable checkout
+        working-directory: integration
+        run: |
+          set -eu
+          test -z "$(git status --porcelain)"
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "95584bc79c987d80b1144849be9204a24fcaa61c"
+          restored="$(git write-tree)"
+          test "$restored" = "7cc8f760af92bca736dc6bb53ec5f965124a089d"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "95584bc79c987d80b1144849be9204a24fcaa61c" "$restored" "7cc8f760af92bca736dc6bb53ec5f965124a089d" | tee "$RUNNER_TEMP/workplace-preflight/rollback.txt"
+      - name: Retain compact evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workplace-frame-release-preflight
+          path: ${{ runner.temp }}/workplace-preflight/
+          retention-days: 7
+          if-no-files-found: warn
