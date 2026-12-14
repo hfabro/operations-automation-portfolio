@@ -132,7 +132,7 @@ async function layouts(browser) {
       await page.screenshot({ path: name + '-plan.jpg', quality: 82 });
     }
     if (width === 390 && colorScheme === 'dark') await journey(page);
-    assert.ok(!requests.some(url => url.endsWith('/scene.bundle.js')), 'Initial plan must stay free of the 3D bundle.');
+    assert.ok(!requests.some(url => new URL(url).pathname.endsWith('/scene.bundle.js')), 'Initial plan must stay free of the 3D bundle.');
     if (width === 390 && colorScheme === 'dark') {
       await page.goto(base + studio);
       await editor.mobile(page, output);

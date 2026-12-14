@@ -144,6 +144,12 @@ jobs:
           BROWSER_ENGINE: chromium
           REQUIRE_WORKPLACE_GPU: '1'
         run: node tools/workplace-planning/browser.cjs
+      - name: Verify pending workplace frame recovery and versioned lazy loading
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: chromium
+          REQUIRE_WORKPLACE_GPU: '1'
+        run: node tools/workplace-planning/frame-recovery-browser.cjs candidate
       - name: Verify professional positioning and direct audience paths
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

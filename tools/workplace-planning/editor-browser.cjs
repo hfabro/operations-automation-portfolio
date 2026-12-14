@@ -271,6 +271,7 @@ async function mobile(page, output) {
 }
 
 async function fallback(browser, url) {
+  const isBundle = requestUrl => new URL(requestUrl).pathname.endsWith('/scene.bundle.js');
   const cases = ['gpu-disabled', 'blocked', 'canceled'];
   for (const kind of cases) {
     const page = await browser.newPage();
@@ -281,17 +282,17 @@ async function fallback(browser, url) {
       };
     });
     let finish;
-    if (kind !== 'gpu-disabled') await page.route('**/scene.bundle.js', async route => {
+    if (kind !== 'gpu-disabled') await page.route(url => isBundle(url.href), async route => {
       if (kind === 'canceled') await new Promise(resolve => { finish = resolve; });
       await (kind === 'blocked' ? route.abort() : route.continue());
     });
     await page.goto(url);
-    const request = page.waitForRequest('**/scene.bundle.js');
+    const request = page.waitForRequest(request => isBundle(request.url()));
     await button(page, 'view-3d').click();
     await request;
     if (kind === 'canceled') {
       await button(page, 'view-plan').click();
-      const response = page.waitForResponse('**/scene.bundle.js');
+      const response = page.waitForResponse(response => isBundle(response.url()));
       finish();
       await response;
       await frame(page);

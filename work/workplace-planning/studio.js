@@ -4,7 +4,7 @@ import { connectArchitecture } from './architecture-ui.js';
 import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
-import { createEditor } from './editor.js';
+import { createEditor } from './editor.js?v=20261214.frame1';
 import { connectExchange, lineageLabel } from './exchange-ui.js';
 import { connectRenovation } from './renovation-ui.js';
 
