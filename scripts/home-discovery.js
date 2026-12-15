@@ -16,6 +16,8 @@
  opener.addEventListener('click',function(){if(dialog.open)return;try{dialog.showModal();filter();input.focus({preventScroll:true});}catch(error){opener.hidden=true;}});
  close.addEventListener('click',function(){dialog.close();});
  dialog.addEventListener('close',function(){opener.focus({preventScroll:true});});
+ // A focused search input may consume Escape before the native dialog cancel action.
+ dialog.addEventListener('keydown',function(event){if(event.key==='Escape'&&dialog.open&&!event.isComposing){event.preventDefault();event.stopPropagation();dialog.close();}},true);
  input.addEventListener('input',filter);
  clear.addEventListener('click',function(){input.value='';filter();input.focus();});
  results.addEventListener('click',function(event){var link=event.target.closest('a[href]');if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0)dialog.close();});
