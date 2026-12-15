@@ -1,0 +1,61 @@
+name: UX-01B isolated Home discovery validation
+on:
+  push:
+    branches: [qa/ux01b-home-discovery]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 52125eae763ecdd52278d42ea346249547673910
+          persist-credentials: false
+      - name: Verify exact projection and site
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "52125eae763ecdd52278d42ea346249547673910"
+          test "$(git rev-parse HEAD^{tree})" = "a0a574a9094195af49afff898f337388f67cf723"
+          node --test tools/guided-experience/home-discovery.test.mjs
+          node tools/validate-site.mjs
+  browser:
+    name: Discovery browser (${{ matrix.engine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 52125eae763ecdd52278d42ea346249547673910
+          persist-credentials: false
+      - name: Exercise exact candidate and capture actual viewport evidence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "52125eae763ecdd52278d42ea346249547673910"
+          test "$(git rev-parse HEAD^{tree})" = "a0a574a9094195af49afff898f337388f67cf723"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node tools/guided-experience/home-discovery-browser.cjs . "$RUNNER_TEMP/ux01b"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ux01b-discovery-${{ matrix.engine }}
+          path: ${{ runner.temp }}/ux01b/
+          retention-days: 7
+          if-no-files-found: warn
