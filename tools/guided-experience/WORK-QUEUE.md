@@ -1,3 +1,7 @@
+# Authoritative director mailbox
+
+This file is authoritative only on `control/codex-direction`. The copy on the integration branch is a bootstrap snapshot. Codex edits the control ref only; ChatGPT records results in `WORK-RECEIPTS.md` on the integration ref. The owner-admitted bootstrap remains actionable until replaced by a valid director package. No new Codex-authored instruction has yet been received.
+
 # Connected factory director work queue
 
 Director: Codex. Worker: ChatGPT (existing scheduled task). Owner: David. Status: awaiting initial Codex direction; existing admitted CF-01 work may continue.
