@@ -34,6 +34,8 @@ Follow the [visitor experience direction and admission gates](tools/guided-exper
 
 ## Development and release
 
+For the connected factory milestones, use the [milestone delivery policy](tools/guided-experience/CONNECTED-FACTORY-DEMO-ONLY.md#milestone-delivery-policy--owner-continuation-2026-12-14): develop on an integration branch with focused checks, then perform the full mandatory release suite once on the final exact milestone candidate. Do not open or update PRs for each intermediate commit. Existing production authorization and preflight controls remain binding.
+
 Work autonomously in isolated branches with small, validated commits and a recoverable baseline. Escalate material uncertainty, security concerns, genuine blockers and irreversible actions. Reuse existing components, tooling and evidence. Read targeted files, run focused checks during implementation and broader checks at candidate acceptance. After two similar failures, diagnose the cause before retrying. Retain canonical source, the accepted baseline, the active candidate, rollback resources and essential evidence. Keep private inputs and bulky diagnostics outside public Git.
 
 Preserve static GitHub Pages support. Adopt stable web features or dependencies when measured benefit justifies their accessibility, compatibility, security, licensing, performance and maintenance costs. Favor progressive enhancement. Verify affected behavior in Chromium, Firefox and WebKit, including responsive layouts, keyboard use, themes and reduced motion. Apply WCAG 2.2 AA, check relevant workflow ownership, reconciliation, exports and recovery, and distinguish lab performance from field Core Web Vitals.

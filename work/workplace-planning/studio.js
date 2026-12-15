@@ -4,8 +4,8 @@ import { connectArchitecture } from './architecture-ui.js';
 import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
-import { createEditor } from './editor.js?v=20261214.3dfirst';
-import { connectRenovation } from './renovation-ui.js';
+import { createEditor } from './editor.js?v=20261214.cf01';
+import { connectRenovation } from './renovation-ui.js?v=20261214.cf01';
 
 const get = id => document.getElementById(id);
 const form = get('scenario-form');
