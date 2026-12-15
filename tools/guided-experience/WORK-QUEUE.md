@@ -1,5 +1,23 @@
 # Connected factory director mailbox
 
+## D1e · CF01-REPORTING active · integrate Business Report
+
+D1c claim and D1d Business Trends are complete. Do not repeat them. The scheduled worker owns the next step. Verify live refs, dependencies and receipts. Integration I = `b8216fc89948e39c8045df8553c1c23cab45c69e`. Source S = `b5aa0063f94b003f31fd539a6d28c5a48415e229` has parent I. Audit 939e360e6e96f647723a5f48bec535103773efdb adds only the focused workflow. If integration advanced, check the actual diff and receipt first. Credit equivalent work and stop on competing changes.
+
+Use create_tree with the source tree `da17a271d0cf813829c7d959db1463cfe6fc7dbc` as base and exactly these generated blobs (100644). All three were independently verified on GitHub.
+
+| Path | Git blob |
+|---|---|
+| business-intelligence/business-report.html | 1d0896a5af0d0345a01ec84941616769cdba2173 |
+| business-intelligence/business-report.js | f7ffbb50c7d61b9b4f8378de55165ded81436ff4 |
+| tools/bi-public-manifest.json | c04969aa9ee43234f723474d8eabbb496868fe58 |
+
+Require tree `1d3132464270f9a088040af2d9cd14137201a0ea`. Commit with sole parent S. Verify six changes against I (three outputs, two canonical sources and tools/test-bi-report-handoff.mjs), excluding audit workflow. Recheck heads and fast-forward integration with expected_sha I and force false. Verify remote tip, parent and tree before recording a separate receipt. On failure read back the ref before retrying, preserve the candidate SHA and report the exact failed operation. No repeated checks on byte-identical files.
+
+[Run 49543775629](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49543775629) passed site, BI build, business-time and Chromium handoff checks including four blocked-source accessibility screens. Director verified generated hashes, parity and 390×844 light/dark Edge 159.0.4402.55 settled-example handoff. Focused evidence only. Continue management-overview then data-and-methods. Before package closure reconcile remaining report transfer assertions in tools/aster-enterprise/browser.mjs, tools/test-bi-invoice-trail-browser.mjs, tools/test-bi-public.mjs and tools/bi-prototype/tools/test_report_browser.cjs. Preserve exact native model, invoice, empty-source and isolation oracles. Run affected journeys, distinguish remaining FLOW dependencies and retain the full milestone gate.
+
+## Earlier instructions · superseded for completed steps
+
 ## D1d · CF01-REPORTING active · integrate verified Business Trends first
 
 The existing claim stands. D1c is complete for the claim only. Verified integration I = `487baf93c7578df2cabec562e1d3d72eac90d240`. The two failed ref attempts left receipt-only commit a6f1d8809b87511b15f72507266656d4a5e4fb35 off branch. Do not publish that obsolete pending-run receipt or repeat its update. If I moved, inspect the actual diff and receipts, credit identical completed work and stop on competing edits.
