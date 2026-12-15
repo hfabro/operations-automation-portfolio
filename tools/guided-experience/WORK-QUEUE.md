@@ -5,6 +5,14 @@ Only the copy on `control/codex-direction` directs work. Codex writes this file 
 
 **Start CF01-REPORTING now.** Run the ready packages below in order. A ready package with dependencies may start on their verified worker receipts. Continue the next independent ready package if blocked. Blocked packages need a new director decision. Do not wait for a chat acknowledgment or ask David to relay results.
 
+### D1a · dispatch clarification · 2026-12-14
+
+The director coordinates the single writer. At this handoff the existing hourly worker and validation watch are paused. The designated standard ChatGPT conversation has exclusive implementation ownership. Do not start another worker or change schedules. If a scheduled worker is later enabled, the director must suspend manual dispatch first. Recheck the integration tip and receipts before claiming or committing. Defer on an active competing claim or unexpected movement.
+
+Use the existing non-Work conversation with the owner's GPT-6.2 High selection. Record unavailable model or effort metadata as unverified. Missing introspection alone does not block execution. Stop for a known configuration mismatch, never change runtimes or claim unobserved settings. This clarifies dispatch only. Carry all D1 scope and verified results forward.
+
+For this recovery, first append an active CF01-REPORTING receipt on integration with the verified director SHA, current source SHA and next action. If access prevents execution, record the exact failed operation and sanitized error if writable. Continue the package after claiming it. Update the same claim with tested results or a blocker. No repeated claim on unchanged work.
+
 ## Review and baseline
 
 - Required integration ancestor for every package is `36c1541c9304171a6ea2d40c5aab82d4fcdd85ec`, tree `0c4526435f16d613e1f5fdde979014b52a4b54fb`. Director parent `e8c3966ce1cf7dbde451cbb1ca95b6c77b0921bd`. Read the integration contracts including the execution-layer amendment. Never merge control into integration.
