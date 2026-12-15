@@ -549,7 +549,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     get('scene-status').hidden = false;
     get('scene-status').textContent = 'Loading the 3D floor.';
     try {
-      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.3dfirst');
+      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.cf01');
       if (attempt !== generation) return;
       if (automatic && hasPending()) return leaveScene('Plan retained while the edit is active. Choose 3D when ready.');
       scene = createOfficeScene(get('spatial-canvas'),
