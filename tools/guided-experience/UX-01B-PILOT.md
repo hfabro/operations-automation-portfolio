@@ -3,3 +3,6 @@ Baseline 1b66281b7760702d504e19bb0ed142906dfaa336 / f9eba5853d9ca296fde2e3a81089
 
 ## Correction 1
 Initial focused run 49449886294: static and WebKit passed; Chromium and Firefox failed Escape dismissal with focus in the search field (all six scripted profiles, no-script passed). Retain failure logs/artifacts. Explicit capture-phase dialog Escape dismissal prevents native search-field default handling, preserves input and returns focus through existing close event; composition input is excluded. Added Escape with focus on close button and explicit close checks; no weakened assertions. Rerun all engines before admission.
+
+## Final disposition — withdrawn by owner
+The owner explicitly cancelled experience search and redirected the portfolio to a self-contained connected factory demonstration without visitor import, export, download, upload or save functions. Corrected focused validation 49450639261 passed all four jobs but is superseded by this product decision. Do not admit, open a PR, merge, deploy, reintroduce or continue this finder. Retain this branch and its audit history for traceability; no branch deletion or production mutation. Resume from current protected main, not this study.
