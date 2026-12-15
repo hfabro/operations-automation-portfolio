@@ -6,6 +6,9 @@ import {mountHall} from '../../business-intelligence/aster-hall-controller.js';
 import {mountMachine} from '../../business-intelligence/machine-intelligence-controller.js';
 import {mountReport} from '../../business-intelligence/business-report-controller.js';
 import {mountWork} from '../../business-intelligence/work-execution-controller.js';
+import {mountJourney} from '../../business-intelligence/connected-journey-controller.js';
+import {mountDocuments} from '../../business-intelligence/connected-documents.js';
+import {mountInvoiceTrail} from '../../business-intelligence/invoice-trail.js';
 import * as Ladder from '../../enterprise/ladder/ladder-case.js';
 import * as Stock from '../../enterprise/replenishment/stock-case.js';
 import {sources} from '../../enterprise/executive/evidence.js';
@@ -34,9 +37,24 @@ mountFactoryHost({root,createSession,routes:{
  machine:{template:template('machine'),nativeURL:url('../../business-intelligence/machine-intelligence.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.maintenance,
    mount(element,context){lastContext=context;return mountMachine(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
  report:{template:template('report'),nativeURL:url('../../business-intelligence/business-report.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
-   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:'?source=current',openWorkflow(){throw Error('Purchasing handoff is not admitted in this reporting subgate.');}});}},
+   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:'?source=current',openWorkflow({source,expected,invoiceId}){
+   if(source!=='journal')throw Error('Guided example replacement is not admitted from reporting; use explicit linked work example replacement.');
+   if(invoiceId)throw Error('Invoice-specific report return requires explicit route admission.');
+   context.lease.batch({[keys.purchasing]:expected},{});context.navigate('purchasing');
+ }});}},
  work:{template:template('work'),nativeURL:url('../../business-intelligence/work-execution.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.work,
-   mount(element,context){lastContext=context;return mountWork(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}}
+   mount(element,context){lastContext=context;return mountWork(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
+ purchasing:{template:template('purchasing'),nativeURL:url('../../business-intelligence/connected-journey.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.purchasing,
+ resetFocus:'#journey-reset',resetStatus:'#journey-status',resetMessage:'Only the unlinked purchasing journey was reset.',
+ mount(element,context){
+   lastContext=context;const confirmChange=message=>window.confirm(message),storage=context.lease.storage;
+   const journey=mountJourney(element,{native:g,storage,batch:context.lease.batch,confirmChange,reload(){throw Error('Use explicit context refresh.');},resetCase:raw=>context.reset({[keys.purchasing]:raw})});
+   let editor,trail;
+   try{editor=mountDocuments(element,{native:g,ui:journey.ui,confirmChange,volatile:true});
+   trail=mountInvoiceTrail(element,{native:g,ui:journey.ui,storage,resolveLink:href=>href.startsWith('#')?href:url('../../business-intelligence/'+href)});}
+   catch(error){trail?.dispose();editor?.dispose();journey.dispose();throw error;}
+   return Object.freeze({dispose(){trail.dispose();editor.dispose();journey.dispose();}});
+ }}
 }});
 function use(fn){const lease=current.open();try{return fn(lease);}finally{lease.close();}}
 globalThis.cf02Lifecycle=Object.freeze({
