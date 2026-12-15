@@ -24,6 +24,16 @@ jobs:
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
           node audit/tools/guided-experience/demo-only-inventory.cjs baseline "$RUNNER_TEMP/demo-only"
+      - name: Extract exact approved professional text for on-screen equivalent
+        run: |
+          set -eu
+          test "$(sha256sum baseline/resume/david-h-fabro-resume.pdf | cut -d' ' -f1)" = c478358f914b53292a240a3a2438173380872d328ec55c64de923d0a4a995acc
+          command -v pdftotext
+          command -v pdftoppm
+          mkdir -p "$RUNNER_TEMP/demo-only/resume"
+          pdftotext -layout baseline/resume/david-h-fabro-resume.pdf "$RUNNER_TEMP/demo-only/resume/approved-text.txt"
+          pdftoppm -r 100 -png baseline/resume/david-h-fabro-resume.pdf "$RUNNER_TEMP/demo-only/resume/page"
+          test -s "$RUNNER_TEMP/demo-only/resume/approved-text.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: connected-factory-demo-only-inventory
