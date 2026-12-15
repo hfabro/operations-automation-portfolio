@@ -1,0 +1,50 @@
+name: CF-01 workplace parity checks
+on:
+  push:
+    branches: [qa/cf01-workplace-parity]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 617609e3ba306c523be4c9df728221b8813d362e
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify integrated identity and exact committed projections
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "617609e3ba306c523be4c9df728221b8813d362e"
+          test "$(git rev-parse HEAD^{tree})" = "1893f881004e47a0441a03234fd0def660ea933e"
+          test "$(git rev-parse HEAD^)" = "fd07b5fa1230a961330b9c9039a036d77a6ddcc5"
+          test "$(git rev-parse HEAD^^{tree})" = "ede4cfc7bdc565bbc45bc1618f8700e384d2a773"
+          git diff HEAD^ HEAD --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          git diff --exit-code
+      - name: Site and integrated native model checks
+        run: |
+          node tools/validate-site.mjs
+          node --test tools/workplace-planning/*.test.mjs tools/workplace-planning/*.test.cjs tools/guided-experience/cf01-workplace.test.cjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Full workplace browser parity
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/workplace-planning/browser.cjs
