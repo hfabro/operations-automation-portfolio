@@ -10,7 +10,7 @@ const port=randomInt(7300,7600);
 const base='http://127.0.0.1:'+port+mount+'/';
 
 const review='business-intelligence/management-overview.html?review=1#management-review-guide';
-const pdfHash='c478358f914b53292a240a3a2438173380872d328ec55c64de923d0a4a995acc';
+const resumeTextHash='89568aeef8f5e0821dd075f329c588648637ca51474017c394e06433903b41b1';
 const links={
   'Evaluate a Smart Factory pilot':'smart-factory/',
   'Compare repair and replacement':'work/repair-or-replace/#workbench',
@@ -140,9 +140,9 @@ async function verifyWidth(browser,width) {
     await page.goBack();
     await home.getByRole('link',{name:'View résumé'}).click();
     await page.waitForURL(base+'resume/');
-    const response=await page.request.get(base+'resume/david-h-fabro-resume.pdf');
-    assert.equal(response.status(),200);
-    assert.equal(createHash('sha256').update(await response.body()).digest('hex'),pdfHash);
+    const resumeText=(await page.locator('#resume-content').textContent()).replace(/\s+/g,' ').trim();
+    assert.equal(createHash('sha256').update(resumeText).digest('hex'),resumeTextHash);
+    assert.equal(await page.locator('a[download],a[href$=".pdf"],input[type="file"]').count(),0,'visitor résumé has no file-transfer controls');
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
     await screen(page);
     await page.goBack();

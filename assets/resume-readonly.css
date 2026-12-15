@@ -1,0 +1,15 @@
+/* Read-only professional history; preserve existing portfolio brand roles. */
+.resume-page .resume-display{padding:clamp(2rem,5vw,5rem) 0}
+.resume-page .resume-display>.container{max-width:900px}
+.resume-page .resume-display h1{margin:0 0 1.2rem}
+.resume-page .resume-reading{max-width:78ch;min-width:0;overflow-wrap:anywhere;line-height:1.65}
+.resume-page .resume-reading h2{font-size:clamp(1.25rem,2.4vw,1.7rem);line-height:1.3;margin:1.8rem 0 .65rem;letter-spacing:-.02em}
+.resume-page .resume-reading>h2{margin-top:0}
+.resume-page .resume-reading h3{font-size:1.08rem;line-height:1.4;margin:1.5rem 0 .3rem}
+.resume-page .resume-reading p{margin:.4rem 0 .8rem}
+.resume-page .resume-reading .resume-employer{color:var(--brand-muted);font-size:.95rem}
+.resume-page .resume-reading section{border-top:1px solid var(--brand-line);margin-top:1.5rem}
+.resume-page .resume-reading ul{padding-inline-start:1.4rem;margin:.4rem 0 1rem}
+.resume-page .resume-reading li{padding-inline-start:.1rem;margin:.35rem 0}
+.resume-page .resume-reading a{color:var(--brand-accent);text-underline-offset:.16em}
+.resume-page .resume-display>.container>p:last-child{color:var(--brand-muted);margin-top:2rem}
