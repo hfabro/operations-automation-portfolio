@@ -1,0 +1,170 @@
+name: Compatibility shard
+on:
+  workflow_call:
+    inputs:
+      engine:
+        required: true
+        type: string
+      group:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  browser_shard:
+    name: Browser compatibility shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - name: Validate fixed shard input
+        env:
+          ENGINE: ${{ inputs.engine }}
+          GROUP: ${{ inputs.group }}
+        run: |
+          set -eu
+          case "$ENGINE" in firefox|webkit) ;; *) exit 1 ;; esac
+          case "$GROUP" in shell|enterprise|bi) ;; *) exit 1 ;; esac
+      - name: Check out the exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Prepare pinned engine and accessibility tools
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.PLAYWRIGHT_MODULE,p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p[process.env.BROWSER_ENGINE].executablePath();if(!fs.existsSync(executable))throw Error('Pinned image browser missing: '+executable);console.log('Pinned browser ready: '+executable);"
+      - name: Verify route layouts and representative workflows
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-engine-compatibility.mjs
+      - name: Verify enterprise navigation and accessibility
+        if: ${{ inputs.group == 'enterprise' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: |
+          node tools/aster-enterprise/browser.mjs
+          node tools/aster-enterprise/e2-browser.cjs
+          node tools/test-building-operations-browser.cjs
+          node tools/test-cmms-record-integrity.mjs
+          node tools/test-compliance-assurance-browser.mjs
+          node tools/guided-experience/annex-browser.cjs
+          node tools/guided-experience/annex-mission-browser.cjs
+          node tools/guided-experience/environmental-browser.cjs
+          node tools/guided-experience/learning-browser.cjs
+          node tools/guided-experience/ladder-browser.cjs
+          node tools/guided-experience/ladder-mission-browser.cjs
+          node tools/guided-experience/kanban-browser.cjs
+          node tools/guided-experience/kanban-mission-browser.cjs
+          node tools/guided-experience/startup-geometry-browser.cjs
+          node tools/guided-experience/electrical-browser.cjs
+          node tools/guided-experience/fleet-browser.cjs
+          node tools/aster-enterprise/e3a-browser.cjs
+          node tools/aster-enterprise/e3b-browser.cjs
+          node tools/aster-enterprise/p2-browser.cjs
+          node tools/aster-enterprise/e4-browser.cjs
+      - name: Verify workplace planning studio
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/workplace-planning/browser.cjs
+      - name: Verify professional positioning and direct audience paths
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/positioning/verify.cjs
+      - name: Verify contextual workflow landings and Aster Works entry
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/ux-acceptance/verify.cjs
+      - name: Verify Smart Factory evidence
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-smart-factory-evidence.cjs
+      - name: Verify Decision case discovery and model boundaries
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-decision-cases.cjs
+      - name: Verify Aster Works progressive enhancement
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/immersive/verify.cjs
+      - name: Screen demo entry and expanded-help states
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/audit-demo-accessibility.mjs
+      - name: Verify integrated BI journeys under the project path
+        if: ${{ inputs.group == 'bi' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-bi-public.mjs --journeys-only
+      - name: Verify pure business-time model parity
+        if: ${{ inputs.group == 'bi' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-bi-business-time-browser.mjs
+      - name: Verify business trends, source evidence and accessible date controls
+        if: ${{ inputs.group == 'bi' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-bi-trends.mjs
+      - name: Verify invoice source extraction, revisions and accessible inbox evidence
+        if: ${{ inputs.group == 'bi' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: |
+          node tools/test-bi-inbox-browser.mjs
+          node tools/test-bi-inbox-context-browser.mjs
+          node tools/test-bi-inbox-staging-browser.mjs
+          node tools/test-bi-invoice-trail-browser.mjs
+          node tools/test-bi-ubl-inbox.mjs
+          node tools/test-bi-table-export-browser.mjs
+          node tools/test-bi-management-invoices.mjs
+          node tools/test-bi-management-source-invoices-browser.mjs
+          node tools/test-bi-finance-resolution-browser.mjs
+          node tools/test-bi-purchasing-recovery.mjs
+          node tools/test-bi-batch-source.mjs
+          node tools/test-bi-maintenance-work-source.mjs
+          node tools/test-bi-report-handoff.mjs
+      - name: Verify independent Finance mapping decisions and original evidence
+        if: ${{ inputs.group == 'bi' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/test-bi-policy-review.mjs
