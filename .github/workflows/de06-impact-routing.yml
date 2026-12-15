@@ -24,6 +24,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1443678560
+          git -C history fetch --no-tags --depth=2 origin e34709ec62f93949f8ade348f6c23210cd2334c5
+          git -C history fetch --no-tags --depth=2 origin b8a7038983954822e7388751fec340a1144bae59
+          git -C history fetch --no-tags --depth=2 origin 1c24e47c5abb48557788ea6451f467790439300e
+          git -C history fetch --no-tags --depth=2 origin 62d2106c09e659c19fe16cc83d7dade89ad96b52
           node --test audit/tools/delivery-engineering/impact-routing.test.cjs
           node audit/tools/delivery-engineering/de06-replay.cjs history "$RUNNER_TEMP/de06"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
