@@ -356,14 +356,14 @@
     {
       "source": "tools/bi-prototype/preview/finance-resolution.html",
       "output": "business-intelligence/finance-resolution.html",
-      "sourceSha256": "311bac9feb5924c60514a2960069af4bdaff4032ca225de59bfcb13bf1fb643e",
-      "sha256": "e7e030a8a703df643b026431151468d43206390d5c5551ee5a51bd2d4e80612f"
+      "sourceSha256": "d57477296b5798910de7a522b4c475b327be1c020b297855821a2f86d1ec66e7",
+      "sha256": "ad5895600454a10fc0b67863ce24958ab0883318aa0d4be617f9c71e87ddffd0"
     },
     {
       "source": "tools/bi-prototype/preview/finance-resolution.js",
       "output": "business-intelligence/finance-resolution.js",
-      "sourceSha256": "0e7d7e1c1682ee7bcc245c957fc9d157202a2c821d0741bd0c0ade9e46863e50",
-      "sha256": "0e7d7e1c1682ee7bcc245c957fc9d157202a2c821d0741bd0c0ade9e46863e50"
+      "sourceSha256": "906567fedc6e60b08e3acb5b5904a671da0e5649ed04b2ba9337cf3e5078731b",
+      "sha256": "906567fedc6e60b08e3acb5b5904a671da0e5649ed04b2ba9337cf3e5078731b"
     },
     {
       "source": "tools/bi-prototype/preview/guided-entry.html",
@@ -578,14 +578,14 @@
     {
       "source": "tools/bi-prototype/preview/policy-review.html",
       "output": "business-intelligence/policy-review.html",
-      "sourceSha256": "4e2d4d559a6091d6f4dc81e3d8fd7333edae69b722e0482a487f6f7dac641d89",
-      "sha256": "39efc5d0ef4c196f0ec557f07f967fb908a3dc551d2c57b7c70f6a9b22b1de2e"
+      "sourceSha256": "4bf0e841e398e15389127b87db4e89118a298d46ed55b5424ee292760eb80768",
+      "sha256": "3cbe5b7dca762f40a5de37eb49820de75d3e7667c817440734a7badb58f0dd83"
     },
     {
       "source": "tools/bi-prototype/preview/policy-review.js",
       "output": "business-intelligence/policy-review.js",
-      "sourceSha256": "1e03aacebef8e3e111f6e7387cfc87917dd0ce12c8befe3b119f593d92a6e8e7",
-      "sha256": "1e03aacebef8e3e111f6e7387cfc87917dd0ce12c8befe3b119f593d92a6e8e7"
+      "sourceSha256": "7cf5893fe98a84fd81b439fea04a5633a5b85c72d43a66d0121f6c7edc80051b",
+      "sha256": "7cf5893fe98a84fd81b439fea04a5633a5b85c72d43a66d0121f6c7edc80051b"
     },
     {
       "source": "tools/bi-prototype/preview/report-model.js",
