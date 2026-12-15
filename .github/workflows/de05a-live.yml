@@ -1,0 +1,53 @@
+name: DE-05A isolated deployed acceptance
+on:
+  push:
+    branches: [qa/de05a-live-1b66281]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  deployed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1b66281b7760702d504e19bb0ed142906dfaa336
+          path: release
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact release and pinned tooling
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/release"
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C release rev-parse HEAD)" = "1b66281b7760702d504e19bb0ed142906dfaa336"
+          test "$(git -C release rev-parse HEAD^{tree})" = "f9eba5853d9ca296fde2e3a81089317828a93516"
+          test "$(git -C release rev-parse HEAD^1)" = "0142a09421d64b80cde349078f8946c846e0a644"
+          test "$(git -C release rev-parse HEAD^2)" = "2e896a8949fed791d4827da22c12244af007ac44"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify deployed infrastructure scope and unchanged application smoke
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          REVIEW_OUTPUT: ${{ runner.temp }}/de05a-live
+        run: node audit/tools/delivery-engineering/de05a-live-audit.cjs release
+      - name: Retain release verification report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: de05a-live-1b66281
+          path: ${{ runner.temp }}/de05a-live/
+          retention-days: 7
+          if-no-files-found: warn
