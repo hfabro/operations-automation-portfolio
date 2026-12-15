@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "repository": "hfabro/operations-automation-portfolio",
+  "repositoryId": 1443678560,
+  "pr": 111,
+  "base": "62d2106c09e659c19fe16cc83d7dade89ad96b52",
+  "baseTree": "f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e",
+  "candidate": "1c6757ff82a110bf3ba50400502042cd8aea184b",
+  "integration": "edd2a8fc623f4b1b732174f65cc5538aa88d0f53",
+  "release": "8ef228f5bfd99f047edddb8d6fb2c9ac7ec55935",
+  "tree": "dd62bf556b9bf6216374b6d593465d466a84faaf",
+  "classification": "documentation-only",
+  "scope": [
+    {
+      "path": "AGENTS.md",
+      "status": "M"
+    },
+    {
+      "path": "README.md",
+      "status": "M"
+    },
+    {
+      "path": "tools/guided-experience/CONTRACT.md",
+      "status": "M"
+    },
+    {
+      "path": "tools/guided-experience/STATE.md",
+      "status": "M"
+    },
+    {
+      "path": "tools/guided-experience/UX-DIRECTION.md",
+      "status": "A"
+    },
+    {
+      "path": "tools/immersive-experience/CONTRACT.md",
+      "status": "M"
+    },
+    {
+      "path": "tools/immersive-experience/ENGINEERING-DIRECTION.md",
+      "status": "M"
+    }
+  ],
+  "baselineEntries": 784,
+  "releaseEntries": 785,
+  "standardJobs": [
+    "Links, policies, metadata, and scripts",
+    "Responsive behavior and accessibility",
+    "Compatibility (firefox)",
+    "Compatibility (webkit)",
+    "Connected BI contracts and purchasing journey",
+    "Workflow state, identity, and record integrity"
+  ],
+  "postmergeRun": 49437610493,
+  "liveUnchanged": [
+    "index.html",
+    "demos/index.html",
+    "work/index.html",
+    "leadership/index.html",
+    "scripts/app.js",
+    "styles.css",
+    "work/industrial-facility/index.html",
+    "work/industrial-facility/scene.bundle.js",
+    "work/workplace-planning/studio.html",
+    "business-intelligence/index.html",
+    "sitemap.xml"
+  ]
+}

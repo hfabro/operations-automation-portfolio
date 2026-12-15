@@ -1,0 +1,52 @@
+name: DE-02 isolated release verifier replay
+on:
+  push:
+    branches: [qa/de02-release-verifier]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+  pull-requests: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8ef228f5bfd99f047edddb8d6fb2c9ac7ec55935
+          path: release
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch historical integration object
+        working-directory: release
+        run: git fetch --no-tags --depth=2 origin edd2a8fc623f4b1b732174f65cc5538aa88d0f53
+      - name: Verify negative controls and immutable release evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --test audit/tools/delivery-engineering/verifier.test.cjs
+          node audit/tools/delivery-engineering/verifier.cjs release audit/tools/delivery-engineering/pr111.json "$RUNNER_TEMP/de02"
+      - name: Rehearse revert in disposable release checkout
+        working-directory: release
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "8ef228f5bfd99f047edddb8d6fb2c9ac7ec55935"
+          test -z "$(git status --porcelain)"
+          git -c user.name="Portfolio audit" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "8ef228f5bfd99f047edddb8d6fb2c9ac7ec55935"
+          restored="$(git write-tree)"
+          test "$restored" = "f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e"
+          printf 'restored_tree=%s\n' "$restored" | tee "$RUNNER_TEMP/de02/rollback.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: de02-pr111-replay
+          path: ${{ runner.temp }}/de02/
+          retention-days: 7
+          if-no-files-found: warn
