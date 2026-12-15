@@ -663,7 +663,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
     const values=Object.fromEntries(registry.map(({id,key})=>[key,raw[id]]));
     const expected=current?await executiveModel({read:key=>values[key],capturedAt}):await executiveModel();
     const {capturedAt:ignored,...projection}=expected;
-    assert.deepEqual(actual,projection);assert.equal(evidenceFingerprint.value,digest(JSON.stringify(orderedEvidence(projection))));
+    assert.deepEqual(actual,JSON.parse(JSON.stringify(projection)));assert.equal(evidenceFingerprint.value,digest(JSON.stringify(orderedEvidence(projection))));
     assert.deepEqual(await snap(executivePage),raw);return pack;
   };
   const captureExecutive=async()=>{await executivePage.locator('#capture').click();await executivePage.waitForFunction(()=>!document.getElementById('capture').disabled);assert.equal(await executivePage.locator('#status').textContent(),'');};
