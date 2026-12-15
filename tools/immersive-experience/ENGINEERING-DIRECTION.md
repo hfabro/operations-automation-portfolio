@@ -8,6 +8,8 @@ Repository 1443678560. Reference application baseline: PR #108, `1c24e47c5abb485
 
 Evolve the portfolio toward original interactive industrial decision-support experiences that connect spatial evidence, operations, reliability, capacity, energy, people, quality, delivery, cost and capital allocation. Demonstrate systems thinking through inspectable working models and governed consequences, not ornamental technology or purported live plant control. Maintain the broad portfolio and audience-specific entry points. Prefer a small number of compelling complete visitor journeys to a collection of disconnected prototypes. Use independently fictional, reconciled, labeled data; do not reproduce employer systems, geometry, private operating details or application strategy.
 
+Coordinate engineering evaluations with the [visitor experience engineering direction](../guided-experience/UX-DIRECTION.md), including UX-01 navigation/discovery and UX-02 guided interaction before substantial new simulation complexity. Preserve native state, semantic alternatives, evidence-derived progress and professional decision challenges. UX and ED studies require separate admission, with accessibility, recovery and usability continuous; no speculative rollout or shared engine mandate.
+
 ## Hybrid architecture and selection
 
 | Layer | Preferred approach | Evaluate when justified |

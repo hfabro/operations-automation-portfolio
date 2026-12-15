@@ -17,6 +17,8 @@ The portfolio is a working, browser-only presentation. Company scenarios use fic
 
 Future engineering evaluations follow the [engineering direction and admission gates](tools/immersive-experience/ENGINEERING-DIRECTION.md) and [3D-first presentation contract](tools/immersive-experience/SPATIAL-DEFAULT.md). These describe standards and proposed evaluation priorities, not additional deployed features. Existing canonical JavaScript models, native Three.js scenes and offline C++/Python asset recipes remain authoritative within their respective boundaries.
 
+Future usability, navigation and professional gamification studies follow the [visitor experience engineering direction](tools/guided-experience/UX-DIRECTION.md). Reuse the [guided experience contract](tools/guided-experience/CONTRACT.md) and [visitor-first missions](tools/guided-experience/VISITOR-FIRST-MISSIONS.md); planned modes, search and challenge improvements are evaluation scope, not deployed capability.
+
 ### Source and maintenance map
 
 | Responsibility | Authoritative source or procedure |
