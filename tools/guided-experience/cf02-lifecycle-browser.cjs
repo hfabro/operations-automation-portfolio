@@ -52,6 +52,10 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await dialog(page).waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>window.cf02Lifecycle.writes()),count+1,'Exactly one write per confirmed stock action');
   await checkStock(page,index,ladder);
  };
+ assert.equal(digest(JSON.stringify(stockNative)),'242a2da37bf360a92a93d0e83b5c95985d6d37136453b249f462609d2f40ba57','Retain D3c stock trace');
+ assert.equal(digest(JSON.stringify(oracle)),'94b9c76a5cbe0737cfed813ff17fdbe982be2c4a3983d47c40cde63b11ecc4c0','Retain D3 core trace');
+ const Hall=nativeRule('aster-hall-service'),hallTitle='CA-01 compressor service';
+ const hallTrace=oracle.release;
  const seeds=Object.fromEntries(registry.map(({id,key})=>[key,id==='ladder'?native.at(-1).raw:id==='stock'?oracle.distinct.stock:id==='ca01'?oracle.monitor.raw:oracle.work.sources[id]]));
  seeds['cf02-unrelated-sentinel']='unchanged';assert.ok(Object.values(seeds).every(x=>typeof x==='string'));
  // Test server routes only two fixture files. Compose from a fixed, checked-in canonical main,
@@ -67,7 +71,18 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  assert.ok(stockMatch,'Canonical stock main');const stockMarker='<!-- CANONICAL_STOCK_MAIN -->';assert.equal(shell.split(stockMarker).length,2);
  const stockLink='href="../#sites"';assert.equal(stockMatch[1].split(stockLink).length,2);assert.equal(stockMatch[1].split(copy).length,2);
  const stockMarkup=stockMatch[1].replace(stockLink,link+' data-factory-route="overview"').replace(copy,'This test case has its own temporary in-memory journal.');
- const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup);
+ const hallCanonical=read(path.join(root,'business-intelligence/aster-hall-service.html')),hallMatch=hallCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
+ assert.ok(hallMatch,'Canonical Hall generated main');
+ const hallMarker='<!-- CANONICAL_HALL_MAIN -->';assert.equal(shell.split(hallMarker).length,2);
+ // Rebase native links from the generated BI document to the harness directory, preserving destinations.
+ const publicHall=base+'business-intelligence/aster-hall-service.html';
+ let hallMarkup=hallMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{
+  if(href.startsWith('#'))return 'href="'+href+'"';
+  const target=new URL(href,publicHall);
+  return 'href="'+target.pathname+target.search+target.hash+'"';
+ });
+ hallMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+hallMarkup;
+ const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup);
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
@@ -151,6 +166,65 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await button(p,'Reset this stock case').click();await p.evaluate(()=>window.cf02Lifecycle.remember());await confirm(p);await checkFocus(p,'#stock-reset');await verifySources(p,native.at(-1).raw,null);
   assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),stockNative[0].raw),/revoked/);await verifySources(p,native.at(-1).raw,null);
   await doStock(p,0,native.at(-1).raw);await toOverview(p,'stock');await toCase(p,'ladder');await verifiedStep(6);
+  // CA01 shares the host, never the purchasing/work authority of Lakeside or stock.
+  const hallBase=await snap(p);assert.deepEqual(hallBase,{...oracle.empty,ladder:native.at(-1).raw,stock:stockNative[0].raw});
+  const hallOpen=async()=>{await p.getByRole('link',{name:'Review CA-01 compressor service',exact:true}).click();await heading(p,hallTitle);await checkFocus(p,'h1');};
+  const verifyHall=async raw=>assert.deepEqual(await snap(p),{...hallBase,ca01:raw},'Hall can change only its own journal');
+  const hallButton=action=>p.locator('[data-action="'+action+'"]');
+  const hallDecision=async(action,raw)=>{
+    const prior=await snap(p),count=await p.evaluate(()=>window.cf02Lifecycle.writes());
+    await hallButton(action).click();await dialog(p).waitFor();await verifyHall(prior.ca01);
+    await p.locator('#hall-confirm').evaluate(el=>{el.click();el.click();});
+    await dialog(p).waitFor({state:'hidden'});await verifyHall(raw);
+    assert.equal(await p.evaluate(()=>window.cf02Lifecycle.writes()),count+1,'One Hall write for one confirmation');
+  };
+  const hallReset=async(raw)=>{
+    const before=await snap(p),count=await p.evaluate(()=>window.cf02Lifecycle.writes());
+    for(const expected of [{[L.key]:before.ladder},{[Hall.storageKey]:raw,[Stock.key]:before.stock}]){
+      assert.match(await p.evaluate(x=>window.cf02Lifecycle.attemptReset(x),expected),/Reset outside mounted source/);
+      assert.equal(await p.evaluate(()=>window.cf02Lifecycle.writes()),count);await verifyHall(raw);
+    }
+    await p.locator('#hall-reset').click();await dialog(p).waitFor();await button(p,'Cancel').click();await verifyHall(raw);
+    await p.locator('#hall-reset').click();await p.evaluate(()=>window.cf02Lifecycle.remember());
+    await p.locator('#hall-confirm').click();await dialog(p).waitFor({state:'hidden'});
+    await verifyHall(null);await checkFocus(p,'#hall-step-heading');
+    assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),oracle.monitor.raw),/revoked/);await verifyHall(null);
+  };
+  await toOverview(p,'ladder');await hallOpen();await verifyHall(null);
+  await hallButton('monitor').click();await dialog(p).waitFor();await button(p,'Cancel').click();await verifyHall(null);
+  await hallDecision('monitor',oracle.monitor.raw);assert.match(await p.locator('#hall-step-heading').innerText(),/Monitoring selected/);assert.equal(await hallButton('stage').count(),0);
+  assert.throws(()=>Hall.preview(Hall.restore(oracle.monitor.raw),'stage',Hall.roles.stage),/release/);await verifyHall(oracle.monitor.raw);
+  await hallReset(oracle.monitor.raw);
+  // Pending release canceled on real history navigation; stale detached confirm cannot write.
+  await hallButton('release').click();await p.evaluate(()=>window.cf02Lifecycle.remember());
+  await p.goBack();await heading(p,overview);await checkFocus(p,'[data-factory-route="hall"]');
+  await p.goForward();await heading(p,hallTitle);assert.equal(await dialog(p).isVisible(),false);
+  assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),hallTrace[0].raw),/revoked/);await verifyHall(null);
+  for(let index=0;index<hallTrace.length;index++){
+    const step=hallTrace[index];await hallDecision(step.action,step.raw);
+    assert.deepEqual(Hall.evidenceReport(Hall.restore((await snap(p)).ca01)),step.report);
+    if(step.action==='invoice'){
+      assert.match(await p.locator('#hall-step-evidence').innerText(),/Held/);assert.equal(await hallButton('post').count(),0);
+    }
+    if(step.action==='receive-second')assert.match(await p.locator('#hall-step-evidence').innerText(),/Ready/);
+    if(step.action==='pay')assert.match(await p.locator('#hall-totals').textContent(),/Paid\s*\$480\.00/);
+    if(step.action==='perform'){
+      const count=await p.evaluate(()=>window.cf02Lifecycle.writes());assert.match(await p.evaluate(()=>window.cf02Lifecycle.wrongHallActor()),/actor/);
+      assert.equal(await p.evaluate(()=>window.cf02Lifecycle.writes()),count);await verifyHall(step.raw);
+    }
+    if(index===3||index===6){
+      await toOverview(p,'hall');await hallOpen();await verifyHall(step.raw);
+      await p.goBack();await heading(p,overview);await p.goForward();await heading(p,hallTitle);await verifyHall(step.raw);
+      assert.equal(await hallButton(hallTrace[index+1].action).count(),1);
+    }
+  }
+  const hallFinal=hallTrace.at(-1);assert.equal(hallFinal.report.finances.costRows[0].paid,48000);assert.equal(hallFinal.report.latestVerified,1);
+  assert.deepEqual(hallFinal.report.verificationSources.map(x=>x.celsius),[85,86]);
+  assert.match(await p.locator('#hall-outcome').innerText(),/settled[\s\S]*independent verification/i);
+  // Real native fragment navigation and scope: open details and reveal canonical work heading.
+  await p.evaluate(()=>{location.hash='work-heading';});await p.waitForFunction(()=>{const target=document.getElementById('work-heading');return !!target&&[...function*(n){for(let x=n;x;x=x.parentElement)if(x.tagName==='DETAILS')yield x;}(target)].every(x=>x.open);});
+  await verifyHall(hallFinal.raw);await p.goBack();await verifyHall(hallFinal.raw);assert.equal(new URL(p.url()).hash,'');
+  await hallReset(hallFinal.raw);await toOverview(p,'hall');await toCase(p,'ladder');await verifiedStep(6);
   const final=await snap(p);await verifySources(p,native.at(-1).raw,stockNative[0].raw);
   const tab=await ctx.newPage();await measured(tab);await tab.goto(host+'?view=ladder');await wait(tab);await heading(tab,title);assert.deepEqual(await snap(tab),oracle.empty);
   await button(tab,'Load fictional finding').click();await preview(tab,'Preview inspection','Inspector');await confirm(tab,1);assert.equal((await snap(tab)).ladder,native[0].raw);
@@ -182,8 +256,8 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   // Native no-script entry remains navigable. The unchanged E3a suite covers direct persisted behavior.
   const nojs=await browser.newContext({javaScriptEnabled:false});const direct=await nojs.newPage();await direct.goto(base+'enterprise/ladder/');
   assert.equal(await direct.locator('#ladder-startup').isVisible(),true);assert.equal(await direct.getByRole('link',{name:back,exact:true}).getAttribute('href'),'../../enterprise/#sites');await nojs.close();
-  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
-  console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));}
+  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
+  console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'hall-native-trace.json'),JSON.stringify({monitor:oracle.monitor,release:hallTrace},null,2));}
   await ctx.close();
  }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
