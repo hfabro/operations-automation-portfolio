@@ -12,15 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3d367e1877ee4b05f631a325c7439cdb8d6bab95
+          ref: 57c9d0bbab0f4e111c738533ec2a72a9efbd8829
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact test-only source
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 3d367e1877ee4b05f631a325c7439cdb8d6bab95
-          test "$(git rev-parse 'HEAD^{tree}')" = 99b861cc114dd0aac31d96970b28410c610444de
+          test "$(git rev-parse HEAD)" = 57c9d0bbab0f4e111c738533ec2a72a9efbd8829
+          test "$(git rev-parse 'HEAD^{tree}')" = 591373b7d38b605850eaf3dbc953992c8ceae853
           git diff --check bfd2c9397b45b49f7bfb461206a8181400b48c3b HEAD
           git diff --name-only bfd2c9397b45b49f7bfb461206a8181400b48c3b HEAD
           node --check tools/guided-experience/cf02-proof-host.mjs
@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3d367e1877ee4b05f631a325c7439cdb8d6bab95
+          ref: 57c9d0bbab0f4e111c738533ec2a72a9efbd8829
           fetch-depth: 1
           persist-credentials: false
       - name: Verify source identity
@@ -49,8 +49,8 @@ jobs:
           set -eu
           root="$(pwd -P)"
           test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 3d367e1877ee4b05f631a325c7439cdb8d6bab95
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 99b861cc114dd0aac31d96970b28410c610444de
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 57c9d0bbab0f4e111c738533ec2a72a9efbd8829
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 591373b7d38b605850eaf3dbc953992c8ceae853
       - name: Prepare pinned auditors
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
