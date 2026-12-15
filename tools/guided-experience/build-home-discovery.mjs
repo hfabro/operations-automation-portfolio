@@ -50,9 +50,9 @@ export function build({check=false}={}){
  const bi=JSON.parse(readFileSync(resolve(root,'tools/bi-public-manifest.json'),'utf8'));
  const published=JSON.parse(readFileSync(resolve(root,'enterprise/catalog-v1.json'),'utf8'));
  assert.deepEqual(published,JSON.parse(JSON.stringify(catalog)),'enterprise projection must be current');
- const entries=project(catalog,bi,home);
+ const entries=project(catalog,bi,home.replace(/    <!-- BEGIN generated homepage discovery -->[\s\S]*?    <!-- END generated homepage discovery -->/g,''));
  for(const e of entries){const u=new URL(e.url,'https://portfolio.invalid/');let target=resolve(root,'.'+u.pathname);assert.ok(target.startsWith(root)&&existsSync(target),e.url);if(statSync(target).isDirectory())target=resolve(target,'index.html');const text=readFileSync(target,'utf8');if(u.hash){const id=decodeURIComponent(u.hash.slice(1));assert.ok(text.includes('id="'+id+'"')||text.includes("id='"+id+"'"),'missing fragment '+e.url);}}
- const pattern=/    <!-- BEGIN generated homepage discovery -->[\\s\\S]*?    <!-- END generated homepage discovery -->/g;
+ const pattern=/    <!-- BEGIN generated homepage discovery -->[\s\S]*?    <!-- END generated homepage discovery -->/g;
  assert.equal((home.match(pattern)||[]).length,1,'one generated block required');
  const next=home.replace(pattern,()=>render(entries));
  if(check)assert.equal(next,home,'discovery projection stale: run node tools/guided-experience/build-home-discovery.mjs');else if(next!==home)writeFileSync(homePath,next);
