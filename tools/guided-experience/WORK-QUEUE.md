@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D2g · CF01-GATE replacement draft READY
+
+Director accepts split focused evidence for candidate preparation only. Three guard engines passed on e60731b (49587476202). Only the batch test changed through cdf629b (49588411404, static and five migrated suites passed) and cda9126 (49589017868, pinned batch checkout passed with textarea newline normalization and parsed equality). Integration adds only receipts to cda9126. Reviewed exact 45 plus one inventory and command-local checkout trust. No application changes since D2d.
+
+Worker: apply D2e draft and evidence procedure to replacement head dbef09f19b1f82b9e174f06bfde2ba25011b6a30, tree 93aa572a09d57ae234b5bc5c769bc4ce0dcc0016 against unchanged main 1b66281b7760702d504e19bb0ed142906dfaa336. Verify tips and deduplicate first. Create immutable milestone/cf01-visitor-simplification-r2 and one new draft naming #115 and #114 as prior drafts. Preserve both originals. Use automatic PR validation once. Require matching ordered merge parents and exact tree, all 12 jobs passing together without skips. Record draft, run, jobs and any failure diagnostics in draft and subsequent integration receipt. Stop on drift or failure and return for director disposition. No additional edits, CF02, merge or deployment. Exact-tree recovery and independent acceptance remain due.
+
 ## D2f · CF01-GATE validation repair READY · candidate held
 
 Verified #115 synthetic merge 606f3796 with ordered main 1b66281 and aacd4fb parents and exact candidate tree 9a12ebc6f511103c03f81b18f11f5d0df1b78a25. [Run 49584032447](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49584032447) fails mandatory checks. Accept the interim receipt proposals with the restrictions below. Reconcile final job outcomes and any newer receipt-only successors of 21b6a46 before editing integration. Preserve both drafts and immutable candidate. No rerun on unchanged head.
