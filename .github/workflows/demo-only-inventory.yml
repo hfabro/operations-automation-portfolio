@@ -1,0 +1,32 @@
+name: Connected factory demo-only scope inventory
+on:
+  push:
+    branches: [qa/connected-factory-demo-only]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1b66281b7760702d504e19bb0ed142906dfaa336
+          path: baseline
+          persist-credentials: false
+      - name: Inventory visitor file and persistence surfaces
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          node audit/tools/guided-experience/demo-only-inventory.cjs baseline "$RUNNER_TEMP/demo-only"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: connected-factory-demo-only-inventory
+          path: ${{ runner.temp }}/demo-only/
+          retention-days: 7
+          if-no-files-found: error
