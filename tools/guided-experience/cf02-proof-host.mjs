@@ -127,7 +127,7 @@ export function createHarness(native){
     const lnext=l.commit(memory,null,a),snext=stockJournal.commit(memory,null,b);
     equal(lnext,l.preview(null,a),'Ladder native replay parity');equal(snext,stockJournal.preview(null,b),'Stock native replay parity');
     const now=snapshot();for(const id of ['purchasing','maintenance','work','ca01'])equal(now[id],initial[id],'Case cross-contamination: '+id);
-    refuse(()=>memory.setItem(keys.ca01,lnext.raw),/Invalid|canonical|case/i);
+    refuse(()=>memory.setItem(keys.ca01,lnext.raw),/^Unknown service action\.$/);
     equal(snapshot(),now,'Cross-case rejected write changed sources');
     reset('ladder');check(snapshot().ladder===null&&snapshot().stock===now.stock,'Ladder reset leaked into stock');
     reset('stock');equal(snapshot(),initial,'Scoped reset did not preserve other journals');
