@@ -3,7 +3,7 @@ const { readFile } = require('node:fs/promises');
 
 module.exports = async function verifyWalkthrough(browser, url, audit, requireGpu) {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true, reducedMotion: 'reduce', colorScheme: 'dark'
+    viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: false, reducedMotion: 'reduce', colorScheme: 'dark'
   });
   const page = await context.newPage();
   const incoming = [];
@@ -20,9 +20,8 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
   ]);
   const keys = ['portfolio-aster-hall-service-v1', 'portfolio-phase2-machines-v1', 'portfolio-phase2-connected-v1', 'portfolio-phase2-work-v1'];
 
-  async function download() {
-    const [file] = await Promise.all([page.waitForEvent('download'), get('export-layout').tap()]);
-    return readFile(await file.path());
+  async function currentGeometry(){
+    return page.locator('#floor-plan').evaluate(el=>({objects:[...el.querySelectorAll('[data-object]')].map(n=>[n.dataset.object,n.dataset.catalog,n.dataset.x,n.dataset.y,n.dataset.rotation]),divider:[...el.querySelectorAll('.architecture-divider')].map(n=>[n.getAttribute('x'),n.getAttribute('y'),n.getAttribute('width'),n.getAttribute('height')]),opening:[...el.querySelectorAll('[data-opening]')].map(n=>[n.dataset.opening,n.getAttribute('x1'),n.getAttribute('y1'),n.getAttribute('x2'),n.getAttribute('y2')])}));
   }
   async function stageArchitecture(get) {
     await get('layout').selectOption('reconfigure');
@@ -42,7 +41,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     await stageArchitecture(get);
     assert.equal(await walk.isVisible(), true);
     await page.locator('#layout-exchange > summary').tap();
-    const original = await download();
+    const original = await currentGeometry();assert.equal(original.objects.length,136);assert.equal(original.divider.length,2);
     assert.equal(incoming.some(path => new URL(path).pathname.endsWith('/scene.bundle.js')), false);
     await get('move-mode').tap();
     await walk.tap();
@@ -114,7 +113,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     assert.ok(await walk.evaluate(node => node === document.activeElement));
     assert.equal(await get('move-mode').getAttribute('aria-pressed'), 'true');
     assert.equal(await canvas.count(), 0);
-    assert.deepEqual(await download(), original);
+    assert.deepEqual(await currentGeometry(), original);
 
     await get('view-3d').tap();
     await canvas.waitFor();
@@ -129,7 +128,7 @@ module.exports = async function verifyWalkthrough(browser, url, audit, requireGp
     assert.equal(await controls.isHidden(), true);
     assert.equal(await canvas.count(), 0);
     assert.match(await get('scene-status').innerText(), /context was lost/);
-    assert.deepEqual(await download(), original);
+    assert.deepEqual(await currentGeometry(), original);
     await walk.tap();
     await canvas.waitFor();
     assert.deepEqual(await position(), [21000, 15000, 180]);

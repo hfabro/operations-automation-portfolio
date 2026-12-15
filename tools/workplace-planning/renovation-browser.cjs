@@ -7,19 +7,21 @@ const journalKeys = ['portfolio-aster-hall-service-v1', 'portfolio-phase2-machin
 const settled = page => page.locator('#renovation-results').waitFor();
 const status = page => page.locator('#renovation-status').innerText();
 
-async function downloadEvidence(page) {
-  const pending = page.waitForEvent('download');
-  await page.locator('#renovation-download').click();
-  const download = await pending;
-  assert.match(download.suggestedFilename(), /^larkspur-renovation-[a-f0-9]{12}\.json$/);
-  return JSON.parse(await readFile(await download.path(), 'utf8'));
+async function inspectEvidence(page) {
+  const {createGuidedProposal,evaluateRenovation}=await import('../../work/workplace-planning/renovation.js');
+  const scenario=await page.evaluate(()=>({growth:Number(document.getElementById('growth').value),department:document.getElementById('department').value,attendance:Number(document.getElementById('attendance').value),loading:Number(document.getElementById('loading').value)}));
+  const assumptions={delay:Number(await page.locator('#renovation-delay').inputValue()),swingDesks:Number(await page.locator('#renovation-swing').inputValue()),access:await page.locator('#renovation-access').inputValue()};
+  const sealed=await createGuidedProposal(scenario),report=await evaluateRenovation(sealed,scenario,assumptions);
+  const sources=await page.locator('#renovation-source').textContent();assert.ok(sources.includes(report.source.proposalFingerprint));assert.ok(sources.includes(report.revision));
+  assert.equal(await page.locator('input[type=file],a[download],#renovation-download').count(),0);
+  return report;
 }
 
 async function verifyRenovation(browser, url, audit, output) {
   for (const [width, colorScheme] of [[320, 'dark'], [390, 'dark'], [768, 'light'], [1440, 'light']]) {
     const mobile = width < 600;
     const page = await browser.newPage({ viewport: { width, height: 960 }, colorScheme,
-      hasTouch: mobile, reducedMotion: 'reduce', acceptDownloads: true });
+      hasTouch: mobile, reducedMotion: 'reduce', acceptDownloads: false });
     const requests = [];
     const errors = [];
     page.on('request', request => requests.push(request.url()));
@@ -57,7 +59,7 @@ async function verifyRenovation(browser, url, audit, output) {
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await audit(page);
-        const baseline = await downloadEvidence(page);
+        const baseline = await inspectEvidence(page);
         assert.equal(baseline.format, 'larkspur-renovation-planning/1');
         assert.equal(baseline.source.proposalFingerprint, '9e9708ffa7b5696705647d2423628c3b8f97bfde35d751f5907850cf1a978ed5');
         assert.deepEqual([baseline.geometry.workstations, baseline.geometry.physicalChairs, baseline.geometry.partitionAdjustedBandMm2],
@@ -66,7 +68,7 @@ async function verifyRenovation(browser, url, audit, output) {
         await page.locator('#renovation-delay').selectOption('1');
         await settled(page);
         assert.match(await summary.innerText(), /D8 · Conditional[\s\S]+\$52,910/);
-        const delayed = await downloadEvidence(page);
+        const delayed = await inspectEvidence(page);
         assert.notEqual(delayed.revision, baseline.revision);
         assert.equal(delayed.source.proposalFingerprint, baseline.source.proposalFingerprint);
         assert.equal(delayed.schedule.closureDays, 6);
@@ -90,18 +92,18 @@ async function verifyRenovation(browser, url, audit, output) {
         if (await page.locator('#layout-exchange').getAttribute('open') === null) {
           await page.locator('#layout-exchange > summary').click();
         }
-        const layoutPending = page.waitForEvent('download');
-        await page.locator('#export-layout').click();
-        const layoutDownload = await layoutPending;
-        const sealed = JSON.parse(await readFile(await layoutDownload.path(), 'utf8'));
-        assert.equal(sealed.fingerprint, baseline.source.proposalFingerprint);
-        assert.equal(sealed.objects.filter(object => object.catalogId === 'meeting-chair').length, 16);
+        const {createGuidedProposal}=await import('../../work/workplace-planning/renovation.js');
+        const sealed=await createGuidedProposal(baseline.source.scenario);
+        assert.equal(sealed.fingerprint,baseline.source.proposalFingerprint);
+        assert.equal(await page.locator('#floor-plan [data-catalog="meeting-chair"]').count(),16);
+        assert.equal(await page.locator('#floor-plan [data-object]').count(),sealed.objects.length);
+        assert.match(await page.locator('#exchange-revision').innerText(),new RegExp(sealed.fingerprint.slice(0,12)));
         await page.locator('#growth').fill(String(baseline.source.scenario.growth + 1));
-        assert.equal(await page.locator('#renovation-download').isVisible(), false);
+        assert.equal(await page.locator('#renovation-results').isVisible(), false);
         assert.match(await status(page), /Demand changed/);
         await review.click();
         await settled(page);
-        const revised = await downloadEvidence(page);
+        const revised = await inspectEvidence(page);
         assert.notEqual(revised.source.proposalFingerprint, baseline.source.proposalFingerprint);
         assert.equal(revised.source.scenario.growth, baseline.source.scenario.growth + 1);
       }
