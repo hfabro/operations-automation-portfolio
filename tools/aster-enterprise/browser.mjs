@@ -154,7 +154,7 @@ async function verifyLakeside(browser) {
   await page.waitForURL('**/business-report.html?source=current&measure=paid');
   await page.locator('#report-evidence button').click();
   assert.match(await page.locator('#report-lineage').innerText(), /REQ-COND-PUMP-04/);
-  const [,model] = await outputFile(page,page.locator('#download-bi-model'));
+  const model=await page.evaluate(()=>BusinessReport.compile(Journey.restore(sessionStorage.getItem('portfolio-phase2-connected-v1'))));assert.equal(await page.locator('#download-bi-model,#download-bi-evidence,#report-checkpoint').count(),0);assert.match(await page.locator('#selected-measure').innerText(),/Cash paid · \$1,250\.00/);
   assert.equal(model.costRows.reduce((sum,row)=>sum+row.paid,0),125000);
   const beforeWork = await ledger(page);
   await page.locator('.bi-story-continue').click();
