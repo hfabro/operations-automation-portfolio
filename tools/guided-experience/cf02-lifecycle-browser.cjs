@@ -27,6 +27,31 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  ['perform',{...mapped,evidence:'ASTER-LAD-WORK-2'}],
  ['verify',{case:F.corrective,work:F.corrective+'-V2',evidence:'ASTER-LAD-VERIFY-2'}]];
  const native=steps.reduce((out,[action,payload],index)=>[...out,L.journal.preview(out.at(-1)?.raw??null,L.journal.command(index,action,L.roles[action],payload))],[]);
+ assert.equal(digest(JSON.stringify(native)),'e55e78b3ee0bbacd76bfb468499669070d61b38576f1d52a76e0963871a44895','Retain exact D3b ladder trace');
+ const Stock=await import('../../enterprise/replenishment/stock-case.js'),nativeRule=name=>require('../bi-prototype/preview/'+name+'.js');
+ const stock=Stock.createStockCase(nativeRule('aster-stock-policy'),nativeRule('journey-rules'),nativeRule('report-model')),SF=Stock.fixture;
+ const stockScope={request:SF.request,stockPoint:SF.stockPoint,item:SF.item};
+ const stockSteps=[['request','Record the stock request'],['stage','Stage coded purchase'],['approve','Approve purchase order'],['invoice','Stage supplier invoice'],['receive','Accept 2 bundles'],['receive','Accept 2 bundles'],['post','Post invoice'],['authorize','Authorize payment'],['pay','Record simulated payment'],['transfer','Confirm stock transfer',{quantity:1,unit:SF.unit}],['transfer','Confirm stock transfer',{quantity:3,unit:SF.unit}],['discrepancy','Record count discrepancy',{location:'central',count:1,unit:SF.unit}]];
+ const stockNative=stockSteps.reduce((out,[action,,extra],index)=>[...out,stock.journal.preview(out.at(-1)?.raw??null,stock.journal.command(index,action,Stock.roles[action],{...stockScope,...extra}))],[]);
+ const stockTitle='From an empty stock point to a reconciled refill',stockOpen='Review the stock replenishment case';
+ const stockReport=async page=>JSON.parse(await page.locator('#stock-report-evidence').textContent());
+ const verifySources=async(page,ladder,stockRaw)=>assert.deepEqual(await snap(page),{...oracle.empty,ladder,stock:stockRaw},'Only the two admitted sources may change');
+ const checkStock=async(page,index,ladder)=>{
+  await verifySources(page,ladder,stockNative[index].raw);const result=await stockReport(page);assert.deepEqual(result,stock.report(stockNative[index]));
+  assert.equal(result.inventory.central+result.inventory.point,SF.openingCentral+result.inventory.received);
+  if(index===3||index===4){assert.equal(result.invoice.status,'Held');assert.equal(await button(page,'Post invoice').count(),0);}
+  if(index===5)assert.equal(result.invoice.status,'Ready');
+  if(index===8){assert.equal(result.requestStatus,'Open');assert.deepEqual([result.finances.invoiced,result.finances.paid,result.finances.unpaid],[4800,4800,0]);}
+  if(index>=10){assert.deepEqual(result.inventory,{central:2,point:4,total:6,received:4,transferred:4,outstanding:0});assert.deepEqual([result.finances.invoiced,result.finances.paid,result.finances.unpaid],[4800,4800,0]);}
+ };
+ const doStock=async(page,index,ladder)=>{
+  const [action,label,extra]=stockSteps[index];if(action==='transfer')await page.getByLabel('Bundles to transfer').fill(String(extra.quantity));
+  if(action==='discrepancy'){await page.getByText('Review a count difference',{exact:true}).click();await page.getByLabel('Observed bundles').fill('1');}
+  await preview(page,label,Stock.roles[action]);const before=await snap(page);assert.equal(before.stock,index?stockNative[index-1].raw:null);
+  const count=await page.evaluate(()=>window.cf02Lifecycle.writes());await page.locator('#stock-confirm').evaluate(el=>{el.click();el.click();});
+  await dialog(page).waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>window.cf02Lifecycle.writes()),count+1,'Exactly one write per confirmed stock action');
+  await checkStock(page,index,ladder);
+ };
  const seeds=Object.fromEntries(registry.map(({id,key})=>[key,id==='ladder'?native.at(-1).raw:id==='stock'?oracle.distinct.stock:id==='ca01'?oracle.monitor.raw:oracle.work.sources[id]]));
  seeds['cf02-unrelated-sentinel']='unchanged';assert.ok(Object.values(seeds).every(x=>typeof x==='string'));
  // Test server routes only two fixture files. Compose from a fixed, checked-in canonical main,
@@ -37,7 +62,12 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  assert.equal(markup.split(link).length,3);assert.equal(markup.split(copy).length,2);
  markup=markup.replaceAll(link,link+' data-factory-route="overview"').replace(copy,'This test case has its own temporary in-memory journal.');
  const shell=read(path.join(__dirname,'cf02-lifecycle-host.html')),marker='<!-- CANONICAL_LADDER_MAIN -->';
- assert.equal(shell.split(marker).length,2);const documentHTML=shell.replace(marker,markup);
+ assert.equal(shell.split(marker).length,2);
+ const stockCanonical=read(path.join(root,'enterprise/replenishment/index.html')),stockMatch=stockCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
+ assert.ok(stockMatch,'Canonical stock main');const stockMarker='<!-- CANONICAL_STOCK_MAIN -->';assert.equal(shell.split(stockMarker).length,2);
+ const stockLink='href="../#sites"';assert.equal(stockMatch[1].split(stockLink).length,2);assert.equal(stockMatch[1].split(copy).length,2);
+ const stockMarkup=stockMatch[1].replace(stockLink,link+' data-factory-route="overview"').replace(copy,'This test case has its own temporary in-memory journal.');
+ const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup);
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
@@ -72,6 +102,27 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await preview(p,'Preview inspection','Inspector');await confirm(p,1);
   const verifiedStep=async(index)=>{assert.equal((await snap(p)).ladder,native[index].raw,'one native command per confirmation');assert.deepEqual(await report(p),L.report(native[index]));};
   await verifiedStep(0);
+  // Navigate without swallowing native fragments, unrelated anchors or modified clicks.
+  const nativeClicks=await p.evaluate(()=>{const root=document.getElementById('main'),target=root.querySelector('a[href="#evidence"]'),unrelated=root.querySelector('a[href="../../demos/ladder-inspection/"]'),admitted=root.querySelector('[data-factory-route="overview"]');const test=(el,options={})=>{const event=new MouseEvent('click',{bubbles:true,cancelable:true,button:0,...options});let prevented;const stop=e=>{if(e===event){prevented=e.defaultPrevented;e.preventDefault();}};document.addEventListener('click',stop,{once:true});el.dispatchEvent(event);return prevented;};return [test(target),test(unrelated),test(admitted,{ctrlKey:true}),test(admitted,{metaKey:true}),test(admitted,{shiftKey:true}),test(admitted,{altKey:true})];});assert.deepEqual(nativeClicks,[false,false,false,false,false,false]);
+  const toOverview=async(page,route)=>{await page.locator('a[data-factory-route="overview"]').first().click();await heading(page,overview);await checkFocus(page,'[data-factory-route="'+route+'"]');};
+  const toCase=async(page,route)=>{await page.locator('a[data-factory-route="'+route+'"]').click();await heading(page,route==='ladder'?title:stockTitle);await checkFocus(page,'h1');};
+  const foreignReset=async(page,route,ladder,stockRaw)=>{
+   const keys={ladder:L.key,stock:Stock.key},bytes={ladder,stock:stockRaw},other=route==='ladder'?'stock':'ladder';
+   for(const expected of [{[keys[other]]:bytes[other]},{[keys[route]]:bytes[route],[keys[other]]:bytes[other]}]){
+    const count=await page.evaluate(()=>window.cf02Lifecycle.writes());assert.match(await page.evaluate(x=>window.cf02Lifecycle.attemptReset(x),expected),/Reset outside mounted source/);assert.equal(await page.evaluate(()=>window.cf02Lifecycle.writes()),count);await verifySources(page,ladder,stockRaw);
+   }
+  };
+  await toOverview(p,'ladder');await toCase(p,'stock');await verifySources(p,native[0].raw,null);
+  await foreignReset(p,'stock',native[0].raw,null);
+  await preview(p,'Record the stock request','Requester');await button(p,'Cancel').click();await verifySources(p,native[0].raw,null);
+  await doStock(p,0,native[0].raw);await doStock(p,1,native[0].raw);
+  // Pending stock dialog is canceled by real history; detached confirmation cannot write.
+  await preview(p,'Approve purchase order','Purchasing approver');await p.evaluate(()=>window.cf02Lifecycle.remember());
+  await p.goBack();await heading(p,overview);await checkFocus(p,'[data-factory-route="stock"]');await p.goForward();await heading(p,stockTitle);
+  assert.equal(await dialog(p).isVisible(),false);assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),stockNative[2].raw),/revoked/);await checkStock(p,1,native[0].raw);
+  // Same-document history and separate journals survive switching both ways.
+  await toOverview(p,'stock');await toCase(p,'ladder');await verifiedStep(0);await verifySources(p,native[0].raw,stockNative[1].raw);
+  await foreignReset(p,'ladder',native[0].raw,stockNative[1].raw);
   // Repeated actual mounts via admitted link and real history. Confirmed commands survive.
   for(let cycle=0;cycle<3;cycle++){await p.getByRole('link',{name:back,exact:true}).click();await heading(p,overview);await checkFocus(p,'[data-factory-route="ladder"]');await p.goBack();await heading(p,title);await verifiedStep(0);}
   await p.getByLabel('Disposition decision').selectOption('replace');await preview(p,'Preview disposition','Safety reviewer');await confirm(p,2);await verifiedStep(1);
@@ -80,7 +131,27 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   }
   assert.deepEqual((await report(p)).work.map(x=>x.status),['Returned','Verified']);
   assert.deepEqual([(await report(p)).measures.criticalResponses,(await report(p)).measures.verifiedCases,(await report(p)).measures.financialAmount],[2,1,null]);
-  await p.evaluate(raw=>window.cf02Lifecycle.seed('stock',raw),oracle.distinct.stock);const final=await snap(p);
+  await verifySources(p,native.at(-1).raw,stockNative[1].raw);
+  await toOverview(p,'ladder');await toCase(p,'stock');await checkStock(p,1,native.at(-1).raw);
+  for(let index=2;index<stockSteps.length;index++){
+   if(index===2){
+    // Stale confirmation after a native out-of-band valid update: no partial overwrite.
+    await preview(p,stockSteps[index][1],Stock.roles.approve);await p.evaluate(raw=>window.cf02Lifecycle.seed('stock',raw),stockNative[index].raw);const count=await p.evaluate(()=>window.cf02Lifecycle.writes());
+    await button(p,'Confirm').click();assert.match(await p.locator('#stock-review-error').innerText(),/saved case changed/);
+    assert.equal(await p.evaluate(()=>window.cf02Lifecycle.writes()),count);await button(p,'Cancel').click();await checkStockAfterRemount();continue;
+   }
+   if(index===9){await p.getByLabel('Bundles to transfer').fill('5');await p.getByLabel('Acting role').selectOption('Restocker');await button(p,'Confirm stock transfer').click();assert.match(await p.locator('#stock-status').innerText(),/exceeds/);await checkStock(p,8,native.at(-1).raw);}
+   await doStock(p,index,native.at(-1).raw);
+  }
+  async function checkStockAfterRemount(){await toOverview(p,'stock');await toCase(p,'stock');await checkStock(p,2,native.at(-1).raw);assert.equal(await button(p,'Approve purchase order').count(),0);}
+  const completedStock=stockNative.at(-1).raw;assert.deepEqual((await stockReport(p)).discrepancy,stock.report(stockNative.at(-1)).discrepancy);
+  // Reset stock after its full journey; confirm ladder bytes and all other sources remain unchanged.
+  await foreignReset(p,'stock',native.at(-1).raw,completedStock);
+  await button(p,'Reset this stock case').click();await button(p,'Cancel').click();await verifySources(p,native.at(-1).raw,completedStock);
+  await button(p,'Reset this stock case').click();await p.evaluate(()=>window.cf02Lifecycle.remember());await confirm(p);await checkFocus(p,'#stock-reset');await verifySources(p,native.at(-1).raw,null);
+  assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),stockNative[0].raw),/revoked/);await verifySources(p,native.at(-1).raw,null);
+  await doStock(p,0,native.at(-1).raw);await toOverview(p,'stock');await toCase(p,'ladder');await verifiedStep(6);
+  const final=await snap(p);await verifySources(p,native.at(-1).raw,stockNative[0].raw);
   const tab=await ctx.newPage();await measured(tab);await tab.goto(host+'?view=ladder');await wait(tab);await heading(tab,title);assert.deepEqual(await snap(tab),oracle.empty);
   await button(tab,'Load fictional finding').click();await preview(tab,'Preview inspection','Inspector');await confirm(tab,1);assert.equal((await snap(tab)).ladder,native[0].raw);
   assert.deepEqual(await snap(p),final);
@@ -91,9 +162,9 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   assert.match(await p.locator('#review-error').innerText(),/Stale memory source/);assert.equal((await snap(p)).ladder,native[0].raw);
   await button(p,'Cancel').click();await p.getByRole('link',{name:back,exact:true}).click();await p.getByRole('link',{name:open}).click();await heading(p,title);
   await button(p,'Reset this case').click();await p.evaluate(()=>window.cf02Lifecycle.remember());await confirm(p);
-  await checkFocus(p,'#reset-case');assert.equal((await snap(p)).ladder,null);assert.equal((await snap(p)).stock,oracle.distinct.stock);
+  await checkFocus(p,'#reset-case');assert.equal((await snap(p)).ladder,null);assert.equal((await snap(p)).stock,stockNative[0].raw);
   assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),native[0].raw),/revoked/);assert.equal((await snap(p)).ladder,null);
-  assert.equal((await snap(tab)).ladder,native[0].raw);
+  assert.equal((await snap(tab)).ladder,native[0].raw);await verifySources(tab,native[0].raw,null);await verifySources(p,null,stockNative[0].raw);
   await clean(p);await clean(tab);await p.reload();await wait(p);await heading(p,title);assert.deepEqual(await snap(p),oracle.empty);await clean(p);
   // Real cross-document back. Browser decides BFCache eligibility; record real flags.
   await button(p,'Load fictional finding').click();await preview(p,'Preview inspection','Inspector');await confirm(p,1);await clean(p);
@@ -111,8 +182,8 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   // Native no-script entry remains navigable. The unchanged E3a suite covers direct persisted behavior.
   const nojs=await browser.newContext({javaScriptEnabled:false});const direct=await nojs.newPage();await direct.goto(base+'enterprise/ladder/');
   assert.equal(await direct.locator('#ladder-startup').isVisible(),true);assert.equal(await direct.getByRole('link',{name:back,exact:true}).getAttribute('href'),'../../enterprise/#sites');await nojs.close();
-  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),nativeTraceDigest:digest(JSON.stringify(native)),confirmedCommands:7,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
-  console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));}
+  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
+  console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));}
   await ctx.close();
  }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
