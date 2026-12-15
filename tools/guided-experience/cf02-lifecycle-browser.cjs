@@ -650,8 +650,10 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   assert.throws(()=>Batch.parse('wrong,columns\n1,2'));
   await clean(batchPage);await batchPage.close();
   // Executive capture replays actual six-source memory; no synthetic aggregate or silent fallback.
+  {
   const executivePage=await ctx.newPage();await measured(executivePage);await executivePage.goto(host);await wait(executivePage);
   const {makeExecutive}=await import('../../enterprise/executive/evidence.js');
+  const orderedEvidence=value=>Array.isArray(value)?value.map(orderedEvidence):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,orderedEvidence(value[key])])):value;
   const executiveModel=makeExecutive({management:nativeRule('management-model'),examples:nativeRule('management-scenarios'),purchasing:Journey,maintenance:Machine,work:Work,service:Hall,stockPolicy:nativeRule('aster-stock-policy'),reporting:nativeRule('report-model')});
   const executiveRead=async()=>JSON.parse(await executivePage.locator('#evidence-pack-json').textContent());
   const executiveWrites=()=>executivePage.evaluate(()=>window.cf02Lifecycle.writes());
@@ -661,7 +663,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
     const values=Object.fromEntries(registry.map(({id,key})=>[key,raw[id]]));
     const expected=current?await executiveModel({read:key=>values[key],capturedAt}):await executiveModel();
     const {capturedAt:ignored,...projection}=expected;
-    assert.deepEqual(actual,projection);assert.equal(evidenceFingerprint.value,digest(JSON.stringify(projection)));
+    assert.deepEqual(actual,projection);assert.equal(evidenceFingerprint.value,digest(JSON.stringify(orderedEvidence(projection))));
     assert.deepEqual(await snap(executivePage),raw);return pack;
   };
   const captureExecutive=async()=>{await executivePage.locator('#capture').click();await executivePage.waitForFunction(()=>!document.getElementById('capture').disabled);assert.equal(await executivePage.locator('#status').textContent(),'');};
@@ -704,6 +706,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await isolatedExecutive.locator('#capture').click();await isolatedExecutive.waitForFunction(()=>!document.getElementById('capture').disabled);assert.match(await isolatedExecutive.locator('#coverage').textContent(),/^0 \/ 6/);
   assert.deepEqual(await snap(isolatedExecutive),oracle.empty);assert.deepEqual(await snap(executivePage),resetEvidence);
   await clean(isolatedExecutive);await isolatedExecutive.close();await clean(executivePage);await executivePage.close();
+  }
   assert.ok(events.some(e=>e.type==='popstate'&&e.trusted),'Real popstate observed');
   assert.ok(events.some(e=>e.type==='pagehide'&&!e.trusted&&e.persisted)&&events.some(e=>e.type==='pageshow'&&!e.trusted&&e.persisted),'Synthetic branch recorded separately');
   assert.equal(p.frames().length,1);assert.equal(tab.frames().length,1);
