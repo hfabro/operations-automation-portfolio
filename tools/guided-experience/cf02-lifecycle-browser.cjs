@@ -103,7 +103,9 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  const executiveCanonical=read(path.join(root,'enterprise/executive/index.html')),executiveMatch=executiveCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
  const executiveMarker='<!-- CANONICAL_EXECUTIVE_MAIN -->';assert.ok(executiveMatch);assert.equal(shell.split(executiveMarker).length,2);
  const executiveMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+executiveMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'enterprise/executive/');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
- const documentHTML=shell.replace(executiveMarker,executiveMarkup).replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup).replace(purchaseMarker,purchaseMarkup).replace(inboxMarker,intakeMarkup('document-inbox')).replace(batchMarker,intakeMarkup('invoice-batch'));
+ const managementMarker='<!-- CANONICAL_MANAGEMENT_MAIN -->',financeMarker='<!-- CANONICAL_FINANCE_MAIN -->';
+ assert.equal(shell.split(managementMarker).length,2);assert.equal(shell.split(financeMarker).length,2);
+ const documentHTML=shell.replace(managementMarker,intakeMarkup('management-overview')).replace(financeMarker,intakeMarkup('finance-resolution')).replace(executiveMarker,executiveMarkup).replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup).replace(purchaseMarker,purchaseMarkup).replace(inboxMarker,intakeMarkup('document-inbox')).replace(batchMarker,intakeMarkup('invoice-batch'));
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{

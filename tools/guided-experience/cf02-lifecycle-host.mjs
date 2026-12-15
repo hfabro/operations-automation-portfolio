@@ -15,6 +15,8 @@ import * as Ladder from '../../enterprise/ladder/ladder-case.js';
 import * as Stock from '../../enterprise/replenishment/stock-case.js';
 import {sources} from '../../enterprise/executive/evidence.js';
 import {mountExecutive} from '../../enterprise/executive/executive-controller.js';
+import {mountManagement} from '../../business-intelligence/management-overview-controller.js';
+import {mountFinance} from '../../business-intelligence/finance-resolution-controller.js';
 const g=globalThis,J=g.Journey,M=g.Machines,W=g.WorkExecution,S=g.AsterHallService;
 const stock=Stock.createStockCase(g.AsterStockPolicy,J,g.BusinessReport);
 const apis={purchasing:J,maintenance:M,work:W,ca01:S,ladder:Ladder.journal,stock:stock.journal};
@@ -68,6 +70,21 @@ mountFactoryHost({root,createSession,routes:{
        reportBase:'https://hfabro.github.io/operations-automation-portfolio/enterprise/executive/',
        resolveLink:href=>new URL(href,url('../../enterprise/executive/')).href});
    }},
+ management:{template:template('management'),nativeURL:url('../../business-intelligence/management-overview.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
+   mount(element,context){lastContext=context;return mountManagement(element,{native:g,read:key=>context.lease.read(key),assertSnapshot:expected=>context.lease.batch(expected,{}),entrySearch:takeEntry('management'),
+     resolveLink:href=>url('../../business-intelligence/'+href),openLink(href,expected){
+       const target=new URL(href,url('../../business-intelligence/management-overview.html'));
+       const routes={'finance-resolution.html':'finance','connected-journey.html':'purchasing','business-report.html':'report'};
+       const route=routes[target.pathname.split('/').at(-1)];
+       if(!route)return false;
+       if(target.origin!==location.origin||!target.pathname.startsWith(new URL(url('../../business-intelligence/')).pathname))throw Error('Unregistered management handoff.');
+       if(target.searchParams.get('source')!=='example')context.lease.batch({[keys.purchasing]:expected},{});
+       navigateEntry(context,route,target.search);return true;
+     }});}},
+ finance:{template:template('finance'),nativeURL:url('../../business-intelligence/finance-resolution.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
+   mount(element,context){lastContext=context;return mountFinance(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message),entrySearch:takeEntry('finance'),
+     openRequest(id,raw){context.lease.batch({[keys.purchasing]:raw},{});if(!J.restore(raw).requests.some(row=>row.id===id))throw Error('Created request missing.');navigateEntry(context,'purchasing','?'+new URLSearchParams({request:id}));}
+   });}},
  inbox:{template:template('inbox'),nativeURL:url('../../business-intelligence/document-inbox.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
    mount(element,context){
      lastContext=context;
