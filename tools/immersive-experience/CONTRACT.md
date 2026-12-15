@@ -30,6 +30,8 @@ Use semantic HTML and CSS first; evaluate Grid/Subgrid, container queries, layer
 
 Shared runtime brand ownership is [styles.css](../../styles.css), [brand projection](../design-system/brand.mjs), [system generator](../build-system-pages.mjs) and [canonical BI source](../bi-prototype/preview/) with [BI generator](../build-bi-pages.mjs). Treat [bright-home.css](../../assets/bright-home.css) scoped tokens as a transitional implementation until convergence. Do not manually maintain generated logic or globally substitute domain colors. Theme preferences, alarm/status/legend meaning, accessible focus, native control fidelity and original evidence remain intact.
 
+For future usability and interaction studies, follow the [visitor experience engineering direction](../guided-experience/UX-DIRECTION.md) alongside this contract. Preserve direct native/professional routes, guided missions, bounded device scrollports, accessible orientation and evidence-led progressive disclosure. Do not interpret gamification as decorative points, forced linear tours or authority to change native decisions.
+
 ## Governance, testing and handoff
 Use isolated incremental candidates from verified main or an explicitly recorded validated descendant; preserve current accepted release, active candidate and recovery baseline. Prefer targeted source reads, low-resolution study renders and compact evidence; retain source, recipes, selected optimized assets, hashes, dependencies and essential diagnostics. Do not delete recovery sources or duplicate large artifacts. Keep independently fictional data and comparisons separate from employer/private context. No production merge, deployment, force-push or destructive cleanup without explicit owner authorization.
 

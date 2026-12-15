@@ -4,6 +4,10 @@
 
 Accepted through PR #95: `e34709ec62f93949f8ade348f6c23210cd2334c5`, tree `b401c0f9312f1fbcc4f88a557a37d816f69789cf`. [Authoritative state](../redesign/STATE.md) · [latest accepted release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/95#issuecomment-7593488923) · [startup stability](STARTUP-STABILITY.md) · [native decision trade-offs](NATIVE-DECISION-TRADEOFFS.md) · [closeout acceptance register](../redesign/CLOSEOUT-ACCEPTANCE.md). PR #94 is the immediate rollback and preserves PR #93 application behavior. The guided migration/retirement evidence through PR #81 remains in [controlled maintenance](../redesign/CONTROLLED-MAINTENANCE.md), [legacy runtime recovery](LEGACY-RECOVERY.md) and [residual assets](RESIDUAL-ASSETS.md). The G2/G3 record below is historical; its candidate status, approvals and outstanding rollout instructions describe that phase only.
 
+## Future UX engineering planning checkpoint
+
+[UX direction](UX-DIRECTION.md) defines proposed UX-01–UX-06 evaluations, coordinated with ED-01–ED-05. Preserve accepted guides, missions and device shells. Planning reference PR110 merge `62d2106c09e659c19fe16cc83d7dade89ad96b52` / tree `f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e`; Pages published, technical closure and independent acceptance must be verified separately. Resolve exact main, deployment and open PRs before implementation. Next: close PR110, baseline UX-01 and propose a bounded discovery/navigation study. This documentation candidate changes no runtime, storage, native models or routes; resolve its exact revision from the draft PR. No feature implementation or production release authorized.
+
 ## Historical G2/G3 checkpoint
 
 Status: G3 correction candidate is being prepared for independent review. PR #63 remains draft. No merge, deployment or portfolio-wide rollout is authorized.
