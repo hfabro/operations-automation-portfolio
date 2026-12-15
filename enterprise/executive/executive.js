@@ -123,10 +123,11 @@ function draw() {
   drawIndustry();
   drawDictionary();
   drawBasket();
+  drawPack();
 }
 
 async function open(current) {
-  for(const id of ['capture','guided','download']) get(id).disabled=true;
+  for(const id of ['capture','guided']) get(id).disabled=true;
   get('exec-app').setAttribute('aria-busy','true');
   try {
     const next=current?await model({read:key=>sessionStorage.getItem(key),capturedAt:new Date().toISOString()}):await model();
@@ -138,10 +139,10 @@ async function open(current) {
     get('startup').hidden=true;
     put('status','');
   } catch(error) {
-    put('status',error.message);
+    put('status',error.message+(pack?' Previous evidence capture retained; refresh to retry.':''));
   } finally {
     get('exec-app').removeAttribute('aria-busy');
-    for(const id of ['capture','guided','download']) get(id).disabled=false;
+    for(const id of ['capture','guided']) get(id).disabled=false;
   }
 }
 get('capture').onclick=()=>open(true);
@@ -149,23 +150,20 @@ get('guided').onclick=()=>open(false);
 get('role').onchange=()=>{
   roleUrl.searchParams.set('role',get('role').value);
   history.replaceState(history.state,'',roleUrl);
-  drawQueue();
+  drawQueue();drawPack();
 };
-get('select-cases').onchange=drawBasket;
-get('renovation-case').onchange=drawRenovation;
-get('industrial-case').onchange=drawIndustry;
+get('select-cases').onchange=()=>{drawBasket();drawPack();};
+get('renovation-case').onchange=()=>{drawRenovation();drawPack();};
+get('industrial-case').onchange=()=>{drawIndustry();drawPack();};
 get('metric-source').onchange=drawDictionary;
 get('dictionary-panel').addEventListener('toggle',drawDictionary);
-get('download').onclick=()=>{
+function drawPack(){
+  if(!pack||!get('evidence-pack').open)return;
   const data={...pack,reportBase:document.querySelector('link[rel=canonical]').href,dictionary:definitions,metrics,evidenceFingerprint:{algorithm:'SHA-256',value:fingerprint,
     scope:'Canonical evidence projection excluding capture time, definitions, derived metric display and UI selections.'},
     reviewSelection:{role:get('role').value,renovation:get('renovation-case').value,industrial:get('industrial-case').value},
     settlement:get('select-cases').checked?selectedSettlement(pack):null};
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='aster-executive-'+pack.mode+'.json';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+  put('evidence-pack-json',JSON.stringify(data,null,2)+'\n');
+}
+get('evidence-pack').addEventListener('toggle',()=>{if(get('evidence-pack').open)drawPack();else put('evidence-pack-json','');});
 open(false);

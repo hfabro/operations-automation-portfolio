@@ -106,10 +106,10 @@
       </section>
       <section class="exec-section" aria-labelledby="pack-title">
         <h2 id="pack-title">Evidence pack</h2>
-        <p>Download the evidence and metric definitions with source revisions, coverage, native links and the selected planning views.</p>
+        <p>Inspect the evidence and metric definitions with source revisions, coverage, native links and the selected planning views. This read-only projection retains the captured revision until you explicitly refresh.</p>
         <label class="exec-choice"><input type="checkbox" id="select-cases"> Include CA-01 and stock settlements as a selected-case subtotal</label>
         <div id="basket" hidden></div>
-        <button type="button" class="button button-primary" id="download">Download evidence JSON</button>
+        <details id="evidence-pack"><summary>Inspect evidence JSON</summary><p>The fingerprint identifies the captured source projection, not the selected view or capture time. This evidence does not authorize operational decisions.</p><pre id="evidence-pack-json" tabindex="0" aria-label="Read-only evidence JSON"></pre></details>
       </section>
     </div>
   </main>

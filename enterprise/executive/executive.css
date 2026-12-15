@@ -50,3 +50,5 @@
 
 .exec-jumps[hidden] {display:none} #decisions {margin-top:clamp(1.3rem,3vw,2rem)}
 .exec-main button,.exec-main select {font-family:inherit}
+
+#evidence-pack-json { max-height: 28rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; padding: .65rem; background: var(--brand-surface); }

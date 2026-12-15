@@ -215,7 +215,7 @@ const families = [
     ['Guided native cases','Explicit current-session capture'],'Native report grain and source revision.',
     ['Owned exceptions','Availability, coverage and provenance','Scoped controls and planning evidence'],
     {mapping:'enterprise-overlay',dependencies:['lakeside-workflow','hall-service','hall-ladder','hall-stock','workplace','industrial-planning'],
-      controls:['Capture this session','Responsibility filter','Independent planning reviews','Evidence pack']}),
+      controls:['Capture this session','Responsibility filter','Independent planning reviews','Read-only evidence pack with exact captured source fingerprint']}),
   family('industrial-planning','Industrial capacity and investment study',
     ['work/industrial-planning/fixture.js','work/industrial-planning/allocation.js','work/industrial-planning/plan-source.js',
       'work/industrial-planning/constraints.js','work/industrial-planning/economics.js','work/industrial-planning/study.js'],
