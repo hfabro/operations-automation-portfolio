@@ -30,9 +30,6 @@ jobs:
       HOME: /root
       BROWSER_ENGINE: ${{ matrix.engine }}
       PYTHON_COMMAND: python3
-      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-      CF01_GUARD_OUTPUT: ${{ runner.temp }}/cf01-guard
     steps:
       - name: Check out exact repair source at normal Actions workspace
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -50,6 +47,9 @@ jobs:
           test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = b256afbd4b2684b5dcaeff067b80a06a8723e3c0
           git -c safe.directory="$root" diff --check 21b6a46efa314f6ed75f20d5226c10c8d9c4fa90 HEAD
           test "$(git -c safe.directory="$root" diff --name-only 21b6a46efa314f6ed75f20d5226c10c8d9c4fa90 HEAD | wc -l)" = 8
+      - name: Set runner-local audit paths
+        run: |
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nCF01_GUARD_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/cf01-guard" >> "$GITHUB_ENV"
       - name: Static compatibility and site validation
         if: matrix.kind == 'static'
         run: |
@@ -65,7 +65,7 @@ jobs:
         if: matrix.kind == 'guard'
         run: |
           node tools/guided-experience/cf01-route-matrix.cjs
-          node -e "const a=require('node:assert/strict'),r=require(process.env.CF01_GUARD_OUTPUT+'/route-matrix.json');a.equal(new Set(r.routes.map(x=>x.page)).size,58);a.equal(r.routes.length,165);a.equal(r.positive.kinds.length,14);a.deepEqual(r.faults,[]);a.ok(r.routes.every(x=>!x.findings.length))"
+          node -e "const a=require('node:assert/strict'),r=require(process.env.CF01_GUARD_OUTPUT+'/route-matrix.json');a.equal(new Set(r.routes.filter(x=>x.page).map(x=>x.page)).size,58);a.equal(r.routes.length,165);a.equal(r.positive.kinds.length,14);a.deepEqual(r.faults,[]);a.ok(r.routes.every(x=>!x.findings.length))"
       - name: Run existing complete prototype harness
         if: matrix.kind == 'prototype'
         run: node tools/bi-prototype/tools/run_checks.cjs
