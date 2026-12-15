@@ -1,9 +1,16 @@
-// Bounded same-document host. Caller owns templates, native mounts and session creation.
-// No network, persistence, record-bearing history or automatic document interception.
-export function mountFactoryHost({root, templates, nativeLinks, createSession, mounts}) {
-  const doc=root.ownerDocument, win=doc.defaultView;
-  const base=win.location.pathname;
-  const routes=new Set(['overview','ladder']);
+// Bounded same-document pilot. Caller supplies fixed templates and explicit route metadata.
+// No network, persistent state, records in history or document-wide link interception.
+export function mountFactoryHost({root, routes, createSession}) {
+  const doc=root.ownerDocument, win=doc.defaultView, base=win.location.pathname;
+  const allowed=new Set(['overview','ladder','stock']);
+  const definitions=new Map(Object.entries(routes));
+  if(!definitions.has('overview')||[...definitions].some(([id,r])=>!allowed.has(id)||!r.template?.content||
+    new URL(r.nativeURL,win.location.href).origin!==win.location.origin))throw Error('Invalid factory route map.');
+  for(const [id,r] of definitions){
+    if(id==='overview'?r.sourceKey!==undefined:typeof r.sourceKey!=='string'||!r.sourceKey||typeof r.mount!=='function')throw Error('Invalid route authority.');
+  }
+  const keys=[...definitions.values()].map(r=>r.sourceKey).filter(Boolean);
+  if(new Set(keys).size!==keys.length)throw Error('Duplicate route authority.');
   const events=new AbortController();
   let session=createSession(), active=null, disposed=false, suspended=false;
   const requireLive=()=>{if(disposed||suspended)throw Error('Factory host inactive.');};
@@ -11,56 +18,65 @@ export function mountFactoryHost({root, templates, nativeLinks, createSession, m
     const url=new URL(win.location.href);
     if(url.pathname!==base)throw Error('Factory route outside host.');
     if(!url.search)return 'overview';
-    if(url.search==='?view=ladder')return 'ladder';
+    for(const id of definitions.keys())if(id!=='overview'&&url.search==='?view='+id)return id;
     throw Error('Unregistered factory route.');
   }
-  const routeURL=route=>base+(route==='ladder'?'?view=ladder':'');
+  const routeURL=route=>base+(route==='overview'?'':'?view='+route);
   function unmount(){
     const prior=active;active=null;
     if(!prior)return;
     try{prior.controller?.dispose();}finally{prior.lease.close();}
   }
-  function focus(route,reason){
-    const target=reason==='reset'?root.querySelector('#reset-case'):
-      route==='overview'&&reason!=='initial'?root.querySelector('[data-factory-route="ladder"]'):root.querySelector('h1,h2');
+  function focus(route,reason,origin){
+    const config=definitions.get(route);
+    const selector=reason==='reset'?config.resetFocus:
+      route==='overview'&&origin&&definitions.has(origin)?'[data-factory-route="'+origin+'"]':config.heading;
+    const target=(selector&&root.querySelector(selector))||root.querySelector('h1,h2');
     if(target){if(!target.matches('a,button,input,select,textarea,[tabindex]'))target.tabIndex=-1;target.focus();}
   }
   function render(route,reason){
     requireLive();
-    if(!routes.has(route)||!templates[route]?.content)throw Error('Unregistered factory route.');
-    unmount();root.replaceChildren(templates[route].content.cloneNode(true));
-    const lease=session.open(), context={route,lease,controller:null};
+    const config=definitions.get(route);
+    if(!config)throw Error('Unregistered factory route.');
+    const origin=active?.route;
+    unmount();
+    root.className=config.rootClass;
+    root.replaceChildren(config.template.content.cloneNode(true));
+    const lease=session.open(),context={route,lease,controller:null};
     active=context;
     try{
-      context.controller=mounts[route]?.(root,{
+      context.controller=config.mount?.(root,{
         lease,
         reset(expected){
           if(active!==context)throw Error('Factory view revoked.');
           lease.assertActive();
+          // No foreign or multi-source reset, even with correct bytes.
+          const fields=expected&&Reflect.ownKeys(expected);
+          if(!config.sourceKey||!fields||fields.length!==1||fields[0]!==config.sourceKey)
+            throw Error('Reset outside mounted source.');
           session.reset(expected,true);
           render(route,'reset');
-          const status=root.querySelector('#recovery-status');
-          if(status)status.textContent='Only this case was reset.';
+          const status=root.querySelector(config.resetStatus);
+          if(status)status.textContent=config.resetMessage;
         }
       });
     }catch(error){unmount();throw error;}
-    focus(route,reason);
+    focus(route,reason,origin);
   }
   function navigate(route){
     requireLive();
-    if(!routes.has(route))throw Error('Unregistered factory route.');
+    if(!definitions.has(route))throw Error('Unregistered factory route.');
     if(active?.route===route)return;
     win.history.pushState({factoryRoute:route},'',routeURL(route));
     render(route,'navigate');
   }
-  // Only explicitly admitted, unmodified same-origin link activations are handled.
   root.addEventListener('click',event=>{
     const link=event.target.closest?.('a[data-factory-route]');
     if(!link||!root.contains(link)||event.defaultPrevented||event.button!==0||
       event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute('download')||
       (link.target&&link.target!=='_self'))return;
-    const route=link.dataset.factoryRoute;
-    if(!routes.has(route)||link.href!==nativeLinks[route])return;
+    const route=link.dataset.factoryRoute,config=definitions.get(route);
+    if(!config||link.href!==config.nativeURL)return;
     event.preventDefault();navigate(route);
   },{signal:events.signal});
   win.addEventListener('popstate',()=>{
