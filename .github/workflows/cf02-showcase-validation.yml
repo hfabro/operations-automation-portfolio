@@ -1,0 +1,244 @@
+name: CF02-RUNTIME D3g.2 showcase and evidence review pilot
+on:
+  push:
+    branches: [qa/cf02-showcase-validation]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Native proof and independent existing oracles
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6cbf2962817a352d52092ac604d3a3090a599c10
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact showcase pilot scope
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 6cbf2962817a352d52092ac604d3a3090a599c10
+          test "$(git rev-parse 'HEAD^{tree}')" = 398f47f2f0ba9d56050be95b2f070a8193513b74
+          git diff --check c8649d22ec6e58c1ca03022e4a15d2f7f78b0a16 HEAD
+          git diff --name-only c8649d22ec6e58c1ca03022e4a15d2f7f78b0a16 HEAD
+          node --check scripts/factory-session.js
+          node --check scripts/factory-host.js
+          node --check enterprise/ladder/ladder-controller.js
+          node --check enterprise/replenishment/stock-controller.js
+          node --check tools/guided-experience/cf02-lifecycle-host.mjs
+          node --check tools/guided-experience/cf02-lifecycle-browser.cjs
+          node --check tools/bi-prototype/preview/aster-hall-controller.js
+          node --check tools/bi-prototype/preview/machine-intelligence-controller.js
+          node --check tools/bi-prototype/preview/business-report-controller.js
+          node --check tools/bi-prototype/preview/business-report.js
+          node --check tools/bi-prototype/preview/work-execution-controller.js
+          node --check tools/bi-prototype/preview/work-execution.js
+          node --check tools/bi-prototype/preview/connected-journey-controller.js
+          node --check tools/bi-prototype/preview/connected-journey.js
+          node --check tools/bi-prototype/preview/connected-documents.js
+          node --check tools/bi-prototype/preview/invoice-trail.js
+          node --check tools/bi-prototype/preview/document-inbox-controller.js
+          node --check tools/bi-prototype/preview/invoice-batch-controller.js
+          node --check enterprise/executive/executive-controller.js
+          node --check enterprise/executive/executive.js
+          node --check tools/bi-prototype/preview/management-overview-controller.js
+          node --check tools/bi-prototype/preview/management-source-invoices.js
+          node --check tools/bi-prototype/preview/finance-resolution-controller.js
+          node --check tools/bi-prototype/preview/data-and-methods-controller.js
+          node --check tools/bi-prototype/preview/data-and-methods.js
+          node --check tools/bi-prototype/preview/showcase-controller.js
+          node --check tools/bi-prototype/preview/showcase.js
+          node --check tools/bi-prototype/preview/evidence-review.js
+          node tools/build-bi-pages.mjs
+          git diff --exit-code HEAD -- business-intelligence tools/bi-public-manifest.json
+          node tools/build-bi-pages.mjs --check
+          node tools/test-bi-page-build.mjs
+          node tools/aster-enterprise/build.mjs --check
+          node tools/validate-site.mjs
+          node --check tools/guided-experience/cf02-proof-host.mjs
+          node --check tools/guided-experience/cf02-browser.cjs
+      - name: Run scoped native proof and unchanged E2 E4 oracles
+        run: node --test tools/guided-experience/cf02-memory.test.cjs tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e4-evidence.test.mjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
+      - name: Existing native intake and batch oracles
+        run: |
+          node tools/test-bi-inbox.cjs
+          node tools/test-bi-inbox-context.cjs
+          node tools/test-bi-inbox-staging.cjs
+          node tools/bi-prototype/tools/test_batch_rules.cjs
+      - name: Native management, source invoice and Finance oracles
+        run: |
+          node tools/test-bi-management.cjs
+          node tools/test-bi-management-source-invoices.cjs
+          node tools/test-bi-finance-resolution.cjs
+      - name: Native methods and table projection oracles
+        run: |
+          node tools/test-bi-data-methods.cjs
+          node tools/test-bi-table-export.cjs
+      - name: Native evidence review oracle
+        run: node tools/test-bi-evidence-review.cjs
+  browser:
+    name: Chromium single-document proof under project path and CSP
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6cbf2962817a352d52092ac604d3a3090a599c10
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify source identity
+        run: |
+          set -eu
+          root="$(pwd -P)"
+          test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 6cbf2962817a352d52092ac604d3a3090a599c10
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 398f47f2f0ba9d56050be95b2f070a8193513b74
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p.chromium.executablePath();if(!fs.existsSync(executable))throw Error('Pinned image Chromium missing: '+executable);console.log('Pinned Chromium ready: '+executable);"
+      - name: Compare native traces and observe application persistence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          CF02_PROOF_OUTPUT: ${{ runner.temp }}/cf02-proof
+        run: node tools/guided-experience/cf02-browser.cjs
+      - name: Existing direct ladder browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e3a-browser.cjs
+      - name: Existing direct stock browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e3b-browser.cjs
+      - name: Existing direct Hall service browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e2-browser.cjs
+      - name: Existing direct machine browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_machine_browser.cjs
+      - name: Existing direct report browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_report_browser.cjs
+      - name: Existing direct work browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_work_browser.cjs
+      - name: Existing direct test_document_browser.cjs coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_document_browser.cjs
+      - name: Existing direct test_journey_browser.cjs coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_journey_browser.cjs
+      - name: Existing direct test-bi-inbox-browser.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-inbox-browser.mjs
+      - name: Existing direct test-bi-inbox-context-browser.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-inbox-context-browser.mjs
+      - name: Existing direct test-bi-inbox-staging-browser.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-inbox-staging-browser.mjs
+      - name: Existing direct test-bi-ubl-inbox.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-ubl-inbox.mjs
+      - name: Existing direct test-bi-batch-source.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-batch-source.mjs
+      - name: Existing direct test_batch_browser.cjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_batch_browser.cjs
+      - name: Existing direct executive evidence browser
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e4-browser.cjs
+      - name: Existing direct test-bi-management-invoices.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-bi-management-invoices.mjs
+      - name: Existing direct test-bi-management-source-invoices-browser.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-bi-management-source-invoices-browser.mjs
+      - name: Existing direct test-bi-finance-resolution-browser.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-bi-finance-resolution-browser.mjs
+      - name: Existing direct methods and table projection browser
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-table-export-browser.mjs
+      - name: Existing test_showcase_browser.cjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_showcase_browser.cjs
+      - name: Existing test-bi-public.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/test-bi-public.mjs
+      - name: Focused same-document showcase and prior pilots
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          CF02_PROOF_OUTPUT: ${{ runner.temp }}/cf02-proof
+        run: node tools/guided-experience/cf02-lifecycle-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf02-showcase-validation
+          path: ${{ runner.temp }}/cf02-proof
+          retention-days: 7
+          if-no-files-found: warn
