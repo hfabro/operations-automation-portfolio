@@ -492,6 +492,12 @@
       "sha256": "05e326a56894450d5b91f6c2f877c06c6a9d43d6dfa224efd51faee8dc3293c1"
     },
     {
+      "source": "tools/bi-prototype/preview/machine-intelligence-controller.js",
+      "output": "business-intelligence/machine-intelligence-controller.js",
+      "sourceSha256": "ecd9ae7dc3410d2849fdeac69756f2f6b026690d47f5e252f8a4335b49a7b15f",
+      "sha256": "ecd9ae7dc3410d2849fdeac69756f2f6b026690d47f5e252f8a4335b49a7b15f"
+    },
+    {
       "source": "tools/bi-prototype/preview/machine-intelligence.css",
       "output": "business-intelligence/machine-intelligence.css",
       "sourceSha256": "f15ffc40fd19106b481849d9fde44ca91be32cd17d162a3db40091a4be20e0b3",
@@ -500,14 +506,14 @@
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.html",
       "output": "business-intelligence/machine-intelligence.html",
-      "sourceSha256": "4c2bd2b6edb15b404b367e4af31f67b3eef6624ac1ba4dc8d3595052ca17d172",
-      "sha256": "b3b26f37767528d6fc51a60a16cc8820ec4dfd10ae62776da50f0f4d3728c2a4"
+      "sourceSha256": "9e9611c07d7f37e7594d71b3b3179c46fcada9b630176970cc95fd3aeddfd53d",
+      "sha256": "2e7d58d3dc890c87cec2436b1412a92783064c15ddc2424a2678146ab550aecc"
     },
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.js",
       "output": "business-intelligence/machine-intelligence.js",
-      "sourceSha256": "bed1161450eac34a1b730da86302abaefe14e86cc9606f3dd7ebabb707998b0a",
-      "sha256": "bed1161450eac34a1b730da86302abaefe14e86cc9606f3dd7ebabb707998b0a"
+      "sourceSha256": "2b86991b355db8b1fbcf28ccf6e1cab03ab6f18b6c733d8388bda5e89985b879",
+      "sha256": "2b86991b355db8b1fbcf28ccf6e1cab03ab6f18b6c733d8388bda5e89985b879"
     },
     {
       "source": "tools/bi-prototype/preview/machine-rules.js",

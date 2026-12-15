@@ -82,7 +82,10 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   return 'href="'+target.pathname+target.search+target.hash+'"';
  });
  hallMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+hallMarkup;
- const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup);
+ const machineCanonical=read(path.join(root,'business-intelligence/machine-intelligence.html')),machineMatch=machineCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
+ assert.ok(machineMatch,'Canonical machine main');const machineMarker='<!-- CANONICAL_MACHINE_MAIN -->';assert.equal(shell.split(machineMarker).length,2);
+ const machineMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+machineMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'business-intelligence/machine-intelligence.html');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
+ const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup);
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
@@ -249,6 +252,45 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),native[0].raw),/disposed/);
   await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await heading(p,title);assert.deepEqual(await snap(p),oracle.empty);assert.match(await p.evaluate(raw=>window.cf02Lifecycle.stale(raw),native[0].raw),/disposed/);await clean(p);await clean(tab);
+  // D3e first subgate: native review and atomic two-journal handoff.
+  const Machine=nativeRule('machine-rules'),Journey=nativeRule('journey-rules');
+  const machine=await ctx.newPage();await measured(machine);await machine.goto(host);await wait(machine);
+  const protectedState={ladder:native.at(-1).raw,stock:stockNative.at(-1).raw,ca01:hallFinal.raw};
+  for(const [id,raw]of Object.entries(protectedState))await machine.evaluate(({id,raw})=>window.cf02Lifecycle.seed(id,raw),{id,raw});
+  await machine.getByRole('link',{name:'Review Lakeside machine condition'}).click();await machine.locator('#stage-maintenance').waitFor();
+  const expectMachine=async(maintenance,purchasing)=>assert.deepEqual(await snap(machine),{...oracle.empty,...protectedState,maintenance,purchasing});
+  await expectMachine(null,null);assert.equal(await machine.locator('#stage-maintenance').isDisabled(),true);
+  await machine.selectOption('#machine-role','Maintenance planner');assert.equal(await machine.locator('#release-maintenance').isDisabled(),true);
+  await machine.selectOption('#machine-role','Maintenance reviewer');
+  const reviewNote='Fictional condition reviewed for the approved routine repair work package.';
+  await machine.locator('#maintenance-note').fill(reviewNote);
+  machine.once('dialog',d=>d.dismiss());await machine.locator('#release-maintenance').click();await expectMachine(null,null);
+  machine.once('dialog',d=>d.accept());await machine.locator('#release-maintenance').click();
+  const condition=Machine.analyze().cases[0].id;
+  const reviewed=Machine.dispatch(Machine.create(),{id:'MAINT-REVIEW-1',type:'review',actor:Machine.roles.review,payload:{caseId:condition,decision:'release',note:reviewNote}}),reviewRaw=Machine.serialize(reviewed);
+  await expectMachine(reviewRaw,null);
+  await machine.selectOption('#machine-role','Maintenance planner');machine.once('dialog',d=>d.dismiss());await machine.locator('#stage-maintenance').click();await expectMachine(reviewRaw,null);
+  const emptyPurchase=Journey.serialize(Journey.create());await machine.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),emptyPurchase);
+  const staleCount=await machine.evaluate(()=>window.cf02Lifecycle.writes());machine.once('dialog',d=>d.accept());await machine.locator('#stage-maintenance').click();
+  assert.match(await machine.locator('#machine-status').innerText(),/Stale memory source/);
+  assert.equal(await machine.evaluate(()=>window.cf02Lifecycle.writes()),staleCount);await expectMachine(reviewRaw,emptyPurchase);
+  await machine.locator('#machine-refresh').click();const next=Machine.handoff(reviewed,condition,Journey.create());
+  const nextMaintenance=Machine.serialize(next.maintenance),nextPurchase=Journey.serialize(next.journey);
+  const writeCount=await machine.evaluate(()=>window.cf02Lifecycle.writes());machine.once('dialog',d=>d.accept());await machine.locator('#stage-maintenance').click();
+  await expectMachine(nextMaintenance,nextPurchase);assert.equal(await machine.evaluate(()=>window.cf02Lifecycle.writes()),writeCount+2);
+  machine.once('dialog',d=>d.accept());await machine.locator('#stage-maintenance').click();await expectMachine(nextMaintenance,nextPurchase);
+  assert.equal(await machine.evaluate(()=>window.cf02Lifecycle.writes()),writeCount+2,'Duplicate handoff is idempotent');
+  assert.equal(nextPurchase,oracle.lakeside[1].raw.purchasing,'D3 purchasing raw exact parity');
+  assert.deepEqual(Machine.bridge(next.maintenance,next.journey),oracle.lakeside[1].bridge);
+  assert.match(await machine.locator('#maintenance-bridge').innerText(),/No PO created/);
+  await machine.getByRole('link',{name:'Return to factory overview'}).click();await heading(machine,overview);await checkFocus(machine,'[data-factory-route="machine"]');await machine.goBack();await machine.locator('#stage-maintenance').waitFor();await expectMachine(nextMaintenance,nextPurchase);
+  const exactMachine=await ctx.newPage();await measured(exactMachine);await exactMachine.goto(host);await wait(exactMachine);
+  await exactMachine.evaluate(raw=>window.cf02Lifecycle.seed('maintenance',raw),oracle.lakeside[0].raw.maintenance);
+  await exactMachine.getByRole('link',{name:'Review Lakeside machine condition'}).click();await exactMachine.selectOption('#machine-role','Maintenance planner');
+  exactMachine.once('dialog',d=>d.accept());await exactMachine.locator('#stage-maintenance').click();
+  assert.deepEqual(await snap(exactMachine),oracle.lakeside[1].raw);await expectMachine(nextMaintenance,nextPurchase);
+  await clean(machine);await clean(exactMachine);await exactMachine.reload();await wait(exactMachine);await exactMachine.locator('#stage-maintenance').waitFor();assert.deepEqual(await snap(exactMachine),oracle.empty);await clean(exactMachine);
+  await machine.close();await exactMachine.close();
   assert.ok(events.some(e=>e.type==='popstate'&&e.trusted),'Real popstate observed');
   assert.ok(events.some(e=>e.type==='pagehide'&&!e.trusted&&e.persisted)&&events.some(e=>e.type==='pageshow'&&!e.trusted&&e.persisted),'Synthetic branch recorded separately');
   assert.equal(p.frames().length,1);assert.equal(tab.frames().length,1);
@@ -256,7 +298,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   // Native no-script entry remains navigable. The unchanged E3a suite covers direct persisted behavior.
   const nojs=await browser.newContext({javaScriptEnabled:false});const direct=await nojs.newPage();await direct.goto(base+'enterprise/ladder/');
   assert.equal(await direct.locator('#ladder-startup').isVisible(),true);assert.equal(await direct.getByRole('link',{name:back,exact:true}).getAttribute('href'),'../../enterprise/#sites');await nojs.close();
-  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
+  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
   console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'hall-native-trace.json'),JSON.stringify({monitor:oracle.monitor,release:hallTrace},null,2));}
   await ctx.close();
  }finally{await browser?.close();server.kill();}
