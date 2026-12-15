@@ -37,7 +37,7 @@
         pending: {currency: document.header.currency, calculatedNetCents: !document.postedInvoiceId && document.status !== 'Withdrawn' ? total : 0}},
       report: {href: 'business-report.html?source=current&invoice=' + encodeURIComponent(documentId) + '&measure=' + reportMeasure + '#report-document-detail',
         scope: 'The linked report opens this document detail. Its KPI totals retain the full current journal and any explicit cost-center/account/project filters; they are not filtered to this invoice.'},
-      boundary: 'One source-receipted document, its current lines and linked posted records. Pending values are not liability. Posted invoices = unpaid + paid; financial stages are not separate purchases. The receipt identifies the original source, including after reviewed corrections. Original bytes remain in the inbox evidence download. Read-only simulation; no journal writes or production authentication.'};
+      boundary: 'One source-receipted document, its current lines and linked posted records. Pending values are not liability. Posted invoices = unpaid + paid; financial stages are not separate purchases. The receipt identifies the original source, including after reviewed corrections. Inspect the available built-in original source in the inbox; purchasing retains its fingerprint and normalized import, not the original bytes. Read-only simulation; no journal writes or production authentication.'};
   }
   return Object.freeze({build});
 });
