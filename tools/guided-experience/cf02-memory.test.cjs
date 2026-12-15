@@ -44,7 +44,7 @@ if(require.main===module)test('CF02 extracted core: atomic preconditions, revoke
  assert.throws(()=>h.batch({[p]:null,unknown:null},{[p]:bytes}),/Unknown source/);
  assert.throws(()=>h.batch({[p]:null,[m]:null},{[p]:bytes,unknown:maint}),/Unknown source/);
  assert.throws(()=>h.storage.setItem(p,bytes),/Missing expected/);
- assert.throws(()=>h.read('unknown'),/Unknown source/);assert.throws(()=>h.batch({[p]:null},{[p]:undefined}),/string or null/);
+ assert.throws(()=>h.read('unknown'),/Unknown source/);assert.throws(()=>h.batch({[p]:undefined},{[p]:bytes}),/string or null/);assert.throws(()=>h.batch({[p]:null},{[p]:undefined}),/string or null/);
  h.batch({[p]:null,[m]:null},{[p]:bytes,[m]:maint});assert.equal(a.stats().writes,2);assert.deepEqual(snap(other),empty);
  const before=snap(h);assert.throws(()=>h.batch({[p]:bytes,[m]:null},{[p]:next,[m]:null}),/Stale memory source/);assert.deepEqual(snap(h),before);
  h.batch({[p]:bytes},{[p]:bytes});assert.equal(a.stats().writes,2);
@@ -52,16 +52,18 @@ if(require.main===module)test('CF02 extracted core: atomic preconditions, revoke
  assert.throws(()=>pending.storage.setItem(p,bytes),/Stale memory source/);assert.equal(h.read(p),next);
  // Reset revokes every outstanding lease, even if an identical byte is recreated.
  const resetPending=a.open();resetPending.storage.getItem(p);const delayed=()=>resetPending.batch({[p]:next},{[p]:bytes});
- assert.throws(()=>a.reset({[p]:next},false),/confirmation/);assert.equal(h.read(p),next);
+ assert.throws(()=>a.reset({[p]:next},false),/confirmation/);assert.throws(()=>a.reset({},true),/preconditions/);assert.throws(()=>a.reset({[p]:next,unknown:null},true),/Unknown source/);assert.equal(h.read(p),next);
  a.reset({[p]:next},true);assert.throws(()=>h.read(m),/revoked/);
  h=a.open();assert.equal(h.read(m),maint);assert.equal(h.read(p),null);h.batch({[p]:null},{[p]:next});
  assert.throws(delayed,/revoked/);assert.throws(()=>resetPending.storage.setItem(p,bytes),/revoked/);assert.equal(h.read(p),next);
  // Confirmed restart creates a new instance, never a reset of the old handles.
  other.batch({[p]:null},{[p]:bytes});const old=a.open();old.storage.getItem(p);
- assert.throws(()=>a.restart(false),/confirmation/);const fresh=a.restart(true),freshLease=fresh.open();
+ assert.throws(()=>a.restart(false),/confirmation/);
+ const queued=Promise.resolve().then(()=>old.batch({[p]:next},{[p]:bytes}));
+ const fresh=a.restart(true),freshLease=fresh.open();
  assert.deepEqual(snap(freshLease),empty);freshLease.batch({[p]:null},{[p]:next});
  assert.throws(()=>a.open(),/disposed/);assert.throws(()=>old.batch({[p]:next},{[p]:bytes}),/disposed/);
- assert.throws(()=>old.storage.setItem(p,bytes),/disposed/);assert.equal(freshLease.read(p),next);assert.equal(other.read(p),bytes);
+ await assert.rejects(queued,/disposed/);assert.throws(()=>old.storage.setItem(p,bytes),/disposed/);assert.equal(freshLease.read(p),next);assert.equal(other.read(p),bytes);
  // An absent-source reset also invalidates leases, and closing one does not close others.
  const absent=fresh.open();fresh.reset({[c]:null},true);assert.throws(()=>absent.read(c),/revoked/);
  const closed=fresh.open(),still=fresh.open();closed.close();assert.throws(()=>closed.read(p),/revoked/);assert.equal(still.read(p),next);

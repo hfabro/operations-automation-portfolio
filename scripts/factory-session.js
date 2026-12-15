@@ -41,7 +41,9 @@ export function createFactorySession(registry) {
     live();
     busy = true;
     try {
-      const before = new Map(recordEntries(expected)), after = new Map(recordEntries(next));
+      const before = new Map(recordEntries(expected));
+      if (invalidate) requireCondition(before.size > 0, 'Reset requires explicit source preconditions.');
+      const after = invalidate ? new Map([...before.keys()].map(key=>[key,null])) : new Map(recordEntries(next));
       for (const [key, prior] of before) {
         registered(key); byte(prior);
         requireCondition(raw(key) === prior, 'Stale memory source: ' + key);
@@ -102,15 +104,13 @@ export function createFactorySession(registry) {
       removeItem: key => writeObserved(key,null)
     });
     return Object.freeze({ read, batch, storage, assertActive: active,
-      close() { closed = true; observed.clear(); } });
+      close() { requireCondition(!busy, 'Factory session operation already active.'); closed = true; observed.clear(); } });
   }
 
   function reset(expected, confirmed) {
     live();
     requireCondition(confirmed === true, 'Scoped reset requires confirmation.');
-    const entries = recordEntries(expected);
-    requireCondition(entries.length > 0, 'Reset requires explicit source preconditions.');
-    transact(Object.fromEntries(entries),Object.fromEntries(entries.map(([key])=>[key,null])),true);
+    transact(expected,null,true);
   }
   function dispose() {
     if (disposed) return;

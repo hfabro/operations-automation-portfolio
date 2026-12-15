@@ -18,15 +18,14 @@ export function createHarness(native){
   check(ids.size===6&&registry.every(({id})=>apis[id]),'Six separate catalog authorities required');
   // Exercise the actual shared session module; no second adapter in the proof.
   let session=createFactorySession(registry.map(({id,key})=>({key,validate:apis[id].restore})));
-  let lease=session.open(), captures=0, writeOffset=0;
+  let lease=session.open(), memory=lease.storage, captures=0, writeOffset=0;
   const read=key=>lease.read(key);
   const batch=(expected,next)=>lease.batch(expected,next);
-  const memory={getItem:key=>lease.storage.getItem(key),setItem:(key,raw)=>lease.storage.setItem(key,raw),removeItem:key=>lease.storage.removeItem(key)};
   const snapshot=()=>Object.fromEntries(registry.map(({id,key})=>[id,read(key)]));
   const restore=id=>read(keys[id])===null?apis[id].create():apis[id].restore(read(keys[id]));
   const writeCount=()=>writeOffset+session.stats().writes;
-  const reset=id=>{check(Object.hasOwn(keys,id),'Unknown reset scope');session.reset({[keys[id]]:read(keys[id])},true);lease=session.open();};
-  const restart=()=>{writeOffset=writeCount();session=session.restart(true);lease=session.open();};
+  const reset=id=>{check(Object.hasOwn(keys,id),'Unknown reset scope');session.reset({[keys[id]]:read(keys[id])},true);lease=session.open();memory=lease.storage;};
+  const restart=()=>{writeOffset=writeCount();session=session.restart(true);lease=session.open();memory=lease.storage;};
   const commit=(id,expected,state)=>batch({[keys[id]]:expected},{[keys[id]]:apis[id].serialize(state)});
   const capture=async()=>{captures++;const active=lease;const evidence=await makeExecutive(native)({read:active.read,capturedAt:stamp});active.assertActive();return evidence;};
   function monitor(){
