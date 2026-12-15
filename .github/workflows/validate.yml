@@ -31,6 +31,7 @@ jobs:
           node ./tools/validate-site.mjs
           node --test tools/test-sitemap.mjs
           node --test tools/delivery-engineering/compatibility-gate.test.cjs
+          node --test tools/delivery-engineering/validation-checkpoint.test.cjs
           node --test tools/guided-experience/discovery-provenance.test.mjs tools/guided-experience/legacy-recovery.test.mjs tools/guided-experience/retired-previews.test.mjs
       - name: Verify the Aster enterprise catalog and projections
         run: |

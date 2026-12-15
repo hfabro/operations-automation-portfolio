@@ -1,0 +1,28 @@
+name: Validation checkpoint
+on:
+  workflow_run:
+    workflows: ["Validate static portfolio"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: validation-checkpoint-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  cancel-in-progress: false
+jobs:
+  checkpoint:
+    if: ${{ github.repository_id == '1443678560' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out trusted default-branch workflow revision only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Reconcile source run and current target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/delivery-engineering/validation-checkpoint.cjs
