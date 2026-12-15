@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{classify}=require('./impact-routing.cjs');
+const f=(filename,status='modified',previous_filename)=>({filename,status,previous_filename});
+test('document changes retain full release requirement',()=>{const r=classify([f('README.md')]);assert.deepEqual(r.classes,['documentation']);assert.equal(r.requiredStandardResults,12);assert.equal(r.maySkipReleaseGate,false);});
+test('BI routes to connected tests',()=>assert.ok(classify([f('tools/bi-prototype/preview/index.html')]).earlyDiagnosticOrder.includes('connected-bi')));
+test('guided route prioritizes integrity',()=>assert.ok(classify([f('tools/guided-experience/example.cjs')]).earlyDiagnosticOrder.includes('workflow-integrity')));
+test('spatial prioritizes shell',()=>assert.ok(classify([f('work/industrial-facility/scene.bundle.js')]).earlyDiagnosticOrder.includes('webkit-shell')));
+test('mixed paths preserve union',()=>{const r=classify([f('tools/test-bi-public.mjs'),f('work/industrial-facility/index.html')]);assert.ok(r.earlyDiagnosticOrder.includes('connected-bi'));assert.ok(r.earlyDiagnosticOrder.includes('firefox-shell'));});
+for(const p of ['.github/workflows/validate.yml','scripts/app.js','unknown.example'])test('conservative broad scope '+p,()=>{const r=classify([f(p)]);assert.equal(r.earlyDiagnosticOrder.length,11);assert.equal(r.completeReleaseSuiteRequired,true);});
+test('rename considers both paths',()=>{const r=classify([f('README.md','renamed','scripts/app.js')]);assert.ok(r.classes.includes('shared-runtime'));assert.equal(r.earlyDiagnosticOrder.length,11);});
+test('deleted file retains impact',()=>assert.ok(classify([f('tools/test-bi-public.mjs','removed')]).earlyDiagnosticOrder.includes('connected-bi')));
+for(const x of [[],[f('../outside')],[f('/absolute')],[f('x','renamed')],[f('x','unknown')],[null]])test('reject invalid diff '+JSON.stringify(x),()=>assert.throws(()=>classify(x)));
+test('no classification can skip release validation',()=>{for(const p of ['README.md','x','tools/bi-prototype/x','enterprise/x','.github/workflows/x','work/industrial-facility/x']){const r=classify([f(p)]);assert.equal(r.mayMerge,false);assert.equal(r.requiredStandardResults,12);assert.equal(r.maySkipReleaseGate,false);}});
