@@ -1,0 +1,95 @@
+name: CF01 D2h workplace version and frame recovery
+on:
+  push:
+    branches: [qa/cf01-workplace-version-focused]
+permissions:
+  contents: read
+jobs:
+  static:
+    name: Exact one-line diff and site validator
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 968ebb275ec001e56f7089e7528d4db6d9d6edbc
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source identity and strict scope
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 968ebb275ec001e56f7089e7528d4db6d9d6edbc
+          test "$(git rev-parse 'HEAD^{tree}')" = ee8791009b614266b46020fecbb635d76786468c
+          git diff --check 346c9a319ba3929f91038cc84394ff3f3f7bd43a HEAD
+          test "$(git diff --name-only 346c9a319ba3929f91038cc84394ff3f3f7bd43a HEAD)" = work/workplace-planning/editor.js
+          test "$(git diff --numstat 346c9a319ba3929f91038cc84394ff3f3f7bd43a HEAD | awk '{print $1,$2}')" = '1 1'
+          git diff 346c9a319ba3929f91038cc84394ff3f3f7bd43a HEAD
+          node tools/validate-site.mjs
+  browser:
+    name: Frame recovery (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, candidate]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+      REQUIRE_WORKPLACE_GPU: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 968ebb275ec001e56f7089e7528d4db6d9d6edbc
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source identity
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          root="$(pwd -P)"
+          test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 968ebb275ec001e56f7089e7528d4db6d9d6edbc
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = ee8791009b614266b46020fecbb635d76786468c
+          git -c safe.directory="$root" diff --check 346c9a319ba3929f91038cc84394ff3f3f7bd43a HEAD
+          test "$(git -c safe.directory="$root" diff --name-only 346c9a319ba3929f91038cc84394ff3f3f7bd43a HEAD)" = work/workplace-planning/editor.js
+      - name: Prepare pinned development-only auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p.chromium.executablePath();if(!fs.existsSync(executable))throw Error('Pinned image Chromium missing: '+executable);console.log('Pinned Chromium ready: '+executable);"
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nFRAME_CAPTURE_DIR=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/frame-captures" >> "$GITHUB_ENV"
+      - name: Historical negative control on original pre-repair baseline
+        if: matrix.mode == 'baseline'
+        run: |
+          set -eu
+          root="$(pwd -P)"
+          cp tools/workplace-planning/frame-recovery-browser.cjs "$RUNNER_TEMP/frame-recovery-browser.cjs"
+          git -c safe.directory="$root" checkout --detach 8830a4b9f4046ce3e92265eb94289c60b7abf012
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 7cc8f760af92bca736dc6bb53ec5f965124a089d
+          test ! -e tools/workplace-planning/frame-recovery-browser.cjs
+          cp "$RUNNER_TEMP/frame-recovery-browser.cjs" tools/workplace-planning/frame-recovery-browser.cjs
+          cmp "$RUNNER_TEMP/frame-recovery-browser.cjs" tools/workplace-planning/frame-recovery-browser.cjs
+          node tools/workplace-planning/frame-recovery-browser.cjs baseline
+          git -c safe.directory="$root" diff --exit-code
+      - name: Candidate version and pending frame recovery
+        if: matrix.mode == 'candidate'
+        run: node tools/workplace-planning/frame-recovery-browser.cjs candidate
+      - name: Complete unchanged workplace browser suite
+        if: matrix.mode == 'candidate'
+        run: node tools/workplace-planning/browser.cjs
+      - name: Verify unchanged tracked source
+        if: always()
+        run: |
+          root="$(pwd -P)"
+          git -c safe.directory="$root" diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-d2h-frame-${{ matrix.mode }}
+          path: ${{ runner.temp }}/frame-captures
+          retention-days: 7
+          if-no-files-found: warn
