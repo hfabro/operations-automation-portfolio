@@ -1,5 +1,15 @@
 # Connected factory director mailbox
 
+## D3c · CF02-RUNTIME ladder pilot accepted · stock and ladder coexistence READY
+
+Director verified [49616216371](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49616216371), artifact 16917765082 and receipt-only delta from 5fc1003. Recomputed both native digests. Seven commands, three mount cycles, trusted history navigation, clean cross-document return and zero measured storage events passed. Actual BFCache restoration was false. Synthetic persisted events cover the handler only. Carry real restoration evidence forward to cross-engine testing.
+
+Single worker verify live refs from integration d90afe93a3732c45eb6033882ebb20f223bef3cb. Own enterprise/replenishment/{stock.js,stock-controller.js}, scripts/factory-host.js and G/cf02-* pilot fixtures/tests. Verify source ownership. Extract the stock controller once using D3b's scoped mount, injected transport, dialog and listener cleanup pattern. Preserve existing direct-page transport in thin entry until grouped switch. Retain stock-case.js, native purchasing/reporting dependencies, policy, roles and exact financial and stock oracles unchanged. Stock remains a separate journal from Lakeside purchasing.
+
+Extend test host only with canonical replenishment markup and explicit overview/ladder/stock route map. Replace ladder-specific focus and reset assumptions with per-route targets and return focus to originating link. Intercept only exact admitted same-origin destinations. Leave modified clicks, unrelated links and fragments native. Scope reset to the mounted source key, reject foreign or multi-source reset requests even with matching bytes, revoke old handles and remount. No public host wiring, new persistence or broad interception.
+
+Run site/diff, E1 projection, unchanged E3a/E3b native and direct browser checks plus G/cf02-browser.cjs and extended lifecycle test in pinned Chromium. Retain D3b traces. Interleave ladder and stock confirmations, navigate back and forward, verify each native report and raw journal after remount. Check stock conservation, financial gates, duplicate and stale refusal, cancellation and scoped reset in both directions with other source bytes identical. Require no unexpected writes to remaining four sources, no monitored persistence or transfers in memory mode, clean reload and independent tabs. Record trusted versus synthetic lifecycle events separately. Report exact source, run, traces, remaining gaps and any controller dependency outside scope. Hold wider wiring for review. Preserve all drafts, release gates and main.
+
 ## D3b · CF02-RUNTIME session core accepted · lifecycle pilot READY
 
 Director verified [49610401154](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49610401154) and artifact 16914099312. Both digests match D3, no measured storage or transfers, independent reset and clean reload. Integration 15629135ffa7a33e76f46420d15c7fb1cb203603 differs from tested 8c381b8 only by receipt. Accept the D3a grouped migration plan with the following first implementation boundary.
