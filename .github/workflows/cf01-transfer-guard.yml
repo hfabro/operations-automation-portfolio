@@ -1,0 +1,50 @@
+name: CF01 transfer guard and route inventory
+on:
+  push:
+    branches: [qa/cf01-transfer-guard]
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0413e934c6bebd3dcd537f3ac69ac8c21b5f65e5
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact candidate and source gates
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "0413e934c6bebd3dcd537f3ac69ac8c21b5f65e5"
+          test "$(git rev-parse HEAD^{tree})" = "210523ef3f058e8cddb70e520f872f7603ecfdc1"
+          test "$(git rev-parse HEAD^)" = "90850685b9504ded92ec5b0aac161b87be852441"
+          test "$(git rev-parse HEAD^^{tree})" = "8c46af0fe7b635ecbfdfaec386fd11141b30b699"
+          git diff HEAD^ HEAD --check
+          node --check tools/guided-experience/cf01-transfer-guard.cjs
+          node --check tools/guided-experience/cf01-route-matrix.cjs
+          node tools/validate-site.mjs
+          node --test tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/cf01-workplace.test.cjs tools/guided-experience/cf01-bi-intake.test.cjs
+      - name: Prepare pinned auditor
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Positive controls and public route matrix
+        env:
+          BROWSER_ENGINE: chromium
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          CF01_GUARD_OUTPUT: ${{ runner.temp }}/cf01-route-matrix
+        run: node tools/guided-experience/cf01-route-matrix.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-route-matrix
+          path: ${{ runner.temp }}/cf01-route-matrix/
+          retention-days: 7
+          if-no-files-found: warn
