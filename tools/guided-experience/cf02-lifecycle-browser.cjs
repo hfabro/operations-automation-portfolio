@@ -285,7 +285,10 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   assert.match(await machine.locator('#maintenance-bridge').innerText(),/No PO created/);
   await machine.getByRole('link',{name:'Return to factory overview'}).click();await heading(machine,overview);await checkFocus(machine,'[data-factory-route="machine"]');await machine.goBack();await machine.locator('#stage-maintenance').waitFor();await expectMachine(nextMaintenance,nextPurchase);
   const exactMachine=await ctx.newPage();await measured(exactMachine);await exactMachine.goto(host);await wait(exactMachine);
-  await exactMachine.evaluate(raw=>window.cf02Lifecycle.seed('maintenance',raw),oracle.lakeside[0].raw.maintenance);
+  // The D3 oracle ran Lakeside after the Hall released-service journey.
+  // Recreate that exact six-source starting checkpoint, not an empty Hall source.
+  for(const [id,raw] of Object.entries(oracle.lakeside[0].raw))if(raw!==null)await exactMachine.evaluate(({id,raw})=>window.cf02Lifecycle.seed(id,raw),{id,raw});
+  assert.deepEqual(await snap(exactMachine),oracle.lakeside[0].raw,'Exact D3 starting checkpoint before handoff');
   await exactMachine.getByRole('link',{name:'Review Lakeside machine condition'}).click();await exactMachine.selectOption('#machine-role','Maintenance planner');
   exactMachine.once('dialog',d=>d.accept());await exactMachine.locator('#stage-maintenance').click();
   assert.deepEqual(await snap(exactMachine),oracle.lakeside[1].raw);await expectMachine(nextMaintenance,nextPurchase);
