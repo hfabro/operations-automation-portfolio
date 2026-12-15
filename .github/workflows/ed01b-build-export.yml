@@ -19,11 +19,21 @@ jobs:
           ref: 344ce9f19532d00d0e88ca95bd7feb51f85a912f
           path: candidate
           persist-credentials: false
-      - name: Generate exact validated scene and compact delta
+      - name: Generate exact validated scene and segmented delta
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1443678560
           test "$(git -C candidate rev-parse HEAD^{tree})" = "440e16dcb415c7f2cd8c0c31ebe29090f6af0774"
           (cd candidate && node tools/immersive/build-scene.mjs && node tools/immersive/build-scene.mjs --check)
           test "$(sha256sum candidate/work/industrial-facility/scene.bundle.js | cut -d' ' -f1)" = "20a0ccf389744f50340cd2f0c611aa4101151e6545b2bd54a6612cf389343ed1"
-          node audit/tools/immersive-experience/ed-01/bundle-delta.cjs candidate
+          mkdir -p "$RUNNER_TEMP/ed01b-generated"
+          cp candidate/work/industrial-facility/scene.bundle.js "$RUNNER_TEMP/ed01b-generated/"
+          node audit/tools/immersive-experience/ed-01/bundle-delta.cjs candidate "$RUNNER_TEMP/ed01b-generated"
+      - name: Retain generated artifact and transfer manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ed01b-generated-scene
+          path: ${{ runner.temp }}/ed01b-generated/
+          retention-days: 7
+          if-no-files-found: warn
