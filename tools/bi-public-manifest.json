@@ -368,8 +368,8 @@
     {
       "source": "tools/bi-prototype/preview/evidence-review.js",
       "output": "business-intelligence/evidence-review.js",
-      "sourceSha256": "ab191751f05bb1d739291b1a865d3a686621eb68139adaa8d3f228bc5235c6af",
-      "sha256": "ab191751f05bb1d739291b1a865d3a686621eb68139adaa8d3f228bc5235c6af"
+      "sourceSha256": "760fd9620d82da25ecd9b5e5c011eb737bb90a4359297526a36472d529a80cf3",
+      "sha256": "760fd9620d82da25ecd9b5e5c011eb737bb90a4359297526a36472d529a80cf3"
     },
     {
       "source": "tools/bi-prototype/preview/finance-resolution-controller.js",
@@ -446,8 +446,8 @@
     {
       "source": "tools/bi-prototype/preview/showcase.html",
       "output": "business-intelligence/index.html",
-      "sourceSha256": "6bc5fb065fcae50e709144eecff1af031c708de5002a9f0047c6d21742c66477",
-      "sha256": "6db2b7a0bf33db308530d1229038a28dfed98f8fa816ccc5ff3fefd4761d45bf"
+      "sourceSha256": "5170937b3a80d3eab21561f9d87c53e5a427d7fbdf799b9480941c32646d1f9c",
+      "sha256": "33ac5b32d6e69e48898085a519d8ea2ee3a1f29c4945d6f9e34f13ab868d70c1"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-batch-controller.js",
@@ -654,6 +654,12 @@
       "sha256": "8ffca7e6d38f31d1071e13c422f6d528d08c6d7964bc8fff460ea10e26f22c0d"
     },
     {
+      "source": "tools/bi-prototype/preview/showcase-controller.js",
+      "output": "business-intelligence/showcase-controller.js",
+      "sourceSha256": "6f019c10ecb3af4dd00a59ae68c80a591c60274fc64cd35a7bf51c3f587a7145",
+      "sha256": "6f019c10ecb3af4dd00a59ae68c80a591c60274fc64cd35a7bf51c3f587a7145"
+    },
+    {
       "source": "tools/bi-prototype/preview/showcase.css",
       "output": "business-intelligence/showcase.css",
       "sourceSha256": "b1556352ed5808ea8d231f471fa35502778af363e0cfcc7e3b319c63f50defb7",
@@ -662,8 +668,8 @@
     {
       "source": "tools/bi-prototype/preview/showcase.js",
       "output": "business-intelligence/showcase.js",
-      "sourceSha256": "006b23b542dbe67160adb64d32df614b719c30cf091806e02c544c38179afd77",
-      "sha256": "006b23b542dbe67160adb64d32df614b719c30cf091806e02c544c38179afd77"
+      "sourceSha256": "1e672066f2419c9ee2716b2b57ce50ba11ac0709abaa4587a3807989aecae697",
+      "sha256": "1e672066f2419c9ee2716b2b57ce50ba11ac0709abaa4587a3807989aecae697"
     },
     {
       "source": "tools/bi-prototype/preview/simulation-examples.js",
