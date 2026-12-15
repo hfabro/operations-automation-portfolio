@@ -224,8 +224,8 @@
     {
       "source": "tools/bi-prototype/preview/connected-documents.js",
       "output": "business-intelligence/connected-documents.js",
-      "sourceSha256": "e3ee43c062de8b5128af7e76b210b6755213de8ce51752678eb1bcf1de6b2776",
-      "sha256": "e3ee43c062de8b5128af7e76b210b6755213de8ce51752678eb1bcf1de6b2776"
+      "sourceSha256": "78e90463132f0a003fdb31e9a519d84f6a4ac122fb36d8592e8eef6ecf61913b",
+      "sha256": "78e90463132f0a003fdb31e9a519d84f6a4ac122fb36d8592e8eef6ecf61913b"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.css",
@@ -236,14 +236,14 @@
     {
       "source": "tools/bi-prototype/preview/connected-journey.html",
       "output": "business-intelligence/connected-journey.html",
-      "sourceSha256": "67142f73a25afed3dea4224248ab92f1c514a1ee79d2d48ddeaee6774bc71561",
-      "sha256": "ba97b6bb7acee8c1e65bb90a1c7675a3d4892a1bfdc3699b2e103e3ae603e7ad"
+      "sourceSha256": "b4be36e8dd9652e1fcbd58575522de529257ce1af24469f5e22e94d542e26c7e",
+      "sha256": "10a093f1a99ed33e0e5e3fe821dae66cab788ab0484b26790c8811ad2dd7504b"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.js",
       "output": "business-intelligence/connected-journey.js",
-      "sourceSha256": "402bdaed4980cf45c2693cd5a49828e13d8d5189901dec58f632ad1cb3396686",
-      "sha256": "402bdaed4980cf45c2693cd5a49828e13d8d5189901dec58f632ad1cb3396686"
+      "sourceSha256": "95bd5a17ded0d9c5ff4ab977a8200b905ae749aafdbcc396adaff7a9fad15571",
+      "sha256": "95bd5a17ded0d9c5ff4ab977a8200b905ae749aafdbcc396adaff7a9fad15571"
     },
     {
       "source": "tools/bi-prototype/preview/data-and-methods.css",
@@ -476,8 +476,8 @@
     {
       "source": "tools/bi-prototype/preview/invoice-trail.js",
       "output": "business-intelligence/invoice-trail.js",
-      "sourceSha256": "82f1403e43f13265ddfa80e7457f98f963e14838a7114048398d2475ede47d96",
-      "sha256": "82f1403e43f13265ddfa80e7457f98f963e14838a7114048398d2475ede47d96"
+      "sourceSha256": "b4b35649a5d20996f506537535fcaafb4fb33d8688b9f6f98d92ea2a966bc654",
+      "sha256": "b4b35649a5d20996f506537535fcaafb4fb33d8688b9f6f98d92ea2a966bc654"
     },
     {
       "source": "tools/bi-prototype/preview/journey-rules.js",
