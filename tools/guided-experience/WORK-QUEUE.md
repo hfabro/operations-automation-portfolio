@@ -1,5 +1,17 @@
 # Connected factory director mailbox
 
+## D3e · CF02-RUNTIME Hall pilot accepted · Lakeside coupled pilot READY
+
+Director verified [49623257347](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49623257347), artifact 16918513388 and receipt-only delta from d4ae55c. Recomputed native, ladder, stock and Hall release-array digests. Separate monitor and eleven released actions, 48000 cents paid, one verified case, scoped reset and zero measured persistence events in the Chromium pilot. Real BFCache and public migration remain open.
+
+Single worker verify tips from integration 2493e644ab9825170715c336fed9e4052081e699. Own B/{machine-intelligence,connected-journey,business-report,work-execution}.{html,js}, B/invoice-trail.js, adjacent extracted controllers, corresponding BI manifest and generated projections, scripts/factory-host.js and G/cf02-* pilot files. Confirm canonical ownership first. Retain thin direct entries with existing transport until grouped switch. No change to native rules, public entry routing, shared journal engines or CSP.
+
+Mount these four canonical views in the test host with one instance and separately keyed maintenance, purchasing and work. Keep navigation read-only. Scope listeners, dialogs, asynchronous work and fragments to each mount. Use the session batch operation for joint maintenance/purchasing handoff and confirmed three-source example replacement. Compare every affected source and read dependency against preview bytes. Reject stale, invalid or duplicate changes without partial writes. Do not bypass scoped reset safeguards. Require explicit confirmation and native dependency checks for coupled replacement. Preserve Hall, ladder and stock bytes throughout.
+
+First prove the maintenance to purchasing handoff, then continue through report, execution and separate verification in the same package. Compare D3 Lakeside native trace, exact IDs, ordering, status, freshness, role and financial totals at corresponding checkpoints. Exercise stale second source, cancel, wrong actor, back/forward, remount, clean reload and two tabs. Confirm no duplicate listeners, ambient storage access, transfers or CSP errors in memory mode. Retain prior three pilots. Run BI generation and --check, tools/test-bi-page-build.mjs, site/diff checks, affected direct journey, maintenance/work and report handoff suites plus D3 native and extended Chromium lifecycle proofs. Use focused QA only.
+
+Record exact source, run, trace evidence, uncovered dependent readers/writers and any native conflict. Hold executive capture and public transport switch for review. No full suite, draft edits or deployment.
+
 ## D3d · CF02-RUNTIME stock and ladder accepted · Hall service pilot READY
 
 Director verified [49619048400](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49619048400), artifact 16917147331 and receipt-only delta from 908adb7. Three trace digests matched. Seven ladder confirmations and eleven stock confirmations plus one stale fixture. Both resets preserved the other journal. Chromium did not restore a real BFCache entry. Public grouped transport and cross-engine proof remain open.
