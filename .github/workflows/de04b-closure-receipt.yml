@@ -1,0 +1,31 @@
+name: DE-04B isolated closure receipt replay
+on:
+  push:
+    branches: [qa/de04b-closure-receipt]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+  pull-requests: read
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify trusted metadata and retained evidence without running release code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --test tools/delivery-engineering/closure-receipt.test.cjs
+          node tools/delivery-engineering/closure-receipt.cjs tools/delivery-engineering/pr112-closure.json "$RUNNER_TEMP/de04b"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: de04b-closure-receipt
+          path: ${{ runner.temp }}/de04b/
+          retention-days: 7
+          if-no-files-found: error

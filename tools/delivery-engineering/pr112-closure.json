@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "repository": "hfabro/operations-automation-portfolio",
+  "repositoryId": 1443678560,
+  "pr": 112,
+  "head": "70a802d4bb0807890db7177b740615f01b42ab94",
+  "base": "8ef228f5bfd99f047edddb8d6fb2c9ac7ec55935",
+  "baseTree": "dd62bf556b9bf6216374b6d593465d466a84faaf",
+  "release": "0142a09421d64b80cde349078f8946c846e0a644",
+  "tree": "d8aa7fb2f407b643bb8fb4084263293ddb4a842f",
+  "ci": {
+    "id": 49442951611,
+    "path": ".github/workflows/validate.yml",
+    "head": "0142a09421d64b80cde349078f8946c846e0a644"
+  },
+  "live": {
+    "id": 49443233520,
+    "path": ".github/workflows/de03-live.yml",
+    "head": "3cf586b001cea6ab39d39d9cb34997c0e63c785f",
+    "artifact": 16835335619,
+    "digest": "297d29a799655aaba03acaf580d0f11b8005e73adecbb21cecb0b6ff7ac696d4",
+    "size": 2017
+  },
+  "preflight": {
+    "id": 49442665020,
+    "path": ".github/workflows/de03-preflight.yml",
+    "head": "de357f2fb1864d8c600595728d8dfd5df820e1fc",
+    "artifact": 16833857099,
+    "digest": "a43ddbbb2baa2be37c43982c4f0458eebe941e6cfeb7043c532ed26378103f84",
+    "size": 2263,
+    "attempt": 2
+  },
+  "scope": [
+    ".github/workflows/compatibility-shard.yml",
+    ".github/workflows/validate.yml",
+    "RELEASE.md",
+    "tools/delivery-engineering/DE-03-INTEGRATION.md",
+    "tools/delivery-engineering/compatibility-gate.cjs",
+    "tools/delivery-engineering/compatibility-gate.test.cjs",
+    "tools/delivery-engineering/compatibility-inventory.json"
+  ],
+  "unchanged": [
+    "index.html",
+    "demos/index.html",
+    "work/index.html",
+    "leadership/index.html",
+    "scripts/app.js",
+    "styles.css",
+    "work/industrial-facility/index.html",
+    "work/industrial-facility/scene.bundle.js",
+    "work/workplace-planning/studio.html",
+    "business-intelligence/index.html",
+    "sitemap.xml"
+  ],
+  "routes": [
+    "",
+    "demos/",
+    "work/",
+    "business-intelligence/",
+    "enterprise/executive/"
+  ]
+}

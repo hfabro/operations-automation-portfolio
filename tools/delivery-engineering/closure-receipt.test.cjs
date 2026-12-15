@@ -1,0 +1,15 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{runIdentity,ciJobs,artifactIdentity,names,groups}=require('./closure-receipt.cjs'),m=require('./pr112-closure.json');
+const run=()=>({id:m.ci.id,repository:{id:m.repositoryId},head_sha:m.release,path:m.ci.path,event:'push',status:'completed',conclusion:'success',run_attempt:1});
+test('exact workflow identity',()=>assert.equal(runIdentity(m,m.ci,run()).id,m.ci.id));
+for(const [k,v] of [['id',1],['repository',{id:1}],['head_sha',m.base],['path','.github/workflows/other.yml'],['event','pull_request'],['status','in_progress'],['conclusion','cancelled']])test('reject run '+k,()=>{const x=run();x[k]=v;assert.throws(()=>runIdentity(m,m.ci,x));});
+const jobs=()=>({total_count:12,jobs:names.map(name=>({name,status:'completed',conclusion:'success',steps:Object.entries(groups).flatMap(([g,ss])=>ss.map(n=>({name:n,conclusion:name.includes(' / '+g+')')?'success':'skipped'})))}))});
+test('exact 12 job and assigned step evidence',()=>assert.equal(ciJobs(jobs()).length,12));
+for(const v of ['failure','cancelled','skipped',null])test('reject job '+v,()=>{const j=jobs();j.jobs[0].conclusion=v;assert.throws(()=>ciJobs(j));});
+test('reject absent shard',()=>{const j=jobs();j.jobs.pop();assert.throws(()=>ciJobs(j));});
+test('reject duplicate shard',()=>{const j=jobs();j.jobs[0]=j.jobs[1];assert.throws(()=>ciJobs(j));});
+test('reject missing assigned step',()=>{const j=jobs();j.jobs.find(x=>x.name.includes('firefox / enterprise')).steps=[];assert.throws(()=>ciJobs(j));});
+test('reject skipped assigned step',()=>{const j=jobs();j.jobs.find(x=>x.name.includes('firefox / enterprise')).steps.find(s=>s.name===groups.enterprise[0]).conclusion='skipped';assert.throws(()=>ciJobs(j));});
+const artifact=()=>({id:m.live.artifact,expired:false,workflow_run:{id:m.live.id,repository_id:m.repositoryId,head_sha:m.live.head},size_in_bytes:m.live.size,digest:'sha256:'+m.live.digest});
+test('exact archive metadata',()=>artifactIdentity(m,m.live,artifact()));
+for(const [k,v] of [['id',1],['expired',true],['workflow_run',{id:1}],['size_in_bytes',1],['digest','sha256:bad']])test('reject archive '+k,()=>{const a=artifact();a[k]=v;assert.throws(()=>artifactIdentity(m,m.live,a));});
