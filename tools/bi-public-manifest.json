@@ -236,8 +236,14 @@
     {
       "source": "tools/bi-prototype/preview/connected-documents.js",
       "output": "business-intelligence/connected-documents.js",
-      "sourceSha256": "78e90463132f0a003fdb31e9a519d84f6a4ac122fb36d8592e8eef6ecf61913b",
-      "sha256": "78e90463132f0a003fdb31e9a519d84f6a4ac122fb36d8592e8eef6ecf61913b"
+      "sourceSha256": "71eddae1db940274e6143e9ec165492481bd9e3b9fd6b23b58d6e74a874dce72",
+      "sha256": "71eddae1db940274e6143e9ec165492481bd9e3b9fd6b23b58d6e74a874dce72"
+    },
+    {
+      "source": "tools/bi-prototype/preview/connected-journey-controller.js",
+      "output": "business-intelligence/connected-journey-controller.js",
+      "sourceSha256": "fb1ed904c0e87b61d0e7d88a080c0004f1afe1f2e196a1c440d7e232119f8bd9",
+      "sha256": "fb1ed904c0e87b61d0e7d88a080c0004f1afe1f2e196a1c440d7e232119f8bd9"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.css",
@@ -248,14 +254,14 @@
     {
       "source": "tools/bi-prototype/preview/connected-journey.html",
       "output": "business-intelligence/connected-journey.html",
-      "sourceSha256": "b4be36e8dd9652e1fcbd58575522de529257ce1af24469f5e22e94d542e26c7e",
-      "sha256": "10a093f1a99ed33e0e5e3fe821dae66cab788ab0484b26790c8811ad2dd7504b"
+      "sourceSha256": "754061201e3343a6eaaded27ba28d7a1eb8d49e48c8b1415c9856432388fa898",
+      "sha256": "4ea7c5fc38a792ce34de26e4bf2dde0b9b8c5be6dab8d68f78ea434453f4bd08"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.js",
       "output": "business-intelligence/connected-journey.js",
-      "sourceSha256": "95bd5a17ded0d9c5ff4ab977a8200b905ae749aafdbcc396adaff7a9fad15571",
-      "sha256": "95bd5a17ded0d9c5ff4ab977a8200b905ae749aafdbcc396adaff7a9fad15571"
+      "sourceSha256": "45a6e995bd583f9b2e1e77e8df9e5c7149867ab132645ceb94dfdc61b81e70ff",
+      "sha256": "45a6e995bd583f9b2e1e77e8df9e5c7149867ab132645ceb94dfdc61b81e70ff"
     },
     {
       "source": "tools/bi-prototype/preview/data-and-methods.css",
@@ -488,8 +494,8 @@
     {
       "source": "tools/bi-prototype/preview/invoice-trail.js",
       "output": "business-intelligence/invoice-trail.js",
-      "sourceSha256": "b4b35649a5d20996f506537535fcaafb4fb33d8688b9f6f98d92ea2a966bc654",
-      "sha256": "b4b35649a5d20996f506537535fcaafb4fb33d8688b9f6f98d92ea2a966bc654"
+      "sourceSha256": "2d77e489a7e24ffc7ee0a08a65e870a106a9a97e46c3fcb7357d364080c2e68f",
+      "sha256": "2d77e489a7e24ffc7ee0a08a65e870a106a9a97e46c3fcb7357d364080c2e68f"
     },
     {
       "source": "tools/bi-prototype/preview/journey-rules.js",
