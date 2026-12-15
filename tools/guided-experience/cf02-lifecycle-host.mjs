@@ -4,6 +4,7 @@ import {mountLadder} from '../../enterprise/ladder/ladder-controller.js';
 import {mountStock} from '../../enterprise/replenishment/stock-controller.js';
 import {mountHall} from '../../business-intelligence/aster-hall-controller.js';
 import {mountMachine} from '../../business-intelligence/machine-intelligence-controller.js';
+import {mountReport} from '../../business-intelligence/business-report-controller.js';
 import * as Ladder from '../../enterprise/ladder/ladder-case.js';
 import * as Stock from '../../enterprise/replenishment/stock-case.js';
 import {sources} from '../../enterprise/executive/evidence.js';
@@ -30,7 +31,9 @@ mountFactoryHost({root,createSession,routes:{
    sourceKey:S.storageKey,resetFocus:'#hall-step-heading',resetStatus:'#hall-status',resetMessage:'Only this CA-01 case was reset.',
    mount(element,context){lastContext=context;return mountHall(element,{service:S,storage:context.lease.storage,resetCase:raw=>context.reset({[S.storageKey]:raw})});}},
  machine:{template:template('machine'),nativeURL:url('../../business-intelligence/machine-intelligence.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.maintenance,
-   mount(element,context){lastContext=context;return mountMachine(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}}
+   mount(element,context){lastContext=context;return mountMachine(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
+ report:{template:template('report'),nativeURL:url('../../business-intelligence/business-report.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
+   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:'?source=current',openWorkflow(){throw Error('Purchasing handoff is not admitted in this reporting subgate.');}});}}
 }});
 function use(fn){const lease=current.open();try{return fn(lease);}finally{lease.close();}}
 globalThis.cf02Lifecycle=Object.freeze({

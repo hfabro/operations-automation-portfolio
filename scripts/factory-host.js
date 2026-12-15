@@ -2,12 +2,12 @@
 // No network, persistent state, records in history or document-wide link interception.
 export function mountFactoryHost({root, routes, createSession}) {
   const doc=root.ownerDocument, win=doc.defaultView, base=win.location.pathname;
-  const allowed=new Set(['overview','ladder','stock','hall','machine']);
+  const allowed=new Set(['overview','ladder','stock','hall','machine','report']);
   const definitions=new Map(Object.entries(routes));
   if(!definitions.has('overview')||[...definitions].some(([id,r])=>!allowed.has(id)||!r.template?.content||
     new URL(r.nativeURL,win.location.href).origin!==win.location.origin))throw Error('Invalid factory route map.');
   for(const [id,r] of definitions){
-    if(id==='overview'?r.sourceKey!==undefined:typeof r.sourceKey!=='string'||!r.sourceKey||typeof r.mount!=='function')throw Error('Invalid route authority.');
+    if(id==='overview'?r.sourceKey!==undefined:r.readOnly===true?(r.sourceKey!==undefined||typeof r.mount!=='function'):(typeof r.sourceKey!=='string'||!r.sourceKey||typeof r.mount!=='function'))throw Error('Invalid route authority.');
   }
   const keys=[...definitions.values()].map(r=>r.sourceKey).filter(Boolean);
   if(new Set(keys).size!==keys.length)throw Error('Duplicate route authority.');
