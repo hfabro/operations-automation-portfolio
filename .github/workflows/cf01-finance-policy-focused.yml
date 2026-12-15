@@ -1,0 +1,69 @@
+name: CF-01 Finance and policy focused generation and checks
+on:
+  push:
+    branches: [qa/cf01-finance-policy-focused]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4fac7c2690757ee97572a58e620b74f4c91dab96
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check source identity and generate exact projection
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "4fac7c2690757ee97572a58e620b74f4c91dab96"
+          test "$(git rev-parse HEAD^{tree})" = "d11557bc3767d5c6822740245f8e9ffd98791601"
+          test "$(git rev-parse HEAD^)" = "59707219aa95813c588a838795c41fa96faeb44d"
+          git diff HEAD^ HEAD --check
+          node tools/build-bi-pages.mjs
+          node tools/build-bi-pages.mjs --check
+          git diff --check
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' business-intelligence/finance-resolution.html business-intelligence/finance-resolution.js business-intelligence/policy-review.html business-intelligence/policy-review.js tools/bi-public-manifest.json | sort)"
+          sha256sum business-intelligence/finance-resolution.html business-intelligence/finance-resolution.js business-intelligence/policy-review.html business-intelligence/policy-review.js tools/bi-public-manifest.json
+          # Emit exact public generator outputs in bounded lines for the connector-only worker.
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['business-intelligence/finance-resolution.html','business-intelligence/finance-resolution.js','business-intelligence/policy-review.html','business-intelligence/policy-review.js','tools/bi-public-manifest.json']){const b=readFileSync(p).toString('base64'); for(let i=0;i<b.length;i+=2048)console.log('CF01_GENERATED '+p+' '+(i/2048)+' '+b.slice(i,i+2048)); console.log('CF01_GENERATED_END '+p+' '+Math.ceil(b.length/2048));}"
+      - name: Site, build and native Finance/policy checks
+        run: |
+          node tools/validate-site.mjs
+          node tools/test-bi-page-build.mjs
+          node tools/test-bi-finance-resolution.cjs
+          node tools/test-bi-policy-review.cjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Finance resolution and policy browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-bi-finance-resolution-browser.mjs
+          node tools/test-bi-policy-review.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-finance-policy-focused
+          path: |
+            business-intelligence/finance-resolution.html
+            business-intelligence/finance-resolution.js
+            tools/bi-public-manifest.json
+            business-intelligence/policy-review.html
+            business-intelligence/policy-review.js
+            tmp/bi-finance-resolution/chromium/report.json
+            tmp/bi-policy-review/chromium/report.json
+          retention-days: 7
+          if-no-files-found: warn
