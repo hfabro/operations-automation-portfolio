@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 52125eae763ecdd52278d42ea346249547673910
+          ref: ddb7b4d16e4bda22b74807dab3b765c18828f2db
           persist-credentials: false
       - name: Verify exact projection and site
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = "52125eae763ecdd52278d42ea346249547673910"
-          test "$(git rev-parse HEAD^{tree})" = "a0a574a9094195af49afff898f337388f67cf723"
+          test "$(git rev-parse HEAD)" = "ddb7b4d16e4bda22b74807dab3b765c18828f2db"
+          test "$(git rev-parse HEAD^{tree})" = "c42166bd7659212a251f57e24bc7172062d7eb6a"
           node --test tools/guided-experience/home-discovery.test.mjs
           node tools/validate-site.mjs
   browser:
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 52125eae763ecdd52278d42ea346249547673910
+          ref: ddb7b4d16e4bda22b74807dab3b765c18828f2db
           persist-credentials: false
       - name: Exercise exact candidate and capture actual viewport evidence
         env:
@@ -48,8 +48,8 @@ jobs:
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = "52125eae763ecdd52278d42ea346249547673910"
-          test "$(git rev-parse HEAD^{tree})" = "a0a574a9094195af49afff898f337388f67cf723"
+          test "$(git rev-parse HEAD)" = "ddb7b4d16e4bda22b74807dab3b765c18828f2db"
+          test "$(git rev-parse HEAD^{tree})" = "c42166bd7659212a251f57e24bc7172062d7eb6a"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node tools/guided-experience/home-discovery-browser.cjs . "$RUNNER_TEMP/ux01b"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
