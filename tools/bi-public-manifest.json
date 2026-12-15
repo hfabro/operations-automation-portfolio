@@ -206,14 +206,14 @@
     {
       "source": "tools/bi-prototype/preview/business-trends.html",
       "output": "business-intelligence/business-trends.html",
-      "sourceSha256": "c70160637bd32f06a0b578cf047866111a9d7789a093766fc763090dab47fdfd",
-      "sha256": "57cb33ff74c33545919c82794d0cb8ca9d9596f163bad28ca889cd3c68c4b37d"
+      "sourceSha256": "b83d641b39805c000a9f19e151aaa10cf2d11f104745145844964e371f7e31ee",
+      "sha256": "d1917ea8f038ff16c25c37c4719eaf1106c8e9784731f64629d339e22535834d"
     },
     {
       "source": "tools/bi-prototype/preview/business-trends.js",
       "output": "business-intelligence/business-trends.js",
-      "sourceSha256": "c1e79dbbc876aeed56ebc5ca404d91554e5dd316b405955b62e138ac6d9f6071",
-      "sha256": "c1e79dbbc876aeed56ebc5ca404d91554e5dd316b405955b62e138ac6d9f6071"
+      "sourceSha256": "62d8fbe7a6a06f1bc9f0b568809b59f561d785a79c410b7fbd20f51dc9239852",
+      "sha256": "62d8fbe7a6a06f1bc9f0b568809b59f561d785a79c410b7fbd20f51dc9239852"
     },
     {
       "source": "tools/bi-prototype/preview/coding-rules.js",
