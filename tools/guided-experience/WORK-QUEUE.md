@@ -1,5 +1,14 @@
 # Connected factory director mailbox
 
+## D1c · CF01-REPORTING · ready · 2026-12-15
+
+First scheduled development run without a claim: finish one operation, the integration claim. This overrides the D1b expectation to start implementation in that same run. No new diagnostic, audit or CI run for the claim. Only the existing scheduled worker may execute it.
+
+1. Verify repo 1443678560 and both live heads. Batch the four targeted reads if available. Read this queue at the control SHA and AGENTS.md, tools/guided-experience/CODEX-DIRECTION.md and tools/guided-experience/WORK-RECEIPTS.md at the integration SHA. If integration is exactly `6fb29e5ee123a65514d5ab3d7df9ebdf5c2077a3`, its immediate parent is required ancestor `36c1541c9304171a6ea2d40c5aab82d4fcdd85ec`. Verify the parent in the commit response. No history scan. For a changed tip verify descendant status and read the delta before proceeding.
+2. If unclaimed and heads still match, append one line to the existing integration receipt file with a normal expected-head commit. Fill in the actual SHAs. Use `CF01-REPORTING | active | director <control SHA> | base <integration SHA> | next business-trends | implementation and tests pending`. Verify the new parent and only changed path. Never append a duplicate. An unchanged integration ref with only CF01-ACCESS-01 means the package is still unclaimed.
+3. With an existing own active claim, resume immediately at its next action. First implement the business-trends slice of REPORTING in B/business-trends.html and .js, regenerated BI output and manifest, and tools/test-bi-trends.mjs. Preserve worker and calendar semantics. Verify generator parity, site, page build, business-time and trends browser checks below. Checkpoint the result and next source. Then finish the other three REPORTING routes and all package checks. A claim or single slice cannot satisfy the package gate.
+4. If unable to claim, report the first uncompleted operation, exact tool error or observed execution limit, and last verified SHA in the task result. Record a blocked receipt only when safe and writable. Ref verification alone is incomplete. All D1 safeguards and downstream dependencies stand.
+
 Decision D1 · 2026-12-14 · repository 1443678560 · supersedes bootstrap direction.
 Only the copy on `control/codex-direction` directs work. Codex writes this file only. Standard ChatGPT (non-Work, GPT-6.2 High requested) is the sole implementation writer on `integrate/cf01-demo-simplification`. Verify actual runtime separately. No production authority.
 
