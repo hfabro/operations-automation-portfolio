@@ -439,7 +439,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   const invoiceLink=purchase.locator('#invoice-trail-financial a');
   await invoiceLink.waitFor({state:'visible'});await invoiceLink.click();
   await purchase.locator('#report-invoice-entry').waitFor({state:'visible'});
-  assert.match(await purchase.locator('#report-document-detail h3').first().textContent(),new RegExp('^'+invoiceId.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' · '));
+  assert.equal(await purchase.locator('#report-document-detail h3').first().textContent(),invoiceId+' · '+purchaseState.documents.at(-1).status);
   assert.equal(await purchase.locator('#report-kpis [data-measure="paid"] strong').textContent(),'$1,250.00');
   assert.deepEqual(await snap(purchase),finalPurchase);assert.equal(await purchaseWrites(),beforeReturn);
   assert.deepEqual(await purchase.evaluate(()=>({query:location.search,hash:location.hash,state:history.state})),{query:'?view=report',hash:'',state:{factoryRoute:'report'}});
@@ -494,7 +494,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   const editorWrites=()=>editorPage.evaluate(()=>window.cf02Lifecycle.writes()),beforeApproval=await editorWrites();
   await editorPage.getByRole('link',{name:'Return to factory overview'}).click();await heading(editorPage,overview);
   await editorPage.goBack();await editorPage.locator('#journey-coding dl').waitFor();await checkEditor();assert.equal(await editorWrites(),beforeApproval);
-  await editorPage.locator('#correction-workspace summary').click();
+  await editorPage.locator('#correction-workspace > summary').click();
   await editorPage.selectOption('#journey-role','Purchasing approver');
   const approval={...rejection,payload:{...rejection.payload,decision:'approve'}};
   await editorConfirm('#approve-correction');docState=Journey.dispatch(docState,approval);await checkEditor();assert.equal(await editorWrites(),beforeApproval+1);
@@ -505,7 +505,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await editorPage.getByRole('link',{name:'Return to factory overview'}).click();await heading(editorPage,overview);
   await editorPage.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),oldEditorRaw);
   await editorPage.getByRole('link',{name:'Continue Lakeside purchasing'}).click();await editorPage.locator('#journey-coding dl').waitFor();
-  await editorPage.locator('#correction-workspace summary').click();await editorPage.selectOption('#journey-role','AP');await editorPage.locator('#load-supplier-revision').click();
+  await editorPage.locator('#correction-workspace > summary').click();await editorPage.selectOption('#journey-role','AP');await editorPage.locator('#load-supplier-revision').click();
   await editorPage.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),approvedRaw);
   const staleEditorCount=await editorWrites();await editorPage.locator('#propose-correction').click();
   assert.match(await editorPage.locator('#journey-status').innerText(),/changed after this view loaded/);await checkEditor();assert.equal(await editorWrites(),staleEditorCount);
