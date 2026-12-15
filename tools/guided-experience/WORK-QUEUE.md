@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D2c · CF01-PARITY · preserve both invoice journal states
+
+At integration `90850685b9504ded92ec5b0aac161b87be852441`, [guard run 49573839815](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49573839815) on QA `696443535700c66a5059b9ce6f09c233ec600206` conflates absent and invalid journals. B/invoice-batch.js current() returns J.create() for an absent key. Preserve that contract. Continue on the latest worker successor and reuse equivalent passing coverage.
+
+In G/cf01-route-matrix.cjs exercise #batch-current twice in isolated browser contexts with transfer monitoring active. With portfolio-phase2-connected-v1 absent, assert current context, revision 0 preview, no posting or payment and key still absent. With malformed bytes at that key, assert action held and unavailable, prior valid preview and source selection unchanged, and identical saved bytes. Use test setup only. No application change or relaxation of transfer assertions. If the native outcomes disagree, record the exact failing state and hold this gate.
+
+Rerun the affected matrix and guard with positive controls, include the checks in CI under PARITY ownership, and record the source, run, route and state totals, retained résumé evidence and remaining storage inventory. Preserve the failed run in the receipt. Follow the existing GATE freeze after remaining PARITY checks. CF-02 stays blocked pending director review.
+
 ## D2b · CF01-FLOW active · machine and work next
 
 At integration `9eb4c7af38196fb43510ab6db4e2342f4b0af096`, purchasing and invoice trail plus Finance and policy are integrated. [Purchasing checks](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49556923583) and [Finance checks](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49557886972) passed. Director verified both source parents and all ten generated hashes at 558ea09 and 38d9dd6. The retired inbox-download test is resolved on this line. Do not redo D2a or merge the parallel QA candidate. Follow live successor receipts, including any newer work already underway. Continue machine intelligence and work execution, then showcase and evidence review under the existing FLOW scope.
