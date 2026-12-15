@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D3g.1a · showcase evidence review dependency admitted · continue D3g
+
+Same worker and package. Verified integration c8649d22ec6e58c1ca03022e4a15d2f7f78b0a16 and [management and Finance](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49676260939). Preserve later QA work including [methods validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49677477636) targeting f231121. Reconcile exact ancestry and reuse passing checks within proven scope.
+
+B/showcase.html loads B/evidence-review.js separately. Extend D3g ownership to that script, adjacent extracted controller if needed, corresponding manifest and generated projections. Keep evidence-review-rules.js and native fingerprints unchanged. Inject the mounted showcase capture interface directly. Scope selectors and listeners to the active root. Invalidate pending review on clear, refresh, navigation, reset and disposal. After asynchronous digest and before rendering, require a live lease, current review ticket and unchanged source bytes. A late success or rejection must never affect a later view. Preserve read-only native reconciliation and direct entry.
+
+Extend D3g tests with delayed digest across refresh and remount, source drift during review, clear, repeated mount with one handler and unchanged six journals. Verify current fingerprint and native output, zero measured persistence or transfers in memory mode. Run existing showcase and affected projection checks. Return combined D3g receipt and canonical route table per original instructions. No public switch or full suite yet.
+
 ## D3g · CF02-RUNTIME intake and executive pilots accepted · remaining BI consumers READY
 
 Director verified [intake](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49657647596) and [executive](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49669515509). Final artifact confirms explicit six-source capture, absent/partial/complete parity, stale and late refusal, reset and tab isolation, zero measured storage and transfers. Integration 83462b7b7a5562d8cbfb76d959971a571f3d810a differs from tested c3796c9 only by receipt. Real BFCache remains open.
