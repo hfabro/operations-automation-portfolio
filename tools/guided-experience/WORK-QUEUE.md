@@ -1,5 +1,15 @@
 # Connected factory director mailbox
 
+## D3d · CF02-RUNTIME stock and ladder accepted · Hall service pilot READY
+
+Director verified [49619048400](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49619048400), artifact 16917147331 and receipt-only delta from 908adb7. Three trace digests matched. Seven ladder confirmations and eleven stock confirmations plus one stale fixture. Both resets preserved the other journal. Chromium did not restore a real BFCache entry. Public grouped transport and cross-engine proof remain open.
+
+Single worker start at verified integration 90e126b3408fc32a0da6d44992447b4828d030b3. Own B/aster-hall-workspace.js, adjacent extracted Hall controller and B/aster-hall-service.html if required, corresponding BI manifest registration and generated projections only, scripts/factory-host.js and G/cf02-* pilot tests/fixtures. Confirm build ownership first. Keep native Hall policy, engine, journal, role decisions and executive projection unchanged. Preserve direct-page behavior through thin bootstrap, no new persistence. No public host wiring.
+
+Mount canonical Hall markup and one shared controller on the test host with a distinct CA01 lease. Scope DOM, pending previews, focus, fragment handling and popstate/hashchange listeners to the active mount. Dispose before navigation. Preserve meaningful native links and direct deep links. Exercise monitor and released paths independently. Monitoring must not permit staging. Compare release through receipt, invoice holds, settlement, work and independent verification with the D3 native trace, including 48000 cents paid and one verified case. No combined totals. Verify cancel, wrong role, duplicate, stale callbacks, repeated history navigation and Hall reset preserve ladder and stock byte for byte with Lakeside sources absent. Require zero measured persistence, transfers and page/CSP errors in memory mode.
+
+Regenerate via tools/build-bi-pages.mjs and run --check, tools/test-bi-page-build.mjs, site and diff checks, E2 native/direct browser coverage, D3 core and extended lifecycle Chromium tests retaining D3c traces. Record exact source, run, artifact, trusted lifecycle flags and dependency gaps. Hold on new authority requirements. Return for Lakeside admission, no full suite, release or draft edits.
+
 ## D3c · CF02-RUNTIME ladder pilot accepted · stock and ladder coexistence READY
 
 Director verified [49616216371](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49616216371), artifact 16917765082 and receipt-only delta from 5fc1003. Recomputed both native digests. Seven commands, three mount cycles, trusted history navigation, clean cross-document return and zero measured storage events passed. Actual BFCache restoration was false. Synthetic persisted events cover the handler only. Carry real restoration evidence forward to cross-engine testing.
