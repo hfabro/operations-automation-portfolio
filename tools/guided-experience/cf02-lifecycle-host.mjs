@@ -14,6 +14,7 @@ import {mountBatch} from '../../business-intelligence/invoice-batch-controller.j
 import * as Ladder from '../../enterprise/ladder/ladder-case.js';
 import * as Stock from '../../enterprise/replenishment/stock-case.js';
 import {sources} from '../../enterprise/executive/evidence.js';
+import {mountExecutive} from '../../enterprise/executive/executive-controller.js';
 const g=globalThis,J=g.Journey,M=g.Machines,W=g.WorkExecution,S=g.AsterHallService;
 const stock=Stock.createStockCase(g.AsterStockPolicy,J,g.BusinessReport);
 const apis={purchasing:J,maintenance:M,work:W,ca01:S,ladder:Ladder.journal,stock:stock.journal};
@@ -60,6 +61,13 @@ mountFactoryHost({root,createSession,routes:{
  }});}},
  work:{template:template('work'),nativeURL:url('../../business-intelligence/work-execution.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.work,
    mount(element,context){lastContext=context;return mountWork(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
+ executive:{template:template('executive'),nativeURL:url('../../enterprise/executive/'),heading:'h1',rootClass:'container exec-main',readOnly:true,
+   mount(element,context){
+     lastContext=context;
+     return mountExecutive(element,{native:g,read:key=>context.lease.read(key),assertSnapshot:expected=>context.lease.batch(expected,{}),
+       reportBase:'https://hfabro.github.io/operations-automation-portfolio/enterprise/executive/',
+       resolveLink:href=>new URL(href,url('../../enterprise/executive/')).href});
+   }},
  inbox:{template:template('inbox'),nativeURL:url('../../business-intelligence/document-inbox.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
    mount(element,context){
      lastContext=context;

@@ -100,7 +100,10 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  };
  const inboxMarker='<!-- CANONICAL_INBOX_MAIN -->',batchMarker='<!-- CANONICAL_BATCH_MAIN -->';
  assert.equal(shell.split(inboxMarker).length,2);assert.equal(shell.split(batchMarker).length,2);
- const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup).replace(purchaseMarker,purchaseMarkup).replace(inboxMarker,intakeMarkup('document-inbox')).replace(batchMarker,intakeMarkup('invoice-batch'));
+ const executiveCanonical=read(path.join(root,'enterprise/executive/index.html')),executiveMatch=executiveCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
+ const executiveMarker='<!-- CANONICAL_EXECUTIVE_MAIN -->';assert.ok(executiveMatch);assert.equal(shell.split(executiveMarker).length,2);
+ const executiveMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+executiveMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'enterprise/executive/');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
+ const documentHTML=shell.replace(executiveMarker,executiveMarkup).replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup).replace(purchaseMarker,purchaseMarkup).replace(inboxMarker,intakeMarkup('document-inbox')).replace(batchMarker,intakeMarkup('invoice-batch'));
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
@@ -646,6 +649,61 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   assert.deepEqual(await snap(batchPage),{...batchFinal,purchasing:changedBatch});assert.equal(await batchWrites(),changedBatchCount);
   assert.throws(()=>Batch.parse('wrong,columns\n1,2'));
   await clean(batchPage);await batchPage.close();
+  // Executive capture replays actual six-source memory; no synthetic aggregate or silent fallback.
+  const executivePage=await ctx.newPage();await measured(executivePage);await executivePage.goto(host);await wait(executivePage);
+  const {makeExecutive}=await import('../../enterprise/executive/evidence.js');
+  const executiveModel=makeExecutive({management:nativeRule('management-model'),examples:nativeRule('management-scenarios'),purchasing:Journey,maintenance:Machine,work:Work,service:Hall,stockPolicy:nativeRule('aster-stock-policy'),reporting:nativeRule('report-model')});
+  const executiveRead=async()=>JSON.parse(await executivePage.locator('#evidence-pack-json').textContent());
+  const executiveWrites=()=>executivePage.evaluate(()=>window.cf02Lifecycle.writes());
+  const openExecutive=async()=>{await executivePage.getByRole('link',{name:'Review executive evidence'}).click();await executivePage.locator('#exec-app').waitFor({state:'visible'});await executivePage.locator('#evidence-pack > summary').click();await executivePage.waitForFunction(()=>document.getElementById('evidence-pack-json').textContent.length>0);};
+  const assertExecutive=async(raw,current=true)=>{
+    const pack=await executiveRead(),{dictionary,metrics,reportBase,evidenceFingerprint,reviewSelection,settlement,capturedAt,...actual}=pack;
+    const values=Object.fromEntries(registry.map(({id,key})=>[key,raw[id]]));
+    const expected=current?await executiveModel({read:key=>values[key],capturedAt}):await executiveModel();
+    const {capturedAt:ignored,...projection}=expected;
+    assert.deepEqual(actual,projection);assert.equal(evidenceFingerprint.value,digest(JSON.stringify(projection)));
+    assert.deepEqual(await snap(executivePage),raw);return pack;
+  };
+  const captureExecutive=async()=>{await executivePage.locator('#capture').click();await executivePage.waitForFunction(()=>!document.getElementById('capture').disabled);assert.equal(await executivePage.locator('#status').textContent(),'');};
+  await openExecutive();await assertExecutive(oracle.empty,false);assert.equal(await executiveWrites(),0);
+  await captureExecutive();const absentPack=await assertExecutive(oracle.empty);assert.equal(absentPack.sources.every(row=>row.status==='absent'),true);assert.equal(absentPack.lakeside.finance,null);assert.equal(await executiveWrites(),0);
+  const partial={...oracle.empty,ladder:native.at(-1).raw};
+  await executivePage.evaluate(raw=>window.cf02Lifecycle.seed('ladder',raw),partial.ladder);await captureExecutive();
+  const partialPack=await assertExecutive(partial);assert.equal(partialPack.sources.filter(row=>row.status==='available').length,1);
+  const complete=combinedFinal;
+  assert.ok(Object.values(complete).every(raw=>typeof raw==='string'));
+  for(const [id,raw] of Object.entries(complete))await executivePage.evaluate(({id,raw})=>window.cf02Lifecycle.seed(id,raw),{id,raw});
+  const completeCount=await executiveWrites();await captureExecutive();const completePack=await assertExecutive(complete);
+  assert.equal(completePack.sources.filter(row=>row.status==='available').length,6);
+  assert.equal(completePack.lakeside.finance.totals.paid,125000);assert.equal(completePack.ca01.financial.paid,48000);
+  assert.equal(await executiveWrites(),completeCount);
+  // Pause fingerprint digest after capture; valid source drift must refuse publication and preserve prior pack.
+  const pauseExecutive=()=>executivePage.evaluate(()=>{const digest=crypto.subtle.digest.bind(crypto.subtle);let first=true;window.execHashPaused=false;crypto.subtle.digest=async(...args)=>{if(first){first=false;window.execHashPaused=true;await new Promise(resolve=>{window.releaseExecHash=resolve;});}return digest(...args);};window.restoreExecHash=()=>{crypto.subtle.digest=digest;};});
+  await pauseExecutive();await executivePage.locator('#capture').click();await executivePage.waitForFunction(()=>window.execHashPaused);
+  const drift={...complete,purchasing:JSON.stringify(JSON.parse(complete.purchasing),null,2)};
+  await executivePage.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),drift.purchasing);
+  const driftCount=await executiveWrites();
+  await executivePage.evaluate(()=>{window.restoreExecHash();window.releaseExecHash();});
+  await executivePage.waitForFunction(()=>!document.getElementById('capture').disabled);
+  assert.match(await executivePage.locator('#status').textContent(),/Stale memory source/);assert.deepEqual(await executiveRead(),completePack);
+  assert.deepEqual(await snap(executivePage),drift);assert.equal(await executiveWrites(),driftCount);
+  await captureExecutive();await assertExecutive(drift);
+  // Revoked pending capture must not update the next route or resurrect an old instance.
+  await pauseExecutive();await executivePage.locator('#capture').click();await executivePage.waitForFunction(()=>window.execHashPaused);
+  await overviewFrom(executivePage);await executivePage.evaluate(()=>{window.restoreExecHash();window.releaseExecHash();});
+  await openExecutive();await assertExecutive(drift,false);await captureExecutive();await assertExecutive(drift);
+  assert.equal(await executiveWrites(),driftCount);
+  // Reset ladder via its own mounted source authority; capture shows absent instead of guided replacement.
+  await overviewFrom(executivePage);await executivePage.getByRole('link',{name:open,exact:true}).click();await heading(executivePage,title);
+  const ladderResetCount=await executiveWrites();
+  await executivePage.locator('#reset-case').click();await dialog(executivePage).waitFor();await button(executivePage,'Confirm').click();await dialog(executivePage).waitFor({state:'hidden'});
+  const resetEvidence={...drift,ladder:null};assert.deepEqual(await snap(executivePage),resetEvidence);assert.equal(await executiveWrites(),ladderResetCount+1);
+  await overviewFrom(executivePage);await openExecutive();await captureExecutive();const resetPack=await assertExecutive(resetEvidence);assert.equal(resetPack.sources.find(row=>row.id==='ladder').status,'absent');
+  const isolatedExecutive=await ctx.newPage();await measured(isolatedExecutive);await isolatedExecutive.goto(host);await wait(isolatedExecutive);
+  await isolatedExecutive.getByRole('link',{name:'Review executive evidence'}).click();await isolatedExecutive.locator('#exec-app').waitFor({state:'visible'});
+  await isolatedExecutive.locator('#capture').click();await isolatedExecutive.waitForFunction(()=>!document.getElementById('capture').disabled);assert.match(await isolatedExecutive.locator('#coverage').textContent(),/^0 \/ 6/);
+  assert.deepEqual(await snap(isolatedExecutive),oracle.empty);assert.deepEqual(await snap(executivePage),resetEvidence);
+  await clean(isolatedExecutive);await isolatedExecutive.close();await clean(executivePage);await executivePage.close();
   assert.ok(events.some(e=>e.type==='popstate'&&e.trusted),'Real popstate observed');
   assert.ok(events.some(e=>e.type==='pagehide'&&!e.trusted&&e.persisted)&&events.some(e=>e.type==='pageshow'&&!e.trusted&&e.persisted),'Synthetic branch recorded separately');
   assert.equal(p.frames().length,1);assert.equal(tab.frames().length,1);
@@ -653,7 +711,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   // Native no-script entry remains navigable. The unchanged E3a suite covers direct persisted behavior.
   const nojs=await browser.newContext({javaScriptEnabled:false});const direct=await nojs.newPage();await direct.goto(base+'enterprise/ladder/');
   assert.equal(await direct.locator('#ladder-startup').isVisible(),true);assert.equal(await direct.getByRole('link',{name:back,exact:true}).getAttribute('href'),'../../enterprise/#sites');await nojs.close();
-  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,reportMarkupDigest:digest(reportMatch[1]),reportReadOnlyPilot:true,reportD3CheckpointParity:true,reportStaleHandoffRefused:true,workMarkupDigest:digest(workMatch[1]),workFixtureCheckpointPilot:true,workNativeRecordAndReviewParity:true,workStaleReplacementRefused:true,workConfirmedReplacementAtomic:true,purchaseMarkupDigest:digest(purchaseMatch[1]),purchaseUITraceDigest:digest(JSON.stringify(purchaseTrace)),purchaseUICommands:purchaseTrace.length,purchaseD3DomainParity:true,purchaseLinkedReplacementRefused:true,documentEditorRejectionAndWithdrawal:true,documentEditorApprovalAfterRemount:true,documentStaleVersionRefused:true,documentStaleMountedSourceRefused:true,combinedMaintenancePurchasingReportWork:true,invoiceSpecificReadOnlyRoundTrip:true,manualImportTrailRefused:true,invoiceReceiptStaleLinkRefused:true,combinedVerifiedCurrent:1,intakeTextAndUBL:true,intakeAbsentSourceRefused:true,intakeStageAndReceiptRoundTrip:true,intakeDuplicateNoWrite:true,intakeLateStageRevoked:true,batchLinkedReplacementRefused:true,batchConfirmedStageAndDuplicate:true,batchStaleSourceRefused:true,malformedSourceRejectedWithoutWrite:true,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
+  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,reportMarkupDigest:digest(reportMatch[1]),reportReadOnlyPilot:true,reportD3CheckpointParity:true,reportStaleHandoffRefused:true,workMarkupDigest:digest(workMatch[1]),workFixtureCheckpointPilot:true,workNativeRecordAndReviewParity:true,workStaleReplacementRefused:true,workConfirmedReplacementAtomic:true,purchaseMarkupDigest:digest(purchaseMatch[1]),purchaseUITraceDigest:digest(JSON.stringify(purchaseTrace)),purchaseUICommands:purchaseTrace.length,purchaseD3DomainParity:true,purchaseLinkedReplacementRefused:true,documentEditorRejectionAndWithdrawal:true,documentEditorApprovalAfterRemount:true,documentStaleVersionRefused:true,documentStaleMountedSourceRefused:true,combinedMaintenancePurchasingReportWork:true,invoiceSpecificReadOnlyRoundTrip:true,manualImportTrailRefused:true,invoiceReceiptStaleLinkRefused:true,combinedVerifiedCurrent:1,intakeTextAndUBL:true,intakeAbsentSourceRefused:true,intakeStageAndReceiptRoundTrip:true,intakeDuplicateNoWrite:true,intakeLateStageRevoked:true,batchLinkedReplacementRefused:true,batchConfirmedStageAndDuplicate:true,batchStaleSourceRefused:true,malformedSourceRejectedWithoutWrite:true,executiveAbsentPartialCompleteParity:true,executiveExplicitCapture:true,executiveStaleCaptureRefused:true,executiveLateCaptureRevoked:true,executiveScopedResetParity:true,executiveTabIsolation:true,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
   console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'hall-native-trace.json'),JSON.stringify({monitor:oracle.monitor,release:hallTrace},null,2));}
   await ctx.close();
  }finally{await browser?.close();server.kill();}

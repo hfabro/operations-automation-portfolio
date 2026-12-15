@@ -2,7 +2,7 @@
 // No network, persistent state, records in history or document-wide link interception.
 export function mountFactoryHost({root, routes, createSession}) {
   const doc=root.ownerDocument, win=doc.defaultView, base=win.location.pathname;
-  const allowed=new Set(['overview','ladder','stock','hall','machine','report','work','purchasing','inbox','batch']);
+  const allowed=new Set(['overview','ladder','stock','hall','machine','report','work','purchasing','inbox','batch','executive']);
   const definitions=new Map(Object.entries(routes));
   if(!definitions.has('overview')||[...definitions].some(([id,r])=>!allowed.has(id)||!r.template?.content||
     new URL(r.nativeURL,win.location.href).origin!==win.location.origin))throw Error('Invalid factory route map.');
