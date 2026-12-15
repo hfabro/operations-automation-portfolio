@@ -88,7 +88,10 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  const reportCanonical=read(path.join(root,'business-intelligence/business-report.html')),reportMatch=reportCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
  assert.ok(reportMatch,'Canonical report main');const reportMarker='<!-- CANONICAL_REPORT_MAIN -->';assert.equal(shell.split(reportMarker).length,2);
  const reportMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+reportMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'business-intelligence/business-report.html');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
- const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup);
+ const workCanonical=read(path.join(root,'business-intelligence/work-execution.html')),workMatch=workCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
+ assert.ok(workMatch,'Canonical work main');const workMarker='<!-- CANONICAL_WORK_MAIN -->';assert.equal(shell.split(workMarker).length,2);
+ const workMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+workMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'business-intelligence/work-execution.html');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
+ const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup);
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
@@ -327,6 +330,55 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await reportPage.locator('[data-measure="openCommitment"]').click();assert.equal(await reportPage.locator('#report-lineage').innerText(),'');
   await reportPage.getByRole('link',{name:'Return to factory overview'}).click();await heading(reportPage,overview);await checkFocus(reportPage,'[data-factory-route="report"]');await reportPage.goBack();await reportPage.locator('#report-current').waitFor();await assertReport(expectedReport,totals);
   assert.equal(await reportPage.evaluate(()=>window.cf02Lifecycle.writes()),countReport);await clean(reportPage);await reportPage.close();
+  // Work subgate: purchasing checkpoints are explicit fixtures until purchasing UI admission.
+  const Work=nativeRule('work-rules'),Context=nativeRule('work-context'),WorkExample=nativeRule('work-scenarios');
+  const workPage=await ctx.newPage();await measured(workPage);await workPage.goto(host);await wait(workPage);
+  const startWork={...oracle.lakeside[1].raw,ladder:native.at(-1).raw,stock:stockNative.at(-1).raw};
+  for(const [id,raw]of Object.entries(startWork))if(raw!==null)await workPage.evaluate(({id,raw})=>window.cf02Lifecycle.seed(id,raw),{id,raw});
+  await workPage.getByRole('link',{name:'Record and verify Lakeside work'}).click();await workPage.locator('#work-gates .work-gate').first().waitFor();
+  const workCount=()=>workPage.evaluate(()=>window.cf02Lifecycle.writes());
+  const expectWork=async expected=>assert.deepEqual(await snap(workPage),expected);
+  await expectWork(startWork);assert.equal(await workPage.locator('#record-work').isDisabled(),true);
+  assert.equal(await workPage.locator('#accept-work').isDisabled(),true);
+  const readyWork={...startWork,purchasing:oracle.lakeside.at(-1).raw.purchasing,maintenance:oracle.lakeside.at(-1).raw.maintenance};
+  await workPage.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),readyWork.purchasing);
+  const beforeReplacement=await workCount();
+  workPage.once('dialog',d=>d.accept());await workPage.locator('#load-work-example').click();
+  assert.match(await workPage.locator('#work-status').innerText(),/Stale memory source/);await expectWork(readyWork);assert.equal(await workCount(),beforeReplacement);
+  await workPage.locator('#refresh-work-context').click();
+  assert.equal(await workPage.locator('#record-work').isDisabled(),false);
+  const original=JSON.parse(oracle.work.recorded).commands[0],verification=JSON.parse(oracle.work.verified).commands.at(-1);
+  await workPage.locator('#work-reference').fill(original.payload.completionReference);
+  await workPage.locator('#work-performed-at').fill(original.payload.performedAt);
+  await workPage.locator('#work-note').fill(original.payload.note);
+  workPage.once('dialog',d=>d.dismiss());await workPage.locator('#record-work').click();await expectWork(readyWork);assert.equal(await workCount(),beforeReplacement);
+  // UI uses its own native command identity; all payload, resulting record and ordering are checked.
+  const uiExecution={...original,id:'WORK-EXECUTE-1'};
+  const recorded=Work.dispatch(Work.create(),uiExecution),recordedRaw=Work.serialize(recorded);
+  workPage.once('dialog',d=>d.accept());await workPage.locator('#record-work').click();await expectWork({...readyWork,work:recordedRaw});
+  assert.equal(await workCount(),beforeReplacement+1);
+  assert.deepEqual(recorded.work,Work.restore(oracle.work.recorded).work);
+  assert.match(await workPage.locator('#work-gates').innerText(),/Awaiting independent verification/);
+  assert.equal(await workPage.locator('#accept-work').isDisabled(),true);
+  await workPage.selectOption('#work-role','Maintenance verifier');await workPage.locator('#work-review-reason').fill(verification.payload.reason);
+  workPage.once('dialog',d=>d.dismiss());await workPage.locator('#accept-work').click();await expectWork({...readyWork,work:recordedRaw});
+  const uiVerification={...verification,id:'WORK-VERIFY-2'},verified=Work.dispatch(recorded,uiVerification),verifiedRaw=Work.serialize(verified);
+  workPage.once('dialog',d=>d.accept());await workPage.locator('#accept-work').click();const verifiedSources={...readyWork,work:verifiedRaw};await expectWork(verifiedSources);
+  assert.equal(await workCount(),beforeReplacement+2);assert.deepEqual(verified.reviews,Work.restore(oracle.work.verified).reviews);
+  assert.deepEqual(Context.inspect(verified,{maintenance:Machine.restore(readyWork.maintenance),purchasing:Journey.restore(readyWork.purchasing)}).verified,{current:1,retained:0,unavailable:0});
+  assert.match(await workPage.locator('#work-gates').innerText(),/Verified complete in simulation/);
+  assert.equal(await workPage.locator('#accept-work').isDisabled(),true);assert.equal(await workPage.locator('#record-work').isDisabled(),true);
+  await workPage.getByRole('link',{name:'Return to factory overview'}).click();await heading(workPage,overview);await checkFocus(workPage,'[data-factory-route="work"]');
+  await workPage.goBack();await workPage.locator('#work-gates .work-gate').first().waitFor();await expectWork(verifiedSources);
+  assert.match(await workPage.locator('#work-gates').innerText(),/Verified complete in simulation/);
+  const beforeExample=await workCount();
+  workPage.once('dialog',d=>d.dismiss());await workPage.locator('#load-work-example').click();await expectWork(verifiedSources);assert.equal(await workCount(),beforeExample);
+  const example=WorkExample.ready(),emptyWork=Work.serialize(Work.create()),exampleSources={...verifiedSources,maintenance:Machine.serialize(example.maintenance),purchasing:Journey.serialize(example.journey),work:emptyWork};
+  workPage.once('dialog',d=>d.accept());await workPage.locator('#load-work-example').click();await expectWork(exampleSources);
+  assert.equal(await workCount(),beforeExample+Object.keys(exampleSources).filter(id=>exampleSources[id]!==verifiedSources[id]).length);
+  assert.match(await workPage.locator('#work-material-context').innerText(),/1 \/ 1/);assert.match(await workPage.locator('#work-gates').innerText(),/No completion recorded/);
+  const exampleCount=await workCount();workPage.once('dialog',d=>d.accept());await workPage.locator('#load-work-example').click();await expectWork(exampleSources);assert.equal(await workCount(),exampleCount);
+  await clean(workPage);await workPage.reload();await wait(workPage);await workPage.locator('#work-gates .work-gate').first().waitFor();await expectWork(oracle.empty);await clean(workPage);await workPage.close();
   assert.ok(events.some(e=>e.type==='popstate'&&e.trusted),'Real popstate observed');
   assert.ok(events.some(e=>e.type==='pagehide'&&!e.trusted&&e.persisted)&&events.some(e=>e.type==='pageshow'&&!e.trusted&&e.persisted),'Synthetic branch recorded separately');
   assert.equal(p.frames().length,1);assert.equal(tab.frames().length,1);
@@ -334,7 +386,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   // Native no-script entry remains navigable. The unchanged E3a suite covers direct persisted behavior.
   const nojs=await browser.newContext({javaScriptEnabled:false});const direct=await nojs.newPage();await direct.goto(base+'enterprise/ladder/');
   assert.equal(await direct.locator('#ladder-startup').isVisible(),true);assert.equal(await direct.getByRole('link',{name:back,exact:true}).getAttribute('href'),'../../enterprise/#sites');await nojs.close();
-  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,reportMarkupDigest:digest(reportMatch[1]),reportReadOnlyPilot:true,reportD3CheckpointParity:true,reportStaleHandoffRefused:true,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
+  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,reportMarkupDigest:digest(reportMatch[1]),reportReadOnlyPilot:true,reportD3CheckpointParity:true,reportStaleHandoffRefused:true,workMarkupDigest:digest(workMatch[1]),workFixtureCheckpointPilot:true,workNativeRecordAndReviewParity:true,workStaleReplacementRefused:true,workConfirmedReplacementAtomic:true,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
   console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'hall-native-trace.json'),JSON.stringify({monitor:oracle.monitor,release:hallTrace},null,2));}
   await ctx.close();
  }finally{await browser?.close();server.kill();}

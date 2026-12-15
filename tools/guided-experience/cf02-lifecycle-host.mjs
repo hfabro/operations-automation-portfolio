@@ -5,6 +5,7 @@ import {mountStock} from '../../enterprise/replenishment/stock-controller.js';
 import {mountHall} from '../../business-intelligence/aster-hall-controller.js';
 import {mountMachine} from '../../business-intelligence/machine-intelligence-controller.js';
 import {mountReport} from '../../business-intelligence/business-report-controller.js';
+import {mountWork} from '../../business-intelligence/work-execution-controller.js';
 import * as Ladder from '../../enterprise/ladder/ladder-case.js';
 import * as Stock from '../../enterprise/replenishment/stock-case.js';
 import {sources} from '../../enterprise/executive/evidence.js';
@@ -33,7 +34,9 @@ mountFactoryHost({root,createSession,routes:{
  machine:{template:template('machine'),nativeURL:url('../../business-intelligence/machine-intelligence.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.maintenance,
    mount(element,context){lastContext=context;return mountMachine(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
  report:{template:template('report'),nativeURL:url('../../business-intelligence/business-report.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
-   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:'?source=current',openWorkflow(){throw Error('Purchasing handoff is not admitted in this reporting subgate.');}});}}
+   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:'?source=current',openWorkflow(){throw Error('Purchasing handoff is not admitted in this reporting subgate.');}});}},
+ work:{template:template('work'),nativeURL:url('../../business-intelligence/work-execution.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.work,
+   mount(element,context){lastContext=context;return mountWork(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}}
 }});
 function use(fn){const lease=current.open();try{return fn(lease);}finally{lease.close();}}
 globalThis.cf02Lifecycle=Object.freeze({
