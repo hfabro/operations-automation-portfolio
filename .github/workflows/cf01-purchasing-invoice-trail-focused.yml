@@ -1,0 +1,68 @@
+name: CF-01 purchasing and invoice trail focused generation and checks
+on:
+  push:
+    branches: [qa/cf01-purchasing-invoice-trail-focused]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3876a4bb4c8682f32b4a5838565a0cd400239a68
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check source identity and generate exact projection
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "3876a4bb4c8682f32b4a5838565a0cd400239a68"
+          test "$(git rev-parse HEAD^{tree})" = "9d43aef61fef05d185f82e04436ffb63f8004e58"
+          test "$(git rev-parse HEAD^)" = "1ab96b0333b8a2f4997e0e99878e94ecefd5ea57"
+          git diff HEAD^ HEAD --check
+          node tools/build-bi-pages.mjs
+          node tools/build-bi-pages.mjs --check
+          git diff --check
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' business-intelligence/connected-journey.html business-intelligence/connected-journey.js business-intelligence/connected-documents.js business-intelligence/invoice-trail.js tools/bi-public-manifest.json | sort)"
+          sha256sum business-intelligence/connected-journey.html business-intelligence/connected-journey.js business-intelligence/connected-documents.js business-intelligence/invoice-trail.js tools/bi-public-manifest.json
+          # Emit exact public generator outputs in bounded lines for the connector-only worker.
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['business-intelligence/connected-journey.html','business-intelligence/connected-journey.js','business-intelligence/connected-documents.js','business-intelligence/invoice-trail.js','tools/bi-public-manifest.json']){const b=readFileSync(p).toString('base64'); for(let i=0;i<b.length;i+=2048)console.log('CF01_GENERATED '+p+' '+(i/2048)+' '+b.slice(i,i+2048)); console.log('CF01_GENERATED_END '+p+' '+Math.ceil(b.length/2048));}"
+      - name: Site, build and native invoice trail checks
+        run: |
+          node tools/validate-site.mjs
+          node tools/test-bi-page-build.mjs
+          node tools/test-bi-invoice-trail.cjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Purchasing and invoice-trail browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-bi-invoice-trail-browser.mjs
+          node tools/test-bi-purchasing-recovery.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-purchasing-invoice-trail-focused
+          path: |
+            business-intelligence/connected-journey.html
+            business-intelligence/connected-journey.js
+            tools/bi-public-manifest.json
+            business-intelligence/connected-documents.js
+            business-intelligence/invoice-trail.js
+            tmp/bi-invoice-trail/chromium/report.json
+            tmp/bi-purchasing-recovery/chromium/report.json
+          retention-days: 7
+          if-no-files-found: warn
