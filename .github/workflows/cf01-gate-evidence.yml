@@ -1,0 +1,68 @@
+name: CF01 frozen gate evidence
+on:
+  push:
+    branches: [qa/cf01-gate-evidence]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+      CF01_EVIDENCE_OUTPUT: ${{ runner.temp }}/cf01-gate-evidence
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a66258f2248375021ebc3ad74c9392580bada6f7
+          path: frozen
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify frozen source and isolated audit paths
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/audit"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/frozen"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git -C frozen rev-parse HEAD)" = "a66258f2248375021ebc3ad74c9392580bada6f7"
+          test "$(git -C frozen rev-parse HEAD^{tree})" = "01962abbdec241fc6dcd7a88924f0953f4944cbc"
+          test "$(git -C audit rev-parse HEAD^)" = "a66258f2248375021ebc3ad74c9392580bada6f7"
+          git -C audit diff HEAD^ HEAD --check
+          test "$(git -C audit diff HEAD^ HEAD --name-only | wc -l)" = 3
+          mkdir -p "$CF01_EVIDENCE_OUTPUT"
+          node --check audit/tools/guided-experience/cf01-gate-capture.cjs
+          node --check audit/tools/guided-experience/cf01-gate-index.cjs
+      - name: Prepare pinned tools
+        id: prepare
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Index exact-scope evidence and run uncovered shared journeys
+        working-directory: frozen
+        run: node ../audit/tools/guided-experience/cf01-gate-index.cjs
+      - name: Capture frozen public routes and focus states
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: frozen
+        run: node ../audit/tools/guided-experience/cf01-gate-capture.cjs
+      - name: Verify application remains frozen
+        if: always()
+        working-directory: frozen
+        run: git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-gate-evidence
+          path: ${{ runner.temp }}/cf01-gate-evidence/
+          retention-days: 7
+          if-no-files-found: error
