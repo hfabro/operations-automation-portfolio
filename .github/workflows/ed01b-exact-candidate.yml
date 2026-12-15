@@ -17,8 +17,6 @@ jobs:
       options: --init
     env:
       HOME: /root
-      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -35,6 +33,9 @@ jobs:
           test "$(sha256sum work/industrial-facility/scene.bundle.js | cut -d' ' -f1)" = "20a0ccf389744f50340cd2f0c611aa4101151e6545b2bd54a6612cf389343ed1"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Native immersive suite
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: node tools/immersive/verify.cjs
       - name: Preserve scoped captures
         if: always()
