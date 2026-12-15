@@ -254,14 +254,14 @@
     {
       "source": "tools/bi-prototype/preview/data-and-methods.html",
       "output": "business-intelligence/data-and-methods.html",
-      "sourceSha256": "a75f5096a6f59c957c0aac69f693c17d472aef25dfc9d911b2c09ccec3c654a6",
-      "sha256": "1c348905a4508ea1492f11f41f1e8f85521c6e57aaf5a18818d415488353f262"
+      "sourceSha256": "2e284b2f20e0c0594fac49fc87f8af75cf3e9d5f2f0fb4e282da58b3ce43b261",
+      "sha256": "d3af363f5631c16a4d8789a075e840d155a41dced57f1d65e9d5c7e488893327"
     },
     {
       "source": "tools/bi-prototype/preview/data-and-methods.js",
       "output": "business-intelligence/data-and-methods.js",
-      "sourceSha256": "a25febf0686c03b35af907cc5dd5ee5662e85e6128931dcf4b9ed9ea4686e7f3",
-      "sha256": "a25febf0686c03b35af907cc5dd5ee5662e85e6128931dcf4b9ed9ea4686e7f3"
+      "sourceSha256": "7c451d703ad0d87a7259d530aff7b08ef07373b230d2a9f00d5cb36c907d5d76",
+      "sha256": "7c451d703ad0d87a7259d530aff7b08ef07373b230d2a9f00d5cb36c907d5d76"
     },
     {
       "source": "tools/bi-prototype/THIRD-PARTY-DATA.md",
