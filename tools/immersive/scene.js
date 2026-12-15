@@ -123,6 +123,11 @@ function makeFactory(scene, model) {
     const [w,h,d] = asset.size;
     const B = (m,x,y,z,sx,sy,sz) => box(m,x*w,y*h,z*d,sx*w,sy*h,sz*d);
     const D = (m,x,y,z,diam,ht) => drum(m,x*w,y*h,z*d,diam*Math.min(w,d),ht*h);
+    // Illustrative equipment surface details only, bounded by the admitted envelope.
+    const detail = (m,x,y,z,sx,sy,sz) => {
+      if(Math.abs(x)+sx/2>.500001 || Math.abs(z)+sz/2>.500001 || y-sy/2<-.000001 || y+sy/2>1.000001) throw Error('Illustrative detail outside asset envelope');
+      B(m,x,y,z,sx,sy,sz);
+    };
     const base = () => B('iron',0,.065,0,.96,.13,.96);
     const control = (x,z,y=.66) => {
       B('iron',x,y,z,.14,.25,.09);
@@ -162,6 +167,21 @@ function makeFactory(scene, model) {
         control(.355,.43,.65);
         for(let y=.24;y<.51;y+=.06)B('vents',.34,y,.492,.12,.022,.012);
         D('green',.39,.948,-.27,.045,.08);
+        // Layered panel seams, trim, handles and nonfunctional hardware marks.
+        for(const z of [-.225,.205]){
+          detail('seam',-.477,.48,z,.008,.60,.35);
+          detail('panel',-.482,.48,z,.009,.574,.325);
+          detail('frame',-.489,.52,z+.119,.014,.105,.014);
+          for(const yy of [.215,.745])for(const zz of [-.145,.145])
+            detail('steel',-.490,yy,z+zz,.008,.012,.012);
+        }
+        for(const x of [-.435,.435])detail('steel',x,.898,0,.025,.009,.89);
+        detail('frame',0,.898,-.438,.88,.009,.021);
+        detail('steel',-.13,.187,.456,.62,.018,.010);
+        detail('iron',-.432,.48,.465,.018,.24,.018);
+        detail('steel',-.432,.48,.480,.015,.15,.018);
+        detail('white',.345,.765,.487,.106,.025,.008);
+        for(const yy of [.24,.72])detail('steel',.444,yy,.489,.012,.012,.009);
         break;
       case 'seam-weld':
         base();
@@ -224,6 +244,20 @@ function makeFactory(scene, model) {
         D('steel',.335,.51,-.10,.29,.84);
         D('yellow',.335,.95,-.10,.12,.045);
         control(.17,.38,.60);
+        for(const z of [-.24,.17]){
+          detail('frame',-.463,.432,z,.009,.57,.32);
+          detail('teal',-.469,.432,z,.008,.544,.296);
+          detail('iron',-.476,.50,z+.107,.012,.095,.018);
+          for(const yy of [.19,.67])for(const zz of [-.13,.13])
+            detail('steel',-.476,yy,z+zz,.009,.015,.013);
+        }
+        for(const x of [-.405,.105])detail('frame',x,.463,.379,.023,.515,.015);
+        for(const yy of [.205,.721])detail('steel',-.15,yy,.379,.51,.022,.013);
+        detail('frame',-.15,.463,.381,.018,.49,.014);
+        detail('white',-.28,.745,.365,.14,.025,.01);
+        detail('iron',.335,.11,-.10,.22,.11,.31);
+        D('iron',.335,.26,-.10,.30,.026);
+        D('iron',.335,.76,-.10,.30,.026);
         break;
       case 'switchgear':
         base();

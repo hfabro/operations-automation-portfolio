@@ -93,7 +93,7 @@ function restoreView() {
 }
 function loadSceneModule() {
   if (sceneModule) return sceneModule;
-  const url = new URL('./scene.bundle.js?v=20261214.3dfirst', import.meta.url);
+  const url = new URL('./scene.bundle.js?v=20261215.ed01b', import.meta.url);
   if (failedImports) url.searchParams.set('retry', String(failedImports));
   sceneModule = import(url.href).catch(error => {
     sceneModule = undefined;
