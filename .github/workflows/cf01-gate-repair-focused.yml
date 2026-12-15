@@ -1,0 +1,92 @@
+name: CF01 D2f focused repair validation
+on:
+  push:
+    branches: [qa/cf01-gate-repair-focused]
+permissions:
+  contents: read
+jobs:
+  focused:
+    name: Focused (${{ matrix.kind }} / ${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: static
+            engine: chromium
+          - kind: guard
+            engine: chromium
+          - kind: guard
+            engine: firefox
+          - kind: guard
+            engine: webkit
+          - kind: prototype
+            engine: chromium
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      PYTHON_COMMAND: python3
+      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+      CF01_GUARD_OUTPUT: ${{ runner.temp }}/cf01-guard
+    steps:
+      - name: Check out exact repair source at normal Actions workspace
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e60731b6c812563e4ae4ed11042d4d22225d0f21
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify repository identity and exact candidate
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          root="$(pwd -P)"
+          test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = e60731b6c812563e4ae4ed11042d4d22225d0f21
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = b256afbd4b2684b5dcaeff067b80a06a8723e3c0
+          git -c safe.directory="$root" diff --check 21b6a46efa314f6ed75f20d5226c10c8d9c4fa90 HEAD
+          test "$(git -c safe.directory="$root" diff --name-only 21b6a46efa314f6ed75f20d5226c10c8d9c4fa90 HEAD | wc -l)" = 8
+      - name: Static compatibility and site validation
+        if: matrix.kind == 'static'
+        run: |
+          node --test tools/delivery-engineering/compatibility-gate.test.cjs
+          node tools/validate-site.mjs
+      - name: Prepare pinned auditors
+        if: matrix.kind != 'static'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.PLAYWRIGHT_MODULE,p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing')"
+          python3 --version
+      - name: Run route matrix at actual checkout root
+        if: matrix.kind == 'guard'
+        run: |
+          node tools/guided-experience/cf01-route-matrix.cjs
+          node -e "const a=require('node:assert/strict'),r=require(process.env.CF01_GUARD_OUTPUT+'/route-matrix.json');a.equal(new Set(r.routes.map(x=>x.page)).size,58);a.equal(r.routes.length,165);a.equal(r.positive.kinds.length,14);a.deepEqual(r.faults,[]);a.ok(r.routes.every(x=>!x.findings.length))"
+      - name: Run existing complete prototype harness
+        if: matrix.kind == 'prototype'
+        run: node tools/bi-prototype/tools/run_checks.cjs
+      - name: Verify source files were not altered
+        if: always()
+        run: |
+          root="$(pwd -P)"
+          git -c safe.directory="$root" diff --exit-code -- tools/delivery-engineering/compatibility-gate.test.cjs tools/guided-experience/cf01-route-matrix.cjs tools/bi-prototype/tools
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() && matrix.kind == 'guard' }}
+        with:
+          name: cf01-repair-guard-${{ matrix.engine }}
+          path: ${{ runner.temp }}/cf01-guard/route-matrix.json
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() && matrix.kind == 'prototype' }}
+        with:
+          name: cf01-repair-prototype-reports
+          path: |
+            tools/bi-prototype/evidence/suite-summary.json
+            tools/bi-prototype/evidence/*-browser-validation.json
+          retention-days: 7
+          if-no-files-found: warn
