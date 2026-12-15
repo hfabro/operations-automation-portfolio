@@ -1,0 +1,53 @@
+name: ED-01B isolated deployed detail acceptance
+on:
+  push:
+    branches: [qa/ed01b-live-62d2106]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  scenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 62d2106c09e659c19fe16cc83d7dade89ad96b52
+          path: release
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact release and pinned tooling
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/release"
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          test "$(git -C release rev-parse HEAD)" = "62d2106c09e659c19fe16cc83d7dade89ad96b52"
+          test "$(git -C release rev-parse HEAD^{tree})" = "f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e"
+          test "$(git -C release rev-parse HEAD^1)" = "091f88a94b12cc3e88344c84dc727f84c546dfce"
+          test "$(git -C release rev-parse HEAD^2)" = "927b9a3bb57284c2486d7093b6764dc7009b00bd"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify public bytes and automatic 3D
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          REVIEW_OUTPUT: ${{ runner.temp }}/ed01b-live
+        run: node audit/tools/immersive/ed01b-live-audit.cjs release
+      - name: Retain actual captures and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ed01b-live-62d2106
+          path: ${{ runner.temp }}/ed01b-live/
+          retention-days: 7
+          if-no-files-found: warn
