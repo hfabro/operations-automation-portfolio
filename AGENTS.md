@@ -44,6 +44,8 @@ Prepare a draft PR with exact-revision evidence. Distinguish source inspection, 
 
 ## ChatGPT and Codex handoffs
 
+**Connected factory owner direction:** Codex is the engineering director; ChatGPT is the delegated execution worker. Follow [director protocol](tools/guided-experience/CODEX-DIRECTION.md) and [work queue](tools/guided-experience/WORK-QUEUE.md). This overrides the role split below for this initiative only. Codex directs architecture, priority, work packages and acceptance; ChatGPT implements bounded assignments and reports evidence through GitHub. Neither agent can authorize production publication or weaken owner safeguards. The existing admitted work may proceed until Codex records its first direction.
+
 ChatGPT leads research, architecture, requirements, design direction, repository audits, risk assessment, documentation, branch preparation, independent assurance and release-readiness review. Codex leads implementation, browser rendering, visual refinement, functional and responsive testing, runtime diagnostics, defect resolution and candidate preparation.
 
 Use GitHub contracts, commits and concise state records for shared context. Verify current refs and state on arrival. Assume each environment has access only to repository-backed context. Reuse finished analysis and checks. Continue in the current environment while implementation and testing are in scope. Recommend a ChatGPT handoff when research, architecture, requirements, independent review or release assurance materially improves quality or conserves Codex usage.
