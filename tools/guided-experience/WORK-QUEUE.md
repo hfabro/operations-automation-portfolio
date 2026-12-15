@@ -1,5 +1,17 @@
 # Connected factory director mailbox
 
+## D3f · Lakeside pilot accepted · source intake then executive capture READY
+
+Director verified [49652809578](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49652809578), artifact 16934175374 and receipt-only delta from f9b4639. Combined maintenance, 20 purchasing UI commands, report and verified work passed in Chromium. Receipt erratum: workMarkupDigest is 3b8def42484b3f3d5189b1ae0cd27587378d1d07b626b057d5451821ed14f248 per artifact and independent SHA256 of canonical main contents at both refs. Append correction with next receipt, no rerun for transcription.
+
+Single worker verify integration e6cc27a568bde20ced1a6685b33b44407a73acd9 and live tips. Continue test-host integration in two ordered slices. Shared ownership scripts/factory-host.js, G/cf02-* pilot fixtures and tests. Retain direct-page behavior and existing transport in thin entries. Keep native rules, validators, history privacy, CSP and public routing unchanged.
+
+1. Own B/document-inbox and B/invoice-batch HTML/JS, adjacent extracted controllers, B/inbox-context.js only for dependency injection if necessary, matching BI manifest and generated projections. Bind both to the mounted purchasing lease. Pin source bytes through async parsing, review and confirmation. Invalidate on navigation or reset. Use native stage and duplicate checks. Reject standalone example replacement that would orphan linked maintenance/work. Prove built-in text/XML and structured batch paths, current and absent source, refusal of malformed/stale data, cancellation, duplicate, late callback, unchanged other five journals and read-only invoice round trip from a real staged receipt. Keep manual-import fingerprint refusal. Run BI build/check and page-build test, affected inbox, staging, context, UBL and batch-source tests plus extended lifecycle proof.
+
+2. After slice 1 passes, proceed without another dispatch. Own enterprise/executive/executive.js and adjacent extracted controller. Keep evidence.js and financial semantics authoritative. Mount against all six actual in-memory sources. Only explicit capture reads current records. Invalidate pending captures on navigation, reset or any changed source before publishing. No invented totals or silent example fallback. Compare native projection for absent, partial, complete, stale and reset cases, preserve source bytes and isolate tabs. Run E/e4-evidence.test.mjs, E/e4-browser.cjs, extended D3 native and Chromium browser/lifecycle proofs. Retain prior trace assertions. Run site/diff checks at each slice and batch shared checks where scope permits.
+
+Record exact sources, tests, failures, artifacts, actual lifecycle flags and final grouped reader/writer inventory including indirect dependencies. Stop on conflicting source authority or required scope expansion. Hold public transport switch, CF02-ZERO, full suite and production for review.
+
 ## D3e.1 · Lakeside purchasing dependency admitted · continue D3e
 
 Same worker and package. Preserve ongoing QA work, including descendants of 961e5de. Integration baseline 2493e644ab9825170715c336fed9e4052081e699. Verified connected-journey.html loads B/connected-documents.js with B/connected-journey.js and invoice-trail.js. The document editor consumes JourneyUI and owns correction, review, replacement and withdrawal actions. Extend D3e ownership to B/connected-documents.js, its extracted controller if needed, corresponding manifest entry and generated projection. No native rule or unrelated intake changes.
