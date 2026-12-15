@@ -413,7 +413,7 @@
       "controls": [
         "Explicit scope and roles",
         "Native purchasing and invoice controls",
-        "Command replay, reconciliation and scoped recovery"
+        "Command replay, reconciliation, read-only report and explicit scoped reset"
       ]
     },
     {
@@ -764,7 +764,7 @@
       "dependencies": [],
       "controls": [
         "Exact simulated QR route; direct item or atomic eligible storefront batch; duplicate and threshold validation",
-        "Bounded confirmed transfers, partial fulfillment, consumption and committed evidence export"
+        "Bounded confirmed transfers, partial fulfillment, consumption and read-only committed evidence"
       ]
     },
     {
