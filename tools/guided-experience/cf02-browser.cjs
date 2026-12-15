@@ -23,7 +23,8 @@ function monitor(keys){
  // Original methods read sentinels only on explicit harness request, never as an application action.
  Object.defineProperty(window,'__cf02Audit',{value:Object.freeze({inspect:()=>({events:[...events],instrumented:[...instrumented],sentinels:Object.fromEntries(Object.entries(stores).map(([id,storage])=>[id,Object.fromEntries(keys.map(key=>[key,get.call(storage,key)]))]))})})});
 }
-(async()=>{
+module.exports={monitor};
+if(require.main===module)(async()=>{
  const expected=await exercise(),{registry}=await import('./cf02-proof-host.mjs');
  assert.equal(digest(expected),'94b9c76a5cbe0737cfed813ff17fdbe982be2c4a3983d47c40cde63b11ecc4c0','D3 native trace unchanged');
  const seeds=Object.fromEntries(registry.map(({id,key})=>[key,id==='ladder'?expected.distinct.ladder:id==='stock'?expected.distinct.stock:id==='ca01'?expected.monitor.raw:expected.work.sources[id]]));
