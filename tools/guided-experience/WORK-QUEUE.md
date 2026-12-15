@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D3e.1 · Lakeside purchasing dependency admitted · continue D3e
+
+Same worker and package. Preserve ongoing QA work, including descendants of 961e5de. Integration baseline 2493e644ab9825170715c336fed9e4052081e699. Verified connected-journey.html loads B/connected-documents.js with B/connected-journey.js and invoice-trail.js. The document editor consumes JourneyUI and owns correction, review, replacement and withdrawal actions. Extend D3e ownership to B/connected-documents.js, its extracted controller if needed, corresponding manifest entry and generated projection. No native rule or unrelated intake changes.
+
+Mount the editor and invoice trail against the same explicitly injected purchasing controller and active lease. Scope selectors, callbacks and render subscriptions to the current root. Detach all on exit. No stale global JourneyUI in the pilot. Keep direct behavior and native roles, version checks, history and confirmation intact. Prevent replacing purchasing alone from orphaning other Lakeside sources. On conflict refuse without mutation and report the native dependency.
+
+Run existing tools/bi-prototype/tools/test_document_browser.cjs via the prototype harness alongside D3e affected checks. Prove proposal, independent approval or rejection, withdrawal cancellation, stale version refusal, remount without duplicate actions and unchanged unrelated journals. Reuse prior focused evidence where inputs match, including [report checkpoint](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49641313979). No package restart. Submit combined integration receipt under D3e and this addendum. Wider wiring remains held.
+
 ## D3e · CF02-RUNTIME Hall pilot accepted · Lakeside coupled pilot READY
 
 Director verified [49623257347](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49623257347), artifact 16918513388 and receipt-only delta from d4ae55c. Recomputed native, ladder, stock and Hall release-array digests. Separate monitor and eleven released actions, 48000 cents paid, one verified case, scoped reset and zero measured persistence events in the Chromium pilot. Real BFCache and public migration remain open.
