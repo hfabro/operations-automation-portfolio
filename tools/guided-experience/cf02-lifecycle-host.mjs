@@ -18,6 +18,7 @@ import {mountExecutive} from '../../enterprise/executive/executive-controller.js
 import {mountManagement} from '../../business-intelligence/management-overview-controller.js';
 import {mountFinance} from '../../business-intelligence/finance-resolution-controller.js';
 import {mountMethods} from '../../business-intelligence/data-and-methods-controller.js';
+import {mountShowcase} from '../../business-intelligence/showcase-controller.js';
 const g=globalThis,J=g.Journey,M=g.Machines,W=g.WorkExecution,S=g.AsterHallService;
 const stock=Stock.createStockCase(g.AsterStockPolicy,J,g.BusinessReport);
 const apis={purchasing:J,maintenance:M,work:W,ca01:S,ladder:Ladder.journal,stock:stock.journal};
@@ -88,6 +89,13 @@ mountFactoryHost({root,createSession,routes:{
    });}},
  methods:{template:template('methods'),nativeURL:url('../../business-intelligence/data-and-methods.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
    mount(element,context){lastContext=context;return mountMethods(element,{native:g,read:key=>context.lease.read(key),assertSnapshot:expected=>context.lease.batch(expected,{}),entrySearch:takeEntry('methods')});}},
+ showcase:{template:template('showcase'),nativeURL:url('../../business-intelligence/index.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
+   mount(element,context){lastContext=context;return mountShowcase(element,{native:g,read:key=>context.lease.read(key),assertSnapshot:expected=>context.lease.batch(expected,{}),resolveLink:href=>url('../../business-intelligence/'+href),openLink(link){
+     const target=new URL(link.href),routes={'connected-journey.html':'purchasing','business-report.html':'report','machine-intelligence.html':'machine','work-execution.html':'work','management-overview.html':'management','document-inbox.html':'inbox','invoice-batch.html':'batch','finance-resolution.html':'finance','data-and-methods.html':'methods'};
+     const route=routes[target.pathname.split('/').at(-1)];
+     if(!route||target.origin!==location.origin||!target.pathname.startsWith(new URL(url('../../business-intelligence/')).pathname)||target.hash)return false;
+     context.lease.assertActive();navigateEntry(context,route,target.search);return true;
+   }});}},
  inbox:{template:template('inbox'),nativeURL:url('../../business-intelligence/document-inbox.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
    mount(element,context){
      lastContext=context;
