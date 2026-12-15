@@ -1,0 +1,50 @@
+name: CF-01 integrated enterprise regression checks
+on:
+  push:
+    branches: [qa/cf01-enterprise-integrated]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 87acd1d4797042988aad4f71b4241b23b35d2e28
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify integrated identity and exact committed projections
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "87acd1d4797042988aad4f71b4241b23b35d2e28"
+          test "$(git rev-parse HEAD^{tree})" = "d265c0096dde8ac30c363002b8c052d65b99a9c8"
+          test "$(git rev-parse HEAD^)" = "86eee716821e5d6df0ec5316a0b21673ab223ba7"
+          test "$(git rev-parse HEAD^^{tree})" = "d7ea27cb3b88e092fc86cc298e0c42c3efacafb2"
+          git diff HEAD^ HEAD --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          git diff --exit-code
+      - name: Site and integrated native model checks
+        run: |
+          node tools/validate-site.mjs
+          node --test tools/aster-enterprise/*.test.mjs tools/aster-enterprise/*.test.cjs tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/cf01-workplace.test.cjs tools/guided-experience/cf01-bi-intake.test.cjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Integrated enterprise entry and native connected journey
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/aster-enterprise/browser.mjs
