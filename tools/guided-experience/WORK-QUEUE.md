@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D2h · CF01 workplace scene version repair READY
+
+Verified #116 ordered parents and tree 93aa572a09d57ae234b5bc5c769bc4ce0dcc0016. [Run 49590808953](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49590808953) passed 11/12. Job 152707383650 stopped at frame-recovery-browser.cjs:83. The studio, editor and activated scene must share the entry version. No frame failure inferred beyond that assertion.
+
+Worker starts at verified integration 346c9a319ba3929f91038cc84394ff3f3f7bd43a. In work/workplace-planning/editor.js change only the lazy scene.bundle.js query from v=20261214.3dfirst to v=20261214.cf01, matching the unpublished studio entry and editor import. Keep shared spatial-default.js independently versioned. Preserve scene bytes, lazy loading, tests and workflows. Stop on ownership or source drift.
+
+Run git diff --check, node tools/validate-site.mjs and the unchanged frame-recovery-browser.cjs using the exact pinned responsive job setup on isolated QA. Exercise both modes through completion, including no scene request in Plan before activation, matching version, pending frame recovery, draw, pixel and idle assertions. Run any previously unreached workplace steps in that job. Record source, tree, one-line proof, run IDs and results in integration receipt. Hold for director verification before a new immutable draft. No rerun on #116, edits to prior drafts, CF02, merge or deployment.
+
 ## D2g · CF01-GATE replacement draft READY
 
 Director accepts split focused evidence for candidate preparation only. Three guard engines passed on e60731b (49587476202). Only the batch test changed through cdf629b (49588411404, static and five migrated suites passed) and cda9126 (49589017868, pinned batch checkout passed with textarea newline normalization and parsed equality). Integration adds only receipts to cda9126. Reviewed exact 45 plus one inventory and command-local checkout trust. No application changes since D2d.
