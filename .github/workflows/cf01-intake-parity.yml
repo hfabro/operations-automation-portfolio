@@ -1,0 +1,57 @@
+name: CF-01 intake parity checks
+on:
+  push:
+    branches: [qa/cf01-intake-parity]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4dddc14cb779a02783d148c504ebf91a402edd1c
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify integrated identity and exact committed projections
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "4dddc14cb779a02783d148c504ebf91a402edd1c"
+          test "$(git rev-parse HEAD^{tree})" = "dd80eddca902878fca9cbe99d6c238c6fb7f1540"
+          test "$(git rev-parse HEAD^)" = "c6db996c10147b454f571e93758efe051ee51bff"
+          test "$(git rev-parse HEAD^^{tree})" = "4cf8745adc4f0cb88f30c913f79119ef0f286a78"
+          git diff HEAD^ HEAD --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          git diff --exit-code
+      - name: Site and integrated native model checks
+        run: |
+          node tools/validate-site.mjs
+          node --test tools/guided-experience/cf01-bi-intake.test.cjs
+          node tools/test-bi-inbox.cjs
+          node tools/test-bi-inbox-context.cjs
+          node tools/test-bi-inbox-staging.cjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Full invoice intake browser parity
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-bi-inbox-browser.mjs
+          node tools/test-bi-inbox-context-browser.mjs
+          node tools/test-bi-inbox-staging-browser.mjs
+          node tools/test-bi-ubl-inbox.mjs
+          node tools/test-bi-batch-source.mjs
