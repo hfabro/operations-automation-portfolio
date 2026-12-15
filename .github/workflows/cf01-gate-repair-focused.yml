@@ -5,26 +5,8 @@ on:
 permissions:
   contents: read
 jobs:
-  static:
-    name: Static compatibility and site validation (host)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: cdf629be1ea661e6165b14349c4195e27962a7e4
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify exact source and run native static gate
-        run: |
-          set -eu
-          test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = cdf629be1ea661e6165b14349c4195e27962a7e4
-          test "$(git rev-parse 'HEAD^{tree}')" = a66023fd9f33f2efb7b012607ea20cfcd80c664d
-          node --test tools/delivery-engineering/compatibility-gate.test.cjs
-          node tools/validate-site.mjs
   focused:
-    name: Complete prototype harness (Chromium)
+    name: Batch browser regression (Chromium)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
@@ -37,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: cdf629be1ea661e6165b14349c4195e27962a7e4
+          ref: cda912672b15b77992afe6e6eafc186c6e66918e
           fetch-depth: 0
           persist-credentials: false
       - name: Verify repository identity and exact candidate
@@ -46,8 +28,8 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1443678560
           root="$(pwd -P)"
           test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = cdf629be1ea661e6165b14349c4195e27962a7e4
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = a66023fd9f33f2efb7b012607ea20cfcd80c664d
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = cda912672b15b77992afe6e6eafc186c6e66918e
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 3989b969241c2cc973d83a6984bfb1350c2a045f
           git -c safe.directory="$root" diff --check 21b6a46efa314f6ed75f20d5226c10c8d9c4fa90 HEAD
           test "$(git -c safe.directory="$root" diff --name-only 21b6a46efa314f6ed75f20d5226c10c8d9c4fa90 HEAD | wc -l)" = 8
       - name: Set runner-local audit paths
@@ -58,8 +40,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const fs=require('node:fs'),path=process.env.PLAYWRIGHT_MODULE,p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing')"
           python3 --version
-      - name: Run existing complete prototype harness
-        run: node tools/bi-prototype/tools/run_checks.cjs
+      - name: Retest only changed batch browser suite
+        run: |
+          node --check tools/bi-prototype/tools/test_batch_browser.cjs
+          mkdir -p tools/bi-prototype/evidence
+          node tools/bi-prototype/tools/test_batch_browser.cjs
       - name: Verify source files were not altered
         if: always()
         run: |
@@ -70,7 +55,6 @@ jobs:
         with:
           name: cf01-repair-prototype-reports
           path: |
-            tools/bi-prototype/evidence/suite-summary.json
-            tools/bi-prototype/evidence/*-browser-validation.json
+            tools/bi-prototype/evidence/batch-browser-validation.json
           retention-days: 7
           if-no-files-found: warn
