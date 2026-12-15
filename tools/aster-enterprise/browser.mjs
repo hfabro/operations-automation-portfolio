@@ -49,9 +49,14 @@ async function verifyReadOnlyEntry(browser) {
   await page.evaluate(({ids,values}) => ids.forEach((key, index) => sessionStorage.setItem(key, values[index])),
     {ids:keys,values:expected});
   await page.reload();
-  const [filename, document] = await outputFile(page, page.getByRole('link', {name:'Download the reference catalog (JSON)'}));
-  assert.equal(filename,'catalog-v1.json');
-  assert.deepEqual(document,catalog);
+  // The maintained reference projection remains available to the test harness,
+  // but is no longer offered as a visitor file-transfer action.
+  assert.equal(await page.getByRole('link', {name:'Download the reference catalog (JSON)'}).count(),0);
+  assert.equal(await page.locator('a[download],a[href$="catalog-v1.json"],input[type="file"]').count(),0);
+  assert.ok(await page.getByRole('link',{name:'Inspect source records and methods'}).isVisible());
+  const response = await page.request.get(enterprise+'catalog-v1.json');
+  assert.equal(response.status(),200);
+  assert.deepEqual(await response.json(),catalog);
   assert.deepEqual(await ledger(page),expected);
   assert.equal(await page.evaluate(() => localStorage.length),0);
   await page.getByRole('link', { name:'Review a completed example', exact:true }).tap();
