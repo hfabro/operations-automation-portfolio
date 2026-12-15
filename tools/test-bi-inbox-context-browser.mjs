@@ -1,3 +1,4 @@
+import {observeInbox,readEvidence,inspectSource,fixtureSample,envelope,noTransfers} from './guided-experience/cf01-inbox-observer.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -22,16 +23,8 @@ const existing = J.dispatch(base, {id: 'BASELINE-INVOICE', type: 'importDocument
 const saved = J.serialize(existing);
 const idle = page => page.waitForFunction(() => !document.getElementById('inbox-results').hidden && document.getElementById('inbox-results').getAttribute('aria-busy') === 'false');
 const capture = async page => {await page.locator('#inbox-capture').click(); await page.waitForFunction(() => !document.getElementById('inbox-captured').hidden);};
-async function upload(page, text = sample[0].content, name = 'supported.txt') {
-  if (!await page.locator('#inbox-files').isVisible()) await page.getByText('Try supported local text or XML files', {exact: true}).click();
-  await page.locator('#inbox-files').setInputFiles({name, mimeType: name.endsWith('.xml') ? 'application/xml' : 'text/plain', buffer: Buffer.from(text)});
-  await page.locator('#inbox-extract').click(); await idle(page);
-  await page.getByText('Try supported local text or XML files', {exact: true}).click();
-}
-async function evidence(page) {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#inbox-download').click()]);
-  return JSON.parse(await readFile(await download.path(), 'utf8'));
-}
+async function samplePreview(page,rows=null){if(rows){await fixtureSample(page,rows,'current');}else{await page.locator('#inbox-context-example').click();await idle(page);}}
+const evidence=readEvidence;
 async function setSaved(page, value) {
   await page.evaluate(({key, value}) => value === null ? window.testRemove.call(sessionStorage, key) : window.testSet.call(sessionStorage, key, value), {key, value});
 }
@@ -50,7 +43,7 @@ try {
   }
   browser = await selection.type.launch(selection.options); report.browser = browser.version();
   for (const theme of ['light', 'dark']) {
-    const ctx = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: true});
+    const ctx = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
     await ctx.addInitScript(({key, saved, otherKeys, theme}) => {
       localStorage.setItem('portfolio-theme', theme); sessionStorage.setItem(key, saved);
       for (const other of otherKeys) sessionStorage.setItem(other, 'preserve-' + other);
@@ -60,17 +53,20 @@ try {
       const clear = Storage.prototype.clear;
       Storage.prototype.clear = function() {if (this === sessionStorage) {window.testWrites.push('*'); throw Error('Unexpected shared-journal clear.');} return clear.call(this);};
     }, {key, saved, otherKeys, theme});
-    const page = await ctx.newPage(); page.on('pageerror', error => report.errors.push(error.message));
+    const page=await ctx.newPage();await observeInbox(page);const verifyTransfers=await noTransfers(page);page.on('pageerror', error => report.errors.push(error.message));
     page.on('response', response => {if (response.status() >= 400) report.errors.push(response.url() + ' ' + response.status());});
     await page.goto(url); await idle(page);
     assert.equal((await evidence(page)).format, 'SIMULATED-DOCUMENT-INBOX');
     await capture(page);
     assert.equal(await page.locator('#inbox-results').isVisible(), false);
-    await upload(page);
-    const current = await evidence(page), expected = await Inbox.prepareCurrent(sample, saved);
+    await samplePreview(page);
+    const current=await evidence(page),expected=await Inbox.prepareCurrent(C.example(await C.capture(saved),base.erp.lines[0].id),saved);
+    await inspectSource(page,current.sourceItems[0]);
     assert.equal(current.context.checkpointSha256, expected.context.checkpointSha256);
     assert.deepEqual(current.counts, expected.counts); assert.equal(current.counts.documents, 1);
-    assert.equal(current.documents[0].evaluation.queue, 'duplicate'); assert.equal(current.affectedExisting[0].after.queue, 'duplicate');
+    assert.notEqual(current.documents[0].header.number,n.number);
+    await samplePreview(page,sample);const duplicate=await evidence(page),duplicateExpected=await Inbox.prepareCurrent(sample,saved);
+    assert.deepEqual(duplicate,duplicateExpected);assert.equal(duplicate.documents[0].evaluation.queue,'duplicate');assert.equal(duplicate.affectedExisting[0].after.queue,'duplicate');
     assert.match(await page.locator('#inbox-existing-summary').innerText(), /1 existing documents.*1 would change/);
     assert.equal(await page.evaluate(key => sessionStorage.getItem(key), key), saved);
     checked(theme + ': explicit context, existing duplicate effects, separate grains and Node/browser parity');
@@ -89,21 +85,21 @@ try {
     await capture(page); await page.locator('#inbox-context-example').click(); await idle(page);
     assert.equal((await evidence(page)).counts.documents, 1); checked(theme + ': keyboard guided reset and PO-bound sample without saved writes');
     const xml = U.invoice({number: 'CURRENT-XML', net: '1250.00', lines: [{po: base.erp.lines[0].id, quantity: 1, price: '1250.00'}]});
-    await upload(page, xml, 'supported.xml');
+    await samplePreview(page,[envelope('TEST-XML','supported.xml',xml,'application/xml')]);
     const xmlModel = await evidence(page); assert.equal(xmlModel.format, 'SIMULATED-CAPTURED-INBOX-PREVIEW');
     assert.equal(xmlModel.documents.length, 1); assert.equal(xmlModel.sourceItems[0].mediaType, 'application/xml');
     assert.equal(xmlModel.documents[0].evaluation.lines[0].coding.account, base.erp.lines[0].account);
     await page.locator('#inbox-items button').first().click(); assert(await page.locator('#inbox-fields button').count() > 0);
     checked(theme + ': supported XML enters captured matching with inspectable source paths and approved coding');
     await setSaved(page, JSON.stringify(JSON.parse(saved), null, 2));
-    await page.locator('#inbox-download').click();
-    await page.waitForFunction(() => document.getElementById('inbox-download').disabled);
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.waitForFunction(()=>document.getElementById('inbox-results').hidden);
     assert.match(await page.locator('#inbox-error').innerText(), /changed/); assert.equal(await page.locator('#inbox-results').isVisible(), false);
-    checked(theme + ': same-revision raw source changes invalidate evidence download');
+    checked(theme + ': same-revision raw source changes invalidate visible evidence on focus');
     for (const value of [null, 'damaged', J.serialize(J.create())]) {
       await setSaved(page, value); await page.locator('#inbox-capture').click();
       await page.waitForFunction(() => !document.getElementById('inbox-context-status').textContent.includes('Validating'));
-      assert.equal(await page.locator('#inbox-results').isVisible(), false); assert.equal(await page.locator('#inbox-extract').isDisabled(), true);
+      assert.equal(await page.locator('#inbox-results').isVisible(), false); assert.equal(await page.locator('#inbox-captured').isVisible()&&await page.locator('#inbox-context-example').isEnabled(),false);
     }
     checked(theme + ': absent, damaged and zero-PO sources never substitute examples');
     await setSaved(page, saved);
@@ -126,7 +122,7 @@ try {
     assert.equal((await evidence(page)).format, 'SIMULATED-DOCUMENT-INBOX'); checked(theme + ': context epoch prevents a late capture replacing guided results');
     assert.deepEqual(await page.evaluate(() => window.testWrites), []);
     for (const other of otherKeys) assert.equal(await page.evaluate(key => sessionStorage.getItem(key), other), 'preserve-' + other);
-    checked(theme + ': all session journals preserved, with writes/removals/clear prohibited'); await ctx.close();
+    verifyTransfers();checked(theme + ': all session journals preserved, with writes/removals/clear prohibited'); await ctx.close();
   }
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log('PASS ' + selection.name + ': ' + report.checks.length + ' captured-inbox browser groups; ' + report.layouts.length + ' accessible layout states.');

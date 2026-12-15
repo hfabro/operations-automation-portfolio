@@ -1,3 +1,4 @@
+import {observeInbox,readEvidence,inspectSource,fixtureSample,envelope,noTransfers} from './guided-experience/cf01-inbox-observer.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
@@ -14,18 +15,15 @@ const port = process.env.TEST_PORT || '4451', origin = `http://127.0.0.1:${port}
 const output = resolve(root, 'tmp/bi-ubl', selection.name), report = {passed: false, engine: selection.name, checks: [], layouts: [], errors: [], requests: []};
 const checked = name => report.checks.push(name), sha = value => createHash('sha256').update(value).digest('hex');
 const ready = page => page.waitForFunction(() => !document.getElementById('inbox-results').hidden && document.getElementById('inbox-results').getAttribute('aria-busy') === 'false');
-async function download(page, id = 'inbox-download') {
- const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#' + id).click()]);
- return readFile(await file.path());
-}
-const evidence = async page => JSON.parse((await download(page)).toString('utf8'));
+const evidence=readEvidence;
 let browser, server;
 await mkdir(output, {recursive: true});
 try {
  server = spawn(process.execPath, [resolve(root, 'tools/serve.mjs')], {cwd: root, env: {...process.env, PORT: port, BASE_PATH: '/operations-automation-portfolio'}, stdio: ['ignore', 'pipe', 'pipe']});
  await new Promise((yes, no) => {server.stdout.once('data', yes); server.once('error', no); server.once('exit', code => no(Error('Preview exited ' + code)));});
  browser = await selection.type.launch(selection.options); report.browser = browser.version();
- const context = await browser.newContext({acceptDownloads: true, reducedMotion: 'reduce', colorScheme: 'light'}), page = await context.newPage();
+ const context = await browser.newContext({acceptDownloads: false, reducedMotion: 'reduce', colorScheme: 'light'}), page = await context.newPage();
+ await observeInbox(page);const verifyTransfers=await noTransfers(page);
  const keys = ['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','portfolio-phase2-work-v1'];
  await page.addInitScript(keys => {for (const key of keys) sessionStorage.setItem(key, 'preserve-ubl-' + key);}, keys);
  page.on('pageerror', error => report.errors.push(error.message));
@@ -148,22 +146,13 @@ try {
   }
  }
  checked('Ten XML-detail layouts, both themes, bounded source navigation and four WCAG scans');
- const raw = Buffer.from('\uFEFF' + base.replace(/\n/g, '\r\n'));
- await page.getByText('Try supported local text or XML files', {exact: true}).click();
- await page.locator('#inbox-files').setInputFiles({name: 'bom-crlf.xml', mimeType: 'application/xml', buffer: raw});
- await page.locator('#inbox-extract').click(); await ready(page);
- const upload = await evidence(page), item = upload.sourceItems[0];
- assert.equal(item.sha256, sha(raw)); assert.equal(item.byteLength, raw.length); assert.equal(item.receivedAt, null);
- assert.deepEqual(item.extraction.normalized, parsed.normalized, JSON.stringify(item.extraction.issues));
- await page.getByRole('button', {name: 'bom-crlf.xml', exact: true}).click();
- assert.deepEqual(await download(page, 'inbox-source-download'), raw);
- checked('Real XML File upload preserves BOM/CRLF SHA-256, byte length and exact source download; capture time remains unknown');
- await page.locator('#inbox-files').setInputFiles([{name: 'same.xml', mimeType: 'text/xml', buffer: Buffer.from(base)}, {name: 'same.txt', mimeType: 'text/plain', buffer: Buffer.from(S.invoice({number: 'UBL-MULTI-1'}))}]);
- await page.locator('#inbox-extract').click(); await ready(page);
- const mixed = await evidence(page);
- assert.equal(mixed.counts.documents, 2); assert.equal(mixed.counts.exactCopies, 0); assert.equal(mixed.counts.heldDocuments, 2);
- assert.ok(mixed.documents.every(row => row.evaluation.queue === 'duplicate'));
- checked('Different XML/text source bytes with the same normalized supplier/invoice identity trigger business duplicates in both directions');
+ const raw='\uFEFF'+base.replace(/\n/g,'\r\n');
+ await fixtureSample(page,[envelope('TEST-XML','bom-crlf.xml',raw,'application/xml')],'xml');
+ const item=(await evidence(page)).sourceItems[0];assert.equal(item.sha256,sha(Buffer.from(raw)));assert.equal(item.byteLength,Buffer.byteLength(raw));assert.equal(item.receivedAt,null);assert.deepEqual(item.extraction.normalized,parsed.normalized);await inspectSource(page,item);
+ checked('Test-only XML source preserves BOM/CRLF fingerprint, byte length, normalized values and visible original lines');
+ await fixtureSample(page,[envelope('TEST-XML','same.xml',base,'application/xml'),envelope('TEST-TEXT','same.txt',S.invoice({number:'UBL-MULTI-1'}),'text/plain',1)],'xml');
+ const mixed=await evidence(page);assert.equal(mixed.counts.documents,2);assert.equal(mixed.counts.exactCopies,0);assert.equal(mixed.counts.heldDocuments,2);assert.ok(mixed.documents.every(row=>row.evaluation.queue==='duplicate'));
+ checked('Test-only mixed XML/text fixture retains business duplicate rules');
  const crossRevision = S.invoice({number: 'UBL-MULTI-1', revision: 2, supersedes: sha(Buffer.from(base)), net: '2600.00', lines: ['SYN-PO-0001/001 | 1 | 1300.00', 'SYN-PO-0002/001 | 1 | 1300.00']});
  const correction = await page.evaluate(async ({base, crossRevision}) => {
   const envelope = (id, mediaType, content, order) => ({id, name: id, mediaType, content, receivedAt: null, receivedAtUnknownReason: 'Unknown local capture.', order});
@@ -174,15 +163,10 @@ try {
  assert.equal(correction.sourceItems[1].owner, 'AP revision review');
  assert.match(correction.documents[0].versions[0].sourceLabel, /UBL XML source/);
  checked('XML originals retain accurate source labels and cannot enter the text-only correction path through a cross-format revision');
- for (const [name, mimeType, buffer] of [['bad.xml','application/xml', Buffer.from([0xff,0xfe,0x61])], ['bad.pdf','application/pdf', Buffer.from('PDF')], ['large.xml','application/xml', Buffer.alloc(32769, 97)]]) {
-  await page.locator('#inbox-files').setInputFiles({name,mimeType,buffer}); await page.locator('#inbox-extract').click();
-  await page.waitForFunction(() => !document.getElementById('inbox-error').hidden); await ready(page);
-  assert.deepEqual((await evidence(page)).sourceItems, mixed.sourceItems, name + ' preserves prior inbox');
- }
- checked('Bad UTF-8, unsupported file types and oversize files preserve the previous validated temporary inbox');
+ for(const row of [envelope('TEST-BAD','bad.pdf','PDF','application/pdf'),envelope('TEST-BAD','large.xml','x'.repeat(32769),'application/xml'),envelope('TEST-BAD','bad.xml','\uD800','application/xml')])await assert.rejects(Inbox.prepare([row],S.journal()));
+ checked('Native invalid source envelope, size and Unicode rejection retained');
  const ambiguous = base.replace('<cbc:ID>UBL-MULTI-1</cbc:ID>', '<cbc:ID>UBL-MULTI-1</cbc:ID><cbc:ID>UBL-MULTI-1</cbc:ID>');
- await page.locator('#inbox-files').setInputFiles({name: 'ambiguous.xml', mimeType: 'application/xml', buffer: Buffer.from(ambiguous)});
- await page.locator('#inbox-extract').click(); await ready(page); const ambiguousModel = await evidence(page);
+ await fixtureSample(page,[envelope('TEST-AMBIGUOUS','ambiguous.xml',ambiguous,'application/xml')],'xml');const ambiguousModel=await evidence(page);
  assert.equal(ambiguousModel.counts.documents, 0); assert.equal(ambiguousModel.sourceItems[0].extraction.fields.find(row => row.path === 'number').status, 'ambiguous');
  await page.getByRole('button', {name: 'ambiguous.xml', exact: true}).click();
  await page.getByRole('button', {name: 'Locate XML occurrence 2 · number', exact: true}).click();
@@ -190,12 +174,12 @@ try {
  assert.match(await page.locator('#inbox-fields').innerText(), /Ambiguous — inspect repeated elements/);
  checked('Repeated XML values remain ambiguous and each captured occurrence has an inspectable source path');
  await page.locator('#inbox-example').click(); await ready(page);
- const reset = await evidence(page), {viewSelection, ...actual} = reset;
- assert.deepEqual(actual, await Inbox.prepare(await S.sources(), S.journal()), 'Default text inbox parity preserved after XML workflows');
+ const reset=await evidence(page);
+ assert.deepEqual(reset, await Inbox.prepare(await S.sources(), S.journal()), 'Default text inbox parity preserved after XML workflows');
  assert.deepEqual(await page.evaluate(keys => keys.map(key => sessionStorage.getItem(key)), keys), keys.map(key => 'preserve-ubl-' + key));
  assert.deepEqual(report.requests, [], 'No external XML/schema/entity fetches'); assert.deepEqual(report.errors, []);
  checked('Default text reset, source/controller recovery, unchanged workflow journals and no external requests or browser errors');
- await context.close(); report.passed = true;
+ verifyTransfers();await context.close(); report.passed = true;
 } catch (error) {report.failure = error.stack; process.exitCode = 1; console.error(error.message.slice(0, 1800));}
 finally {
  await browser?.close(); server?.kill();
