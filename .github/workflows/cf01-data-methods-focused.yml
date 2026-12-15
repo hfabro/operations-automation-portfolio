@@ -1,0 +1,92 @@
+name: CF-01 data methods focused generation and checks
+on:
+  push:
+    branches: [qa/cf01-data-methods-focused]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cda2c27f8296a778b841c307aa98a46d66cafc28
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check source identity and generate exact projection
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "cda2c27f8296a778b841c307aa98a46d66cafc28"
+          test "$(git rev-parse HEAD^{tree})" = "e08b41af69ded0ff401b5be9fc9f084f9813e7b4"
+          test "$(git rev-parse HEAD^)" = "275ad5b3647d86ae25e6d0709a9ca2e2a7358f2a"
+          git diff HEAD^ HEAD --check
+          node tools/build-bi-pages.mjs
+          node tools/build-bi-pages.mjs --check
+          git diff --check
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' business-intelligence/data-and-methods.html business-intelligence/data-and-methods.js tools/bi-public-manifest.json | sort)"
+          sha256sum business-intelligence/data-and-methods.html business-intelligence/data-and-methods.js tools/bi-public-manifest.json
+          # Emit exact public generator outputs in bounded lines for the connector-only worker.
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['business-intelligence/data-and-methods.html','business-intelligence/data-and-methods.js','tools/bi-public-manifest.json']){const b=readFileSync(p).toString('base64'); for(let i=0;i<b.length;i+=2048)console.log('CF01_GENERATED '+p+' '+(i/2048)+' '+b.slice(i,i+2048)); console.log('CF01_GENERATED_END '+p+' '+Math.ceil(b.length/2048));}"
+      - name: Site, build and native reporting checks
+        run: |
+          node tools/validate-site.mjs
+          node tools/test-bi-page-build.mjs
+          node tools/test-bi-data-methods.cjs
+          node tools/test-bi-table-export.cjs
+          node tools/test-bi-management.cjs
+          node tools/test-bi-management-source-invoices.cjs
+          node tools/test-bi-business-time.cjs
+      - name: Prepare pinned auditors
+        id: auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Reporting browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          failed=0
+          for test in tools/test-bi-table-export-browser.mjs tools/test-bi-report-handoff.mjs tools/test-bi-trends.mjs tools/test-bi-management-invoices.mjs tools/test-bi-management-source-invoices-browser.mjs; do
+            if node "$test"; then echo "CF01_CHECK_PASS $test"; else echo "CF01_CHECK_FAIL $test"; failed=1; fi
+          done
+          exit "$failed"
+      - name: Cross-route reporting regression checks
+        if: ${{ !cancelled() && steps.auditors.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: |
+          failed=0
+          for test in tools/bi-prototype/tools/test_report_browser.cjs tools/test-bi-invoice-trail-browser.mjs tools/aster-enterprise/browser.mjs tools/test-bi-public.mjs; do
+            if node "$test"; then echo "CF01_CHECK_PASS $test"; else echo "CF01_CHECK_FAIL $test"; failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-data-methods-focused
+          path: |
+            business-intelligence/data-and-methods.html
+            business-intelligence/data-and-methods.js
+            tools/bi-public-manifest.json
+            tmp/bi-table-export/chromium/report.json
+            tmp/bi-report-handoff/chromium/report.json
+            tmp/bi-trends/chromium/report.json
+            tmp/bi-management-invoices/chromium/report.json
+            tmp/bi-management-source-invoices/chromium/report.json
+            tmp/bi-invoice-trail/chromium/report.json
+            tmp/bi-public/chromium/report.json
+            tools/bi-prototype/evidence/report-browser-validation.json
+          retention-days: 7
+          if-no-files-found: warn
