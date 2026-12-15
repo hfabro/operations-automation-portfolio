@@ -530,14 +530,14 @@
     {
       "source": "tools/bi-prototype/preview/management-overview.html",
       "output": "business-intelligence/management-overview.html",
-      "sourceSha256": "bd44d5bbd62a6cf5614e32d1387558b55387f7ca7208b87ea075325ff8b4bd96",
-      "sha256": "528977db8944da9c25dabb965db65e724c21cb53df1191c78569a6e457e75c54"
+      "sourceSha256": "00d13ec91c7555f795e8b916cbe9839dc0167e69841fb396fa11eda20b7bfa52",
+      "sha256": "dc1a640f41d63dfce09b72e853b8af25896ab2982dd6ed17789eec4f3ab04dfa"
     },
     {
       "source": "tools/bi-prototype/preview/management-overview.js",
       "output": "business-intelligence/management-overview.js",
-      "sourceSha256": "d2b59afea8ba36a35ea588fafc19d215c3f913dea404788d95a1ac78b274e866",
-      "sha256": "d2b59afea8ba36a35ea588fafc19d215c3f913dea404788d95a1ac78b274e866"
+      "sourceSha256": "77c3371b1b6d2a926418ee3718c273e152d601904c817be44a216a3e4c5c90d5",
+      "sha256": "77c3371b1b6d2a926418ee3718c273e152d601904c817be44a216a3e4c5c90d5"
     },
     {
       "source": "tools/bi-prototype/preview/management-scenarios.js",
@@ -554,8 +554,8 @@
     {
       "source": "tools/bi-prototype/preview/management-source-invoices.js",
       "output": "business-intelligence/management-source-invoices.js",
-      "sourceSha256": "6bc35eeab9d0196e2dbd4d009d1934004c56f321af6bbc874f20eff0c73929fb",
-      "sha256": "6bc35eeab9d0196e2dbd4d009d1934004c56f321af6bbc874f20eff0c73929fb"
+      "sourceSha256": "af5247009ce08e84b7e1b01433049959c97224f22ebfed66c1b20e8e4072c333",
+      "sha256": "af5247009ce08e84b7e1b01433049959c97224f22ebfed66c1b20e8e4072c333"
     },
     {
       "source": "tools/bi-prototype/preview/p2p-data.js",
