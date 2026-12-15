@@ -17,6 +17,7 @@ import {sources} from '../../enterprise/executive/evidence.js';
 import {mountExecutive} from '../../enterprise/executive/executive-controller.js';
 import {mountManagement} from '../../business-intelligence/management-overview-controller.js';
 import {mountFinance} from '../../business-intelligence/finance-resolution-controller.js';
+import {mountMethods} from '../../business-intelligence/data-and-methods-controller.js';
 const g=globalThis,J=g.Journey,M=g.Machines,W=g.WorkExecution,S=g.AsterHallService;
 const stock=Stock.createStockCase(g.AsterStockPolicy,J,g.BusinessReport);
 const apis={purchasing:J,maintenance:M,work:W,ca01:S,ladder:Ladder.journal,stock:stock.journal};
@@ -85,6 +86,8 @@ mountFactoryHost({root,createSession,routes:{
    mount(element,context){lastContext=context;return mountFinance(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message),entrySearch:takeEntry('finance'),
      openRequest(id,raw){context.lease.batch({[keys.purchasing]:raw},{});if(!J.restore(raw).requests.some(row=>row.id===id))throw Error('Created request missing.');navigateEntry(context,'purchasing','?'+new URLSearchParams({request:id}));}
    });}},
+ methods:{template:template('methods'),nativeURL:url('../../business-intelligence/data-and-methods.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
+   mount(element,context){lastContext=context;return mountMethods(element,{native:g,read:key=>context.lease.read(key),assertSnapshot:expected=>context.lease.batch(expected,{}),entrySearch:takeEntry('methods')});}},
  inbox:{template:template('inbox'),nativeURL:url('../../business-intelligence/document-inbox.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
    mount(element,context){
      lastContext=context;
