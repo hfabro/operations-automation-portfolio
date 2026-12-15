@@ -1,4 +1,4 @@
-// Project the same versioned reference catalog into the launch page and download.
+// Project the same versioned reference catalog into the launch page and maintained source artifact.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { themeMeta, brandStyleRefs } from '../design-system/brand.mjs';
@@ -129,7 +129,7 @@ const html = `<!doctype html>
         <dl class="enterprise-levels">
           ${definitions}
         </dl>
-        <div class="enterprise-actions"><a class="showcase-link" href="catalog-v1.json" download>Download the reference catalog (JSON)</a> ${link(workflow.methods, 'showcase-link')}</div>
+        <div class="enterprise-actions">${link(workflow.methods, 'showcase-link')}</div>
         <p class="enterprise-note">The catalog names source owners, scopes and journal boundaries. The <a href="../business-intelligence/historical-analysis.html#methods">historical P2P research</a> has its own dataset and attribution.</p>
       </div>
     </section>
