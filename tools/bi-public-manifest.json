@@ -170,14 +170,14 @@
     {
       "source": "tools/bi-prototype/preview/business-report.html",
       "output": "business-intelligence/business-report.html",
-      "sourceSha256": "502e0e3b493a208a9002721ea1f670b6f76ce67c36adb83889f90a5938e166f1",
-      "sha256": "6d0af4e01812ac402994865dde2d11148dc4636d541591fb06def6e05bdc7ce3"
+      "sourceSha256": "a9af1acf7f73967c85cf7c19827892913b8fa2d79f9b8e06e89145545365877a",
+      "sha256": "2f45730c19df190e22891db89c2936829dcfba672282f459eb6c41b387a5324c"
     },
     {
       "source": "tools/bi-prototype/preview/business-report.js",
       "output": "business-intelligence/business-report.js",
-      "sourceSha256": "423b2a8b9730e7df6824d43046095e327483ba3bc4d1617cbf444874c3d37379",
-      "sha256": "423b2a8b9730e7df6824d43046095e327483ba3bc4d1617cbf444874c3d37379"
+      "sourceSha256": "7ec0395fdd90d3f2cb94b306c58b4940ddbbf7c4f55cd58b973ee9804393fc7b",
+      "sha256": "7ec0395fdd90d3f2cb94b306c58b4940ddbbf7c4f55cd58b973ee9804393fc7b"
     },
     {
       "source": "tools/bi-prototype/preview/business-time-data.js",
