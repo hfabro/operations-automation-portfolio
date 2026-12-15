@@ -700,7 +700,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   const ladderResetCount=await executiveWrites();
   await executivePage.locator('#reset-case').click();await dialog(executivePage).waitFor();await button(executivePage,'Confirm').click();await dialog(executivePage).waitFor({state:'hidden'});
   const resetEvidence={...drift,ladder:null};assert.deepEqual(await snap(executivePage),resetEvidence);assert.equal(await executiveWrites(),ladderResetCount+1);
-  await overviewFrom(executivePage);await openExecutive();await captureExecutive();const resetPack=await assertExecutive(resetEvidence);assert.equal(resetPack.sources.find(row=>row.id==='ladder').status,'absent');
+  await toOverview(executivePage,'ladder');await openExecutive();await captureExecutive();const resetPack=await assertExecutive(resetEvidence);assert.equal(resetPack.sources.find(row=>row.id==='ladder').status,'absent');
   const isolatedExecutive=await ctx.newPage();await measured(isolatedExecutive);await isolatedExecutive.goto(host);await wait(isolatedExecutive);
   await isolatedExecutive.getByRole('link',{name:'Review executive evidence'}).click();await isolatedExecutive.locator('#exec-app').waitFor({state:'visible'});
   await isolatedExecutive.locator('#capture').click();await isolatedExecutive.waitForFunction(()=>!document.getElementById('capture').disabled);assert.match(await isolatedExecutive.locator('#coverage').textContent(),/^0 \/ 6/);

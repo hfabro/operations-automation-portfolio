@@ -12,15 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 553a7e0ede002720ccf02ccd3b3d64a7aa383f4c
+          ref: c3796c92e2e95fef1a30a1525fed0dd4f55ca7d4
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact executive pilot scope
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 553a7e0ede002720ccf02ccd3b3d64a7aa383f4c
-          test "$(git rev-parse 'HEAD^{tree}')" = 5e4eaf6f213004eff96eafd21dd7db9e0c38aa27
+          test "$(git rev-parse HEAD)" = c3796c92e2e95fef1a30a1525fed0dd4f55ca7d4
+          test "$(git rev-parse 'HEAD^{tree}')" = 2b97a3859f44d3dab70156b4f157792603235228
           git diff --check e6cc27a568bde20ced1a6685b33b44407a73acd9 HEAD
           git diff --name-only e6cc27a568bde20ced1a6685b33b44407a73acd9 HEAD
           node --check scripts/factory-session.js
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 553a7e0ede002720ccf02ccd3b3d64a7aa383f4c
+          ref: c3796c92e2e95fef1a30a1525fed0dd4f55ca7d4
           fetch-depth: 1
           persist-credentials: false
       - name: Verify source identity
@@ -81,8 +81,8 @@ jobs:
           set -eu
           root="$(pwd -P)"
           test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 553a7e0ede002720ccf02ccd3b3d64a7aa383f4c
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 5e4eaf6f213004eff96eafd21dd7db9e0c38aa27
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c3796c92e2e95fef1a30a1525fed0dd4f55ca7d4
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 2b97a3859f44d3dab70156b4f157792603235228
       - name: Prepare pinned auditors
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
