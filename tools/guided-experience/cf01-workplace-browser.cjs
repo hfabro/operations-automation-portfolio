@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process'),{once}=require('node:events'),{randomInt}=require('node:crypto');
+const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),port=randomInt(7300,7600),mount='/operations-automation-portfolio',base='http://127.0.0.1:'+port+mount+'/';
+const playwright=require(process.env.PLAYWRIGHT_MODULE);
+(async()=>{fs.mkdirSync(out,{recursive:true});const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});
+try{await once(server.stdout,'data');const browser=await playwright.chromium.launch();const results=[];
+try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width===390,reducedMotion:'reduce',acceptDownloads:false}),errors=[],downloads=[],requests=[];
+page.on('pageerror',e=>errors.push(e.message));page.on('download',d=>downloads.push(d.suggestedFilename()));page.on('request',q=>requests.push(q.url()));
+try{await page.goto(base+'work/workplace-planning/studio.html?view=plan#layout-exchange');await page.locator('#studio-results').waitFor();
+const noTransfer=()=>page.locator('input[type=file],a[download],#import-layout,#export-layout,#download-brief,#renovation-download,#copy-assistant-instructions').count();
+assert.equal(await noTransfer(),0);assert.equal(await page.locator('#layout-exchange').getAttribute('open'),'');
+assert.match(await page.locator('#demand-strip').innerText(),/139/);
+const before=await page.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage)]);
+await page.getByText('Try six additional shared desks',{exact:true}).click();await page.locator('#example-layout').click();
+assert.match(await page.locator('#draft-metrics').innerText(),/136 → 142[\s\S]*52 → 52[\s\S]*84 → 90[\s\S]*5 → 0/);
+await page.getByText('Read decision brief',{exact:true}).click();
+assert.match(await page.locator('#brief-preview').innerText(),/No project authorization/);
+await page.locator('#renovation-review').click();await page.locator('#renovation-results').waitFor();
+assert.match(await page.locator('#renovation-summary').innerText(),/142[\s\S]+16[\s\S]+D7 · Conditional[\s\S]+\$51,110/);
+await page.locator('#renovation-open-layout').click();assert.match(await page.locator('#draft-metrics').innerText(),/142/);
+assert.equal(await noTransfer(),0);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(await page.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage)]),before);
+await page.screenshot({path:path.join(out,'planning-'+width+'.png'),animations:'disabled'});
+await page.reload();await page.locator('#studio-results').waitFor();assert.equal(await page.locator('#layout').inputValue(),'existing');assert.equal(await page.locator('#draft-comparison').isVisible(),false);assert.equal(await noTransfer(),0);
+assert.deepEqual(errors,[]);assert.deepEqual(downloads,[]);assert.ok(!requests.some(q=>/exchange-ui\.js|scene\.bundle\.js/.test(q)));results.push({width,passed:true,errors,downloads});
+}finally{await page.close();}}}finally{await browser.close();}
+fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({results,limitations:'Focused Chromium Plan check only; full milestone and retired legacy browser test reconciliation remain pending.'},null,2));console.log('PASS two focused workplace profiles');
+}finally{server.kill();}})().catch(e=>{console.error(e);process.exitCode=1});

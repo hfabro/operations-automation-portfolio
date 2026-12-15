@@ -1,0 +1,48 @@
+name: CF-01 focused workplace development checks
+on:
+  push:
+    branches: [qa/cf01-workplace-focused]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1ad264113a4e7e094ed26bbc992e905539e4c2a9
+          path: candidate
+          persist-credentials: false
+      - name: Run focused model and browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/candidate"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git -C candidate rev-parse HEAD^{tree})" = "e82bc7331c294a94641122c7ea2309e14f062757"
+          cd candidate
+          node --test tools/guided-experience/cf01-workplace.test.cjs tools/workplace-planning/model.test.mjs tools/workplace-planning/spatial.test.mjs tools/workplace-planning/exchange.test.mjs tools/workplace-planning/s1.test.mjs tools/workplace-planning/topology.test.mjs tools/workplace-planning/reporting.test.mjs tools/workplace-planning/walkthrough.test.mjs tools/workplace-planning/renovation.test.mjs
+          node tools/workplace-planning/build-exchange.mjs --check
+          node tools/validate-site.mjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          cd ..
+          node audit/tools/guided-experience/cf01-workplace-browser.cjs candidate "$RUNNER_TEMP/cf01-workplace"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-workplace-focused
+          path: ${{ runner.temp }}/cf01-workplace/
+          retention-days: 7
+          if-no-files-found: warn
