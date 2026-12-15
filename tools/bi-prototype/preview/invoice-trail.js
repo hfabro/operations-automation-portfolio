@@ -4,9 +4,9 @@
   const node = (tag, text) => {const item = document.createElement(tag); if (text !== undefined) item.textContent = text; return item;};
   const money = (value, currency = 'USD') => new Intl.NumberFormat('en-US', {style: 'currency', currency, currencyDisplay: 'code'}).format(value / 100);
   let epoch = 0, model = null, entry = new URLSearchParams(location.search).get('invoice'), missingEntry = false;
-  function link(text, href) {const item = node('a', text); item.href = href; return item;}
+  function link(text, href) {const item = node('a', text); item.href = href; item.addEventListener('click', event => {try {if (!model || sessionStorage.getItem(key) !== model.savedRaw || J.serialize(window.JourneyUI.getState()) !== model.checkpoint || $('journey-document-select').value !== model.document.id) throw Error('Purchasing changed. Refresh the trail before following invoice evidence.');} catch (failure) {event.preventDefault(); epoch++; unavailable(failure.message);}}); return item;}
   function pairs(values) {const list = node('dl'); for (const [label, value] of values) list.append(node('dt', label), node('dd', String(value))); return list;}
-  function unavailable(message) {model = null; $('invoice-trail-content').hidden = true; $('invoice-trail-download').disabled = true; $('invoice-trail-status').textContent = message;}
+  function unavailable(message) {model = null; $('invoice-trail-content').hidden = true; $('invoice-trail-status').textContent = message;}
   async function refresh() {
     const ticket = ++epoch; unavailable('Validating the selected source invoice…');
     try {
@@ -40,17 +40,9 @@
     $('invoice-trail-action').replaceChildren(node('strong', model.next.owner), node('p', model.next.message));
     if (model.next.target) $('invoice-trail-action').append(link('Inspect the existing purchasing control →', model.next.target));
     $('invoice-trail-financial').replaceChildren(pairs([['Unposted calculated line value', money(f.pending.calculatedNetCents, f.pending.currency)], ['This invoice · posted USD', money(f.postedNetCents)], ['This invoice · unpaid USD', money(f.unpaidNetCents)], ['This invoice · paid USD', money(f.paidNetCents)]]), link('Open this invoice in the BI report →', model.report.href), node('p', model.report.scope));
-    $('invoice-trail-content').hidden = false; $('invoice-trail-download').disabled = false;
+    $('invoice-trail-content').hidden = false;
   }
   $('invoice-trail-refresh').addEventListener('click', refresh);
-  $('invoice-trail-download').addEventListener('click', () => {
-    if (!model) return;
-    try {
-      if (sessionStorage.getItem(key) !== model.savedRaw || J.serialize(window.JourneyUI.getState()) !== model.checkpoint || $('journey-document-select').value !== model.document.id) throw Error('Purchasing changed. Refresh the trail before downloading evidence.');
-      const url = URL.createObjectURL(new Blob([JSON.stringify(model, null, 2) + '\n'], {type: 'application/json'})), anchor = link('', url);
-      anchor.download = 'fictional-source-invoice-trail.json'; document.body.append(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (failure) {epoch++; unavailable(failure.message);}
-  });
   document.addEventListener('journey:render', refresh);
   $('journey-document-select').addEventListener('change', () => {if (missingEntry) {missingEntry = false; refresh();}});
   window.addEventListener('focus', refresh);
