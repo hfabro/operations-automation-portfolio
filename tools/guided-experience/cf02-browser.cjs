@@ -25,6 +25,7 @@ function monitor(keys){
 }
 (async()=>{
  const expected=await exercise(),{registry}=await import('./cf02-proof-host.mjs');
+ assert.equal(digest(expected),'94b9c76a5cbe0737cfed813ff17fdbe982be2c4a3983d47c40cde63b11ecc4c0','D3 native trace unchanged');
  const seeds=Object.fromEntries(registry.map(({id,key})=>[key,id==='ladder'?expected.distinct.ladder:id==='stock'?expected.distinct.stock:id==='ca01'?expected.monitor.raw:expected.work.sources[id]]));
  seeds['cf02-unrelated-sentinel']='unchanged';assert.ok(Object.values(seeds).every(x=>typeof x==='string'));
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});
@@ -32,6 +33,7 @@ function monitor(keys){
  try{
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(([code])=>{throw Error('Preview exited '+code)})]);
   browser=await playwright[engine].launch();const context=await browser.newContext({acceptDownloads:false,viewport:{width:1440,height:900}});
+  const extracted=await context.request.get(base+'scripts/factory-session.js');assert.equal(extracted.status(),200,'Actual public session module must be served by unchanged preview');assert.match(extracted.headers()['content-type'],/javascript/);
   const denied=await context.request.get(host);assert.equal(denied.status(),404,'Normal server must exclude test host');
   await context.route(host,route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(__dirname,'cf02-proof-host.html'))}));
   await context.route(moduleURL,route=>route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:fs.readFileSync(path.join(__dirname,'cf02-proof-host.mjs'))}));
@@ -65,6 +67,7 @@ function monitor(keys){
   const afterReload=await audit();assert.deepEqual(afterReload.events,[]);eq(afterReload.sentinels,{local:seeds,session:seeds});
   assert.equal(page.frames().length,1);assert.equal(new URL(page.url()).search,'');assert.equal(new URL(page.url()).hash,'');
   assert.ok(requests.every(x=>new URL(x.url).origin===origin&&x.method==='GET'),JSON.stringify(requests));
+  assert.ok(requests.some(x=>x.url===base+'scripts/factory-session.js'),'Actual extracted module loaded');
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(transfers,[]);
   // Positive monitor test is isolated from measured host execution and its sentinel checks.
   const positive=await context.newPage();await positive.addInitScript(monitor,Object.keys(seeds));await positive.goto(setup);
@@ -72,7 +75,7 @@ function monitor(keys){
   const detected=await positive.evaluate(()=>window.__cf02Audit.inspect().events);
   assert.ok(detected.some(x=>x.kind==='Storage.getItem')&&detected.some(x=>x.kind==='Storage.setItem')&&detected.some(x=>x.kind==='Storage.removeItem'));
   await positive.close();
-  const report={engine,version:browser.version(),scope:'test-only host routed by harness; unchanged public scripts and strict existing CSP; no production controller migration',routes:{normalHost:denied.status(),host:200,frames:1,requestCount:requests.length,origins:[...new Set(requests.map(x=>new URL(x.url).origin))],methods:[...new Set(requests.map(x=>x.method))]},registry,traceDigest:digest(expected),ca01Steps:expected.release.length,lakesideSteps:expected.lakeside.length,measured:{beforeReload:beforeReload.events,afterReload:afterReload.events},instrumented:afterReload.instrumented,positive:detected,sentinelsUnchanged:true,resetIsolation:true,reloadClean:true,errors,failed,transfers};
+  const report={engine,version:browser.version(),scope:'test-only host routed by harness; unchanged public scripts and strict existing CSP; no production controller migration',routes:{normalHost:denied.status(),actualModule:extracted.status(),host:200,frames:1,requestCount:requests.length,origins:[...new Set(requests.map(x=>new URL(x.url).origin))],methods:[...new Set(requests.map(x=>x.method))]},registry,traceDigest:digest(expected),ca01Steps:expected.release.length,lakesideSteps:expected.lakeside.length,measured:{beforeReload:beforeReload.events,afterReload:afterReload.events},instrumented:afterReload.instrumented,positive:detected,sentinelsUnchanged:true,resetIsolation:true,reloadClean:true,errors,failed,transfers};
   const out=process.env.CF02_PROOF_OUTPUT;if(out){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'native-trace.json'),JSON.stringify(expected,null,2));fs.writeFileSync(path.join(out,'browser-proof.json'),JSON.stringify(report,null,2));}
   console.log('CF02_BROWSER_PROOF '+JSON.stringify(report));await context.close();
  }finally{await browser?.close();server.kill();}
