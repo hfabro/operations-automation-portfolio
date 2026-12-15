@@ -23,6 +23,17 @@ const root=document.getElementById('main');
 for(const type of ['pagehide','pageshow','popstate'])window.addEventListener(type,event=>console.log('CF02_LIFECYCLE_EVENT '+JSON.stringify({type,persisted:event.persisted??null,trusted:event.isTrusted})));
 const template=id=>document.getElementById(id+'-template');
 const url=path=>new URL(path,location.href).href;
+// One-shot mount context only: no journal, invoice identity or query in host history.
+let pendingEntry=null;
+function navigateEntry(context,route,search){
+ if(pendingEntry)throw Error('A factory handoff is already pending.');
+ pendingEntry={route,search};
+ try{context.navigate(route);}finally{pendingEntry=null;}
+}
+function takeEntry(route,fallback=''){
+ if(pendingEntry?.route!==route)return fallback;
+ const {search}=pendingEntry;pendingEntry=null;return search;
+}
 mountFactoryHost({root,createSession,routes:{
  overview:{template:template('overview'),nativeURL:url('../../enterprise/#sites'),heading:'h2',rootClass:'container'},
  ladder:{template:template('ladder'),nativeURL:url('../../enterprise/ladder/'),heading:'h1',rootClass:'container ladder-main',
@@ -37,10 +48,13 @@ mountFactoryHost({root,createSession,routes:{
  machine:{template:template('machine'),nativeURL:url('../../business-intelligence/machine-intelligence.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.maintenance,
    mount(element,context){lastContext=context;return mountMachine(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
  report:{template:template('report'),nativeURL:url('../../business-intelligence/business-report.html'),heading:'h1',rootClass:'container bi-public-page',readOnly:true,
-   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:'?source=current',openWorkflow({source,expected,invoiceId}){
+   mount(element,context){lastContext=context;return mountReport(element,{native:g,storage:{getItem:key=>{if(key!==keys.purchasing)throw Error('Unregistered report source.');return context.lease.read(key);}},entrySearch:takeEntry('report','?source=current'),openWorkflow({source,expected,invoiceId}){
    if(source!=='journal')throw Error('Guided example replacement is not admitted from reporting; use explicit linked work example replacement.');
-   if(invoiceId)throw Error('Invoice-specific report return requires explicit route admission.');
-   context.lease.batch({[keys.purchasing]:expected},{});context.navigate('purchasing');
+   context.lease.batch({[keys.purchasing]:expected},{});
+   if(invoiceId){
+     if(expected===null||!J.restore(expected).documents.some(row=>row.id===invoiceId))throw Error('The selected invoice is no longer present.');
+     navigateEntry(context,'purchasing','?'+new URLSearchParams({invoice:invoiceId}));
+   }else context.navigate('purchasing');
  }});}},
  work:{template:template('work'),nativeURL:url('../../business-intelligence/work-execution.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.work,
    mount(element,context){lastContext=context;return mountWork(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
@@ -48,12 +62,28 @@ mountFactoryHost({root,createSession,routes:{
  resetFocus:'#journey-reset',resetStatus:'#journey-status',resetMessage:'Only the unlinked purchasing journey was reset.',
  mount(element,context){
    lastContext=context;const confirmChange=message=>window.confirm(message),storage=context.lease.storage;
-   const journey=mountJourney(element,{native:g,storage,batch:context.lease.batch,confirmChange,reload(){throw Error('Use explicit context refresh.');},resetCase:raw=>context.reset({[keys.purchasing]:raw})});
+   const entrySearch=takeEntry('purchasing'),events=new AbortController();
+   const journey=mountJourney(element,{native:g,storage,batch:context.lease.batch,confirmChange,reload(){throw Error('Use explicit context refresh.');},resetCase:raw=>context.reset({[keys.purchasing]:raw}),entrySearch});
    let editor,trail;
    try{editor=mountDocuments(element,{native:g,ui:journey.ui,confirmChange,volatile:true});
-   trail=mountInvoiceTrail(element,{native:g,ui:journey.ui,storage,resolveLink:href=>href.startsWith('#')?href:url('../../business-intelligence/'+href)});}
-   catch(error){trail?.dispose();editor?.dispose();journey.dispose();throw error;}
-   return Object.freeze({dispose(){trail.dispose();editor.dispose();journey.dispose();}});
+   trail=mountInvoiceTrail(element,{native:g,ui:journey.ui,storage,entrySearch,resolveLink:href=>href.startsWith('#')?href:url('../../business-intelligence/'+href)});
+   // The native trail link validates its source first; honor its cancellation.
+   element.addEventListener('click',event=>{
+     const link=event.target.closest?.('#invoice-trail-financial a');
+     if(!link||!element.contains(link)||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
+     const target=new URL(link.href),reportURL=new URL(url('../../business-intelligence/business-report.html'));
+     if(target.origin!==reportURL.origin||target.pathname!==reportURL.pathname)return;
+     event.preventDefault();
+     try{
+       const id=element.querySelector('#journey-document-select').value,measure=target.searchParams.get('measure'),raw=storage.getItem(keys.purchasing);
+       const validURL=reportURL.href+'?source=current&invoice='+encodeURIComponent(id)+'&measure='+measure+'#report-document-detail';
+       if(!id||!['openCommitment','invoiced','unpaid','paid'].includes(measure)||target.href!==validURL||raw===null||J.serialize(journey.ui.getState())!==J.serialize(J.restore(raw))||!journey.ui.getState().documents.some(row=>row.id===id))throw Error('Invoice report handoff is no longer valid. Refresh the selected invoice.');
+       context.lease.batch({[keys.purchasing]:raw},{});
+       navigateEntry(context,'report',target.search);
+     }catch(error){element.querySelector('#invoice-trail-status').textContent=error.message;}
+   },{signal:events.signal});}
+   catch(error){events.abort();trail?.dispose();editor?.dispose();journey.dispose();throw error;}
+   return Object.freeze({dispose(){events.abort();trail.dispose();editor.dispose();journey.dispose();}});
  }}
 }});
 function use(fn){const lease=current.open();try{return fn(lease);}finally{lease.close();}}
