@@ -4,7 +4,15 @@ const {attach,sensitivity,scanDocument}=require('./cf01-transfer-guard.cjs');
 const root=path.resolve(__dirname,'../..'),out=path.resolve(process.env.CF01_GUARD_OUTPUT||path.join(root,'tmp/cf01-guard')),port=Number(process.env.TEST_PORT||4781),mount='/operations-automation-portfolio',base='http://127.0.0.1:'+port+mount+'/',engine=process.env.BROWSER_ENGINE||'chromium';
 const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),catalog=JSON.parse(fs.readFileSync(path.join(root,'enterprise/catalog-v1.json'))),manifest=JSON.parse(fs.readFileSync(path.join(root,'tools/bi-public-manifest.json')));
 const mapped=new Map(manifest.files.map(f=>[f.output,f.source])),family=new Map(catalog.routes.map(r=>[r.url,r.family])),families=new Map(catalog.families.map(f=>[f.id,f]));
-const publicFiles=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(p=>p&&!p.startsWith('.')&&!/^(tools|tmp|references-private)\//.test(p));
+const inventoryArgs=['ls-files','-z'];
+if(process.env.GITHUB_ACTIONS==='true'){
+ assert.ok(process.env.GITHUB_WORKSPACE,'Actions workspace is required');
+ const canonicalRoot=fs.realpathSync(root),workspace=fs.realpathSync(process.env.GITHUB_WORKSPACE);
+ assert.equal(canonicalRoot,workspace,'Route inventory must use the verified Actions checkout root');
+ // Trust only this canonical checkout for this read-only inventory invocation.
+ inventoryArgs.unshift('-c','safe.directory='+canonicalRoot);
+}
+const publicFiles=execFileSync('git',inventoryArgs,{cwd:root,encoding:'utf8'}).split('\0').filter(p=>p&&!p.startsWith('.')&&!/^(tools|tmp|references-private)\//.test(p));
 const pages=publicFiles.filter(p=>p.endsWith('.html')).sort();
 const generatedSystems=new Set([...fs.readFileSync(path.join(root,'tools/build-system-pages.mjs'),'utf8').matchAll(/^\s*\['([a-z0-9-]+)',/gm)].map(m=>'demos/'+m[1]+'/index.html'));
 const owner=p=>mapped.get(p)||(p==='enterprise/index.html'?'tools/aster-enterprise/build.mjs':generatedSystems.has(p)?'tools/build-system-pages.mjs':p);

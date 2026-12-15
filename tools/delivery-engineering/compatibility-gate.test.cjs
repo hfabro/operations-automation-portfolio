@@ -21,6 +21,11 @@ test('workflow explicitly maps all six shard calls and both fail-closed gates',(
 test('maintained compatibility inventory preserves exact baseline commands and group mapping',()=>{
  const w=read('.github/workflows/compatibility-shard.yml');
  const found=w.split(/(?=^      - name: )/m).flatMap(s=>{const m=s.match(/if: \$\{\{ inputs\.group == '(shell|enterprise|bi)' \}\}/);return m?s.split('\n').filter(l=>/^\s*(?:run:\s*)?node tools\//.test(l)).map(l=>[m[1],l.trim().replace(/^run:\s*/, '')]):[];});
- assert.deepEqual(found,require('./compatibility-inventory.json').commands);
- assert.equal(found.length,45);assert.equal(new Set(found.map(x=>x[1])).size,45);
+ // Keep the immutable historical 45-command inventory; CF01 adds one shell guard.
+ const baseline=require('./compatibility-inventory.json').commands;
+ assert.equal(baseline.length,45);assert.equal(new Set(baseline.map(x=>x[1])).size,45);
+ assert.deepEqual(baseline[0],['shell','node tools/test-engine-compatibility.mjs']);
+ const expected=[baseline[0],['shell','node tools/guided-experience/cf01-route-matrix.cjs'],...baseline.slice(1)];
+ assert.deepEqual(found,expected);
+ assert.equal(found.length,46);assert.equal(new Set(found.map(x=>x[1])).size,46);
 });
