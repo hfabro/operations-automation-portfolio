@@ -1,0 +1,29 @@
+name: ED-01B exact pinned bundle preparation
+on:
+  push:
+    branches: [qa/ed01b-bundle-preparation]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 344ce9f19532d00d0e88ca95bd7feb51f85a912f
+          path: candidate
+          persist-credentials: false
+      - name: Generate exact validated scene and compact delta
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git -C candidate rev-parse HEAD^{tree})" = "440e16dcb415c7f2cd8c0c31ebe29090f6af0774"
+          (cd candidate && node tools/immersive/build-scene.mjs && node tools/immersive/build-scene.mjs --check)
+          test "$(sha256sum candidate/work/industrial-facility/scene.bundle.js | cut -d' ' -f1)" = "20a0ccf389744f50340cd2f0c611aa4101151e6545b2bd54a6612cf389343ed1"
+          node audit/tools/immersive-experience/ed-01/bundle-delta.cjs candidate
