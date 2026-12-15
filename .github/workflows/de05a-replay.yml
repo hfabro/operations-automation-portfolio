@@ -1,0 +1,31 @@
+name: DE-05A isolated checkpoint metadata replay
+on:
+  push:
+    branches: [qa/de05a-checkpoint-replay]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Run checkpoint controls and historical metadata replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          node --test tools/delivery-engineering/validation-checkpoint.test.cjs
+          node tools/delivery-engineering/de05a-replay.cjs "$RUNNER_TEMP/de05a"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: de05a-metadata-replay
+          path: ${{ runner.temp }}/de05a/
+          retention-days: 7
+          if-no-files-found: error
