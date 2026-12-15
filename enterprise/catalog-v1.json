@@ -378,7 +378,7 @@
       ],
       "controls": [
         "Explicit role and preview confirmation",
-        "Canonical command replay, report and scoped checkpoint recovery"
+        "Canonical command replay, read-only confirmed report and explicit scoped reset"
       ]
     },
     {
@@ -736,7 +736,7 @@
       "dependencies": [],
       "controls": [
         "Simulated QR or exact manual tag; missing does not count as inspected",
-        "Immutable confirmation, hold propagation, independent retain/retire decision and committed evidence export"
+        "Immutable confirmation, hold propagation, independent retain/retire decision and read-only committed evidence"
       ]
     },
     {
@@ -1302,7 +1302,7 @@
       "type": "sessionStorage",
       "key": "portfolio-aster-ladder-v1",
       "owner": "enterprise/ladder/ladder.js",
-      "writes": "Explicitly confirmed single-case commands and scoped recovery."
+      "writes": "Explicitly confirmed single-case commands and scoped reset."
     },
     {
       "id": "hall-service",
