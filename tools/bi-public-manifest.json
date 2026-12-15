@@ -494,8 +494,8 @@
     {
       "source": "tools/bi-prototype/preview/machine-intelligence-controller.js",
       "output": "business-intelligence/machine-intelligence-controller.js",
-      "sourceSha256": "ecd9ae7dc3410d2849fdeac69756f2f6b026690d47f5e252f8a4335b49a7b15f",
-      "sha256": "ecd9ae7dc3410d2849fdeac69756f2f6b026690d47f5e252f8a4335b49a7b15f"
+      "sourceSha256": "473cf7fa4941e224f45dda220f4efbb94ed4caf4d3e4fbd2f9d9085e7522e697",
+      "sha256": "473cf7fa4941e224f45dda220f4efbb94ed4caf4d3e4fbd2f9d9085e7522e697"
     },
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.css",
