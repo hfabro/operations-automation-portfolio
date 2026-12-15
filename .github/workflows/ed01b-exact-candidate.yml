@@ -1,0 +1,46 @@
+name: ED-01B exact candidate immersive validation
+on:
+  push:
+    branches: [qa/ed01b-exact-candidate]
+permissions:
+  contents: read
+jobs:
+  immersive:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 927b9a3bb57284c2486d7093b6764dc7009b00bd
+          persist-credentials: false
+      - name: Verify candidate identity, bundle and browser pins
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "927b9a3bb57284c2486d7093b6764dc7009b00bd"
+          test "$(git rev-parse HEAD^{tree})" = "f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e"
+          test "$(sha256sum work/industrial-facility/scene.bundle.js | cut -d' ' -f1)" = "20a0ccf389744f50340cd2f0c611aa4101151e6545b2bd54a6612cf389343ed1"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Native immersive suite
+        run: node tools/immersive/verify.cjs
+      - name: Preserve scoped captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ed01b-immersive-${{ matrix.engine }}
+          path: tmp/immersive/*.jpg
+          retention-days: 7
+          if-no-files-found: warn
