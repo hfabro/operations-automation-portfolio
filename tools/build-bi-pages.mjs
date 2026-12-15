@@ -85,6 +85,8 @@ export function buildPlan(root){
  }
  // The native enterprise replenishment route consumes this approved policy projection.
  assets.add('aster-stock-policy.js');
+ // Retain the canonical invoice sorting fixture for maintained reference checks, not a visitor download link.
+ assets.add('invoice-sample.csv');
  // The trend worker imports only these explicit fictional source/model dependencies.
  if(assets.has('business-trends.js'))for(const name of ['business-trends-worker.js','business-time-rules.js','business-time-data.js'])assets.add(name);
  for(const name of [...assets].sort()){

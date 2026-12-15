@@ -290,14 +290,14 @@
     {
       "source": "tools/bi-prototype/preview/document-inbox.html",
       "output": "business-intelligence/document-inbox.html",
-      "sourceSha256": "11196cff24b30112c43e08205f953f5f032ff460f6fbd77820f9184c33e590d0",
-      "sha256": "6d6924fb5e8e134afb68d06654b562b9e6972bcba4545d102a2c158d9c1cef9f"
+      "sourceSha256": "14bc18b13424b820ef7a8329e188cd56e242a236905f9691f27981c005aa9fe4",
+      "sha256": "628892ec80c7b71ab0ac689c8a5677d2baf65237b6a087ec6acd59c31df2ec9d"
     },
     {
       "source": "tools/bi-prototype/preview/document-inbox.js",
       "output": "business-intelligence/document-inbox.js",
-      "sourceSha256": "5da537d800e77983bd545ad2df6ea1d6c36b66085df2af4ee913e79a949e3da6",
-      "sha256": "5da537d800e77983bd545ad2df6ea1d6c36b66085df2af4ee913e79a949e3da6"
+      "sourceSha256": "7e942b87348caf584afd568b04af79de1681cfae2bdec0edae1f7c8ad4a13751",
+      "sha256": "7e942b87348caf584afd568b04af79de1681cfae2bdec0edae1f7c8ad4a13751"
     },
     {
       "source": "tools/bi-prototype/preview/document-rules.js",
@@ -422,14 +422,14 @@
     {
       "source": "tools/bi-prototype/preview/invoice-batch.html",
       "output": "business-intelligence/invoice-batch.html",
-      "sourceSha256": "153050fc97c2ea3ba956cf0f1192b0f415c1ed39e8c30600829a021e1830863e",
-      "sha256": "73aae6a63edb93783047252c56451345df5c5d3ac45f58979373d7ce4cff9437"
+      "sourceSha256": "7da818f3eefff31823de56ff80394d20ca731582e4d7b44e4d7bfc629e274d92",
+      "sha256": "23270f42e12c8b82be5d2f0f7a1a8617b55a3b579a667c1d1c48fcd48b72bb29"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-batch.js",
       "output": "business-intelligence/invoice-batch.js",
-      "sourceSha256": "98278335a0936a3125d5f3bc4bde87e600b5a950c9cbc746a2117f938cdfd306",
-      "sha256": "98278335a0936a3125d5f3bc4bde87e600b5a950c9cbc746a2117f938cdfd306"
+      "sourceSha256": "11df273a2995ae4ec87c8130285b897870d84f38fc1e05798a48d593a02fd0dd",
+      "sha256": "11df273a2995ae4ec87c8130285b897870d84f38fc1e05798a48d593a02fd0dd"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-intake.css",
@@ -440,14 +440,14 @@
     {
       "source": "tools/bi-prototype/preview/invoice-intake.html",
       "output": "business-intelligence/invoice-intake.html",
-      "sourceSha256": "7a888ea93e5bcdc0479e93f7420af4c1b83d474cc97b6eb35ab9446bcbe7eb62",
-      "sha256": "849978c0589020494cab2f1a3e390af03f6b52d9c4f8cdb6226dff9e3f8f4615"
+      "sourceSha256": "ae816731ad4f31b6b8af07baabd4f55d1e9647b9e919c1700fd82e7d05924d6d",
+      "sha256": "3d968914648c050f030b03febb4deb79a526452467772ff17a0d43c11af0c420"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-intake.js",
       "output": "business-intelligence/invoice-intake.js",
-      "sourceSha256": "36e11a7a6e614df39c81f61b633cff13965a890fbd90c2115f388aadaa2ef444",
-      "sha256": "36e11a7a6e614df39c81f61b633cff13965a890fbd90c2115f388aadaa2ef444"
+      "sourceSha256": "8ae527412acc1848afb9d9bc7adddd11c4424aaa4cee133ea5c9e6e00a0a61db",
+      "sha256": "8ae527412acc1848afb9d9bc7adddd11c4424aaa4cee133ea5c9e6e00a0a61db"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-rules.js",
