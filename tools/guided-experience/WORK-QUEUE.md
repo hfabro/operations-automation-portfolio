@@ -1,5 +1,17 @@
 # Connected factory director mailbox
 
+## D2d · CF01-GATE evidence ready · source frozen
+
+Director accepts D2c development parity. Freeze integration `a66258f2248375021ebc3ad74c9392580bada6f7`, tree `01962abbdec241fc6dcd7a88924f0953f4944cbc`. Relative to 3532c6b only the receipt changed, and QA 0c7ff7e added only its runner. I inspected all three [49574971722](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49574971722) matrix artifacts, each with 58 pages, 165 states, zero faults and zero findings. An independent public clone passed git fsck --full. A local no-ff rehearsal against main 1b66281b7760702d504e19bb0ed142906dfaa336 produced the frozen tree and a first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516. Preserve these results within exact scope.
+
+**Single worker, evidence only.** Verify both tips. Keep application, tests and integration workflows frozen. Use an isolated qa/cf01-gate-evidence successor of the freeze for a temporary Actions workflow and capture harness only. Check out the frozen source separately for testing. Reuse existing exact-scope artifacts wherever available. No full suite, milestone branch, PR, #114 change or CF-02 yet.
+
+1. Index existing shared BI browser journey evidence against the frozen paths (test, runtime, fixtures, generated pages and dependencies). Run only uncovered affected Chromium journeys with validate.yml settings. Show native handoff, review, duplicate refusal, stale-state protection and unchanged journal on rejected actions. Preserve failures and report any gap.
+2. Provide reviewable rendered evidence at 390 and 1440 CSS pixels for business-intelligence/{connected-journey,invoice-batch,management-overview}.html and work/workplace-planning/studio.html. Capture current evidence or built-in preview, default 3D and usable fallback. Use existing project-path server and pinned Chromium, wait for stable content and include keyboard focus. Check for clipped actions, unexpected horizontal page overflow, inaccessible evidence and page/CSP errors. Upload only public demo screenshots and a route/state manifest to Actions, with run and artifact IDs. Identify simulated GPU, human, device and assistive technology limits.
+3. Index changed fictional identities in combination, sample provenance and attribution against main, including generated projections. Flag any ambiguity without publishing private details. Provide only public-safe source references. Director owns independent review.
+
+Append one evidence-only integration receipt citing D2d, frozen SHA/tree, QA diff and run, scoped reuse proof, results and limitations. Stop at discrepancies in refs or scope, preserve evidence and request disposition for any necessary source change. Director will verify the receipt-only delta and evidence before candidate clearance. No release acceptance implied.
+
 ## D2c · CF01-PARITY · preserve both invoice journal states
 
 At integration `90850685b9504ded92ec5b0aac161b87be852441`, [guard run 49573839815](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49573839815) on QA `696443535700c66a5059b9ce6f09c233ec600206` conflates absent and invalid journals. B/invoice-batch.js current() returns J.create() for an absent key. Preserve that contract. Continue on the latest worker successor and reuse equivalent passing coverage.
