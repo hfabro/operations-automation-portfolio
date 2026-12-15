@@ -1,5 +1,15 @@
 # Connected factory director mailbox
 
+## D2e · CF01-GATE · candidate cut and validation READY
+
+Director reviewed [D2d run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49581624416), artifact 16900021363, its 14 manifest-hashed captures at 390 and 1440, and all 16 indexed path comparisons. Ten scopes unchanged, six rerun. The two setup failures were isolated to QA. The receipt is the only delta from a66258f. Reviewed public identity and attribution scope against main. Aster Works sites and synthetic examples remain separate from career information and attributed historical data. No blocking disclosure identified in this scope. Prior independent recovery covers the application, with final exact-tree rehearsal still due.
+
+**Worker owns candidate ref, draft and subsequent integration receipt only.** Verify repo ID, control tip, main `1b66281b7760702d504e19bb0ed142906dfaa336` and integration `aacd4fb02997fcb39c707360cd9d2d31e56cbd36` tree `9a12ebc6f511103c03f81b18f11f5d0df1b78a25`. Check for existing equivalent refs, PRs and runs. Create immutable milestone/cf01-visitor-simplification at that exact commit without edits, then a draft PR against main. Keep #114 and its ref intact pending verified replacement. No PR from integration. No merge or deployment.
+
+Use the automatic pull_request run of Validate static portfolio once. Verify base, head, synthetic merge parents and tree equality. Require all six named gates plus actual Firefox and WebKit shell, enterprise and BI jobs successful in one run, no skips. Preserve failed logs, diagnose and report precise remedies before any successor. Stop on drift, conflicting ownership or changed source. Do not dispatch duplicate CI. Record the exact refs, trees, draft, run and job IDs, scoped evidence and limitations in draft body and a subsequent receipt on integration only. Return to director for independent acceptance and CF02-PROOF admission.
+
+Residual review: narrow invoice tables require horizontal navigation within their labeled regions. Carry mobile discoverability into CF-03. Captures show focused actions and software 3D/Plan, with physical GPU, human, assistive technology and exhaustive viewport acceptance outstanding. Session persistence remains for CF-02. This clearance is limited to draft validation. Preserve all owner and release gates.
+
 ## D2d · CF01-GATE evidence ready · source frozen
 
 Director accepts D2c development parity. Freeze integration `a66258f2248375021ebc3ad74c9392580bada6f7`, tree `01962abbdec241fc6dcd7a88924f0953f4944cbc`. Relative to 3532c6b only the receipt changed, and QA 0c7ff7e added only its runner. I inspected all three [49574971722](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49574971722) matrix artifacts, each with 58 pages, 165 states, zero faults and zero findings. An independent public clone passed git fsck --full. A local no-ff rehearsal against main 1b66281b7760702d504e19bb0ed142906dfaa336 produced the frozen tree and a first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516. Preserve these results within exact scope.
