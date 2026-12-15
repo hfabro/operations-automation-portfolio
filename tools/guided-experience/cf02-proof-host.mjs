@@ -135,14 +135,14 @@ export function createHarness(native){
   }
   return Object.freeze({snapshot,monitor,released,lakeside,complete,distinctCases,reset,restart,capture,stats:()=>({captures,writes})});
 }
-export function browserNative(g=globalThis){return {management:g.ManagementModel,examples:g.ManagementScenarios,purchasing:g.Journey,maintenance:g.Machines,work:g.WorkExecution,service:g.AsterHallService,stockPolicy:g.AsterStockPolicy,reporting:g.BusinessReport,workScenarios:g.WorkScenarios};}
+export function browserNative(g=globalThis){return {management:g.Management,examples:g.ManagementScenarios,purchasing:g.Journey,maintenance:g.Machines,work:g.WorkExecution,service:g.AsterHallService,stockPolicy:g.AsterStockPolicy,reporting:g.BusinessReport,workScenarios:g.WorkScenarios};}
 if(typeof document!=='undefined'){
   const instances={a:createHarness(browserNative()),b:createHarness(browserNative())};
   const results={a:{},b:{}};
   const actions={monitor:h=>h.monitor(),release:h=>h.released(),lakeside:h=>h.lakeside(),complete:h=>h.complete(),distinct:h=>h.distinctCases(),capture:h=>h.capture(),restart:h=>h.restart(),resetCA:h=>h.reset('ca01')};
   for(const [id,h] of Object.entries(instances))for(const [action,fn] of Object.entries(actions)){
     const button=document.getElementById(id+'-'+action);
-    button.addEventListener('click',async()=>{button.disabled=true;try{results[id][action]={ok:true,value:await fn(h)};}catch(e){results[id][action]={ok:false,error:e.message};}finally{button.disabled=false;document.getElementById(id+'-status').textContent=action+': '+(results[id][action].ok?'complete':results[id][action].error);}});
+    button.addEventListener('click',async()=>{button.disabled=true;results[id][action]=null;try{results[id][action]={ok:true,value:await fn(h)};}catch(e){results[id][action]={ok:false,error:e.message};}finally{button.disabled=false;document.getElementById(id+'-status').textContent=action+': '+(results[id][action].ok?'complete':results[id][action].error);}});
   }
   globalThis.cf02Proof=Object.freeze({snapshot:id=>instances[id].snapshot(),stats:id=>instances[id].stats(),result:(id,action)=>results[id][action]??null});
 }
