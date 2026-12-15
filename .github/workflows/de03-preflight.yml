@@ -1,0 +1,51 @@
+name: DE-03 isolated release preflight
+on:
+  push:
+    branches: [qa/de03-release-preflight]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+  pull-requests: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e50aaef968b716fef6b9c26921b64c1f495e0cb1
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact DE-03 scope, current production and rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/de03-preflight
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          mkdir -p "$PREFLIGHT_OUTPUT"
+          git -C integration fsck --full
+          node audit/tools/delivery-engineering/de03-preflight.cjs integration
+      - name: Rehearse first-parent revert
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "e50aaef968b716fef6b9c26921b64c1f495e0cb1"
+          restored="$(git write-tree)"
+          test "$restored" = "dd62bf556b9bf6216374b6d593465d466a84faaf"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "e50aaef968b716fef6b9c26921b64c1f495e0cb1" "$restored" "dd62bf556b9bf6216374b6d593465d466a84faaf" | tee "$RUNNER_TEMP/de03-preflight/rollback.txt"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: de03-preflight
+          path: ${{ runner.temp }}/de03-preflight/
+          retention-days: 7
+          if-no-files-found: warn
