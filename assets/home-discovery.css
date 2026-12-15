@@ -1,0 +1,25 @@
+/* Homepage-only discovery enhancement using the existing Alloy & Current brand roles. */
+.home-page .bright-exhibit legend{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding-bottom:.2rem}
+.home-page .discovery-open,.home-page .discovery-close,.home-page [data-discovery-clear]{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border:1px solid var(--brand-control-line);border-radius:.7rem;padding:.4rem .7rem}
+.home-page .discovery-open{font-size:.8rem;color:var(--canvas-ink,var(--brand-ink));background:transparent;white-space:nowrap}
+.home-page .discovery-open span{margin-inline-start:.2rem}
+.home-page .portfolio-discovery{color:var(--brand-ink);background:var(--brand-raised);border:1px solid var(--brand-control-line);border-radius:1.15rem;padding:clamp(.8rem,3vw,1.6rem);width:min(680px,calc(100% - 1.5rem));max-width:calc(100% - 1.5rem);max-height:min(740px,calc(100% - 1.5rem));max-height:min(740px,calc(100dvh - 1.5rem));margin:auto;overflow:auto;box-shadow:var(--shadow)}
+.home-page .portfolio-discovery[open]{display:flex;flex-direction:column;gap:.65rem}
+.home-page .portfolio-discovery::backdrop{background:rgb(21 43 66 / .55)}
+.home-page .portfolio-discovery [hidden],.home-page .discovery-open[hidden]{display:none!important}
+.home-page .discovery-header{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.home-page .discovery-header .showcase-label{margin:0;color:var(--brand-muted)}
+.home-page .discovery-header h2{font-size:clamp(1.35rem,4vw,2rem);margin:.15rem 0;line-height:1.1}
+.home-page .discovery-close,.home-page [data-discovery-clear]{color:var(--brand-ink);background:var(--brand-surface);flex:none}
+.home-page #discovery-help,.home-page .discovery-status,.home-page [data-discovery-empty]{margin:0;color:var(--brand-muted);font-size:.9rem}
+.home-page .discovery-search label{display:block;font-weight:700;margin-bottom:.3rem}
+.home-page .discovery-search>div{display:flex;gap:.5rem;min-width:0}
+.home-page #discovery-query{width:100%;min-width:0;min-height:44px;border:1px solid var(--brand-control-line);border-radius:.65rem;padding:.55rem .7rem;background:var(--brand-canvas);color:var(--brand-ink);font:inherit}
+.home-page .discovery-results{min-height:0;overflow:auto;list-style:none;margin:0;padding:4px;scrollbar-gutter:stable;border-top:1px solid var(--brand-line);overscroll-behavior:contain}
+.home-page .discovery-results li{border-bottom:1px solid var(--brand-line)}
+.home-page .discovery-results a{display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:.6rem .5rem;color:var(--brand-ink);text-decoration:none;border-radius:.35rem;overflow-wrap:anywhere}
+.home-page .discovery-results a strong{text-decoration:underline;text-underline-offset:.15em;color:var(--brand-accent)}
+.home-page .discovery-results a span{color:var(--brand-muted);font-size:.82rem;line-height:1.35}
+.home-page .discovery-results a:hover{background:var(--brand-surface)}
+@media(max-width:365px){.home-page .bright-exhibit legend{font-size:.74rem;gap:.2rem}.home-page .discovery-open{font-size:.74rem;padding-inline:.35rem}}
+@media(forced-colors:active){.home-page .portfolio-discovery,.home-page #discovery-query,.home-page .discovery-open,.home-page .discovery-close,.home-page [data-discovery-clear]{border:1px solid ButtonText;background:Canvas;color:CanvasText}.home-page .discovery-results a strong{color:LinkText}}

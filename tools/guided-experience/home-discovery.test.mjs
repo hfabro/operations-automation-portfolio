@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {catalog} from '../aster-enterprise/catalog.mjs';
+import {project,render,build} from './build-home-discovery.mjs';
+const root=new URL('../../',import.meta.url),home=readFileSync(new URL('index.html',root),'utf8'),bi=JSON.parse(readFileSync(new URL('tools/bi-public-manifest.json',root),'utf8'));
+const entries=project(catalog,bi,home);
+test('current generated projection, exact target and fragments',()=>assert.equal(build({check:true}).length,entries.length));
+test('bounded unique destinations from admitted routes',()=>{assert.ok(entries.length>=55&&entries.length<=100);assert.equal(new Set(entries.map(e=>e.url)).size,entries.length);for(const e of entries){assert.ok(catalog.routes.some(r=>r.url===e.url.split(/[?#]/)[0]));assert.ok(e.label);assert.notEqual(e.url,'404.html');}});
+test('career and native deep links preserved',()=>{for(const url of ['resume/','about/#credentials',catalog.executive.url,catalog.roles[0].url,catalog.sites[0].link.url,catalog.sites[1].link.url,'demos/cmms-lifecycle/','business-intelligence/data-and-methods.html'])assert.ok(entries.some(e=>e.url===url),url);});
+test('all BI manifest destinations represented',()=>{for(const p of bi.pages)assert.ok(entries.some(e=>e.url===(p.output==='index.html'?'business-intelligence/':'business-intelligence/'+p.output)));});
+test('reject external and unadmitted metadata',()=>{for(const url of ['https://example.com','../outside/','not-admitted/']){const c=structuredClone(catalog);c.roles[0].url=url;assert.throws(()=>project(c,bi,home));}});
+test('escaped metadata; no injected HTML',()=>{const c=structuredClone(catalog);c.roles[0].task='<img src=x onerror=alert(1)>';const h=render(project(c,bi,home));assert.ok(h.includes('&lt;img'));assert.ok(!h.includes('<img'));});
+test('same metadata deterministic',()=>assert.deepEqual(project(catalog,bi,home),entries));
