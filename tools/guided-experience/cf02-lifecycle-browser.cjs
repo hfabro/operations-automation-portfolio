@@ -422,7 +422,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
    assert.deepEqual(normalize(purchaseState),normalize(nativeCheckpoint),'D3 domain parity '+index);
    const compiled=reportOracle.compile(purchaseState),totals=reportOracle.select(compiled,{costCenter:'all',account:'all',project:'all'}).totals;
    assert.deepEqual(totals,reportOracle.select(checkpoint.report,{costCenter:'all',account:'all',project:'all'}).totals);
-   for(const measure of ['openCommitment','invoiced','unpaid','paid'])assert.match(await purchase.locator('#journey-metrics').innerText(),new RegExp(format(totals[measure]).replace(/[$,.]/g,'\\  await clean(workPage);await workPage.reload();await wait(workPage);await workPage.locator('#work-gates .work-gate').first().waitFor();await expectWork(oracle.empty);await clean(workPage);await workPage.close();')));
+   for(const [measure,label] of [['openCommitment','Open commitment'],['invoiced','Posted invoices'],['unpaid','Unpaid balance'],['paid','Cash paid']])assert.equal(await purchase.locator('#journey-metrics .metric').filter({hasText:label}).locator('strong').textContent(),format(totals[measure]));
    purchaseTrace.push({type:command.type,raw,totals});
    if(index===1){await purchase.getByRole('link',{name:'Return to factory overview'}).click();await heading(purchase,overview);await purchase.goBack();await purchase.locator('#journey-coding dl').waitFor();assert.deepEqual(await snap(purchase),{...protectedPurchase,purchasing:raw});}
   }
