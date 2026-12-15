@@ -1,0 +1,51 @@
+name: DE-05A isolated release preflight
+on:
+  push:
+    branches: [qa/de05a-release-preflight]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+  pull-requests: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a11b4f2e1220bccb4aeb4d120a927bff5c6724a8
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact DE-05A scope, current production and rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/de05a-preflight
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          mkdir -p "$PREFLIGHT_OUTPUT"
+          git -C integration fsck --full
+          node audit/tools/delivery-engineering/de05a-preflight.cjs integration
+      - name: Rehearse first-parent revert
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "a11b4f2e1220bccb4aeb4d120a927bff5c6724a8"
+          restored="$(git write-tree)"
+          test "$restored" = "d8aa7fb2f407b643bb8fb4084263293ddb4a842f"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "a11b4f2e1220bccb4aeb4d120a927bff5c6724a8" "$restored" "d8aa7fb2f407b643bb8fb4084263293ddb4a842f" | tee "$RUNNER_TEMP/de05a-preflight/rollback.txt"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: de05a-preflight
+          path: ${{ runner.temp }}/de05a-preflight/
+          retention-days: 7
+          if-no-files-found: warn
