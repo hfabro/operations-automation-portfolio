@@ -83,11 +83,9 @@ async function journey(page) {
   assert.equal(await select.inputValue(), 'reconfigure');
   assert.equal(await select.evaluate(el => el === document.activeElement), true);
   const before = await page.locator('#brief-preview').textContent();
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download decision brief' }).click();
-  const download = await downloading;
-  assert.equal(download.suggestedFilename(), 'larkspur-decision-reconfigure-r1.txt');
-  assert.equal(await readFile(await download.path(), 'utf8'), before);
+  await page.getByText('Read decision brief',{exact:true}).click();
+  assert.equal(await page.locator('#brief-preview').innerText(),before);
+  assert.equal(await page.locator('input[type=file],a[download],#download-brief').count(),0);
   assert.match(before, /Total planned desks: 130/);
   assert.match(before, /LARK-26-014/);
   assert.match(before, /No project authorization/);
@@ -97,7 +95,7 @@ async function layouts(browser) {
   const widths = process.env.WORKPLACE_FOCUSED ? [390, 1440] : [320, 390, 768, 1440];
   for (const width of widths) for (const colorScheme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce',
-      hasTouch: width <= 390, acceptDownloads: true });
+      hasTouch: width <= 390, acceptDownloads: false });
     const errors = [];
     const requests = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -247,7 +245,7 @@ async function main() {
       await discovery(browser);
       await editor.fallback(browser, base + planStudio);
       await verifyS1(browser, base + planStudio, output, process.env.REQUIRE_WORKPLACE_GPU === '1', audit);
-      console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and download checks passed.');
+      console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and read-only evidence checks passed.');
     } finally {
       await browser.close();
     }
