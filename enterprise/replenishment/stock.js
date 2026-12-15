@@ -1,4 +1,3 @@
-import { checkpointLimit } from '../../scripts/scoped-case-journal.js';
 import { createStockCase, fixture as F, key, roles } from './stock-case.js';
 
 const policy = globalThis.AsterStockPolicy;
@@ -16,13 +15,13 @@ const money = cents => currency.format(cents / 100);
 const bundles = amount => amount + (amount === 1 ? ' bundle' : ' bundles');
 const dialog = get('stock-dialog');
 const identity = { request: F.request, stockPoint: F.stockPoint, item: F.item };
-let current = { raw: null, ...journal.empty() }, invalid = false, pending, generation = 0;
+let current = { raw: null, ...journal.empty() }, invalid = false, pending;
 try {
   current.raw = sessionStorage.getItem(key);
   if (current.raw !== null) current = { raw: current.raw, ...journal.restore(current.raw) };
 } catch (error) {
   invalid = true;
-  put('stock-recovery-status', 'The journal is unreadable. Review an exact checkpoint or reset the case. ' + error.message);
+  put('stock-recovery-status', 'The journal is unreadable. Reload a readable source or explicitly reset only this case. ' + error.message);
 }
 
 const actionButton = action => '<div class="stock-command"><button type="button" class="button button-secondary" aria-describedby="stock-owner-' +
@@ -37,6 +36,16 @@ function evidence(view) {
     ['Accepted supplier bundles', i.received], ['Request', view.requestStatus], ['Outstanding bundles', i.outstanding]];
 }
 function draw() {
+  if(invalid){
+    get('stock-metrics').innerHTML=stats([['Stock measures','Unavailable · saved source preserved']]);
+    get('stock-finance').innerHTML=stats([['Financial measures','Unavailable']]);
+    put('stock-invoice-reason','Invoice evidence unavailable.');put('stock-count-note','Count evidence unavailable.');
+    for(const id of ['stock-orders','stock-operations','stock-count-action'])get(id).replaceChildren();
+    for(const id of ['transfer-field','count-fields','stock-role-box'])get(id).hidden=true;
+    for(const id of ['stock-receipts','stock-transfers','stock-journal'])get(id).innerHTML='<li>Saved stock evidence unavailable.</li>';
+    put('stock-report-evidence','Confirmed stock report unavailable. Saved source preserved.');
+    put('stock-status','Reload a readable source or explicitly reset only this case.');return;
+  }
   const view = report(current);
   const state = current.state;
   const f = view.finances;
@@ -60,8 +69,7 @@ function draw() {
   get('stock-transfers').innerHTML = history(view.transfers, (transfer, index) =>
     line('Transfer ' + (index + 1), transfer.from + ' → ' + transfer.to + ' · ' + bundles(transfer.quantity) + ' · ' + transfer.id));
   get('stock-journal').innerHTML = history(current.commands, item => line(labels[item.action], item.actor + ' · ' + item.id));
-  get('stock-report').disabled = get('stock-checkpoint').disabled = invalid;
-  if (invalid) put('stock-status', 'Use Downloads and recovery to repair the saved journal.');
+  put('stock-report-evidence',JSON.stringify(view,null,2));
 }
 
 function review(title, message, rows, nextRaw, kind, focus) {
@@ -73,7 +81,6 @@ function review(title, message, rows, nextRaw, kind, focus) {
   dialog.showModal();
 }
 function handleAction(action, button) {
-  generation++;
   const role = get('stock-role').value;
   if (role !== roles[action]) throw Error('Choose the ' + roles[action] + ' role for this action.');
   const input = { ...identity };
@@ -115,44 +122,15 @@ get('stock-confirm').onclick = () => {
       put('stock-status', 'Confirmed stock case revision ' + current.commands.length + '.');
       get('stock-role').focus();
     } else {
-      put('stock-recovery-status', kind === 'restore' ? 'Restored revision ' + current.commands.length + '.' : 'Only this stock case was reset.');
-      get(kind === 'restore' ? 'stock-file' : 'stock-reset').focus();
+      put('stock-recovery-status', 'Only this stock case was reset.');
+      put('stock-status','');get('stock-reset').focus();
     }
   } catch (error) { put('stock-review-error', error.message + ' No change was confirmed.'); }
 };
-get('stock-file').addEventListener('change', async event => {
-  const input = event.currentTarget, file = input.files[0];
-  input.value = '';
-  if (!file) return;
-  const attempt = ++generation;
-  try {
-    if (file.size > checkpointLimit) throw Error('Checkpoint exceeds the 32 KiB limit.');
-    const bytes = await file.arrayBuffer();
-    if (attempt !== generation || dialog.open) return;
-    const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-    const restored = journal.restore(raw);
-    review('Restore this stock checkpoint?', 'Confirmation replaces the journal for this stock case.',
-      [['Source', F.source], ['Checkpoint revision', restored.commands.length], ...evidence(report(restored))], raw, 'restore', input);
-  } catch (error) {
-    if (attempt === generation) put('stock-recovery-status', error.message);
-  }
-});
 get('stock-reset').onclick = () => {
-  generation++;
   review('Reset this stock case?', 'Restore opening stock and remove this case’s saved commands.',
     [['Source', F.source], ['Current revision', invalid ? 'Unreadable' : current.commands.length]], null, 'reset', get('stock-reset'));
 };
-function download(name, body) {
-  const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  put('stock-recovery-status', 'Download prepared for revision ' + current.commands.length + '.');
-}
-get('stock-report').onclick = () => download('aster-stock-report.json', JSON.stringify(report(current), null, 2) + '\n');
-get('stock-checkpoint').onclick = () => download('aster-stock-checkpoint.json', journal.serialize(current.commands));
 for (const role of new Set(Object.values(roles))) get('stock-role').add(new Option(role, role));
 draw();
 get('stock-app').hidden = false;

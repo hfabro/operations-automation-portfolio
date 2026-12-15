@@ -43,10 +43,6 @@ async function step(page, name, role) {
   await prepare(page, name, role);
   await save(page);
 }
-async function download(page, label) {
-  const [file] = await Promise.all([page.waitForEvent('download'), action(page, label).tap()]);
-  return readFile(await file.path());
-}
 async function layouts(browser) {
   for (const colorScheme of ['light', 'dark']) {
     const page = await browser.newPage({ colorScheme, reducedMotion: 'reduce' });
@@ -70,9 +66,9 @@ async function layouts(browser) {
 
 async function journey(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 920 }, colorScheme: 'dark',
-    reducedMotion: 'reduce', hasTouch: true, acceptDownloads: true });
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+    reducedMotion: 'reduce', hasTouch: true, acceptDownloads: false });
+  const errors = [],transfers=[];
+  page.on('pageerror', error => errors.push(error.message));for(const event of ['download','filechooser'])page.on(event,()=>transfers.push(event));
   await page.goto(root + 'enterprise/#sites');
   await page.getByRole('link', { name: 'Review the stock replenishment case' }).tap();
   await page.waitForURL(url);
@@ -113,14 +109,13 @@ async function journey(browser) {
   await step(page, 'Confirm stock transfer', 'Restocker');
   assert.match(await stock(page), /Central stock\s+2[\s\S]+Point of use\s+4[\s\S]+Total bundles\s+6[\s\S]+Request\s+Filled/);
 
-  const report = JSON.parse(await download(page, 'Download stock report'));
+  const model=await import('../../enterprise/replenishment/stock-case.js'),native=name=>require('../bi-prototype/preview/'+name+'.js'),oracle=model.createStockCase(native('aster-stock-policy'),native('journey-rules'),native('report-model')),checkpoint=await current(page);
+  await page.getByText('Inspect confirmed stock report',{exact:true}).press('Enter');const report=JSON.parse(await page.locator('#stock-report-evidence').innerText());assert.deepEqual(report,oracle.report(oracle.journal.restore(checkpoint)));assert.equal(await current(page),checkpoint);assert.equal(await page.locator('#stock-report,#stock-checkpoint,#stock-file,input[type=file],a[download]').count(),0);
   assert.deepEqual(report.inventory, { central: 2, point: 4, total: 6, received: 4, transferred: 4, outstanding: 0 });
   assert.deepEqual([report.finances.invoiced, report.finances.paid, report.finances.unpaid], [4800, 4800, 0]);
   assert.deepEqual(report.receipts.map(item => [item.id, item.poLineId, item.quantity]), [
     ['ASTER-STOCK-RCPT-0001', 'ASTER-STOCK-PO-0001/001', 2], ['ASTER-STOCK-RCPT-0002', 'ASTER-STOCK-PO-0001/001', 2]
   ]);
-  const checkpoint = await download(page, 'Download stock checkpoint');
-  assert.equal(checkpoint.toString(), await current(page));
   await page.reload();
   assert.match(await stock(page), /Request\s+Filled/);
   await audit(page);
@@ -129,28 +124,24 @@ async function journey(browser) {
     await page.screenshot({ path: join(output, '390-stock-evidence.png') });
   }
 
-  const upload = data => page.getByLabel('Review a stock checkpoint').setInputFiles({
-    name: 'aster-stock-checkpoint.json', mimeType: 'application/json', buffer: data
-  });
-  await upload(Buffer.from('{"format":"aster-ladder-checkpoint"}'));
-  await page.waitForFunction(() => document.getElementById('stock-recovery-status').textContent.includes('fields'));
-  assert.equal(await current(page), checkpoint.toString());
-  await action(page, 'Reset this stock case').tap();
-  await save(page);
-  assert.equal(await current(page), null);
-  await upload(checkpoint);
-  await dialog(page).waitFor();
-  assert.equal(await current(page), null);
-  await save(page);
-  assert.equal(await current(page), checkpoint.toString());
-  assert.match(await stock(page), /Request\s+Filled/);
+  const damaged='{"format":"aster-ladder-checkpoint"}';assert.throws(()=>oracle.journal.restore(damaged));
+  await action(page,'Reset this stock case').tap();await action(page,'Cancel').tap();assert.equal(await current(page),checkpoint);
+  await action(page,'Reset this stock case').tap();await save(page);assert.equal(await current(page),null);
+  // Harness-only source fixtures test unavailable and exact replay without visitor intake.
+  await page.evaluate(({key,raw})=>sessionStorage.setItem(key,raw),{key,raw:damaged});await page.reload();
+  assert.match(await stock(page),/Unavailable/);assert.match(await finance(page),/Unavailable/);assert.equal(await page.locator('[data-stock-command]').count(),0);
+  await page.getByText('Inspect confirmed stock report',{exact:true}).press('Enter');assert.match(await page.locator('#stock-report-evidence').innerText(),/unavailable/);assert.equal(await current(page),damaged);
+  await action(page,'Reset this stock case').tap();await action(page,'Cancel').tap();assert.equal(await current(page),damaged);
+  await action(page,'Reset this stock case').tap();await save(page);assert.equal(await current(page),null);
+  await page.evaluate(({key,raw})=>sessionStorage.setItem(key,raw),{key,raw:checkpoint});await page.reload();await page.getByText('Inspect confirmed stock report',{exact:true}).press('Enter');assert.deepEqual(JSON.parse(await page.locator('#stock-report-evidence').innerText()),report);assert.equal(await current(page),checkpoint);
+  assert.match(await stock(page),/Request\s+Filled/);assert.equal(await page.locator('#stock-report,#stock-checkpoint,#stock-file,input[type=file],a[download]').count(),0);await audit(page);
   await page.getByText('Review a count difference', { exact: true }).tap();
   await step(page, 'Record count discrepancy', 'Inventory reviewer');
   assert.match(await page.locator('#stock-count-note').innerText(), /Book 2 and observed 1/);
   assert.match(await stock(page), /Central stock\s+2[\s\S]+Point of use\s+4/);
   assert.deepEqual(await page.evaluate(names => names.map(name => sessionStorage.getItem(name)), protectedKeys),
     protectedKeys.map(() => 'untouched'));
-  assert.deepEqual(errors, []);
+  assert.deepEqual(errors, []);assert.deepEqual(transfers,[]);
   await page.close();
 }
 
@@ -165,7 +156,7 @@ async function journey(browser) {
     browser = await playwright[engine].launch(engine === 'chromium' && process.platform === 'win32' ? { channel: 'msedge' } : {});
     await layouts(browser);
     await journey(browser);
-    console.log(engine + ': E3b native invoice holds, transfers, downloads, recovery, reflow and axe passed.');
+    console.log(engine + ': E3b native invoice holds, stock transfers, read-only report, scoped reset, reflow and axe passed.');
   } finally {
     await browser?.close();
     server.kill();
