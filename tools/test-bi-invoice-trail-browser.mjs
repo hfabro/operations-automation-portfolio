@@ -65,8 +65,8 @@ try {
   assert.match(await page.locator('#report-document-detail').innerText(),new RegExp(target));
   assert.match(await page.locator('#report-invoice-entry').innerText(),/whole current journal/);
   assert.match(await page.locator('[data-measure=paid]').innerText(),/2,500/);
-  const bi=await evidence(page,'download-bi-model');assert.equal(bi.sourceCheckpoint.commands.length,J.restore(paidRaw).revision);
-  assert.equal(bi.reportSelection.measure,'paid');assert.equal(await saved(page),paidRaw);assert.deepEqual(await page.evaluate(()=>window.trailWrites),[]);
+  const bi=await page.evaluate(()=>BusinessReport.compile(Journey.restore(sessionStorage.getItem('portfolio-phase2-connected-v1'))));assert.equal(bi.sourceCheckpoint.commands.length,J.restore(paidRaw).revision);
+  assert.equal(await page.locator('#report-kpis [data-measure=paid]').getAttribute('aria-pressed'),'true');assert.equal(bi.costRows.reduce((sum,row)=>sum+row.paid,0),250000);assert.equal(await page.locator('#download-bi-model,#download-bi-evidence,#report-checkpoint,input[type=file],a[download]').count(),0);assert.equal(await saved(page),paidRaw);assert.deepEqual(await page.evaluate(()=>window.trailWrites),[]);
   await page.locator('#report-workflow').focus();await page.keyboard.press('Enter');await page.waitForURL('**/connected-journey.html?*');await ready(page,'Paid');
   assert.equal(await page.locator('#journey-document-select').inputValue(),target);assert.equal(await saved(page),paidRaw);
   checked(theme+': selected-invoice BI detail keeps wider KPI totals and returns to the same purchasing document');
@@ -82,7 +82,7 @@ try {
   await page.goto(prefix+'business-report.html?source=current&invoice=MISSING');
   await page.waitForFunction(()=>!document.getElementById('report-invoice-entry').hidden);
   assert.match(await page.locator('#report-invoice-entry').innerText(),/No other document detail is substituted/);assert.equal((await page.locator('#report-document-detail').innerText()).trim(),'');
-  for(const raw of [null,'damaged']) {await setSaved(page,raw);await page.goto(prefix+'business-report.html?source=current&invoice='+encodeURIComponent(target));await page.waitForFunction(()=>document.getElementById('report-source').textContent.includes('unavailable'));assert.equal(await page.locator('#financial-heading').isVisible(),false);assert.equal(await page.locator('#download-bi-model').isDisabled(),true);assert.equal(await saved(page),raw);}
+  for(const raw of [null,'damaged']) {await setSaved(page,raw);await page.goto(prefix+'business-report.html?source=current&invoice='+encodeURIComponent(target));await page.waitForFunction(()=>document.getElementById('report-source').textContent.includes('unavailable'));assert.equal(await page.locator('#financial-heading').isVisible(),false);assert.equal(await page.locator('#download-bi-model,#download-bi-evidence,#report-checkpoint,input[type=file],a[download]').count(),0);assert.equal(await saved(page),raw);}
   checked(theme+': missing target and absent/damaged journal show explicit unavailable states without guided substitution');
   await setSaved(page,initial);await page.goto(url);await ready(page);
   await page.evaluate(()=>{const digest=crypto.subtle.digest.bind(crypto.subtle);let first=true;window.hashPaused=false;crypto.subtle.digest=async(...args)=>{if(first){first=false;window.hashPaused=true;await new Promise(resolve=>{window.releaseHash=resolve;});}return digest(...args);};});
