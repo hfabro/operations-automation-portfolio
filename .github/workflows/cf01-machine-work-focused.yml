@@ -1,0 +1,70 @@
+name: CF-01 machine and work focused generation and checks
+on:
+  push:
+    branches: [qa/cf01-machine-work-retry1]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b17c57dd647dc8a645e462ea3ba7e400a1cfa6
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check source identity and generate exact projection
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "56b17c57dd647dc8a645e462ea3ba7e400a1cfa6"
+          test "$(git rev-parse HEAD^{tree})" = "f93692dfb02ef502c77e9cb26ab302850243cfbe"
+          test "$(git rev-parse HEAD^)" = "9eb4c7af38196fb43510ab6db4e2342f4b0af096"
+          test "$(git rev-parse HEAD^^{tree})" = "5d10de58e4c198c254a17b9e47d4288d20fc4c0f"
+          git diff HEAD^ HEAD --check
+          node tools/build-bi-pages.mjs
+          node tools/build-bi-pages.mjs --check
+          git diff --check
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' business-intelligence/machine-intelligence.html business-intelligence/machine-intelligence.js business-intelligence/work-execution.html business-intelligence/work-execution.js business-intelligence/machine-intelligence.css business-intelligence/work-execution.css tools/bi-public-manifest.json | sort)"
+          sha256sum business-intelligence/machine-intelligence.html business-intelligence/machine-intelligence.js business-intelligence/work-execution.html business-intelligence/work-execution.js business-intelligence/machine-intelligence.css business-intelligence/work-execution.css tools/bi-public-manifest.json
+          # Emit exact public generator outputs in bounded lines for the connector-only worker.
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['business-intelligence/machine-intelligence.html','business-intelligence/machine-intelligence.js','business-intelligence/work-execution.html','business-intelligence/work-execution.js','business-intelligence/machine-intelligence.css','business-intelligence/work-execution.css','tools/bi-public-manifest.json']){const b=readFileSync(p).toString('base64'); for(let i=0;i<b.length;i+=2048)console.log('CF01_GENERATED '+p+' '+(i/2048)+' '+b.slice(i,i+2048)); console.log('CF01_GENERATED_END '+p+' '+Math.ceil(b.length/2048));}"
+      - name: Site, build and native work checks
+        run: |
+          node tools/validate-site.mjs
+          node tools/test-bi-page-build.mjs
+          node tools/test-bi-work-context.cjs
+          node --check tools/test-bi-public.mjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Maintenance and work browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-bi-maintenance-work-source.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-machine-work-focused
+          path: |
+            business-intelligence/machine-intelligence.html
+            business-intelligence/machine-intelligence.js
+            tools/bi-public-manifest.json
+            business-intelligence/work-execution.html
+            business-intelligence/work-execution.js
+            business-intelligence/machine-intelligence.css
+            business-intelligence/work-execution.css
+            tmp/bi-maintenance-work-source/chromium/report.json
+          retention-days: 7
+          if-no-files-found: warn
