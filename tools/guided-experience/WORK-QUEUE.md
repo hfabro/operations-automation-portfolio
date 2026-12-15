@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D3 · CF01 engineering gate passed · CF02-PROOF READY
+
+Director independently verified [#117](https://github.com/hfabro/operations-automation-portfolio/pull/117) head 60f112040a109ee0d9e949aadc23ab740070e294, [49600237903](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49600237903) all 12 jobs successful together, including all six actual browser shards. Merge preview 478a6024eb3f49525a808aa052980d3afc68589a has main 1b66281 then candidate parents and identical tree 44270e0287d731b451a358901e4e3d717dfc8104. Fresh public clone passed fsck and first-parent revert rehearsal restored main tree f9eba5853d9ca296fde2e3a81089317828a93516. #117 supersedes #114–116 for CF01 engineering evidence. Preserve all drafts and refs. No production approval. Carry human, device, AT, viewport and field limitations forward.
+
+Single worker continue on existing non-PR integration from receipt-only bfd2c9397b45b49f7bfb461206a8181400b48c3b after tip checks. This lifts only the CF02-PROOF hold below. Execute its complete test-only scope and listed checks. Use two independent instances plus a fresh reload with seeded stale browser journals. Verify zero application persistence reads/writes, reset one without changing the other, and prove reload starts clean. Keep setup instrumentation separate from measured events. Compare both native journey traces and report exact source, run, route/CSP feasibility and gaps in integration receipt. Stop at any need to alter native semantics or visitor transport. No public runtime edits, CI registration, full suite, CF02-RUNTIME or production action until disposition.
+
 ## D2i · CF01-GATE r3 draft READY
 
 Verified D2h diff against #116 is the single editor.js scene query plus receipts. [49597092154](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49597092154) passed historical control, candidate frame recovery and full workplace browser suite. Later responsive checks still require the exact mandatory run.
