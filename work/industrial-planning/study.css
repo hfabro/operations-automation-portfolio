@@ -73,9 +73,7 @@
 .plan-scale { fill: var(--brand-muted); font: 650 27px system-ui,sans-serif; }
 .study-recommendation { margin: .75rem 0; padding: .68rem .8rem; border-inline-start: 4px solid var(--brand-accent); background: var(--brand-tint); }
 .study-recommendation p:last-child { margin-bottom: 0; }
-.study-download { border-radius: .4rem; cursor: pointer; margin-block: .35rem; }
-.study-download.button-primary { background: #2457e6; border-color: #2457e6; color: #fff; }
-.study-download.button-primary:hover { background: #2046b8; }
+#decision-brief-json { max-height: 28rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; padding: .65rem; background: var(--brand-surface); }
 @media (max-width: 740px) {
   .study-two, .study-plan-layout { grid-template-columns: minmax(0,1fr); }
   .study-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }

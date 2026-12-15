@@ -222,7 +222,7 @@ const families = [
     'Independent fictional Aster Works study. Physical site unassigned.',
     [studySource.id,studySource.period],'Product-operation, qualified machine-hour, conceptual area or incremental cash-flow year.',
     ['Continuous good units per week','Comparable machine hours','Conceptual ft² and whole storage positions','Modeled USD cents'],
-    {journals:['industrial-study-memory'],controls:['Capacity and investment scenario overlays','Separate infrastructure sensitivities','Read-only shared reference and downloadable decision brief']}),
+    {journals:['industrial-study-memory'],controls:['Capacity and investment scenario overlays','Separate infrastructure sensitivities','Read-only shared reference and selected decision brief inspection']}),
   family('capital','Capital and facilities decisions',
     ['work/repair-or-replace/capital-model.js','work/facilities-decision-support/decision-lab.js'],
     'Separate financial decision models. No consolidation of cash flow, operating metrics or headcount.',
