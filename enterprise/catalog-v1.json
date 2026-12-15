@@ -260,7 +260,7 @@
       "controls": [
         "Site context anchors",
         "Roles and evidence destinations",
-        "Catalog download"
+        "Reference catalog source boundaries"
       ]
     },
     {
@@ -452,7 +452,7 @@
       "controls": [
         "#workspace, #layout-exchange, #renovation and #export-heading",
         "Four built-in options, demand controls and undoable edits",
-        "Local files and confirmation; lockedContext remains v1"
+        "Built-in alternatives, explicit confirmation; lockedContext remains v1"
       ]
     },
     {
@@ -556,7 +556,7 @@
         "lakeside-workflow"
       ],
       "controls": [
-        "Local files, source selection, capture, preview and authorized staging",
+        "Built-in source selection, capture, preview and authorized staging",
         "Invoice trail uses the exact saved document"
       ]
     },
@@ -792,7 +792,7 @@
       "dependencies": [],
       "controls": [
         "Validated source identity and filter intersections; missing differs from observed zero",
-        "Coincident aggregation, matched context, bounded non-operating reduction and selected evidence export"
+        "Coincident aggregation, matched context, bounded non-operating reduction and read-only applied evidence inspection"
       ]
     },
     {
@@ -820,7 +820,7 @@
       "dependencies": [],
       "controls": [
         "Freshness, missing and zero separation, fault and parked-state eligibility",
-        "Bounded charger occupancy and deadlines, equal requests, explicit pilot guardrail and selected evidence export"
+        "Bounded charger occupancy and deadlines, equal requests, explicit pilot guardrail and read-only applied evidence inspection"
       ]
     },
     {
