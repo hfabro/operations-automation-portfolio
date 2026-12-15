@@ -558,6 +558,12 @@
       "sha256": "b7949af7cc558ce721cddd6601f360c8f3f34c437c830fc4243acdb0d95bf0bc"
     },
     {
+      "source": "tools/bi-prototype/preview/management-overview-controller.js",
+      "output": "business-intelligence/management-overview-controller.js",
+      "sourceSha256": "7b06354c63a515c9174b176bc63c02d0cd488ce9a6cdf7d2ce9fe5eb820dd03f",
+      "sha256": "7b06354c63a515c9174b176bc63c02d0cd488ce9a6cdf7d2ce9fe5eb820dd03f"
+    },
+    {
       "source": "tools/bi-prototype/preview/management-overview.css",
       "output": "business-intelligence/management-overview.css",
       "sourceSha256": "1f8b61bd06558f0e6e8df6dbec05ec2a7e6e5abb202f400e6a60b4edd11853f0",
@@ -566,14 +572,14 @@
     {
       "source": "tools/bi-prototype/preview/management-overview.html",
       "output": "business-intelligence/management-overview.html",
-      "sourceSha256": "00d13ec91c7555f795e8b916cbe9839dc0167e69841fb396fa11eda20b7bfa52",
-      "sha256": "dc1a640f41d63dfce09b72e853b8af25896ab2982dd6ed17789eec4f3ab04dfa"
+      "sourceSha256": "671a6129330d0af2bdb367ac79b2d30e2bd8b317deb4d400bf9148294e6648b2",
+      "sha256": "f90b5c3dbb8a1045723b5e566ad0625ddce3ba850958b821220f89ea71f4ba68"
     },
     {
       "source": "tools/bi-prototype/preview/management-overview.js",
       "output": "business-intelligence/management-overview.js",
-      "sourceSha256": "77c3371b1b6d2a926418ee3718c273e152d601904c817be44a216a3e4c5c90d5",
-      "sha256": "77c3371b1b6d2a926418ee3718c273e152d601904c817be44a216a3e4c5c90d5"
+      "sourceSha256": "56dca9e13b57e1bc9c39024faaf4412a30b93612a58d0a204981daa2d1e4f7db",
+      "sha256": "56dca9e13b57e1bc9c39024faaf4412a30b93612a58d0a204981daa2d1e4f7db"
     },
     {
       "source": "tools/bi-prototype/preview/management-scenarios.js",
@@ -590,8 +596,8 @@
     {
       "source": "tools/bi-prototype/preview/management-source-invoices.js",
       "output": "business-intelligence/management-source-invoices.js",
-      "sourceSha256": "af5247009ce08e84b7e1b01433049959c97224f22ebfed66c1b20e8e4072c333",
-      "sha256": "af5247009ce08e84b7e1b01433049959c97224f22ebfed66c1b20e8e4072c333"
+      "sourceSha256": "9af3e598207626a413e4b3844a568ec682eee831582c74e05dd8f3ef23c4125c",
+      "sha256": "9af3e598207626a413e4b3844a568ec682eee831582c74e05dd8f3ef23c4125c"
     },
     {
       "source": "tools/bi-prototype/preview/p2p-data.js",
