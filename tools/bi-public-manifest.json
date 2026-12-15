@@ -368,8 +368,8 @@
     {
       "source": "tools/bi-prototype/preview/finance-resolution-controller.js",
       "output": "business-intelligence/finance-resolution-controller.js",
-      "sourceSha256": "f9995563da77cf01769f74d0c63dce808d7c0a468bc773697d91524a77b948d0",
-      "sha256": "f9995563da77cf01769f74d0c63dce808d7c0a468bc773697d91524a77b948d0"
+      "sourceSha256": "2aed033d76e250f633f7ec8753433f4db1ef8433ee227507c18a49fdbfb90a04",
+      "sha256": "2aed033d76e250f633f7ec8753433f4db1ef8433ee227507c18a49fdbfb90a04"
     },
     {
       "source": "tools/bi-prototype/preview/finance-resolution-rules.js",
