@@ -1,5 +1,5 @@
 // One mount owns temporary parsing, review, stage and receipt evidence.
-export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=href=>href,isStorageEvent=()=>false}={}){
+export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=href=>href,isStorageEvent=()=>false,openReceipt}={}){
   if(!root||!native||!storage||(batch&&typeof confirmChange!=='function'))throw Error('Inbox mount dependencies required.');
   const doc=root.ownerDocument,win=doc.defaultView,events=new AbortController();let active=true;
   const on=(element,type,handler)=>element.addEventListener(type,event=>{if(active)handler(event);},{signal:events.signal});
@@ -117,6 +117,16 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
       const item = node('div'), purchasing = node('a', 'Follow this invoice in purchasing →'), report = node('a', 'Open this invoice in the BI report →');
       purchasing.href = resolveLink('connected-journey.html?invoice=' + encodeURIComponent(receipt.documentId) + '#invoice-trail');
       report.href = resolveLink('business-report.html?source=current&invoice=' + encodeURIComponent(receipt.documentId) + '#report-document-detail');
+      if(openReceipt)for(const [link,route] of [[purchasing,'purchasing'],[report,'report']])on(link,'click',event=>{
+        if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||(link.target&&link.target!=='_self')||link.hasAttribute('download'))return;
+        event.preventDefault();
+        try {
+          assertOwned();
+          if(!committed?.receipts.some(row=>row.documentId===receipt.documentId)||!native.Journey.restore(ownedRaw).documents.some(row=>row.id===receipt.documentId))throw Error('The staged invoice is no longer available. Capture purchasing again.');
+          const search='?'+new URLSearchParams(route==='report'?{source:'current',invoice:receipt.documentId}:{invoice:receipt.documentId});
+          openReceipt({route,search,expected:ownedRaw});
+        }catch(failure){error(failure.message);}
+      });
       item.append(node('strong', receipt.originalImport.supplierId + ' / ' + receipt.originalImport.number), node('p', 'Fingerprint retained · ' + receipt.currentStatus + '. Dashboard totals retain their wider purchasing scope.'), purchasing, report); handoffs.append(item);
     }
   }
@@ -128,9 +138,11 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
       const result = await Inbox.stage(model, ownedRaw, $('inbox-stage-role').value);
       if (ticket !== epoch) return;
       assertOwned();
+      if(batch&&$('inbox-stage-role').value!=='AP')throw Error('AP must confirm staging.');
       if (!result.alreadyStaged) {
         if(batch&&!confirmChange('Stage these validated original invoices into the current temporary purchasing journal? No posting or payment.'))return;
         if(ticket!==epoch||!active)return;
+        if($('inbox-stage-role').value!=='AP')throw Error('AP must confirm staging.');
         assertOwned();
         if(batch)batch({[purchasingKey]:ownedRaw},{[purchasingKey]:result.checkpoint});else storage.setItem(purchasingKey,result.checkpoint);
         wrote = true;

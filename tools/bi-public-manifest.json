@@ -302,8 +302,8 @@
     {
       "source": "tools/bi-prototype/preview/document-inbox-controller.js",
       "output": "business-intelligence/document-inbox-controller.js",
-      "sourceSha256": "fb9978ba5f1730f984d290f25ca27ddbf5164fb720a26dedcbb315b091ecf190",
-      "sha256": "fb9978ba5f1730f984d290f25ca27ddbf5164fb720a26dedcbb315b091ecf190"
+      "sourceSha256": "19cd2a79fe20f097f8cd5eea412f883413a68a050b22e362886d1004baecbe0d",
+      "sha256": "19cd2a79fe20f097f8cd5eea412f883413a68a050b22e362886d1004baecbe0d"
     },
     {
       "source": "tools/bi-prototype/preview/document-inbox.css",
