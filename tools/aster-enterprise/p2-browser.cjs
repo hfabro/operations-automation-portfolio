@@ -67,9 +67,9 @@ async function layouts(browser) {
 
 async function journey(browser) {
   const page = await browser.newPage({viewport:{width:390,height:950},hasTouch:true,colorScheme:'dark',
-    reducedMotion:'reduce',acceptDownloads:true});
-  const errors = [];
-  page.on('pageerror',error=>errors.push(error.message));
+    reducedMotion:'reduce',acceptDownloads:false});
+  const errors = [],transfers=[];
+  page.on('pageerror',error=>errors.push(error.message));for(const event of ['download','filechooser'])page.on(event,()=>transfers.push(event));
   await page.goto(root+'work/#additional-systems');
   await page.getByRole('link',{name:'Open industrial planning'}).tap();
   await page.waitForURL(url);
@@ -116,9 +116,15 @@ async function journey(browser) {
   await audit(page);
   await capture(page,'390-dark-decision.png','#decision');
 
-  const [download] = await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download decision brief'}).tap()]);
-  assert.equal(download.suggestedFilename(),'aster-industrial-s07-base.json');
-  const brief = JSON.parse(await readFile(await download.path(),'utf8'));
+  const oracle=await import('../../work/industrial-planning/study.js');
+  const assumptions={sensitivity:'base',delay:1,setupM4:0,staggered:false,warehouseIncrement:8,panelIncrement:20};
+  const expected=oracle.decisionBrief(oracle.evaluateStudy(assumptions),'S07');
+  await page.getByText('Inspect current decision brief',{exact:true}).tap();
+  const brief=JSON.parse(await text(page,'decision-brief-json'));
+  assert.deepEqual(brief,JSON.parse(JSON.stringify(expected)));assert.equal(await page.locator('#download,input[type=file],a[download]').count(),0);
+  await choose(page,'decision-scenario','S00');assert.deepEqual(JSON.parse(await text(page,'decision-brief-json')),JSON.parse(JSON.stringify(oracle.decisionBrief(oracle.evaluateStudy(assumptions),'S00'))));
+  await choose(page,'sensitivity','high');assert.deepEqual(JSON.parse(await text(page,'decision-brief-json')),JSON.parse(JSON.stringify(oracle.decisionBrief(oracle.evaluateStudy({...assumptions,sensitivity:'high'}),'S00'))));
+  await choose(page,'sensitivity','base');await choose(page,'decision-scenario','S07');assert.deepEqual(JSON.parse(await text(page,'decision-brief-json')),brief);await audit(page);
   assert.equal(brief.format,'aster-industrial-planning-brief');
   assert.equal(brief.source.physicalSite,null);
   assert.equal(brief.source.id,'aster-p2-study-r2');
@@ -130,7 +136,7 @@ async function journey(browser) {
   assert.equal(brief.selected.capacity.totalOutput,1220);
   assert.deepEqual(await page.evaluate(keys=>keys.map(key=>sessionStorage.getItem(key)),journals),journals.map(()=> 'preserved'));
   assert.equal(await page.evaluate(()=>sessionStorage.length),journals.length);
-  assert.deepEqual(errors,[]);
+  assert.deepEqual(errors,[]);assert.deepEqual(transfers,[]);
   await page.close();
 
   const fallback = await browser.newPage({javaScriptEnabled:false});
@@ -138,6 +144,7 @@ async function journey(browser) {
   assert.ok(await fallback.getByRole('heading',{name:'Industrial capacity and investment',exact:true}).isVisible());
   assert.ok(await fallback.getByText('The interactive comparison requires JavaScript.',{exact:false}).isVisible());
   assert.ok(await fallback.getByRole('link',{name:'Explore the separate Aster Works manufacturing hall'}).isVisible());
+  assert.equal(await fallback.locator('#study-app').isVisible(),false);assert.equal(await fallback.locator('#download,input[type=file],a[download]').count(),0);
   await fallback.close();
 }
 
