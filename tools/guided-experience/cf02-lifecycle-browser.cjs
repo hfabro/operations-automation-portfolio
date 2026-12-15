@@ -432,21 +432,13 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await purchase.getByRole('link',{name:'Inspect Lakeside financial report'}).click();await purchase.locator('#report-current').waitFor();
   assert.equal(await purchase.locator('#report-kpis [data-measure="paid"] strong').textContent(),'$1,250.00');
   const beforeReturn=await purchaseWrites();await purchase.locator('#report-workflow').click();await purchase.locator('#journey-coding dl').waitFor();assert.equal(await purchaseWrites(),beforeReturn);assert.deepEqual(await snap(purchase),finalPurchase);
-  // Follow the actual invoice evidence link and return to the exact non-default document.
-  assert.ok(purchaseState.documents.length>1);
-  const invoiceId=purchaseState.documents.at(-1).id;
-  await purchase.locator('#journey-document-select').selectOption(invoiceId);
-  const invoiceLink=purchase.locator('#invoice-trail-financial a');
-  await invoiceLink.waitFor({state:'visible'});await invoiceLink.click();
-  await purchase.locator('#report-invoice-entry').waitFor({state:'visible'});
-  assert.equal(await purchase.locator('#report-document-detail h3').first().textContent(),invoiceId+' · '+purchaseState.documents.at(-1).status);
-  assert.equal(await purchase.locator('#report-kpis [data-measure="paid"] strong').textContent(),'$1,250.00');
+  // D3 manual imports have no source-inbox receipt. Preserve the native refusal.
+  const Trail=nativeRule('invoice-trail-rules'),manualId=purchaseState.documents.at(-1).id;
+  await assert.rejects(Trail.build(finalPurchase.purchasing,manualId),/no retained source-inbox fingerprint receipt/);
+  await purchase.locator('#journey-document-select').selectOption(manualId);
+  await purchase.waitForFunction(()=>document.getElementById('invoice-trail-status').textContent.includes('no retained source-inbox fingerprint receipt'));
+  assert.equal(await purchase.locator('#invoice-trail-content').isVisible(),false);
   assert.deepEqual(await snap(purchase),finalPurchase);assert.equal(await purchaseWrites(),beforeReturn);
-  assert.deepEqual(await purchase.evaluate(()=>({query:location.search,hash:location.hash,state:history.state})),{query:'?view=report',hash:'',state:{factoryRoute:'report'}});
-  await purchase.locator('#report-workflow').click();await purchase.locator('#journey-document-select').waitFor();
-  assert.equal(await purchase.locator('#journey-document-select').inputValue(),invoiceId);
-  assert.deepEqual(await snap(purchase),finalPurchase);assert.equal(await purchaseWrites(),beforeReturn);
-  assert.deepEqual(await purchase.evaluate(()=>({query:location.search,hash:location.hash,state:history.state})),{query:'?view=purchasing',hash:'',state:{factoryRoute:'purchasing'}});
   // Continue into native work execution and independent verification in the same instance.
   await purchase.getByRole('link',{name:'Return to factory overview'}).click();await heading(purchase,overview);
   await purchase.getByRole('link',{name:'Record and verify Lakeside work'}).click();await purchase.locator('#work-gates .work-gate').first().waitFor();
@@ -467,6 +459,48 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   await purchase.getByRole('link',{name:'Return to factory overview'}).click();await heading(purchase,overview);
   await purchase.goBack();await purchase.locator('#work-gates .work-gate').first().waitFor();assert.deepEqual(await snap(purchase),combinedFinal);assert.equal(await purchaseWrites(),beforeReturn+2);
   await clean(purchase);await purchase.close();
+  // Independent, source-receipted fixture from the existing invoice-trail browser oracle.
+  // Never manufacture receipt identity for D3's native manual imports.
+  const receiptSamples=nativeRule('inbox-samples'),receiptContext=nativeRule('inbox-context'),receiptInbox=nativeRule('inbox-rules');
+  const receiptBase=receiptSamples.journal(),receiptBaseline=Journey.serialize(receiptBase);
+  const receiptOrigin=await receiptContext.capture(receiptBaseline),receiptSample=receiptContext.example(receiptOrigin,receiptBase.erp.lines[0].id)[0];
+  const receiptPair=[receiptSample,{...receiptSample,id:'OTHER',order:1,content:receiptSample.content.replace(/^Invoice: .*$/m,'Invoice: OTHER-INVOICE')}];
+  const receiptImport=await receiptInbox.stage(await receiptInbox.prepareCurrent(receiptPair,receiptBaseline),receiptBaseline,'AP');
+  let receiptState=Journey.restore(receiptImport.checkpoint);
+  const invoiceId=receiptState.documents.at(-1).id,otherInvoice=receiptState.documents[0].id;
+  assert.notEqual(invoiceId,otherInvoice);
+  for(const type of ['post','authorize','pay'])receiptState=Journey.dispatch(receiptState,{id:'OTHER-'+type,type,actor:Journey.roles[type],payload:{documentId:otherInvoice}});
+  const receiptRaw=Journey.serialize(receiptState),invoiceModel=await Trail.build(receiptRaw,invoiceId);
+  assert.equal(invoiceModel.financial.paidNetCents,0);assert.equal(invoiceModel.financial.pending.calculatedNetCents,125000);
+  const invoiceSources={...oracle.empty,...protectedState,purchasing:receiptRaw};
+  const invoicePage=await ctx.newPage();await measured(invoicePage);await invoicePage.goto(host);await wait(invoicePage);
+  for(const [id,raw] of Object.entries(invoiceSources))if(raw!==null)await invoicePage.evaluate(({id,raw})=>window.cf02Lifecycle.seed(id,raw),{id,raw});
+  const invoiceWrites=()=>invoicePage.evaluate(()=>window.cf02Lifecycle.writes()),invoiceCount=await invoiceWrites();
+  await invoicePage.getByRole('link',{name:'Continue Lakeside purchasing'}).click();
+  await invoicePage.locator('#journey-document-select').selectOption(invoiceId);
+  const invoiceLink=invoicePage.locator('#invoice-trail-financial a');
+  await invoicePage.waitForFunction(id=>!document.getElementById('invoice-trail-content').hidden&&document.querySelector('#invoice-trail-financial a')?.href.includes(encodeURIComponent(id)),invoiceId);
+  assert.equal(await invoiceLink.getAttribute('href'),base+'business-intelligence/'+invoiceModel.report.href);
+  await invoiceLink.click();await invoicePage.locator('#report-invoice-entry').waitFor({state:'visible'});
+  assert.equal(await invoicePage.locator('#report-document-detail h3').first().textContent(),invoiceId+' · '+invoiceStateStatus());
+  function invoiceStateStatus(){return receiptState.documents.at(-1).status;}
+  assert.equal(await invoicePage.locator('#report-kpis [data-measure="paid"] strong').textContent(),'$1,250.00');
+  assert.match(await invoicePage.locator('#report-invoice-entry').innerText(),/whole current journal/);
+  assert.deepEqual(await snap(invoicePage),invoiceSources);assert.equal(await invoiceWrites(),invoiceCount);
+  assert.deepEqual(await invoicePage.evaluate(()=>({query:location.search,hash:location.hash,state:history.state})),{query:'?view=report',hash:'',state:{factoryRoute:'report'}});
+  await invoicePage.locator('#report-workflow').click();
+  await invoicePage.waitForFunction(id=>document.getElementById('journey-document-select')?.value===id,invoiceId);
+  assert.deepEqual(await snap(invoicePage),invoiceSources);assert.equal(await invoiceWrites(),invoiceCount);
+  assert.deepEqual(await invoicePage.evaluate(()=>({query:location.search,hash:location.hash,state:history.state})),{query:'?view=purchasing',hash:'',state:{factoryRoute:'purchasing'}});
+  await invoicePage.waitForFunction(()=>!document.getElementById('invoice-trail-content').hidden);
+  const changedReceipt=JSON.stringify(JSON.parse(receiptRaw),null,2);
+  await invoicePage.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),changedReceipt);
+  const changedCount=await invoiceWrites();
+  await invoiceLink.click();
+  await invoicePage.waitForFunction(()=>document.getElementById('invoice-trail-status').textContent.includes('Purchasing changed'));
+  assert.equal(await invoicePage.evaluate(()=>location.search),'?view=purchasing');
+  assert.deepEqual(await snap(invoicePage),{...invoiceSources,purchasing:changedReceipt});assert.equal(await invoiceWrites(),changedCount);
+  await clean(invoicePage);await invoicePage.close();
   // Separate unlinked document editor scenario, exact native replay and cancellation.
   const editorPage=await ctx.newPage();await measured(editorPage);await editorPage.goto(host);await wait(editorPage);
   const editorBase={...oracle.empty,ca01:hallFinal.raw,ladder:native.at(-1).raw,stock:stockNative.at(-1).raw};
@@ -517,7 +551,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   // Native no-script entry remains navigable. The unchanged E3a suite covers direct persisted behavior.
   const nojs=await browser.newContext({javaScriptEnabled:false});const direct=await nojs.newPage();await direct.goto(base+'enterprise/ladder/');
   assert.equal(await direct.locator('#ladder-startup').isVisible(),true);assert.equal(await direct.getByRole('link',{name:back,exact:true}).getAttribute('href'),'../../enterprise/#sites');await nojs.close();
-  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,reportMarkupDigest:digest(reportMatch[1]),reportReadOnlyPilot:true,reportD3CheckpointParity:true,reportStaleHandoffRefused:true,workMarkupDigest:digest(workMatch[1]),workFixtureCheckpointPilot:true,workNativeRecordAndReviewParity:true,workStaleReplacementRefused:true,workConfirmedReplacementAtomic:true,purchaseMarkupDigest:digest(purchaseMatch[1]),purchaseUITraceDigest:digest(JSON.stringify(purchaseTrace)),purchaseUICommands:purchaseTrace.length,purchaseD3DomainParity:true,purchaseLinkedReplacementRefused:true,documentEditorRejectionAndWithdrawal:true,documentEditorApprovalAfterRemount:true,documentStaleVersionRefused:true,documentStaleMountedSourceRefused:true,combinedMaintenancePurchasingReportWork:true,invoiceSpecificReadOnlyRoundTrip:true,combinedVerifiedCurrent:1,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
+  const result={engine:browser.version(),sourceMarkupDigest:digest(match[1]),stockMarkupDigest:digest(stockMatch[1]),nativeTraceDigest:digest(JSON.stringify(native)),stockTraceDigest:digest(JSON.stringify(stockNative)),hallMarkupDigest:digest(hallMatch[1]),machineMarkupDigest:digest(machineMatch[1]),maintenanceHandoffPilot:true,maintenanceStaleSecondSourceRejected:true,maintenanceDuplicateNoWrites:true,maintenanceD3HandoffParity:true,reportMarkupDigest:digest(reportMatch[1]),reportReadOnlyPilot:true,reportD3CheckpointParity:true,reportStaleHandoffRefused:true,workMarkupDigest:digest(workMatch[1]),workFixtureCheckpointPilot:true,workNativeRecordAndReviewParity:true,workStaleReplacementRefused:true,workConfirmedReplacementAtomic:true,purchaseMarkupDigest:digest(purchaseMatch[1]),purchaseUITraceDigest:digest(JSON.stringify(purchaseTrace)),purchaseUICommands:purchaseTrace.length,purchaseD3DomainParity:true,purchaseLinkedReplacementRefused:true,documentEditorRejectionAndWithdrawal:true,documentEditorApprovalAfterRemount:true,documentStaleVersionRefused:true,documentStaleMountedSourceRefused:true,combinedMaintenancePurchasingReportWork:true,invoiceSpecificReadOnlyRoundTrip:true,manualImportTrailRefused:true,invoiceReceiptStaleLinkRefused:true,combinedVerifiedCurrent:1,hallTraceDigest:digest(JSON.stringify(hallTrace)),hallMonitorConfirmed:true,hallReleaseCommands:11,hallPaidCents:48000,hallVerified:1,hallScopedReset:true,hallWrongActorRefused:true,hallFragmentNavigation:true,confirmedCommands:7,stockTraceCommands:12,stockUIConfirmed:11,stockStaleFixtureCommand:1,stockAndLadderCoexistence:true,foreignAndMultiResetRefused:true,unrelatedSourcesUnchanged:true,stockConservation:true,stockFinancialGates:true,nativeLinkBehavior:true,repeatMountCycles:3,sameDocumentHistory:true,staleCallbackRefused:true,cancelledConfirmation:true,exactResetPrecondition:true,scopedReset:true,twoTabs:true,reloadClean:true,crossDocumentBackClean:true,realLifecycle:events.filter(x=>x.trusted),syntheticLifecycle:events.filter(x=>!x.trusted),actualBFCacheRestore:events.some(x=>x.trusted&&x.type==='pageshow'&&x.persisted),noScriptDirect:true,legacyValuesPreserved:14,measuredStorageEvents:0,errors,failures,transfers,requests:requests.length};
   console.log('CF02_LIFECYCLE_PASS '+JSON.stringify(result));if(process.env.CF02_PROOF_OUTPUT){fs.mkdirSync(process.env.CF02_PROOF_OUTPUT,{recursive:true});fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'lifecycle-proof.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'ladder-native-trace.json'),JSON.stringify(native,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'stock-native-trace.json'),JSON.stringify(stockNative,null,2));fs.writeFileSync(path.join(process.env.CF02_PROOF_OUTPUT,'hall-native-trace.json'),JSON.stringify({monitor:oracle.monitor,release:hallTrace},null,2));}
   await ctx.close();
  }finally{await browser?.close();server.kill();}
