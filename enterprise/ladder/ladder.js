@@ -1,4 +1,3 @@
-import { checkpointLimit } from '../../scripts/scoped-case-journal.js';
 import { checklist, evaluateResponses, fixture as F, guidedResponses, journal, key, measures, report, roles }
   from './ladder-case.js';
 
@@ -21,14 +20,14 @@ const actionLabels = { inspect: 'Record inspection', 'not-found': 'Record not fo
   stage: 'Stage replacement work', perform: 'Record work evidence', return: 'Return work', verify: 'Verify revised work' };
 const dialog = get('case-dialog');
 let current = { raw: null, ...journal.empty() };
-let invalid = false, pending = null, fileGeneration = 0;
+let invalid = false, pending = null;
 
 try {
   current.raw = sessionStorage.getItem(key);
   if (current.raw !== null) current = { raw: current.raw, ...journal.restore(current.raw) };
 } catch (error) {
   invalid = true;
-  put('recovery-status', 'The saved case could not be opened. Review an exact checkpoint or reset this case. ' + error.message);
+  put('recovery-status', 'The saved case could not be opened. Reload a readable source or explicitly reset this case. ' + error.message);
 }
 
 function step() {
@@ -79,9 +78,9 @@ function draw() {
   const { state, commands } = current;
   const next = step();
   html('case-identity', facts([['Original / replacement', F.asset + ' / ' + F.replacement],
-    ['Inspection occurrence', F.occurrence], ['Review period', F.period], ['Case revision', commands.length]]));
+    ['Inspection occurrence', F.occurrence], ['Review period', F.period], ['Case revision', invalid ? 'Unavailable' : commands.length]]));
   html('workflow-action', '<h2 id="workspace-title" tabindex="-1">' + esc(invalid ? 'Review saved case' : next.heading) +
-    '</h2><p>' + esc(invalid ? 'Use Downloads and recovery to review a saved checkpoint or reset this case.' : next.copy) + '</p>');
+    '</h2><p>' + esc(invalid ? 'The saved case is unavailable. Reload a readable source or explicitly reset only this case.' : next.copy) + '</p>');
   html('case-controls', controls(next));
   const done = [!!state.occurrence, !!state.decision, state.staged, !!state.work.length, state.work.at(-1)?.status === 'Verified'];
   const labels = [['Inspect', 'Inspector'], ['Review disposition', 'Safety reviewer'], ['Stage corrective work', 'Facilities planner'],
@@ -89,6 +88,11 @@ function draw() {
   html('case-steps', labels.map(([label, role], index) => '<li' +
     (index === next.index && !invalid ? ' aria-current="step"' : '') + '><strong>' + esc(label) + '</strong><span>' +
     esc(role + (done[index] ? ' · Recorded' : index === next.index && !invalid ? ' · Current' : '')) + '</span></li>').join(''));
+  if (invalid) {
+    html('case-metrics', facts([['Case measures', 'Unavailable · saved source preserved']]));
+    put('inspection-evidence', 'Inspection evidence unavailable.');put('work-evidence', 'Work evidence unavailable.');
+    html('case-journal','<li>Saved case journal unavailable.</li>');put('case-report','Confirmed report unavailable. Saved source preserved.');return;
+  }
   const m = measures(state);
   html('case-metrics', facts([['Inspections performed / expected', m.performed + ' / ' + m.expected],
     ['Inspection outcomes passed', m.passed], ['Critical responses / occurrences', m.criticalResponses + ' / ' + m.criticalOccurrences],
@@ -112,7 +116,7 @@ function draw() {
     : '<p>No work evidence recorded.</p>'));
   html('case-journal', commands.length ? commands.map(item => '<li><strong>' + esc(actionLabels[item.action]) +
     '</strong><span>' + esc(item.actor + ' · ' + item.id + ' · ' + item.source) + '</span></li>').join('') : '<li>No commands saved.</li>');
-  get('download-report').disabled = get('download-checkpoint').disabled = invalid;
+  put('case-report', JSON.stringify(report(current), null, 2));
 }
 
 function payload(action) {
@@ -162,7 +166,6 @@ function preview(action) {
 get('case-controls').addEventListener('click', event => {
   const command = event.target.closest('[data-command]')?.dataset.command;
   if (!command) return;
-  fileGeneration++;
   if (command === 'guided') {
     get('case-identity-method').value = 'qr';
     for (const item of checklist) get('check-' + item.id).value = guidedResponses[item.id];
@@ -185,50 +188,17 @@ get('confirm-action').onclick = () => {
     put('case-status', kind === 'action' ? 'Confirmed case revision ' + current.commands.length + '.' : '');
     if (kind === 'action') get('workspace-title').focus();
     else {
-      put('recovery-status', kind === 'reset' ? 'Only this case was reset.' : 'Checkpoint restored at revision ' + current.commands.length + '.');
-      get(kind === 'reset' ? 'reset-case' : 'checkpoint-file').focus();
+      put('recovery-status', 'Only this case was reset.');
+      get('reset-case').focus();
     }
   } catch (error) { put('review-error', error.message + ' No change was confirmed.'); }
 };
 
-get('checkpoint-file').addEventListener('change', async event => {
-  const input = event.currentTarget;
-  const candidate = input.files[0];
-  input.value = '';
-  if (!candidate) return;
-  const attempt = ++fileGeneration;
-  const previous = current.raw;
-  try {
-    if (candidate.size > checkpointLimit) throw Error('Checkpoint exceeds the 32 KiB limit.');
-    const data = await candidate.arrayBuffer();
-    if (attempt !== fileGeneration || previous !== current.raw || dialog.open) return;
-    const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
-    const restored = journal.restore(raw);
-    presentReview('Restore this checkpoint?', 'The checkpoint replaces the journal for this case after confirmation.',
-      [['Source case', F.occurrence], ['Current revision', invalid ? 'Unreadable' : current.commands.length],
-        ['Checkpoint revision', restored.commands.length], ['Original disposition', restored.state.original],
-        ['Replacement disposition', restored.state.replacement]], raw, 'restore');
-  } catch (error) {
-    if (attempt === fileGeneration) put('recovery-status', error.message);
-  }
-});
 get('reset-case').onclick = () => {
-  fileGeneration++;
   presentReview('Reset this case?', 'Reset removes the confirmed commands for this ladder case.',
     [['Source case', F.occurrence], ['Current revision', invalid ? 'Unreadable' : current.commands.length]], null, 'reset');
 };
 
-function download(name, data) {
-  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  put('recovery-status', 'Download prepared for revision ' + current.commands.length + '.');
-}
-get('download-report').onclick = () => download('aster-ladder-case-report.json', JSON.stringify(report(current), null, 2) + '\n');
-get('download-checkpoint').onclick = () => download('aster-ladder-checkpoint.json', journal.serialize(current.commands));
 draw();
 get('ladder-app').hidden = false;
 get('ladder-startup').hidden = true;
