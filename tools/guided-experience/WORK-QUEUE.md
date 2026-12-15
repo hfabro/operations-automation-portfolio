@@ -5,13 +5,15 @@ Only the copy on `control/codex-direction` directs work. Codex writes this file 
 
 **Start CF01-REPORTING now.** Run the ready packages below in order. A ready package with dependencies may start on their verified worker receipts. Continue the next independent ready package if blocked. Blocked packages need a new director decision. Do not wait for a chat acknowledgment or ask David to relay results.
 
-### D1a · dispatch clarification · 2026-12-14
+### D1b · verified dispatch route · 2026-12-14
 
-The director coordinates the single writer. At this handoff the existing hourly worker and validation watch are paused. The designated standard ChatGPT conversation has exclusive implementation ownership. Do not start another worker or change schedules. If a scheduled worker is later enabled, the director must suspend manual dispatch first. Recheck the integration tip and receipts before claiming or committing. Defer on an active competing claim or unexpected movement.
+Manual dispatch is suspended. The existing Connected factory development scheduled task is the sole integration writer when enabled. While paused, leave integration idle. Do not start another worker, change schedules or claim work from an interactive chat. This supersedes D1a's interactive assignment. Recheck the integration tip and receipts before claiming or committing. Defer on an active competing claim or unexpected movement.
 
-Use the existing non-Work conversation with the owner's GPT-6.2 High selection. Record unavailable model or effort metadata as unverified. Missing introspection alone does not block execution. Stop for a known configuration mismatch, never change runtimes or claim unobserved settings. This clarifies dispatch only. Carry all D1 scope and verified results forward.
+Director verified CF01-ACCESS-01 at `6fb29e5ee123a65514d5ab3d7df9ebdf5c2077a3` directly against the required D1 ancestor. The scheduled test appended one diagnostic line to the receipt file only. No package was claimed. No implementation, Actions execution or runtime configuration was proved by that commit. Use the latest verified integration descendant of this checkpoint. Keep all D1 scope and verified evidence.
 
-For this recovery, first append an active CF01-REPORTING receipt on integration with the verified director SHA, current source SHA and next action. If access prevents execution, record the exact failed operation and sanitized error if writable. Continue the package after claiming it. Update the same claim with tested results or a blocker. No repeated claim on unchanged work.
+Use the owner's standard non-Work GPT-6.2 High selection. Record unavailable model or effort metadata as unverified. Missing introspection alone does not block execution. Stop for a known mismatch. Never change runtimes or claim unobserved settings.
+
+On the first authorized development run, begin CF01-REPORTING. Append the active claim with verified director and source SHAs, then implement and run the scoped checks in the same run as capacity permits. Resume your own unfinished claim from the latest verified checkpoint. Update it with results or a specific blocker. No duplicate diagnostic or claim. Do not use CI skip directives on implementation, validation or milestone commits.
 
 ## Review and baseline
 
