@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D2i · CF01-GATE r3 draft READY
+
+Verified D2h diff against #116 is the single editor.js scene query plus receipts. [49597092154](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49597092154) passed historical control, candidate frame recovery and full workplace browser suite. Later responsive checks still require the exact mandatory run.
+
+Worker: verify live tips and deduplicate, then apply D2e draft procedure to immutable milestone/cf01-visitor-simplification-r3 at 60f112040a109ee0d9e949aadc23ab740070e294 tree 44270e0287d731b451a358901e4e3d717dfc8104 against main 1b66281b7760702d504e19bb0ed142906dfaa336. Preserve #114–116. Use automatic PR validation once. Require ordered merge parents, identical tree and 12 successes together without skips. Record exact refs, run, jobs and diagnostics in draft and subsequent integration receipt. Hold on drift or failure. Director reviews recovery and acceptance before CF02. No source edits, merge or deployment.
+
 ## D2h · CF01 workplace scene version repair READY
 
 Verified #116 ordered parents and tree 93aa572a09d57ae234b5bc5c769bc4ce0dcc0016. [Run 49590808953](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49590808953) passed 11/12. Job 152707383650 stopped at frame-recovery-browser.cjs:83. The studio, editor and activated scene must share the entry version. No frame failure inferred beyond that assertion.
