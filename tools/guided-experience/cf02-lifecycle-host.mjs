@@ -9,6 +9,8 @@ import {mountWork} from '../../business-intelligence/work-execution-controller.j
 import {mountJourney} from '../../business-intelligence/connected-journey-controller.js';
 import {mountDocuments} from '../../business-intelligence/connected-documents.js';
 import {mountInvoiceTrail} from '../../business-intelligence/invoice-trail.js';
+import {mountInbox} from '../../business-intelligence/document-inbox-controller.js';
+import {mountBatch} from '../../business-intelligence/invoice-batch-controller.js';
 import * as Ladder from '../../enterprise/ladder/ladder-case.js';
 import * as Stock from '../../enterprise/replenishment/stock-case.js';
 import {sources} from '../../enterprise/executive/evidence.js';
@@ -58,6 +60,16 @@ mountFactoryHost({root,createSession,routes:{
  }});}},
  work:{template:template('work'),nativeURL:url('../../business-intelligence/work-execution.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.work,
    mount(element,context){lastContext=context;return mountWork(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
+ inbox:{template:template('inbox'),nativeURL:url('../../business-intelligence/document-inbox.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
+   mount(element,context){
+     lastContext=context;
+     return mountInbox(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message),resolveLink:href=>url('../../business-intelligence/'+href),openReceipt({route,search,expected}){
+       context.lease.batch({[keys.purchasing]:expected},{});
+       navigateEntry(context,route,search);
+     }});
+   }},
+ batch:{template:template('batch'),nativeURL:url('../../business-intelligence/invoice-batch.html'),heading:'h1',rootClass:'container bi-public-page',sharedSourceKey:keys.purchasing,
+   mount(element,context){lastContext=context;return mountBatch(element,{native:g,storage:context.lease.storage,batch:context.lease.batch,confirmChange:message=>window.confirm(message)});}},
  purchasing:{template:template('purchasing'),nativeURL:url('../../business-intelligence/connected-journey.html'),heading:'h1',rootClass:'container bi-public-page',sourceKey:keys.purchasing,
  resetFocus:'#journey-reset',resetStatus:'#journey-status',resetMessage:'Only the unlinked purchasing journey was reset.',
  mount(element,context){

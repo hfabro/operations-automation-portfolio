@@ -94,7 +94,13 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  const purchaseCanonical=read(path.join(root,'business-intelligence/connected-journey.html')),purchaseMatch=purchaseCanonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);
  assert.ok(purchaseMatch,'Canonical purchasing main');const purchaseMarker='<!-- CANONICAL_PURCHASING_MAIN -->';assert.equal(shell.split(purchaseMarker).length,2);
  const purchaseMarkup='<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+purchaseMatch[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'business-intelligence/connected-journey.html');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
- const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup).replace(purchaseMarker,purchaseMarkup);
+ const intakeMarkup=name=>{
+  const canonical=read(path.join(root,'business-intelligence',name+'.html')),match=canonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);assert.ok(match,'Canonical intake main: '+name);
+  return '<nav aria-label="Pilot navigation"><a href="../../enterprise/#sites" data-factory-route="overview">Return to factory overview</a></nav>'+match[1].replace(/href="([^"]+)"/g,(_,href)=>{if(href.startsWith('#'))return 'href="'+href+'"';const u=new URL(href.replaceAll('&amp;','&'),base+'business-intelligence/'+name+'.html');return 'href="'+u.pathname+u.search.replaceAll('&','&amp;')+u.hash+'"';});
+ };
+ const inboxMarker='<!-- CANONICAL_INBOX_MAIN -->',batchMarker='<!-- CANONICAL_BATCH_MAIN -->';
+ assert.equal(shell.split(inboxMarker).length,2);assert.equal(shell.split(batchMarker).length,2);
+ const documentHTML=shell.replace(marker,markup).replace(stockMarker,stockMarkup).replace(hallMarker,hallMarkup).replace(machineMarker,machineMarkup).replace(reportMarker,reportMarkup).replace(workMarker,workMarkup).replace(purchaseMarker,purchaseMarkup).replace(inboxMarker,intakeMarkup('document-inbox')).replace(batchMarker,intakeMarkup('invoice-batch'));
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
