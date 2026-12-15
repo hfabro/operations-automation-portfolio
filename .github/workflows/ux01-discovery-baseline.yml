@@ -1,0 +1,42 @@
+name: UX-01 isolated discovery baseline
+on:
+  push:
+    branches: [qa/ux01-discovery-baseline]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1b66281b7760702d504e19bb0ed142906dfaa336
+          path: baseline
+          persist-credentials: false
+      - name: Capture exact baseline discovery evidence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/baseline"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          node audit/tools/guided-experience/ux01-discovery-baseline.cjs baseline "$RUNNER_TEMP/ux01"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ux01-discovery-baseline
+          path: ${{ runner.temp }}/ux01/
+          retention-days: 7
+          if-no-files-found: error
