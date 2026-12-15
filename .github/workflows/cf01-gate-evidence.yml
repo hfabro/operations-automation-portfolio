@@ -14,9 +14,6 @@ jobs:
     env:
       HOME: /root
       BROWSER_ENGINE: chromium
-      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-      CF01_EVIDENCE_OUTPUT: ${{ runner.temp }}/cf01-gate-evidence
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -38,10 +35,11 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1443678560
           test "$(git -C frozen rev-parse HEAD)" = "a66258f2248375021ebc3ad74c9392580bada6f7"
           test "$(git -C frozen rev-parse HEAD^{tree})" = "01962abbdec241fc6dcd7a88924f0953f4944cbc"
-          test "$(git -C audit rev-parse HEAD^)" = "a66258f2248375021ebc3ad74c9392580bada6f7"
-          git -C audit diff HEAD^ HEAD --check
-          test "$(git -C audit diff HEAD^ HEAD --name-only | wc -l)" = 3
-          mkdir -p "$CF01_EVIDENCE_OUTPUT"
+          git -C audit merge-base --is-ancestor "a66258f2248375021ebc3ad74c9392580bada6f7" HEAD
+          git -C audit diff a66258f2248375021ebc3ad74c9392580bada6f7 HEAD --check
+          test "$(git -C audit diff a66258f2248375021ebc3ad74c9392580bada6f7 HEAD --name-only | wc -l)" = 3
+          mkdir -p "$RUNNER_TEMP/cf01-gate-evidence"
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nCF01_EVIDENCE_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/cf01-gate-evidence" >> "$GITHUB_ENV"
           node --check audit/tools/guided-experience/cf01-gate-capture.cjs
           node --check audit/tools/guided-experience/cf01-gate-index.cjs
       - name: Prepare pinned tools

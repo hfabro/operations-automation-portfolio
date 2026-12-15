@@ -7,7 +7,7 @@ const report={source:'a66258f2248375021ebc3ad74c9392580bada6f7',engine:null,stat
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function stable(p){await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});}
 async function capture(p,monitor,errors,name,target,width){
- const el=p.locator(target);await el.waitFor({state:'visible'});await el.focus();await el.scrollIntoViewIfNeeded();await stable(p);
+ const el=p.locator(target).first();await el.waitFor({state:'visible'});await p.keyboard.press('Tab');await el.focus();await el.scrollIntoViewIfNeeded();await stable(p);
  const check=await el.evaluate(e=>{const b=e.getBoundingClientRect();return {focused:e===document.activeElement,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,rect:{x:b.x,y:b.y,width:b.width,height:b.height},visible:!!e.getClientRects().length,withinHorizontal:b.left>=-1&&b.right<=innerWidth+1}});
  assert.equal(check.focused,true);assert.equal(check.visible,true);assert.equal(check.withinHorizontal,true);assert.ok(check.scrollWidth<=check.viewport+1);
  const findings=await monitor.inspect(p);assert.deepEqual(findings.findings,[]);assert.deepEqual(errors,[]);
@@ -38,7 +38,7 @@ async function capture(p,monitor,errors,name,target,width){
     await p.goto(base+'business-intelligence/invoice-batch.html');assert.match(await p.locator('#batch-counts').innerText(),/8 documents.*9 lines/);
     await p.getByText('Inspect the built-in structured invoice rows',{exact:true}).click();assert.equal(await p.locator('#batch-csv').getAttribute('readonly'),'');
     await capture(p,monitor,errors,'batch-preview','#preview-batch',width);
-    await p.locator('#batch-documents button').first().click();await p.locator('#batch-document-detail h3').waitFor();await capture(p,monitor,errors,'batch-line-evidence','#batch-documents button',width);
+    await p.locator('#batch-documents button').first().click();await p.locator('#batch-document-detail h3').waitFor();await capture(p,monitor,errors,'batch-line-evidence','#batch-documents button',width);await p.locator('#batch-document-detail h3').scrollIntoViewIfNeeded();await stable(p);const detailFile='batch-document-detail-'+width+'.png';const detail=await p.screenshot({path:path.join(out,detailFile),animations:'disabled'});report.states.push({name:'batch-document-detail',width,height:844,file:detailFile,sha256:sha(detail),route:new URL(p.url()).pathname,focus:'retained invoice selection'});
     assert.equal(await p.evaluate(key=>sessionStorage.getItem(key),key),null);
    }else if(kind==='management'){
     await p.goto(base+'business-intelligence/management-overview.html?source=current');await p.waitForFunction(()=>!document.getElementById('management-source-invoice-content').hidden);
@@ -49,8 +49,8 @@ async function capture(p,monitor,errors,name,target,width){
     await p.goto(base+'work/workplace-planning/studio.html#workspace');await p.locator('#studio-results').waitFor();await p.locator('#spatial-stage').scrollIntoViewIfNeeded();
     await p.waitForFunction(()=>Number(document.querySelector('#spatial-canvas canvas')?.dataset.frames)>0||document.querySelector('#scene-status').textContent.startsWith('3D is unavailable'));
     const canvas=p.locator('#spatial-canvas canvas');assert.equal(await canvas.count(),1,'Hosted GPU required to capture default 3D');
-    assert.equal(await p.locator('#view-3d').getAttribute('aria-pressed'),'true');await capture(p,monitor,errors,'workplace-default-3d','#view-3d',width);
-    await p.locator('#view-plan').click();assert.equal(await canvas.count(),0);assert.equal(await p.locator('#view-plan').getAttribute('aria-pressed'),'true');await capture(p,monitor,errors,'workplace-plan','#view-plan',width);
+    assert.equal(await p.locator('#view-3d').getAttribute('aria-pressed'),'true');await capture(p,monitor,errors,'workplace-default-3d','#view-3d',width);const gl=await canvas.evaluate(n=>{const g=n.getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)});report.states.at(-1).renderer=gl;
+    await p.locator('#view-plan').click();assert.equal(await canvas.count(),0);assert.equal(await p.locator('#view-plan').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('#floor-plan').isVisible());await capture(p,monitor,errors,'workplace-plan','#view-plan',width);
    }
   }catch(e){report.faults.push({kind,width,error:String(e.stack||e).slice(0,1200),errors});}finally{await ctx.close()}
  }

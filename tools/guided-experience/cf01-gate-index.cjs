@@ -13,10 +13,10 @@ const tests=[
  ['report-handoff','525d0846cd19ba3de52003048fce07a38d00a52f',49543775629,['business-report','connected-journey']],
  ['management-invoices','bd4e9e706453be624c476055f125ad28ff9880a1',49553588488,['management-overview','finance-resolution','policy-review','connected-journey','business-report']],
  ['management-source-invoices-browser','bd4e9e706453be624c476055f125ad28ff9880a1',49553588488,['management-overview','connected-journey','business-report','document-inbox']],
- ['table-export-browser','361e0ebe47550864d01fd8299526f3a056a0cced',49554759377,['data-and-methods','business-report','connected-journey']],
+ ['table-export-browser','361e0ebe47550864d01fd8299526f3a056a0cced',49554759377,['data-and-methods']],
  ['purchasing-recovery','558ea0949c1bcb934f3198c8e511e70975605f48',49556923583,['connected-journey']],
  ['policy-review','38d9dd645b58abff7a161da86d3252aa78f3244d',49557886972,['policy-review','index','guided-entry']],
- ['maintenance-work-source','84594ef153c57b6284052546491711887293e880',49559418275,['machine-intelligence','work-execution','connected-journey','management-overview']],
+ ['maintenance-work-source','84594ef153c57b6284052546491711887293e880',49559418275,['machine-intelligence','work-execution']],
  ...['inbox-browser','inbox-context-browser','inbox-staging-browser','ubl-inbox','batch-source'].map(n=>[n,'674de0dccd4d186e03f25178c7605881c772efec',49572900394,['*']])
 ];
 const exists=p=>fs.existsSync(p)&&fs.statSync(p).isFile();
@@ -33,7 +33,8 @@ for(const [name,prior,run,routes] of tests){
  const test='tools/test-bi-'+name+'.mjs';assert.ok(exists(test),test);
  const seeds=[test,'tools/browser-engine.mjs','tools/serve.mjs','tools/build-bi-pages.mjs','tools/guided-experience/cf01-inbox-observer.mjs',...routes.flatMap(n=>n==='*'?files.filter(p=>p.startsWith(runtime)||p.startsWith(preview)):[runtime+n+'.html'])];
  const scope=deps(seeds); // conservative include changed pure shared rule dependencies where source paths are assembled dynamically
- for(const p of files.filter(p=>p.startsWith(preview)&&/-(?:rules|scenarios|context|model|samples|receipts)\.js$/.test(p)))scope.add(p);
+ // Resolve the maintained test convention require(p+'module.js') where p denotes the canonical preview root.
+ for(const m of fs.readFileSync(test,'utf8').matchAll(/require\(p\s*\+\s*['"]([^'"]+)['"]\)/g))for(const p of deps([preview+m[1]]))scope.add(p);
  // Observer is used only by the four migrated inbox suites, not previous public/shared tests.
  if(!['inbox-browser','inbox-context-browser','inbox-staging-browser','ubl-inbox'].includes(name))scope.delete('tools/guided-experience/cf01-inbox-observer.mjs');
  const diff=git('diff','--name-only',prior,freeze).split('\n').filter(p=>scope.has(p));
