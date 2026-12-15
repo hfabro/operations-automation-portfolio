@@ -1,0 +1,125 @@
+name: CF02-RUNTIME D3e independent work subgate
+on:
+  push:
+    branches: [qa/cf02-lakeside-work]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Native proof and independent existing oracles
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 961e5deef26d993065f26dabd41d3cbba2777281
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact work report and maintenance pilot scope
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 961e5deef26d993065f26dabd41d3cbba2777281
+          test "$(git rev-parse 'HEAD^{tree}')" = df21ae900af1c121f54719e746fe4d5ea9c66c26
+          git diff --check 2493e644ab9825170715c336fed9e4052081e699 HEAD
+          git diff --name-only 2493e644ab9825170715c336fed9e4052081e699 HEAD
+          node --check scripts/factory-session.js
+          node --check scripts/factory-host.js
+          node --check enterprise/ladder/ladder-controller.js
+          node --check enterprise/replenishment/stock-controller.js
+          node --check tools/guided-experience/cf02-lifecycle-host.mjs
+          node --check tools/guided-experience/cf02-lifecycle-browser.cjs
+          node --check tools/bi-prototype/preview/aster-hall-controller.js
+          node --check tools/bi-prototype/preview/machine-intelligence-controller.js
+          node --check tools/bi-prototype/preview/business-report-controller.js
+          node --check tools/bi-prototype/preview/business-report.js
+          node --check tools/bi-prototype/preview/work-execution-controller.js
+          node --check tools/bi-prototype/preview/work-execution.js
+          node tools/build-bi-pages.mjs
+          git diff --exit-code HEAD -- business-intelligence tools/bi-public-manifest.json
+          node tools/build-bi-pages.mjs --check
+          node tools/test-bi-page-build.mjs
+          node tools/aster-enterprise/build.mjs --check
+          node tools/validate-site.mjs
+          node --check tools/guided-experience/cf02-proof-host.mjs
+          node --check tools/guided-experience/cf02-browser.cjs
+      - name: Run scoped native proof and unchanged E2 E4 oracles
+        run: node --test tools/guided-experience/cf02-memory.test.cjs tools/aster-enterprise/e2.test.cjs tools/aster-enterprise/e4-evidence.test.mjs tools/aster-enterprise/e3a.test.mjs tools/aster-enterprise/e3b.test.mjs
+  browser:
+    name: Chromium single-document proof under project path and CSP
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 961e5deef26d993065f26dabd41d3cbba2777281
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify source identity
+        run: |
+          set -eu
+          root="$(pwd -P)"
+          test "$root" = "$(realpath "$GITHUB_WORKSPACE")"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 961e5deef26d993065f26dabd41d3cbba2777281
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = df21ae900af1c121f54719e746fe4d5ea9c66c26
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p.chromium.executablePath();if(!fs.existsSync(executable))throw Error('Pinned image Chromium missing: '+executable);console.log('Pinned Chromium ready: '+executable);"
+      - name: Compare native traces and observe application persistence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          CF02_PROOF_OUTPUT: ${{ runner.temp }}/cf02-proof
+        run: node tools/guided-experience/cf02-browser.cjs
+      - name: Existing direct ladder browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e3a-browser.cjs
+      - name: Existing direct stock browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e3b-browser.cjs
+      - name: Existing direct Hall service browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e2-browser.cjs
+      - name: Existing direct machine browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_machine_browser.cjs
+      - name: Existing direct report browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_report_browser.cjs
+      - name: Existing direct work browser coverage
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          PYTHON_COMMAND: python3
+        run: node tools/bi-prototype/tools/test_work_browser.cjs
+      - name: Focused same-document work report maintenance and prior pilot proofs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          CF02_PROOF_OUTPUT: ${{ runner.temp }}/cf02-proof
+        run: node tools/guided-experience/cf02-lifecycle-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf02-lakeside-work
+          path: ${{ runner.temp }}/cf02-proof
+          retention-days: 7
+          if-no-files-found: warn
