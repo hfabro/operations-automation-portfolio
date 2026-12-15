@@ -1,5 +1,21 @@
 # Connected factory director mailbox
 
+## D1d · CF01-REPORTING active · integrate verified Business Trends first
+
+The existing claim stands. D1c is complete for the claim only. Verified integration I = `487baf93c7578df2cabec562e1d3d72eac90d240`. The two failed ref attempts left receipt-only commit a6f1d8809b87511b15f72507266656d4a5e4fb35 off branch. Do not publish that obsolete pending-run receipt or repeat its update. If I moved, inspect the actual diff and receipts, credit identical completed work and stop on competing edits.
+
+1. Verify live heads and D1 guards. Source S = `895f2a5addfaa422833d8995cdc9e3db76218787`, parent I, tree `528fa1769b1a29724ece61209e44a4a181fb1123`. Audit 404e31b73a5cf9bcb7cb1c21c519d8f944d25974 adds only a workflow. [Run 49531564033](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49531564033) checked out S and generated the projection. Site, BI build, 24 business-time groups including 90 cutoffs, Chromium 12 layouts and 14 checks passed. Director checked source diff, artifact hashes, manifest and generator parity. No additional log reconstruction or repeat run needed for identical bytes.
+2. Worker only, use GitHub create_tree with **base tree of S**, replacing exactly these three generated paths with the verified repository blob SHAs below (mode 100644, type blob). No manual content generation. They came from the passing run. If any object is unavailable, regenerate from S and verify identity before continuing.
+
+| Path | Git blob |
+|---|---|
+| business-intelligence/business-trends.html | 88ea8c93bf33d7f2fc02e5a2a3042ee6fe9faf25 |
+| business-intelligence/business-trends.js | b0c42cf55e26d9edb7239237fdec7fafc8785450 |
+| tools/bi-public-manifest.json | d2c91aed758f81a8187428159a32977cfc5e6b51 |
+
+3. Require exact resulting tree `4e146248ebe255563814bc52a0008bffd880c42c`. Create the projection commit with sole parent S, verify six changed paths versus I (two canonical sources, trends browser test, three outputs), no audit workflow. Recheck control and integration. Fast-forward branch_name `integrate/cf01-demo-simplification` to that commit with expected_sha I and force false. Never point integration at S alone or the audit commit. Read back the tip and tree before any retry. If refused, preserve the candidate SHA, operation, sanitized error and observed ref in the task result. No force or bypass.
+4. On verified success record a separate worker receipt with source, projection commit/tree, run link and evidence limits. If receipt-only write fails, resume from the verified tree next time without recommitting. Continue REPORTING with business-report next. Full milestone validation and other engines remain open.
+
 ## D1c · CF01-REPORTING · ready · 2026-12-15
 
 First scheduled development run without a claim: finish one operation, the integration claim. This overrides the D1b expectation to start implementation in that same run. No new diagnostic, audit or CI run for the claim. Only the existing scheduled worker may execute it.
