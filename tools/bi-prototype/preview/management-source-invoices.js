@@ -30,7 +30,7 @@
       row.append(identity, state, node('td', document.sourceSha256.slice(0, 16) + '…'), destinations); return row;
     }));
     if (!visible.length) {const row = node('tr'), cell = node('td', 'No retained source invoices match this status.'); cell.colSpan = 4; row.append(cell); $('management-source-invoice-rows').append(row);}
-    $('management-source-invoice-status').textContent = 'Captured saved purchasing revision ' + model.revision + '. Read-only source-invoice discovery. Original bytes remain in the inbox evidence download.';
+    $('management-source-invoice-status').textContent = 'Captured saved purchasing revision ' + model.revision + '. Read-only source-invoice discovery. Inspect source text and field lineage in the document inbox.';
     $('management-source-invoice-content').hidden = false;
   }
   async function update(context) {
