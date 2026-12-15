@@ -1,0 +1,49 @@
+name: UX direction isolated release preflight
+on:
+  push:
+    branches: [qa/ux-direction-release-preflight]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: edd2a8fc623f4b1b732174f65cc5538aa88d0f53
+          path: integration
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact UX direction scope, current production and rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_OUTPUT: ${{ runner.temp }}/ux-direction-preflight
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = "1443678560"
+          mkdir -p "$PREFLIGHT_OUTPUT"
+          git -C integration fsck --full
+          node audit/tools/guided-experience/ux-direction-preflight.cjs integration
+      - name: Rehearse first-parent revert
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          git -c user.name="Portfolio release rehearsal" -c user.email="portfolio-qa@example.invalid" revert --no-commit -m 1 "edd2a8fc623f4b1b732174f65cc5538aa88d0f53"
+          restored="$(git write-tree)"
+          test "$restored" = "f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e"
+          printf 'tested_merge=%s\nrestored_tree=%s\nexpected_tree=%s\n' "edd2a8fc623f4b1b732174f65cc5538aa88d0f53" "$restored" "f15e4ea9ed2bbaa0ce2b83668671d78b7a391e0e" | tee "$RUNNER_TEMP/ux-direction-preflight/rollback.txt"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ux-direction-preflight
+          path: ${{ runner.temp }}/ux-direction-preflight/
+          retention-days: 7
+          if-no-files-found: warn
