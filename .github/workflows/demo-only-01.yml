@@ -1,0 +1,63 @@
+name: Demo-only 01 exact standalone link retirement
+on:
+  push:
+    branches: [qa/demo-only-01-validation]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 93b31288a15bf4bfd67f5264d29651913f435469
+          persist-credentials: false
+      - run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD^{tree})" = "988e0a2784097be4424907372bf18d4a0300033f"
+          node --test tools/guided-experience/demo-only-01.test.cjs
+          node tools/validate-site.mjs
+  browser:
+    name: Scoped read-only surfaces (${{ matrix.engine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 93b31288a15bf4bfd67f5264d29651913f435469
+          path: candidate
+          persist-credentials: false
+      - name: Verify read-only routes and capture renders
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/candidate"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node audit/tools/guided-experience/demo-only-01-browser.cjs candidate "$RUNNER_TEMP/demo-only01"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: demo-only01-${{ matrix.engine }}
+          path: ${{ runner.temp }}/demo-only01/
+          retention-days: 7
+          if-no-files-found: warn
