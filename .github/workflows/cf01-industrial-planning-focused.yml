@@ -1,0 +1,61 @@
+name: CF-01 industrial planning focused checks
+on:
+  push:
+    branches: [qa/cf01-industrial-planning-focused]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 88ff76a167314d294be03c4b6fc3e1f05294b76b
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify identity and regenerate exact catalog projection
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = "88ff76a167314d294be03c4b6fc3e1f05294b76b"
+          test "$(git rev-parse HEAD^{tree})" = "ac4101f349aec23fac54d7b1ccb83981bf9c41db"
+          test "$(git rev-parse HEAD^)" = "8798c587e365b97e0c0602050ab2a7eda6dcb0a3"
+          test "$(git rev-parse HEAD^^{tree})" = "6cf935e31da9bc0b963fe1336122961de4bd66e9"
+          git diff HEAD^ HEAD --check
+          node tools/aster-enterprise/build.mjs
+          node tools/aster-enterprise/build.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          git diff --check
+          test "$(git diff --name-only)" = "enterprise/catalog-v1.json"
+          sha256sum enterprise/catalog-v1.json
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; const p='enterprise/catalog-v1.json',b=readFileSync(p).toString('base64'); for(let i=0;i<b.length;i+=2048)console.log('CF01_GENERATED '+p+' '+(i/2048)+' '+b.slice(i,i+2048)); console.log('CF01_GENERATED_END '+p+' '+Math.ceil(b.length/2048));"
+      - name: Site and native industrial planning and catalog checks
+        run: |
+          node tools/validate-site.mjs
+          node --test tools/aster-enterprise/p2-capacity.test.mjs tools/aster-enterprise/p2-constraints.test.mjs tools/aster-enterprise/p2-economics.test.mjs tools/aster-enterprise/catalog.test.mjs
+      - name: Prepare pinned auditors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),path=process.env.RUNNER_TEMP+'/portfolio-qa/node_modules/playwright',p=require(path);if(require(path+'/package.json').version!=='1.62.1'||!fs.existsSync(p.chromium.executablePath()))throw Error('Pinned Chromium mismatch');"
+      - name: Planning and read-only decision brief browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/aster-enterprise/p2-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cf01-industrial-planning-focused
+          path: enterprise/catalog-v1.json
+          retention-days: 7
+          if-no-files-found: warn
