@@ -1,0 +1,76 @@
+name: CF03 D7 scoped shell assertion correction
+on:
+  push:
+    branches: [qa/cf03-d7-icon-validation-r2]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6228edd6a23e15e47a20e83708874d6109842e19
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source and scope
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 6228edd6a23e15e47a20e83708874d6109842e19
+          test "$(git rev-parse 'HEAD^{tree}')" = da4f2b6e15805cc0a8cb539937ba5337662eb359
+          test "$(git diff --name-only 928517149870cccc327eda48d25750b4517cc5ce HEAD | sort | paste -sd, -)" = scripts/factory-bootstrap.js,tools/guided-experience/WORK-RECEIPTS.md,tools/guided-experience/cf03-consequence-browser.cjs,tools/redesign/STATE.md
+          git diff --check 928517149870cccc327eda48d25750b4517cc5ce HEAD
+          node --check scripts/factory-bootstrap.js
+          node --check tools/guided-experience/cf03-consequence-browser.cjs
+          node tools/validate-site.mjs
+          node tools/guided-experience/cf02-generate-views.mjs --check
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6228edd6a23e15e47a20e83708874d6109842e19
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source and pinned browser tools
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 6228edd6a23e15e47a20e83708874d6109842e19
+          test "$(git rev-parse 'HEAD^{tree}')" = da4f2b6e15805cc0a8cb539937ba5337662eb359
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const fs=require('node:fs'),p=process.env.PLAYWRIGHT_MODULE;if(require(p+'/package.json').version!=='1.62.1'||!fs.existsSync(require(p)[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser missing')"
+      - name: Reproduce both released incorrect favicon URLs and HTTP 404
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          D7_ICON_NEGATIVE: '1'
+        run: |
+          set -eu
+          trap 'git restore -- scripts/factory-bootstrap.js' EXIT
+          git show 928517149870cccc327eda48d25750b4517cc5ce:scripts/factory-bootstrap.js > scripts/factory-bootstrap.js
+          node tools/guided-experience/cf03-consequence-browser.cjs
+      - name: Verify corrected icon and all existing consequence checks
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          git diff --exit-code HEAD
+          node tools/guided-experience/cf03-consequence-browser.cjs
