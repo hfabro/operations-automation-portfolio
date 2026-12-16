@@ -1,25 +1,17 @@
-name: CF02-ZERO D3i.3b design readiness and affected regression contracts
+name: CF02 D3i.4a settled guide and BI accessibility reproduction
 on:
   push:
     branches: [qa/cf02-zero-validation]
 permissions:
   contents: read
 jobs:
-  scoped:
+  focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {engine: chromium, scope: design}
-          - {engine: firefox, scope: design}
-          - {engine: webkit, scope: design}
-          - {engine: chromium, scope: shell}
-          - {engine: chromium, scope: engine-layout}
-          - {engine: chromium, scope: bi-layout}
-          - {engine: chromium, scope: bi-intake}
-          - {engine: chromium, scope: bi-evidence}
+        suite: [test-browser.mjs, test-bi-public.mjs]
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -28,56 +20,25 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 513e62c19411ab5b3cbf16a784fd6a9538bca61c
+          ref: 6c0eef010037463e7171e9c0f16f04daad072f3d
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify candidate and exact scope of change since public proof
+      - name: Verify exact source
         run: |
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 513e62c19411ab5b3cbf16a784fd6a9538bca61c
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 00086078fc328075079635a11115784b139360fb
-          test "$(git -c safe.directory="$root" diff --name-only 0bf969ff38e4ba943b075a8badeeeb2b1990060e HEAD)" = tools/design-system/verify.cjs
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 6c0eef010037463e7171e9c0f16f04daad072f3d
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 6a6d2d14f18f52ca2c1478e0bef404e42260fbee
           git -c safe.directory="$root" diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
-          node --check tools/design-system/verify.cjs
+          node --check tools/test-browser.mjs
+          node --check tools/test-bi-public.mjs
       - name: Prepare pinned browser harness
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Execute affected checks independently and retain every failure
+      - name: Run original coverage against settled native mounts
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          BROWSER_ENGINE: ${{ matrix.engine }}
-          SCOPE: ${{ matrix.scope }}
-        run: |
-          set -eu
-          status=0
-          check() {
-            echo "CF02_SCOPED_START $*"
-            if "$@"; then echo "CF02_SCOPED_PASS $*"; else echo "CF02_SCOPED_FAIL $*"; status=1; fi
-          }
-          case "$SCOPE" in
-            design)
-              check node tools/design-system/verify.cjs
-              if [ "$BROWSER_ENGINE" = webkit ]; then check node tools/audit-demo-accessibility.mjs; fi ;;
-            shell)
-              check node tools/test-browser.mjs
-              check node tools/test-gallery.mjs
-              check node tools/audit-accessibility.mjs ;;
-            engine-layout)
-              check node tools/test-engine-compatibility.mjs ;;
-            bi-layout)
-              check node tools/test-bi-public.mjs
-              check node tools/test-bi-trends.mjs ;;
-            bi-intake)
-              check node tools/test-bi-inbox-browser.mjs
-              check node tools/test-bi-inbox-context-browser.mjs
-              check node tools/test-bi-inbox-staging-browser.mjs
-              check node tools/test-bi-invoice-trail-browser.mjs ;;
-            bi-evidence)
-              check node tools/test-bi-table-export-browser.mjs
-              check node tools/test-bi-management-source-invoices-browser.mjs
-              check node tools/test-bi-policy-review.mjs ;;
-            *) exit 1 ;;
-          esac
-          exit "$status"
+          BROWSER_ENGINE: chromium
+          SUITE: ${{ matrix.suite }}
+        run: node "tools/$SUITE"
