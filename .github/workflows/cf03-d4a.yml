@@ -1,0 +1,129 @@
+name: CF03 D4a modal before-after and affected lifecycle
+on:
+  push:
+    branches: [qa/cf03-d4a-modal-validation]
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      CF03_SOURCE: 4326951d43e9787c48dcb00c23c8e57b06f915f3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4326951d43e9787c48dcb00c23c8e57b06f915f3
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact narrow source and dependencies
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 4326951d43e9787c48dcb00c23c8e57b06f915f3
+          test "$(git rev-parse 'HEAD^{tree}')" = bc4955ae8e362860ae85b0dbb40501e5dba9877f
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git diff --name-only cd620995f027207cbbe222efa12e89f0534e2e71 HEAD | sort | paste -sd, -)" = tools/bi-prototype/preview/aster-hall-controller.js,tools/guided-experience/cf03-d4a-modal-browser.cjs
+          git diff --check cd620995f027207cbbe222efa12e89f0534e2e71 HEAD
+          test "$(git hash-object business-intelligence/aster-hall-controller.js)" = "$(git rev-parse cd620995f027207cbbe222efa12e89f0534e2e71:business-intelligence/aster-hall-controller.js)"
+          node --check tools/guided-experience/cf03-d4a-modal-browser.cjs
+          node --input-type=module <<'NODE'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const path='tools/bi-prototype/preview/aster-hall-controller.js';
+          const old=execFileSync('git',['show','cd620995f027207cbbe222efa12e89f0534e2e71:'+path],{encoding:'utf8'}), next=readFileSync(path,'utf8');
+          const a="on(dialog, 'close', () => { if (pending && !confirming) cancelPending(); });";
+          const b="on(dialog, 'close', () => { if (!dialog.open && pending && !confirming) cancelPending(); });";
+          if(old.split(a).length!==2||next!==old.replace(a,b))throw Error('Unexpected controller change');
+          NODE
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Prove deterministic regression against unchanged old public controller
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          mkdir -p tmp/cf03-d4a
+          if node tools/guided-experience/cf03-d4a-modal-browser.cjs >tmp/cf03-d4a/before.log 2>&1; then
+            cat tmp/cf03-d4a/before.log
+            echo "Unexpected pass against old controller"
+            exit 1
+          fi
+          cat tmp/cf03-d4a/before.log
+          grep -F "D4A_STALE_CLOSE_REGRESSION expected revision 5 and closed dialog; actual revision 4 open=true" tmp/cf03-d4a/before.log
+          echo "D4A_NEGATIVE_ORACLE_PASS"
+      - name: Generate exact canonical BI outputs and retain projection delta
+        run: |
+          set -eu
+          node tools/build-bi-pages.mjs
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          git diff --check
+          node tools/validate-site.mjs
+          node --input-type=module <<'NODE'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const files=execFileSync('git',['diff','--name-only'],{encoding:'utf8'}).trim().split('\n').filter(Boolean).sort();
+          const allowed=['business-intelligence/aster-hall-controller.js','tools/bi-public-manifest.json'].sort();
+          if(JSON.stringify(files)!==JSON.stringify(allowed))throw Error('Unexpected generated paths '+JSON.stringify(files));
+          mkdirSync('tmp/cf03-d4a',{recursive:true});
+          const output=files.map(path=>{const content=readFileSync(path,'utf8');return {path,sha256:createHash('sha256').update(content).digest('hex'),blob:execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim(),content};});
+          writeFileSync('tmp/cf03-d4a/projection.json',JSON.stringify(output));
+          for(const file of output){
+            const before=execFileSync('git',['show','HEAD:'+file.path],{encoding:'utf8'}),after=file.content;
+            let start=0;while(start<before.length&&start<after.length&&before[start]===after[start])start++;
+            let end=0;while(end<before.length-start&&end<after.length-start&&before[before.length-end-1]===after[after.length-end-1])end++;
+            const body=after.slice(start,after.length-end),parts=body.match(/[\s\S]{1,1500}/gu)||[];
+            console.log('D4A_PROJECTION_META '+JSON.stringify({path:file.path,sha256:file.sha256,blob:file.blob,start,end,parts:parts.length}));
+            parts.forEach((data,i)=>console.log('D4A_PROJECTION_PART '+JSON.stringify({path:file.path,i,data})));
+          }
+          NODE
+      - name: Prove same regression passes and native dismissal reopen restart teardown
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/cf03-d4a-modal-browser.cjs
+      - name: Verify real keyboard touch consequence and axe matrix
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf03-consequence-browser.cjs
+      - name: Verify Hall native E2 outcomes and stale recovery
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e2-browser.cjs
+      - name: Verify real native lifecycle
+        if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/cf02-canonical-lifecycle.cjs
+      - name: Verify matched connected journey outcomes
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/cf03-journey-capture.cjs
+      - name: Retain exact output and compact evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf03-d4a-${{ matrix.engine }}
+          path: |
+            tmp/cf03-d4a/
+            tmp/cf03-journey/${{ matrix.engine }}/report.json
+          retention-days: 14
+          if-no-files-found: warn
