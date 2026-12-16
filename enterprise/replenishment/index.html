@@ -22,15 +22,16 @@
   <link rel="stylesheet" href="stock.css">
   <script src="../../scripts/site-config.js" defer></script>
   <script src="../../scripts/app.js?v=20261203.4" defer></script>
-  <script src="../../business-intelligence/aster-stock-policy.js" defer></script>
-  <script src="../../business-intelligence/coding-rules.js" defer></script>
-  <script src="../../business-intelligence/erp-rules.js" defer></script>
-  <script src="../../business-intelligence/invoice-rules.js" defer></script>
-  <script src="../../business-intelligence/document-rules.js" defer></script>
-  <script src="../../business-intelligence/policy-review-rules.js" defer></script>
-  <script src="../../business-intelligence/journey-rules.js" defer></script>
-  <script src="../../business-intelligence/report-model.js" defer></script>
-  <script type="module" src="stock.js"></script>
+  <meta name="factory-native-script" content="../../business-intelligence/aster-stock-policy.js">
+  <meta name="factory-native-script" content="../../business-intelligence/coding-rules.js">
+  <meta name="factory-native-script" content="../../business-intelligence/erp-rules.js">
+  <meta name="factory-native-script" content="../../business-intelligence/invoice-rules.js">
+  <meta name="factory-native-script" content="../../business-intelligence/document-rules.js">
+  <meta name="factory-native-script" content="../../business-intelligence/policy-review-rules.js">
+  <meta name="factory-native-script" content="../../business-intelligence/journey-rules.js">
+  <meta name="factory-native-script" content="../../business-intelligence/report-model.js">
+  <link rel="stylesheet" href="../../scripts/factory-session.css">
+  <script type="module" src="../../scripts/factory-bootstrap.js"></script>
 </head>
 <body class="hub-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -87,7 +88,7 @@
       </section>
       <section class="stock-panel" id="stock-recovery" aria-labelledby="recovery-title">
         <h2 id="recovery-title">Inspect and reset this stock case</h2>
-        <p>Inspect the confirmed stock report. This case has its own browser-session journal. Reset removes only this stock case after explicit confirmation.</p>
+        <p>Inspect the confirmed stock report. This case has its own journal in the temporary factory session. Reset removes only this stock case after explicit confirmation.</p>
         <details><summary>Inspect confirmed stock report</summary><pre id="stock-report-evidence" tabindex="0" aria-label="Confirmed stock report JSON"></pre></details><div class="stock-actions">
           <button type="button" class="button button-secondary" id="stock-reset">Reset this stock case</button></div>
         <p id="stock-recovery-status" role="status" aria-atomic="true"></p>

@@ -22,7 +22,8 @@
   <link rel="stylesheet" href="ladder.css">
   <script src="../../scripts/site-config.js" defer></script>
   <script src="../../scripts/app.js?v=20261203.4" defer></script>
-  <script type="module" src="ladder.js"></script>
+  <link rel="stylesheet" href="../../scripts/factory-session.css">
+  <script type="module" src="../../scripts/factory-bootstrap.js"></script>
 </head>
 <body class="hub-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -68,7 +69,7 @@
       </section>
       <section id="recovery" class="ladder-section ladder-panel" aria-labelledby="recovery-title">
         <h2 id="recovery-title">Inspect and reset this case</h2>
-        <p>Inspect the confirmed case report. This case has its own browser-session journal. Reset removes only this case after explicit confirmation.</p>
+        <p>Inspect the confirmed case report. This case has its own journal in the temporary factory session. Reset removes only this case after explicit confirmation.</p>
         <details class="ladder-journal"><summary>Inspect confirmed case report</summary><pre id="case-report" tabindex="0" aria-label="Confirmed case report JSON"></pre></details>
         <div class="ladder-actions">
           <button class="button button-secondary" type="button" id="reset-case">Reset this case</button></div>

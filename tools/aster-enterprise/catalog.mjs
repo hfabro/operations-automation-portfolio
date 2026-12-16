@@ -266,12 +266,12 @@ const routes = Object.entries(routeGroups).flatMap(([family,urls])=>urls.map(url
 
 const journals = [
   {id:'industrial-study-memory',type:'memory',key:null,owner:'work/industrial-planning/studio.js',writes:'Volatile study assumptions and read-only JSON decision evidence.'},
-  {id:'hall-stock',type:'sessionStorage',key:hallStockKey,owner:'enterprise/replenishment/stock.js',writes:'Confirmed native purchasing, inventory and transfer commands in one stock journal.'},
-  {id:'hall-ladder',type:'sessionStorage',key:hallLadderKey,owner:'enterprise/ladder/ladder.js',writes:'Explicitly confirmed single-case commands and scoped reset.'},
-  {id:'hall-service',type:'sessionStorage',key:'portfolio-aster-hall-service-v1',owner:bi('aster-hall-service.js'),writes:'Explicitly confirmed CA-01 commands in one case journal.'},
-  {id:'maintenance',type:'sessionStorage',key:'portfolio-phase2-machines-v1',owner:bi('machine-rules.js'),writes:'Native reviewed condition/release or recovery controls.'},
-  {id:'purchasing',type:'sessionStorage',key:'portfolio-phase2-connected-v1',owner:bi('journey-rules.js'),writes:'Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery.'},
-  {id:'work',type:'sessionStorage',key:'portfolio-phase2-work-v1',owner:bi('work-rules.js'),writes:'Native performance, verifier and recovery controls.'},
+  {id:'hall-stock',type:'memory',key:hallStockKey,owner:'enterprise/replenishment/stock-case.js',writes:'Confirmed native purchasing, inventory and transfer commands in one stock journal.'},
+  {id:'hall-ladder',type:'memory',key:hallLadderKey,owner:'enterprise/ladder/ladder-case.js',writes:'Explicitly confirmed single-case commands and scoped reset.'},
+  {id:'hall-service',type:'memory',key:'portfolio-aster-hall-service-v1',owner:bi('aster-hall-service.js'),writes:'Explicitly confirmed CA-01 commands in one case journal.'},
+  {id:'maintenance',type:'memory',key:'portfolio-phase2-machines-v1',owner:bi('machine-rules.js'),writes:'Native reviewed condition/release or recovery controls.'},
+  {id:'purchasing',type:'memory',key:'portfolio-phase2-connected-v1',owner:bi('journey-rules.js'),writes:'Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery.'},
+  {id:'work',type:'memory',key:'portfolio-phase2-work-v1',owner:bi('work-rules.js'),writes:'Native performance, verifier and recovery controls.'},
   {id:'workplace-memory',type:'memory',key:null,owner:'work/workplace-planning/editor.js',writes:'Own session drafts/history. Portable layout versions 1, 2 and 3 allow explicit recovery.'},
   {id:'demo-memory',type:'memory',key:null,owner:'README.md',writes:'Independent route-local examples. No shared operational journal.'},
   {id:'theme',type:'localStorage',key:'portfolio-theme',owner:'scripts/app.js',writes:'Explicit appearance preference only.'},
@@ -308,7 +308,7 @@ const roles = [
 ];
 
 export const catalog = {
-  format:'aster-enterprise-catalog',version:1,revision:'e4-r11-fleet',company,sites,entities,families,routes,journals,levels,workflow,roles,
+  format:'aster-enterprise-catalog',version:1,revision:'cf02-runtime-r1',company,sites,entities,families,routes,journals,levels,workflow,roles,
   hallService:{assetId:'aster-enterprise:hall-ca-01',siteId:sites[0].id,level:'governed',
     url:'business-intelligence/aster-hall-service.html',label:'Review the CA-01 service journey'},
   hallLadder:{assetId:'aster-enterprise:hall-lad-01',replacementId:'aster-enterprise:hall-lad-02',

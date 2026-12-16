@@ -111,7 +111,7 @@ const html = `<!doctype html>
       <div class="container enterprise-section">
         <div class="showcase-heading"><p class="showcase-label">Lakeside operations · Governed workflow</p><h2 id="workflow-title">From one pump condition to verified work</h2><p>Follow PUMP-04 through work order WO-413. The native applications validate each approval, financial record and verification in the linked scenario.</p></div>
         <div class="enterprise-actions">${link(workflow.start, 'showcase-button')} ${link(workflow.review, 'showcase-link')}</div>
-        <p class="enterprise-note">Start with your own browser session or inspect an independent guided example. Each application retains control of its records.</p>
+        <p class="enterprise-note">Start a temporary factory session or inspect an independent guided example. The connected routes share one temporary session; each application retains control of its records. Reloading, leaving the factory or opening another tab starts a fresh session.</p>
         <ol class="enterprise-steps" aria-label="Lakeside workflow steps">
           ${steps}
         </ol>
