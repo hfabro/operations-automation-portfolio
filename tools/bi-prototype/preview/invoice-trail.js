@@ -1,11 +1,19 @@
 // Read-only invoice evidence belongs to the current purchasing mount.
-export function mountInvoiceTrail(root,{native,ui,storage,entrySearch='',resolveLink=href=>href}={}){
+export function mountInvoiceTrail(root,{native,ui,storage,entrySearch='',resolveLink=href=>href,openReport}={}){
   const doc=root.ownerDocument,events=new AbortController();let active=true;
   const $=id=>{const item=doc.getElementById(id);return item&&root.contains(item)?item:null;},J=native.Journey,key='portfolio-phase2-connected-v1';
   const node = (tag, text) => {const item = doc.createElement(tag); if (text !== undefined) item.textContent = text; return item;};
   const money = (value, currency = 'USD') => new Intl.NumberFormat('en-US', {style: 'currency', currency, currencyDisplay: 'code'}).format(value / 100);
   let epoch = 0, model = null, entry = new URLSearchParams(entrySearch).get('invoice'), missingEntry = false;
-  function link(text, href) {const item = node('a', text); item.href = resolveLink(href); item.addEventListener('click', event => {try {if(!active)throw Error('Invoice trail revoked.');if (!model || storage.getItem(key) !== model.savedRaw || J.serialize(ui.getState()) !== model.checkpoint || $('journey-document-select').value !== model.document.id) throw Error('Purchasing changed. Refresh the trail before following invoice evidence.');} catch (failure) {event.preventDefault(); epoch++; if(active)unavailable(failure.message);}},{signal:events.signal}); return item;}
+  function link(text,href,report=false){
+    const item=node('a',text);item.href=resolveLink(href);
+    item.addEventListener('click',event=>{
+      const captured=model;
+      const verify=()=>{if(!active)throw Error('Invoice trail revoked.');if(!captured||storage.getItem(key)!==captured.savedRaw||J.serialize(ui.getState())!==captured.checkpoint||$('journey-document-select').value!==captured.document.id)throw Error('Purchasing changed. Refresh the trail before following invoice evidence.');};
+      try{verify();if(report&&openReport&&!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&(!item.target||item.target==='_self')&&!item.hasAttribute('download')){event.preventDefault();openReport(href,verify);}}
+      catch(failure){event.preventDefault();epoch++;if(active)unavailable(failure.message);}
+    },{signal:events.signal});return item;
+  }
   function pairs(values) {const list = node('dl'); for (const [label, value] of values) list.append(node('dt', label), node('dd', String(value))); return list;}
   function unavailable(message) {model = null; $('invoice-trail-content').hidden = true; $('invoice-trail-status').textContent = message;}
   async function refresh() {
@@ -40,7 +48,7 @@ export function mountInvoiceTrail(root,{native,ui,storage,entrySearch='',resolve
     }));
     $('invoice-trail-action').replaceChildren(node('strong', model.next.owner), node('p', model.next.message));
     if (model.next.target) $('invoice-trail-action').append(link('Inspect the existing purchasing control →', model.next.target));
-    $('invoice-trail-financial').replaceChildren(pairs([['Unposted calculated line value', money(f.pending.calculatedNetCents, f.pending.currency)], ['This invoice · posted USD', money(f.postedNetCents)], ['This invoice · unpaid USD', money(f.unpaidNetCents)], ['This invoice · paid USD', money(f.paidNetCents)]]), link('Open this invoice in the BI report →', model.report.href), node('p', model.report.scope));
+    $('invoice-trail-financial').replaceChildren(pairs([['Unposted calculated line value', money(f.pending.calculatedNetCents, f.pending.currency)], ['This invoice · posted USD', money(f.postedNetCents)], ['This invoice · unpaid USD', money(f.unpaidNetCents)], ['This invoice · paid USD', money(f.paidNetCents)]]), link('Open this invoice in the BI report →', model.report.href,true), node('p', model.report.scope));
     $('invoice-trail-content').hidden = false;
   }
   $('invoice-trail-refresh').addEventListener('click', refresh,{signal:events.signal});

@@ -518,8 +518,8 @@
     {
       "source": "tools/bi-prototype/preview/invoice-trail.js",
       "output": "business-intelligence/invoice-trail.js",
-      "sourceSha256": "2d77e489a7e24ffc7ee0a08a65e870a106a9a97e46c3fcb7357d364080c2e68f",
-      "sha256": "2d77e489a7e24ffc7ee0a08a65e870a106a9a97e46c3fcb7357d364080c2e68f"
+      "sourceSha256": "511b22b3a30a493d31e57aa09311da46839456d4af4a30799da8dc02f57c35d8",
+      "sha256": "511b22b3a30a493d31e57aa09311da46839456d4af4a30799da8dc02f57c35d8"
     },
     {
       "source": "tools/bi-prototype/preview/journey-rules.js",
