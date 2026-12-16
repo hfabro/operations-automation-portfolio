@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D3L · CF02-GATE exact candidate cleared for draft validation
+
+Director inspected [targeted renders](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49719882851), manifest, 14 PNG hashes, seven focused views and [targeted retries](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49719965701). No blocked exposed target in flagged states. Management links wrap independently and executive pairs involve closed disclosures. Accept revised session wording. From fc1b561 only two test expectations and receipts changed. Fresh public clone passed fsck, local no-ff rehearsal produced exact candidate tree and first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516.
+
+Single worker verify repository ID, control, main 1b66281b7760702d504e19bb0ed142906dfaa336 and integration 35bc77e7088b669c8442f7c19d6cc1d0f19b6c27 tree 2233ef480359b5d79bcb1f8c4defe27fe53428cb. Deduplicate existing refs, PRs and runs. Create immutable milestone/cf02-connected-factory at that exact integration head and one draft against main. Keep integration non-PR. Preserve prior drafts and refs.
+
+Use automatic pull_request Validate static portfolio once. Verify ordered synthetic merge parents and exact tree equality. Require all six named gates and six actual Firefox/WebKit shell, enterprise and BI shards successful together, no skipped jobs. Record exact refs, tree, run/job IDs and any diagnostics in draft and a subsequent receipt on integration only. Preserve failures, stop on drift or failure and request director disposition before source changes. Report trusted BFCache, human, physical device, AT and field limitations separately. No production, ready-for-review, CF03 or duplicate dispatch. Director review required after results.
+
 ## D3k · CF02 visual review · bounded copy and link verification READY
 
 Director verified [49716449696](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49716449696) manifest and 20 image hashes, inspected ten focused views, and confirmed receipt-only delta. No blocking identity change identified. Session notice and focus visible. Management still invites visitors to choose saved journals. Three capture states flagged possible collisions from whole-element rectangles, insufficient evidence of actual blocked targets. Hold draft for these items only.
