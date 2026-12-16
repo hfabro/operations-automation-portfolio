@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D6 · Consolidated engineering acceptance · HOLD for David
+
+Director accepts CF01–03 engineering evidence for [draft 123](https://github.com/hfabro/operations-automation-portfolio/pull/123) only at 02201b54f6d9f16ff185c891b3ed69b19abdd7a1. Verified [49903169493](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493) all six gates and six actual compatibility shards successful together. All twelve logs reference 8ad189c1d591f1204dac88c7e5b1cb8b5ef0e5a3 with main 1b66281b7760702d504e19bb0ed142906dfaa336 then frozen head, matching rehearsed tree 9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5. Integration b62c045 differs only by receipts. D5b recovery stands. Preserve two WebKit screenshot tool style blocks separately from zero reported application violations in that report. Human visual, physical device, native assistive technology, persisted BFCache, field performance and live acceptance remain unverified.
+
+Worker stop. No new jobs, edits, ready-for-review, merge or publication. Await explicit David disposition of limits and production authorization for this exact revision. Preserve rollback and drafts. RELEASE.md preflight, drift controls, normal protected merge, postmerge validation, exact Pages deployment, live byte and journey verification remain required for release. This entry grants no production authority.
+
 ## D5b · CF03 final successor draft READY
 
 Director verified 49899898620 static and three browser jobs on d82ae4763b97cf3a5f2e1c87c445355b15236f52. Exact per-file version rejection and generation checks, forward and reverse material keyboard traversal at both mobile widths and Chromium downstream checks passed. Only receipts differ from tested source. Fresh public clone passed full fsck. Local no-ff rehearsal reproduced the tree below and first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516. Preserve #122 and failed run 49868921435.
