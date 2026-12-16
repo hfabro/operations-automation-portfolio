@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D3h.1a · executive deep-link focus · continue current QA work
+
+Same worker, same D3h package. [49687125113](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49687125113) on source 9d00edd failed cf02-canonical-browser.cjs:63. The Finance role and canonical URL passed. The bootstrap calls focus immediately after mount while executive-controller.js starts async open(false) and reveals hidden #exec-app only after draw. The evidence section cannot take focus while hidden.
+
+Explicitly admit enterprise/executive/executive-controller.js for a narrow initial-render readiness signal. Retain synchronous disposal. Have scripts/factory-bootstrap.js honor that signal before publishing readiness and placing fragment focus. Verify the same navigation, mount, lease and target are still current, with no intervening user focus change. Do not steal focus on late completion, error or navigation away. Keep startup failure accessible. Preserve the original activeElement assertion and URL/role checks. No sleeps, test-driven focus, or weakened assertions.
+
+Prove direct index.html?role=finance#review-evidence, back/forward and rapid departure during delayed first render in the existing focused route run. On success continue D3h automatically. Reuse any equivalent successor already underway. No restart or parallel worker.
+
 ## D3h · CF02-RUNTIME grouped visitor route implementation READY · integration only
 
 Director accepts D3g pilots at fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942. Verified [49679118269](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49679118269) including late/stale refusal, clear, refresh, one handler and read-only handoff. Only receipt differs from 6cbf296. Adopt all 15 routes in D3g receipt, including enterprise overview. No production authorization.
