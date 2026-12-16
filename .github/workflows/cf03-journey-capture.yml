@@ -1,13 +1,13 @@
-name: CF03 factory entry and matched journey validation
+name: CF03 full journey presentation focused validation
 on:
   push:
-    branches: [qa/cf03-journey-entry-validation]
+    branches: [qa/cf03-journey-consequence-validation]
 permissions:
   contents: read
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -18,11 +18,11 @@ jobs:
     env:
       HOME: /root
       BROWSER_ENGINE: ${{ matrix.engine }}
-      CF03_SOURCE: d02abc6302ce28884b833ed6f880b069e85eca6b
+      CF03_SOURCE: 20eca4e628994e9f49e1cf59350ed32fdf492739
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d02abc6302ce28884b833ed6f880b069e85eca6b
+          ref: 20eca4e628994e9f49e1cf59350ed32fdf492739
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source, candidate scope and pinned tools
@@ -34,15 +34,17 @@ jobs:
           root="$(pwd -P)"
           git config --global --add safe.directory "$root"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = d02abc6302ce28884b833ed6f880b069e85eca6b
-          test "$(git rev-parse 'HEAD^{tree}')" = b10296fbf171705deaa6c9290869ae13a83576bb
+          test "$(git rev-parse HEAD)" = 20eca4e628994e9f49e1cf59350ed32fdf492739
+          test "$(git rev-parse 'HEAD^{tree}')" = 2eb99ea92feab1759aa97d7780d17b58a36cc716
           git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git diff --name-only 5b1b0b384e5f8b03075a53906f97a734716d8505 HEAD | sort | paste -sd, -)" = assets/bright-home.css,index.html,tools/guided-experience/cf03-entry-browser.cjs,tools/guided-experience/cf03-journey-capture.cjs,work/industrial-facility/index.html,work/industrial-facility/plant.css,work/industrial-facility/plant.js
+          test "$(git diff --name-only 5b1b0b384e5f8b03075a53906f97a734716d8505 HEAD | sort | paste -sd, -)" = assets/bright-home.css,business-intelligence/aster-hall-service.css,business-intelligence/aster-hall-service.html,enterprise/enterprise.css,enterprise/executive/executive-controller.js,enterprise/executive/executive.css,enterprise/executive/index.html,enterprise/index.html,index.html,scripts/factory-views/executive.js,scripts/factory-views/hall.js,scripts/factory-views/overview.js,tools/aster-enterprise/build.mjs,tools/bi-prototype/preview/aster-hall-service.css,tools/bi-prototype/preview/aster-hall-service.html,tools/bi-public-manifest.json,tools/guided-experience/cf03-consequence-browser.cjs,tools/guided-experience/cf03-entry-browser.cjs,tools/guided-experience/cf03-journey-capture.cjs,work/industrial-facility/index.html,work/industrial-facility/plant.css,work/industrial-facility/plant.js
           git diff --check 5b1b0b384e5f8b03075a53906f97a734716d8505 HEAD
           node --check tools/guided-experience/cf03-journey-capture.cjs
+          node --check tools/guided-experience/cf03-consequence-browser.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const fs=require('node:fs'),p=require(process.env.PLAYWRIGHT_MODULE);if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned engine missing');"
       - name: Capture real connected journey, native outcomes and lab measurements
+        if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
@@ -71,17 +73,59 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: node tools/guided-experience/startup-geometry-browser.cjs
+      - name: Verify direct native decision outcomes and explicit scoped capture
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf03-consequence-browser.cjs
+      - name: Verify enterprise native navigation
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/browser.mjs
+      - name: Verify Hall native financial and work outcomes
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e2-browser.cjs
+      - name: Verify executive evidence and accessibility
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/e4-browser.cjs
+      - name: Verify native volatile session
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf02-browser.cjs
+      - name: Verify public route matrix and zero transfer controls
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf01-route-matrix.cjs
+      - name: Verify canonical lifecycle
+        if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf02-canonical-lifecycle.cjs
       - name: Verify site and generator parity
         if: ${{ !cancelled() && matrix.engine == 'chromium' }}
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/validate-site.mjs && node tools/build-bi-pages.mjs --check
+        run: node tools/validate-site.mjs && node tools/build-bi-pages.mjs --check && node tools/aster-enterprise/build.mjs --check && node tools/guided-experience/cf02-generate-views.mjs --check
       - name: Retain matched visual evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cf03-entry-${{ matrix.engine }}
+          name: cf03-presentation-${{ matrix.engine }}
           path: |
             tmp/cf03-journey/${{ matrix.engine }}/
             tmp/bright-home/
