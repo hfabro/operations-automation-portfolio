@@ -33,7 +33,7 @@ jobs:
           import {readFileSync} from 'node:fs';
           import {createHash} from 'node:crypto';
           const files=execFileSync('git',['diff','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
-          const allowed=/^(business-intelligence\/(?:index\.html|document-inbox\.html|management-overview\.html|management-overview-controller\.js|management-source-invoices\.js|invoice-trail\.js|[^/]*manifest[^/]*\.json)|scripts\/factory-views\/(?:management|inbox|showcase)\.js)$/;
+          const allowed=/^(tools\/bi-public-manifest\.json|business-intelligence\/(?:index\.html|document-inbox\.html|management-overview\.html|management-overview-controller\.js|management-source-invoices\.js|invoice-trail\.js|[^/]*manifest[^/]*\.json)|scripts\/factory-views\/(?:management|inbox|showcase)\.js)$/;
           for(const path of files){
             if(!allowed.test(path))throw Error('Unexpected projection: '+path);
             const bytes=readFileSync(path),encoded=bytes.toString('base64'),old=execFileSync('git',['rev-parse','HEAD:'+path],{encoding:'utf8'}).trim(),blob=execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim();
