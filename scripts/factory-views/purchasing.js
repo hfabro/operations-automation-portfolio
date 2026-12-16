@@ -17,6 +17,8 @@ export default {
     "business-intelligence/bi-shell.css?v=20261203.4"
   ],
   "scripts": [
+    "business-intelligence/aster-hall-policy.js",
+    "business-intelligence/aster-stock-policy.js",
     "business-intelligence/coding-rules.js",
     "business-intelligence/erp-rules.js",
     "business-intelligence/invoice-rules.js",

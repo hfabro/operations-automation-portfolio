@@ -150,6 +150,7 @@ async function open(current) {
     get('exec-app').hidden=false;
     get('startup').hidden=true;
     put('status','');
+    return true;
   } catch(error) {
     if(active&&ticket===epoch)put('status',error.message+(pack?' Previous evidence capture retained; refresh to retry.':''));
   } finally {
@@ -180,6 +181,6 @@ function drawPack(){
   put('evidence-pack-json',JSON.stringify(data,null,2)+'\n');
 }
 on(get('evidence-pack'),'toggle',()=>{if(get('evidence-pack').open)drawPack();else put('evidence-pack-json','');});
-open(false);
-return Object.freeze({dispose(){if(!active)return;active=false;epoch++;events.abort();pack=null;sources=null;definitions=null;metrics=null;fingerprint=null;}});
+const ready=open(false);
+return Object.freeze({ready,dispose(){if(!active)return;active=false;epoch++;events.abort();pack=null;sources=null;definitions=null;metrics=null;fingerprint=null;}});
 }
