@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {openManagementFixture} from './guided-experience/cf02-management-fixture.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -17,8 +18,8 @@ const paidId=state.documents.find(row=>row.status==='Ready').id,heldId=state.doc
 for(const type of ['post','authorize','pay'])state=J.dispatch(state,{id:'PAID-'+type,type,actor:J.roles[type],payload:{documentId:paidId}});
 const savedRaw=J.serialize(state),report={passed:false,engine:selection.name,checks:[],layouts:[],errors:[]},checked=name=>report.checks.push(name);
 const indexReady=page=>page.waitForFunction(()=>!document.getElementById('management-source-invoice-content').hidden);
-const saved=page=>page.evaluate(key=>window.nativeGet.call(sessionStorage,key),key);
-const setSaved=(page,raw)=>page.evaluate(({key,raw})=>raw===null?window.nativeRemove.call(sessionStorage,key):window.nativeSet.call(sessionStorage,key,raw),{key,raw});
+const saved=page=>page.evaluate(key=>window.__cf02ManagementFixture.read(key),key);
+const setSaved=(page,raw)=>page.evaluate(({key,raw})=>window.__cf02ManagementFixture.replace(key,raw),{key,raw});
 async function pauseHash(page){await page.evaluate(()=>{const digest=crypto.subtle.digest.bind(crypto.subtle);let first=true;window.hashPaused=false;crypto.subtle.digest=async(...args)=>{if(first){first=false;window.hashPaused=true;await new Promise(resolve=>{window.releaseHash=resolve;});}return digest(...args);};});}
 let browser,server;
 await mkdir(output,{recursive:true});
@@ -27,15 +28,9 @@ try{
  browser=await selection.type.launch(selection.options);report.browser=browser.version();
  for(const theme of ['light','dark']){
   const ctx=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});
-  await ctx.addInitScript(({key,savedRaw,others,theme})=>{
-   localStorage.setItem('portfolio-theme',theme);
-   if(!sessionStorage.getItem('__management-source-seeded')){sessionStorage.setItem(key,savedRaw);for(const other of others)sessionStorage.setItem(other,'preserve-'+other);sessionStorage.setItem('__management-source-seeded','yes');}
-   window.nativeSet=Storage.prototype.setItem;window.nativeGet=Storage.prototype.getItem;window.nativeRemove=Storage.prototype.removeItem;window.sessionWrites=[];
-   Storage.prototype.setItem=function(k,v){if(this===sessionStorage){window.sessionWrites.push(k);throw Error('Unexpected management journal write');}return window.nativeSet.call(this,k,v);};
-   Storage.prototype.getItem=function(k){if(this===sessionStorage&&k===key&&window.blockPurchasingRead)throw Error('Purchasing read denied');return window.nativeGet.call(this,k);};
-  },{key,savedRaw,others,theme});
+  await ctx.addInitScript(theme=>localStorage.setItem('portfolio-theme',theme),theme);
   const page=await ctx.newPage(),transfers=[];for(const event of ['filechooser','download'])page.on(event,()=>transfers.push(event));page.on('pageerror',error=>report.errors.push(error.message));page.on('response',response=>{if(response.status()>=400)report.errors.push(response.url()+' '+response.status());});
-  await page.goto(url);const exampleFinance=await page.locator('#management-finance').innerText();
+  await openManagementFixture(page,url,{initial:{[key]:savedRaw,...Object.fromEntries(others.map(k=>[k,'preserve-'+k]))}});const exampleFinance=await page.locator('#management-finance').innerText();
   assert.match(await page.locator('#management-source-invoice-status').innerText(),/Guided snapshot/);assert.equal(await page.locator('#management-source-invoice-content').isVisible(),false);
   assert.equal(await saved(page),savedRaw);checked(theme+': guided snapshot never projects saved source invoices into its example');
   await page.locator('#management-current').click();await indexReady(page);
@@ -63,12 +58,12 @@ try{
   await page.locator('#management-source-invoice-rows').getByRole('link',{name:/Open purchasing trail/}).click();await page.waitForURL('**/connected-journey.html?*');
   await page.waitForFunction(()=>!document.getElementById('invoice-trail-content').hidden);
   assert.equal(await page.locator('#journey-document-select').inputValue(),paidId);assert.match(await page.locator('#invoice-trail-status').innerText(),/Paid/);assert.equal(await saved(page),savedRaw);
-  await page.goto(url+'?source=current');await indexReady(page);await page.locator('#management-source-invoice-filter').selectOption('Paid');
+  await page.evaluate(()=>window.__cf02ManagementFixture.navigate('management','?source=current'));await indexReady(page);await page.locator('#management-source-invoice-filter').selectOption('Paid');
   await page.locator('#management-source-invoice-rows').getByRole('link',{name:/Open BI document detail/}).click();await page.waitForURL('**/business-report.html?*');
   await page.waitForFunction(()=>!document.getElementById('report-invoice-entry').hidden);
   assert.match(await page.locator('#report-document-detail').innerText(),new RegExp(paidId));assert.match(await page.locator('#report-invoice-entry').innerText(),/whole current journal/);assert.equal(new URL(page.url()).searchParams.get('measure'),'paid');
   assert.equal(await saved(page),savedRaw);checked(theme+': native purchasing and BI links identify the paid document without writing or normalizing saved progress');
-  await page.goto(url+'?source=current');await indexReady(page);const staleLink=page.locator('#management-source-invoice-rows').getByRole('link',{name:/Open purchasing trail/}).first();await staleLink.focus();
+  await page.evaluate(()=>window.__cf02ManagementFixture.navigate('management','?source=current'));await indexReady(page);const staleLink=page.locator('#management-source-invoice-rows').getByRole('link',{name:/Open purchasing trail/}).first();await staleLink.focus();
   const pretty=JSON.stringify(JSON.parse(savedRaw),null,2);await setSaved(page,pretty);const beforeUrl=page.url();await page.keyboard.press('Enter');
   await page.waitForFunction(()=>document.getElementById('management-source-invoice-status').textContent.includes('changed'));
   assert.equal(page.url(),beforeUrl);assert.equal(await page.locator('#management-source-invoice-content').isVisible(),false);assert.equal(await saved(page),pretty);
@@ -93,7 +88,7 @@ try{
   assert.match(await page.locator('#management-finance').innerText(),/1,250/);assert.equal(await page.locator('#management-source-invoice-content').isVisible(),false);
   checked(theme+': unverifiable receipt evidence is held while valid financial snapshot remains inspectable');
   await setSaved(page,baseline);await page.locator('#management-refresh').click();await indexReady(page);assert.match(await page.locator('#management-source-invoice-count').innerText(),/0 source-receipted documents/);
-  assert.deepEqual(await page.evaluate(()=>window.sessionWrites),[]);for(const other of others)assert.equal(await page.evaluate(k=>window.nativeGet.call(sessionStorage,k),other),'preserve-'+other);
+  assert.deepEqual(await page.evaluate(()=>window.sessionWrites),[]);for(const other of others)assert.equal(await page.evaluate(k=>window.__cf02ManagementFixture.read(k),other),'preserve-'+other);
   checked(theme+': a valid receipt-free source has a known empty subset; all journals remain unchanged');assert.deepEqual(transfers,[]);await ctx.close();
  }
  assert.deepEqual(report.errors,[]);report.passed=true;console.log('PASS '+selection.name+': '+report.checks.length+' management-source browser groups; '+report.layouts.length+' accessible layouts.');

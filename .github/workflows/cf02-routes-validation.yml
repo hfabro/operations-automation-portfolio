@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.4 batch source regression
+name: CF02-RUNTIME D3h.4 management evidence regressions
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4649032fbea067f9799f99dc182c3436a709df39
+          ref: 66d9199731391728a49ba100129667f894edaf2c
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 4649032fbea067f9799f99dc182c3436a709df39
-          test "$(git rev-parse 'HEAD^{tree}')" = c1d8ec9d5a26a5b98a4ec8ae9c7ce14d9d2cf531
+          test "$(git rev-parse HEAD)" = 66d9199731391728a49ba100129667f894edaf2c
+          test "$(git rev-parse 'HEAD^{tree}')" = 517261514356f5bc31abd3e5852ffaf74c693f8d
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -46,7 +46,7 @@ jobs:
           node tools/test-bi-data-methods.cjs
           node tools/test-bi-table-export.cjs
           node tools/test-bi-evidence-review.cjs
-  batch-regressions:
+  management-invoice-regressions:
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -58,18 +58,45 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4649032fbea067f9799f99dc182c3436a709df39
+          ref: 66d9199731391728a49ba100129667f894edaf2c
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 4649032fbea067f9799f99dc182c3436a709df39
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = c1d8ec9d5a26a5b98a4ec8ae9c7ce14d9d2cf531
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 66d9199731391728a49ba100129667f894edaf2c
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 517261514356f5bc31abd3e5852ffaf74c693f8d
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Batch canonical preview and isolated source failures
+      - name: Management canonical layout and isolated invoice details
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/test-bi-batch-source.mjs
+        run: node tools/test-bi-management-invoices.mjs
+  management-source-regressions:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 66d9199731391728a49ba100129667f894edaf2c
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify candidate
+        run: |
+          root="$(pwd -P)"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 66d9199731391728a49ba100129667f894edaf2c
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 517261514356f5bc31abd3e5852ffaf74c693f8d
+      - name: Prepare pinned Playwright
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Management source invoice ownership and read-only handoff
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-bi-management-source-invoices-browser.mjs
