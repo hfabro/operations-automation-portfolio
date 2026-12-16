@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.6 showcase source regressions
+name: CF02-RUNTIME D3h.6 management review navigation
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 485e84e4301aa9306663fb22c470aa04b19a74a4
+          ref: c1e74236d6aa840c6f0ac8d106285f8328058cd8
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 485e84e4301aa9306663fb22c470aa04b19a74a4
-          test "$(git rev-parse 'HEAD^{tree}')" = f00514b409de50cf259c7e7f77f1ce2beca3c15a
+          test "$(git rev-parse HEAD)" = c1e74236d6aa840c6f0ac8d106285f8328058cd8
+          test "$(git rev-parse 'HEAD^{tree}')" = b1f83def19fbaec52eaa5de09d7e3afed0e5413d
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -58,14 +58,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 485e84e4301aa9306663fb22c470aa04b19a74a4
+          ref: c1e74236d6aa840c6f0ac8d106285f8328058cd8
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 485e84e4301aa9306663fb22c470aa04b19a74a4
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = f00514b409de50cf259c7e7f77f1ce2beca3c15a
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c1e74236d6aa840c6f0ac8d106285f8328058cd8
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = b1f83def19fbaec52eaa5de09d7e3afed0e5413d
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Public showcase exact provenance and in-memory review
@@ -75,3 +75,32 @@ jobs:
         run: |
           node --check tools/test-bi-public.mjs
           node tools/test-bi-public.mjs --showcase-sources-only
+  review-navigation:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c1e74236d6aa840c6f0ac8d106285f8328058cd8
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify candidate
+        run: |
+          root="$(pwd -P)"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c1e74236d6aa840c6f0ac8d106285f8328058cd8
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = b1f83def19fbaec52eaa5de09d7e3afed0e5413d
+      - name: Prepare pinned Chromium
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Real four-stop keyboard review and isolated damaged-source refusal
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node --check tools/test-bi-public.mjs
+          node tools/test-bi-public.mjs --journeys-only --review-navigation-only
