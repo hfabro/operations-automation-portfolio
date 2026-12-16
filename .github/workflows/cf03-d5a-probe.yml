@@ -1,0 +1,85 @@
+name: CF03 D5a brand parity and actual keyboard focus trace
+on:
+  push:
+    branches: [qa/cf03-d5a-brand-focus-probe]
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9a8269003e79ac79264de6bb9df37b7e8d176707
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact canonical per-file references and idempotence
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 9a8269003e79ac79264de6bb9df37b7e8d176707
+          test "$(git rev-parse 'HEAD^{tree}')" = 711f3ec32cace4d45d59fc29917f5c7ab296134d
+          test "$(git diff --name-only 86633d38a8f7b560435f0b92a4139a9b1d544ede HEAD | sort | paste -sd, -)" = tools/design-system/brand.mjs,tools/design-system/verify.cjs
+          git diff --check 1b66281b7760702d504e19bb0ed142906dfaa336 HEAD
+          node tools/design-system/brand.mjs --check
+          node tools/design-system/brand.mjs
+          git diff --exit-code
+          node tools/design-system/brand.mjs
+          git diff --exit-code
+          node tools/build-bi-pages.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/validate-site.mjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Observe actual forward and reverse traversal in native plan
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          node <<'NODE'
+          const assert=require('node:assert/strict');
+          const {spawn}=require('node:child_process'),{once}=require('node:events');
+          const engine=process.env.BROWSER_ENGINE, pw=require(process.env.PLAYWRIGHT_MODULE);
+          const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'5687',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+          (async()=>{let browser;try{
+            await Promise.race([once(server.stdout,'data'),once(server,'exit').then(([code])=>{throw Error('Preview exited '+code)})]);
+            browser=await pw[engine].launch();
+            for(const width of [320,390]){
+              const page=await browser.newPage({viewport:{width,height:900},colorScheme:width===320?'dark':'light',hasTouch:true,reducedMotion:'reduce'});
+              try{
+                const requests=[],errors=[];page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
+                await page.goto('http://127.0.0.1:5687/operations-automation-portfolio/work/industrial-facility/?view=plan',{waitUntil:'domcontentloaded'});
+                await page.locator('#plant-app:not([inert])').waitFor();
+                assert.equal(await page.locator('[data-mode=plan]').getAttribute('aria-pressed'),'true');
+                await page.locator('[data-layer=power]').focus();await page.keyboard.press('Tab');
+                assert.equal(await page.locator('#outage-choice').evaluate(e=>e===document.activeElement),true);
+                await page.locator('#outage-choice').selectOption('test-cooling');
+                assert.match(await page.locator('#impact-result').textContent(),/16 of 50 kWth/);
+                const state=()=>page.evaluate(()=>{const el=document.activeElement,s=getComputedStyle(el),r=el.getBoundingClientRect();return {id:el.id||el.dataset.flowAsset||el.dataset.layer||el.tagName,tag:el.tagName,visibleFocus:el.matches(':focus-visible'),outline:s.outlineStyle,outlineWidth:s.outlineWidth,box:{x:r.x,y:r.y,w:r.width,h:r.height},viewport:[innerWidth,innerHeight]}});
+                const start=await state(),forward=[],reverse=[];
+                for(let i=0;i<6;i++){await page.keyboard.press('Tab');forward.push(await state());}
+                for(let i=0;i<6;i++){await page.keyboard.press('Shift+Tab');reverse.push(await state());}
+                const finish=await state();console.log('D5A_FOCUS_TRACE '+JSON.stringify({engine,width,start,forward,reverse,finish,sceneRequests:requests.filter(u=>new URL(u).pathname.endsWith('/scene.bundle.js')).length,errors}));
+                assert.deepEqual(errors,[]);
+                assert.equal(requests.filter(u=>new URL(u).pathname.endsWith('/scene.bundle.js')).length,0);
+              }finally{await page.close();}
+            }
+          }finally{if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - name: Verify independent brand browser oracle and full theme layouts
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/design-system/verify.cjs
