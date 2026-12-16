@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D3r · CF02-GATE fourth draft READY
+
+Director verified [49810968635](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49810968635) on 0f0857c. Positioning retains guide-open and paid allocation assertions after independent mount readiness. Three engines passed, including repeats, plus all eight Chromium and five WebKit downstream steps. Only receipts differ from tested source. Fresh public clone passed fsck, local no-ff rehearsal produced the candidate tree and first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516. Prior #120 result stands.
+
+Single worker verify repository identity, live tips and any equivalent existing draft or run. Create immutable milestone/cf02-connected-factory-r4 at integration 9dd7f60a6bb9868c00766b57370022888abf19b9 tree 7e05e7ad8a04151311baf9084622bfce9e508a06 and one draft against main 1b66281b7760702d504e19bb0ed142906dfaa336. Preserve all prior drafts and refs. Keep integration non-PR. Use the automatic pull_request validation once. Require ordered synthetic merge parents, exact tree and all six named gates plus six actual Firefox/WebKit shards successful in one run with no skips. Record exact refs, tree, job IDs, limitations and any failure diagnostics in draft and subsequent integration receipt. Stop on drift or completion for director disposition. No duplicate dispatch, source edits, CF03, ready-for-review, merge or deployment.
+
 ## D3q · CF02 draft 120 held · positioning test and remaining checks READY
 
 Verified [49803565076](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49803565076) and ordered merge parents/tree. Nine successful jobs. Both direct failures at tools/positioning/verify.cjs:86 report null instead of open at 390. WebKit aggregate is dependent. The URL wait alone cannot establish a mounted guide.
