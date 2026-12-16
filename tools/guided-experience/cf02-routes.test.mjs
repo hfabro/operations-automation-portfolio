@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
 import {factoryRoutes,resolveFactoryTarget,routeURL} from '../../scripts/factory-routes.js';
 const base='https://example.test/operations-automation-portfolio/',from=base+'enterprise/executive/';
 const resolve=href=>resolveFactoryTarget(href,from,base);
@@ -28,4 +29,14 @@ test('reject unsupported, duplicated, incomplete and malformed parameters before
 test('external, outside base and non-admitted routes are true exits',()=>{
  for(const href of ['https://other.test/enterprise/','https://example.test/enterprise/',base+'work/industrial-facility/',base+'business-intelligence/policy-review.html',base+'enterprise/executive/extra','javascript:void(0)'])assert.equal(resolve(href).kind,'exit',href);
  assert.throws(()=>routeURL('constructor',base),/Unregistered/);
+});
+
+test('canonical direct entries initialize both policy profiles before capturing purchasing dependencies',()=>{
+ for(const path of ['tools/bi-prototype/preview/connected-journey.html','business-intelligence/connected-journey.html','enterprise/executive/index.html']){
+  const head=readFileSync(new URL('../../'+path,import.meta.url),'utf8').split('</head>')[0];
+  const scripts=[...head.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('/').at(-1));
+  for(const policy of ['aster-hall-policy.js','aster-stock-policy.js'])for(const dependent of ['document-rules.js','journey-rules.js']){
+   assert.ok(scripts.includes(policy)&&scripts.includes(dependent)&&scripts.indexOf(policy)<scripts.indexOf(dependent),path+': '+policy+' must precede '+dependent);
+  }
+ }
 });
