@@ -152,3 +152,24 @@
   .enterprise-sites, .enterprise-roles, .enterprise-steps, .enterprise-levels { grid-template-columns: minmax(0, 1fr); }
   .enterprise-index > div { display: grid; grid-template-columns: .75fr 1.25fr; column-gap: .7rem; }
 }
+
+/* CF03: make the case a first-view decision; keep independent paths explicit. */
+.enterprise-page .enterprise-intro>*,
+.enterprise-page .enterprise-actions>*,
+.enterprise-page .enterprise-journey li{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.enterprise-opening-actions{margin-top:.75rem;gap:.25rem .85rem}
+.enterprise-opening-actions a,.enterprise-secondary-actions a{min-height:44px;display:inline-flex;align-items:center}
+.enterprise-secondary-actions{margin-top:.45rem;gap:.25rem 1rem}
+.enterprise-journey{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem 1rem;margin:1.1rem 0 0;padding:0}
+.enterprise-journey li{display:flex;flex-direction:column;gap:.3rem;border-block-start:2px solid var(--brand-accent);padding:.55rem 0;color:var(--muted);font-size:.86rem;line-height:1.35}
+.enterprise-journey strong{color:var(--ink);font-size:.9rem}
+@media(max-width:760px){
+ .enterprise-hero{padding-bottom:1.2rem}
+ .enterprise-intro{gap:.8rem;margin-top:.45rem}
+ .enterprise-intro h1{font-size:clamp(2.3rem,9vw,3.4rem)}
+ .enterprise-lead{margin:.45rem 0;font-size:1rem;line-height:1.4}
+ .enterprise-intro .enterprise-note{margin:.35rem 0;font-size:.82rem}
+ .enterprise-intro>div>p:not([class]){font-size:.85rem;margin:.45rem 0}
+ .enterprise-journey{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .75rem}
+}
+@media(forced-colors:active){.enterprise-journey li{border-block-start-color:CanvasText}}

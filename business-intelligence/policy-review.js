@@ -63,15 +63,5 @@
  $('policy-impact-all').addEventListener('change', renderImpact);
  $('policy-test').addEventListener('click', () => {try {P.evaluate(state, $('policy-test-date').value); selectedDate = $('policy-test-date').value; $('policy-error').hidden = true; render(); $('policy-status').textContent = 'Explicit new coding check on ' + selectedDate + '. Original captured decision preserved.';} catch (error) {showError(error);}});
  $('policy-reset').addEventListener('click', () => {state = P.create(); selectedDate = '2026-11-18'; $('policy-test-date').value = selectedDate; $('policy-form').reset(); $('policy-account').value = '6105 · Equipment repairs'; $('policy-allocation').value = 'fac'; $('policy-impact-all').checked = false; $('policy-role').value = 'Finance analyst'; $('policy-person').value = 'PERSON-A'; $('policy-error').hidden = true; render(); $('policy-status').textContent = 'Temporary workbench reset. Shared journals and baseline master remain unchanged.';});
- $('policy-download').addEventListener('click', () => {const data = P.evidence(state, selectedDate, actor()), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], {type: 'application/json'})), link = node('a'); link.href = url; link.download = 'fictional-finance-policy-evidence.json'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);});
- $('policy-restore').addEventListener('click', async () => {
-  try {
-   const file = $('policy-restore-file').files[0]; if (!file || !/\.json$/i.test(file.name) || file.size < 1 || file.size > 131072) throw Error('Choose one nonempty workbench JSON file, at most 128 KiB.');
-   const restored = P.restoreEvidence(new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer()));
-   state = restored.state; selectedDate = restored.on; $('policy-test-date').value = selectedDate;
-   $('policy-role').value = restored.viewSelection.role; $('policy-person').value = restored.viewSelection.personId;
-   $('policy-error').hidden = true; render(); $('policy-status').textContent = 'Evidence replayed and restored. Original captured decision and independent review preserved.';
-  } catch (error) {showError(error);}
- });
- try {render(); $('policy-status').textContent = 'Baseline captured hold loaded. No Finance mapping has been proposed.';} catch (error) {showError(error); $('policy-download').disabled = true;}
+ try {render(); $('policy-status').textContent = 'Baseline captured hold loaded. No Finance mapping has been proposed.';} catch (error) {showError(error);}
 })();

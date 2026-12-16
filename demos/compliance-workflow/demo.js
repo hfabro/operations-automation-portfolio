@@ -6,8 +6,9 @@
  let state,pending=null,opener=null,lastConfirm=null;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const set=(q,v)=>{$(q).textContent=v;};
- function theme(next,persist){root.dataset.theme=next;$('[data-theme-toggle]').setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');$('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--brand-canvas').trim();if(persist)try{localStorage.setItem('portfolio-theme',next);}catch{}}
- $('[data-theme-toggle]').addEventListener('click',()=>theme(root.dataset.theme==='dark'?'light':'dark',true));theme(root.dataset.theme==='dark'?'dark':'light',false);
+ function theme(next){root.dataset.theme=next;$('[data-theme-toggle]').setAttribute('aria-pressed',String(next==='dark'));$('[data-theme-toggle]').setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');$('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--brand-canvas').trim();}
+ $('[data-theme-toggle]').addEventListener('click',()=>{theme(root.dataset.theme==='dark'?'light':'dark');document.dispatchEvent(new Event('portfolio-theme-override'));});
+ document.addEventListener('portfolio-theme-change',()=>theme(root.dataset.theme==='dark'?'dark':'light'));theme(root.dataset.theme==='dark'?'dark':'light');
  function action(label,detail,type,payload,primary=false){
   const b=el('button',label,primary?'qa-primary':'');b.type='button';b.dataset.action=type;if(payload.case)b.dataset.case=payload.case;if(payload.outcome)b.dataset.outcome=payload.outcome;if(payload.owner)b.dataset.owner=payload.owner;if(detail)b.append(el('span',detail));
   b.addEventListener('click',e=>{if(e.detail>1||(e.detail>0&&lastConfirm&&performance.now()-lastConfirm.time<350&&Math.hypot(e.clientX-lastConfirm.x,e.clientY-lastConfirm.y)<=6))return;request(b,label,type,payload);});actions.append(b);

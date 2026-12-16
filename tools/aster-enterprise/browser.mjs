@@ -49,13 +49,22 @@ async function verifyReadOnlyEntry(browser) {
   await page.evaluate(({ids,values}) => ids.forEach((key, index) => sessionStorage.setItem(key, values[index])),
     {ids:keys,values:expected});
   await page.reload();
-  const [filename, document] = await outputFile(page, page.getByRole('link', {name:'Download the reference catalog (JSON)'}));
-  assert.equal(filename,'catalog-v1.json');
-  assert.deepEqual(document,catalog);
+  // The maintained reference projection remains available to the test harness,
+  // but is no longer offered as a visitor file-transfer action.
+  assert.equal(await page.getByRole('link', {name:'Download the reference catalog (JSON)'}).count(),0);
+  assert.equal(await page.locator('a[download],a[href$="catalog-v1.json"],input[type="file"]').count(),0);
+  assert.ok(await page.getByRole('link',{name:'Inspect source records and methods'}).isVisible());
+  const response = await page.request.get(enterprise+'catalog-v1.json');
+  assert.equal(response.status(),200);
+  assert.deepEqual(await response.json(),catalog);
   assert.deepEqual(await ledger(page),expected);
   assert.equal(await page.evaluate(() => localStorage.length),0);
-  await page.getByRole('link', { name:'Review a completed example', exact:true }).tap();
-  await page.waitForURL(base + catalog.workflow.review.url);
+  const review=page.getByRole('link', { name:'Review a completed example', exact:true });
+  assert.equal(await review.evaluate(e=>e.href),base+catalog.workflow.review.url);
+  await review.tap();
+  await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+  assert.equal(page.url(),base+'business-intelligence/management-overview.html#management-review-guide');
+  assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');assert.equal(await page.locator('#management-review-guide').isVisible(),true);
   assert.match(await page.locator('#management-review-scope').innerText(), /guided snapshot SYN-MANAGEMENT-1/i);
   assert.deepEqual(await ledger(page), expected);
   await context.close();
@@ -113,75 +122,201 @@ async function verifyRendering(browser) {
 }
 
 async function verifyLakeside(browser) {
-  const context = await browser.newContext({viewport:{width:1440,height:940},acceptDownloads:true});
+  const context = await browser.newContext({viewport:{width:1440,height:940},acceptDownloads:false});
   const page = await context.newPage();
-  const errors = [];
+  const errors = [], transfers = [], documents = [];
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(enterprise+'#workflow');
-  await page.getByRole('link',{name:'Start at the pump condition',exact:true}).press('Enter');
-  await page.waitForURL(base + catalog.workflow.start.url);
-  assert.deepEqual(await ledger(page),[null,null,null]);
-  assert.match(await page.locator('#condition-summary').innerText(),/2 episodes/);
-  await page.locator('#release-maintenance').click();
-  await page.selectOption('#machine-role','Maintenance planner');
-  await page.locator('#stage-maintenance').click();
-  assert.match(await page.locator('#maintenance-bridge').innerText(),/CODE-002/);
-  await page.getByRole('link',{name:'Open purchasing workflow'}).click();
-  await page.waitForURL('**/connected-journey.html');
-  await page.selectOption('#journey-role','Purchasing approver');
-  await page.locator('#journey-approve').click();
-  await page.selectOption('#journey-role','AP');
-  await page.locator('#journey-invoice-quantity').fill('1');
-  await page.locator('#journey-import').click();
-  assert.match(await page.locator('#journey-document-detail').innerText(),/Held/);
-  assert.equal(await page.locator('#journey-post').isDisabled(),true);
-
-  await page.selectOption('#journey-role','Receiving');
-  await page.locator('#acceptance-quantity').fill('1');
-  await page.locator('#journey-receive').click();
-  assert.match(await page.locator('#journey-document-detail').innerText(),/Ready/);
-  for (const [role,action] of [['AP','post'],['Payment approver','authorize'],['Treasury','pay']]) {
-    await page.selectOption('#journey-role',role);
-    await page.locator('#journey-'+action).click();
+  page.on('download',()=>transfers.push('download'));
+  page.on('filechooser',()=>transfers.push('filechooser'));
+  page.on('response',r=>{if(r.request().resourceType()==='document')documents.push(r.url());});
+  const native = name => require('../bi-prototype/preview/'+name+'.js');
+  const M=native('machine-rules'), J=native('journey-rules'), W=native('work-rules'), R=native('report-model');
+  const {factoryRoutes,resolveFactoryTarget}=await import('../../scripts/factory-routes.js');
+  const {makeExecutive,sources}=await import('../../enterprise/executive/evidence.js');
+  const executive=makeExecutive({management:native('management-model'),examples:native('management-scenarios'),purchasing:J,maintenance:M,work:W,service:native('aster-hall-service'),stockPolicy:native('aster-stock-policy'),reporting:R});
+  const legacyKeys=sources.map(s=>s.key),sentinels=legacyKeys.map(k=>'legacy:'+k);
+  const $=selector=>page.locator(selector), money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
+  const ready=async id=>{
+    const result=await page.waitForFunction(id=>{
+      const status=document.querySelector('.factory-session-notice [role=status]')?.textContent;
+      return status?.startsWith('Navigation unavailable:')?status:history.state?.factoryRoute===id&&status?.startsWith('Temporary fictional simulation')?status:false;
+    },id);
+    assert.match(await result.jsonValue(),/^Temporary fictional simulation/);
+    assert.deepEqual(await page.evaluate(()=>history.state),{factoryRoute:id});
+  };
+  const follow=async(link,id,intent)=>{
+    const href=await link.evaluate(a=>a.href);
+    if(intent)assert.equal(href,base+intent);
+    const target=resolveFactoryTarget(href,page.url(),base);
+    assert.equal(target.kind,'route');assert.equal(target.route,id);
+    await link.click();await ready(id);assert.equal(page.url(),target.historyURL);
+  };
+  const confirm=async(selector,message,accept=true)=>{
+    assert.equal(await $(selector).isEnabled(),true,selector+' must be eligible');
+    let actual;
+    await Promise.all([
+      page.waitForEvent('dialog').then(async d=>{
+        actual={type:d.type(),message:d.message()};
+        if(accept&&actual.type==='confirm'&&actual.message===message)await d.accept();else await d.dismiss();
+      }),
+      $(selector).click()
+    ]);
+    assert.deepEqual(actual,{type:'confirm',message});
+  };
+  const unchanged=async()=>{
+    assert.deepEqual(await page.evaluate(keys=>[localStorage,sessionStorage].map(store=>keys.map(k=>store.getItem(k))),legacyKeys),[sentinels,sentinels]);
+    assert.deepEqual(transfers,[]);assert.deepEqual(errors,[]);
+  };
+  const connected=async()=>{await unchanged();assert.equal(documents.length,1);assert.equal(await page.evaluate(()=>window.__enterpriseJourneyIdentity),'lakeside-test');};
+  try {
+    await page.goto(enterprise+'#workflow');await ready('overview');
+    assert.deepEqual(await ledger(page),[null,null,null]);
+    await page.evaluate(({keys,values})=>{
+      window.__enterpriseJourneyIdentity='lakeside-test';
+      for(const store of [localStorage,sessionStorage])keys.forEach((k,i)=>store.setItem(k,values[i]));
+    },{keys:legacyKeys,values:sentinels});
+    await follow(page.getByRole('link',{name:'Start at the pump condition',exact:true}),'machine',catalog.workflow.start.url);
+    assert.match(await $('#condition-summary').innerText(),/2 episodes/);
+    const condition=M.analyze().cases[0].id;
+    const note=await $('#maintenance-note').inputValue();
+    await page.selectOption('#machine-role',M.roles.review);
+    assert.equal(await $('#stage-maintenance').isDisabled(),true);
+    const reviewMessage='Confirm this maintenance review? No purchase order or work record is created.';
+    await confirm('#release-maintenance',reviewMessage,false);
+    assert.match(await $('#condition-summary').innerText(),/Maintenance review required/);
+    assert.match(await $('#maintenance-bridge').innerText(),/No purchasing handoff/);
+    await page.selectOption('#machine-role',M.roles.prepare);
+    assert.equal(await $('#stage-maintenance').isDisabled(),true);
+    assert.equal(await $('#release-maintenance').isDisabled(),true);
+    await page.selectOption('#machine-role',M.roles.review);
+    await confirm('#release-maintenance',reviewMessage);
+    const reviewed=M.dispatch(M.create(),{id:'MAINT-REVIEW-1',type:'review',actor:M.roles.review,payload:{caseId:condition,decision:'release',note}});
+    assert.match(await $('#condition-summary').innerText(),/Released to approved work package/);
+    await page.selectOption('#machine-role',M.roles.prepare);
+    const handoffMessage='Confirm the linked maintenance and coded purchasing handoff? This stages the requisition only; no PO, payment or work is created.';
+    await confirm('#stage-maintenance',handoffMessage,false);
+    assert.match(await $('#maintenance-bridge').innerText(),/No purchasing handoff/);
+    await confirm('#stage-maintenance',handoffMessage);
+    const handoff=M.handoff(reviewed,condition,J.create());
+    const maintenance=handoff.maintenance;
+    let state=handoff.journey;
+    assert.match(await $('#maintenance-bridge').innerText(),/CODE-002/);
+    assert.equal(state.requests.length,1);
+    const requestId=state.requests[0].id;
+    assert.equal(requestId,'REQ-'+condition);
+    assert.equal(requestId,'REQ-COND-PUMP-04-VIB-20261115');
+    assert.ok((await $('#maintenance-bridge').innerText()).includes(requestId));
+    await follow(page.getByRole('link',{name:'Open purchasing workflow'}),'purchasing',factoryRoutes.purchasing.path);
+    await connected();
+    const compareMetrics=async()=>{
+      const totals=R.select(R.compile(state),{costCenter:'all',account:'all',project:'all'}).totals;
+      for(const [measure,label] of [['openCommitment','Open commitment'],['invoiced','Posted invoices'],['unpaid','Unpaid balance'],['paid','Cash paid']])
+        assert.equal(await $('#journey-metrics .metric').filter({hasText:label}).locator('strong').textContent(),money(totals[measure]));
+    };
+    const act=async(role,type,payload,id,accept=true)=>{
+      await page.selectOption('#journey-role',role);
+      const next=J.dispatch(state,{id,type,actor:role,payload,expectedRevision:state.revision});
+      await confirm('#journey-'+type,'Confirm this purchasing action? '+next.audit.at(-1).message,accept);
+      if(accept)state=next;
+      await compareMetrics();
+    };
+    await page.selectOption('#journey-role','Requester');
+    assert.equal(await $('#journey-approve').isDisabled(),true);
+    await page.selectOption('#journey-role','Purchasing approver');
+    await page.selectOption('#journey-request-select',requestId);
+    const reason=await $('#approval-reason').inputValue();
+    await act('Purchasing approver','approve',{requestId,reason},'approve:'+requestId,false);
+    assert.equal(await $('#journey-approve').isEnabled(),true);
+    await act('Purchasing approver','approve',{requestId,reason},'approve:'+requestId);
+    const line=state.erp.lines[0];
+    await page.selectOption('#journey-po-select',line.id);
+    await page.selectOption('#journey-role','AP');
+    await $('#journey-invoice-quantity').fill('1');
+    const docId=(await $('#journey-document-id').inputValue()).trim().toUpperCase();
+    const invoiceNumber=await $('#journey-invoice-number').inputValue();
+    await act('AP','import',{documentId:docId,poLineId:line.id,supplierId:line.supplier,number:invoiceNumber,quantity:1,priceCents:125000,currency:'USD'},'import:'+docId);
+    assert.match(await $('#journey-document-detail').innerText(),/Held/);
+    assert.equal(await $('#journey-post').isDisabled(),true);
+    await page.selectOption('#journey-role','Receiving');
+    await $('#acceptance-quantity').fill('1');
+    const receiptReference=(await $('#acceptance-reference').inputValue()).trim().toUpperCase();
+    await act('Receiving','receive',{poLineId:line.id,receiptReference,quantity:1},'receive:'+line.id+':'+receiptReference);
+    assert.match(await $('#journey-document-detail').innerText(),/Ready/);
+    assert.equal(await $('#journey-post').isDisabled(),true);
+    for(const [role,action] of [['AP','post'],['Payment approver','authorize'],['Treasury','pay']]){
+      await page.selectOption('#journey-role',role);
+      await page.selectOption('#journey-document-select',docId);
+      await act(role,action,{documentId:docId},action+':'+docId);
+    }
+    assert.match(await $('#journey-document-detail').innerText(),/Paid/);
+    await follow($('.bi-story-start'),'report','business-intelligence/business-report.html?source=current&measure=paid');
+    await connected();
+    assert.equal(await $('#report-kpis [data-measure="paid"] strong').textContent(),'$1,250.00');
+    await $('#report-evidence button').first().click();
+    assert.ok((await $('#report-lineage').innerText()).includes(requestId));
+    const model=R.compile(state);
+    assert.equal(await $('#report-evidence tr').count(),model.costRows.length);
+    assert.equal(await $('#download-bi-model,#download-bi-evidence,#report-checkpoint,input[type=file],a[download]').count(),0);
+    assert.equal(model.costRows.reduce((sum,row)=>sum+row.paid,0),125000);
+    await follow($('.bi-story-continue'),'work',factoryRoutes.work.path);
+    await connected();
+    await page.selectOption('#work-role',W.roles.execute);
+    assert.equal(await $('#accept-work').isDisabled(),true);
+    const workMessage='Confirm this recorded work or independent review? Purchasing and maintenance remain unchanged.';
+    const execution={caseId:condition,completionReference:await $('#work-reference').inputValue(),performedAt:await $('#work-performed-at').inputValue(),note:await $('#work-note').inputValue(),maintenanceCheckpoint:JSON.parse(M.serialize(maintenance)),purchasingCheckpoint:JSON.parse(J.serialize(state))};
+    const recorded=W.dispatch(W.create(),{id:'WORK-EXECUTE-1',type:'execute',actor:W.roles.execute,payload:execution});
+    await confirm('#record-work',workMessage,false);
+    assert.equal(await $('#record-work').isEnabled(),true);
+    await confirm('#record-work',workMessage);
+    assert.equal(await $('#accept-work').isDisabled(),true);
+    await page.selectOption('#work-role',W.roles.verify);
+    assert.equal(await $('#record-work').isDisabled(),true);
+    const verified=W.dispatch(recorded,{id:'WORK-VERIFY-2',type:'verify',actor:W.roles.verify,payload:{caseId:condition,workId:W.latest(recorded,condition).id,decision:'accept',reason:await $('#work-review-reason').inputValue(),sourceSnapshotId:W.policy.sourceSnapshotId}});
+    await confirm('#accept-work',workMessage);
+    assert.match(await $('#work-gates').innerText(),/Verified complete/);
+    await follow($('.bi-story-continue'),'management',catalog.workflow.steps[4].url);
+    assert.match(await $('#management-status').innerText(),/Current session/);
+    const summary=$('#management-work-summary > div').filter({has:page.getByText('Verified work · current context',{exact:true})});
+    assert.equal(await summary.locator('strong').innerText(),'1');
+    await connected();
+    await follow($('.factory-session-notice a').first(),'overview');
+    const links=$('main a').filter({visible:true});
+    const href=base+factoryRoutes.executive.path;
+    const index=await links.evaluateAll((els,url)=>els.findIndex(a=>a.href===url||a.href.startsWith(url+'#')||a.href.startsWith(url+'?')),href);
+    assert.ok(index>=0,'No executive link');
+    await follow(links.nth(index),'executive');
+    await $('#capture').click();
+    await page.waitForFunction(()=>document.getElementById('mode-label').textContent==='Captured session evidence'&&!document.getElementById('exec-app').hasAttribute('aria-busy'));
+    await $('#evidence-pack > summary').click();
+    await page.waitForFunction(()=>document.getElementById('evidence-pack-json').textContent.trim().length>0);
+    const actual=JSON.parse(await $('#evidence-pack-json').textContent());
+    const raw={maintenance:M.serialize(maintenance),purchasing:J.serialize(state),work:W.serialize(verified)};
+    const expected=await executive({read:key=>raw[sources.find(s=>s.key===key).id]??null,capturedAt:actual.capturedAt});
+    const serialized=JSON.parse(JSON.stringify(expected));
+    for(const key of Object.keys(serialized))assert.deepEqual(actual[key],serialized[key],'Executive native parity: '+key);
+    assert.equal(actual.sources.filter(s=>s.status==='available').length,3);
+    assert.equal(actual.lakeside.finance.totals.paid,125000);
+    assert.equal(actual.lakeside.work.verified.current,1);
+    await connected();
+    await page.goto(enterprise);
+    await ready('overview');
+    await page.reload();
+    await ready('overview');
+    assert.equal(await page.evaluate(()=>window.__enterpriseJourneyIdentity),undefined);
+    await unchanged();
+    await follow(page.getByRole('link',{name:'Review a completed example',exact:true}),'management',catalog.workflow.review.url);
+    assert.match(await $('#management-review-scope').innerText(),/guided snapshot SYN-MANAGEMENT-1/i);
+    assert.equal(await $('#management-review-guide').getAttribute('open'),'');
+    await unchanged();
+    await page.goto(enterprise);
+    const facilityLaunch=page.getByRole('link',{name:/Manufacturing hall.*Trace facility utilities/i});
+    await facilityLaunch.click();
+    await page.waitForURL(base+catalog.sites[0].link.url);
+    await unchanged();
+    return {paidCents:125000,verifiedCurrent:1,journalPreserved:true,nativeReplay:true,legacySentinels:legacyKeys.length};
+  } finally {
+    await context.close();
   }
-  assert.match(await page.locator('#journey-document-detail').innerText(),/Paid/);
-  await page.locator('.bi-story-start').click();
-  await page.waitForURL('**/business-report.html?source=current&measure=paid');
-  await page.locator('#report-evidence button').click();
-  assert.match(await page.locator('#report-lineage').innerText(), /REQ-COND-PUMP-04/);
-  const [,model] = await outputFile(page,page.locator('#download-bi-model'));
-  assert.equal(model.costRows.reduce((sum,row)=>sum+row.paid,0),125000);
-  const beforeWork = await ledger(page);
-  await page.locator('.bi-story-continue').click();
-  await page.waitForURL('**/work-execution.html');
-  assert.deepEqual(await ledger(page),beforeWork);
-  await page.locator('#record-work').click();
-  await page.selectOption('#work-role','Maintenance verifier');
-  await page.locator('#accept-work').click();
-  assert.match(await page.locator('#work-gates').innerText(),/Verified complete/);
-  const completed = await ledger(page);
-  await page.locator('.bi-story-continue').click();
-  await page.waitForURL(base+catalog.workflow.steps[4].url);
-  assert.match(await page.locator('#management-status').innerText(),/My saved journals/);
-  const summary = page.locator('#management-work-summary > div').filter({
-    has:page.getByText('Verified work · current context',{exact:true}),
-  });
-  assert.equal(await summary.locator('strong').innerText(),'1');
-  await page.goto(enterprise);
-  await page.reload();
-  assert.deepEqual(await ledger(page),completed);
-  await page.getByRole('link',{name:'Review a completed example',exact:true}).click();
-  await page.waitForURL(base+catalog.workflow.review.url);
-  assert.match(await page.locator('#management-review-scope').innerText(),/guided snapshot SYN-MANAGEMENT-1/i);
-  assert.deepEqual(await ledger(page),completed);
-  await page.goto(enterprise);
-  const facilityLaunch = page.getByRole('link',{name:/Manufacturing hall.*Trace facility utilities/i});
-  await facilityLaunch.click();
-  await page.waitForURL(base+catalog.sites[0].link.url);
-  assert.deepEqual(await ledger(page),completed);
-  assert.deepEqual(errors,[]);
-  await context.close();
-  return {paidCents:125000, verifiedCurrent:1, journalPreserved:true};
 }
 
 if (capture) await mkdir(capture,{recursive:true});

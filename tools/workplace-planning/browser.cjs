@@ -83,11 +83,9 @@ async function journey(page) {
   assert.equal(await select.inputValue(), 'reconfigure');
   assert.equal(await select.evaluate(el => el === document.activeElement), true);
   const before = await page.locator('#brief-preview').textContent();
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download decision brief' }).click();
-  const download = await downloading;
-  assert.equal(download.suggestedFilename(), 'larkspur-decision-reconfigure-r1.txt');
-  assert.equal(await readFile(await download.path(), 'utf8'), before);
+  await page.getByText('Read decision brief',{exact:true}).click();
+  assert.equal(await page.locator('#brief-preview').innerText(),before);
+  assert.equal(await page.locator('input[type=file],a[download],#download-brief').count(),0);
   assert.match(before, /Total planned desks: 130/);
   assert.match(before, /LARK-26-014/);
   assert.match(before, /No project authorization/);
@@ -97,7 +95,7 @@ async function layouts(browser) {
   const widths = process.env.WORKPLACE_FOCUSED ? [390, 1440] : [320, 390, 768, 1440];
   for (const width of widths) for (const colorScheme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce',
-      hasTouch: width <= 390, acceptDownloads: true });
+      hasTouch: width <= 390, acceptDownloads: false });
     const errors = [];
     const requests = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -202,20 +200,48 @@ async function defaultView(browser) {
   }
 }
 async function discovery(browser) {
-  const page = await browser.newPage();
-  await page.goto(base + 'work/');
-  await page.locator('#additional-systems').getByRole('link', { name: 'Read the case study' }).click();
-  await page.waitForURL(base + story);
-  await page.getByRole('link', { name: 'Open the planning studio' }).press('Enter');
-  await page.waitForURL(base + studio + '#workspace');
-  await page.locator('#studio-app').waitFor();
-  await page.goto(base + 'demos/');
-  await page.getByRole('navigation', { name: 'Jump to demo topics' }).getByText('Workplace Planning Studio').click();
-  await page.waitForURL(base + studio + '#workspace');
-  await page.locator('[data-theme-toggle]').press('Enter');
-  await page.goto(base + story);
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await page.close();
+  for (const colorScheme of ['light', 'dark']) {
+    const opposite = colorScheme === 'light' ? 'dark' : 'light';
+    const page = await browser.newPage({ colorScheme, acceptDownloads: false });
+    const transfers = [];
+    page.on('filechooser', () => transfers.push('filechooser'));
+    page.on('download', () => transfers.push('download'));
+    try {
+      await page.goto(base + 'work/');
+      // Seed a contrary historical preference from the harness only.
+      await page.evaluate(value => localStorage.setItem('portfolio-theme', value), opposite);
+      await page.locator('#additional-systems').getByRole('link', { name: 'Read the case study' }).click();
+      await page.waitForURL(base + story);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      await page.getByRole('link', { name: 'Open the planning studio' }).press('Enter');
+      await page.waitForURL(base + studio + '#workspace');
+      await page.locator('#studio-app').waitFor();
+      await page.goto(base + 'demos/');
+      await page.getByRole('navigation', { name: 'Jump to demo topics' }).getByText('Workplace Planning Studio').click();
+      await page.waitForURL(base + studio + '#workspace');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      const toggle = page.locator('[data-theme-toggle]');
+      assert.equal(await toggle.getAttribute('aria-label'), 'Switch to ' + opposite + ' theme');
+      await toggle.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), opposite);
+      assert.equal(await toggle.getAttribute('aria-label'), 'Switch to ' + colorScheme + ' theme');
+      assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
+      assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      await toggle.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      await toggle.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), opposite);
+      await page.goto(base + story);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).sort(), Object.keys(sessionStorage)]), [['portfolio-theme'], []]);
+      assert.equal(await page.locator('input[type=file],a[download]').count(), 0);
+      assert.deepEqual(transfers, []);
+    } finally {
+      await page.close();
+    }
+  }
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(base + studio + '#workspace');
   assert.equal(await plain.locator('#studio-app').isVisible(), false);
@@ -247,7 +273,7 @@ async function main() {
       await discovery(browser);
       await editor.fallback(browser, base + planStudio);
       await verifyS1(browser, base + planStudio, output, process.env.REQUIRE_WORKPLACE_GPU === '1', audit);
-      console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and download checks passed.');
+      console.log(engine + ' ' + browser.version() + ': responsive, accessible, interactive and read-only evidence checks passed.');
     } finally {
       await browser.close();
     }

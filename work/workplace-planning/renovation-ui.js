@@ -150,18 +150,6 @@ export function connectRenovation({ snapshot, openLayout, table, escape }) {
       status(error.message);
     }
   };
-  get('renovation-download').onclick = () => {
-    if (!report || boundScenario !== scenarioKey(snapshot().scenario)) return;
-    const blob = new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'larkspur-renovation-' + report.revision.slice(0, 12) + '.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status('Renovation evidence downloaded for the reviewed scope.');
-  };
-
   return {
     demandChanged() {
       if (!boundScenario || boundScenario === scenarioKey(snapshot().scenario)) return;

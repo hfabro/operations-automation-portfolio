@@ -47,6 +47,12 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           BROWSER_ENGINE: ${{ inputs.engine }}
         run: node tools/test-engine-compatibility.mjs
+      - name: Verify public transfer guard and route inventory
+        if: ${{ inputs.group == 'shell' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ inputs.engine }}
+        run: node tools/guided-experience/cf01-route-matrix.cjs
       - name: Verify enterprise navigation and accessibility
         if: ${{ inputs.group == 'enterprise' }}
         env:

@@ -36,3 +36,5 @@
 #stock-dialog { width: min(35rem, calc(100vw - 2rem)); padding: 1rem; border-radius: .65rem; background: var(--brand-raised); color: var(--brand-ink); border: 1px solid var(--brand-control-line); }
 #stock-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 @media (max-width: 680px) { .stock-grid { grid-template-columns: minmax(0, 1fr); } }
+
+#stock-report-evidence { max-height: 26rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; padding: .65rem; background: var(--brand-tint); }

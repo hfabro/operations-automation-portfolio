@@ -10,7 +10,7 @@
     sep: ['2026-09-01', '2026-09-30'], oct: ['2026-10-01', '2026-10-31'],
     nov: ['2026-11-01', '2026-11-15']
   };
-  let worker, request = 0, bundle = null, selection = {kind: 'posted', record: null};
+  let worker, request = 0, bundle = null, selection = {kind: 'posted'};
   const node = (tag, text, className) => {
     const item = document.createElement(tag);
     if (text !== undefined) item.textContent = text;
@@ -52,16 +52,16 @@
     const box = node('div'); box.append(main instanceof Node ? main : node('span', main), node('small', secondary)); return box;
   }
   function unavailable(message) {
-    bundle = null; $('trend-results').hidden = true; $('trend-download').disabled = true;
+    bundle = null; $('trend-results').hidden = true;
     $('trend-results').setAttribute('aria-busy', 'false');
     $('trend-status').textContent = 'The selected view is unavailable; no substitute figures are shown.';
     $('trend-error').textContent = message; $('trend-error').hidden = false;
   }
   function queryDates(from, asOf, updateUrl = true) {
     $('trend-error').hidden = true; $('trend-results').hidden = true;
-    $('trend-results').setAttribute('aria-busy', 'true'); $('trend-download').disabled = true;
+    $('trend-results').setAttribute('aria-busy', 'true');
     $('trend-status').textContent = 'Validating source history and calculating ' + from + ' through ' + asOf + '…';
-    const id = ++request; selection = {kind: 'posted', record: null};
+    const id = ++request; selection = {kind: 'posted'};
     if (!startWorker()) return;
     worker.postMessage({id, query: {from, asOf}});
     if (updateUrl) {
@@ -128,7 +128,7 @@
       $('trend-work').append(details);
     }
     inspect('posted', null, false);
-    $('trend-results').hidden = false; $('trend-results').setAttribute('aria-busy', 'false'); $('trend-download').disabled = false;
+    $('trend-results').hidden = false; $('trend-results').setAttribute('aria-busy', 'false');
     $('trend-status').textContent = 'Ready: ' + m.period.from + ' through ' + m.period.asOf + '. ' + m.lineage.includedEventCount + ' source events at cutoff; ' +
       m.lineage.excludedFutureEventCount + ' later events excluded. Full ' + m.lineage.sourceEventsValidated + '-event source validated.';
   }
@@ -169,7 +169,7 @@
   }
   function inspect(kind, state = null, moveFocus = true) {
     if (!bundle) return;
-    selection = {kind, state, record: null}; $('trend-detail').hidden = true;
+    selection = {kind}; $('trend-detail').hidden = true;
     document.querySelectorAll('[data-measure]').forEach(item => item.setAttribute('aria-pressed', item.dataset.measure === kind ? 'true' : 'false'));
     const f = bundle.model.financial, target = $('trend-evidence-table');
     if (kind === 'posted' || kind === 'paid') {
@@ -203,7 +203,6 @@
   }
   function showDocument(id) {
     const doc = bundle.model.financial.documents.find(doc => doc.id === id); if (!doc) return;
-    selection.record = {kind: 'document', id};
     const target = detail('Document ' + id), list = node('dl');
     pair(list, 'Identity / cutoff status', doc.key + ' · ' + doc.status);
     pair(list, 'Supplier / invoice reference', doc.supplier + ' / ' + doc.reference);
@@ -222,7 +221,6 @@
   }
   function showEvent(id) {
     const event = bundle.sourceEvents.find(event => event.id === id); if (!event) return;
-    selection.record = {kind: 'event', id};
     const target = detail('Event ' + id), list = node('dl');
     pair(list, 'Qualified identity', JSON.stringify([bundle.model.scenarioId, event.companyId, 'event', event.id]));
     pair(list, 'Business date · America/Chicago', event.businessDate);
@@ -236,7 +234,6 @@
   }
   function showAllocation(key) {
     const row = bundle.model.financial.allocations.find(row => row.key === key); if (!row) return;
-    selection.record = {kind: 'allocation', key};
     const target = detail('Allocation ' + row.lineId + ' / ' + row.costCenter), list = node('dl');
     pair(list, 'Identity', row.key); pair(list, 'Source request', row.sourceRequestKey);
     pair(list, 'Cost center / account', row.costCenter + ' / ' + row.account);
@@ -252,15 +249,6 @@
   $('trend-preset').addEventListener('change', () => { const dates = presets[$('trend-preset').value]; if (dates) applyPeriod(...dates); });
   for (const id of ['trend-from', 'trend-cutoff']) $(id).addEventListener('input', () => { $('trend-preset').value = 'custom'; });
   for (const id of ['trend-owner', 'trend-age']) $(id).addEventListener('change', renderHeld);
-  $('trend-download').addEventListener('click', () => {
-    if (!bundle || $('trend-download').disabled) return;
-    const evidence = {format: 'SIMULATED-BUSINESS-TRENDS', version: 1, fictional: true,
-      query: bundle.model.period, viewSelection: {...selection, owner: $('trend-owner').value, ageBucket: $('trend-age').value},
-      model: bundle.model, monthlySlices: bundle.trends, sourceEvents: bundle.sourceEvents};
-    const url = URL.createObjectURL(new Blob([JSON.stringify(evidence, null, 2) + '\n'], {type: 'application/json'}));
-    const link = node('a'); link.href = url; link.download = 'fictional-business-trends-' + bundle.model.period.asOf + '.json';
-    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
   function startWorker() {
     if (worker) return true;
     try {

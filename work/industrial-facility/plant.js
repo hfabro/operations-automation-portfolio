@@ -216,7 +216,7 @@ function renderEvidence() {
   if (active === 'aster:compressor') {
     const journey = element('a','Open the CA-01 service journey');
     journey.href = '../../business-intelligence/aster-hall-service.html';
-    body.append(journey,element('p','Review this fictional condition and confirm each governed service action in a separate journal.'));
+    body.append(journey,element('p','Review this fictional condition in a fresh temporary factory session. The spatial selection does not carry over as a decision.'));
   }
 }
 function renderImpact(state) {
@@ -252,6 +252,7 @@ function refresh() {
   trigger.textContent = loading ? 'Cancel 3D' : scene ? '3D scene' : 'Activate 3D';
   trigger.setAttribute('aria-busy',String(loading));
   for (const button of nodes('[data-layer]')) button.setAttribute('aria-pressed',String(button.dataset.layer === layer));
+  for (const button of nodes('[data-flow-asset]')) button.setAttribute('aria-pressed',String(button.dataset.flowAsset === active));
   viewport.dataset.view = mode;
   svg.hidden = mode === 'scene';
   sceneHost.hidden = mode !== 'scene';
@@ -284,6 +285,15 @@ assetSearch.addEventListener('keydown', event => {
   else if(Object.hasOwn(model.tagAliases,term)){choose(model.tagAliases[term]);migrationNotice('Legacy tag '+term.toUpperCase()+' opens a new teaching selection only; it is not the same asset.');}
 });
 assetChoice.addEventListener('change', () => choose(assetChoice.value));
+for (const button of nodes('[data-flow-asset]')) button.addEventListener('click', () => choose(button.dataset.flowAsset));
+el('plant-case-choice').addEventListener('click', () => {
+  setLayer('air');
+  if (active === 'aster:compressor') { record(); refresh(); }
+  else choose('aster:compressor');
+  const panel = el('asset-evidence');
+  panel.open = true;
+  panel.querySelector('summary').focus();
+});
 outageChoice.addEventListener('change', () => {
   outage = outageChoice.value;
   record();

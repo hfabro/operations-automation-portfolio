@@ -22,7 +22,8 @@
   <link rel="stylesheet" href="ladder.css">
   <script src="../../scripts/site-config.js" defer></script>
   <script src="../../scripts/app.js?v=20261203.4" defer></script>
-  <script type="module" src="ladder.js"></script>
+  <link rel="stylesheet" href="../../scripts/factory-session.css">
+  <script type="module" src="../../scripts/factory-bootstrap.js"></script>
 </head>
 <body class="hub-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -43,7 +44,7 @@
     </header>
     <p id="ladder-startup">This workflow requires JavaScript. The <a href="../../demos/ladder-inspection/">standalone Ladder Inspection System</a> has separate records.</p>
     <div id="ladder-app" hidden>
-      <nav class="ladder-actions ladder-jumps" aria-label="Case sections"><a href="#workspace">Current action</a><a href="#evidence">Case evidence</a><a href="#recovery">Downloads and recovery</a></nav>
+      <nav class="ladder-actions ladder-jumps" aria-label="Case sections"><a href="#workspace">Current action</a><a href="#evidence">Case evidence</a><a href="#recovery">Inspect and reset</a></nav>
       <dl id="case-identity" class="ladder-identity"></dl>
       <div class="ladder-grid">
         <section id="workspace" class="ladder-panel" aria-labelledby="workspace-title">
@@ -67,10 +68,10 @@
         <details class="ladder-panel ladder-journal"><summary>Confirmed case journal</summary><ol id="case-journal"></ol></details>
       </section>
       <section id="recovery" class="ladder-section ladder-panel" aria-labelledby="recovery-title">
-        <h2 id="recovery-title">Downloads and recovery</h2>
-        <p>Download an evidence report or a replayable checkpoint. This case has its own browser-session journal.</p>
-        <div class="ladder-actions"><button class="button button-primary" type="button" id="download-report">Download case report</button><button class="button button-secondary" type="button" id="download-checkpoint">Download checkpoint</button></div>
-        <div class="ladder-recovery"><label for="checkpoint-file">Review a saved checkpoint</label><input type="file" id="checkpoint-file" accept=".json,application/json">
+        <h2 id="recovery-title">Inspect and reset this case</h2>
+        <p>Inspect the confirmed case report. This case has its own journal in the temporary factory session. Reset removes only this case after explicit confirmation.</p>
+        <details class="ladder-journal"><summary>Inspect confirmed case report</summary><pre id="case-report" tabindex="0" aria-label="Confirmed case report JSON"></pre></details>
+        <div class="ladder-actions">
           <button class="button button-secondary" type="button" id="reset-case">Reset this case</button></div>
         <p id="recovery-status" role="status" aria-atomic="true"></p>
       </section>

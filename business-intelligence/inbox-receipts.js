@@ -25,7 +25,7 @@
       receipts.push({format: 'SIMULATED-INVOICE-FINGERPRINT-RECEIPT', version: 1, fictional: true,
         commandId: command.id, documentId, contextSha256, sourceSha256, importedRevision: index + 1,
         originalImport: clone(command.payload), currentStatus: state.documents.find(row => row.id === documentId).status,
-        retention: 'Purchasing retains this fingerprint and normalized original import. Original file bytes, filename and capture date are not stored here. Retain the inbox evidence download; reattach the original file to verify its bytes and extracted fields. This is not production authentication.'});
+        retention: 'Purchasing retains this fingerprint and normalized original import. Original file bytes, filename and capture date are not stored here. Inspect the built-in source in the inbox when available; the retained receipt does not contain the original source bytes. This is not production authentication.'});
     }
     return receipts;
   }

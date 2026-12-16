@@ -10,7 +10,7 @@
   var backToTop = document.querySelector("[data-back-to-top]");
   var quickNav = document.querySelector("[data-quick-nav]");
   var themeColor = document.querySelector('meta[name="theme-color"]');
-  // Initial preference is applied by theme.js before the stylesheet renders.
+  // System appearance is applied by theme.js before the stylesheet renders.
 
   function syncThemeControl() {
     if (!toggle) return;
@@ -25,9 +25,10 @@
 
   if (toggle) {
     syncThemeControl();
+    document.addEventListener("portfolio-theme-change", syncThemeControl);
     toggle.addEventListener("click", function () {
       root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-      try { window.localStorage.setItem("portfolio-theme", root.dataset.theme); } catch (error) { /* Preference remains session-only. */ }
+      document.dispatchEvent(new Event("portfolio-theme-override"));
       syncThemeControl();
     });
   }

@@ -26,11 +26,10 @@
 <label class="filter" for="trend-from">Period start<input id="trend-from" name="from" type="date" min="2026-08-18" max="2026-11-15" value="2026-08-18" required></label>
 <label class="filter" for="trend-cutoff">Cutoff, inclusive<input id="trend-cutoff" name="asOf" type="date" min="2026-08-18" max="2026-11-15" value="2026-11-15" required></label>
 <button type="submit" id="trend-apply">Apply dates</button>
-<button type="button" id="trend-download" disabled>Download selected evidence</button>
 </form>
 <p id="trend-status" role="status" aria-live="polite">Preparing the fictional source model…</p>
 <p id="trend-error" role="alert" tabindex="-1" hidden></p>
-<p class="boundary">This dated cohort is separate from your saved workflow journals and historical P2P research. Browsing and downloads do not replace saved progress. No live ERP or SCADA connection is used.</p>
+<p class="boundary">This dated cohort is separate from your saved workflow journals and historical P2P research. Date selections do not modify workflow journals. No live ERP or SCADA connection is used.</p>
 <noscript><p>Enable JavaScript to calculate dates and inspect records. The definitions and simulation boundaries below remain readable.</p></noscript>
 </section>
 <div id="trend-results" hidden aria-busy="false">
@@ -65,7 +64,7 @@
 </div>
 <section class="methods"><h2>Defined dates. Inspectable decisions.</h2>
 <details><summary>What the dates and financial measures mean</summary><p>The declared cohort is SYN-BUSINESS-TIME-1 / SYN-CO-01. Source events have explicit occurrence, recording and Chicago business dates. A cutoff includes that complete business date; period flows begin on the chosen start date. Opening balances include only earlier events. The complete source is validated even when later events are excluded from the chosen cutoff.</p><p>Financial activity uses event × PO line × cost-center allocations; document counts use distinct document IDs. USD amounts use integer cents. Original invoice dates and fictional Finance-owned calendar net-30/net-45 terms establish due dates where the source permits. Missing dates stay unknown. Generated core replay timestamps are diagnostic and do not determine business aging.</p></details>
-<details><summary>How this showcase is built and what it demonstrates</summary><p>HTML, CSS and JavaScript provide the interface. A local browser worker replays the same governed purchasing, invoice, machine and work rules used by the connected demonstrations. A deterministic authored fixture supplies the 90-day cohort. Date controls query that model; bars, tables and downloads expose its reconciled outputs. No external service, saved-journal replacement or production credentials are needed.</p><p>This is a browser BI demonstration, not a native Power BI report, OCR service or production authorization system. The first version excludes tax, credits, FX conversion, partial settlement, backdating, delayed-day capture and full GL/period close. Fictional patterns do not establish measured savings, OEE, operating improvement or avoided failures.</p></details>
+<details><summary>How this showcase is built and what it demonstrates</summary><p>HTML, CSS and JavaScript provide the interface. A local browser worker replays the same governed purchasing, invoice, machine and work rules used by the connected demonstrations. A deterministic authored fixture supplies the 90-day cohort. Date controls query that model; bars, tables and inspectable source details expose its reconciled outputs. No external service, saved-journal replacement or production credentials are needed.</p><p>This is a browser BI demonstration, not a native Power BI report, OCR service or production authorization system. The first version excludes tax, credits, FX conversion, partial settlement, backdating, delayed-day capture and full GL/period close. Fictional patterns do not establish measured savings, OEE, operating improvement or avoided failures.</p></details>
 </section>
 </main>
 <footer>Connected Business Intelligence · Fictional business trends with source evidence</footer>

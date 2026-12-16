@@ -182,7 +182,7 @@ function update(recompute = true) {
   html('source-note','<p>'+esc(source.id+' · '+source.effective+' · '+source.period+' · '+source.owner+'. '+source.quality+'.')+'</p><p>'+
     esc(selected.finances.basis.sales+' '+selected.finances.basis.timing+' at '+n(selected.finances.basis.discount*100)+'%. '+
     selected.finances.basis.costs+' '+selected.finances.basis.additionalBenefits)+'</p>');
-  put('download-status','');
+  drawBrief();
 }
 
 for (const id of ['scenario','decision-scenario']) {
@@ -199,16 +199,11 @@ get('scenario').onchange = () => update(false);
 get('decision-scenario').onchange = event => { get('scenario').value = event.target.value; update(false); };
 get('operation').onchange = drawRoute;
 get('plan-focus').onchange = drawing;
-get('download').onclick = () => {
-  const data=JSON.stringify(decisionBrief(study,selected.id),null,2)+'\n';
-  const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
-  const link=document.createElement('a');
-  link.href=url;
-  link.download='aster-industrial-'+selected.id.toLowerCase()+'-'+study.settings.sensitivity+'.json';
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  put('download-status','Decision brief prepared for '+selected.id+'.');
-};
+function drawBrief() {
+  if (!study || !selected || !get('decision-brief').open) return;
+  put('decision-brief-json',JSON.stringify(decisionBrief(study,selected.id),null,2)+'\n');
+}
+get('decision-brief').addEventListener('toggle',()=>{if(get('decision-brief').open)drawBrief();else put('decision-brief-json','');});
 update();
 get('study-app').hidden = false;
 get('study-startup').hidden = true;

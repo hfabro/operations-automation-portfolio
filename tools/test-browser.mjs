@@ -140,9 +140,19 @@ try {
       return sizes.map(size=>size/sizes.reduce((sum,width)=>sum+width,0));
     });
     assert.ok(Math.abs(shares[0]-paid/invoiced)<.001);
-    await page.getByRole('link',{name:'Inspect the guided management review'}).click();
-    await page.waitForURL('**/management-overview.html?review=1#management-review-guide');
-    assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');
+    const reviewLink=page.getByRole('link',{name:'Inspect the guided management review'});
+    const reviewIntent=new URL(await reviewLink.getAttribute('href'),page.url());
+    assert.equal(reviewIntent.pathname,'/business-intelligence/management-overview.html');
+    assert.equal(reviewIntent.searchParams.get('review'),'1');
+    assert.equal(reviewIntent.hash,'#management-review-guide');
+    await reviewLink.click();
+    await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+    assert.equal(new URL(page.url()).pathname,reviewIntent.pathname);
+    assert.equal(new URL(page.url()).search,'');
+    assert.equal(new URL(page.url()).hash,reviewIntent.hash);
+    const reviewGuide=page.locator('#management-review-guide');
+    await reviewGuide.waitFor({state:'visible'});
+    assert.equal(await reviewGuide.getAttribute('open'),'');
 
     const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});
     try {
@@ -167,18 +177,27 @@ try {
       },fragment);
     }
   });
-  await check('Theme persists, invalid preference falls back, and malformed hash is safe',async()=>{
+  await check('Theme override is temporary, legacy values are ignored, and malformed hash is safe',async()=>{
     await page.setViewportSize({width:1440,height:1000});
+    await page.emulateMedia({colorScheme:'light'});
     await go('/#%E0%A4%A');
+    await page.evaluate(()=>localStorage.setItem('portfolio-theme','dark'));
     await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await page.locator('[data-theme-toggle]').click();
-    const theme=await page.locator('html').getAttribute('data-theme');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'dark');
+    await page.locator('[data-theme-toggle]').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'dark');
+    await page.locator('[data-theme-toggle]').click();
     await go('/work/');
-    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'dark');
     await page.evaluate(()=>localStorage.setItem('portfolio-theme','invalid'));
     await page.reload();
-    assert.ok(['light','dark'].includes(await page.locator('html').getAttribute('data-theme')));
-    await page.evaluate(()=>localStorage.removeItem('portfolio-theme'));
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'invalid');
   });
   await check('No-JavaScript work library remains complete and readable',async()=>{
     const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
@@ -266,7 +285,6 @@ try {
   await check('Every page loads at desktop/mobile widths in light and dark themes',async()=>{
     for(const theme of ['light','dark']) {
       await page.emulateMedia({colorScheme:theme});
-      await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),theme);
       for(const width of [375,1440]) {
         await page.setViewportSize({width,height:1000});
         for(const route of routes) {
@@ -284,7 +302,6 @@ try {
   await check('Home and Work fit 320px and tablet widths; visual evidence captured',async()=>{
     for(const theme of ['light','dark']) {
       await page.emulateMedia({colorScheme:theme});
-      await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),theme);
       for(const width of [320,768,1440]) {
         await page.setViewportSize({width,height:1000});
         for(const route of ['/','/work/']) {

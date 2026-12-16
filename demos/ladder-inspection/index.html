@@ -1,18 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-CCOGBpcqKgxLTnNGR8QCDgTjQpEUiZbu05vTm0M3ekA='; connect-src 'none'; media-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-H5UyNsmeKR60tPs2Z2qcRzjqGGLz7vuPfd+exNaCaQ8='; connect-src 'none'; media-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">
-<!-- portfolio theme start --><meta name="theme-color" content="#f7fafc" data-dark="#101e2c"><script data-theme-scope="brand">// Apply the preference before styles render to avoid an incorrect-theme flash.
+<!-- portfolio theme start --><meta name="theme-color" content="#f7fafc" data-dark="#101e2c"><script data-theme-scope="brand">// Apply system appearance before paint; overrides live only in this document.
 (function () {
   "use strict";
-  var stored = null;
-  try { stored = window.localStorage.getItem("portfolio-theme"); } catch (error) { /* Storage is optional. */ }
-  var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  var theme = stored === "light" || stored === "dark" ? stored : preferred;
+  var root = document.documentElement;
+  var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   var shellOnly = document.currentScript && document.currentScript.dataset.themeScope === "brand";
-  document.documentElement.dataset[shellOnly ? "brandTheme" : "theme"] = theme;
+  var attribute = shellOnly ? "brandTheme" : "theme";
   var chrome = document.querySelector('meta[name="theme-color"][data-dark]');
-  if (chrome && theme === "dark") chrome.content = chrome.dataset.dark;
+  var lightColor = chrome && chrome.content;
+  var override = false;
+  function systemAppearance() {
+    var theme = media && media.matches ? "dark" : "light";
+    root.dataset[attribute] = theme;
+    if (chrome) chrome.content = theme === "dark" ? chrome.dataset.dark : lightColor;
+    document.dispatchEvent(new Event("portfolio-theme-change"));
+  }
+  systemAppearance();
+  document.addEventListener("portfolio-theme-override", function () { override = true; });
+  if (media && media.addEventListener) media.addEventListener("change", function () {
+    if (!override) systemAppearance();
+  });
+  // A restored document is a fresh visitor session, not saved progress.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) { override = false; systemAppearance(); }
+  });
 })();</script><!-- portfolio theme end -->
 <title>Digital Ladder Inspection System | David H. Fabro</title><meta name="description" content="Independent fictional ladder asset assurance: resolve identity, confirm evidence, retain disposition and reconcile recurring records."><meta name="robots" content="index, follow">
 <meta property="og:title" content="Digital Ladder Inspection System | David H. Fabro"><meta property="og:description" content="Independent fictional asset assurance and committed inspection evidence."><meta property="og:type" content="website"><meta property="og:url" content="https://hfabro.github.io/operations-automation-portfolio/demos/ladder-inspection/"><meta property="og:image" content="https://hfabro.github.io/operations-automation-portfolio/assets/og.png"><link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/ladder-inspection/"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -20,7 +34,7 @@
 <link rel="stylesheet" href="../../assets/device-shell.css?v=20261210.ss1"><link rel="stylesheet" href="../../assets/ladder-mission.css?v=20261208.d1"><link rel="stylesheet" href="../../assets/mission-outcome.css?v=20261209.vo2"><script type="module" src="../../scripts/ladder-entry.js?v=20261209.dt1"></script><script src="../../scripts/demo-series.js?v=20261208.fa1" defer></script>
 </head>
 <body class="demo-workspace-page" data-brand-shell data-series-position="footer" data-system="ladder-inspection"><a class="skip-link" href="#demo">Skip to interactive system</a><header class="ops-header"><a href="../../">DF <strong>David H. Fabro</strong></a><nav aria-label="Portfolio"><a href="../../work/ladder-inspection/">Case study</a><a href="../">All systems</a><a href="../plant-operations-hub/">Plant hub</a></nav></header>
-<main id="main"><section class="ops-intro"><span class="ops-eyebrow">Independent guided teaching example</span><h1>Digital Ladder Inspection System</h1><p>Take a fictional field-assurance mission or explore the native inspection app. Match the expected asset, record observations and see how confirmed evidence governs independent disposition.</p><p class="ops-caption">Independent asset assurance · No production connections. Reload resets the fictional session. Clear selected draft retains confirmed history.</p><details class="ops-disclosure"><summary>Independent example scope and privacy</summary><p>Source: ladder-assurance-r1. Original fictional sample studio and archive, not a mapped site or employer application. No camera, upload, real worker, actual inspection standard, equipment authorization or external notification. No observation constitutes physical fitness. Separate from the Aster Works enterprise ladder journal.</p></details><div class="demo-support"><details><summary>How to try this demo</summary><p>Choose an expected asset and cycle; simulate its QR tag, manually match the tag or record it missing. Confirm observations and review exceptions, then inspect the register and download committed fictional evidence. Draft reset does not clear confirmed evidence.</p></details></div></section>
+<main id="main"><section class="ops-intro"><span class="ops-eyebrow">Independent guided teaching example</span><h1>Digital Ladder Inspection System</h1><p>Take a fictional field-assurance mission or explore the native inspection app. Match the expected asset, record observations and see how confirmed evidence governs independent disposition.</p><p class="ops-caption">Independent asset assurance · No production connections. Reload resets the fictional session. Clear selected draft retains confirmed history.</p><details class="ops-disclosure"><summary>Independent example scope and privacy</summary><p>Source: ladder-assurance-r1. Original fictional sample studio and archive, not a mapped site or employer application. No camera, upload, real worker, actual inspection standard, equipment authorization or external notification. No observation constitutes physical fitness. Separate from the Aster Works enterprise ladder journal.</p></details><div class="demo-support"><details><summary>How to try this demo</summary><p>Choose an expected asset and cycle; simulate its QR tag, manually match the tag or record it missing. Confirm observations and review exceptions, then inspect the register and committed fictional evidence. Draft reset does not clear confirmed evidence.</p></details></div></section>
 <section id="demo" class="ops-app" aria-label="Independent ladder assurance"><div class="startup-mode-placeholder" hidden aria-hidden="true"><div class="lq-mode-bar"><div><strong>Operate the app</strong><small>Scroll inside the device. Switch views without losing your session.</small></div><div class="lq-modes" role="group" aria-label="Application presentation"><button disabled type="button" aria-pressed="true">Phone</button><button disabled type="button" aria-pressed="false">Tablet</button><button disabled type="button" aria-pressed="false">Workspace</button></div></div></div><div data-lq-root data-lq-mission-enabled><nav class="annex-views" data-lq-nav aria-label="Ladder assurance views"><button id="system" type="button" data-lq-view="execute" hidden disabled>Inspection</button><button id="register" type="button" data-lq-view="register" disabled>JavaScript is needed to operate this simulation. No record has been created. If the guide does not load, reload this page to retry.</button></nav><div data-lq-stage><p><a href="../../work/ladder-inspection/">Read the historical case study</a></p></div><p id="ops-live" data-lq-live class="annex-message" role="status" aria-live="polite" aria-atomic="true"></p></div></section>
 <aside class="system-relationship" aria-label="System context"><p>Separate historical implementation and independent enterprise example. Their records are not joined.</p><nav class="system-context" aria-label="Related systems"><a href="../../work/ladder-inspection/">Read historical case study</a><a href="../../enterprise/ladder/">Explore the separate Aster Works ladder corrective-action case</a><a href="../">View all systems</a></nav></aside></main>
 <footer class="ops-footer"><a href="../">Back to systems</a><p>Independent fictional example. No equipment commands, uploads, or external services.</p></footer><script src="../../scripts/demo-workspace.js?v=20261203.5" defer></script>

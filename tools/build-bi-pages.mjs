@@ -24,6 +24,9 @@ export const BI_PAGES=[
  {source:'erp-controls.html',output:'erp-controls.html',label:'ERP cost controls',title:'ERP cost controls — allocations and approvals'},
  {source:'index.html',output:'historical-analysis.html',label:'Historical P2P research',title:'Historical purchasing analysis — BPI Challenge 2019'}
 ];
+// Preserve former public module URLs as transport-free compatibility entries.
+// Raw preview wrappers remain author-side fixtures until their separate harnesses migrate.
+const factoryEntryAssets=new Set(["aster-hall-workspace.js","machine-intelligence.js","business-report.js","work-execution.js","document-inbox.js","invoice-batch.js","management-overview.js","finance-resolution.js","data-and-methods.js","showcase.js","connected-journey.js"]);
 const origin='https://hfabro.github.io/operations-automation-portfolio/';
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -41,9 +44,9 @@ export const BI_STORY=[
 function connectedGuide(page){
  const index=BI_STORY.findIndex(step=>step.route.split('?')[0]===page.output),hub=page.output==='index.html';if(index<0&&!hub)return '';
  const step=BI_STORY[index],next=BI_STORY[index+1],title=hub?'Follow one connected story.':'Step '+(index+1)+' of '+BI_STORY.length+' · '+step.label;
- const instruction=hub?'Start with a fictional pump condition and follow the same request through purchasing, an invoice hold, payment, BI and verified work. Resume existing progress at any step.':step.instruction;
- const target=hub?BI_STORY[0].route:index===2?step.route:next?.route||'./',cta=hub?'Start or resume with the machine condition →':index===2?'Inspect your current purchasing journal →':next?'Continue: '+next.label+' →':'Return to your simulation overview →';
- return `<section class="bi-story-guide" aria-labelledby="bi-story-heading"><p class="eyebrow">Connected story / Use your current journal</p><h2 id="bi-story-heading">${escape(title)}</h2><p>${escape(instruction)}</p><nav aria-label="Connected story steps"><ol>${BI_STORY.map((item,i)=>`<li><a href="${escape(item.route)}"${i===index?' aria-current="step"':''}><span>${String(i+1).padStart(2,'0')}</span>${escape(item.label)}</a></li>`).join('')}</ol></nav><a class="bi-story-start" href="${escape(target)}">${escape(cta)}</a>${index===2?'<p><a class="bi-story-continue" href="work-execution.html">Continue: Perform and verify →</a></p>':index===3?'<p><a class="bi-story-continue" href="management-overview.html?source=current#work-heading">Review saved work in management →</a></p>':''}<p class="boundary">Use your saved journals along this path. Separate example controls are optional and can replace saved context. Step labels describe your location; the workflow records and evidence establish completion.</p></section>`;
+ const instruction=hub?'Start with a fictional pump condition and follow the same request through purchasing, an invoice hold, payment, BI and verified work. Continue at any step within this temporary factory session.':step.instruction;
+ const target=hub?BI_STORY[0].route:index===2?step.route:next?.route||'./',cta=hub?'Start or continue with the machine condition →':index===2?'Inspect your current purchasing journal →':next?'Continue: '+next.label+' →':'Return to your simulation overview →';
+ return `<section class="bi-story-guide" aria-labelledby="bi-story-heading"><p class="eyebrow">Connected story / Use your current journal</p><h2 id="bi-story-heading">${escape(title)}</h2><p>${escape(instruction)}</p><nav aria-label="Connected story steps"><ol>${BI_STORY.map((item,i)=>`<li><a href="${escape(item.route)}"${i===index?' aria-current="step"':''}><span>${String(i+1).padStart(2,'0')}</span>${escape(item.label)}</a></li>`).join('')}</ol></nav><a class="bi-story-start" href="${escape(target)}">${escape(cta)}</a>${index===2?'<p><a class="bi-story-continue" href="work-execution.html">Continue: Perform and verify →</a></p>':index===3?'<p><a class="bi-story-continue" href="management-overview.html?source=current#work-heading">Review current work in management →</a></p>':''}<p class="boundary">Use your current temporary journals along this path. Separate example controls are optional; replacement requires the applicable native safeguards. Step labels describe your location; the workflow records and evidence establish completion.</p></section>`;
 }
 
 function header(page){return `<header class="site-header" data-header><div class="container header-inner">
@@ -80,16 +83,26 @@ export function buildPlan(root){
   if(!html.includes('<main id="main">'))throw Error('Unexpected main landmark: '+page.source);
   html=html.replace('<main id="main">','<main id="main">'+crumbs+fallback);
   const guide=connectedGuide(page);if(guide)html=html.replace('</section>','</section>'+guide);
+  if(page.output==='connected-journey.html')html=html.replace('<script type="module" src="connected-journey.js"></script>','<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../scripts/factory-bootstrap.js"></script>');
+  const factoryEntries={'aster-hall-service.html':'aster-hall-workspace.js','machine-intelligence.html':'machine-intelligence.js','business-report.html':'business-report.js','work-execution.html':'work-execution.js','document-inbox.html':'document-inbox.js','invoice-batch.html':'invoice-batch.js','management-overview.html':'management-overview.js','finance-resolution.html':'finance-resolution.js','data-and-methods.html':'data-and-methods.js','index.html':'showcase.js'};
+  if(Object.hasOwn(factoryEntries,page.output)){
+   const entry='<script type="module" src="'+factoryEntries[page.output]+'"></script>';
+   if(html.split(entry).length!==2)throw Error('Unexpected factory entry: '+page.output);
+   // Project native dependencies as inert, ordered metadata. The shared bootstrap loads the common native foundation first.
+   html=html.replace(/<script src="([a-z0-9-]+\.js)" defer><\/script>/g,'<meta name="factory-native-script" content="$1">').replace(entry,'<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../scripts/factory-bootstrap.js"></script>');
+  }
   if(/(?:href|src)="[^\"]*tools\//.test(html))throw Error('Development route leaked into public page: '+page.source);
   add(source,'business-intelligence/'+page.output,original,'<!-- Generated by tools/build-bi-pages.mjs; edit the canonical simulation source. -->\n'+brandStyleRefs(html.trimEnd())+'\n');
  }
  // The native enterprise replenishment route consumes this approved policy projection.
  assets.add('aster-stock-policy.js');
+ // Retain the canonical invoice sorting fixture for maintained reference checks, not a visitor download link.
+ assets.add('invoice-sample.csv');
  // The trend worker imports only these explicit fictional source/model dependencies.
  if(assets.has('business-trends.js'))for(const name of ['business-trends-worker.js','business-time-rules.js','business-time-data.js'])assets.add(name);
  for(const name of [...assets].sort()){
   const source='tools/bi-prototype/preview/'+name,original=text(resolve(sourceRoot,name));
-  const content=extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
+  const content=factoryEntryAssets.has(name)?"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../scripts/factory-bootstrap.js';\n":extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
   add(source,'business-intelligence/'+name,original,content.trimEnd()+'\n');
  }
  const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell.trimEnd()+'\n');

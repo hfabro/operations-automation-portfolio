@@ -24,11 +24,17 @@ Build an original, bright, technically credible engineering experience for execu
 
 Follow the [engineering direction](tools/immersive-experience/ENGINEERING-DIRECTION.md) and [3D-first spatial presentation contract](tools/immersive-experience/SPATIAL-DEFAULT.md) for future scoped work. Preserve the accepted Alloy & Current identity and native models. Use HTML/CSS/JS as the maintained baseline, original offline C++/Python visual production, and evaluate Rust/C++/WASM, TypeScript, shaders, Workers, WebGPU or Blender only where a bounded benchmark or actual rendered comparison warrants admission. Require canonical numerical authority, independent oracles, pinned reproducible builds, verified host/security capabilities and usable fallbacks. Default to 3D on spatial workspace visibility; retain explicit Plan/2D and semantic accessibility. Roadmap priorities do not authorize feature expansion, dependency changes, security relaxation or deployment.
 
+## Connected factory visitor experience
+
+The current owner direction is [connected factory demonstration only](tools/guided-experience/CONNECTED-FACTORY-DEMO-ONLY.md). It supersedes earlier visitor search, file exchange, save/restore/resume and persistent journal or preference plans. Experience search is withdrawn. Demonstrate connected fictional factory decisions through preloaded inputs and temporary simulation state, with no visitor upload, download, import, export or saved progress. Preserve native controls, identity, lineage, on-screen evidence, professional qualifications, accessibility and release/recovery evidence. Retire legacy controls in separately validated increments; do not break connected journeys or infer publication authority. Earlier contracts remain historical evidence where inconsistent.
+
 ## Visitor experience engineering
 
 Follow the [visitor experience direction and admission gates](tools/guided-experience/UX-DIRECTION.md) alongside the engineering roadmap. Prioritize navigation, plain-language discovery, guided native decisions, optional exploration/challenges, evidence-derived progress and debrief, scoped recovery and accessibility. Reuse existing guides and bounded device shells; do not introduce duplicate business rules, journals, arbitrary gamification scores, tracking or required file transfers. UX-01–UX-06 are separately scoped studies, not implementation or release authority. Preserve native semantics and direct professional/evidence access.
 
 ## Development and release
+
+For the connected factory milestones, use the [milestone delivery policy](tools/guided-experience/CONNECTED-FACTORY-DEMO-ONLY.md#milestone-delivery-policy--owner-continuation-2026-12-14): develop on an integration branch with focused checks, then perform the full mandatory release suite once on the final exact milestone candidate. Do not open or update PRs for each intermediate commit. Existing production authorization and preflight controls remain binding.
 
 Work autonomously in isolated branches with small, validated commits and a recoverable baseline. Escalate material uncertainty, security concerns, genuine blockers and irreversible actions. Reuse existing components, tooling and evidence. Read targeted files, run focused checks during implementation and broader checks at candidate acceptance. After two similar failures, diagnose the cause before retrying. Retain canonical source, the accepted baseline, the active candidate, rollback resources and essential evidence. Keep private inputs and bulky diagnostics outside public Git.
 
@@ -37,6 +43,8 @@ Preserve static GitHub Pages support. Adopt stable web features or dependencies 
 Prepare a draft PR with exact-revision evidence. Distinguish source inspection, automated checks, browser rendering, manual acceptance and deployed verification. Obtain explicit approval before force-push, history rewriting, recovery-source deletion, production merge or deployment.
 
 ## ChatGPT and Codex handoffs
+
+**Connected factory owner direction:** Codex is the engineering director; ChatGPT is the delegated execution worker. Follow [director protocol](tools/guided-experience/CODEX-DIRECTION.md) and [work queue](tools/guided-experience/WORK-QUEUE.md). This overrides the role split below for this initiative only. Codex directs architecture, priority, work packages and acceptance; ChatGPT implements bounded assignments and reports evidence through GitHub. Neither agent can authorize production publication or weaken owner safeguards. The existing admitted work may proceed until Codex records its first direction.
 
 ChatGPT leads research, architecture, requirements, design direction, repository audits, risk assessment, documentation, branch preparation, independent assurance and release-readiness review. Codex leads implementation, browser rendering, visual refinement, functional and responsive testing, runtime diagnostics, defect resolution and candidate preparation.
 

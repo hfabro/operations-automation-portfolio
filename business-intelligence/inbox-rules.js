@@ -219,7 +219,7 @@
         const before = position(document), after = position(journal.documents.find(row => row.id === document.id));
         return JSON.stringify(before) === JSON.stringify(after) ? [] : [{documentId: document.id, before, after}];
       });
-      result.boundaries.identity = 'Snapshot-qualified identities; exact copies are detected within this selection and verified fingerprint receipts prevent reimport after reload. Other existing invoices use business-duplicate and quantity matching. Purchasing retains fingerprints and normalized imports; original file bytes stay in the inbox evidence download. The fictional source company label does not verify a legal entity.';
+      result.boundaries.identity = 'Snapshot-qualified identities; exact copies are detected within this selection and verified fingerprint receipts prevent reimport after reload. Other existing invoices use business-duplicate and quantity matching. Purchasing retains fingerprints and normalized imports; inspect the available built-in originals in the inbox; their bytes are not stored in purchasing. The fictional source company label does not verify a legal entity.';
       result.boundaries.simulation = 'Read-only preview against captured saved purchasing, including existing invoices. Counts describe new hypothetical documents only; baseline effects are separate. No shared-journal writes, staging, posting or payment. Original invoices only; capture order is not aging.';
     }
     return result;
@@ -248,7 +248,7 @@
     return {format: 'SIMULATED-SOURCE-INBOX-STAGE', version: 1, fictional: true, checkpoint,
       documentIds, receipts: receipts.filter(row => documentIds.includes(row.documentId)), journalReceipts: receipts,
       alreadyStaged: already || !planned.length, newDocuments: already ? 0 : planned.length,
-      boundary: 'Original invoices staged only. AP posting, independent payment authorization and Treasury settlement remain separate. Original bytes remain in this tab/evidence download, not the purchasing journal.'};
+      boundary: 'Original invoices staged only. AP posting, independent payment authorization and Treasury settlement remain separate. Inspect the available built-in originals in the inbox; the purchasing journal retains fingerprints and normalized imports, not original bytes.'};
   }
   return {parse, fingerprint, prepare, prepareCurrent, stage, receipts: Receipts.inspect};
 });

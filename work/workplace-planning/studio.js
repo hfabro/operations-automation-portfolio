@@ -4,9 +4,8 @@ import { connectArchitecture } from './architecture-ui.js';
 import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
-import { createEditor } from './editor.js?v=20261214.3dfirst';
-import { connectExchange, lineageLabel } from './exchange-ui.js';
-import { connectRenovation } from './renovation-ui.js';
+import { createEditor } from './editor.js?v=20261214.cf01';
+import { connectRenovation } from './renovation-ui.js?v=20261214.cf01';
 
 const get = id => document.getElementById(id);
 const form = get('scenario-form');
@@ -185,14 +184,12 @@ function showLayout(id) {
       c.flow.map(f => [String(f.year), money(f.amount)])));
   showDraftComparison();
   editor.present(selected);
-  refreshExchange();
   refreshArchitecture(selected);
   renovation.demandChanged();
   const origin = draft?.imported;
   get('exchange-revision').hidden = !origin;
-  put('exchange-revision', origin ? lineageLabel[origin.ancestry] + ' · Imported ' + origin.document.fingerprint.slice(0, 12) : '');
+  put('exchange-revision', origin ? 'Built-in proposal · Revision ' + origin.document.fingerprint.slice(0, 12) : '');
   refreshBrief();
-  put('export-status', '');
   for (const card of document.querySelectorAll('[data-option]')) {
     card.classList.toggle('inspected', card.dataset.option === id);
     const button = card.querySelector('button');
@@ -250,65 +247,6 @@ function objectChanges(before, changes) {
       old.spaceId !== o.spaceId ? (old.x === o.x && old.y === o.y ? 'Room reassignment' : 'Moved and reassigned') : 'Moved', point(old), point(o)]; }),
     ...changes.rotated.map(o => [o.id, 'Rotated', point(prior.get(o.id)), point(o)])
   ];
-}
-
-function previewImport({ document, parent, ancestry, context }, adopt) {
-  const active = context.analysis.scenario;
-  const result = adopt ? evaluate(fixture, document.planning) : context.analysis;
-  const base = result.options.find(option => option.id === document.baseLayoutId);
-  const overlay = (data, id) => evaluateDraft(fixture, result, {
-    id, label: data.proposal.title, baseId: data.baseLayoutId, history: { present: { objects: data.objects, topology: data.topology } }
-  });
-  const proposed = overlay(document, 'import-preview');
-  const reference = parent ? overlay(parent, 'import-parent') : base;
-  const changes = changesFrom(reference.objects, proposed.objects);
-  const demand = result.demand;
-  const assumed = [
-    ['Growth department', labelFor(active.department), labelFor(document.planning.department)],
-    ['Additional staff', active.growth, document.planning.growth],
-    ['Peak attendance', active.attendance + '%', document.planning.attendance + '%'],
-    ['Shared loading target', active.loading + '%', document.planning.loading + '%']
-  ];
-  const changedPlanning = Object.keys(active).some(key => active[key] !== document.planning[key]);
-  get('import-planning-choice').hidden = !changedPlanning;
-  put('import-review-title', document.proposal.title);
-  put('import-lineage', lineageLabel[ancestry] + ' · ' + document.schemaVersion + ' · Revision ' + document.fingerprint.slice(0, 12));
-  get('import-notes').hidden = !document.proposal.notes;
-  put('import-notes', document.proposal.notes ?? '');
-  const beforeName = parent ? 'Session parent · ' + parent.fingerprint.slice(0, 12) : 'Built-in ' + base.label + ' · ' + base.revision;
-  const moved = [...changes.moved, ...changes.rotated];
-  const previous = new Set([...changes.removed, ...moved].map(item => item.id));
-  const next = new Set([...changes.added, ...moved].map(item => item.id));
-  put('import-before-caption', beforeName + (previous.size ? ' · Removed or changed objects highlighted' : ''));
-  put('import-after-caption', 'Proposed layout' + (next.size ? ' · Added or changed objects highlighted' : ''));
-  draw(reference, get('import-before'), previous);
-  draw(proposed, get('import-after'), next);
-  html('import-assumptions', table('Demand assumptions', ['Input', 'Active workspace', 'JSON file'], assumed));
-  drawArchitectureReport('import-architecture', reference, proposed, 'Proposed');
-  html('import-metrics', table('Comparison with ' + (adopt ? 'file' : 'active') + ' demand assumptions',
-    ['Measure', 'Reference', 'Proposed'], [
-      ['Workstations', reference.total, proposed.total],
-      ['Dedicated supply', reference.dedicated, proposed.dedicated],
-      ['Shared supply', reference.shared, proposed.shared],
-      ...(reference.objects.length > reference.total || proposed.objects.length > proposed.total ? [
-        ['Other furniture', reference.objects.length - reference.total, proposed.objects.length - proposed.total]
-      ] : []),
-      ['Dedicated short (target ' + demand.dedicated + ')', reference.dedicatedGap, proposed.dedicatedGap],
-      ['Shared short (target ' + demand.requiredShared + ')', reference.sharedGap, proposed.sharedGap],
-      ['Gross area', n(reference.gross) + ' m²', n(proposed.gross) + ' m²'],
-      ['Mandatory gates', statuses[reference.status], statuses[proposed.status]]
-    ]));
-  put('import-cost', proposed.edited ? 'Draft cost, local electrical load and affected specialist approvals are unresolved. The built-in present cost is ' +
-    money(base.financial.pv) + ' for reference.' : 'Furniture matches the built-in option. Cost and feasibility evidence come from the local fixture.');
-  put('import-changes-summary', 'Object changes · ' + Object.entries(changes).map(([label, items]) => items.length + ' ' + label).join(' · '));
-  const rows = objectChanges(reference.objects, changes);
-  html('import-diff', rows.length ? table('Object changes', ['Object', 'Edit', 'Before', 'Proposal'], rows)
-    : '<p>Object geometry matches the comparison layout.</p>');
-  const gateRows = proposed.gates.flatMap((gate, i) =>
-    gate.status !== reference.gates[i].status || gate.evidence !== reference.gates[i].evidence
-      ? [[gate.label, statuses[reference.gates[i].status], gate.status, gate.evidence]] : []);
-  html('import-gates', gateRows.length ? table('Changed feasibility evidence', ['Gate', 'Reference', 'Status', 'Proposal evidence'], gateRows)
-    : '<p>Gate status and evidence match the comparison layout at these demand assumptions.</p>');
 }
 
 function acceptImport(staged, adopt) {
@@ -422,18 +360,7 @@ function refreshBrief() {
   put('brief-preview', text);
   return text;
 }
-get('download-brief').addEventListener('click', () => {
-  const blob = new Blob([refreshBrief()], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'larkspur-decision-' + selected.revision + '.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  put('export-status', 'Decision brief prepared: ' + selected.label + '.');
-});
 const refreshArchitecture = connectArchitecture({ editor, snapshot: () => ({ analysis, layout: selected }), draw });
-const refreshExchange = connectExchange({ editor, snapshot: () => ({ analysis, layout: selected }), preview: previewImport, accept: acceptImport, onExport: refreshBrief });
 const renovation = connectRenovation({
   snapshot: () => analysis, table, escape: esc,
   openLayout(document) {

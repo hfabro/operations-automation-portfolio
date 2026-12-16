@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
 
 module.exports = async function verifyS2Plan(browser, url, audit, requireGpu = false) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: false, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const faults = [];
   page.on('pageerror', error => faults.push(error.message));
@@ -109,54 +109,24 @@ module.exports = async function verifyS2Plan(browser, url, audit, requireGpu = f
     assert.equal(await gap.count(), 1);
     assert.match(await page.locator('#brief-preview').textContent(), /180\.44 m²/);
 
-    if (await page.locator('#layout-exchange').getAttribute('open') === null) await page.locator('#layout-exchange > summary').tap();
-    const [saved] = await Promise.all([page.waitForEvent('download'), page.locator('#export-layout').tap()]);
-    const bytes = await readFile(await saved.path());
-    const document = JSON.parse(bytes);
-    assert.equal(document.schemaVersion, 'workplace-layout/3');
-    assert.deepEqual(document.topology.divider, { xMm: 23500, opening: { startYMm: 22500, widthMm: 1000 } });
-    assert.equal(document.objects.length, 136);
-
-    const successor = structuredClone(document);
-    successor.parentFingerprint = document.fingerprint;
-    delete successor.fingerprint;
-    successor.topology.divider.opening.widthMm = 1001;
-    await page.locator('#import-layout').tap();
-    await page.locator('#import-file').setInputFiles({
-      name: 'opening-only.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(successor))
-    });
-    await page.locator('#confirm-import:enabled').waitFor();
-    assert.match(await page.locator('#import-lineage').innerText(), /session parent verified/i);
-    assert.match(await page.locator('#import-architecture').textContent(), /180\.44012 m² \(\+0\.00012 m²\)/);
-    assert.match(await page.locator('#import-architecture').textContent(), /1001 mm \(\+1 mm\)/);
-    await page.locator('#cancel-import').press('Enter');
-    assert.equal(await gap.getAttribute('y2'), '23.5');
-
-    await page.reload();
-    if (await page.locator('#layout-exchange').getAttribute('open') === null) await page.locator('#layout-exchange > summary').tap();
-    await page.locator('#import-layout').tap();
-    await page.locator('#import-file').setInputFiles({ name: 'architecture.json', mimeType: 'application/json', buffer: bytes });
-    await page.locator('#confirm-import:enabled').waitFor();
-    assert.match(await page.locator('#import-architecture').textContent(), /180\.44 m²/);
-    assert.match(await page.locator('#import-architecture').textContent(), /22500–23500/);
-    await audit(page);
-    if (process.env.WORKPLACE_CAPTURE_DIR) {
-      for (const width of [1440, 390]) {
-        await page.setViewportSize({ width, height: 844 });
-        await page.locator('#import-architecture').scrollIntoViewIfNeeded();
-        await page.screenshot({ path: process.env.WORKPLACE_CAPTURE_DIR + '/s2-import-' + width + '.png' });
-      }
-    }
-    await page.locator('#confirm-import').press('Enter');
-    assert.equal(await gap.count(), 1);
-    assert.equal(await divider().count(), 2);
-    assert.match(await page.locator('#gate-table').innerText(), /0 physical meeting chairs/);
-    const preview = await page.locator('#brief-preview').textContent();
-    assert.match(preview, /180\.44 m²/);
-    assert.ok(preview.includes('Imported origin | ' + document.fingerprint));
-    assert.ok(preview.includes('Retained portable reference (not asserted current) | ' + document.fingerprint));
-    const [briefDownload] = await Promise.all([page.waitForEvent('download'), page.locator('#download-brief').tap()]);
-    assert.equal(await readFile(await briefDownload.path(), 'utf8'), preview);
+    await page.locator('#jump-exchange').tap();
+    assert.equal(new URL(page.url()).hash,'#layout-exchange');
+    assert.equal(await page.locator('#layout-exchange').getAttribute('open'),'');
+    await opener.tap();await page.locator('#architecture-internal-width').fill('1001');await stage.tap();
+    // The preview displays two decimal places; retain exact one-millimetre geometry and area checks.
+    assert.match(await page.locator('#architecture-difference').textContent(),/180\.44 m²/);
+    const proposedGap=page.locator('#architecture-plan [data-opening="divider-opening"]');
+    assert.equal(await proposedGap.getAttribute('y1'),'22.5');assert.equal(await proposedGap.getAttribute('y2'),'23.501');
+    const {deriveTopology,baselineTopology}=await import('../../work/workplace-planning/topology.js');
+    const precise=deriveTopology({...baselineTopology,divider:{xMm:23500,opening:{startYMm:22500,widthMm:1001}}});
+    assert.equal(precise.areaAfterPartitionMm2,180440120);
+    await cancel.press('Enter');assert.equal(await gap.getAttribute('y2'),'23.5');
+    assert.equal(await page.locator('#floor-plan [data-desk]').count(),136);
+    assert.match(await page.locator('#gate-table').innerText(),/0 physical meeting chairs/);
+    const preview=await page.locator('#brief-preview').textContent();
+    assert.match(preview,/180\.44 m²/);assert.match(preview,/22500–23500/);
+    await page.getByText('Read decision brief',{exact:true}).tap();assert.equal(await page.locator('#brief-preview').innerText(),preview);
+    assert.equal(await page.locator('input[type=file],a[download],#import-layout,#export-layout,#download-brief').count(),0);
     const comparison = page.locator('#draft-object-changes');
     await comparison.locator('summary').tap();
     for (const width of [320, 390, 768, 1440, 390]) {
@@ -217,7 +187,8 @@ module.exports = async function verifyS2Plan(browser, url, audit, requireGpu = f
     const preserved = await page.evaluate(keys => keys.map(key => sessionStorage.getItem(key)), journalKeys);
     assert.deepEqual(preserved, journalKeys.map(() => 'preserved-by-s2'));
     assert.deepEqual(faults, []);
-    console.log('S2 Plan: editing, internal opening, undo, redo, v3 download and reload passed.');
+    await page.reload();await page.locator('#studio-app').waitFor();assert.equal(await page.locator('#layout').locator('optgroup[label="Unsaved session drafts"] option').count(),0);assert.equal(await gap.count(),0);
+    console.log('S2 Plan: editing, internal opening, undo, redo, preview refusal and fresh reload passed.');
   } finally {
     await context.close();
   }

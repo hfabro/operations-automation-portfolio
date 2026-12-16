@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r11-fleet",
+  "revision": "cf02-runtime-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -260,7 +260,7 @@
       "controls": [
         "Site context anchors",
         "Roles and evidence destinations",
-        "Catalog download"
+        "Reference catalog source boundaries"
       ]
     },
     {
@@ -378,7 +378,7 @@
       ],
       "controls": [
         "Explicit role and preview confirmation",
-        "Canonical command replay, report and scoped checkpoint recovery"
+        "Canonical command replay, read-only confirmed report and explicit scoped reset"
       ]
     },
     {
@@ -413,7 +413,7 @@
       "controls": [
         "Explicit scope and roles",
         "Native purchasing and invoice controls",
-        "Command replay, reconciliation and scoped recovery"
+        "Command replay, reconciliation, read-only report and explicit scoped reset"
       ]
     },
     {
@@ -452,7 +452,7 @@
       "controls": [
         "#workspace, #layout-exchange, #renovation and #export-heading",
         "Four built-in options, demand controls and undoable edits",
-        "Local files and confirmation; lockedContext remains v1"
+        "Built-in alternatives, explicit confirmation; lockedContext remains v1"
       ]
     },
     {
@@ -528,7 +528,7 @@
     },
     {
       "id": "connected-intake",
-      "name": "Saved invoice batch and source inbox",
+      "name": "Temporary invoice batch and source inbox",
       "authority": [
         "tools/bi-prototype/preview/invoice-batch.js",
         "tools/bi-prototype/preview/batch-rules.js",
@@ -556,7 +556,7 @@
         "lakeside-workflow"
       ],
       "controls": [
-        "Local files, source selection, capture, preview and authorized staging",
+        "Built-in source selection, capture, preview and authorized staging",
         "Invoice trail uses the exact saved document"
       ]
     },
@@ -736,7 +736,7 @@
       "dependencies": [],
       "controls": [
         "Simulated QR or exact manual tag; missing does not count as inspected",
-        "Immutable confirmation, hold propagation, independent retain/retire decision and committed evidence export"
+        "Immutable confirmation, hold propagation, independent retain/retire decision and read-only committed evidence"
       ]
     },
     {
@@ -764,7 +764,7 @@
       "dependencies": [],
       "controls": [
         "Exact simulated QR route; direct item or atomic eligible storefront batch; duplicate and threshold validation",
-        "Bounded confirmed transfers, partial fulfillment, consumption and committed evidence export"
+        "Bounded confirmed transfers, partial fulfillment, consumption and read-only committed evidence"
       ]
     },
     {
@@ -792,7 +792,7 @@
       "dependencies": [],
       "controls": [
         "Validated source identity and filter intersections; missing differs from observed zero",
-        "Coincident aggregation, matched context, bounded non-operating reduction and selected evidence export"
+        "Coincident aggregation, matched context, bounded non-operating reduction and read-only applied evidence inspection"
       ]
     },
     {
@@ -820,7 +820,7 @@
       "dependencies": [],
       "controls": [
         "Freshness, missing and zero separation, fault and parked-state eligibility",
-        "Bounded charger occupancy and deadlines, equal requests, explicit pilot guardrail and selected evidence export"
+        "Bounded charger occupancy and deadlines, equal requests, explicit pilot guardrail and read-only applied evidence inspection"
       ]
     },
     {
@@ -983,7 +983,7 @@
         "Capture this session",
         "Responsibility filter",
         "Independent planning reviews",
-        "Evidence pack"
+        "Read-only evidence pack with exact captured source fingerprint"
       ]
     },
     {
@@ -1018,7 +1018,7 @@
       "controls": [
         "Capacity and investment scenario overlays",
         "Separate infrastructure sensitivities",
-        "Read-only shared reference and downloadable decision brief"
+        "Read-only shared reference and selected decision brief inspection"
       ]
     },
     {
@@ -1292,42 +1292,42 @@
     },
     {
       "id": "hall-stock",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-aster-stock-v1",
-      "owner": "enterprise/replenishment/stock.js",
+      "owner": "enterprise/replenishment/stock-case.js",
       "writes": "Confirmed native purchasing, inventory and transfer commands in one stock journal."
     },
     {
       "id": "hall-ladder",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-aster-ladder-v1",
-      "owner": "enterprise/ladder/ladder.js",
-      "writes": "Explicitly confirmed single-case commands and scoped recovery."
+      "owner": "enterprise/ladder/ladder-case.js",
+      "writes": "Explicitly confirmed single-case commands and scoped reset."
     },
     {
       "id": "hall-service",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-aster-hall-service-v1",
       "owner": "tools/bi-prototype/preview/aster-hall-service.js",
       "writes": "Explicitly confirmed CA-01 commands in one case journal."
     },
     {
       "id": "maintenance",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-phase2-machines-v1",
       "owner": "tools/bi-prototype/preview/machine-rules.js",
       "writes": "Native reviewed condition/release or recovery controls."
     },
     {
       "id": "purchasing",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-phase2-connected-v1",
       "owner": "tools/bi-prototype/preview/journey-rules.js",
       "writes": "Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery."
     },
     {
       "id": "work",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-phase2-work-v1",
       "owner": "tools/bi-prototype/preview/work-rules.js",
       "writes": "Native performance, verifier and recovery controls."
@@ -1348,10 +1348,10 @@
     },
     {
       "id": "theme",
-      "type": "localStorage",
-      "key": "portfolio-theme",
+      "type": "memory",
+      "key": null,
       "owner": "scripts/app.js",
-      "writes": "Explicit appearance preference only."
+      "writes": "Temporary document appearance override; fresh entry follows system appearance."
     }
   ],
   "levels": {

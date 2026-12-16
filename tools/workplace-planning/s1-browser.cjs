@@ -12,22 +12,6 @@ const at = page => plan(page).locator('.catalog-object').evaluateAll(nodes => no
   rotation: Number(node.dataset.rotation)
 })));
 
-async function download(page, action) {
-  const [file] = await Promise.all([page.waitForEvent('download'), action.click()]);
-  return readFile(await file.path());
-}
-
-async function showExchange(page) {
-  if (!(await control(page, 'import-layout').isVisible())) await page.locator('#layout-exchange > summary').click();
-}
-
-async function importFile(page, filename, buffer) {
-  await showExchange(page);
-  await control(page, 'import-layout').click();
-  await control(page, 'import-file').setInputFiles({ name: filename, mimeType:'application/json', buffer });
-  await control(page, 'import-review-title').waitFor();
-}
-
 async function add(page, id, x, y, press) {
   await control(page, 'furniture-catalog').selectOption(id);
   await press('add-desk');
@@ -37,7 +21,7 @@ async function add(page, id, x, y, press) {
 }
 
 async function scenario(browser, route, capture, requireGPU, audit) {
-  const context = await browser.newContext({ viewport:{width:1440,height:980}, acceptDownloads:true, reducedMotion:'reduce' });
+  const context = await browser.newContext({ viewport:{width:1440,height:980}, acceptDownloads:false, reducedMotion:'reduce' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -45,11 +29,9 @@ async function scenario(browser, route, capture, requireGPU, audit) {
   await page.goto(route);
   await control(page, 'studio-app').waitFor();
   await control(page, 'layout').selectOption('reconfigure');
-  await showExchange(page);
-  const legacy = await download(page, control(page, 'export-layout'));
-  assert.equal(JSON.parse(legacy).schemaVersion, 'workplace-layout/1');
-  await importFile(page,'desk-v1-source.json',legacy);
-  await press('confirm-import');
+  await press('duplicate-layout');
+  const originalDraft=await control(page,'layout').inputValue();
+  assert.equal(await objects(page).count(),136);
   await add(page,'storage-cabinet',33000,22000,press);
   await add(page,'meeting-table',20000,23000,press);
   await add(page,'meeting-chair',22000,23000,press);
@@ -113,27 +95,12 @@ async function scenario(browser, route, capture, requireGPU, audit) {
   assert.deepEqual(await at(page),copied);
   assert.equal(await plan(page).locator('.selected-desk').count(),2);
 
-  await showExchange(page);
-  const schema = JSON.parse(await download(page,page.getByRole('link',{name:'Download v2 furniture schema'})));
-  assert.equal(schema.properties.schemaVersion.const,'workplace-layout/2');
-  const expanded = await download(page,control(page,'export-layout'));
-  const outgoing = JSON.parse(expanded);
-  assert.equal(outgoing.schemaVersion,'workplace-layout/2');
-  assert.equal(outgoing.lockedContext.catalogRevision,'larkspur-furniture-r1');
-  assert.equal(outgoing.parentFingerprint, JSON.parse(legacy).fingerprint);
-  assert.equal(outgoing.objects.length,141);
-  assert.equal(outgoing.objects.filter(item=>item.catalogId==='generic-desk').length,136);
-  if (webgl) await press('view-plan');
-  await page.reload();
-  await control(page,'studio-app').waitFor();
-  await importFile(page,'furniture-s1.json',expanded);
-  assert.match(await control(page,'import-status').innerText(),/Validated.*furniture-s1/);
-  assert.match(await control(page,'import-lineage').innerText(),/parent unavailable/);
-  assert.equal(await page.locator('#import-after .catalog-object').count(),5);
-  await press('confirm-import');
-  const order = list => list.slice().sort((a,b)=>a.id.localeCompare(b.id));
-  assert.deepEqual(order(await at(page)),order(copied));
-  assert.deepEqual(await download(page,control(page,'export-layout')),expanded);
+  if(webgl)await press('view-plan');
+  assert.equal(await objects(page).count(),141);
+  assert.equal(await plan(page).locator('[data-desk]').count(),136);
+  const order=list=>list.slice().sort((a,b)=>a.id.localeCompare(b.id));
+  await control(page,'layout').selectOption('reconfigure');assert.equal((await at(page)).length,0);
+  await control(page,'layout').selectOption(originalDraft);assert.deepEqual(order(await at(page)),order(copied));
   const restoredScene = await editor.activate(page,requireGPU);
   if (restoredScene) {
     const cabinet = copied.find(item=>item.type==='storage-cabinet');
@@ -154,13 +121,13 @@ async function scenario(browser, route, capture, requireGPU, audit) {
     }
     await press('view-plan');
   }
-  await importFile(page,'desk-v1.json',legacy);
-  await press('confirm-import');
-  assert.equal((await at(page)).length,0);
-  assert.deepEqual(await download(page,control(page,'export-layout')),legacy);
+  await page.reload();await control(page,'studio-app').waitFor();
+  await control(page,'layout').selectOption('reconfigure');assert.equal((await at(page)).length,0);
+  assert.equal(await control(page,'layout').locator('optgroup[label="Unsaved session drafts"] option').count(),0);
+  assert.equal(await page.locator('input[type=file],a[download],#import-layout,#export-layout').count(),0);
   assert.deepEqual(errors,[]);
   await context.close();
-  return {webgl, restoredObjects:141};
+  return {webgl, inSessionObjects:141};
 }
 
 async function mobile(browser, route, capture, audit) {

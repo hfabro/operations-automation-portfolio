@@ -19,7 +19,8 @@
   <script src="journey-rules.js" defer></script>
   <script src="report-model.js" defer></script>
   <script src="aster-hall-service.js" defer></script>
-  <script src="aster-hall-workspace.js" defer></script>
+  <link rel="modulepreload" href="aster-hall-controller.js">
+  <script type="module" src="aster-hall-workspace.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -33,8 +34,8 @@
   <section class="hall-panel hall-guide" aria-labelledby="hall-step-heading">
     <div class="hall-current-step" aria-live="polite" aria-atomic="false">
       <p class="hall-step-meta" id="hall-step-context"></p>
-      <h2 id="hall-step-heading" tabindex="-1">Review the condition</h2>
-      <p id="hall-step-copy"></p>
+      <h2 id="hall-step-heading" tabindex="-1">Monitor or release the reviewed scope</h2>
+      <p id="hall-step-copy">Loading the native condition evidence.</p>
       <dl id="hall-step-evidence" class="hall-evidence" aria-label="Operational evidence for this decision"></dl>
       <p id="hall-step-significance" class="hall-significance"></p>
   <p id="hall-status" class="visually-hidden" role="status" aria-live="polite" tabindex="-1">Loading the CA-01 case.</p>
@@ -43,7 +44,8 @@
       <div class="hall-guide-tools">
         <div id="hall-session-actions" class="hall-actions"></div>
         <nav id="hall-next-links" aria-label="Continue exploring" hidden>
-          <a href="../../../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall</a>
+          <a class="hall-executive-link" href="../../../enterprise/executive/">Review executive evidence</a>
+          <a href="../../../work/industrial-facility/?asset=aster%3Acompressor&amp;layer=air#workbench">Inspect CA-01 in the hall (fresh session on return)</a>
           <a href="../../../enterprise/">Aster Works overview</a>
         </nav>
       </div>

@@ -32,6 +32,8 @@ jobs:
           node --test tools/test-sitemap.mjs
           node --test tools/delivery-engineering/compatibility-gate.test.cjs
           node --test tools/delivery-engineering/validation-checkpoint.test.cjs
+          node --test tools/guided-experience/demo-only-01.test.cjs
+          node --test tools/guided-experience/cf01-workplace.test.cjs tools/guided-experience/cf01-bi-intake.test.cjs
           node --test tools/guided-experience/discovery-provenance.test.mjs tools/guided-experience/legacy-recovery.test.mjs tools/guided-experience/retired-previews.test.mjs
       - name: Verify the Aster enterprise catalog and projections
         run: |
@@ -114,6 +116,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
         run: node tools/test-browser.mjs
+      - name: Verify public transfer guard and route inventory
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: chromium
+        run: node tools/guided-experience/cf01-route-matrix.cjs
       - name: Verify the enterprise journey, accessibility and journal isolation
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright

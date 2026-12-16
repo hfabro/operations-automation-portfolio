@@ -265,7 +265,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   function importDraft(staged) {
     const { document, ancestry } = staged;
     const match = matchingImport(document);
-    if (!match && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Export and discard a draft before importing this revision.');
+    if (!match && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Discard a temporary draft before opening this proposal.');
     const item = match ?? newDraft(document.baseLayoutId, 'Imported · ' + document.proposal.title, document.objects);
     if (document.topology && !match) item.history.present.topology = document.topology;
     item.imported = { document, ancestry };
@@ -549,7 +549,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     get('scene-status').hidden = false;
     get('scene-status').textContent = 'Loading the 3D floor.';
     try {
-      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.3dfirst');
+      const { createOfficeScene } = await import('./scene.bundle.js?v=20261214.cf01');
       if (attempt !== generation) return;
       if (automatic && hasPending()) return leaveScene('Plan retained while the edit is active. Choose 3D when ready.');
       scene = createOfficeScene(get('spatial-canvas'),
@@ -588,7 +588,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
   };
   walkButton.onclick = enterWalk;
   document.addEventListener('click', event => {
-    if (walk && event.target.closest('#undo-layout, #redo-layout, #duplicate-layout, #discard-layout, #example-layout, #import-layout')) {
+    if (walk && event.target.closest('#undo-layout, #redo-layout, #duplicate-layout, #discard-layout, #example-layout')) {
       exitWalk({ focus: false });
     }
   }, true);
@@ -713,7 +713,7 @@ export function createEditor({ onLayout, onZone, getFocus, access }) {
     const source = previous?.history ?? preview.staged.source;
     const history = confirmArchitecture(base, source, demand, preview.staged);
     if (history === source) return { id: layout.id, changed: false };
-    if (!layout.topology && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Export and explicitly discard a draft first.');
+    if (!layout.topology && drafts.size >= maxDrafts) throw new Error('All 12 draft slots are occupied. Explicitly discard a temporary draft first.');
     const target = layout.topology ? previous : newDraft(base.id, 'Reconfigure architecture', source.present.objects,
       source.present.group, previous);
     target.history = history;

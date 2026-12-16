@@ -22,11 +22,11 @@ export function themeMeta(root) {
 
 // Shared CSS cache version. Canonical generators and authored pages consume the same owner.
 export function brandStyleRefs(markup) {
-  return markup.replace(/(href="(?:\.\.\/)*(?:assets\/)?(?:styles|demo-workspace|bright-home)\.css)(?:\?v=[^"]+)?"/g, '$1?v=20261213.ac1"');
+  return markup.replace(/(href="(?:\.\.\/)*(?:assets\/)?(styles|demo-workspace|bright-home)\.css)(?:\?v=[^"]+)?"/g, (_,prefix,family) => prefix + '?v=' + (family === 'bright-home' ? '20261216.cf03' : '20261213.ac1') + '"');
 }
 
 export function demoTheme(root, shellOnly = true) {
-  // An early inline boot reuses the existing preference without adding a request.
+  // An early inline boot applies system appearance without adding a request.
   const script = read(root, 'scripts/theme.js').trim();
   const digest = createHash('sha256').update(script).digest('base64');
   return {

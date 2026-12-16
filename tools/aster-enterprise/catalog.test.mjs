@@ -19,8 +19,10 @@ const samples = require('../bi-prototype/preview/machine-samples.js');
 const coding = require('../bi-prototype/preview/coding-rules.js');
 
 test('Version 1 reference identifiers, source authority, relationships and journals are scoped', () => {
-  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'e4-r11-fleet']);
+  assert.deepEqual([catalog.format, catalog.version, catalog.revision], ['aster-enterprise-catalog', 1, 'cf02-runtime-r1']);
   const { company, sites, entities, families, journals, workflow } = catalog;
+  assert.deepEqual(journals.find(journal=>journal.id==='theme'),{id:'theme',type:'memory',key:null,owner:'scripts/app.js',writes:'Temporary document appearance override; fresh entry follows system appearance.'});
+  assert.ok(journals.every(journal=>journal.type==='memory'),'Catalog declares no browser-persistent journal');
   assert.equal(company.kind, 'fictional-manufacturer');
   assert.equal(company.industry.name, 'Industrial air filtration and dust collection');
   assert.equal(company.industry.products.length, 4);

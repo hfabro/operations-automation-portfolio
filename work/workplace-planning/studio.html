@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
 <link rel="stylesheet" href="studio.css">
 <script src="../../scripts/site-config.js" defer></script><script src="../../scripts/app.js?v=20261203.4" defer></script>
-<script type="module" src="studio.js?v=20261214.3dfirst"></script>
+<script type="module" src="studio.js?v=20261214.cf01"></script>
 </head><body class="hub-page workspace-planning">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
@@ -41,7 +41,7 @@
     <div id="studio-app" hidden>
       <nav class="studio-sections" aria-label="Planning studio sections">
         <a href="#comparison">Compare</a>
-        <a href="#layout-exchange" id="jump-exchange">Layout exchange</a>
+        <a href="#layout-exchange" id="jump-exchange">Demonstration layouts</a>
         <a href="#renovation">Renovation plan</a>
         <a href="#export-heading">Decision brief</a>
       </nav>
@@ -228,28 +228,9 @@
           <details id="draft-object-changes"><summary>Object changes</summary><div id="draft-diff"></div></details>
         </section>
         <details id="layout-exchange" class="plan-surface layout-guide">
-          <summary>Portable layout exchange</summary>
-          <p>Work with fictional Larkspur layouts only. Download your committed layout to restore it after reload. The studio reads files locally.</p>
-          <div class="layout-actions">
-            <button id="export-layout" class="plan-primary" type="button">Export layout JSON</button>
-            <button id="import-layout" class="plan-secondary" type="button" aria-haspopup="dialog">Import alternative</button>
-            <a class="plan-secondary" href="layout-schema.json" download>Download JSON schema</a>
-            <a class="plan-secondary" href="layout-schema-v2.json" download>Download v2 furniture schema</a>
-            <a class="plan-secondary" href="layout-schema-v3.json" download>Download v3 architectural schema</a>
-            <a class="plan-secondary" href="layout-example-v3.json" download>Download architectural example</a>
-            <a class="plan-secondary" href="layout-example.json" download>Download six-desk example</a>
-          </div>
-          <p id="exchange-format" class="layout-note"></p>
+          <summary>Demonstration layouts</summary>
+          <p>Compare the built-in fictional layouts or create the six-desk example below. Changes stay in this demonstration and reset when you reload. Review geometry, capacity, feasibility and costs directly on screen.</p>
           <p id="exchange-revision" class="layout-note" hidden></p>
-          <details id="assistant-guide">
-            <summary>Instructions for ChatGPT or Copilot</summary>
-            <div class="plan-field">
-              <label for="assistant-instructions">Assistant instructions</label>
-              <textarea id="assistant-instructions" rows="7" readonly></textarea>
-            </div>
-            <button id="copy-assistant-instructions" class="plan-secondary" type="button">Copy assistant instructions</button>
-          </details>
-          <p id="exchange-status" class="layout-note" role="status" aria-atomic="true"></p>
         </details>
       <dialog id="architecture-dialog" aria-labelledby="architecture-title">
         <div class="exchange-dialog-body">
@@ -289,39 +270,6 @@
         </div>
       </dialog>
 
-      <dialog id="import-dialog" aria-labelledby="import-title">
-          <header class="exchange-dialog-header"><h3 id="import-title">Import a Larkspur alternative</h3></header>
-          <div class="exchange-dialog-body">
-            <p id="import-help">Choose a fictional layout JSON file, up to 256 KiB. Review it before creating a session draft.</p>
-            <div class="plan-field">
-              <label for="import-file" id="import-file-label">Layout JSON file</label>
-              <input type="file" id="import-file" accept=".json,application/json" aria-describedby="import-help">
-            </div>
-            <p id="import-status" role="status" aria-atomic="true"></p>
-            <section id="import-review" aria-labelledby="import-review-title" hidden>
-              <h4 id="import-review-title" tabindex="-1"></h4>
-              <p id="import-lineage"></p>
-              <p id="import-notes" hidden></p>
-              <div id="import-architecture" class="architecture-report" hidden></div>
-              <div id="import-metrics"></div>
-              <p id="import-cost"></p>
-              <div id="import-assumptions"></div>
-              <label class="layout-check" id="import-planning-choice"><input type="checkbox" id="import-planning"> Apply the file’s demand assumptions when confirming</label>
-              <details><summary id="import-changes-summary">Workstation changes</summary><div id="import-diff"></div></details>
-              <details><summary>Feasibility gate changes</summary><div id="import-gates"></div></details>
-              <details id="import-plan-compare"><summary>Compare the floor plans</summary>
-                <div class="exchange-plans">
-                  <figure class="plan-figure"><svg id="import-before" aria-hidden="true"></svg><figcaption id="import-before-caption"></figcaption></figure>
-                  <figure class="plan-figure"><svg id="import-after" aria-hidden="true"></svg><figcaption id="import-after-caption"></figcaption></figure>
-                </div>
-              </details>
-            </section>
-          </div>
-          <div class="exchange-dialog-actions layout-actions">
-            <button id="confirm-import" class="plan-primary" type="button" disabled>Confirm as draft</button>
-            <button id="cancel-import" class="plan-secondary" type="button">Cancel import</button>
-          </div>
-        </dialog>
         <details class="plan-surface layout-guide">
           <summary>Try six additional shared desks</summary>
           <p>Create a Reconfigure draft with six workstations placed in Project studio. With the default demand inputs, compare shared supply and the planning shortfall. Undo returns the draft to its starting geometry.</p>
@@ -401,7 +349,6 @@
               </div>
               <div class="layout-actions">
                 <button class="plan-secondary" type="button" id="renovation-open-layout">Open proposal as a layout draft</button>
-                <button class="plan-primary" type="button" id="renovation-download">Download renovation evidence</button>
               </div>
             </div>
           </div>
@@ -412,10 +359,8 @@
           <div class="plan-evidence-grid">
             <section class="plan-surface" aria-labelledby="milestone-heading"><h3 id="milestone-heading">Milestones and evidence</h3><div id="milestones"></div></section>
             <section class="plan-surface plan-export" aria-labelledby="export-heading"><h3 id="export-heading">Executive decision brief</h3>
-              <p>Export the current scenario, cost comparison, evidence boundaries and outstanding conditions as a readable text file.</p>
-              <button type="button" class="plan-primary" id="download-brief">Download decision brief</button>
-              <p id="export-status" role="status"></p>
-              <details><summary>Preview decision brief</summary><pre id="brief-preview"></pre></details>
+              <p>Review the current scenario, cost comparison, evidence boundaries and outstanding conditions on screen.</p>
+              <details><summary>Read decision brief</summary><pre id="brief-preview"></pre></details>
             </section>
           </div>
         </section>
