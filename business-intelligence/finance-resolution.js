@@ -1,2 +1,2 @@
-import {mountFinance} from './finance-resolution-controller.js';
-mountFinance(document.getElementById('main'),{native:globalThis,storage:{getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value)},confirmChange:message=>window.confirm(message),entrySearch:location.search,openRequest:id=>{location.href='connected-journey.html?request='+encodeURIComponent(id);}});
+// Generated compatibility entry; factory bootstrap owns the temporary session.
+import '../scripts/factory-bootstrap.js';

@@ -1,2 +1,2 @@
-import {mountManagement} from './management-overview-controller.js';
-mountManagement(document.getElementById('main'),{native:globalThis,read:key=>sessionStorage.getItem(key),entrySearch:location.search,observeDirect:true});
+// Generated compatibility entry; factory bootstrap owns the temporary session.
+import '../scripts/factory-bootstrap.js';
