@@ -104,6 +104,16 @@ async function checkTheme(page, route, color) {
   if (await page.locator('script[src*="factory-bootstrap.js"],script[src*="factory-bootstrap"]').count() || await page.locator('.factory-session-notice').count()) {
     await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
   }
+  // The host can mark its view ready before the next style/layout paint.
+  // Observe the immediate snapshot, then cross two real rendering frames,
+  // without waiting for any of the token values under test.
+  const frames=await page.evaluate(async()=>{
+    const sample=()=>({canvas:getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),sheets:[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>l.media!=='not all').map(l=>({href:l.href,loaded:!!l.sheet})),ready:document.readyState});
+    const before=sample();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const after=sample();return {before,after};
+  });
+  if(!frames.before.canvas||frames.before.canvas!==frames.after.canvas)console.log('D5A_THEME_FRAME_TRACE '+JSON.stringify({route,...frames}));
   const result = await page.evaluate(keys => ({
     alloy:Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim().toLowerCase()])),
     color: getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),

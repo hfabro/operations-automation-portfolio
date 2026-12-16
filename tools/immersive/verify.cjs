@@ -141,8 +141,30 @@ async function checkViews(browser,name,width) {
       ['#outage-choice','#impact-result','#plant-viewport'].map(id=>page.locator(id).boundingBox())
     );
     assert.ok(selector.y<result.y && result.y<map.y && map.y-selector.y<130);
-    await page.keyboard.press('Tab');
-    assert.equal(await page.locator('#asset-search').evaluate(node=>node===document.activeElement),true);
+    // Material sequence is part of the native keyboard order, not a shortcut.
+    const order=['aster:stores','aster:laser','aster:seam-weld','aster:assembly-bench','aster:thermal-test'];
+    const material=id=>page.locator('button[data-flow-asset="'+id+'"]');
+    const focusTrace=[];
+    const step=async(key,locator,id)=>{
+      await page.keyboard.press(key);
+      const observed=await locator.evaluate(node=>{
+        const style=getComputedStyle(node),r=node.getBoundingClientRect();
+        return {active:node===document.activeElement,visible:node.matches(':focus-visible'),outline:style.outlineStyle,outlineWidth:parseFloat(style.outlineWidth),inViewport:r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};
+      });
+      assert.ok(observed.active&&observed.visible&&observed.outline!=='none'&&observed.outlineWidth>=2&&observed.inViewport,JSON.stringify({key,id,observed}));
+      focusTrace.push({key,id,...observed});
+    };
+    const selected=await page.locator('#asset-choice').inputValue();
+    const forward=async()=>{for(const id of order)await step('Tab',material(id),id);await step('Tab',page.locator('#asset-search'),'asset-search');};
+    await forward();
+    for(const id of [...order].reverse())await step('Shift+Tab',material(id),id);
+    await step('Shift+Tab',scenario,'outage-choice');
+    await forward();
+    assert.equal(await page.locator('#asset-choice').inputValue(),selected);
+    assert.equal(await scenario.inputValue(),'test-cooling');
+    assert.match(await page.locator('#impact-result').textContent(),/16 of 50 kWth/);
+    assert.equal(requests.filter(url=>new URL(url).pathname.endsWith('/scene.bundle.js')).length,0);
+    console.log('D5A_IMMERSIVE_FOCUS_PASS '+JSON.stringify({engine:name,width,steps:focusTrace,sceneRequests:0}));
   }
   await page.locator('#show-crossing').press('Enter');
   assert.equal(await mode(page,'angled').getAttribute('aria-pressed'),'true');
