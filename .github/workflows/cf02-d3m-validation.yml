@@ -59,7 +59,8 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: node -e "const fs=require('node:fs'),path=process.env.PLAYWRIGHT_MODULE,p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p[process.env.BROWSER_ENGINE].executablePath();if(!fs.existsSync(executable))throw Error('Pinned image browser missing: '+executable);console.log('Pinned browser ready: '+executable);"
+        run: |
+          node -e "const fs=require('node:fs'),path=process.env.PLAYWRIGHT_MODULE,p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p[process.env.BROWSER_ENGINE].executablePath();if(!fs.existsSync(executable))throw Error('Pinned image browser missing: '+executable);console.log('Pinned browser ready: '+executable);"
       - name: Verify professional positioning and direct audience paths including fresh repeats
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
