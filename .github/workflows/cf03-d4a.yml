@@ -1,0 +1,69 @@
+name: CF03 D4a reset and contrast closure
+on:
+  push:
+    branches: [qa/cf03-d4a-final-focused]
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      CF03_SOURCE: 98e6700337eb504ce003627693d0af8b497ff055
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 98e6700337eb504ce003627693d0af8b497ff055
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact committed projections and scope
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 98e6700337eb504ce003627693d0af8b497ff055
+          test "$(git rev-parse 'HEAD^{tree}')" = cdc6f87b16336a4e61d53c6522135cb9c2ad67c7
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git diff --name-only 4326951d43e9787c48dcb00c23c8e57b06f915f3 HEAD | sort | paste -sd, -)" = business-intelligence/aster-hall-controller.js,scripts/factory-session.css,tools/bi-public-manifest.json,tools/guided-experience/cf03-consequence-browser.cjs,tools/guided-experience/cf03-d4a-modal-browser.cjs
+          git diff --check 4326951d43e9787c48dcb00c23c8e57b06f915f3 HEAD
+          test "$(git hash-object business-intelligence/aster-hall-controller.js)" = 806ca51633959339ca5ab808870aa0b06a619f3d
+          test "$(git hash-object tools/bi-public-manifest.json)" = 5e67eeeefd30b30aee3b91f70aad4446f1f1c78a
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/validate-site.mjs
+          node --check tools/guided-experience/cf03-d4a-modal-browser.cjs
+          node --check tools/guided-experience/cf03-consequence-browser.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify deterministic guard, native reset, reopen and teardown
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/cf03-d4a-modal-browser.cjs
+      - name: Verify complete real consequence and forced colors matrix
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf03-consequence-browser.cjs
+      - name: Verify continuous width and both native outcomes
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/cf03-width-browser.cjs
+      - name: Retain compact reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf03-d4a-closure-${{ matrix.engine }}
+          path: tmp/cf03-journey/${{ matrix.engine }}/report.json
+          retention-days: 14
+          if-no-files-found: warn
