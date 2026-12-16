@@ -100,6 +100,24 @@ function drawDictionary() {
   if(get('dictionary-panel').open) render('definitions',metricCards(definitions,metrics,get('metric-source').value));
 }
 
+function drawCA01() {
+  const source=sources.ca01, ca=pack.ca01;
+  const values=get('exec-ca01-values');
+  values.replaceChildren();
+  const row=(label,value)=>{const wrapper=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;wrapper.append(dt,dd);values.append(wrapper);};
+  put('exec-ca01-basis',(pack.mode==='guided'?'Guided fictional replay':'Captured session evidence')+' · '+(source.status==='available'?'Validated native source · Revision '+source.revision:'Source '+source.status));
+  if(!ca){
+    row('Simulated paid','Unavailable');
+    row('Latest independently verified','Unavailable');
+    put('exec-ca01-next','No validated CA-01 checkpoint in this capture. Open the native case or explicitly refresh the capture after a confirmed decision.');
+    return;
+  }
+  row('Simulated paid',usd(ca.financial.paid));
+  row('Latest independently verified',ca.verification?'Yes':'No');
+  row('Invoice status',ca.document?.status||'None');
+  put('exec-ca01-next',ca.verification?'Independent verification recorded for the latest work version. The scoped evidence does not establish causation or savings.':ca.document?.status==='Held'?'Invoice held. Review the native receiving and invoice-match evidence.':ca.work.length?'Work is not independently verified. Review the current native work disposition.':'Review the condition disposition and native next action. No work verification is recorded.');
+}
+
 function draw() {
   sources=Object.fromEntries([...pack.sources,...pack.evidence].map(row=>[row.id,row]));
   definitions=dictionary(G.BusinessReport.measures,Object.values(sources));
@@ -108,6 +126,7 @@ function draw() {
   put('coverage',pack.sources.filter(row=>row.status==='available').length+' / '+pack.sources.length+' journal sources admitted');
   put('capture-time',pack.capturedAt?'Captured '+pack.capturedAt+' · Source dates are listed separately.':'Fictional records replayed from native scenarios.');
   get('capture').textContent=pack.mode==='current'?'Refresh session capture':'Capture this session';
+  drawCA01();
   drawQueue();
   render('sources',Object.values(sources).map(row=>'<li><strong>'+link(row.url,row.label)+'</strong><span>'+
     esc(sourceMode[row.mode]+' · '+row.status)+' · '+esc(row.site??'Physical site unassigned')+'</span><small>'+

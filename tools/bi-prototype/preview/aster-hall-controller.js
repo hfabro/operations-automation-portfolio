@@ -436,7 +436,7 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
   }
   on(get('hall-cancel'), 'click', () => { dialog.close(); cancelPending(); });
   on(dialog, 'cancel', () => { cancelPending(); });
-  on(dialog, 'close', () => { if (pending && !confirming) cancelPending(); });
+  on(dialog, 'close', () => { if (!dialog.open && pending && !confirming) cancelPending(); });
   on(get('hall-confirm'), 'click', () => {
     if (!dialog.open || !pending || confirming) return;
     confirming = true; get('hall-confirm').disabled = true;

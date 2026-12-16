@@ -100,3 +100,39 @@
  .hall-evidence-wide { grid-column: 1 / -1; }
 }
 #hall-status:not(.visually-hidden) { padding: .75rem; border: 1px solid var(--brand-accent); }
+
+/* CF03: maintain a compact native decision, without moving evidence below confirmation. */
+.hall-guide{padding:0;border:0;background:transparent}
+.hall-current-step{border:1px solid var(--brand-accent);padding:clamp(.7rem,2vw,1.3rem)}
+.hall-intro{padding-block:.6rem .25rem}
+.hall-intro h1{font-size:clamp(1.8rem,4.6vw,3.4rem);margin-block:.15em}
+.hall-intro .eyebrow{margin-block:.2rem}
+.hall-actions-choice button[data-action="release"]{color:var(--brand-ink);border-color:var(--brand-accent);border-width:2px}
+.hall-actions-choice button[data-action="monitor"]{border-width:2px}
+.hall-current-step #hall-step-context:empty{min-block-size:1lh}
+.hall-current-step #hall-step-actions:empty{min-block-size:44px}
+.hall-current-step #hall-step-significance:empty{min-block-size:2lh}
+#hall-step-evidence:empty{min-block-size:6rem}
+.hall-progress:empty{min-block-size:4rem}
+.hall-executive-link{display:inline-flex;min-height:44px;align-items:center;font-weight:750;color:var(--brand-accent)}
+@media(max-width:48rem){
+ .hall-service{padding-inline:.75rem}
+ .hall-current-step{padding:.65rem}
+ .hall-step-meta{margin-bottom:.2rem}
+ .hall-current-step h2{margin-bottom:.35rem;font-size:1.4rem}
+ .hall-current-step>p{line-height:1.35}
+ .hall-evidence{gap:.3rem;margin-block:.35rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hall-evidence>div{padding:.35rem .45rem}
+ .hall-evidence dt{font-size:.75rem}
+ .hall-current-step .hall-significance{padding:.35rem .45rem}
+ .hall-actions{margin-block:.5rem}
+ .hall-actions-choice button{padding-inline:.45rem}
+ #hall-step-evidence[data-stage="condition"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hall-step-evidence:empty{min-block-size:8rem}
+ .hall-progress:empty{min-block-size:5rem}
+}
+@media(max-width:22.5rem){
+ .hall-intro h1{font-size:1.65rem}
+ .hall-current-step h2{font-size:1.3rem}
+}
+@media(forced-colors:active){.hall-actions-choice button[data-action]{border-color:ButtonText}}
