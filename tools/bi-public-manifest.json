@@ -254,8 +254,8 @@
     {
       "source": "tools/bi-prototype/preview/connected-journey.html",
       "output": "business-intelligence/connected-journey.html",
-      "sourceSha256": "9f27d29300722ded1aee1e142e05fdc278c4ec62f99553c8c839de614acb58f1",
-      "sha256": "8122099555e76e7db13e1b2f5fe78b32c6dbb6461fa4dd55fd19556c65155a30"
+      "sourceSha256": "13a79bcc91978b4bb0336ccf4d36988389902c51a478836fa14484db14a3f67a",
+      "sha256": "51b50963eb101a48e6c3ed9f34c39c8420012b33d27a70c271e69421f4130b4e"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.js",
@@ -392,8 +392,8 @@
     {
       "source": "tools/bi-prototype/preview/finance-resolution.html",
       "output": "business-intelligence/finance-resolution.html",
-      "sourceSha256": "c814fe38fde883facabdf4a22f5c044aca728cb1eddc43f4a3b91c596170421d",
-      "sha256": "8d0ad4d56fab7445170b729ce72a244a57322267cd018ed8ef255dc260bc18f5"
+      "sourceSha256": "68e2c73a0cbdb1b78ef316f782f1ccaae20c5f81bc87ee9ebd111932ebe0a2d2",
+      "sha256": "440d3e77aa7e3e910c9d6a78ad50edc9d8842004f81e02a7325119d1ec7debeb"
     },
     {
       "source": "tools/bi-prototype/preview/finance-resolution.js",
@@ -446,8 +446,8 @@
     {
       "source": "tools/bi-prototype/preview/showcase.html",
       "output": "business-intelligence/index.html",
-      "sourceSha256": "5170937b3a80d3eab21561f9d87c53e5a427d7fbdf799b9480941c32646d1f9c",
-      "sha256": "8992ae3ebf08f391d0bd24fc1bdc86cbaab984d6d90a4a5a93395beae2c21ee9"
+      "sourceSha256": "6eaf542f365ae1e734f184208bf8acec5dfc61dda8277eea0e6d92b4fe14f5ec",
+      "sha256": "e097e7c78958d394460277e9170980f4055026d5a2ad156174b33fdcea4feeea"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-batch-controller.js",
@@ -464,8 +464,8 @@
     {
       "source": "tools/bi-prototype/preview/invoice-batch.html",
       "output": "business-intelligence/invoice-batch.html",
-      "sourceSha256": "2ae4a69fea97ff07681600f34c64fd4aacf3c4afb37df04bcc6862d33228a52e",
-      "sha256": "c31b9461bca0e1be3315f041e01abe72f096b78cd7ddd62d4225d607fac04d5b"
+      "sourceSha256": "f72602d50b291400d7ad74c13aba73d79ae39e102aa11b967111eda0d3038e96",
+      "sha256": "c5736d121397f2a37a41a2bca005a658f4b495a47a4952d2ab904b6419a645fc"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-batch.js",
@@ -542,8 +542,8 @@
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.html",
       "output": "business-intelligence/machine-intelligence.html",
-      "sourceSha256": "9e9611c07d7f37e7594d71b3b3179c46fcada9b630176970cc95fd3aeddfd53d",
-      "sha256": "d96f594ac0ba9ed8b50311f481d199fd4d1643420c06bd4db80b3caa533ab29b"
+      "sourceSha256": "7b841251dafc2f0a2d7394f2717d0cd12336888df2a28ce88a60d797721e388c",
+      "sha256": "8ce7a05851ca4252ce69711b41870e8eb7982851f54463ebe4aadf091ff7f001"
     },
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.js",

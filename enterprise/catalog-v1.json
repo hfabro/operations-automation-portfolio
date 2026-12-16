@@ -528,7 +528,7 @@
     },
     {
       "id": "connected-intake",
-      "name": "Saved invoice batch and source inbox",
+      "name": "Temporary invoice batch and source inbox",
       "authority": [
         "tools/bi-prototype/preview/invoice-batch.js",
         "tools/bi-prototype/preview/batch-rules.js",
