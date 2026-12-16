@@ -1,4 +1,4 @@
-name: CF02-ZERO D3i.3 public audit and affected theme contracts
+name: CF02-ZERO D3i.3a catalog contract correction and public audit
 on:
   push:
     branches: [qa/cf02-zero-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 623d549e42350896e04b3dd5f1dad6e9a880927f
+          ref: 0bf969ff38e4ba943b075a8badeeeb2b1990060e
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact committed candidate and generator parity
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 623d549e42350896e04b3dd5f1dad6e9a880927f
-          test "$(git rev-parse 'HEAD^{tree}')" = f6fb74e0a9f7722d0e303c30865bd0ba82f2fab2
+          test "$(git rev-parse HEAD)" = 0bf969ff38e4ba943b075a8badeeeb2b1990060e
+          test "$(git rev-parse 'HEAD^{tree}')" = 8848ea5bc6d5878e0027e76ec58a311a107c66f9
           git diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
           node tools/design-system/brand.mjs --check
           node tools/build-system-pages.mjs --check
@@ -49,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 623d549e42350896e04b3dd5f1dad6e9a880927f
+          ref: 0bf969ff38e4ba943b075a8badeeeb2b1990060e
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
@@ -57,8 +57,8 @@ jobs:
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 623d549e42350896e04b3dd5f1dad6e9a880927f
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = f6fb74e0a9f7722d0e303c30865bd0ba82f2fab2
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 0bf969ff38e4ba943b075a8badeeeb2b1990060e
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 8848ea5bc6d5878e0027e76ec58a311a107c66f9
       - name: Prepare pinned browser harness
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Run focused audit or theme contracts
