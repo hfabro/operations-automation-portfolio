@@ -21,7 +21,7 @@ export async function openManagementFixture(page,url,{initial={},writable=false,
  const {mountFinance}=await import('../business-intelligence/finance-resolution-controller.js');
  const read=k=>{if(k===key&&window.blockPurchasingRead)throw Error('Purchasing read denied');return values.get(k)??null;};
  window.sessionWrites=[];
- const storage=Object.freeze({getItem:read,setItem(k){window.sessionWrites.push(k);if(!writable||k!==key)throw Error('Unexpected management journal write');values.set(k,v);},removeItem(k){window.sessionWrites.push(k);throw Error('Unexpected management journal removal');}});
+ const storage=Object.freeze({getItem:read,setItem(k,v){window.sessionWrites.push(k);if(!writable||k!==key)throw Error('Unexpected management journal write');values.set(k,v);},removeItem(k){window.sessionWrites.push(k);throw Error('Unexpected management journal removal');}});
  const styles=new Map([...document.querySelectorAll('link[rel=stylesheet]')].map(el=>[el.href,el]));
  async function loadStyles(view){const needed=new Set(view.styles.map(ref=>new URL(ref,project).href));for(const href of needed){if(styles.has(href))continue;const el=document.createElement('link');el.rel='stylesheet';el.href=href;await new Promise((yes,no)=>{el.onload=yes;el.onerror=no;document.head.append(el);});styles.set(href,el);}for(const [href,el]of styles)el.media=needed.has(href)?'all':'not all';}
  const originalConfirm=window.confirm.bind(window);
