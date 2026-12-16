@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="../../styles.css?v=20261213.ac1">
 <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/showcase.css?v=20261203.4">
-<link rel="stylesheet" href="plant.css?v=20261203.4">
+<link rel="stylesheet" href="plant.css?v=20261216.cf03">
 <script src="../../scripts/site-config.js" defer></script>
 <script src="../../scripts/app.js?v=20261203.4" defer></script>
-<script type="module" src="plant.js?v=20261215.ed01b"></script>
+<script type="module" src="plant.js?v=20261216.cf03"></script>
 </head><body class="hub-page showcase-page showcase-route plant-page">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
@@ -45,7 +45,7 @@
       <div class="plant-card"><h2>Facility and cooling dependencies</h2>
       <p>The west utility plant serves fabrication and qualification to the east. At Crossing A, the independent tray is at 4.10 m and the laser cooling route at 2.80 m.</p>
       <ul><li>Laser cutting and seam welding depend on the fabrication branch (21 and 13 kWth).</li><li>The thermal-cycle bench depends on the qualification branch (16 kWth).</li><li>All available, fabrication unavailable, qualification unavailable and central or source unavailable affect 0, 34, 16 and 50 kWth respectively.</li><li>The separate air model connects 42 Nm³/h. Electrical connected nameplate power is 103 kW.</li></ul>
-      <p><a href="../facility-utility-tracing/#workbench">Read the original cooling case</a> · <a href="../../demos/building-operations/">Explore the separate Building Operations concept</a></p></div>
+      <p><a href="../../business-intelligence/aster-hall-service.html">Review the CA-01 service case</a> · <a href="../facility-utility-tracing/#workbench">Read the original cooling case</a> · <a href="../../demos/building-operations/">Explore the separate Building Operations concept</a></p></div>
     </noscript>
     <div class="plant-startup-frame">
     <div id="plant-app" inert>
@@ -58,6 +58,10 @@
         </div>
       </div>
 
+      <div class="plant-journey-entry">
+        <button id="plant-case-choice" class="plant-case-choice" type="button">Inspect CA-01 condition</button>
+        <p>Explore the compressor, then choose whether to monitor or release its fictional service scope.</p>
+      </div>
       <div class="plant-grid">
         <div class="plant-survey">
           <div class="plant-toolbar">
@@ -80,6 +84,17 @@
             <svg id="plant-plan" viewBox="0 0 640 372" role="img" aria-label="Facility plan. The asset selector and dependency table provide the same locations and utility information."><g></g></svg>
             <div id="plant-scene" hidden></div>
             <span class="plant-orient" aria-hidden="true">N ↑</span>
+          </div>
+          <div class="plant-material-path" aria-labelledby="material-path-title">
+            <h3 id="material-path-title">Illustrative material sequence</h3>
+            <p>Select existing equipment to inspect its location and utility dependencies. This is not a throughput simulation.</p>
+            <div class="plant-flow-select" role="group" aria-label="Material sequence equipment">
+              <button type="button" data-flow-asset="aster:stores">ST-01 · Stage</button>
+              <button type="button" data-flow-asset="aster:laser">LC-01 · Cut</button>
+              <button type="button" data-flow-asset="aster:seam-weld">SW-01 · Weld</button>
+              <button type="button" data-flow-asset="aster:assembly-bench">AS-01 · Assemble</button>
+              <button type="button" data-flow-asset="aster:thermal-test">QT-01 · Qualify</button>
+            </div>
           </div>
           <div id="camera-tools" class="plant-camera" role="group" aria-label="3D camera" hidden>
             <button type="button" data-camera="left" aria-label="Orbit left">↶</button>
