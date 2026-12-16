@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 2835fcb5e5a2c9b92b5436b8b2c620c899b6e96c
+          ref: 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source and test-only scope
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 2835fcb5e5a2c9b92b5436b8b2c620c899b6e96c
+          test "$(git rev-parse HEAD)" = 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
           git rev-parse 'HEAD^{tree}'
           test "$(git diff --name-only d3f140e94a0ecdbdcbdec289660f7ce9248e793e HEAD)" = tools/aster-enterprise/browser.mjs
           git diff --check d3f140e94a0ecdbdcbdec289660f7ce9248e793e HEAD
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 2835fcb5e5a2c9b92b5436b8b2c620c899b6e96c
+          ref: 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
           fetch-depth: 1
           persist-credentials: false
       - name: Verify exact source and install pinned auditors
@@ -47,7 +47,7 @@ jobs:
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 2835fcb5e5a2c9b92b5436b8b2c620c899b6e96c
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
           git -c safe.directory="$root" rev-parse 'HEAD^{tree}'
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Run complete enterprise Chromium regression
