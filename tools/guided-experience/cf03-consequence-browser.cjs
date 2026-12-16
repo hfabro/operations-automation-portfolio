@@ -44,6 +44,11 @@ async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evalu
     const style=await b.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,outline:s.outlineStyle,outlineColor:s.outlineColor,outlineWidth:s.outlineWidth,forced:s.forcedColorAdjust};});
     assert.equal(style.forced,'none');assert.notEqual(style.color,style.background);assert.notEqual(style.outline,'none');assert.ok(parseFloat(style.outlineWidth)>=2);
     console.log('CF03_FORCED_CONTROL '+JSON.stringify({engine,width,theme,id,...style}));
+    await b.hover();await audit(page);
+    const hover=await b.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor};});
+    assert.notEqual(hover.color,hover.background);
+    console.log('CF03_FORCED_HOVER '+JSON.stringify({engine,width,theme,id,...hover}));
+    await page.mouse.move(0,0);
    }
    await audit(page);
   }

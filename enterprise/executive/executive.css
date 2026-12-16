@@ -80,18 +80,20 @@
 @media(forced-colors:active){.exec-case-focus{border-block-start-color:CanvasText}}
 
 /* CF03: pair native system colors for capture actions in forced-color mode.
-   Keep user-selected contrast palette, visible focus and disabled state. */
+   Use the Canvas pair because WebKit can resolve ButtonFace and ButtonText
+   to insufficient contrast in a dark forced palette. Keep system colors,
+   visible focus and disabled state. */
 @media(forced-colors:active){
  #main .exec-actions :is(#capture,#guided){
-  forced-color-adjust:none;color:ButtonText;background:ButtonFace;border:2px solid ButtonText;
+  forced-color-adjust:none;color:CanvasText;background:Canvas;border:2px solid CanvasText;
  }
  #main .exec-actions :is(#capture,#guided):enabled:hover{
-  color:HighlightText;background:Highlight;border-color:Highlight;
+  color:Canvas;background:CanvasText;border-color:CanvasText;
  }
  #main .exec-actions :is(#capture,#guided):focus-visible{
-  outline:3px solid Highlight;outline-offset:3px;
+  outline:3px solid CanvasText;outline-offset:3px;
  }
  #main .exec-actions :is(#capture,#guided):disabled{
-  color:GrayText;background:ButtonFace;border-color:GrayText;
+  color:GrayText;background:Canvas;border-color:GrayText;
  }
 }
