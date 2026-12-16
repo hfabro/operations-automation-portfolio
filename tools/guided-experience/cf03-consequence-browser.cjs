@@ -1,0 +1,37 @@
+'use strict';
+// Native public routes, no injected journals or application-side test hooks.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process'),{once}=require('node:events'),{randomInt}=require('node:crypto');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium',root=path.resolve(__dirname,'../..'),port=randomInt(8200,8400),base='http://127.0.0.1:'+port+'/operations-automation-portfolio/';
+const {exercise}=require('./cf02-memory.test.cjs');
+const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});
+let browser;
+const ready=(page,id)=>page.waitForFunction(id=>history.state?.factoryRoute===id&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),id);
+const execReady=(page,mode)=>page.waitForFunction(mode=>document.querySelector('#mode-label')?.textContent===mode&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'),mode);
+const rows=page=>page.locator('#exec-ca01-values').evaluate(el=>Object.fromEntries([...el.children].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent])));
+async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))),[]);}
+(async()=>{try{
+ await once(server.stdout,'data');browser=await pw[engine].launch();const oracle=await exercise();
+ for(const [width,theme,mode,outcome] of [[320,'dark','keyboard','monitor'],[390,'light','touch','release'],[720,'light','keyboard','monitor'],[768,'dark','keyboard','release'],[1440,'light','keyboard','release'],[390,'dark','forced','monitor']]){
+  const page=await browser.newPage({viewport:{width,height:width<=390?844:900},colorScheme:theme,reducedMotion:mode==='forced'?'no-preference':'reduce',forcedColors:mode==='forced'?'active':'none',hasTouch:mode==='touch',acceptDownloads:false});const errors=[],transfers=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('download',()=>transfers.push('download'));page.on('filechooser',()=>transfers.push('filechooser'));page.on('request',r=>requests.push(r.url()));
+  const $=s=>page.locator(s),activate=async l=>mode==='touch'?l.tap():l.press('Enter'),fit=async()=>{await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'settled document overflow');};
+  await page.goto(base+'enterprise/');await ready(page,'overview');await fit();
+  const entry=$('.enterprise-opening-actions a').first();assert.match(await entry.innerText(),/CA-01/);assert.equal(await entry.evaluate(e=>e.href),base+'business-intelligence/aster-hall-service.html');
+  const first=await entry.boundingBox();assert.ok(first&&first.y>=0&&first.y+first.height<=(width<=390?844:900),'first Hall action in opening viewport');
+  await activate($('.enterprise-opening-actions a').nth(1));await ready(page,'executive');await execReady(page,'Guided evidence');assert.match(await $('#exec-ca01-basis').innerText(),/^Guided fictional replay/);await fit();
+  await activate($('#capture'));await execReady(page,'Captured session evidence');assert.match(await $('#exec-ca01-basis').innerText(),/Source absent/);assert.deepEqual(await rows(page),{'Simulated paid':'Unavailable','Latest independently verified':'Unavailable'});assert.match(await $('.exec-capture-boundary').innerText(),/Native records may change after capture; refresh/);
+  await activate(page.getByRole('link',{name:'Inspect native CA-01 evidence',exact:true}));await ready(page,'hall');await fit();
+  assert.match(await $('#hall-step-heading').innerText(),/Monitor or release/);assert.equal(await $('#hall-next-links').isVisible(),false);
+  const firstAction=outcome==='monitor'?'monitor':'release';await activate($('[data-action="'+firstAction+'"]'));await page.getByRole('dialog').waitFor();await activate($('#hall-cancel'));await page.getByRole('dialog').waitFor({state:'hidden'});assert.equal(await $('[data-action="'+firstAction+'"]').count(),1);
+  const decide=async action=>{await activate($('[data-action="'+action+'"]'));await page.getByRole('dialog').waitFor();await activate($('#hall-confirm'));await page.getByRole('dialog').waitFor({state:'hidden'});};
+  if(outcome==='monitor')await decide('monitor');else for(const step of oracle.release)await decide(step.action);
+  await fit();await audit(page);
+  await activate(page.getByRole('link',{name:'Review executive evidence',exact:true}));await ready(page,'executive');await execReady(page,'Guided evidence');
+  await activate($('#capture'));await execReady(page,'Captured session evidence');
+  assert.match(await $('#exec-ca01-basis').innerText(),/^Captured session evidence · Validated native source/);
+  assert.deepEqual(await rows(page),{'Simulated paid':outcome==='monitor'?'$0.00':'$480.00','Latest independently verified':outcome==='monitor'?'No':'Yes','Invoice status':outcome==='monitor'?'None':'Paid'});
+  await fit();await audit(page);
+  assert.deepEqual(errors,[]);assert.deepEqual(transfers,[]);assert.ok(requests.every(u=>u.startsWith(base)&&!/scene\.bundle\.js/.test(u)));
+  const observed=await page.evaluate(()=>({forcedColors:matchMedia('(forced-colors: active)').matches,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}));console.log('CF03_CONSEQUENCE '+JSON.stringify({engine,width,theme,mode,outcome,firstActionBottom:Math.round(first.y+first.height),values:await rows(page),observed}));await page.close();
+ }
+ const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(base+'enterprise/');await plain.locator('.enterprise-opening-actions a').first().click();await plain.waitForURL(base+'business-intelligence/aster-hall-service.html');await plain.locator('#hall-case-record > summary').click();await plain.locator('.hall-record-stage > summary').first().click();assert.match(await plain.locator('#condition-heading').locator('..').innerText(),/94 °C/);await plain.close();
+ }finally{if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
