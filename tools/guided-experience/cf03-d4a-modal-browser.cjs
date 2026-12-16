@@ -71,8 +71,8 @@ async function journey(width,theme,touch,oracle){
   assert.equal(pack.ca01.financial.paid,48000);assert.equal(pack.ca01.verification,1);assert.equal(pack.evidenceFingerprint.value,'50b58747ec2743babb23e634caddecdd3528d0a58ad127520a83f5f7de616de2');
   await activate(page.getByRole('link',{name:'Inspect native CA-01 evidence',exact:true}));await ready(page,'hall');
   await activate($('#hall-reset'));await open(page);await activate($('#hall-cancel'));await closed(page);await exact(page,oracle.release.length);
-  await activate($('#hall-reset'));await open(page);assert.equal(await $('#hall-confirm').textContent(),'Restart CA-01');await activate($('#hall-confirm'));await ready(page,'hall');await exact(page,0);
-  await begin('monitor');await commit(1);await activate(page.getByRole('link',{name:'Review executive evidence',exact:true}));await ready(page,'executive');const monitor=await current(page);
+  await activate($('#hall-reset'));await open(page);assert.equal(await $('#hall-confirm').textContent(),'Restart CA-01');await activate($('#hall-confirm'));await ready(page,'hall');assert.equal(await $('#hall-status').textContent(),'Only this CA-01 case was restarted.');await closed(page);
+  await begin('monitor');assert.match(await $('#hall-preview-context').textContent(),/expected journal revision 0/);await commit(1);await activate(page.getByRole('link',{name:'Review executive evidence',exact:true}));await ready(page,'executive');const monitor=await current(page);
   assert.equal(monitor.ca01.financial.paid,0);assert.equal(monitor.ca01.verification,0);assert.equal(monitor.evidenceFingerprint.value,'62579457921bbd518e8352fd46ae9f9bc4e70df9130f31ce5f4bf24984d07def');
   assert.deepEqual(errors,[]);assert.deepEqual(transfers,[]);
   console.log('D4A_MODAL_PASS '+JSON.stringify({engine,width,theme,touch,revisionBefore:4,revisionAfter:5,releaseRevision:oracle.release.length,paid:pack.ca01.financial.paid,verified:pack.ca01.verification,releaseFingerprint:pack.evidenceFingerprint.value,monitorFingerprint:monitor.evidenceFingerprint.value,dismissal:true,escape:true,cancel:true,restart:true}));

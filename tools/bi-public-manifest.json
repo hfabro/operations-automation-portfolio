@@ -110,8 +110,8 @@
     {
       "source": "tools/bi-prototype/preview/aster-hall-controller.js",
       "output": "business-intelligence/aster-hall-controller.js",
-      "sourceSha256": "6d4950554578d8cd53f132c412b8807e5647d0d4c96dd95aa5cfd72236698f4b",
-      "sha256": "6d4950554578d8cd53f132c412b8807e5647d0d4c96dd95aa5cfd72236698f4b"
+      "sourceSha256": "9001ebd989c4b938c863a655677998936d750c4c08af2a95ebbd4cce70afa06c",
+      "sha256": "9001ebd989c4b938c863a655677998936d750c4c08af2a95ebbd4cce70afa06c"
     },
     {
       "source": "tools/bi-prototype/preview/aster-hall-policy.js",

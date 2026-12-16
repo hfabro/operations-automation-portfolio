@@ -10,3 +10,9 @@
    hero; preserve the image, aspect ratio, link and native layout. */
 #main .enterprise-intro > .enterprise-visual{display:block;min-inline-size:0;max-inline-size:100%}
 #main .enterprise-visual > img{display:block;width:100%;max-width:100%;height:auto}
+
+/* CF03: use the user's system contrast colors for the factory shell mark. */
+@media (forced-colors:active){
+ .site-header .brand-mark{forced-color-adjust:none;color:CanvasText;background:Canvas;border:1px solid CanvasText}
+ .site-header .brand-mark::after{background:CanvasText}
+}

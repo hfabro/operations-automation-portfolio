@@ -8,7 +8,7 @@ let browser;
 const ready=(page,id)=>page.waitForFunction(id=>history.state?.factoryRoute===id&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),id);
 const execReady=(page,mode)=>page.waitForFunction(mode=>document.querySelector('#mode-label')?.textContent===mode&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'),mode);
 const rows=page=>page.locator('#exec-ca01-values').evaluate(el=>Object.fromEntries([...el.children].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent])));
-async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))),[]);}
+async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:n.any.map(c=>({id:c.id,data:c.data}))}))}))),[]);}
 (async()=>{try{
  await once(server.stdout,'data');browser=await pw[engine].launch();const oracle=await exercise();
  for(const [width,theme,mode,outcome] of [[320,'dark','keyboard','monitor'],[390,'light','touch','release'],[720,'light','keyboard','monitor'],[768,'dark','keyboard','release'],[1440,'light','keyboard','release'],[390,'dark','forced','monitor']]){
