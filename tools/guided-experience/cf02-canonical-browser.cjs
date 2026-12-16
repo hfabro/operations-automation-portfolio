@@ -21,7 +21,13 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   },keys);
   const page=await ctx.newPage();page.on('pageerror',error=>errors.push(error.message));page.on('requestfailed',request=>failures.push(request.url()+': '+request.failure()?.errorText));page.on('response',response=>{if(response.request().resourceType()==='document')documents.push(response.url());});for(const event of ['download','filechooser'])page.on(event,()=>transfers.push(event));
   await page.exposeFunction('recordFactoryCSP',value=>policy.push(value));await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>window.recordFactoryCSP({directive:event.violatedDirective,blocked:event.blockedURI})));
-  const ready=route=>page.waitForFunction(route=>history.state?.factoryRoute===route&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),route);
+  const diagnostic=target=>target.evaluate(()=>({url:location.href,historyRoute:history.state?.factoryRoute,notice:document.querySelector('.factory-session-notice [role=status]')?.textContent,coding:document.querySelector('#journey-coding')?.textContent,revision:document.querySelector('#journal-revision')?.textContent,journeyStatus:document.querySelector('#journey-status')?.textContent,itemOptions:document.querySelector('#journey-item')?.options.length,purposeOptions:document.querySelector('#journey-purpose')?.options.length,native:Object.fromEntries(['Journey','ERP','Coding','BusinessReport','Machines','WorkExecution','AsterHallService','AsterStockPolicy'].map(k=>[k,typeof globalThis[k]]))}));
+  const ready=async(route,target=page)=>{
+   try{
+    const status=await target.waitForFunction(route=>{const message=document.querySelector('.factory-session-notice [role=status]')?.textContent;return message?.startsWith('Navigation unavailable:')?message:history.state?.factoryRoute===route&&message?.startsWith('Temporary fictional simulation')?message:false;},route);
+    assert.match(await status.jsonValue(),/^Temporary fictional simulation/);
+   }catch(error){console.error('CF02_ROUTE_DIAGNOSTIC '+JSON.stringify({route,...await diagnostic(target),errors,policy,failures}));throw error;}
+  };
   const shell=async()=>{assert.equal(await page.locator('body > header.site-header').count(),1);assert.equal(await page.locator('main').count(),1);assert.equal(await page.locator('.factory-session-notice').count(),1);assert.equal(await page.locator('body > footer').count(),1);assert.deepEqual(await page.evaluate(()=>window.__factoryLegacyCalls),[]);assert.deepEqual(await page.evaluate(()=>window.__factorySentinels()),keys.map(key=>'legacy-sentinel:'+key));};
   await page.goto(base+'enterprise/index.html#sites');await ready('overview');assert.equal(page.url(),base+'enterprise/#sites');assert.equal(await page.evaluate(()=>document.activeElement.id),'sites');await shell();
   const identity=await page.evaluate(()=>window.__factoryDocumentIdentity);
@@ -45,15 +51,15 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   await page.locator('main a[href$="/enterprise/executive/"]').first().click();await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]').textContent.includes('history denied'));
   assert.equal(await page.locator('#enterprise-title').count(),1);assert.equal(await page.getByRole('link',{name:'Open destination in a new session'}).isVisible(),true);await page.evaluate(()=>{history.pushState=window.__realPush;});
   await page.locator('main a[href$="connected-journey.html#journey-heading"]').first().click();await ready('purchasing');assert.equal(await page.locator('#journey-audit').textContent(),record);
-  await page.reload();await ready('purchasing');await page.locator('#journey-coding dl').waitFor();assert.equal(await page.locator('#journey-request-select option').count(),0);assert.notEqual(await page.evaluate(()=>window.__factoryDocumentIdentity),identity);await shell();
+  await page.reload();await ready('purchasing');try{await page.locator('#journey-coding dl').waitFor();}catch(error){console.error('CF02_RELOAD_DIAGNOSTIC '+JSON.stringify({...await diagnostic(page),errors,policy,failures}));throw error;}assert.equal(await page.locator('#journey-request-select option').count(),0);assert.notEqual(await page.evaluate(()=>window.__factoryDocumentIdentity),identity);await shell();
   // Modified activation opens the native destination in a fresh document.
   await page.locator('.factory-session-notice a').first().click();await ready('overview');
   const popupPromise=ctx.waitForEvent('page');
   await page.locator('main a[href$="/enterprise/executive/"]').first().click({modifiers:['Control']});
-  const popup=await popupPromise;await popup.waitForFunction(()=>history.state?.factoryRoute==='executive'&&document.querySelector('#exec-app')&&!document.querySelector('#exec-app').hidden);
+  const popup=await popupPromise;await ready('executive',popup);await popup.locator('#exec-app').waitFor({state:'visible'});
   assert.equal(page.url(),base+'enterprise/');assert.notEqual(await popup.evaluate(()=>window.__factoryDocumentIdentity),await page.evaluate(()=>window.__factoryDocumentIdentity));
   await popup.locator('#capture').click();await popup.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('0 / 6'));await popup.close();
-  const direct=await ctx.newPage();await direct.goto(base+'enterprise/executive/index.html?role=finance#review-evidence');await direct.waitForFunction(()=>history.state?.factoryRoute==='executive'&&document.querySelector('#exec-app')&&!document.querySelector('#exec-app').hidden);
+  const direct=await ctx.newPage();await direct.goto(base+'enterprise/executive/index.html?role=finance#review-evidence');await ready('executive',direct);await direct.locator('#exec-app').waitFor({state:'visible'});
   assert.equal(direct.url(),base+'enterprise/executive/#review-evidence');assert.equal(await direct.locator('#role').inputValue(),'finance');assert.equal(await direct.evaluate(()=>document.activeElement.id),'review-evidence');await direct.close();
   const nojs=await browser.newContext({javaScriptEnabled:false});const fallback=await nojs.newPage();await fallback.goto(base+'enterprise/');assert.equal(await fallback.locator('#enterprise-title').isVisible(),true);await fallback.locator('main a[href$="/enterprise/executive/"]').first().click();assert.equal(await fallback.locator('h1').count(),1);await nojs.close();
   assert.deepEqual(errors,[]);assert.deepEqual(policy,[]);assert.deepEqual(failures,[]);assert.deepEqual(transfers,[]);
