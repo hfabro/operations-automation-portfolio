@@ -41,8 +41,8 @@ async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evalu
   if(mode==='forced'){
    for(const id of ['capture','guided']){
     const b=$('#'+id);await b.focus();assert.equal(await b.evaluate(e=>document.activeElement===e),true);
-    const style=await b.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,outline:s.outlineStyle,outlineColor:s.outlineColor,outlineWidth:s.outlineWidth,forced:s.forcedColorAdjust};});
-    assert.equal(style.forced,'none');assert.notEqual(style.color,style.background);assert.notEqual(style.outline,'none');assert.ok(parseFloat(style.outlineWidth)>=2);
+    const style=await b.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,outline:s.outlineStyle,outlineColor:s.outlineColor,outlineWidth:s.outlineWidth,forced:s.getPropertyValue('forced-color-adjust'),forcedPropertySupported:CSS.supports('forced-color-adjust','none'),forcedMedia:matchMedia('(forced-colors: active)').matches};});
+    assert.equal(style.forcedMedia,true,'forced palette must actually be active');if(style.forcedPropertySupported)assert.equal(style.forced,'none');else assert.equal(style.forced,'','unsupported CSSOM property must be reported, not assumed');assert.notEqual(style.color,style.background);assert.notEqual(style.outline,'none');assert.ok(parseFloat(style.outlineWidth)>=2);
     console.log('CF03_FORCED_CONTROL '+JSON.stringify({engine,width,theme,id,...style}));
     await b.hover();await audit(page);
     const hover=await b.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor};});
