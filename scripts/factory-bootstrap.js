@@ -1,10 +1,23 @@
-// D3h.1 canonical three-route pilot. Static views are generated from trusted source.
+// D3h canonical factory host. Static views are generated from trusted source.
 import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory-routes.js';
 import {createFactorySession} from './factory-session.js';
+import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js';
 const loaders=Object.freeze({
  overview:()=>import('./factory-views/overview.js'),
  executive:()=>import('./factory-views/executive.js'),
- purchasing:()=>import('./factory-views/purchasing.js')
+ purchasing:()=>import('./factory-views/purchasing.js'),
+ ladder:()=>import('./factory-views/ladder.js'),
+ stock:()=>import('./factory-views/stock.js'),
+ hall:()=>import('./factory-views/hall.js'),
+ machine:()=>import('./factory-views/machine.js'),
+ report:()=>import('./factory-views/report.js'),
+ work:()=>import('./factory-views/work.js'),
+ inbox:()=>import('./factory-views/inbox.js'),
+ batch:()=>import('./factory-views/batch.js'),
+ management:()=>import('./factory-views/management.js'),
+ finance:()=>import('./factory-views/finance.js'),
+ methods:()=>import('./factory-views/methods.js'),
+ showcase:()=>import('./factory-views/showcase.js')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);
@@ -89,13 +102,17 @@ async function prepare(target){
     catch(error){trail?.dispose();editor?.dispose();journey.dispose();throw error;}
     return {dispose(){trail.dispose();editor.dispose();journey.dispose();}};
    };
+  }else{
+   const mountNative=await prepareFactoryMount(target.route);
+   mount=(lease,entrySearch,context)=>mountNative(root,{lease,entrySearch,navigate:context.navigate,reset:context.resetSource});
   }
  }
  return {view,template,mount};
 }
 function unmount(){const prior=active;active=null;if(prior){try{prior.controller?.dispose();}finally{prior.lease?.close();}}}
+const resetContract=route=>route==='purchasing'?{key,focus:'#journey-reset',status:'#journey-status',message:'Only this unlinked purchasing journey was restarted.'}:factoryResetContract(route);
 function focus(target,reset=false){
- const el=reset?root.querySelector('#journey-reset'):target.fragment?doc.getElementById(target.fragment):root.querySelector('h1');
+ const el=reset?root.querySelector(resetContract(target.route).focus):target.fragment?doc.getElementById(target.fragment):root.querySelector('h1');
  if(!el||!root.contains(el)&&el!==root)return;
  if(!el.matches('a,button,input,select,textarea,[tabindex]'))el.tabIndex=-1;
  el.focus({preventScroll:true});if(target.fragment)el.scrollIntoView({block:'start'});else if(!reset)win.scrollTo(0,0);
@@ -118,11 +135,17 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
  root.replaceChildren(template.content.cloneNode(true));doc.title=view.title;
  const lease=mount?session.open():null,context={target,prepared,lease,controller:null,pending:false};active=context;
  try{
-  if(mount)context.controller=mount(lease,target.entrySearch,{reset(raw){
-   if(active!==context)throw Error('Factory view revoked.');lease.assertActive();
-   session.reset({[key]:raw},true);
-   apply({...target,entrySearch:'',fragment:''},prepared,'reset');
-   const text=root.querySelector('#journey-status');if(text)text.textContent='Only this unlinked purchasing journey was restarted.';
+  const assertCurrent=()=>{if(active!==context||disposed||suspended)throw Error('Factory view revoked.');lease.assertActive();};
+  const resetSource=(source,raw)=>{
+   assertCurrent();const contract=resetContract(target.route);
+   if(!contract||contract.key!==source)throw Error('Reset outside mounted source.');
+   session.reset({[source]:raw},true);
+   const next={...target,entrySearch:'',fragment:''};
+   const resetTicket=++serial;apply(next,prepared,'reset',resetTicket,focusVersion);
+   const text=root.querySelector(contract.status);if(text)text.textContent=contract.message;
+  };
+  if(mount)context.controller=mount(lease,target.entrySearch,{reset:raw=>resetSource(key,raw),resetSource,navigate(next){
+   assertCurrent();if(!admitted(next))throw Error('Unregistered factory handoff.');void go(next);
   }});
  }catch(error){unmount();throw error;}
  const finish=()=>{
