@@ -183,7 +183,7 @@
       "source": "tools/bi-prototype/preview/business-report.html",
       "output": "business-intelligence/business-report.html",
       "sourceSha256": "0d5701272a81ae610eeb05e57a59d5ed220b5dff59b86094935021ad65c7ac8e",
-      "sha256": "50ac52bde519d6dc8ba13dcb277da4da576f8c06c6f2ae4a32eeca8b584b7942"
+      "sha256": "6f72082ff5c1f568c39bda8bc6e8e9efe78f1f6a7b2b8afe4db8d81dd8740755"
     },
     {
       "source": "tools/bi-prototype/preview/business-report.js",
@@ -255,7 +255,7 @@
       "source": "tools/bi-prototype/preview/connected-journey.html",
       "output": "business-intelligence/connected-journey.html",
       "sourceSha256": "13a79bcc91978b4bb0336ccf4d36988389902c51a478836fa14484db14a3f67a",
-      "sha256": "51b50963eb101a48e6c3ed9f34c39c8420012b33d27a70c271e69421f4130b4e"
+      "sha256": "f9c3e112e0b7ecaead336bcf06579451e1fc1918f1c27642eb70514537fc5a47"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.js",
@@ -446,8 +446,8 @@
     {
       "source": "tools/bi-prototype/preview/showcase.html",
       "output": "business-intelligence/index.html",
-      "sourceSha256": "6eaf542f365ae1e734f184208bf8acec5dfc61dda8277eea0e6d92b4fe14f5ec",
-      "sha256": "e097e7c78958d394460277e9170980f4055026d5a2ad156174b33fdcea4feeea"
+      "sourceSha256": "c09d50f11c7c4ef4b10456cc03f4cde8d08b5da963266c89214f429a4d4abb59",
+      "sha256": "339830c8a6339974f1bfeef6e1a7c5834f02e7f65818d8d655ba71351ddd6a78"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-batch-controller.js",
@@ -543,7 +543,7 @@
       "source": "tools/bi-prototype/preview/machine-intelligence.html",
       "output": "business-intelligence/machine-intelligence.html",
       "sourceSha256": "7b841251dafc2f0a2d7394f2717d0cd12336888df2a28ce88a60d797721e388c",
-      "sha256": "8ce7a05851ca4252ce69711b41870e8eb7982851f54463ebe4aadf091ff7f001"
+      "sha256": "9aa1a0542b9e37a03ccfbc6b0190f951d6d1307ae21d058d86527affbcfc6265"
     },
     {
       "source": "tools/bi-prototype/preview/machine-intelligence.js",
@@ -711,7 +711,7 @@
       "source": "tools/bi-prototype/preview/work-execution.html",
       "output": "business-intelligence/work-execution.html",
       "sourceSha256": "08b7ecc2389acf47633951aa433a30b57718531a05a2364e67a2bbc3bec035ba",
-      "sha256": "cf5a2ab4c5c37d2b404a62afdec31e27bc8120d75558b30827a3267ffe2e3000"
+      "sha256": "faf00237a272904174a0354ad0c82bb5078c4131cde20eecbd9b9bfd06927de1"
     },
     {
       "source": "tools/bi-prototype/preview/work-execution.js",
