@@ -193,6 +193,9 @@ function click(event){
 if(root&&initial.kind==='invalid'&&Object.hasOwn(loaders,initial.route)){
  root.before(notice);failed(Error(initial.reason),{historyURL:routeURL(initial.route)});
 }else if(root&&admitted(initial)){
+ // Pin the existing trusted project tab icon before any same-document history change.
+ const icon=doc.querySelector('link[rel="icon"]');
+ if(icon?.href===absolute('assets/favicon.svg'))icon.href=absolute('assets/favicon.svg');
  // Preserve the one existing shell; resolve its relative links before changing history.
  for(const el of doc.querySelectorAll('body > header,body > footer'))rewrite(el,location.href);
  root.before(notice);say('Preparing temporary fictional simulation…');
