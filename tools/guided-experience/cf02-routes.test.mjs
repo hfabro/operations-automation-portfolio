@@ -49,3 +49,10 @@ test('remaining controller adapters cover exactly the twelve admitted routes wit
  await assert.rejects(prepareFactoryMount('overview'),/Unregistered/);
  for(const id of remainingFactoryRoutes)assert.equal(typeof await prepareFactoryMount(id),'function');
 });
+
+// No retired public entry may provide an alternative persistent journal transport.
+test('all former public direct-entry modules delegate to the shared bootstrap',()=>{
+ const entries=["business-intelligence/aster-hall-workspace.js","business-intelligence/machine-intelligence.js","business-intelligence/business-report.js","business-intelligence/work-execution.js","business-intelligence/document-inbox.js","business-intelligence/invoice-batch.js","business-intelligence/management-overview.js","business-intelligence/finance-resolution.js","business-intelligence/data-and-methods.js","business-intelligence/showcase.js","business-intelligence/connected-journey.js","enterprise/ladder/ladder.js","enterprise/replenishment/stock.js","enterprise/executive/executive.js"];
+ for(const path of entries){const source=readFileSync(new URL('../../'+path,import.meta.url),'utf8');assert.match(source,/^\/\/ [^\n]+\nimport '\.{2}\/+(?:\.\.\/)?scripts\/factory-bootstrap\.js';\n$/);assert.doesNotMatch(source,/sessionStorage|localStorage|mount[A-Z]|window\./);}
+ for(const route of Object.values(factoryRoutes)){const html=readFileSync(new URL('../../'+route.file,import.meta.url),'utf8');assert.equal((html.match(/<script type="module" src="[^"]*factory-bootstrap\.js"><\/script>/g)||[]).length,1,route.file);}
+});

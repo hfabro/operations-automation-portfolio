@@ -62,7 +62,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
  // not visitor input, remote content, or runtime HTML fetched into the application.
  const canonical=read(path.join(root,'enterprise/ladder/index.html'));
  const match=canonical.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/);assert.ok(match,'Canonical ladder main');
- let markup=match[1];const link='href="../../enterprise/#sites"',copy='This case has its own browser-session journal.';
+ let markup=match[1];const link='href="../../enterprise/#sites"',copy='This case has its own journal in the temporary factory session.';
  assert.equal(markup.split(link).length,3);assert.equal(markup.split(copy).length,2);
  markup=markup.replaceAll(link,link+' data-factory-route="overview"').replace(copy,'This test case has its own temporary in-memory journal.');
  const shell=read(path.join(__dirname,'cf02-lifecycle-host.html')),marker='<!-- CANONICAL_LADDER_MAIN -->';
