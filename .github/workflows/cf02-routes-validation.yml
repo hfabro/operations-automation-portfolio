@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: bb40470aad4da37de7f47b76a1e597fe1d7504b3
+          ref: 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = bb40470aad4da37de7f47b76a1e597fe1d7504b3
-          test "$(git rev-parse 'HEAD^{tree}')" = 314168c3cd9163bb66aa90fa0cbb2f60150e86fe
+          test "$(git rev-parse HEAD)" = 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
+          test "$(git rev-parse 'HEAD^{tree}')" = 36524e9146dd970d47ec9299ea3fd117e713f80a
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -58,14 +58,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: bb40470aad4da37de7f47b76a1e597fe1d7504b3
+          ref: 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = bb40470aad4da37de7f47b76a1e597fe1d7504b3
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 314168c3cd9163bb66aa90fa0cbb2f60150e86fe
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 36524e9146dd970d47ec9299ea3fd117e713f80a
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: E4 canonical navigation and isolated negative evidence

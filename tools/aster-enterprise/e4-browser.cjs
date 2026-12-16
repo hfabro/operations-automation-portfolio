@@ -143,6 +143,8 @@ async function review(browser) {
     const capture=Date.now()-captureAt;
     assert.match(await page.locator('#coverage').innerText(),/3 \/ 6/);
     assert.match(await page.locator('#basket').innerText(),/Unavailable/);
+    await page.getByText('Maintenance, work history and source continuity',{exact:true}).click();
+    assert.equal(await page.locator('#reliability').isVisible(),true);
     assert.match(await page.locator('#reliability').innerText(),/<b data-report-injection>review text<\/b>/);
     assert.equal(await page.locator('[data-report-injection]').count(),0);
     const current=await inspectPack(page);
@@ -172,6 +174,7 @@ async function review(browser) {
       await role.selectOption('finance');
       await page.locator('#role-links a').tap();
       await page.waitForURL('**/management-overview.html#management-invoice-review-heading');
+      await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
       await page.goBack();
       await page.locator('#exec-app').waitFor();
       // Role selection is deliberately ephemeral; history contains only the registered route.
@@ -179,6 +182,11 @@ async function review(browser) {
       assert.deepEqual(await page.evaluate(()=>history.state),{factoryRoute:'executive'});
       assert.equal(new URL(page.url()).search,'');
       assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),legacyBefore);
+      await page.goto(root+'enterprise/executive/index.html?role=finance#review-evidence');
+      await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+      assert.equal(await role.inputValue(),'finance');
+      assert.equal(new URL(page.url()).search,'');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'review-evidence');
       await page.goto(root);
       const decision=page.getByRole('link',{name:'Review decisions and exceptions'});
       await decision.tap();
