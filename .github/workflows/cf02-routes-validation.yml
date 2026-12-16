@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 33c0658f6c2bfc80e63fbaede78f96ab2822e3e0
+          ref: c2b5833bd298b4e27c73b44b266ceafaa70a61c3
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 33c0658f6c2bfc80e63fbaede78f96ab2822e3e0
-          test "$(git rev-parse 'HEAD^{tree}')" = d9965d66f1078485e20cabde348d0103f0f48a1f
+          test "$(git rev-parse HEAD)" = c2b5833bd298b4e27c73b44b266ceafaa70a61c3
+          test "$(git rev-parse 'HEAD^{tree}')" = 890e713f3e9e1f592034bcfc5e6c420ea784ed30
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -58,14 +58,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 33c0658f6c2bfc80e63fbaede78f96ab2822e3e0
+          ref: c2b5833bd298b4e27c73b44b266ceafaa70a61c3
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 33c0658f6c2bfc80e63fbaede78f96ab2822e3e0
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = d9965d66f1078485e20cabde348d0103f0f48a1f
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c2b5833bd298b4e27c73b44b266ceafaa70a61c3
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 890e713f3e9e1f592034bcfc5e6c420ea784ed30
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
       - name: Three real canonical routes and temporary state
@@ -97,14 +97,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 33c0658f6c2bfc80e63fbaede78f96ab2822e3e0
+          ref: c2b5833bd298b4e27c73b44b266ceafaa70a61c3
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 33c0658f6c2bfc80e63fbaede78f96ab2822e3e0
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = d9965d66f1078485e20cabde348d0103f0f48a1f
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c2b5833bd298b4e27c73b44b266ceafaa70a61c3
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 890e713f3e9e1f592034bcfc5e6c420ea784ed30
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
       - name: Canonical route matrix
