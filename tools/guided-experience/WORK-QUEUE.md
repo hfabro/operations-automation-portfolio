@@ -1,5 +1,15 @@
 # Connected factory director mailbox
 
+## D3j · CF02-GATE focused checks accepted · frozen rendered evidence READY
+
+Director verified [guide and BI layout](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49711859379) and [three-engine invoice trail](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49712272226). Only four test files changed between 0bf969f and 7d548b4. Integration differs from tested source only by receipts. Freeze 68140122c2f7c5f59c5d32c8191efbe35f955f1f tree 4c17fc8be4148621d18c6c5d74f50bb02cff1387. Independent fresh public clone passed fsck, local no-ff rehearsal against main 1b66281 produced that exact tree and first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516.
+
+Single worker verify refs. Evidence only. Prior CF01 captures predate grouped routing and session notices. Reuse any present exact-scope captures, otherwise use one isolated QA branch with temporary workflow and capture harness only. Separately check out and verify the frozen tree, pinned Chromium and actual public project path. Do not merge QA files. No application or test changes, repeated broad audits or full suite yet.
+
+Capture overview, machine asset controls, open management guide, selected invoice trail and explicit current executive evidence after a real confirmed action at 390 and 1440 CSS px. Include light and dark across the set, visible focus, temporary-state notice, readable source and distinct financial scopes. Use real navigation and existing native UI helpers, no injected journals. Check clipping, overlap, stale labels, focus and page/CSP errors. Upload public fictional screenshots and manifest with state, URL, viewport, theme, hashes, source/tree and limitations. Flag any combined identity or attribution changes since CF01 with public-safe references. Keep prior device, human, AT, field and trusted BFCache limitations explicit.
+
+Return one receipt-only successor on integration with artifact and run IDs, errors and scope. Hold for director inspection before immutable CF02 draft. Preserve main, prior drafts, recovery and owner authorization.
+
 ## D3i.4 · ZERO focused regression repairs READY · CF02 gate held
 
 Verified the three public jobs in [49709764151](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49709764151) and [49710199172](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49710199172) failures. Accept measured persistence evidence within tested scope. Single worker continue from isolated 513e62c19411ab5b3cbf16a784fd6a9538bca61c. Preserve integration receipt fe3a1d866d384f359046cb014d284f4254c08d7a and any verified successors. Admit A, B and C in that receipt as follows.
