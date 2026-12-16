@@ -8,7 +8,7 @@ export function mountManagementSourceInvoices(root,{native,read,assertFresh=()=>
     $('management-source-invoice-rows').replaceChildren(); $('management-source-invoice-status').textContent = message;
   }
   function owns(captured, ticket) {
-    if (!active || !isLive() || ticket !== epoch || source !== 'current' || read(key) !== captured.savedRaw) throw Error('Saved purchasing changed. Refresh the management overview before following invoice evidence.');
+    if (!active || !isLive() || ticket !== epoch || source !== 'current' || read(key) !== captured.savedRaw) throw Error('Session purchasing changed. Refresh the management overview before following invoice evidence.');
     assertFresh();
   }
   function guardedLink(label, href, captured, ticket, identity) {
@@ -31,15 +31,15 @@ export function mountManagementSourceInvoices(root,{native,read,assertFresh=()=>
       row.append(identity, state, node('td', document.sourceSha256.slice(0, 16) + '…'), destinations); return row;
     }));
     if (!visible.length) {const row = node('tr'), cell = node('td', 'No retained source invoices match this status.'); cell.colSpan = 4; row.append(cell); $('management-source-invoice-rows').append(row);}
-    $('management-source-invoice-status').textContent = 'Captured saved purchasing revision ' + model.revision + '. Read-only source-invoice discovery. Inspect source text and field lineage in the document inbox.';
+    $('management-source-invoice-status').textContent = 'Captured purchasing session revision ' + model.revision + '. Read-only source-invoice discovery. Inspect source text and field lineage in the document inbox.';
     $('management-source-invoice-content').hidden = false;
   }
   async function update(context) {
     const ticket = ++epoch; source = context.source;
     const nextScope = JSON.stringify([context.source, context.checkpoint]);
     if (nextScope !== scope) {status = 'all'; $('management-source-invoice-filter').value = 'all';} scope = nextScope;
-    if (source !== 'current') {clear('Guided snapshot: its example records are separate from saved source invoices. Choose My saved journals above to inspect invoices you staged.'); return;}
-    if (context.status !== 'available' || context.savedRaw === null) {clear('Saved purchasing is unavailable. No source-invoice count or guided example is substituted. Available management sections remain inspectable.'); return;}
+    if (source !== 'current') {clear('Guided snapshot: its example records are separate from current session invoices. Choose Current session above to inspect invoices you staged.'); return;}
+    if (context.status !== 'available' || context.savedRaw === null) {clear((context.status === 'absent'?'No purchasing activity in this session.':'Session purchasing is unavailable.')+' No source-invoice count or guided example is substituted. Available management sections remain inspectable.'); return;}
     clear('Validating retained source fingerprints against this management snapshot…');
     try {
       const result = await native.ManagementSourceInvoices.build(context);
