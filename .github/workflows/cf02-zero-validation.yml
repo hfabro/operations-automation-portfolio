@@ -1,77 +1,46 @@
-name: CF02-ZERO D3i.2 canonical appearance and generated projections
+name: CF02-ZERO D3i.3 public audit and affected theme contracts
 on:
   push:
     branches: [qa/cf02-zero-validation]
 permissions:
   contents: read
 jobs:
-  projections:
+  parity:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c54f2ea4fe4ffaefc98fe742abedd5c49dd2a19d
+          ref: 623d549e42350896e04b3dd5f1dad6e9a880927f
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify source and regenerate through owning generators
+      - name: Verify exact committed candidate and generator parity
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = c54f2ea4fe4ffaefc98fe742abedd5c49dd2a19d
-          test "$(git rev-parse 'HEAD^{tree}')" = a5255cbf1dea708161b7d31806266e3ceefc4c5a
+          test "$(git rev-parse HEAD)" = 623d549e42350896e04b3dd5f1dad6e9a880927f
+          test "$(git rev-parse 'HEAD^{tree}')" = f6fb74e0a9f7722d0e303c30865bd0ba82f2fab2
           git diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
-          node tools/design-system/brand.mjs
-          node tools/build-system-pages.mjs
-          node tools/aster-enterprise/build.mjs
-          node tools/build-bi-pages.mjs
-          node tools/guided-experience/cf02-generate-views.mjs
           node tools/design-system/brand.mjs --check
           node tools/build-system-pages.mjs --check
           node tools/aster-enterprise/build.mjs --check
           node tools/build-bi-pages.mjs --check
           node tools/guided-experience/cf02-generate-views.mjs --check
-          node --check tools/guided-experience/cf02-zero-theme.cjs
           node tools/test-system-page-build.mjs
           node tools/test-bi-page-build.mjs
+          node --test tools/aster-enterprise/catalog.test.mjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs
           node tools/validate-site.mjs
-          git diff --check
-      - name: Reconcile allowed generator outputs and inventory affected test setup
-        run: |
-          node --input-type=commonjs <<'NODE'
-          const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
-          const git=(...args)=>cp.execFileSync('git',args,{encoding:'utf8'});
-          const tracked=git('ls-files','-z').split('\0').filter(Boolean);
-          const paths=git('diff','--name-only').trim().split('\n').filter(Boolean).sort();
-          const allowed=new Set([...tracked.filter(p=>/^demos\/[^/]+\/index\.html$/.test(p)),'enterprise/catalog-v1.json']);
-          assert(paths.length>0);assert(paths.every(p=>allowed.has(p)),JSON.stringify(paths));
-          for(const path of paths){
-            const before=git('show','HEAD:'+path),after=fs.readFileSync(path,'utf8');
-            let start=0,end=0;while(start<before.length&&start<after.length&&before[start]===after[start])start++;while(end<before.length-start&&end<after.length-start&&before[before.length-1-end]===after[after.length-1-end])end++;
-            const bytes=Buffer.from(after.slice(start,after.length-end),'utf8'),chunks=[];
-            for(let i=0;i<bytes.length;i+=3000)chunks.push(bytes.subarray(i,i+3000).toString('base64'));
-            console.log('CF02_GEN_HEADER '+JSON.stringify({path,start,end,beforeBlob:git('ls-tree','HEAD',path).trim().split(/\s+/)[2],afterBlob:git('hash-object',path).trim(),sha256:crypto.createHash('sha256').update(after).digest('hex'),chunks:chunks.length}));
-            chunks.forEach((data,index)=>console.log('CF02_GEN_CHUNK '+JSON.stringify({path,index,data})));
-          }
-          for(const path of tracked.filter(p=>p.startsWith('tools/')&&/\.(?:mjs|cjs|js)$/.test(p))){
-            const lines=fs.readFileSync(path,'utf8').split('\n');
-            for(let i=0;i<lines.length;i++)if(/portfolio-theme|localStorage\.(?:getItem|setItem|removeItem)|sessionStorage\.(?:getItem|setItem|removeItem)/.test(lines[i]))console.log('CF02_TEST_REFERENCE '+JSON.stringify({path,line:i+1,text:lines[i].slice(0,320)}));
-          }
-          for(const path of tracked.filter(p=>!p.startsWith('tools/')&&/\.(html|m?js)$/.test(p))){
-            const text=fs.readFileSync(path,'utf8');
-            if(/exchange-ui\.js|mountExchange\b/.test(text))console.log('CF02_EXCHANGE_REFERENCE '+JSON.stringify({path}));
-            const refs=[...text.matchAll(/\b(?:localStorage|sessionStorage|indexedDB|cookieStore|caches|serviceWorker)\b|document\.cookie/g)];
-            if(refs.length)console.log('CF02_STORAGE_REMAINING '+JSON.stringify({path,count:refs.length}));
-          }
-          NODE
-  appearance:
-    needs: projections
+          git diff --name-only --diff-filter=AM e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD | while IFS= read -r p; do case "$p" in *.js|*.mjs|*.cjs) node --check "$p";; esac; done
+          test -z "$(git status --porcelain)"
+  public-and-theme:
+    needs: parity
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
+        scope: [public, theme]
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -80,25 +49,33 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c54f2ea4fe4ffaefc98fe742abedd5c49dd2a19d
+          ref: 623d549e42350896e04b3dd5f1dad6e9a880927f
           fetch-depth: 1
           persist-credentials: false
-      - name: Verify exact candidate
+      - name: Verify candidate
         run: |
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c54f2ea4fe4ffaefc98fe742abedd5c49dd2a19d
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = a5255cbf1dea708161b7d31806266e3ceefc4c5a
-          node tools/design-system/brand.mjs
-          node tools/build-system-pages.mjs
-          node tools/aster-enterprise/build.mjs
-          node tools/build-bi-pages.mjs
-          node tools/guided-experience/cf02-generate-views.mjs
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 623d549e42350896e04b3dd5f1dad6e9a880927f
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = f6fb74e0a9f7722d0e303c30865bd0ba82f2fab2
       - name: Prepare pinned browser harness
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Verify system appearance and temporary override on real routes
+      - name: Run focused audit or theme contracts
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: node tools/guided-experience/cf02-zero-theme.cjs
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -eu
+          case "$SCOPE" in
+            public)
+              node tools/guided-experience/cf02-zero-public.cjs
+              node tools/guided-experience/cf02-browser.cjs ;;
+            theme)
+              node tools/guided-experience/cf02-zero-theme.cjs
+              node tools/design-system/verify.cjs
+              node tools/audit-demo-accessibility.mjs ;;
+            *) exit 1 ;;
+          esac
