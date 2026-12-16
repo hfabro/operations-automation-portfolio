@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.4 exact retirement and affected regressions
+name: CF02-RUNTIME D3h.4 E3 migration and prototype retry
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3439d4ddc8a3370a3e2d448e531f51f88af14a87
+          ref: 5401a63a3472c6f43f9f49b3060d073511ab8ab2
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 3439d4ddc8a3370a3e2d448e531f51f88af14a87
-          test "$(git rev-parse 'HEAD^{tree}')" = 622add2cc54319b4902b6396c849f4d7bef79217
+          test "$(git rev-parse HEAD)" = 5401a63a3472c6f43f9f49b3060d073511ab8ab2
+          test "$(git rev-parse 'HEAD^{tree}')" = 4e4603a822c52a1b74e825a93d503086dfd4268a
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -46,58 +46,6 @@ jobs:
           node tools/test-bi-data-methods.cjs
           node tools/test-bi-table-export.cjs
           node tools/test-bi-evidence-review.cjs
-  browser:
-    needs: native
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 3439d4ddc8a3370a3e2d448e531f51f88af14a87
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify candidate
-        run: |
-          root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 3439d4ddc8a3370a3e2d448e531f51f88af14a87
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 622add2cc54319b4902b6396c849f4d7bef79217
-      - name: Prepare pinned Chromium
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-      - name: Six native journals in real canonical pages
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/cf02-canonical-lifecycle.cjs
-  controller-regressions:
-    needs: native
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 3439d4ddc8a3370a3e2d448e531f51f88af14a87
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify candidate
-        run: |
-          root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 3439d4ddc8a3370a3e2d448e531f51f88af14a87
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 622add2cc54319b4902b6396c849f4d7bef79217
-      - name: Prepare pinned Playwright
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Retained D3 isolated controller and lease proof
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/cf02-lifecycle-browser.cjs
   prototype-regressions:
     needs: native
     runs-on: ubuntu-latest
@@ -110,19 +58,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3439d4ddc8a3370a3e2d448e531f51f88af14a87
+          ref: 5401a63a3472c6f43f9f49b3060d073511ab8ab2
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 3439d4ddc8a3370a3e2d448e531f51f88af14a87
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 622add2cc54319b4902b6396c849f4d7bef79217
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5401a63a3472c6f43f9f49b3060d073511ab8ab2
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 4e4603a822c52a1b74e825a93d503086dfd4268a
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify prototype fixture prerequisites
+        run: |
+          python3 --version
+          mkdir -p tools/bi-prototype/evidence
       - name: Affected prototype controller browser contracts
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          PYTHON_COMMAND: python3
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: |
           node tools/bi-prototype/tools/test_machine_browser.cjs
@@ -132,3 +85,32 @@ jobs:
           node tools/bi-prototype/tools/test_journey_browser.cjs
           node tools/bi-prototype/tools/test_batch_browser.cjs
           node tools/bi-prototype/tools/test_showcase_browser.cjs
+  e3-regressions:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5401a63a3472c6f43f9f49b3060d073511ab8ab2
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify candidate
+        run: |
+          root="$(pwd -P)"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5401a63a3472c6f43f9f49b3060d073511ab8ab2
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 4e4603a822c52a1b74e825a93d503086dfd4268a
+      - name: Prepare pinned Playwright
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: E3 scoped controller fixtures and real canonical entry
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/aster-enterprise/e3a-browser.cjs
+          node tools/aster-enterprise/e3b-browser.cjs

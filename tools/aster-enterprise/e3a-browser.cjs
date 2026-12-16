@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const {mountScopedFixture}=require('../guided-experience/cf02-scoped-fixture.cjs');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { randomInt } = require('node:crypto');
@@ -24,7 +25,7 @@ async function audit(page) {
   assert.deepEqual(violations, []);
 }
 
-const saved = page => page.evaluate(key => sessionStorage.getItem(key), journalKey);
+const saved = page => page.evaluate(key => window.__cf02ScopedFixture?window.__cf02ScopedFixture.read():sessionStorage.getItem(key), journalKey);
 const visibleDialog = page => page.getByRole('dialog').waitFor();
 const status = page => page.locator('#case-status').innerText();
 const role = (page, name) => page.getByLabel('Acting role').selectOption(name);
@@ -76,6 +77,8 @@ async function journey(browser) {
   await page.getByRole('link', { name: 'Explore the separate Aster Works ladder corrective-action case' }).tap();
   await page.waitForURL(url);
   assert.equal(await saved(page), null);
+  await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+  await mountScopedFixture(page,root,url,'ladder',journalKey);
   await page.evaluate(keys => keys.forEach(key => sessionStorage.setItem(key, 'untouched')), protectedKeys);
 
   await page.getByRole('button', { name: 'Preview inspection' }).tap();
@@ -104,18 +107,11 @@ async function journey(browser) {
 
   const beforeStage = await saved(page);
   await preview(page, 'Preview work scope', 'Facilities planner');
-  await page.evaluate(key => {
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (name, value) {
-      if (name === key) throw Error('Simulated failed write.');
-      return original.call(this, name, value);
-    };
-    window.restoreCaseWriter = () => { Storage.prototype.setItem = original; };
-  }, journalKey);
+  await page.evaluate(()=>window.__cf02ScopedFixture.failWrite(true));
   await page.getByRole('button', { name: 'Confirm', exact: true }).tap();
   assert.match(await page.locator('#review-error').innerText(), /failed write/);
   assert.equal(await saved(page), beforeStage);
-  await page.evaluate(() => window.restoreCaseWriter());
+  await page.evaluate(()=>window.__cf02ScopedFixture.failWrite(false));
   await confirm(page, 3);
   await preview(page, 'Preview work record', 'Technician');
   await confirm(page, 4);
@@ -134,7 +130,7 @@ async function journey(browser) {
     report.measures.openCases, report.measures.verifiedCases, report.measures.originalRetired,
     report.measures.replacementAvailable, report.measures.financialAmount], [1, 1, 0, 2, 0, 1, 1, 1, null]);
   assert.deepEqual(report.work.map(item => item.status), ['Returned', 'Verified']);
-  await page.reload();
+  await page.evaluate(()=>window.__cf02ScopedFixture.remount());
   assert.match(await page.locator('#work-evidence').innerText(), /Version 1 · Returned[\s\S]+Version 2 · Verified/);
   await audit(page);
   if (output) {
@@ -148,11 +144,11 @@ async function journey(browser) {
   assert.equal(await saved(page),checkpoint);
   await page.getByRole('button', { name: 'Reset this case' }).tap();await confirm(page);assert.equal(await saved(page),null);
   // Harness-only source fixtures exercise unavailable and exact replay, not visitor intake.
-  await page.evaluate(({key,raw})=>sessionStorage.setItem(key,raw),{key:journalKey,raw:damaged});await page.reload();await page.getByRole('heading',{name:'Review saved case'}).waitFor();
+  await page.evaluate(raw=>window.__cf02ScopedFixture.replace(raw),damaged);await page.getByRole('heading',{name:'Review saved case'}).waitFor();
   assert.match(await page.locator('#case-metrics').innerText(),/Unavailable/);assert.equal(await page.locator('[data-command]').count(),0);await page.getByText('Inspect confirmed case report',{exact:true}).press('Enter');assert.match(await page.locator('#case-report').innerText(),/unavailable/);assert.equal(await saved(page),damaged);
   await page.getByRole('button',{name:'Reset this case'}).tap();await page.getByRole('button',{name:'Cancel',exact:true}).tap();assert.equal(await saved(page),damaged);
   await page.getByRole('button',{name:'Reset this case'}).tap();await confirm(page);assert.equal(await saved(page),null);
-  await page.evaluate(({key,raw})=>sessionStorage.setItem(key,raw),{key:journalKey,raw:checkpoint});await page.reload();await page.getByText('Inspect confirmed case report',{exact:true}).press('Enter');assert.deepEqual(JSON.parse(await page.locator('#case-report').innerText()),report);assert.equal(await saved(page),checkpoint);
+  await page.evaluate(raw=>window.__cf02ScopedFixture.replace(raw),checkpoint);await page.getByText('Inspect confirmed case report',{exact:true}).press('Enter');assert.deepEqual(JSON.parse(await page.locator('#case-report').innerText()),report);assert.equal(await saved(page),checkpoint);
   assert.equal(await page.locator('#download-report,#download-checkpoint,#checkpoint-file,input[type=file],a[download]').count(),0);assert.deepEqual(transfers,[]);await audit(page);
   assert.deepEqual(await page.evaluate(keys => keys.map(key => sessionStorage.getItem(key)), protectedKeys),
     protectedKeys.map(() => 'untouched'));

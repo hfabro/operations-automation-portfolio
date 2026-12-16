@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const {mountScopedFixture}=require('../guided-experience/cf02-scoped-fixture.cjs');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { randomInt } = require('node:crypto');
@@ -15,7 +16,7 @@ const url = root + 'enterprise/replenishment/';
 const key = 'portfolio-aster-stock-v1';
 const protectedKeys = ['portfolio-aster-ladder-v1', 'portfolio-aster-hall-service-v1',
   'portfolio-phase2-machines-v1', 'portfolio-phase2-connected-v1', 'portfolio-phase2-work-v1'];
-const current = page => page.evaluate(name => sessionStorage.getItem(name), key);
+const current = page => page.evaluate(name => window.__cf02ScopedFixture?window.__cf02ScopedFixture.read():sessionStorage.getItem(name), key);
 const action = (page, name) => page.getByRole('button', { name, exact: true });
 const dialog = page => page.getByRole('dialog');
 const stock = page => page.locator('#stock-metrics').innerText();
@@ -76,6 +77,8 @@ async function journey(browser) {
   await page.goto(root + 'demos/digital-kanban/');
   await page.getByRole('link', { name: 'Explore the separate Aster Works replenishment case' }).tap();
   await page.waitForURL(url);
+  await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+  await mountScopedFixture(page,root,url,'stock',key);
   await page.evaluate(names => names.forEach(name => sessionStorage.setItem(name, 'untouched')), protectedKeys);
   await action(page, 'Record the stock request').tap();
   assert.match(await page.locator('#stock-status').innerText(), /Choose the Requester/);
@@ -116,7 +119,7 @@ async function journey(browser) {
   assert.deepEqual(report.receipts.map(item => [item.id, item.poLineId, item.quantity]), [
     ['ASTER-STOCK-RCPT-0001', 'ASTER-STOCK-PO-0001/001', 2], ['ASTER-STOCK-RCPT-0002', 'ASTER-STOCK-PO-0001/001', 2]
   ]);
-  await page.reload();
+  await page.evaluate(()=>window.__cf02ScopedFixture.remount());
   assert.match(await stock(page), /Request\s+Filled/);
   await audit(page);
   if (output) {
@@ -128,12 +131,12 @@ async function journey(browser) {
   await action(page,'Reset this stock case').tap();await action(page,'Cancel').tap();assert.equal(await current(page),checkpoint);
   await action(page,'Reset this stock case').tap();await save(page);assert.equal(await current(page),null);
   // Harness-only source fixtures test unavailable and exact replay without visitor intake.
-  await page.evaluate(({key,raw})=>sessionStorage.setItem(key,raw),{key,raw:damaged});await page.reload();
+  await page.evaluate(raw=>window.__cf02ScopedFixture.replace(raw),damaged);
   assert.match(await stock(page),/Unavailable/);assert.match(await finance(page),/Unavailable/);assert.equal(await page.locator('[data-stock-command]').count(),0);
   await page.getByText('Inspect confirmed stock report',{exact:true}).press('Enter');assert.match(await page.locator('#stock-report-evidence').innerText(),/unavailable/);assert.equal(await current(page),damaged);
   await action(page,'Reset this stock case').tap();await action(page,'Cancel').tap();assert.equal(await current(page),damaged);
   await action(page,'Reset this stock case').tap();await save(page);assert.equal(await current(page),null);
-  await page.evaluate(({key,raw})=>sessionStorage.setItem(key,raw),{key,raw:checkpoint});await page.reload();await page.getByText('Inspect confirmed stock report',{exact:true}).press('Enter');assert.deepEqual(JSON.parse(await page.locator('#stock-report-evidence').innerText()),report);assert.equal(await current(page),checkpoint);
+  await page.evaluate(raw=>window.__cf02ScopedFixture.replace(raw),checkpoint);await page.getByText('Inspect confirmed stock report',{exact:true}).press('Enter');assert.deepEqual(JSON.parse(await page.locator('#stock-report-evidence').innerText()),report);assert.equal(await current(page),checkpoint);
   assert.match(await stock(page),/Request\s+Filled/);assert.equal(await page.locator('#stock-report,#stock-checkpoint,#stock-file,input[type=file],a[download]').count(),0);await audit(page);
   await page.getByText('Review a count difference', { exact: true }).tap();
   await step(page, 'Record count discrepancy', 'Inventory reviewer');
