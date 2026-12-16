@@ -70,6 +70,32 @@ async function captureBrand(page, route, width, theme) {
   if(result.violations)assert.deepEqual(result.violations,[],route+' '+width+' '+theme+' axe');
 }
 
+// Independently check each file's cache identity, not an allowed-version list.
+function assertBrandRef(href,route) {
+  const url=new URL(href,base);
+  const file=url.pathname.split('/').at(-1);
+  const expected={'styles.css':'20261213.ac1','demo-workspace.css':'20261213.ac1','bright-home.css':'20261216.cf03'}[file];
+  assert.ok(expected,route+' recognized shared CSS family');
+  assert.equal(url.search,'?v='+expected,route+' '+file+' exact shared CSS cache version');
+}
+async function verifyBrandVersions() {
+  const {brandStyleRefs}=await import('./brand.mjs');
+  const cases=[['styles.css','20261213.ac1','20261216.cf03'],['assets/demo-workspace.css','20261213.ac1','20261216.cf03'],['assets/bright-home.css','20261216.cf03','20261213.ac1']];
+  for(const [file,expected,wrong] of cases) for(const prefix of ['', '../','../../']) {
+    const correct=prefix+file+'?v='+expected,incorrect=prefix+file+'?v='+wrong,unversioned=prefix+file;
+    assertBrandRef(correct,'version oracle');
+    assert.throws(()=>assertBrandRef(incorrect,'wrong version'),/exact shared CSS cache version/);
+    assert.throws(()=>assertBrandRef(unversioned,'missing version'),/exact shared CSS cache version/);
+    const markup='<link rel="stylesheet" href="'+correct+'">';
+    for(const href of [incorrect,unversioned,correct]){
+      const input='<link rel="stylesheet" href="'+href+'">';
+      assert.equal(brandStyleRefs(input),markup);
+      assert.equal(brandStyleRefs(brandStyleRefs(input)),markup);
+    }
+  }
+  console.log('D5A_BRAND_VERSION_ORACLE_PASS three exact families; wrong/missing version detection; idempotent generation');
+}
+
 async function checkTheme(page, route, color) {
   // Observe completed native rendering, not DOMContentLoaded while stylesheet
   // loading or the asynchronous factory mount may still be underway.
@@ -78,6 +104,16 @@ async function checkTheme(page, route, color) {
   if (await page.locator('script[src*="factory-bootstrap.js"],script[src*="factory-bootstrap"]').count() || await page.locator('.factory-session-notice').count()) {
     await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
   }
+  // The host can mark its view ready before the next style/layout paint.
+  // Observe the immediate snapshot, then cross two real rendering frames,
+  // without waiting for any of the token values under test.
+  const frames=await page.evaluate(async()=>{
+    const sample=()=>({canvas:getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),sheets:[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>l.media!=='not all').map(l=>({href:l.href,loaded:!!l.sheet})),ready:document.readyState});
+    const before=sample();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const after=sample();return {before,after};
+  });
+  if(!frames.before.canvas||frames.before.canvas!==frames.after.canvas)console.log('D5A_THEME_FRAME_TRACE '+JSON.stringify({route,...frames}));
   const result = await page.evaluate(keys => ({
     alloy:Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim().toLowerCase()])),
     color: getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),
@@ -96,7 +132,7 @@ async function checkTheme(page, route, color) {
   assert.equal(result.color, color, route + ' brand canvas');
   assert.deepEqual(result.chrome, [color], route + ' initial browser chrome');
   assert.ok(result.styleRefs.length>0,route+' shared stylesheet missing');
-  assert.ok(result.styleRefs.every(href=>href.endsWith('?v=20261213.ac1')),route+' shared CSS cache version');
+  for(const href of result.styleRefs) assertBrandRef(href,route);
   assert.equal(result.fits, true, route + ' document overflow');
 }
 
@@ -161,6 +197,7 @@ async function checkPreference(browser, engine) {
 }
 
 async function main() {
+  await verifyBrandVersions();
   const server = spawn(process.execPath, [join(__dirname, '../serve.mjs')], {
     env:{ ...process.env, PORT:String(port), BASE_PATH:mount },
     stdio:['ignore', 'pipe', 'inherit']
