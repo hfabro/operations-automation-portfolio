@@ -59,8 +59,12 @@ async function verifyReadOnlyEntry(browser) {
   assert.deepEqual(await response.json(),catalog);
   assert.deepEqual(await ledger(page),expected);
   assert.equal(await page.evaluate(() => localStorage.length),0);
-  await page.getByRole('link', { name:'Review a completed example', exact:true }).tap();
-  await page.waitForURL(base + catalog.workflow.review.url);
+  const review=page.getByRole('link', { name:'Review a completed example', exact:true });
+  assert.equal(await review.evaluate(e=>e.href),base+catalog.workflow.review.url);
+  await review.tap();
+  await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+  assert.equal(page.url(),base+'business-intelligence/management-overview.html#management-review-guide');
+  assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');assert.equal(await page.locator('#management-review-guide').isVisible(),true);
   assert.match(await page.locator('#management-review-scope').innerText(), /guided snapshot SYN-MANAGEMENT-1/i);
   assert.deepEqual(await ledger(page), expected);
   await context.close();

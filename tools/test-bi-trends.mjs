@@ -19,7 +19,7 @@ const report = {passed: false, engine: selection.name, layouts: [], checks: [], 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const keys = ['portfolio-phase2-connected-v1', 'portfolio-phase2-machines-v1', 'portfolio-phase2-work-v1'];
 const checked = name => report.checks.push(name);
-const ready = page => page.waitForFunction(() => !document.getElementById('trend-results').hidden && document.getElementById('trend-status').textContent.startsWith('Ready:'));
+const ready = page => page.waitForFunction(() => document.getElementById('trend-results')?.hidden===false && document.getElementById('trend-status')?.textContent.startsWith('Ready:'));
 const noTransfer = async page => assert.equal(await page.locator('input[type=file],a[download],#trend-download').count(), 0);
 const usd = cents => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', currencyDisplay: 'code'}).format(cents / 100).replace(/\s+/g, ' ');
 const norm = value => value.replace(/\s+/g, ' ').trim();
@@ -182,9 +182,21 @@ try {
     await page.locator('#trend-preset').selectOption('nov'); await ready(page);
     await page.locator('#trend-preset').selectOption('sep'); await page.locator('#trend-preset').selectOption('nov'); await ready(page);
     assert.match(await page.locator('#trend-status').innerText(), /2026-11-01 through 2026-11-15/);
-    await page.getByRole('link', {name: 'Management snapshot and saved journals →', exact: true}).click();
-    await page.waitForURL('**/business-intelligence/management-overview.html');
-    await page.goBack(); await ready(page);
+    const transition=[];
+    await page.exposeFunction('recordTrendLifecycle',event=>transition.push(event));
+    await page.addInitScript(()=>{for(const type of ['pagehide','pageshow','popstate'])window.addEventListener(type,e=>window.recordTrendLifecycle({type,persisted:e.persisted??null,trusted:e.isTrusted,url:location.href,state:history.state}).catch(()=>{}));});
+    await page.evaluate(()=>{for(const type of ['pagehide','pageshow','popstate'])window.addEventListener(type,e=>window.recordTrendLifecycle({type,persisted:e.persisted??null,trusted:e.isTrusted,url:location.href,state:history.state}).catch(()=>{}));});
+    const before=await page.evaluate(()=>({url:location.href,state:history.state,ready:document.getElementById('trend-status')?.textContent}));
+    try{
+      await page.getByRole('link', {name: 'Management snapshot and saved journals →', exact: true}).click();
+      await page.waitForURL('**/business-intelligence/management-overview.html');
+      await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+      await page.goBack();await page.waitForURL(u=>u.pathname===new URL(before.url).pathname);await ready(page);
+      assert.equal(page.url(),before.url);
+    }finally{
+      const after=await page.evaluate(()=>({url:location.href,state:history.state,ready:document.getElementById('trend-status')?.textContent??null,factory:document.querySelector('.factory-session-notice [role=status]')?.textContent??null}));
+      console.log('CF02_D3M_TREND_BACK '+JSON.stringify({theme,before,after,transition}));
+    }
     await page.locator('#trend-preset').selectOption('sep'); await ready(page);
     assert.match(await page.locator('#trend-status').innerText(), /2026-09-01 through 2026-09-30/);
     assert.deepEqual(await page.evaluate(keys => keys.map(key => sessionStorage.getItem(key)), keys), keys.map(key => 'preserve-' + key));
