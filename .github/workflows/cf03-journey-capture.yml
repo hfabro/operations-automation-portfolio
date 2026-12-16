@@ -1,7 +1,7 @@
-name: CF03 matched baseline journey capture
+name: CF03 factory entry and matched journey validation
 on:
   push:
-    branches: [qa/cf03-journey-baseline-validation]
+    branches: [qa/cf03-journey-entry-validation]
 permissions:
   contents: read
 jobs:
@@ -18,14 +18,14 @@ jobs:
     env:
       HOME: /root
       BROWSER_ENGINE: ${{ matrix.engine }}
-      CF03_SOURCE: 7af9a5903e2a78e2d9b25485c6e853cd64128950
+      CF03_SOURCE: d02abc6302ce28884b833ed6f880b069e85eca6b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7af9a5903e2a78e2d9b25485c6e853cd64128950
+          ref: d02abc6302ce28884b833ed6f880b069e85eca6b
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact source, baseline parity and pinned tools
+      - name: Verify exact source, candidate scope and pinned tools
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
@@ -34,11 +34,11 @@ jobs:
           root="$(pwd -P)"
           git config --global --add safe.directory "$root"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 7af9a5903e2a78e2d9b25485c6e853cd64128950
-          test "$(git rev-parse 'HEAD^{tree}')" = cad194ffeff6f3b5119234236960fece16576ecc
+          test "$(git rev-parse HEAD)" = d02abc6302ce28884b833ed6f880b069e85eca6b
+          test "$(git rev-parse 'HEAD^{tree}')" = b10296fbf171705deaa6c9290869ae13a83576bb
           git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git diff --name-only 71c40440c068d123b6f9940490c40dc1e5149d00 HEAD)" = tools/guided-experience/cf03-journey-capture.cjs
-          git diff --check 71c40440c068d123b6f9940490c40dc1e5149d00 HEAD
+          test "$(git diff --name-only 5b1b0b384e5f8b03075a53906f97a734716d8505 HEAD | sort | paste -sd, -)" = assets/bright-home.css,index.html,tools/guided-experience/cf03-entry-browser.cjs,tools/guided-experience/cf03-journey-capture.cjs,work/industrial-facility/index.html,work/industrial-facility/plant.css,work/industrial-facility/plant.js
+          git diff --check 5b1b0b384e5f8b03075a53906f97a734716d8505 HEAD
           node --check tools/guided-experience/cf03-journey-capture.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const fs=require('node:fs'),p=require(process.env.PLAYWRIGHT_MODULE);if(!fs.existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned engine missing');"
@@ -53,11 +53,35 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: GITHUB_SHA=$(git rev-parse HEAD) node tools/immersive-experience/home-browser.cjs
+      - name: Verify direct entry and native asset choices
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf03-entry-browser.cjs
+      - name: Verify existing positioning harness
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/positioning/verify.cjs
+      - name: Verify existing spatial startup and fallback
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/startup-geometry-browser.cjs
+      - name: Verify site and generator parity
+        if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/validate-site.mjs && node tools/build-bi-pages.mjs --check
       - name: Retain matched visual evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cf03-baseline-${{ matrix.engine }}
+          name: cf03-entry-${{ matrix.engine }}
           path: |
             tmp/cf03-journey/${{ matrix.engine }}/
             tmp/bright-home/
