@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.7 terminology projection reconciliation
+name: CF02-RUNTIME D3h.7a terminology projection reconciliation
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -39,7 +39,7 @@ jobs:
           const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
           const git=(...args)=>cp.execFileSync('git',args,{encoding:'utf8'});
           const paths=[...git('diff','--name-only').trim().split('\n'),...git('ls-files','--others','--exclude-standard').trim().split('\n')].filter(Boolean).sort();
-          const allowed=new Set(["business-intelligence/index.html","business-intelligence/connected-journey.html","business-intelligence/finance-resolution.html","business-intelligence/invoice-batch.html","business-intelligence/machine-intelligence.html","business-intelligence/business-report.html","business-intelligence/work-execution.html","tools/bi-public-manifest.json","enterprise/index.html","scripts/factory-views/overview.js","scripts/factory-views/showcase.js","scripts/factory-views/purchasing.js","scripts/factory-views/finance.js","scripts/factory-views/batch.js","scripts/factory-views/machine.js","scripts/factory-views/report.js","scripts/factory-views/work.js","scripts/factory-views/executive.js"]);
+          const allowed=new Set(["enterprise/catalog-v1.json","business-intelligence/index.html","business-intelligence/connected-journey.html","business-intelligence/finance-resolution.html","business-intelligence/invoice-batch.html","business-intelligence/machine-intelligence.html","business-intelligence/business-report.html","business-intelligence/work-execution.html","tools/bi-public-manifest.json","enterprise/index.html","scripts/factory-views/overview.js","scripts/factory-views/showcase.js","scripts/factory-views/purchasing.js","scripts/factory-views/finance.js","scripts/factory-views/batch.js","scripts/factory-views/machine.js","scripts/factory-views/report.js","scripts/factory-views/work.js","scripts/factory-views/executive.js"]);
           assert(paths.length>0);assert(paths.every(path=>allowed.has(path)),JSON.stringify(paths));
           for(const path of paths){
             const after=fs.readFileSync(path,'utf8'),beforeBlob=git('ls-tree','HEAD',path).trim().split(/\s+/)[2]||null;
