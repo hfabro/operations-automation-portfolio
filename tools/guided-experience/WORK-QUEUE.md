@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D3n · CF02-GATE replacement draft READY
+
+Director accepts focused D3m evidence for draft validation. [49786033150](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49786033150) passed all eleven browser jobs. Inspected downloaded reports: 464 layouts and 21 workflow checks per engine, WebKit enterprise 320/375 fits in both themes after settling, Firefox trends 14 checks, both guards 166 states each without faults. Preserve transient initial width as a CF03 layout-shift investigation item. [49787364034](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49787364034) passed static retry after only intake assertion changes. Integration adds receipt only to 1077cc7. Visitor bytes unchanged from #118. Focused results do not satisfy the full gate.
+
+Single worker verify live tips and deduplicate. Create immutable milestone/cf02-connected-factory-r2 at integration a6dd4fd3185adda52df8e2d580c76e274e66f196 tree fb02bacfcc67d074d57a6f7a4365c7c0522baab6 and one draft against main 1b66281b7760702d504e19bb0ed142906dfaa336. Reference failed #118 and preserve all existing drafts and refs. No PR from integration. Use automatic Validate static portfolio pull_request run once. Verify ordered merge parents, identical tree and all six named gates plus all six actual Firefox and WebKit shards successful in one run without skips. Record exact refs, run, job IDs, scope and limitations in draft and subsequent integration receipt. Diagnose failures before requesting disposition. No duplicate dispatch or source edits. Hold on drift, failure or completion for director review and exact recovery rehearsal. CF03, ready-for-review, merge and production remain held.
+
 ## D3m · CF02 draft 118 held · focused diagnosis and repair READY
 
 Verified #118 preview ebe0446 with main 1b66281 then 35bc77e and exact approved tree 2233ef480359b5d79bcb1f8c4defe27fe53428cb. [Run 49721450213](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49721450213) failed mandatory checks. Preserve immutable candidate and drafts. Single worker finish original run inventory and failure receipt, reconcile receipt-only successors, then continue on isolated QA from verified integration. No rerun on unchanged head.
