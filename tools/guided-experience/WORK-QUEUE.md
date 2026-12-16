@@ -1,5 +1,9 @@
 # Connected factory director mailbox
 
+## D8 · Connected factory and icon maintenance CLOSED · STOP
+
+[PR124 release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/124#issuecomment-7788027441) records authorized candidate 6228edd6a23e15e47a20e83708874d6109842e19, protected production and Pages 7998e06d3ac5e7817c60055e8e5ec5eebbecf274, immediate rollback 928517149870cccc327eda48d25750b4517cc5ce, postmerge 12/12, Pages 3/3, live bytes 4/4, icon HTTP 57/57 and 21 live consequence profiles. PR123 icon defect resolved in tested scope. Retain documented limits and recovery references. This closes D7b and all earlier assignments. No further polling, edits, dispatch or release action pending a new owner request.
+
 ## D7b · Icon maintenance engineering accepted · HOLD for David
 
 Director verified [draft 124](https://github.com/hfabro/operations-automation-portfolio/pull/124) at 6228edd6a23e15e47a20e83708874d6109842e19. [49913925041](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49913925041) passed six gates and six actual compatibility shards together. All twelve logs reference 92aa544766e47e82124e3e3ac503fa11284b440d with production 928517149870cccc327eda48d25750b4517cc5ce first, frozen head second and exact tested tree da4f2b6e15805cc0a8cb539937ba5337662eb359. D7a recovery and limits stand. Physical tab display and production correction remain unverified.
