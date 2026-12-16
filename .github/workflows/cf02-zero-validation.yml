@@ -1,17 +1,48 @@
-name: CF02 D3i.4a settled guide and BI accessibility reproduction
+name: CF02 D3i.4b native invoice trail and exact candidate parity
 on:
   push:
     branches: [qa/cf02-zero-validation]
 permissions:
   contents: read
 jobs:
-  focused:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7d548b4dc22f67b981687a6701143f93b563f162
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source tree and unchanged projections
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 7d548b4dc22f67b981687a6701143f93b563f162
+          test "$(git rev-parse 'HEAD^{tree}')" = d84e8857ac0725581d61b0074833d9da3561773e
+          git diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
+          git diff --name-only 513e62c19411ab5b3cbf16a784fd6a9538bca61c HEAD
+          node --check tools/test-browser.mjs
+          node --check tools/test-bi-public.mjs
+          node --check tools/test-bi-invoice-trail-browser.mjs
+          node tools/design-system/brand.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/test-system-page-build.mjs
+          node tools/test-bi-page-build.mjs
+          node --test tools/aster-enterprise/catalog.test.mjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs
+          node tools/validate-site.mjs
+          test -z "$(git status --porcelain)"
+  invoice:
+    needs: parity
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        suite: [test-browser.mjs, test-bi-public.mjs]
+        engine: [chromium, firefox, webkit]
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -20,25 +51,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6c0eef010037463e7171e9c0f16f04daad072f3d
-          fetch-depth: 0
+          ref: 7d548b4dc22f67b981687a6701143f93b563f162
+          fetch-depth: 1
           persist-credentials: false
-      - name: Verify exact source
+      - name: Verify exact candidate
         run: |
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 6c0eef010037463e7171e9c0f16f04daad072f3d
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 6a6d2d14f18f52ca2c1478e0bef404e42260fbee
-          git -c safe.directory="$root" diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
-          node --check tools/test-browser.mjs
-          node --check tools/test-bi-public.mjs
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 7d548b4dc22f67b981687a6701143f93b563f162
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = d84e8857ac0725581d61b0074833d9da3561773e
       - name: Prepare pinned browser harness
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Run original coverage against settled native mounts
+      - name: Verify native receipt lifecycle and isolated adversarial source cases
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          BROWSER_ENGINE: chromium
-          SUITE: ${{ matrix.suite }}
-        run: node "tools/$SUITE"
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/test-bi-invoice-trail-browser.mjs
