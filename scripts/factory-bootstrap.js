@@ -35,7 +35,7 @@ const notice=doc.createElement('section');notice.className='factory-session-noti
 const status=doc.createElement('p');status.setAttribute('role','status');notice.append(status);
 const home=doc.createElement('a');home.href=routeURL('overview');home.textContent='Factory overview';notice.append(home);
 const retry=doc.createElement('a');retry.hidden=true;retry.textContent='Open destination in a new session';notice.append(retry);
-const explanation='Temporary fictional simulation. Reload, exit or new tab clears records.';
+const explanation='Temporary fictional simulation. Reload, exit or a new tab starts fresh.';
 function say(message=explanation){status.textContent=message;}
 function failed(error,target){say('Navigation unavailable: '+String(error.message||error).slice(0,220)+'. No further operation was performed. Open the native destination to start a new session; current temporary records will be lost.');retry.href=target?.historyURL||location.href;retry.hidden=false;}
 function loadScript(ref){
