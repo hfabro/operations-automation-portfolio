@@ -83,8 +83,7 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   const confirm=async selector=>{invoice.once('dialog',d=>d.accept());await i(selector).click();};
   await i('#journey-request-id').fill('INVOICE-GUARD-1');await i('#journey-item').selectOption('ITEM-FILTER');await i('#journey-purpose').selectOption('WORK-FILTER');await i('#journey-quantity').fill('1');await confirm('#journey-stage');
   await i('#journey-role').selectOption('Purchasing approver');await i('#journey-request-select').selectOption('INVOICE-GUARD-1');await confirm('#journey-approve');
-  await i('.factory-session-notice a').first().click();await ready('overview',invoice);
-  await i('main a[href*="document-inbox.html"]').first().click();await ready('inbox',invoice);
+  await i('main a[href$="document-inbox.html#context-heading"]').click();await ready('inbox',invoice);
   await i('#inbox-capture').click();await i('#inbox-captured').waitFor();await i('#inbox-context-example').click();
   await invoice.waitForFunction(()=>!document.getElementById('inbox-results').hidden&&document.getElementById('inbox-results').getAttribute('aria-busy')==='false');
   await i('#inbox-stage-role').selectOption('AP');await confirm('#inbox-stage-button');await i('#inbox-invoice-handoffs a').first().waitFor();
