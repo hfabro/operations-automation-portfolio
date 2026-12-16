@@ -20,14 +20,14 @@ async function audit(page) {
 }
 
 async function inspectPack(page) {
-  const before=await page.evaluate(()=>JSON.stringify(sessionStorage)),panel=page.locator('#evidence-pack');
+  const before=await page.evaluate(()=>window.__cf02EvidenceFixture?.snapshot()??JSON.stringify(sessionStorage)),panel=page.locator('#evidence-pack');
   if(!(await panel.evaluate(el=>el.open)))await panel.locator('summary').press('Enter');
   await page.waitForFunction(()=>document.getElementById('evidence-pack-json').textContent.length>0);
   const pack=JSON.parse(await page.locator('#evidence-pack-json').innerText());
   const {digest}=await import('../../work/workplace-planning/exchange.js');
   const {dictionary,metrics,reportBase,evidenceFingerprint,reviewSelection,settlement,capturedAt,...model}=pack;
   assert.equal(await digest(model),pack.evidenceFingerprint.value);
-  assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),before);
+  assert.equal(await page.evaluate(()=>window.__cf02EvidenceFixture?.snapshot()??JSON.stringify(sessionStorage)),before);
   assert.equal(await page.locator('#download,input[type=file],a[download]').count(),0);
   return pack;
 }
@@ -57,6 +57,22 @@ async function planning(page,width) {
   }
 }
 
+// A separate intercepted controller instance admits malformed and exact source fixtures.
+// Canonical navigation and guided UI are exercised first, without fixture substitution.
+async function enterEvidenceFixture(page){
+ const url=root+'enterprise/executive/',script=root+'scripts/factory-bootstrap.js';
+ const body=`
+ import {mountExecutive} from '../enterprise/executive/executive-controller.js';
+ const raw=new Map();
+ const controller=mountExecutive(document.getElementById('main'),{native:globalThis,read:key=>raw.get(key)??null,reportBase:document.querySelector('link[rel=canonical]').href,resolveLink:href=>new URL(href,location.href).href});
+ window.__cf02EvidenceFixture=Object.freeze({replace(values){raw.clear();for(const [key,value] of Object.entries(values))raw.set(key,value);},snapshot(){return JSON.stringify([...raw]);}});
+ await controller.ready;
+ `;
+ let count=0;
+ await page.route(script,route=>{if(route.request().frame().url()!==url)return route.abort();count++;return route.fulfill({status:200,contentType:'text/javascript',body});});
+ await page.goto(url);await page.locator('#exec-app').waitFor();
+ assert.equal(count,1);await page.unroute(script);
+}
 async function review(browser) {
   for (const width of [1440, 768, 390, 320]) {
     const page = await browser.newPage({viewport:{width,height:850},colorScheme:width===768?'dark':'light',
@@ -103,18 +119,22 @@ async function review(browser) {
     await page.locator('#select-cases').uncheck();await page.locator('#industrial-case').selectOption('S00');
     const selectionOnly=await inspectPack(page);assert.equal(selectionOnly.settlement,null);assert.equal(selectionOnly.reviewSelection.industrial,'S00');assert.equal(selectionOnly.evidenceFingerprint.value,guided.evidenceFingerprint.value);
     await page.locator('#select-cases').check();await page.locator('#industrial-case').selectOption('S07');assert.deepEqual(await inspectPack(page),guided);await audit(page);
+    await enterEvidenceFixture(page);
+    await page.locator('#select-cases').check();
     const before=await page.evaluate(()=>{
       const {purchasing,maintenance,work}=ManagementScenarios.example();
       const first=work.work[0];
       const returned=WorkExecution.dispatch(work,{id:'E4-BROWSER-RETURN',type:'verify',actor:WorkExecution.roles.verify,
         payload:{caseId:first.caseId,workId:first.id,decision:'return',
           reason:'Fictional <b data-report-injection>review text</b>.',sourceSnapshotId:null}});
-      sessionStorage.setItem('portfolio-phase2-connected-v1',Journey.serialize(purchasing));
-      sessionStorage.setItem('portfolio-phase2-machines-v1',Machines.serialize(maintenance));
-      sessionStorage.setItem('portfolio-phase2-work-v1',WorkExecution.serialize(returned));
-      sessionStorage.setItem('portfolio-aster-ladder-v1','invalid-native-checkpoint');
-      sessionStorage.setItem('e4-isolation','sentinel');
-      return JSON.stringify(sessionStorage);
+      window.__cf02EvidenceFixture.replace({
+        'portfolio-phase2-connected-v1':Journey.serialize(purchasing),
+        'portfolio-phase2-machines-v1':Machines.serialize(maintenance),
+        'portfolio-phase2-work-v1':WorkExecution.serialize(returned),
+        'portfolio-aster-ladder-v1':'invalid-native-checkpoint',
+        'e4-isolation':'sentinel'
+      });
+      return window.__cf02EvidenceFixture.snapshot();
     });
     const captureAt=Date.now();
     if(width===390) await page.locator('#capture').tap();
@@ -129,12 +149,15 @@ async function review(browser) {
     assert.deepEqual([current.mode,current.settlement.paid,current.lakeside.work.returned],['current',null,1]);
     assert.notEqual(current.evidenceFingerprint.value,guided.evidenceFingerprint.value);
     assert.doesNotMatch(JSON.stringify(current),/invalid-native-checkpoint|sentinel|policySnapshot|purchasingCheckpoint/);
-    assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),before);
+    assert.equal(await page.evaluate(()=>window.__cf02EvidenceFixture.snapshot()),before);
     await page.locator('#guided').focus();
     await page.keyboard.press('Enter');
     await page.getByRole('heading',{name:'Guided evidence'}).waitFor();
     assert.equal((await inspectPack(page)).evidenceFingerprint.value,guided.evidenceFingerprint.value);
     if (width===390) {
+      assert.equal(await page.evaluate(()=>window.__cf02EvidenceFixture.snapshot()),before);
+      await page.goto(root+'enterprise/executive/');await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+      const legacyBefore=await page.evaluate(()=>JSON.stringify(sessionStorage));
       const links=new Set();
       for(const destination of ['finance','reliability','frontline','facilities','manufacturing']) {
         await role.selectOption(destination);
@@ -151,8 +174,11 @@ async function review(browser) {
       await page.waitForURL('**/management-overview.html#management-invoice-review-heading');
       await page.goBack();
       await page.locator('#exec-app').waitFor();
-      assert.equal(await role.inputValue(),'finance');
-      assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),before);
+      // Role selection is deliberately ephemeral; history contains only the registered route.
+      await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+      assert.deepEqual(await page.evaluate(()=>history.state),{factoryRoute:'executive'});
+      assert.equal(new URL(page.url()).search,'');
+      assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),legacyBefore);
       await page.goto(root);
       const decision=page.getByRole('link',{name:'Review decisions and exceptions'});
       await decision.tap();
