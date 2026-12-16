@@ -1,0 +1,70 @@
+name: CF02-ZERO D3i.1 detector sensitivity and source inventory
+on:
+  push:
+    branches: [qa/cf02-zero-validation]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a1e345a248424dcfd8a40abfe19f7164ade1a144
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify isolated detector candidate and inventory public references
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = a1e345a248424dcfd8a40abfe19f7164ade1a144
+          test "$(git rev-parse 'HEAD^{tree}')" = 398157d676a18c6e4051f15c4b8859306bc0f9bc
+          git diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
+          node --check tools/guided-experience/cf02-zero-audit.cjs
+          node tools/validate-site.mjs
+          node --input-type=commonjs <<'NODE'
+          const fs=require('node:fs'),cp=require('node:child_process');
+          const files=cp.execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(x=>/\.(html|m?js|cjs)$/.test(x));
+          const publicFiles=files.filter(x=>!x.startsWith('tools/')&&!x.startsWith('references-private/'));
+          const groups={storage:/\b(?:localStorage|sessionStorage|indexedDB|cookieStore|caches|serviceWorker)\b|document\.cookie/g,transfer:/\b(?:showOpenFilePicker|showSaveFilePicker|showDirectoryPicker|FileReader|clipboard|createObjectURL|sendBeacon)\b|\bdownload\s*=|type=["']file["']/g};
+          for(const [kind,pattern] of Object.entries(groups)){
+            const rows=[];
+            for(const path of publicFiles){const text=fs.readFileSync(path,'utf8'),matches=[...text.matchAll(pattern)];if(matches.length)rows.push({path,count:matches.length,tokens:[...new Set(matches.map(m=>m[0]))]});}
+            console.log('CF02_ZERO_INVENTORY '+JSON.stringify({kind,rows}));
+          }
+          console.log('CF02_ZERO_ROUTES '+JSON.stringify(publicFiles.filter(x=>x.endsWith('.html'))));
+          NODE
+  detector:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a1e345a248424dcfd8a40abfe19f7164ade1a144
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify exact candidate
+        run: |
+          set -eu
+          root="$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = a1e345a248424dcfd8a40abfe19f7164ade1a144
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 398157d676a18c6e4051f15c4b8859306bc0f9bc
+      - name: Prepare pinned browser harness
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Prove detector sensitivity in isolated controls
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/guided-experience/cf02-zero-audit.cjs
