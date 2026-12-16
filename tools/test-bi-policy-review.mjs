@@ -30,7 +30,7 @@ try {
  browser = await selection.type.launch(selection.options); report.browser = browser.version();
  for (const theme of ['light', 'dark']) {
   const context = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
-  await context.addInitScript(({theme, keys}) => {localStorage.setItem('portfolio-theme', theme); for (const key of keys) sessionStorage.setItem(key, 'preserve-policy-' + key);}, {theme, keys});
+  await context.addInitScript(({keys}) => {for (const key of keys) sessionStorage.setItem(key, 'preserve-policy-' + key);}, {keys});
   const page = await context.newPage(); page.on('pageerror', error => report.errors.push(error.message));for(const event of ['filechooser','download'])page.on(event,()=>report.transfers.push(event)); page.on('response', response => {if (response.status() >= 400) report.errors.push(response.url() + ' ' + response.status());});
   await page.exposeFunction('recordPolicyReviewViolation', item => {if (selection.name === 'webkit' && item.phase === 'screenshot' && item.directive === 'style-src-elem' && item.blocked === 'inline' && !item.source) report.toolPolicyViolations.push(item); else report.policyViolations.push(item);});
   await page.addInitScript(() => document.addEventListener('securitypolicyviolation', event => window.recordPolicyReviewViolation({directive: event.violatedDirective, blocked: event.blockedURI, source: event.sourceFile, phase: window.__policyReviewPhase || 'runtime'})));

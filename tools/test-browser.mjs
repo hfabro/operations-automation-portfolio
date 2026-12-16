@@ -167,18 +167,27 @@ try {
       },fragment);
     }
   });
-  await check('Theme persists, invalid preference falls back, and malformed hash is safe',async()=>{
+  await check('Theme override is temporary, legacy values are ignored, and malformed hash is safe',async()=>{
     await page.setViewportSize({width:1440,height:1000});
+    await page.emulateMedia({colorScheme:'light'});
     await go('/#%E0%A4%A');
+    await page.evaluate(()=>localStorage.setItem('portfolio-theme','dark'));
     await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await page.locator('[data-theme-toggle]').click();
-    const theme=await page.locator('html').getAttribute('data-theme');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'dark');
+    await page.locator('[data-theme-toggle]').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'dark');
+    await page.locator('[data-theme-toggle]').click();
     await go('/work/');
-    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'dark');
     await page.evaluate(()=>localStorage.setItem('portfolio-theme','invalid'));
     await page.reload();
-    assert.ok(['light','dark'].includes(await page.locator('html').getAttribute('data-theme')));
-    await page.evaluate(()=>localStorage.removeItem('portfolio-theme'));
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-theme')),'invalid');
   });
   await check('No-JavaScript work library remains complete and readable',async()=>{
     const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
@@ -266,7 +275,6 @@ try {
   await check('Every page loads at desktop/mobile widths in light and dark themes',async()=>{
     for(const theme of ['light','dark']) {
       await page.emulateMedia({colorScheme:theme});
-      await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),theme);
       for(const width of [375,1440]) {
         await page.setViewportSize({width,height:1000});
         for(const route of routes) {
@@ -284,7 +292,6 @@ try {
   await check('Home and Work fit 320px and tablet widths; visual evidence captured',async()=>{
     for(const theme of ['light','dark']) {
       await page.emulateMedia({colorScheme:theme});
-      await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),theme);
       for(const width of [320,768,1440]) {
         await page.setViewportSize({width,height:1000});
         for(const route of ['/','/work/']) {

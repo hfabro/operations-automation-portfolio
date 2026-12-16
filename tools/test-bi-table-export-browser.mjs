@@ -33,7 +33,7 @@ try{
  browser=await selection.type.launch(selection.options);report.browser=browser.version();
  for(const theme of ['light','dark']){
   const context=await browser.newContext({acceptDownloads:false,reducedMotion:'reduce',colorScheme:theme});
-  await context.addInitScript(({theme,keys})=>{localStorage.setItem('portfolio-theme',theme);for(const key of keys)sessionStorage.setItem(key,'preserve-handoff-'+key);},{theme,keys});
+  await context.addInitScript(({keys})=>{for(const key of keys)sessionStorage.setItem(key,'preserve-handoff-'+key);},{keys});
   const page=await context.newPage();await observe(page);assert.equal((await page.goto(url)).status(),200);await ready(page);
   const held=S.checkpoints().held;assert.equal(await page.locator('#methods-table option').count(),6);
   for(const contract of D.contracts)await compareTable(page,held,'held',contract.id);

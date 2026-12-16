@@ -35,13 +35,12 @@ async function evidence(page) {
  for(const [index,line] of model.lines.entries()){const text=await lines.nth(index).innerText();assert.ok(text.includes(line.poLineId));if(line.account)assert.ok(text.includes(line.sourceRequestId+' → '+line.workOrder+' → '+line.account));for(const allocation of line.allocations)if(allocation.costCenter)assert.ok(text.includes(allocation.costCenter+' · current invoice-line allocation '+money(allocation.netCents,allocation.currency)));if(line.policy)assert.ok(text.includes(line.policy.ruleId+' v'+line.policy.ruleVersion+' · '+line.policy.masterVersion));}
  assert.equal(await page.locator('#invoice-trail-action strong').innerText(),model.next.owner);assert.ok((await page.locator('#invoice-trail-action').innerText()).includes(model.next.message));assert.equal(await page.getByRole('link',{name:'Open this invoice in the BI report →',exact:true}).getAttribute('href'),model.report.href);assert.ok((await page.locator('#invoice-trail-financial').innerText()).includes(model.report.scope));assert.equal(await saved(page),raw);await noTransfer(page);return model;
 }
-async function init(ctx,theme) {
- await ctx.addInitScript(({key,initial,others,theme}) => {
-  localStorage.setItem('portfolio-theme',theme);
+async function init(ctx) {
+ await ctx.addInitScript(({key,initial,others}) => {
   if(!sessionStorage.getItem('__trail-seeded')) {sessionStorage.setItem(key,initial);for(const k of others)sessionStorage.setItem(k,'preserve-'+k);sessionStorage.setItem('__trail-seeded','yes');}
   window.nativeSet=Storage.prototype.setItem;window.nativeGet=Storage.prototype.getItem;window.nativeRemove=Storage.prototype.removeItem;window.trailWrites=[];
   Storage.prototype.setItem=function(k,v){if(this===sessionStorage)window.trailWrites.push(k);return window.nativeSet.call(this,k,v);};
- },{key,initial,others,theme});
+ },{key,initial,others});
 }
 async function watch(page) {page.on('pageerror',error=>report.errors.push(error.message));page.on('response',response=>{if(response.status()>=400)report.errors.push(response.url()+' '+response.status());});for(const event of ['filechooser','download'])page.on(event,()=>report.transfers.push(event));await page.exposeFunction('recordTrailPolicy',item=>{if(selection.name==='webkit'&&item.phase==='screenshot'&&item.directive==='style-src-elem'&&item.blocked==='inline'&&!item.source)report.toolPolicyViolations.push(item);else report.policyViolations.push(item);});await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>window.recordTrailPolicy({directive:event.violatedDirective,blocked:event.blockedURI,source:event.sourceFile,phase:window.__trailPhase||'runtime'})));}
 let browser,server;
@@ -50,7 +49,7 @@ try {
  if(!process.env.BI_BASE_URL) {server=spawn(process.execPath,[resolve(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:port,BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});await new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',code=>no(Error('Preview exited '+code)));});}
  browser=await selection.type.launch(selection.options);report.browser=browser.version();
  for(const theme of ['light','dark']) {
-  const ctx=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});await init(ctx,theme);
+  const ctx=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});await init(ctx);
   const page=await ctx.newPage();await watch(page);await page.goto(url);await ready(page);
   assert.equal(await page.locator('#journey-document-select').inputValue(),target);
   const model=await evidence(page),expected=await Trail.build(initial,target);assert.deepEqual(model,expected);

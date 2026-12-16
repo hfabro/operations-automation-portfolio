@@ -111,13 +111,22 @@ async function checkPreference(browser, engine) {
     viewport:{ width:390, height:844 }, colorScheme:'light', reducedMotion:'reduce'
   });
   await page.goto(base);
+  await page.evaluate(()=>localStorage.setItem('portfolio-theme','dark'));
+  await page.reload();
+  await checkTheme(page, '', light);
   const toggle = page.locator('[data-theme-toggle]');
   await toggle.press('Enter');
   assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
   assert.equal(await toggle.evaluate(node => node === document.activeElement && node.matches(':focus-visible')), true);
+  await checkTheme(page, '', dark);
+  await toggle.press('Enter');
+  await checkTheme(page, '', light);
+  assert.deepEqual(await page.evaluate(() => Object.entries(localStorage)), [['portfolio-theme', 'dark']]);
+  await toggle.press('Enter');
+  await checkTheme(page, '', dark);
   for (const route of ['demos/plant-operations-hub/', 'demos/ladder-inspection/', 'demos/cmms-lifecycle/', 'business-intelligence/management-overview.html']) {
     await page.goto(base + route, { waitUntil:'domcontentloaded' });
-    await checkTheme(page, route, dark);
+    await checkTheme(page, route, light);
     assert.deepEqual(await page.evaluate(() => Object.entries(localStorage)), [['portfolio-theme', 'dark']]);
     assert.deepEqual(await page.evaluate(() => Object.entries(sessionStorage)), []);
   }
@@ -153,7 +162,7 @@ async function main() {
     try {
       await checkLayouts(browser);
       await checkPreference(browser, engine);
-      console.log(engine + ': brand canvas, browser chrome, theme continuity and reflow passed');
+      console.log(engine + ': brand canvas, browser chrome, temporary theme override, fresh-entry system appearance and reflow passed');
     } finally {
       await browser.close();
     }
