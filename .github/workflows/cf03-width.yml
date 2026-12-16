@@ -1,0 +1,66 @@
+name: CF03 persistent hero sizing regression
+on:
+  push:
+    branches: [qa/cf03-width-presentation-validation]
+permissions:
+  contents: read
+jobs:
+  width:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      CF03_SOURCE: cd620995f027207cbbe222efa12e89f0534e2e71
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cd620995f027207cbbe222efa12e89f0534e2e71
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify scope and canonical parity
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = cd620995f027207cbbe222efa12e89f0534e2e71
+          test "$(git rev-parse 'HEAD^{tree}')" = 30d0c1bd4a9b8738188097b9b349af6f7fb8be7d
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git diff --name-only 06d39773da464338cc8d7864bf237abb89f35c85 HEAD | sort | paste -sd, -)" = scripts/factory-session.css,tools/guided-experience/cf03-width-browser.cjs
+          git diff --check 06d39773da464338cc8d7864bf237abb89f35c85 HEAD
+          node --check tools/guided-experience/cf03-width-browser.cjs
+          node tools/validate-site.mjs
+          node tools/aster-enterprise/build.mjs --check
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+      - name: Verify continuously sampled width and native outcomes
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          set -eu
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node tools/guided-experience/cf03-width-browser.cjs
+      - name: Verify retained enterprise navigation
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/aster-enterprise/browser.mjs
+      - name: Retain report and changed-route captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf03-width-${{ matrix.engine }}
+          path: |
+            tmp/cf03-journey/${{ matrix.engine }}/report.json
+            tmp/cf03-journey/${{ matrix.engine }}/*-enterprise.png
+          retention-days: 14
+          if-no-files-found: warn
