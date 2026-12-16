@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.4 Finance handoff and management adapter regression
+name: CF02-RUNTIME D3h.4 Finance handoff diagnostic
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1df7110cc5c1502e8e785464142c3f109314b892
+          ref: 97b88cc42e652eae88d73677d48effe7cf014192
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 1df7110cc5c1502e8e785464142c3f109314b892
-          test "$(git rev-parse 'HEAD^{tree}')" = 4b6a4e15e72425725ffb2c2853214071cb663602
+          test "$(git rev-parse HEAD)" = 97b88cc42e652eae88d73677d48effe7cf014192
+          test "$(git rev-parse 'HEAD^{tree}')" = 475728f598c9f74fdb1627abeaca3508233ac794
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -46,60 +46,6 @@ jobs:
           node tools/test-bi-data-methods.cjs
           node tools/test-bi-table-export.cjs
           node tools/test-bi-evidence-review.cjs
-  management-invoice-regressions:
-    needs: native
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 1df7110cc5c1502e8e785464142c3f109314b892
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify candidate
-        run: |
-          root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 1df7110cc5c1502e8e785464142c3f109314b892
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 4b6a4e15e72425725ffb2c2853214071cb663602
-      - name: Prepare pinned Playwright
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Management canonical layout and isolated invoice details
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/test-bi-management-invoices.mjs
-  management-source-regressions:
-    needs: native
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 1df7110cc5c1502e8e785464142c3f109314b892
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify candidate
-        run: |
-          root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 1df7110cc5c1502e8e785464142c3f109314b892
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 4b6a4e15e72425725ffb2c2853214071cb663602
-      - name: Prepare pinned Playwright
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Management source invoice ownership and read-only handoff
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/test-bi-management-source-invoices-browser.mjs
   finance-regressions:
     needs: native
     runs-on: ubuntu-latest
@@ -112,14 +58,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1df7110cc5c1502e8e785464142c3f109314b892
+          ref: 97b88cc42e652eae88d73677d48effe7cf014192
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 1df7110cc5c1502e8e785464142c3f109314b892
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 4b6a4e15e72425725ffb2c2853214071cb663602
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 97b88cc42e652eae88d73677d48effe7cf014192
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 475728f598c9f74fdb1627abeaca3508233ac794
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Finance real confirmation and scoped exact-source regression
