@@ -71,6 +71,13 @@ async function captureBrand(page, route, width, theme) {
 }
 
 async function checkTheme(page, route, color) {
+  // Observe completed native rendering, not DOMContentLoaded while stylesheet
+  // loading or the asynchronous factory mount may still be underway.
+  // Readiness is independent of expected token values; all original assertions remain.
+  await page.waitForLoadState('load');
+  if (await page.locator('script[src*="factory-bootstrap.js"],script[src*="factory-bootstrap"]').count() || await page.locator('.factory-session-notice').count()) {
+    await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+  }
   const result = await page.evaluate(keys => ({
     alloy:Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--alloy-'+k).trim().toLowerCase()])),
     color: getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim(),
@@ -78,6 +85,13 @@ async function checkTheme(page, route, color) {
     styleRefs:[...document.querySelectorAll('link[rel=stylesheet]')].map(node=>node.getAttribute('href')).filter(href=>/(?:^|\/)(?:styles|demo-workspace|bright-home)\.css(?:\?|$)/.test(href)),
     fits: document.documentElement.scrollWidth <= innerWidth
   }),Object.keys(approvedAlloy));
+  if (Object.keys(approvedAlloy).some(key=>result.alloy[key]!==approvedAlloy[key])) {
+    console.error('CF02_THEME_RENDER_DIAGNOSTIC '+JSON.stringify(await page.evaluate(()=>({
+      url:location.href,ready:document.readyState,theme:document.documentElement.dataset.theme,
+      factory:document.querySelector('.factory-session-notice [role=status]')?.textContent||null,
+      styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(link=>({href:link.href,media:link.media,loaded:!!link.sheet}))
+    }))));
+  }
   assert.deepEqual(result.alloy,approvedAlloy,route+' approved tokens');
   assert.equal(result.color, color, route + ' brand canvas');
   assert.deepEqual(result.chrome, [color], route + ' initial browser chrome');
