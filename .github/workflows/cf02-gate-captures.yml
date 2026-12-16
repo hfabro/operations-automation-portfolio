@@ -1,52 +1,44 @@
-name: CF02 D3j frozen rendered evidence
+name: CF02 D3k canonical projection generation
 on:
   push:
     branches: [qa/cf02-gate-captures]
 permissions:
   contents: read
 jobs:
-  captures:
+  generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: qa
+          ref: adc4ad03ba3029c6d7851df0b6faff71168e53b3
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 68140122c2f7c5f59c5d32c8191efbe35f955f1f
-          path: frozen
-          persist-credentials: false
-      - name: Verify frozen checkout and prepare pinned browser
+      - name: Verify source and generate canonical projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          root="$(cd frozen && pwd -P)"
-          test "$(git -c safe.directory="$root" -C "$root" rev-parse HEAD)" = 68140122c2f7c5f59c5d32c8191efbe35f955f1f
-          test "$(git -c safe.directory="$root" -C "$root" rev-parse 'HEAD^{tree}')" = 4c17fc8be4148621d18c6c5d74f50bb02cff1387
-          test -z "$(git -c safe.directory="$root" -C "$root" status --porcelain)"
-          node --check qa/tools/guided-experience/cf02-gate-capture.cjs
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-      - name: Capture actual matched mobile and desktop routes
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: |
-          set -eu
-          export FROZEN_ROOT="$(cd frozen && pwd -P)"
-          export CAPTURE_OUTPUT="$RUNNER_TEMP/cf02-gate-captures"
-          node qa/tools/guided-experience/cf02-gate-capture.cjs
-      - name: Upload public fictional screenshots and manifest
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: cf02-gate-frozen-rendered-evidence
-          path: ${{ runner.temp }}/cf02-gate-captures/
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
+          test "$(git rev-parse HEAD)" = adc4ad03ba3029c6d7851df0b6faff71168e53b3
+          test "$(git rev-parse 'HEAD^{tree}')" = 78e9413fff2c80f998054b56ff7f24361f6c7955
+          git diff --check 48fc587d179a97bae74099627d16d6de05c519db HEAD
+          node tools/build-bi-pages.mjs
+          node tools/guided-experience/cf02-generate-views.mjs
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/test-bi-page-build.mjs
+          node tools/validate-site.mjs
+          git diff --check
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const files=execFileSync('git',['diff','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          const allowed=/^(business-intelligence\/(?:index\.html|document-inbox\.html|management-overview\.html|management-overview-controller\.js|management-source-invoices\.js|invoice-trail\.js|[^/]*manifest[^/]*\.json)|scripts\/factory-views\/(?:management|inbox|showcase)\.js)$/;
+          for(const path of files){
+            if(!allowed.test(path))throw Error('Unexpected projection: '+path);
+            const bytes=readFileSync(path),encoded=bytes.toString('base64'),old=execFileSync('git',['rev-parse','HEAD:'+path],{encoding:'utf8'}).trim(),blob=execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim();
+            console.log('CF02_D3K_GENERATED '+JSON.stringify({path,old,blob,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,chunks:Math.ceil(encoded.length/12000)}));
+            for(let i=0;i<encoded.length;i+=12000)console.log('CF02_D3K_CHUNK '+JSON.stringify({path,index:i/12000,data:encoded.slice(i,i+12000)}));
+          }
+          console.log('CF02_D3K_GENERATION_PASS '+JSON.stringify({source:'adc4ad03ba3029c6d7851df0b6faff71168e53b3',tree:'78e9413fff2c80f998054b56ff7f24361f6c7955',files}));
+          JS
