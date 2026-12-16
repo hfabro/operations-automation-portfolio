@@ -1,0 +1,50 @@
+'use strict';
+const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),path=require('node:path');
+const root=path.resolve(__dirname,'../..'),port=process.env.TEST_PORT||'4692',base='http://127.0.0.1:'+port+'/operations-automation-portfolio/';
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','portfolio-phase2-work-v1','portfolio-aster-hall-service-v1','portfolio-aster-ladder-v1','portfolio-aster-stock-v1'];
+(async()=>{
+ const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:port,BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
+ let browser;
+ try{
+  await new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',code=>no(Error('Preview exited '+code)));});
+  browser=await chromium.launch({args:['--no-sandbox']});
+  const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',acceptDownloads:false});
+  const errors=[],policy=[],failures=[],documents=[],transfers=[];
+  await ctx.addInitScript(keys=>{
+   const original=Storage.prototype.setItem,read=Storage.prototype.getItem,remove=Storage.prototype.removeItem;
+   for(const key of keys)original.call(sessionStorage,key,'legacy-sentinel:'+key);
+   window.__factoryLegacyCalls=[];
+   for(const [name,fn] of [['setItem',original],['getItem',read],['removeItem',remove]])Storage.prototype[name]=function(key,...args){if(keys.includes(key))window.__factoryLegacyCalls.push([name,key]);return fn.call(this,key,...args);};
+   window.__factorySentinels=()=>keys.map(key=>read.call(sessionStorage,key));
+   window.__factoryDocumentIdentity=Math.random();
+  },keys);
+  const page=await ctx.newPage();page.on('pageerror',error=>errors.push(error.message));page.on('requestfailed',request=>failures.push(request.url()+': '+request.failure()?.errorText));page.on('response',response=>{if(response.request().resourceType()==='document')documents.push(response.url());});for(const event of ['download','filechooser'])page.on(event,()=>transfers.push(event));
+  await page.exposeFunction('recordFactoryCSP',value=>policy.push(value));await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>window.recordFactoryCSP({directive:event.violatedDirective,blocked:event.blockedURI})));
+  const ready=route=>page.waitForFunction(route=>history.state?.factoryRoute===route&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),route);
+  const shell=async()=>{assert.equal(await page.locator('body > header.site-header').count(),1);assert.equal(await page.locator('main').count(),1);assert.equal(await page.locator('.factory-session-notice').count(),1);assert.equal(await page.locator('body > footer').count(),1);assert.deepEqual(await page.evaluate(()=>window.__factoryLegacyCalls),[]);assert.deepEqual(await page.evaluate(()=>window.__factorySentinels()),keys.map(key=>'legacy-sentinel:'+key));};
+  await page.goto(base+'enterprise/index.html#sites');await ready('overview');assert.equal(page.url(),base+'enterprise/#sites');assert.equal(await page.evaluate(()=>document.activeElement.id),'sites');await shell();
+  const identity=await page.evaluate(()=>window.__factoryDocumentIdentity);
+  await page.locator('main a[href$="/enterprise/executive/"]').first().click();await ready('executive');await page.locator('#exec-app').waitFor({state:'visible'});assert.match(await page.title(),/Executive evidence review/);assert.equal(await page.evaluate(()=>window.__factoryDocumentIdentity),identity);
+  await page.locator('#capture').click();await page.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('0 / 6'));await shell();
+  await page.locator('.factory-session-notice a').first().click();await ready('overview');await page.locator('main a[href$="connected-journey.html#journey-heading"]').first().click();await ready('purchasing');await page.locator('#journey-coding dl').waitFor();assert.equal(page.url(),base+'business-intelligence/connected-journey.html#journey-heading');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'journey-heading');assert.match(await page.title(),/Connected purchasing/);
+  await page.locator('#journey-request-id').fill('D3H-PILOT-REQUEST');await page.locator('#journey-stage').click();await page.waitForFunction(()=>Array.from(document.querySelectorAll('#journey-request-select option')).some(x=>x.value==='D3H-PILOT-REQUEST'));
+  const record=await page.locator('#journey-audit').textContent();assert.ok(record);await shell();
+  await page.locator('.factory-session-notice a').first().click();await ready('overview');await page.locator('main a[href$="/enterprise/executive/"]').first().click();await ready('executive');await page.locator('#exec-app').waitFor({state:'visible'});await page.locator('#capture').click();await page.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('1 / 6'));await page.locator('#evidence-pack > summary').click();const pack=JSON.parse(await page.locator('#evidence-pack-json').textContent());assert.equal(pack.sources.find(x=>x.id==='purchasing').revision,1);
+  await page.goBack();await ready('overview');await page.goBack();await ready('purchasing');assert.equal(await page.locator('#journey-audit').textContent(),record);await page.goForward();await ready('overview');
+  assert.equal(await page.evaluate(()=>window.__factoryDocumentIdentity),identity);assert.equal(documents.length,1);assert.deepEqual(await page.evaluate(()=>history.state),{factoryRoute:'overview'});
+  // Denied history must not unmount a working session.
+  await page.evaluate(()=>{window.__realPush=history.pushState;history.pushState=()=>{throw Error('history denied');};});
+  await page.locator('main a[href$="/enterprise/executive/"]').first().click();await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]').textContent.includes('history denied'));
+  assert.equal(await page.locator('#enterprise-title').count(),1);assert.equal(await page.getByRole('link',{name:'Open destination in a new session'}).isVisible(),true);await page.evaluate(()=>{history.pushState=window.__realPush;});
+  await page.locator('main a[href$="connected-journey.html#journey-heading"]').first().click();await ready('purchasing');assert.equal(await page.locator('#journey-audit').textContent(),record);
+  await page.reload();await ready('purchasing');await page.locator('#journey-coding dl').waitFor();assert.equal(await page.locator('#journey-request-select option').count(),0);assert.notEqual(await page.evaluate(()=>window.__factoryDocumentIdentity),identity);await shell();
+  const direct=await ctx.newPage();await direct.goto(base+'enterprise/executive/index.html?role=finance#review-evidence');await direct.waitForFunction(()=>history.state?.factoryRoute==='executive'&&document.querySelector('#exec-app')&&!document.querySelector('#exec-app').hidden);
+  assert.equal(direct.url(),base+'enterprise/executive/#review-evidence');assert.equal(await direct.locator('#role').inputValue(),'finance');assert.equal(await direct.evaluate(()=>document.activeElement.id),'review-evidence');await direct.close();
+  const nojs=await browser.newContext({javaScriptEnabled:false});const fallback=await nojs.newPage();await fallback.goto(base+'enterprise/');assert.equal(await fallback.locator('#enterprise-title').isVisible(),true);await fallback.locator('main a[href$="/enterprise/executive/"]').first().click();assert.equal(await fallback.locator('h1').count(),1);await nojs.close();
+  assert.deepEqual(errors,[]);assert.deepEqual(policy,[]);assert.deepEqual(failures,[]);assert.deepEqual(transfers,[]);
+  console.log('CF02_CANONICAL_PILOT_PASS '+JSON.stringify({engine:browser.version(),threeCanonicalRoutes:true,aliasAndFragment:true,historyPrivacy:true,purchasingNativeStage:true,executiveCurrentCapture:true,deniedHistoryRecovery:true,reloadClean:true,legacyCalls:0,legacySentinels:6,noScript:true,errors,policy,failures,transfers}));
+  await ctx.close();
+ }finally{await browser?.close();server.kill();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

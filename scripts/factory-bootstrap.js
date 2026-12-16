@@ -23,7 +23,7 @@ const home=doc.createElement('a');home.href=routeURL('overview');home.textConten
 const retry=doc.createElement('a');retry.hidden=true;retry.textContent='Open destination in a new session';notice.append(retry);
 const explanation='Temporary fictional simulation. Records stay only in this page session; reload, leaving the factory or opening a new tab starts a fresh session. Confirmed actions remain until a scoped restart or exit.';
 function say(message=explanation){status.textContent=message;}
-function failed(error,target){say('Navigation unavailable: '+String(error.message||error).slice(0,220)+'. Your current view has not been advanced. Open the native destination to start a new session; current temporary records will be lost.');retry.href=target?.historyURL||location.href;retry.hidden=false;}
+function failed(error,target){say('Navigation unavailable: '+String(error.message||error).slice(0,220)+'. No further operation was performed. Open the native destination to start a new session; current temporary records will be lost.');retry.href=target?.historyURL||location.href;retry.hidden=false;}
 function loadScript(ref){
  const href=absolute(ref);if(classic.has(href))return classic.get(href);
  const el=doc.createElement('script');el.src=href;el.async=false;
@@ -102,6 +102,12 @@ function focus(target,reset=false){
 function apply(target,prepared,mode){
  const {view,template,mount}=prepared;
  if(target.route!=='overview'&&!session)session=sessionFactory();
+ if(target.route==='purchasing'&&target.entrySearch){
+  const params=new URLSearchParams(target.entrySearch),lease=session.open();
+  try{const raw=lease.read(key),state=raw===null?null:globalThis.Journey.restore(raw);
+   if(params.has('request')&&!state?.requests.some(row=>row.id===params.get('request'))||params.has('invoice')&&!state?.documents.some(row=>row.id===params.get('invoice')))throw Error('The selected record is not present in this temporary session.');
+  }finally{lease.close();}
+ }
  // Verify history first; denied history leaves the current mounted view untouched.
  if(mode==='push')history.pushState({factoryRoute:target.route},'',target.historyURL);
  else if(mode==='initial')history.replaceState({factoryRoute:target.route},'',target.historyURL);
@@ -137,12 +143,15 @@ function click(event){
  if(!admitted(target))return;
  event.preventDefault();
  if(active?.target.route===target.route&&!target.entrySearch){
+  serial++;
   if(target.fragment&&!active.prepared.view.fragments.includes(target.fragment)){say('Unknown section. No records changed.');return;}
   try{history.pushState({factoryRoute:target.route},'',target.historyURL);active.target=target;focus(target);say();}
   catch(error){failed(error,target);}
  }else void go(target);
 }
-if(root&&admitted(initial)){
+if(root&&initial.kind==='invalid'&&Object.hasOwn(loaders,initial.route)){
+ root.before(notice);failed(Error(initial.reason),{historyURL:routeURL(initial.route)});
+}else if(root&&admitted(initial)){
  // Preserve the one existing shell; resolve its relative links before changing history.
  for(const el of doc.querySelectorAll('body > header,body > footer'))rewrite(el,location.href);
  root.before(notice);say();
