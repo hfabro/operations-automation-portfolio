@@ -1,0 +1,6 @@
+/* Shared session explanation; no new shell or fixed overlay. */
+.factory-session-notice{max-width:1120px;margin:1rem auto;padding:.75rem 1rem;border:1px solid currentColor;border-radius:.5rem;font-size:.9rem;line-height:1.5;}
+.factory-session-notice p{margin:0 0 .5rem;}
+.factory-session-notice a{margin-inline-end:1rem;text-decoration:underline;}
+.factory-session-notice a[hidden]{display:none;}
+@media(max-width:600px){.factory-session-notice{margin:.75rem;}}
