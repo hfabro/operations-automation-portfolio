@@ -1,0 +1,29 @@
+name: CF02-RUNTIME D3h.1 canonical route foundation
+on:
+  push:
+    branches: [qa/cf02-routes-validation]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4bc3e9e5f01cc850e9b3ea2c6de28a48acf2f28e
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and generated route projections
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 4bc3e9e5f01cc850e9b3ea2c6de28a48acf2f28e
+          test "$(git rev-parse 'HEAD^{tree}')" = ce41769aff0f9c667c335f4760a48e6f08ffc812
+          git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
+          node --check scripts/factory-routes.js
+          node --test tools/guided-experience/cf02-routes.test.mjs
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/validate-site.mjs
