@@ -83,7 +83,12 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex'),mon
    assert.deepEqual(await json('#stock-report-evidence'),stock.report(next));
   }
   assert.equal(digest(stockTrace),'242a2da37bf360a92a93d0e83b5c95985d6d37136453b249f462609d2f40ba57');await clean();
-  await go('hall');for(const step of oracle.release){await $('[data-action="'+step.action+'"]').click();await dialog().waitFor();await confirmModal();expected.ca01=step.raw;}
+  await go('hall');for(const step of oracle.release){
+   await $('[data-action="'+step.action+'"]').click();await dialog().waitFor();
+   assert.equal(await $('#hall-confirm').textContent(),'Confirm decision');
+   await $('#hall-confirm').click();await dialog().waitFor({state:'hidden'});expected.ca01=step.raw;
+   console.log('CF02_REAL_HALL_STEP '+JSON.stringify({action:step.action,revision:JSON.parse(step.raw).revision}));
+  }
   assert.match(await $('#hall-outcome').innerText(),/settled[\s\S]*independent verification/i);assert.match(await $('#hall-totals').textContent(),/Paid\s*\$480\.00/);
   const hallPack=await capture();assert.equal(hallPack.ca01.financial.paid,48000);assert.equal(hallPack.ca01.verification,1);assert.equal(hallPack.sources.filter(row=>row.status==='available').length,3);
   console.log('CF02_REAL_HALL_PASS '+JSON.stringify({ladder:7,stock:12,hall:oracle.release.length,coverage:3}));
