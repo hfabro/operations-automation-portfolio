@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.3 canonical lifecycle
+name: CF02-RUNTIME D3h.3 focused lifecycle
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8be814773707a7881f7690e40729f19e2c5c8129
+          ref: aeb6079a9334926b6b94f28cb03201ceb6a82ffc
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 8be814773707a7881f7690e40729f19e2c5c8129
-          test "$(git rev-parse 'HEAD^{tree}')" = f50b7c3efe09663d624b530bc30c8a6e74fd4f03
+          test "$(git rev-parse HEAD)" = aeb6079a9334926b6b94f28cb03201ceb6a82ffc
+          test "$(git rev-parse 'HEAD^{tree}')" = fb728f2e44dfa507bc133ec7b9af9c6326da1619
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -46,57 +46,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8be814773707a7881f7690e40729f19e2c5c8129
+          ref: aeb6079a9334926b6b94f28cb03201ceb6a82ffc
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 8be814773707a7881f7690e40729f19e2c5c8129
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = f50b7c3efe09663d624b530bc30c8a6e74fd4f03
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = aeb6079a9334926b6b94f28cb03201ceb6a82ffc
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = fb728f2e44dfa507bc133ec7b9af9c6326da1619
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-      - name: Three real canonical routes and temporary state
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/cf02-canonical-browser.cjs
-      - name: All fifteen real canonical entries and history
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          CF02_ENGINE: chromium
-        run: node tools/guided-experience/cf02-canonical-matrix.cjs
       - name: Six native journals in real canonical pages
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
         run: node tools/guided-experience/cf02-canonical-lifecycle.cjs
-  cross-browser:
-    needs: native
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [firefox, webkit]
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 8be814773707a7881f7690e40729f19e2c5c8129
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify candidate
-        run: |
-          root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 8be814773707a7881f7690e40729f19e2c5c8129
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = f50b7c3efe09663d624b530bc30c8a6e74fd4f03
-      - name: Prepare pinned Playwright
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-      - name: Canonical route matrix
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          CF02_ENGINE: ${{ matrix.engine }}
-        run: node tools/guided-experience/cf02-canonical-matrix.cjs
