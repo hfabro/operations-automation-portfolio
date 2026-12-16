@@ -1,5 +1,6 @@
 import {observeInbox,readEvidence,inspectSource,fixtureSample,envelope,noTransfers} from './guided-experience/cf01-inbox-observer.mjs';
 import assert from 'node:assert/strict';
+import {openInboxFixture} from './guided-experience/cf02-inbox-fixture.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -19,8 +20,8 @@ const raw = J.serialize(S.journal()), context = await C.capture(raw), sample = C
 const report = {passed: false, engine: selection.name, checks: [], layouts: [], errors: []}, checked = name => report.checks.push(name);
 const idle = page => page.waitForFunction(() => !document.getElementById('inbox-results').hidden && document.getElementById('inbox-results').getAttribute('aria-busy') === 'false');
 const capture = async page => {await page.locator('#inbox-capture').click(); await page.waitForFunction(() => !document.getElementById('inbox-captured').hidden);};
-const saved = page => page.evaluate(key => window.nativeGet.call(sessionStorage, key), key);
-const setSaved = (page, value) => page.evaluate(({key, value}) => window.nativeSet.call(sessionStorage, key, value), {key, value});
+const saved = page => page.evaluate(key=>window.__cf02InboxFixture.read(key),key);
+const setSaved = (page,value)=>page.evaluate(value=>window.__cf02InboxFixture.replace(value),value);
 async function samplePreview(page,content=null,name='original.txt'){
  if(content!==null)await fixtureSample(page,[envelope('CONTEXT-EXAMPLE',name,content,name.endsWith('.xml')?'application/xml':'text/plain')],'current');
  else {await page.locator('#inbox-context-example').click();await idle(page);}
@@ -45,16 +46,10 @@ try {
  browser = await selection.type.launch(selection.options); report.browser = browser.version();
  for (const theme of ['light', 'dark']) {
   const ctx = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
-  await ctx.addInitScript(({key, raw, others, theme}) => {
-   localStorage.setItem('portfolio-theme', theme);
-   if (!sessionStorage.getItem('__stage-test-seeded')) {sessionStorage.setItem(key, raw); for (const other of others) sessionStorage.setItem(other, 'preserve-' + other); sessionStorage.setItem('__stage-test-seeded', 'yes');}
-   window.nativeSet = Storage.prototype.setItem; window.nativeGet = Storage.prototype.getItem; window.testWrites = [];
-   Storage.prototype.setItem = function(k, v) {if (this === sessionStorage) {window.testWrites.push(k); if (window.blockWrite) throw Error('Simulated quota failure');} const result = window.nativeSet.call(this, k, v); if (this === sessionStorage && k === key && window.failVerification) window.blockRead = true; return result;};
-   Storage.prototype.getItem = function(k) {if (this === sessionStorage && k === key && window.blockRead) throw Error('Simulated read failure'); return window.nativeGet.call(this, k);};
-  }, {key, raw, others, theme});
+  await ctx.addInitScript(theme=>localStorage.setItem('portfolio-theme',theme),theme);
   const page=await ctx.newPage();await observeInbox(page);const verifyTransfers=await noTransfers(page);page.on('pageerror', error => report.errors.push(error.message));
   page.on('response', response => {if (response.status() >= 400) report.errors.push(response.url() + ' ' + response.status());});
-  await page.goto(url); await idle(page); await capture(page); await samplePreview(page);
+  await openInboxFixture(page,url,{raw,others}); await idle(page); await capture(page); await samplePreview(page);
   assert.equal(await saved(page), raw); assert.deepEqual(await page.evaluate(() => window.testWrites), []);
   await page.locator('#inbox-stage-role').selectOption('Treasury'); assert.equal(await page.locator('#inbox-stage-button').isDisabled(), true);
   await page.locator('#inbox-stage-role').selectOption('AP');
@@ -76,7 +71,7 @@ try {
    assert.deepEqual(violations, [], theme + ' ' + width); await page.screenshot({path: resolve(output, theme + '-' + width + '.png'), fullPage: true}); report.layouts.push({theme, width});
   }
   checked(theme + ': inspectable fingerprint receipts and accessible staged-result layouts');
-  await page.reload(); await idle(page); assert.equal(await saved(page), first);
+  await page.evaluate(()=>window.__cf02InboxFixture.remount()); await idle(page); assert.equal(await saved(page), first);
   await capture(page); await samplePreview(page,sample.content); const repeat = await evidence(page);
   assert.equal(repeat.counts.documents, 0); assert.equal(repeat.counts.alreadyStagedSources, 1); assert.equal(repeat.sourceItems[0].disposition, 'Already staged');
   const oracle=await require('./bi-prototype/preview/inbox-rules.js').stage(repeat,first,'AP');assert.equal(oracle.alreadyStaged,true);assert.equal(oracle.checkpoint,first);
@@ -89,7 +84,7 @@ try {
   assert.equal(J.restore(await saved(page)).documents[0].status, 'Authorized');
   await page.locator('#journey-role').selectOption('Treasury'); await page.locator('#journey-pay').click();
   assert.equal(J.restore(await saved(page)).documents[0].status, 'Paid');
-  await page.goto(url); await idle(page); await capture(page); await samplePreview(page,sample.content);
+  await page.evaluate(()=>window.__cf02InboxFixture.navigate('inbox')); await idle(page); await capture(page); await samplePreview(page,sample.content);
   assert.equal((await evidence(page)).sourceReceipts[0].currentStatus, 'Paid');
   checked(theme + ': native purchasing handoff, separate post/authorize/settle actions and retained paid receipt');
   await setSaved(page, raw); await capture(page);
@@ -126,7 +121,7 @@ try {
   assert.equal(J.restore(await saved(page)).documents.length, 1); assert.equal(await page.locator('#inbox-results').isVisible(), false);
   await page.evaluate(() => {window.blockRead = false; window.failVerification = false;});
   checked(theme + ': post-write read failure reports an unconfirmed save without false unchanged/success claims');
-  for (const other of others) assert.equal(await page.evaluate(key => window.nativeGet.call(sessionStorage, key), other), 'preserve-' + other);
+  for (const other of others) assert.equal(await page.evaluate(key=>window.__cf02InboxFixture.read(key),other), 'preserve-' + other);
   verifyTransfers();checked(theme + ': maintenance and work journals preserved throughout'); await ctx.close();
  }
  assert.deepEqual(report.errors, []); report.passed = true;

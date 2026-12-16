@@ -1,5 +1,6 @@
 import {observeInbox,readEvidence,inspectSource,fixtureSample,envelope,noTransfers} from './guided-experience/cf01-inbox-observer.mjs';
 import assert from 'node:assert/strict';
+import {openInboxFixture} from './guided-experience/cf02-inbox-fixture.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -26,7 +27,7 @@ const capture = async page => {await page.locator('#inbox-capture').click(); awa
 async function samplePreview(page,rows=null){if(rows){await fixtureSample(page,rows,'current');}else{await page.locator('#inbox-context-example').click();await idle(page);}}
 const evidence=readEvidence;
 async function setSaved(page, value) {
-  await page.evaluate(({key, value}) => value === null ? window.testRemove.call(sessionStorage, key) : window.testSet.call(sessionStorage, key, value), {key, value});
+  await page.evaluate(value=>window.__cf02InboxFixture.replace(value),value);
 }
 async function gateHash(page) {
   await page.evaluate(() => {
@@ -44,18 +45,10 @@ try {
   browser = await selection.type.launch(selection.options); report.browser = browser.version();
   for (const theme of ['light', 'dark']) {
     const ctx = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
-    await ctx.addInitScript(({key, saved, otherKeys, theme}) => {
-      localStorage.setItem('portfolio-theme', theme); sessionStorage.setItem(key, saved);
-      for (const other of otherKeys) sessionStorage.setItem(other, 'preserve-' + other);
-      window.testSet = Storage.prototype.setItem; window.testRemove = Storage.prototype.removeItem; window.testWrites = [];
-      Storage.prototype.setItem = function(k, value) {if (this === sessionStorage) {window.testWrites.push(k); throw Error('Unexpected shared-journal write.');} return window.testSet.call(this, k, value);};
-      Storage.prototype.removeItem = function(k) {if (this === sessionStorage) {window.testWrites.push(k); throw Error('Unexpected shared-journal removal.');} return window.testRemove.call(this, k);};
-      const clear = Storage.prototype.clear;
-      Storage.prototype.clear = function() {if (this === sessionStorage) {window.testWrites.push('*'); throw Error('Unexpected shared-journal clear.');} return clear.call(this);};
-    }, {key, saved, otherKeys, theme});
+    await ctx.addInitScript(theme=>localStorage.setItem('portfolio-theme',theme),theme);
     const page=await ctx.newPage();await observeInbox(page);const verifyTransfers=await noTransfers(page);page.on('pageerror', error => report.errors.push(error.message));
     page.on('response', response => {if (response.status() >= 400) report.errors.push(response.url() + ' ' + response.status());});
-    await page.goto(url); await idle(page);
+    await openInboxFixture(page,url,{raw:saved,readOnly:true,others:otherKeys}); await idle(page);
     assert.equal((await evidence(page)).format, 'SIMULATED-DOCUMENT-INBOX');
     await capture(page);
     assert.equal(await page.locator('#inbox-results').isVisible(), false);
@@ -68,7 +61,7 @@ try {
     await samplePreview(page,sample);const duplicate=await evidence(page),duplicateExpected=await Inbox.prepareCurrent(sample,saved);
     assert.deepEqual(duplicate,duplicateExpected);assert.equal(duplicate.documents[0].evaluation.queue,'duplicate');assert.equal(duplicate.affectedExisting[0].after.queue,'duplicate');
     assert.match(await page.locator('#inbox-existing-summary').innerText(), /1 existing documents.*1 would change/);
-    assert.equal(await page.evaluate(key => sessionStorage.getItem(key), key), saved);
+    assert.equal(await page.evaluate(key => window.__cf02InboxFixture.read(key), key), saved);
     checked(theme + ': explicit context, existing duplicate effects, separate grains and Node/browser parity');
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({width, height: 1000});
@@ -103,9 +96,9 @@ try {
     }
     checked(theme + ': absent, damaged and zero-PO sources never substitute examples');
     await setSaved(page, saved);
-    await page.evaluate(key => {const get = Storage.prototype.getItem; window.restoreGet = () => {Storage.prototype.getItem = get;}; Storage.prototype.getItem = function(k) {if (this === sessionStorage && k === key) throw Error('Storage read unavailable'); return get.call(this, k);};}, key);
+    await page.evaluate(()=>{window.blockRead=true;window.readFailure='Storage read unavailable';});
     await page.locator('#inbox-capture').click(); await page.waitForFunction(() => document.getElementById('inbox-error').textContent.includes('Storage read unavailable'));
-    assert.equal(await page.locator('#inbox-results').isVisible(), false); await page.evaluate(() => window.restoreGet());
+    assert.equal(await page.locator('#inbox-results').isVisible(), false); await page.evaluate(()=>{window.blockRead=false;});
     checked(theme + ': denied storage reads show an unavailable source without a substitute');
     await setSaved(page, saved); await gateHash(page); await page.locator('#inbox-capture').click();
     await page.waitForFunction(() => window.hashPaused); await setSaved(page, saved + '\n'); await page.evaluate(() => window.releaseHash());
@@ -121,7 +114,7 @@ try {
     await page.waitForFunction(() => window.hashPaused); await page.locator('#inbox-example').click(); await page.evaluate(() => window.releaseHash()); await idle(page);
     assert.equal((await evidence(page)).format, 'SIMULATED-DOCUMENT-INBOX'); checked(theme + ': context epoch prevents a late capture replacing guided results');
     assert.deepEqual(await page.evaluate(() => window.testWrites), []);
-    for (const other of otherKeys) assert.equal(await page.evaluate(key => sessionStorage.getItem(key), other), 'preserve-' + other);
+    for (const other of otherKeys) assert.equal(await page.evaluate(key => window.__cf02InboxFixture.read(key), other), 'preserve-' + other);
     verifyTransfers();checked(theme + ': all session journals preserved, with writes/removals/clear prohibited'); await ctx.close();
   }
   assert.deepEqual(report.errors, []); report.passed = true;
