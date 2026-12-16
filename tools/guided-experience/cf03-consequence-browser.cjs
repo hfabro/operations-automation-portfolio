@@ -38,7 +38,7 @@ async function verifyIconJourney(negative=false){
   if(!negative){
    assert.equal(await icon.getAttribute('href'),expectedIcon,'existing icon pinned before navigation');
    assert.deepEqual(await page.locator('head link[rel="stylesheet"]').evaluateAll(els=>els.filter(e=>e.media!=='not all').map(e=>e.sheet?.href).sort()),styleSets[id],label+' active stylesheet URLs');
-   assert.ok(await page.locator('header').isVisible());assert.ok(await page.locator('footer').count());
+   assert.equal(await page.locator('body > header').count(),1);assert.ok(await page.locator('body > header').isVisible());assert.equal(await page.locator('body > footer').count(),1);assert.ok(await page.locator('body > footer').isVisible());
    assert.ok(await page.locator('.factory-session-notice a').first().isVisible());
    assert.equal(await page.locator('.factory-session-notice a').first().evaluate(e=>e.href),base+iconRoutes.overview);
    assert.deepEqual(await page.evaluate(()=>window.__cf02Audit.inspect().events),[],label+' persistence');
