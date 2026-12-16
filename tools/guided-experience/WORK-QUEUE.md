@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D3p · CF02-GATE third candidate READY for draft validation
+
+Director verified [enterprise](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49799612604), [workplace](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49796229639) and [combined BI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49801070622). All twelve downloaded BI reports passed with zero errors. Each engine reports 15 batch, 23 maintenance/work, 12 purchasing recovery and 12 report handoff checks. Enterprise and workplace harnesses match their tested source blobs. Only receipts differ from 805d73b. No visitor or workflow changes since #119. Accept D3o focused evidence for candidate cut only.
+
+Single worker verify live heads, repository identity and any existing equivalent draft or run. Create immutable milestone/cf02-connected-factory-r3 at integration 5386078a9b65b75a7056b2eccc8773c4d4f44278 tree e2fd22b777b87bf09dd9a0742116bf1f18f64fc7 and one draft against main 1b66281b7760702d504e19bb0ed142906dfaa336. Reference prior attempts #118 and #119 and preserve all drafts and refs. Keep integration non-PR. Use automatic pull_request validation once. Verify ordered synthetic merge parents, identical tree and all six named gates plus six actual Firefox/WebKit shards passing together, no skips. Record exact refs, tree, run and job IDs and limitations in draft and subsequent integration receipt. Diagnose any failures without editing the candidate. Stop on drift or completion for director review and exact recovery rehearsal. No duplicate dispatch, CF03, ready-for-review, merge or deployment.
+
 ## D3o · CF02 draft 119 held · focused regression migration READY
 
 Director verified [49788867816](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49788867816) on approved a6dd4fd with exact merge tree fb02bacfcc67d074d57a6f7a4365c7c0522baab6. Four successful jobs, six direct failures and two dependent aggregates. Single worker verify integration 76a8cafde582b1d29e3c5975d8d2c3f01b01874e and preserve drafts. Test-only scope. No new full run or runtime edits.
