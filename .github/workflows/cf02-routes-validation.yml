@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.6 management review navigation
+name: CF02-RUNTIME D3h.6 connected BI story
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1f8b478145b95a438036caa0e1d541e52e1550d2
+          ref: c595c199d2f6d3da928497f458151e2fbf8c672e
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 1f8b478145b95a438036caa0e1d541e52e1550d2
-          test "$(git rev-parse 'HEAD^{tree}')" = a7b3cfa39e7dc5cb5195b89e6367e223f831f087
+          test "$(git rev-parse HEAD)" = c595c199d2f6d3da928497f458151e2fbf8c672e
+          test "$(git rev-parse 'HEAD^{tree}')" = e4f2d621a64635ae4144fe3e2a3f9e24c0dd6d38
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -58,14 +58,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1f8b478145b95a438036caa0e1d541e52e1550d2
+          ref: c595c199d2f6d3da928497f458151e2fbf8c672e
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 1f8b478145b95a438036caa0e1d541e52e1550d2
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = a7b3cfa39e7dc5cb5195b89e6367e223f831f087
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c595c199d2f6d3da928497f458151e2fbf8c672e
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = e4f2d621a64635ae4144fe3e2a3f9e24c0dd6d38
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
       - name: Public showcase exact provenance and in-memory review
@@ -75,7 +75,7 @@ jobs:
         run: |
           node --check tools/test-bi-public.mjs
           node tools/test-bi-public.mjs --showcase-sources-only
-  review-navigation:
+  connected-story:
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -87,20 +87,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1f8b478145b95a438036caa0e1d541e52e1550d2
+          ref: c595c199d2f6d3da928497f458151e2fbf8c672e
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 1f8b478145b95a438036caa0e1d541e52e1550d2
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = a7b3cfa39e7dc5cb5195b89e6367e223f831f087
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = c595c199d2f6d3da928497f458151e2fbf8c672e
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = e4f2d621a64635ae4144fe3e2a3f9e24c0dd6d38
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Real four-stop keyboard review and isolated damaged-source refusal
+      - name: Real connected story and exact independent native checkpoint reconciliation
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
         run: |
           node --check tools/test-bi-public.mjs
-          node tools/test-bi-public.mjs --journeys-only --review-navigation-only
+          node tools/test-bi-public.mjs --journeys-only --connected-story-only
