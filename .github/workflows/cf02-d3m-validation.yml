@@ -1,7 +1,7 @@
-name: CF02 D3o enterprise focused regression
+name: CF02 D3o purchasing recovery focused regression
 on:
   push:
-    branches: [qa/cf02-d3o-enterprise-validation]
+    branches: [qa/cf02-d3o-bi-validation]
 permissions:
   contents: read
 jobs:
@@ -11,26 +11,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
+          ref: 32faacbdce73d9788023eb4890ede15e55f6a6e9
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source and test-only scope
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
+          test "$(git rev-parse HEAD)" = 32faacbdce73d9788023eb4890ede15e55f6a6e9
           git rev-parse 'HEAD^{tree}'
-          test "$(git diff --name-only d3f140e94a0ecdbdcbdec289660f7ce9248e793e HEAD)" = tools/aster-enterprise/browser.mjs
-          git diff --check d3f140e94a0ecdbdcbdec289660f7ce9248e793e HEAD
-          node --check tools/aster-enterprise/browser.mjs
-          node --test tools/aster-enterprise/catalog.test.mjs tools/aster-enterprise/e4-evidence.test.mjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs
-          node tools/aster-enterprise/build.mjs --check
+          test "$(git diff --name-only 7a677c7b8df28ee286f869c5b1929629d8fa130e HEAD)" = tools/test-bi-purchasing-recovery.mjs
+          git diff --check 7a677c7b8df28ee286f869c5b1929629d8fa130e HEAD
+          node --check tools/test-bi-purchasing-recovery.mjs
+          node --test tools/guided-experience/cf02-memory.test.cjs
           node tools/build-bi-pages.mjs --check
           node tools/validate-site.mjs
           test -z "$(git status --porcelain)"
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -39,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
+          ref: 32faacbdce73d9788023eb4890ede15e55f6a6e9
           fetch-depth: 1
           persist-credentials: false
       - name: Verify exact source and install pinned auditors
@@ -47,12 +50,31 @@ jobs:
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 065bd7bafccd1bbb0db08edafe0618a2b2a656b8
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 32faacbdce73d9788023eb4890ede15e55f6a6e9
           git -c safe.directory="$root" rev-parse 'HEAD^{tree}'
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Run complete enterprise Chromium regression
+      - name: Run purchasing recovery and existing batch source regression
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          BROWSER_ENGINE: chromium
-        run: node tools/aster-enterprise/browser.mjs
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: |
+          set -eu
+          node tools/test-bi-purchasing-recovery.mjs
+      - name: Run existing batch source independently
+        if: always()
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/test-bi-batch-source.mjs
+      - name: Retain focused reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf02-d3o-purchasing-${{ matrix.engine }}
+          path: |
+            tmp/bi-purchasing-recovery/
+            tmp/bi-batch-source/
+          retention-days: 14
+          if-no-files-found: warn
