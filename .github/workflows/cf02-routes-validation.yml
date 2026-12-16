@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.4 methods and inbox regressions
+name: CF02-RUNTIME D3h.4 inbox context and staging transport
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          ref: be2534598be40ea5079f91ade0d9ef82a403deb9
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
-          test "$(git rev-parse 'HEAD^{tree}')" = 67dd573454ffa021322a7c0087ea2bad6dcb169d
+          test "$(git rev-parse HEAD)" = be2534598be40ea5079f91ade0d9ef82a403deb9
+          test "$(git rev-parse 'HEAD^{tree}')" = c225468cb1536430a74374b3a9c05684bfa472f2
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -46,7 +46,7 @@ jobs:
           node tools/test-bi-data-methods.cjs
           node tools/test-bi-table-export.cjs
           node tools/test-bi-evidence-review.cjs
-  methods-regressions:
+  inbox-context-regressions:
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -58,22 +58,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          ref: be2534598be40ea5079f91ade0d9ef82a403deb9
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 67dd573454ffa021322a7c0087ea2bad6dcb169d
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = be2534598be40ea5079f91ade0d9ef82a403deb9
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = c225468cb1536430a74374b3a9c05684bfa472f2
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Methods table identity, race and scoped sources
+      - name: Inbox captured context and stale ownership
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/test-bi-table-export-browser.mjs
-  inbox-extraction-regressions:
+        run: node tools/test-bi-inbox-context-browser.mjs
+  inbox-stage-regressions:
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -85,20 +85,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          ref: be2534598be40ea5079f91ade0d9ef82a403deb9
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 67dd573454ffa021322a7c0087ea2bad6dcb169d
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = be2534598be40ea5079f91ade0d9ef82a403deb9
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = c225468cb1536430a74374b3a9c05684bfa472f2
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Real canonical inbox extraction and UBL regression
+      - name: Inbox stage, receipt handoff and failure isolation
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: |
-          node tools/test-bi-inbox-browser.mjs
-          node tools/test-bi-ubl-inbox.mjs
+        run: node tools/test-bi-inbox-staging-browser.mjs
