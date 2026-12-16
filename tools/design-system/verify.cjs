@@ -70,6 +70,32 @@ async function captureBrand(page, route, width, theme) {
   if(result.violations)assert.deepEqual(result.violations,[],route+' '+width+' '+theme+' axe');
 }
 
+// Independently check each file's cache identity, not an allowed-version list.
+function assertBrandRef(href,route) {
+  const url=new URL(href,base);
+  const file=url.pathname.split('/').at(-1);
+  const expected={'styles.css':'20261213.ac1','demo-workspace.css':'20261213.ac1','bright-home.css':'20261216.cf03'}[file];
+  assert.ok(expected,route+' recognized shared CSS family');
+  assert.equal(url.search,'?v='+expected,route+' '+file+' exact shared CSS cache version');
+}
+async function verifyBrandVersions() {
+  const {brandStyleRefs}=await import('./brand.mjs');
+  const cases=[['styles.css','20261213.ac1','20261216.cf03'],['assets/demo-workspace.css','20261213.ac1','20261216.cf03'],['assets/bright-home.css','20261216.cf03','20261213.ac1']];
+  for(const [file,expected,wrong] of cases) for(const prefix of ['', '../','../../']) {
+    const correct=prefix+file+'?v='+expected,incorrect=prefix+file+'?v='+wrong,unversioned=prefix+file;
+    assertBrandRef(correct,'version oracle');
+    assert.throws(()=>assertBrandRef(incorrect,'wrong version'),/exact shared CSS cache version/);
+    assert.throws(()=>assertBrandRef(unversioned,'missing version'),/exact shared CSS cache version/);
+    const markup='<link rel="stylesheet" href="'+correct+'">';
+    for(const href of [incorrect,unversioned,correct]){
+      const input='<link rel="stylesheet" href="'+href+'">';
+      assert.equal(brandStyleRefs(input),markup);
+      assert.equal(brandStyleRefs(brandStyleRefs(input)),markup);
+    }
+  }
+  console.log('D5A_BRAND_VERSION_ORACLE_PASS three exact families; wrong/missing version detection; idempotent generation');
+}
+
 async function checkTheme(page, route, color) {
   // Observe completed native rendering, not DOMContentLoaded while stylesheet
   // loading or the asynchronous factory mount may still be underway.
@@ -96,7 +122,7 @@ async function checkTheme(page, route, color) {
   assert.equal(result.color, color, route + ' brand canvas');
   assert.deepEqual(result.chrome, [color], route + ' initial browser chrome');
   assert.ok(result.styleRefs.length>0,route+' shared stylesheet missing');
-  assert.ok(result.styleRefs.every(href=>href.endsWith('?v=20261213.ac1')),route+' shared CSS cache version');
+  for(const href of result.styleRefs) assertBrandRef(href,route);
   assert.equal(result.fits, true, route + ' document overflow');
 }
 
@@ -161,6 +187,7 @@ async function checkPreference(browser, engine) {
 }
 
 async function main() {
+  await verifyBrandVersions();
   const server = spawn(process.execPath, [join(__dirname, '../serve.mjs')], {
     env:{ ...process.env, PORT:String(port), BASE_PATH:mount },
     stdio:['ignore', 'pipe', 'inherit']
