@@ -1,7 +1,7 @@
 {
   "format": "aster-enterprise-catalog",
   "version": 1,
-  "revision": "e4-r11-fleet",
+  "revision": "cf02-runtime-r1",
   "company": {
     "id": "aster-enterprise",
     "name": "Aster Works",
@@ -1292,42 +1292,42 @@
     },
     {
       "id": "hall-stock",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-aster-stock-v1",
-      "owner": "enterprise/replenishment/stock.js",
+      "owner": "enterprise/replenishment/stock-case.js",
       "writes": "Confirmed native purchasing, inventory and transfer commands in one stock journal."
     },
     {
       "id": "hall-ladder",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-aster-ladder-v1",
-      "owner": "enterprise/ladder/ladder.js",
+      "owner": "enterprise/ladder/ladder-case.js",
       "writes": "Explicitly confirmed single-case commands and scoped reset."
     },
     {
       "id": "hall-service",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-aster-hall-service-v1",
       "owner": "tools/bi-prototype/preview/aster-hall-service.js",
       "writes": "Explicitly confirmed CA-01 commands in one case journal."
     },
     {
       "id": "maintenance",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-phase2-machines-v1",
       "owner": "tools/bi-prototype/preview/machine-rules.js",
       "writes": "Native reviewed condition/release or recovery controls."
     },
     {
       "id": "purchasing",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-phase2-connected-v1",
       "owner": "tools/bi-prototype/preview/journey-rules.js",
       "writes": "Native purchasing commands, confirmed source intake/Finance handoffs and explicit recovery."
     },
     {
       "id": "work",
-      "type": "sessionStorage",
+      "type": "memory",
       "key": "portfolio-phase2-work-v1",
       "owner": "tools/bi-prototype/preview/work-rules.js",
       "writes": "Native performance, verifier and recovery controls."
