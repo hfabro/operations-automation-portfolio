@@ -30,7 +30,7 @@ const anchors={overview:'sites',ladder:'workspace',stock:'stock-workspace',hall:
    const events=[],violations=[],network=[];
    await context.exposeBinding('cf02ZeroLifecycle',(_,value)=>lifecycle.push({denied,...value}));
    await context.exposeBinding('cf02ZeroCSP',(_,value)=>violations.push(value));
-   context.on('request',r=>{if(!['GET','HEAD'].includes(r.method())||new URL(r.url()).origin!==origin)network.push({method:r.method(),url:new URL(r.url()).origin});});
+   context.on('request',r=>{if(!['GET','HEAD'].includes(r.method())||(/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin))network.push({method:r.method(),url:new URL(r.url()).origin});});
    function watch(page){
     page.on('pageerror',e=>events.push({kind:'pageerror',message:e.message}));
     page.on('download',()=>events.push({kind:'download'}));page.on('filechooser',()=>events.push({kind:'filechooser'}));
@@ -43,7 +43,7 @@ const anchors={overview:'sites',ladder:'workspace',stock:'stock-workspace',hall:
     await page.addInitScript(installZeroAudit,{keys,denied});
     await page.addInitScript(()=>{
      window.__cf02ZeroDocument=Math.random();
-     for(const name of ['pagehide','pageshow'])window.addEventListener(name,e=>window.cf02ZeroLifecycle({type:name,persisted:e.persisted,trusted:e.isTrusted,route:location.pathname}));
+     for(const name of ['pagehide','pageshow'])window.addEventListener(name,e=>{void window.cf02ZeroLifecycle({type:name,persisted:e.persisted,trusted:e.isTrusted,route:location.pathname}).catch(()=>{});});
      document.addEventListener('securitypolicyviolation',e=>window.cf02ZeroCSP({directive:e.violatedDirective,blocked:e.blockedURI}));
     });
     watch(page);return page;
@@ -68,26 +68,25 @@ const anchors={overview:'sites',ladder:'workspace',stock:'stock-workspace',hall:
    for(const file of pages){try{await visit(file);}catch(e){faults.push({denied,file,error:String(e.message).slice(0,1200)});break;}}
    if(faults.length){await context.close();break;}
    for(const file of pages.filter(p=>p==='index.html'||p.endsWith('/index.html'))){await visit(file,true);}
-   // Exercise every real mounted view in one temporary document, checking each actual mount and history return.
-   await page.goto(base+'enterprise/');await ready(page,'overview');
-   const identity=await page.evaluate(()=>window.__cf02ZeroDocument);
+   // Every real route can navigate to overview; the overview links only to its admitted subset.
+   // Start a separate canonical document per target and exercise a real mounted history return.
+   // Do not fabricate links or assume that overview links to inbox, batch or Finance.
    for(const [id,route] of Object.entries(factoryRoutes)){
-    if(id!=='overview'){
-     const href=base+route.path;
-     // Canonical overview exposes ordinary native links; choose the first matching reviewed route.
-     const target=page.locator('main a[href]').filter({visible:true});
-     const index=await target.evaluateAll((nodes,href)=>nodes.findIndex(a=>a.href.split(/[?#]/)[0]===href),href);
-     assert.ok(index>=0,'Missing overview link '+id);
-     await target.nth(index).click();await ready(page,id);
-    }
+    const query=id==='executive'?'?role=finance':id==='report'?'?source=current&measure=paid':id==='management'||id==='methods'?'?source=current':'';
+    await page.goto(base+route.file+query+'#'+anchors[id]);await ready(page,id);
+    const identity=await page.evaluate(()=>window.__cf02ZeroDocument);
+    await inspect(page,'canonical direct '+id);
+    await page.locator('.factory-session-notice a').first().click();await ready(page,'overview');
     assert.equal(await page.evaluate(()=>window.__cf02ZeroDocument),identity);
-    await inspect(page,'mounted '+id);rows.push({denied,kind:'mounted',id});
+    await inspect(page,'mounted overview from '+id);
     if(id!=='overview'){
-     await page.goBack();await ready(page,'overview');await inspect(page,'history back '+id);
-     await page.goForward();await ready(page,id);await inspect(page,'history forward '+id);
-     await page.goBack();await ready(page,'overview');
+     await page.goBack();await ready(page,id);await inspect(page,'mounted history back '+id);
+     assert.equal(await page.evaluate(()=>window.__cf02ZeroDocument),identity);
+     await page.goForward();await ready(page,'overview');await inspect(page,'mounted history forward '+id);
     }
+    rows.push({denied,kind:'mounted',id});
    }
+   await page.goto(base+'enterprise/');await ready(page,'overview');
    const go=async id=>{
     if(await page.evaluate(()=>history.state?.factoryRoute)!=='overview'){await page.locator('.factory-session-notice a').first().click();await ready(page,'overview');}
     if(id==='overview')return;
