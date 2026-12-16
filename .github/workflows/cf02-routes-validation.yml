@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.7a terminology projection reconciliation
+name: CF02-RUNTIME D3h.7b final overview and story terminology
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 50cf1528c912ee1bfd32aeb5216f49032b03d5fd
+          ref: b24f09f393ed25a3bec8e08a242e1e2facc07829
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source and regenerate fifteen routes
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 50cf1528c912ee1bfd32aeb5216f49032b03d5fd
-          test "$(git rev-parse 'HEAD^{tree}')" = 2432a138ab1a2d08c65c2b6f73118f6ac96a9238
+          test "$(git rev-parse HEAD)" = b24f09f393ed25a3bec8e08a242e1e2facc07829
+          test "$(git rev-parse 'HEAD^{tree}')" = b157a6cf83ea9a9538a79be2024e91a1c2188aad
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node tools/build-bi-pages.mjs
           node tools/aster-enterprise/build.mjs
