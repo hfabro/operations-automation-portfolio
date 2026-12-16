@@ -10,7 +10,8 @@ export default {
     "styles.css?v=20261213.ac1",
     "assets/hubs.css?v=20261203.4",
     "assets/polish.css?v=20261203.4",
-    "enterprise/executive/executive.css"
+    "enterprise/executive/executive.css",
+    "scripts/factory-session.css"
   ],
   "scripts": [
     "business-intelligence/aster-hall-policy.js",

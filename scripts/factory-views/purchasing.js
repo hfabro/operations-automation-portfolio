@@ -12,6 +12,7 @@ export default {
     "business-intelligence/erp-controls.css",
     "business-intelligence/connected-journey.css",
     "business-intelligence/invoice-trail.css",
+    "scripts/factory-session.css",
     "assets/bi-discovery.css?v=20261115.1",
     "business-intelligence/bi-shell.css?v=20261203.4"
   ],

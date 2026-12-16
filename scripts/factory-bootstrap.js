@@ -13,7 +13,7 @@ const key='portfolio-phase2-connected-v1';
 const events=new AbortController();
 const classic=new Map([...doc.querySelectorAll('script[src]:not([type="module"])')].map(el=>[el.src,Promise.resolve()]));
 const styles=new Map([...doc.querySelectorAll('link[rel="stylesheet"]')].map(el=>[el.href,{el,ready:Promise.resolve()}]));
-const ownedStyles=new Set(styles.keys());
+const ownedStyles=new Set([...styles.keys()].filter(href=>href!==absolute('scripts/factory-session.css')));
 let active=null,session=null,sessionFactory=null,nativeReady=null,serial=0,suspended=false,disposed=false;
 const initial=resolve(location.href);
 const admitted=target=>target.kind==='route'&&Object.hasOwn(loaders,target.route);
@@ -37,7 +37,7 @@ function loadStyle(ref){
  styles.set(href,{el,ready});ownedStyles.add(href);doc.head.append(el);return ready;
 }
 function activateStyles(view){
- const required=new Set(view.styles.map(absolute));
+ const required=new Set(view.styles.map(absolute).filter(href=>href!==absolute('scripts/factory-session.css')));
  for(const href of ownedStyles){const entry=styles.get(href);if(entry)entry.el.media=required.has(href)?'all':'not all';}
 }
 async function nativeSession(){
