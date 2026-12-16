@@ -274,7 +274,7 @@ const journals = [
   {id:'work',type:'memory',key:'portfolio-phase2-work-v1',owner:bi('work-rules.js'),writes:'Native performance, verifier and recovery controls.'},
   {id:'workplace-memory',type:'memory',key:null,owner:'work/workplace-planning/editor.js',writes:'Own session drafts/history. Portable layout versions 1, 2 and 3 allow explicit recovery.'},
   {id:'demo-memory',type:'memory',key:null,owner:'README.md',writes:'Independent route-local examples. No shared operational journal.'},
-  {id:'theme',type:'localStorage',key:'portfolio-theme',owner:'scripts/app.js',writes:'Explicit appearance preference only.'},
+  {id:'theme',type:'memory',key:null,owner:'scripts/app.js',writes:'Temporary document appearance override; fresh entry follows system appearance.'},
 ];
 
 const levels = {
