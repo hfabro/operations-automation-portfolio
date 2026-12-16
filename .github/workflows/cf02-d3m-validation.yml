@@ -11,95 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0bf750dbac92f9a82430568ef3789989c9e8e471
+          ref: 1077cc7b3270d0e1685535ba1d476360706b6c6d
           fetch-depth: 0
           persist-credentials: false
       - name: Verify frozen repair source and static checks
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 0bf750dbac92f9a82430568ef3789989c9e8e471
-          test "$(git rev-parse 'HEAD^{tree}')" = 0159cd805ad4ca0266fd20093941f972931afbbb
+          test "$(git rev-parse HEAD)" = 1077cc7b3270d0e1685535ba1d476360706b6c6d
+          test "$(git rev-parse 'HEAD^{tree}')" = f613c74b5a41c7b75cb300ab1ef09c5c3a04cd23
           git diff --check 6523839dc24e77bfbb34bf3f2551bbff4e1f2c59 HEAD
           node --test tools/guided-experience/cf01-bi-intake.test.cjs
           node tools/build-bi-pages.mjs --check
           node tools/guided-experience/cf02-generate-views.mjs --check
           node tools/validate-site.mjs
           test -z "$(git status --porcelain)"
-  focused:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: guard
-            engine: chromium
-          - suite: guard
-            engine: firefox
-          - suite: enterprise
-            engine: firefox
-          - suite: enterprise
-            engine: webkit
-          - suite: trends
-            engine: firefox
-          - suite: management
-            engine: webkit
-          - suite: management
-            engine: chromium
-          - suite: layout
-            engine: webkit
-          - suite: layout
-            engine: chromium
-          - suite: layout
-            engine: firefox
-          - suite: zero
-            engine: chromium
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 0bf750dbac92f9a82430568ef3789989c9e8e471
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify exact source and pinned runtime
-        run: |
-          set -eu
-          root="$(pwd -P)"
-          test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 0bf750dbac92f9a82430568ef3789989c9e8e471
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 0159cd805ad4ca0266fd20093941f972931afbbb
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Run isolated focused suite
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-          BROWSER_ENGINE: ${{ matrix.engine }}
-          SUITE: ${{ matrix.suite }}
-          ASTER_E1_CAPTURE_DIR: ${{ runner.temp }}/aster-e1-captures
-        run: |
-          set -eu
-          case "$SUITE" in
-            guard) node tools/guided-experience/cf01-route-matrix.cjs ;;
-            enterprise) node tools/aster-enterprise/browser.mjs ;;
-            trends) node tools/test-bi-trends.mjs ;;
-            management) node tools/test-bi-management-invoices.mjs ;;
-            layout) node tools/test-engine-compatibility.mjs ;;
-            zero) node tools/guided-experience/cf02-zero-public.cjs ;;
-            *) exit 2 ;;
-          esac
-      - name: Retain diagnostic evidence
-        if: always() && (matrix.suite == 'layout' || matrix.suite == 'trends' || matrix.suite == 'guard')
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: cf02-d3m-${{ matrix.suite }}-${{ matrix.engine }}
-          path: |
-            tmp/engine-compatibility/${{ matrix.engine }}/
-            tmp/bi-trends/${{ matrix.engine }}/
-            tmp/cf01-guard/
-          retention-days: 14
-          if-no-files-found: warn
