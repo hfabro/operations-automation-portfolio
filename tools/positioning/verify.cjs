@@ -45,6 +45,52 @@ async function verifyCareerProof(page,width) {
   assert.ok(geometry.width>0&&geometry.height>0&&Number(geometry.opacity)>0&&geometry.left>=-1&&geometry.right<=width+1&&geometry.top>=geometry.heroTop-1&&geometry.bottom<=geometry.heroBottom+1,JSON.stringify({width,geometry}));
   if(width===1440)assert.ok(geometry.top>=0&&geometry.bottom<=geometry.viewport+1,'desktop career proof must be in opening viewport: '+JSON.stringify(geometry));
 }
+// The raw review URL conveys one-shot intent. The mounted factory consumes
+// its query, so an early URL match alone cannot prove that the guide is ready.
+async function verifyReviewEntry(page,width) {
+  const link=page.locator('.home-position').getByRole('link',{name:'Review business performance'});
+  const expected=new URL(review,base),canonical=new URL(expected);canonical.search='';
+  const observed=[];
+  const recordNavigation=frame=>{if(frame===page.mainFrame())observed.push(frame.url());};
+  page.on('framenavigated',recordNavigation);
+  try {
+    const href=await link.evaluate(el=>el.href),intent=new URL(href);
+    assert.equal(href,expected.href);
+    assert.equal(intent.pathname,expected.pathname);
+    assert.equal(intent.search,'?review=1');
+    assert.equal(intent.hash,'#management-review-guide');
+    await link.press('Enter');
+    await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&
+      document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+    assert.equal(page.url(),canonical.href);
+    const guide=page.locator('#management-review-guide');
+    assert.equal(await guide.getAttribute('open'),'');
+    assert.equal(await guide.isVisible(),true);
+    assert.match(await page.locator('#management-review-scope').innerText(),/guided snapshot SYN-MANAGEMENT-1/i);
+    assert.match(await page.locator('#management-status').innerText(),/Guided management example.*Read-only/);
+    await page.locator('#management-finance [data-measure="paid"]').click();
+    await page.locator('#management-allocations button').first().click();
+    assert.match(await page.locator('#management-record-detail').innerText(),/Allocation source evidence.*Originating request/s);
+    await page.goBack();
+    await page.waitForURL(base);
+    console.log(JSON.stringify({reviewEntry:'passed',width,intent:href,canonical:canonical.href,navigation:observed}));
+  } catch(error) {
+    const state=await page.evaluate(()=>({url:location.href,readyState:document.readyState,history:history.state,notice:document.querySelector('.factory-session-notice [role=status]')?.textContent,guideOpen:document.querySelector('#management-review-guide')?.open,source:document.querySelector('#management-status')?.textContent,scope:document.querySelector('#management-review-scope')?.textContent})).catch(e=>({diagnosticUnavailable:e.message}));
+    console.error(JSON.stringify({reviewEntry:'failed',width,navigation:observed,state}));
+    throw error;
+  } finally {page.off('framenavigated',recordNavigation);}
+}
+async function repeatReviewEntry(browser,width) {
+  const page=await browser.newPage({viewport:{width,height:width===390?844:900},reducedMotion:'reduce',colorScheme:'light',hasTouch:width===390});
+  const errors=[],requests=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>requests.push(request.url()));
+  try {
+    await page.goto(base,{waitUntil:'domcontentloaded'});
+    await verifyReviewEntry(page,width);
+    assert.deepEqual(errors,[]);
+    assert.ok(requests.every(url=>url.startsWith(base)&&!/scene\.bundle|\/vendor\/|three\.(module|core)/.test(url)));
+    console.log(width+' CSS px fresh-context repeat passed');
+  } finally {await page.close();}
+}
 async function verifyWidth(browser,width) {
   const page=await browser.newPage({viewport:{width,height:width<500?844:900},
     reducedMotion:'reduce',colorScheme:width===320||width===768?'dark':'light',hasTouch:width<=390});
@@ -81,14 +127,7 @@ async function verifyWidth(browser,width) {
     await page.goBack();
   }
   if(width===390 || width===1440){
-    await home.getByRole('link',{name:'Review business performance'}).press('Enter');
-    await page.waitForURL(base+review);
-    assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');
-    assert.match(await page.locator('#management-status').innerText(),/Guided management example.*Read-only/);
-    await page.locator('#management-finance [data-measure="paid"]').click();
-    await page.locator('#management-allocations button').first().click();
-    assert.match(await page.locator('#management-record-detail').innerText(),/Allocation source evidence.*Originating request/s);
-    await page.goBack();
+    await verifyReviewEntry(page,width);
     assert.ok(requests.every(url=>!/scene\.bundle|\/vendor\/|three\.(module|core)/.test(url)), 'No scene on home or BI');
     inSpatialVisit=true;
     await aster.click();
@@ -186,6 +225,7 @@ async function withoutScript(browser) {
       {channel:process.env.BROWSER_CHANNEL}:{});
     try {
       for(const width of [320,390,720,768,1440])await verifyWidth(browser,width);
+      for(const width of [390,1440])await repeatReviewEntry(browser,width);
       await withoutScript(browser);
       console.log(engine+' positioning paths and no-script access passed');
     } finally {await browser.close();}
