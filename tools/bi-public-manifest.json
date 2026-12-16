@@ -255,7 +255,7 @@
       "source": "tools/bi-prototype/preview/connected-journey.html",
       "output": "business-intelligence/connected-journey.html",
       "sourceSha256": "754061201e3343a6eaaded27ba28d7a1eb8d49e48c8b1415c9856432388fa898",
-      "sha256": "4ea7c5fc38a792ce34de26e4bf2dde0b9b8c5be6dab8d68f78ea434453f4bd08"
+      "sha256": "4ededdb6d3085b7058988241c70c59cfe9ff16806298ae249681a69ae214eb08"
     },
     {
       "source": "tools/bi-prototype/preview/connected-journey.js",
