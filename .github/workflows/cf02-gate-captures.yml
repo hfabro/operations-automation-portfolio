@@ -1,0 +1,52 @@
+name: CF02 D3j frozen rendered evidence
+on:
+  push:
+    branches: [qa/cf02-gate-captures]
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 68140122c2f7c5f59c5d32c8191efbe35f955f1f
+          path: frozen
+          persist-credentials: false
+      - name: Verify frozen checkout and prepare pinned browser
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          root="$(cd frozen && pwd -P)"
+          test "$(git -c safe.directory="$root" -C "$root" rev-parse HEAD)" = 68140122c2f7c5f59c5d32c8191efbe35f955f1f
+          test "$(git -c safe.directory="$root" -C "$root" rev-parse 'HEAD^{tree}')" = 4c17fc8be4148621d18c6c5d74f50bb02cff1387
+          test -z "$(git -c safe.directory="$root" -C "$root" status --porcelain)"
+          node --check qa/tools/guided-experience/cf02-gate-capture.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Capture actual matched mobile and desktop routes
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          export FROZEN_ROOT="$(cd frozen && pwd -P)"
+          export CAPTURE_OUTPUT="$RUNNER_TEMP/cf02-gate-captures"
+          node qa/tools/guided-experience/cf02-gate-capture.cjs
+      - name: Upload public fictional screenshots and manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf02-gate-frozen-rendered-evidence
+          path: ${{ runner.temp }}/cf02-gate-captures/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
