@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const {mountScopedFixture}=require('../guided-experience/cf02-scoped-fixture.cjs');
 const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {randomInt} = require('node:crypto');
@@ -20,14 +21,15 @@ const act = (state, action, evidence) => S.dispatch(state, command(state, action
 const fixture = (...actions) => actions.reduce((state, action) => act(state, action), S.create());
 const two = version => S.workEvidence[version - 1].samples.map(row => row.id);
 
-async function enter(page, state, extra = {}) {
-  await page.addInitScript(({raw, key, extra}) => {
-    if (raw !== undefined) sessionStorage.setItem(key, raw);
-    for (const [name,value] of Object.entries(extra)) sessionStorage.setItem(name,value);
-  }, {raw:state === undefined ? undefined : S.serialize(state), key, extra});
-  await page.goto(url);
+const saved=page=>page.evaluate(k=>window.__cf02ScopedFixture?window.__cf02ScopedFixture.read():sessionStorage.getItem(k),key);
+async function enter(page,state,extra={},fault={}){
+  await page.addInitScript(extra=>{for(const [name,value] of Object.entries(extra))sessionStorage.setItem(name,value);},extra);
+  await mountScopedFixture(page,base,url,'hall',key,{raw:state===undefined?null:S.serialize(state),...fault});
   await page.getByRole('heading',{name:'CA-01 compressor service'}).waitFor();
-  await page.waitForFunction(()=>document.querySelector('[data-action]')||!document.getElementById('hall-outcome').hidden||document.getElementById('hall-reset'));
+}
+async function enterCanonical(page){
+ await page.goto(url);
+ await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
 }
 async function openCaseRecord(page) {
   const record=page.locator('#hall-case-record');
@@ -57,12 +59,12 @@ async function fullJourney(page, tail = ['perform','verify']) {
 }
 async function continueJourney(page, tail) {
   await decide(page,'receive-first');
-  const beforeInvoice=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  const beforeInvoice=await saved(page);
   await page.locator('[data-action="invoice"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   const invoiceProjection=await page.locator('#hall-preview-evidence').innerText();
   assert.match(invoiceProjection,/Held[\s\S]*\$480\.00[\s\S]*Quantity exceeds accepted, uninvoiced receipts/i);
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),beforeInvoice,'invoice preview cancellation writes nothing');
+  assert.equal(await saved(page),beforeInvoice,'invoice preview cancellation writes nothing');
   await decide(page,'invoice');
   await openSourceStage(page,'receipt-heading');
   assert.match(await page.locator('#hall-hold').innerText(),/Held/i);
@@ -142,7 +144,7 @@ async function layouts(browser) {
     for (const width of [320,390,768,1440]) {
       const height=width<=390?844:900;
       await page.setViewportSize({width,height});
-      await enter(page);
+      await enterCanonical(page);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,`${engine} ${colorScheme} ${width}px overflow`);
       assert.equal(await page.evaluate(()=>sessionStorage.length),0,'fresh visit must not seed a journal');
       assert.equal(await page.locator('#hall-next-links').isVisible(),false,'onward links remain hidden before a terminal disposition');
@@ -188,7 +190,7 @@ async function layouts(browser) {
         await page.keyboard.press('Enter');
         await page.getByRole('dialog').waitFor({state:'visible'});
         await page.keyboard.press('Escape');
-        assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null);
+        assert.equal(await saved(page),null);
       }
     }
     assert.ok(requests.every(target=>target.startsWith(base)), 'guided route must not load external runtime resources');
@@ -208,23 +210,23 @@ async function flowCoverage(browser) {
   const untouched={}; for(const name of legacy) untouched[name]='preserve-'+name;
   await enter(page,undefined,untouched);
   await decide(page,'release',true);
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,'cancel writes nothing');
+  assert.equal(await saved(page),null,'cancel writes nothing');
   await page.locator('[data-action="release"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Confirm decision'}).dblclick({delay:5});
-  await page.waitForFunction(k=>JSON.parse(sessionStorage.getItem(k)).commands.length===1,key);
+  await page.waitForFunction(()=>JSON.parse(window.__cf02ScopedFixture.read()).commands.length===1);
   assert.match(await page.locator('#hall-step-heading').innerText(),/Stage the reviewed service request/);
   assert.equal(await page.locator('[data-action]').count(),1,'only the current action is rendered');
-  await page.reload();
-  assert.equal(JSON.parse(await page.evaluate(k=>sessionStorage.getItem(k),key)).commands.length,1,'confirmed choice resumes after reload');
+  await page.evaluate(()=>window.__cf02ScopedFixture.remount());
+  assert.equal(JSON.parse(await saved(page)).commands.length,1,'confirmed choice resumes after controller remount');
   await page.locator('#purchase-heading').click({position:{x:1,y:1}}).catch(()=>{});
   await page.evaluate(()=>location.hash='#purchase-heading');
   await page.goBack(); await page.goForward();
-  assert.equal(JSON.parse(await page.evaluate(k=>sessionStorage.getItem(k),key)).commands.length,1,'fragment history is read-only');
-  const before=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  assert.equal(JSON.parse(await saved(page)).commands.length,1,'fragment history is read-only');
+  const before=await saved(page);
   await page.locator('[data-action="stage"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   assert.match(await page.locator('#hall-preview-mapping').innerText(),/Mapping:.*480\.00/);
   await page.getByRole('button',{name:'Confirm decision'}).click();
-  const after=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  const after=await saved(page);
   const state=S.restore(after);
   assert.equal(state.purchasing.requests.length,1);
   assert.equal(state.purchasing.erp.lines.length,0);
@@ -234,7 +236,7 @@ async function flowCoverage(browser) {
   await openFinancialEvidence(page);
   assert.match(await page.locator('#hall-totals').innerText(),/Open commitment\s+\$480\.00/);
   await continueJourney(page,['perform','return','perform','verify']);
-  const finalRaw=await page.evaluate(k=>sessionStorage.getItem(k),key), final=S.restore(finalRaw), report=S.evidenceReport(final);
+  const finalRaw=await saved(page), final=S.restore(finalRaw), report=S.evidenceReport(final);
   assert.deepEqual(final.work.map(item=>item.status),['returned','verified']);
   assert.equal(report.finances.costRows[0].ordered,48000);
   assert.equal(report.finances.costRows[0].invoiced,48000);
@@ -248,10 +250,10 @@ async function flowCoverage(browser) {
   await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
   await page.getByRole('dialog').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),finalRaw,'restart cancellation preserves state');
+  assert.equal(await saved(page),finalRaw,'restart cancellation preserves state');
   await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
   await page.getByRole('button',{name:'Restart CA-01'}).click();
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,'restart removes only the scoped case');
+  assert.equal(await saved(page),null,'restart removes only the scoped case');
   assert.deepEqual(await page.evaluate(keys=>keys.map(k=>sessionStorage.getItem(k)),legacy),legacy.map(k=>untouched[k]));
   console.log(JSON.stringify({engine,scriptedSteps:13,finalRevision:final.revision}));
   assert.deepEqual(errors,[]);
@@ -262,17 +264,17 @@ async function branchesAndFailures(browser) {
   await decide(page,'monitor',false,true);
   assert.equal(await page.locator('[data-action]').count(),0);
   assert.match(await page.locator('#hall-outcome').innerText(),/No service request/);
-  assert.equal(S.restore(await page.evaluate(k=>sessionStorage.getItem(k),key)).purchasing.requests.length,0);
+  assert.equal(S.restore(await saved(page)).purchasing.requests.length,0);
   assert.equal(await page.locator('#hall-progress li').filter({hasText:'Not applicable'}).count(),4,'monitor branch marks purchasing, receipt, settlement and work not applicable');
   await page.close();
 
   page=await browser.newPage();
   const secondReturn=fixture('release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','return','perform');
   await enter(page,secondReturn);
-  const secondReturnRaw=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  const secondReturnRaw=await saved(page);
   await page.locator('[data-action="return"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   assert.match(await page.locator('#hall-preview-mapping').innerText(),/second work version[\s\S]*no third work version/i);
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),secondReturnRaw,'second-return review remains read-only until confirmation');
+  assert.equal(await saved(page),secondReturnRaw,'second-return review remains read-only until confirmation');
   await page.getByRole('button',{name:'Confirm decision'}).click();
   assert.match(await page.locator('#hall-outcome').innerText(),/no work version is verified/i);
   assert.equal(await page.locator('[data-action]').count(),0,'second return is terminal with no third work version');
@@ -302,7 +304,7 @@ async function branchesAndFailures(browser) {
     await page.waitForFunction(id=>location.hash==='#'+id,fragment);
     assert.equal(await page.locator('#hall-case-record').evaluate(element=>element.open),true,`#${fragment} reveals the compact source disclosure`);
     assert.equal(await page.locator('#'+fragment).isVisible(),true,`#${fragment} resolves visibly`);
-    assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,`#${fragment} remains read-only`);
+    assert.equal(await saved(page),null,`#${fragment} remains read-only`);
     await page.close();
   }
   for (const action of resumePath) {
@@ -326,8 +328,7 @@ async function branchesAndFailures(browser) {
   await page.close();
 
   page=await browser.newPage();
-  await page.addInitScript(k=>Object.defineProperty(window,'sessionStorage',{get(){throw Error('storage access denied')}}),key);
-  await page.goto(url);
+  await enter(page,undefined,{},{denyRead:true});
   assert.match(await page.locator('#hall-status').innerText(),/cannot be read or validated/);
   assert.equal(await page.locator('#hall-status').isVisible(),true,'recovery feedback is visibly available');
   assert.equal(await page.locator('#report-heading').isVisible(),false,'unavailable journal does not present zero placeholders as a valid report');
@@ -336,26 +337,26 @@ async function branchesAndFailures(browser) {
   assert.equal(await page.locator('#hall-status').isVisible(),true,'restart-access failure is visible');
   await page.close();
 
-  page=await browser.newPage(); await page.addInitScript(k=>sessionStorage.setItem(k,'{"damaged":true}'),key); await page.goto(url);
+  page=await browser.newPage(); await enter(page,undefined,{},{raw:'{"damaged":true}'});
   const unrelated={}; for(const name of legacy) unrelated[name]='keep-'+name;
   await page.evaluate(values=>Object.entries(values).forEach(([name,value])=>sessionStorage.setItem(name,value)),unrelated);
   assert.match(await page.locator('#hall-status').innerText(),/cannot be read or validated/);
   assert.equal(await page.locator('#hall-status').isVisible(),true,'recovery feedback is visibly available');
   await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
   await page.getByRole('button',{name:'Reset this journal'}).click();
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null,'malformed journal uses confirmed scoped reset');
+  assert.equal(await saved(page),null,'malformed journal uses confirmed scoped reset');
   assert.equal(await page.locator('#hall-progress').isVisible(),true,'scoped reset restores progress');
   assert.equal(await page.locator('#hall-case-record').isVisible(),true,'scoped reset restores the compact read-only source disclosure');
   assert.equal(await page.locator('#hall-step-actions [data-action]').count(),2,'scoped reset restores the complete fresh guide');
   assert.deepEqual(await page.evaluate(keys=>keys.map(k=>sessionStorage.getItem(k)),legacy),legacy.map(k=>unrelated[k]));
   await page.close();
 
-  page=await browser.newPage(); await page.addInitScript(k=>sessionStorage.setItem(k,'{"damaged":true}'),key); await page.goto(url);
+  page=await browser.newPage(); await enter(page,undefined,{},{raw:'{"damaged":true}'});
   const newerRaw=S.serialize(fixture('release'));
-  await page.evaluate(({k,raw})=>sessionStorage.setItem(k,raw),{k:key,raw:newerRaw});
+  await page.evaluate(raw=>window.__cf02ScopedFixture.changeRaw(raw),newerRaw);
   await page.getByRole('button',{name:'Reset this CA-01 journal'}).click();
   assert.match(await page.locator('#hall-step-heading').innerText(),/Stage the reviewed service request/,'a changed valid value is reloaded instead of described as invalid');
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),newerRaw,'revalidation preserves the newer valid journal');
+  assert.equal(await saved(page),newerRaw,'revalidation preserves the newer valid journal');
   assert.equal(await page.locator('#hall-status').isVisible(),true,'changed valid journal revalidation is visibly explained');
   assert.match(await page.locator('#hall-status').innerText(),/reloaded and validated/);
   assert.equal(await page.locator('#hall-progress').isVisible(),true);
@@ -363,24 +364,24 @@ async function branchesAndFailures(browser) {
 
   page=await browser.newPage(); await enter(page);
   await page.locator('[data-action="release"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
-  await page.evaluate(k=>sessionStorage.setItem(k,'external stale value'),key);
+  await page.evaluate(()=>window.__cf02ScopedFixture.changeRaw('external stale value'));
   await page.getByRole('button',{name:'Confirm decision'}).click();
   assert.match(await page.locator('#hall-preview-status').innerText(),/changed|Reload/i);
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),'external stale value','stale confirmation never overwrites newer storage');
+  assert.equal(await saved(page),'external stale value','stale confirmation never overwrites newer storage');
   await page.getByRole('button',{name:'Cancel',exact:true}).click(); await page.close();
 
   page=await browser.newPage(); await enter(page,fixture('monitor'));
-  const retainedBeforeFailure=await page.evaluate(k=>sessionStorage.getItem(k),key);
+  const retainedBeforeFailure=await saved(page);
   await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
-  await page.evaluate(()=>{Storage.prototype.removeItem=function(){throw Error('reset write denied')};});
+  await page.evaluate(()=>window.__cf02ScopedFixture.denyRemove('reset write denied'));
   await page.getByRole('button',{name:'Restart CA-01'}).click();
   assert.equal(await page.locator('#hall-preview-status').isVisible(),true,'failed confirmed restart reports visibly in its dialog');
   assert.match(await page.locator('#hall-preview-status').innerText(),/reset write denied/);
-  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),retainedBeforeFailure,'failed reset preserves the exact journal');
+  assert.equal(await saved(page),retainedBeforeFailure,'failed reset preserves the exact journal');
   await page.getByRole('button',{name:'Cancel',exact:true}).click(); await page.close();
 
   page=await browser.newPage(); await enter(page);
-  await page.evaluate(k=>Object.defineProperty(window,'sessionStorage',{value:{getItem(){return null},setItem(){throw Error('storage unavailable')},removeItem(){throw Error('storage unavailable')}}}),key);
+  await page.evaluate(()=>window.__cf02ScopedFixture.denyWrite('storage unavailable'));
   await page.locator('[data-action="release"]').click(); await page.getByRole('dialog').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Confirm decision'}).click();
   assert.match(await page.locator('#hall-preview-status').innerText(),/storage unavailable/i);
