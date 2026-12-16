@@ -140,9 +140,19 @@ try {
       return sizes.map(size=>size/sizes.reduce((sum,width)=>sum+width,0));
     });
     assert.ok(Math.abs(shares[0]-paid/invoiced)<.001);
-    await page.getByRole('link',{name:'Inspect the guided management review'}).click();
-    await page.waitForURL('**/management-overview.html?review=1#management-review-guide');
-    assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');
+    const reviewLink=page.getByRole('link',{name:'Inspect the guided management review'});
+    const reviewIntent=new URL(await reviewLink.getAttribute('href'),page.url());
+    assert.equal(reviewIntent.pathname,'/business-intelligence/management-overview.html');
+    assert.equal(reviewIntent.searchParams.get('review'),'1');
+    assert.equal(reviewIntent.hash,'#management-review-guide');
+    await reviewLink.click();
+    await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+    assert.equal(new URL(page.url()).pathname,reviewIntent.pathname);
+    assert.equal(new URL(page.url()).search,'');
+    assert.equal(new URL(page.url()).hash,reviewIntent.hash);
+    const reviewGuide=page.locator('#management-review-guide');
+    await reviewGuide.waitFor({state:'visible'});
+    assert.equal(await reviewGuide.getAttribute('open'),'');
 
     const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});
     try {
