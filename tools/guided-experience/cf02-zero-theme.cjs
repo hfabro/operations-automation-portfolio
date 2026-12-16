@@ -4,10 +4,13 @@ const assert=require('node:assert/strict'),{spawn,execFileSync}=require('node:ch
 const {installZeroAudit}=require('./cf02-zero-audit.cjs');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium';
 const root=path.resolve(__dirname,'../..'),port=randomInt(8700,9000),mount='/operations-automation-portfolio',origin='http://127.0.0.1:'+port,base=origin+mount+'/',setup=base+'__cf02_theme_setup';
-const demos=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(p=>/^demos\/[^/]+\/index\.html$/.test(p));
+const demos=execFileSync('git',['-c','safe.directory='+root,'ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(p=>/^demos\/[^/]+\/index\.html$/.test(p));
 const routes=['index.html','enterprise/index.html',...demos];
 const opposite=theme=>theme==='light'?'dark':'light';
 (async()=>{
+ const {themeMeta}=await import('../design-system/brand.mjs');
+ const palette=themeMeta(root).match(/content="([^"]+)" data-dark="([^"]+)"/);
+ assert.ok(palette,'Canonical theme metadata');
  assert.equal(demos.length,15,'Every tracked demo entry is required');
  assert.ok(['chromium','firefox','webkit'].includes(engine));
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});
@@ -40,9 +43,7 @@ const opposite=theme=>theme==='light'?'dark':'light';
     const attr=brandOnly?'brandTheme':'theme';
     await p.waitForFunction(([attr,expected])=>document.documentElement.dataset[attr]===expected,[attr,expected]);
     const meta=await p.locator('meta[name=theme-color]').getAttribute('content');
-    const palette=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--brand-canvas').trim());
-    const dark=await p.locator('meta[name=theme-color]').getAttribute('data-dark');
-    assert.ok(meta&&(expected==='dark'?meta===dark||meta===palette:meta!==dark),'theme color '+p.url());
+    assert.equal(meta,palette[expected==='dark'?2:1],'canonical theme color '+p.url());
    };
    const button=page.locator('[data-theme-toggle]').first();
    for(const route of routes){
