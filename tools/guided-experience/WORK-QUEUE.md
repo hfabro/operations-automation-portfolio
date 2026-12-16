@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D7a · Icon maintenance draft READY · no merge or deployment
+
+Director reviewed the three-line icon change and regression assertions. [49911705788](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49911705788) passed four jobs. Logs reproduce both 404s per engine before correction and show 19 corrected observations per engine without reported issues. This verifies URL resolution and HTTP responses, not physical tab rendering. Fresh public clone passed fsck. Reversing the two-commit delta in the isolated index restored production tree 9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5. Preserve failed first probe.
+
+D7 integration reconciliation is unnecessary for this draft. Tested source already descends directly from released main and contains the earlier receipts. Leave later receipts on integration. Single worker verify repository, refs, ownership, ancestry and equivalent draft/run. Freeze milestone/cf03-icon-maintenance at exact 6228edd6a23e15e47a20e83708874d6109842e19 tree da4f2b6e15805cc0a8cb539937ba5337662eb359. Open one draft against main 928517149870cccc327eda48d25750b4517cc5ce under RELEASE.md with scope, evidence, limits and recovery. No branch merges, edits to source or additional promotion. Use automatic PR validation once, verify ordered synthetic parents, exact tree and all six named gates plus six real Firefox/WebKit compatibility shards successful in one run. Preserve the integration branch for append-only receipts by expected-head fast-forward from d74bbfafc21a8c8e0fe2dbf1b0a3269ee089efc2. Report exact refs, jobs, results and any diagnosis on draft and receipt. Stop on drift, failures requiring a successor or completed checks for director disposition. No ready-for-review, merge or deployment. PR123 authorization does not extend to this correction.
+
 ## D7 · PR123 published · scoped icon correction READY for development only
 
 [Release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/123#issuecomment-7786428233) supersedes D6 hold for the completed release only. Protected main and Pages 928517149870cccc327eda48d25750b4517cc5ce, 12/12 postmerge, rollback 1b66281b7760702d504e19bb0ed142906dfaa336. No further production authority.
