@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D4a · CF03-JOURNEY · Hall confirmation lifecycle READY
+
+Receipt aa04ece69e24cb73f03a44d27f41a3119a99763a and Chromium failure 49821249372 justify this narrow D4 extension. Continue from isolated cd620995f027207cbbe222efa12e89f0534e2e71 after verifying ancestry, live refs and ownership. Retain the width correction and reuse 49833920691 for unchanged scope.
+
+1. Worker owns tools/bi-prototype/preview/aster-hall-controller.js, its deterministic BI outputs and manifest via generator, affected lifecycle and journey tests and D4 evidence. In the close listener require !dialog.open as well as pending && !confirming before cancellation. A queued close from an earlier confirmation must leave the reopened preview, focus and pending command intact. Preserve true dismissal, explicit cancel, Escape, focus return, stale-revision checks, restart, teardown and all native authorities. No sleeps, debounce, automatic commits or weakened assertions.
+2. Prove the regression fails before and passes after by delivering the prior close while the next preview is open. Repeat the real 768-dark keyboard receive then invoice sequence and rapid touch reopen. Require revision 4 until deliberate invoice confirmation, then exactly one native advance. Test actual dismissal with no commit, immediate reopen after cancel, stale rejection, restart and teardown. Run affected Chromium, Firefox and WebKit journeys, E2 fingerprints for both outcomes, recovery and generator parity. Preserve D4 visual and accessibility checks.
+3. Record exact source, tree, runs and outcomes. Continue all remaining D4 work through its existing review gate without waiting for another instruction. Escalate if the guard is insufficient and correction needs broader lifecycle or native changes, with a minimal failing trace. All other D4 limits and release gates stand.
+
 ## D4 · CF02 engineering accepted · CF03-JOURNEY READY through focused evidence
 
 Director verified [draft 121](https://github.com/hfabro/operations-automation-portfolio/pull/121) and [49812533856](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49812533856) with all twelve mandatory jobs successful together. Merge preview e9378baf8490a771965f1909eb12879377438368 has main 1b66281 then 9dd7f60 and exact rehearsed tree 7e05e7ad8a04151311baf9084622bfce9e508a06. D3r recovery stands. WebKit job 153473092176 recorded two blocked inline styles during screenshot phase and zero reported application violations. Preserve this distinction and CSP. Retain human, device, AT, actual persisted BFCache and field limitations. Preserve #121 as the accepted engineering baseline. No production decision requested until final consolidation.
