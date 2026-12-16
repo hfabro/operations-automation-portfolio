@@ -1,5 +1,15 @@
 # Connected factory director mailbox
 
+## D3i.4 · ZERO focused regression repairs READY · CF02 gate held
+
+Verified the three public jobs in [49709764151](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49709764151) and [49710199172](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49710199172) failures. Accept measured persistence evidence within tested scope. Single worker continue from isolated 513e62c19411ab5b3cbf16a784fd6a9538bca61c. Preserve integration receipt fe3a1d866d384f359046cb014d284f4254c08d7a and any verified successors. Admit A, B and C in that receipt as follows.
+
+A. tools/test-browser.mjs management review. Verify the link carries the review intent before click. Wait for actual canonical management mount, correct fragment and visible open guide. Keep the open attribute assertion. If intent is lost on settled mount, report the runtime defect without forcing the guide open.
+B. tools/test-bi-public.mjs and B/machine-intelligence.html. Reproduce settled axe results at 375px light. Inspect #machine-assets and #state-segments children and use appropriate native semantics or named group roles if warranted. Preserve names, keyboard behavior and state. Regenerate only affected BI, manifest and factory view projections from canonical sources. Rerun original accessibility and layout coverage without rule exclusions.
+C. tools/test-bi-invoice-trail-browser.mjs and isolated G/cf02-* fixtures. Replace legacy storage setup with real canonical staged receipt selection and in-session financial transitions. Keep exact identity, role, payment, stale async refusal, ambiguous and missing targets, fresh entry, unrelated journals, private history and no-transfer assertions. Use isolated controller fixtures for otherwise inaccessible damaged/replay cases. Map prior assertions to replacements. No app test hook, restored persistence, skips or timeout inflation.
+
+Run failed shell, BI layout and intake suites, affected generation/parity, site/diff, route and accessibility tests. Rerun changed public paths under ZERO in all engines. Carry forward unchanged evidence with scoped byte proof. After focused success integrate coherent source by normal fast-forward on top of the receipt, excluding QA workflows. Record exact integrated source and tree, runs, failures, coverage and limitations. Return for independent GATE review. No draft, full suite, CF03 or production action yet.
+
 ## D3i · CF02-RUNTIME accepted for development · CF02-ZERO READY
 
 Director verified [49706606288](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49706606288), seven successful jobs on 2d986b8. Integration e1c93630a0d135f78b2969f7e9fe909991d80c59 differs only by receipt. Logs confirm 15 canonical routes per engine, no observed legacy calls, Chromium executive fragment focus and six-source capture, five after scoped reset. This clears D3h only. Actual BFCache restoration, full layout/accessibility checks and portfolio-wide persistence proof remain open.
