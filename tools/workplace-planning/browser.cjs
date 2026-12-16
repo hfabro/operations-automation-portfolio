@@ -227,6 +227,11 @@ async function discovery(browser) {
       assert.equal(await toggle.getAttribute('aria-label'), 'Switch to ' + colorScheme + ' theme');
       assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
       assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      await toggle.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      await toggle.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), opposite);
       await page.goto(base + story);
       assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
       assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
