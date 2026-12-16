@@ -28,7 +28,6 @@ try{
  browser=await selection.type.launch(selection.options);report.browser=browser.version();
  for(const theme of ['light','dark']){
   const ctx=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});
-  await ctx.addInitScript(theme=>localStorage.setItem('portfolio-theme',theme),theme);
   const page=await ctx.newPage(),transfers=[];for(const event of ['filechooser','download'])page.on(event,()=>transfers.push(event));page.on('pageerror',error=>report.errors.push(error.message));page.on('response',response=>{if(response.status()>=400)report.errors.push(response.url()+' '+response.status());});
   await openManagementFixture(page,url,{initial:{[key]:savedRaw,...Object.fromEntries(others.map(k=>[k,'preserve-'+k]))}});const exampleFinance=await page.locator('#management-finance').innerText();
   assert.match(await page.locator('#management-source-invoice-status').innerText(),/Guided snapshot/);assert.equal(await page.locator('#management-source-invoice-content').isVisible(),false);

@@ -86,7 +86,7 @@ try{
  if(process.argv.includes('--showcase-sources-only')){await verifyEvidenceSources(browser,prefix,report);await verifyBundleReview(browser,prefix,report);}
  else {
  for(const theme of ['light','dark']){
-  const context=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});await context.addInitScript(t=>{if(!localStorage.getItem('portfolio-theme'))localStorage.setItem('portfolio-theme',t);},theme);
+  const context=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});
   const page=await context.newPage();watchTransfers(page);page.on('pageerror',e=>report.errors.push({url:page.url(),message:e.message}));page.on('response',r=>{if(r.status()>=400)report.errors.push({url:r.url(),status:r.status()});});
   await page.exposeFunction('recordPolicyViolation',item=>{if(selection.name==='webkit'&&item.phase==='screenshot'&&item.directive==='style-src-elem'&&item.blocked==='inline'&&!item.source)report.toolPolicyViolations.push(item);else report.policyViolations.push(item);});await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.recordPolicyViolation({directive:e.violatedDirective,blocked:e.blockedURI,source:e.sourceFile,phase:window.__biToolPhase||'runtime',url:location.href})));
   const checked=name=>report.checks.push({theme,name});
