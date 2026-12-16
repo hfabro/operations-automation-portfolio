@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.4 E4 executive regression
+name: CF02-RUNTIME D3h.4 methods and inbox regressions
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
+          ref: 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
-          test "$(git rev-parse 'HEAD^{tree}')" = 36524e9146dd970d47ec9299ea3fd117e713f80a
+          test "$(git rev-parse HEAD)" = 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          test "$(git rev-parse 'HEAD^{tree}')" = 67dd573454ffa021322a7c0087ea2bad6dcb169d
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -46,7 +46,7 @@ jobs:
           node tools/test-bi-data-methods.cjs
           node tools/test-bi-table-export.cjs
           node tools/test-bi-evidence-review.cjs
-  e4-regressions:
+  methods-regressions:
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -58,18 +58,47 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
+          ref: 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 41bbac7fa5845da31b9e7d44ef2207b3a0d0d252
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 36524e9146dd970d47ec9299ea3fd117e713f80a
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 67dd573454ffa021322a7c0087ea2bad6dcb169d
       - name: Prepare pinned Playwright
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: E4 canonical navigation and isolated negative evidence
+      - name: Methods table identity, race and scoped sources
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-        run: node tools/aster-enterprise/e4-browser.cjs
+        run: node tools/test-bi-table-export-browser.mjs
+  inbox-extraction-regressions:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify candidate
+        run: |
+          root="$(pwd -P)"
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5b023c9ee5f7085a8e3685f15ff2abfc1914226e
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 67dd573454ffa021322a7c0087ea2bad6dcb169d
+      - name: Prepare pinned Playwright
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Real canonical inbox extraction and UBL regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: |
+          node tools/test-bi-inbox-browser.mjs
+          node tools/test-bi-ubl-inbox.mjs
