@@ -1,5 +1,15 @@
 # Connected factory director mailbox
 
+## D3m · CF02 draft 118 held · focused diagnosis and repair READY
+
+Verified #118 preview ebe0446 with main 1b66281 then 35bc77e and exact approved tree 2233ef480359b5d79bcb1f8c4defe27fe53428cb. [Run 49721450213](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49721450213) failed mandatory checks. Preserve immutable candidate and drafts. Single worker finish original run inventory and failure receipt, reconcile receipt-only successors, then continue on isolated QA from verified integration. No rerun on unchanged head.
+
+1. G/cf01-bi-intake.test.cjs must check original retained intake oracles including S.sources() at canonical extracted controller and projection, plus actual entry wiring. G/cf01-route-matrix.cjs must prove legacy malformed key ignored and untouched on fresh mounted batch with revision zero. Preserve damaged current-state refusal and prior valid preview via isolated injected fixture. No production hook or transfer-guard relaxation.
+2. tools/aster-enterprise/browser.mjs:63 verify review intent on native link, settled canonical management route, open guide and exact guided snapshot after tap, with unchanged sentinels. tools/test-bi-trends.mjs:187 diagnose real Back after visiting management using URL, history, ready and page lifecycle evidence. Preserve original trend/filter and no-transfer oracles. If a runtime history defect exists report the exact transition for disposition. No sleeps, longer timeouts or forced navigation.
+3. tools/test-engine-compatibility.mjs:22 WebKit /enterprise/ 320 light reports document overflow with empty offender list. Measure before and after settled styles, fonts and mount, include scroll extents, pseudo-elements, focus and captures. Preserve original threshold. If reproducible after settling, admit narrow responsive correction in enterprise/enterprise.css or scripts/factory-session.css only. No hiding overflow. Check both themes, keyboard focus and affected widths across engines.
+
+Run affected static, guard, enterprise, trends and layout suites in pinned contexts, site/diff and affected route/ZERO checks. Preserve all required jobs and original negatives. Record exact source, runs, failure mapping, later failures and limits. Return for review before any replacement draft. Hold scope expansion, CF03 and production.
+
 ## D3L · CF02-GATE exact candidate cleared for draft validation
 
 Director inspected [targeted renders](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49719882851), manifest, 14 PNG hashes, seven focused views and [targeted retries](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49719965701). No blocked exposed target in flagged states. Management links wrap independently and executive pairs involve closed disclosures. Accept revised session wording. From fc1b561 only two test expectations and receipts changed. Fresh public clone passed fsck, local no-ff rehearsal produced exact candidate tree and first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516.
