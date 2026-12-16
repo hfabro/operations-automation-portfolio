@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D3q · CF02 draft 120 held · positioning test and remaining checks READY
+
+Verified [49803565076](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49803565076) and ordered merge parents/tree. Nine successful jobs. Both direct failures at tools/positioning/verify.cjs:86 report null instead of open at 390. WebKit aggregate is dependent. The URL wait alone cannot establish a mounted guide.
+
+Single worker verify refs from integration 61f7348f02cebb3822e4116b112ce68412524b2f. Own only tools/positioning/verify.cjs plus normal receipt. Follow tools/test-browser.mjs management readiness precedent, accounting for the actual project base. Before Enter assert exact review href, query and fragment. After Enter wait for independent factory management mount readiness, then assert canonical path, consumed query, correct fragment, visible open guide, read-only guided state and paid allocation source details. Keep native keyboard, back navigation, scene loading, axe and all widths. Never open the guide in the test, wait solely on the assertion under test, extend timeout or disable checks. Record navigation and readiness diagnostics on failure. If settled state is incorrect, hold for runtime disposition.
+
+Run full positioning harness on Chromium, WebKit and Firefox, repeat affected 390 and 1440 transitions on fresh contexts to check determinism. Run the previously unreached steps from Chromium responsive and WebKit shell in the pinned workflow contexts on isolated QA, preserving their order and dependencies. Inventory every step against #120, including later failures or skips. Run site and diff checks. Reuse passing unchanged evidence. Integrate only a verified test change and receipt with exact source, run IDs and remaining issues. Escalate additional source needs. Preserve #118–120. No duplicate mandatory run, replacement draft, CF03 or production until disposition.
+
 ## D3p · CF02-GATE third candidate READY for draft validation
 
 Director verified [enterprise](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49799612604), [workplace](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49796229639) and [combined BI](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49801070622). All twelve downloaded BI reports passed with zero errors. Each engine reports 15 batch, 23 maintenance/work, 12 purchasing recovery and 12 report handoff checks. Enterprise and workplace harnesses match their tested source blobs. Only receipts differ from 805d73b. No visitor or workflow changes since #119. Accept D3o focused evidence for candidate cut only.
