@@ -172,3 +172,9 @@
  .plant-viewport,.plant-viewport[data-view="scene"]{aspect-ratio:1.47}
 }
 @media(forced-colors:active){#plant-app .plant-flow-select button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}}
+
+/* Keep camera interaction contiguous with its 3D viewport. */
+@media(max-width:730px){
+ .plant-journey-entry p{flex:1 1 9.5rem}
+ .plant-material-path{padding:.5rem .65rem}
+}

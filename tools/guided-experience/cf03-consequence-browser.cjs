@@ -21,8 +21,16 @@ async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evalu
   await activate($('#capture'));await execReady(page,'Captured session evidence');assert.match(await $('#exec-ca01-basis').innerText(),/Source absent/);assert.deepEqual(await rows(page),{'Simulated paid':'Unavailable','Latest independently verified':'Unavailable'});assert.match(await $('.exec-capture-boundary').innerText(),/Native records may change after capture; refresh/);
   await activate(page.getByRole('link',{name:'Inspect native CA-01 evidence',exact:true}));await ready(page,'hall');await fit();
   assert.match(await $('#hall-step-heading').innerText(),/Monitor or release/);assert.equal(await $('#hall-next-links').isVisible(),false);
+  // Observe native modal lifecycle without modifying it, including asynchronous
+  // close notifications that may arrive after a rapid cancel/reopen.
+  await page.evaluate(()=>{
+   window.__cf03DialogTrace=[];
+   const log=(event,target)=>{const dialog=document.querySelector('#hall-preview');window.__cf03DialogTrace.push({event,target:target?.id||target?.dataset?.action||'',at:performance.now(),open:dialog?.open,focus:document.activeElement?.id||document.activeElement?.dataset?.action||'',status:document.querySelector('#hall-status')?.textContent,preview:document.querySelector('#hall-preview-status')?.textContent});};
+   for(const event of ['click','close','cancel','keydown','keyup'])document.addEventListener(event,e=>{if(e.target.closest?.('#hall-preview,#hall-step-actions'))log(event,e.target);},true);
+  });
   const firstAction=outcome==='monitor'?'monitor':'release';await activate($('[data-action="'+firstAction+'"]'));await page.getByRole('dialog').waitFor();await activate($('#hall-cancel'));await page.getByRole('dialog').waitFor({state:'hidden'});assert.equal(await $('[data-action="'+firstAction+'"]').count(),1);
-  const decide=async action=>{await activate($('[data-action="'+action+'"]'));await page.getByRole('dialog').waitFor();await activate($('#hall-confirm'));await page.getByRole('dialog').waitFor({state:'hidden'});};
+  const decide=async action=>{await activate($('[data-action="'+action+'"]'));await page.getByRole('dialog').waitFor();await activate($('#hall-confirm'));try{await page.getByRole('dialog').waitFor({state:'hidden'});}catch(e){console.error('CF03_MODAL_DIAGNOSTIC '+JSON.stringify({engine,width,theme,mode,action,trace:await page.evaluate(()=>window.__cf03DialogTrace),status:await $('#hall-status').textContent(),preview:await $('#hall-preview-status').textContent(),open:await $('#hall-preview').evaluate(e=>e.open),confirmDisabled:await $('#hall-confirm').isDisabled()}));throw e;}};
+
   if(outcome==='monitor')await decide('monitor');else for(const step of oracle.release)await decide(step.action);
   await fit();await audit(page);
   await activate(page.getByRole('link',{name:'Review executive evidence',exact:true}));await ready(page,'executive');await execReady(page,'Guided evidence');

@@ -85,17 +85,6 @@
             <div id="plant-scene" hidden></div>
             <span class="plant-orient" aria-hidden="true">N ↑</span>
           </div>
-          <div class="plant-material-path" aria-labelledby="material-path-title">
-            <h3 id="material-path-title">Illustrative material sequence</h3>
-            <p>Select existing equipment to inspect its location and utility dependencies. This is not a throughput simulation.</p>
-            <div class="plant-flow-select" role="group" aria-label="Material sequence equipment">
-              <button type="button" data-flow-asset="aster:stores">ST-01 · Stage</button>
-              <button type="button" data-flow-asset="aster:laser">LC-01 · Cut</button>
-              <button type="button" data-flow-asset="aster:seam-weld">SW-01 · Weld</button>
-              <button type="button" data-flow-asset="aster:assembly-bench">AS-01 · Assemble</button>
-              <button type="button" data-flow-asset="aster:thermal-test">QT-01 · Qualify</button>
-            </div>
-          </div>
           <div id="camera-tools" class="plant-camera" role="group" aria-label="3D camera" hidden>
             <button type="button" data-camera="left" aria-label="Orbit left">↶</button>
             <button type="button" data-camera="right" aria-label="Orbit right">↷</button>
@@ -113,6 +102,17 @@
             <span><i class="legend-supply"></i>Supplied</span>
             <span><i class="legend-off"></i>Unavailable</span>
             <span id="tray-key"><i class="legend-tray"></i>Independent tray</span>
+          </div>
+          <div class="plant-material-path" aria-labelledby="material-path-title">
+            <h3 id="material-path-title">Illustrative material sequence</h3>
+            <p>Select existing equipment to inspect its location and utility dependencies. This is not a throughput simulation.</p>
+            <div class="plant-flow-select" role="group" aria-label="Material sequence equipment">
+              <button type="button" data-flow-asset="aster:stores">ST-01 · Stage</button>
+              <button type="button" data-flow-asset="aster:laser">LC-01 · Cut</button>
+              <button type="button" data-flow-asset="aster:seam-weld">SW-01 · Weld</button>
+              <button type="button" data-flow-asset="aster:assembly-bench">AS-01 · Assemble</button>
+              <button type="button" data-flow-asset="aster:thermal-test">QT-01 · Qualify</button>
+            </div>
           </div>
         </div>
 
