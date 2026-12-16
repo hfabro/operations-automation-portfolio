@@ -203,7 +203,9 @@ async function verifyLakeside(browser) {
     assert.match(await $('#maintenance-bridge').innerText(),/CODE-002/);
     assert.equal(state.requests.length,1);
     const requestId=state.requests[0].id;
-    assert.equal(requestId,'REQ-COND-PUMP-04');
+    assert.equal(requestId,'REQ-'+condition);
+    assert.equal(requestId,'REQ-COND-PUMP-04-VIB-20261115');
+    assert.ok((await $('#maintenance-bridge').innerText()).includes(requestId));
     await follow(page.getByRole('link',{name:'Open purchasing workflow'}),'purchasing',factoryRoutes.purchasing.path);
     await connected();
     const compareMetrics=async()=>{
@@ -251,7 +253,7 @@ async function verifyLakeside(browser) {
     await connected();
     assert.equal(await $('#report-kpis [data-measure="paid"] strong').textContent(),'$1,250.00');
     await $('#report-evidence button').first().click();
-    assert.match(await $('#report-lineage').innerText(), /REQ-COND-PUMP-04/);
+    assert.ok((await $('#report-lineage').innerText()).includes(requestId));
     const model=R.compile(state);
     assert.equal(await $('#report-evidence tr').count(),model.costRows.length);
     assert.equal(await $('#download-bi-model,#download-bi-evidence,#report-checkpoint,input[type=file],a[download]').count(),0);
