@@ -24,6 +24,9 @@ export const BI_PAGES=[
  {source:'erp-controls.html',output:'erp-controls.html',label:'ERP cost controls',title:'ERP cost controls — allocations and approvals'},
  {source:'index.html',output:'historical-analysis.html',label:'Historical P2P research',title:'Historical purchasing analysis — BPI Challenge 2019'}
 ];
+// Preserve former public module URLs as transport-free compatibility entries.
+// Raw preview wrappers remain author-side fixtures until their separate harnesses migrate.
+const factoryEntryAssets=new Set(["aster-hall-workspace.js","machine-intelligence.js","business-report.js","work-execution.js","document-inbox.js","invoice-batch.js","management-overview.js","finance-resolution.js","data-and-methods.js","showcase.js","connected-journey.js"]);
 const origin='https://hfabro.github.io/operations-automation-portfolio/';
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -99,7 +102,7 @@ export function buildPlan(root){
  if(assets.has('business-trends.js'))for(const name of ['business-trends-worker.js','business-time-rules.js','business-time-data.js'])assets.add(name);
  for(const name of [...assets].sort()){
   const source='tools/bi-prototype/preview/'+name,original=text(resolve(sourceRoot,name));
-  const content=extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
+  const content=factoryEntryAssets.has(name)?"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../scripts/factory-bootstrap.js';\n":extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
   add(source,'business-intelligence/'+name,original,content.trimEnd()+'\n');
  }
  const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell.trimEnd()+'\n');
