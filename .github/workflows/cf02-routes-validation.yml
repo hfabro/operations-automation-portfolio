@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.2 canonical route matrix
+name: CF02-RUNTIME D3h.3 canonical lifecycle
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,20 +11,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d095c06a36d80bbac1456710acc690fa6e6e251e
+          ref: 3a44c905537757478265b79355e1e0cc745d5ce6
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = d095c06a36d80bbac1456710acc690fa6e6e251e
-          test "$(git rev-parse 'HEAD^{tree}')" = ec0649f08bcb77a3a15c54cba199b545eddab744
+          test "$(git rev-parse HEAD)" = 3a44c905537757478265b79355e1e0cc745d5ce6
+          test "$(git rev-parse 'HEAD^{tree}')" = 47b72b0d2e65747dec7fe1f8131eb0c9bd3a4a12
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
           node --check scripts/factory-mounted-routes.js
           node --check tools/guided-experience/cf02-canonical-matrix.cjs
+          node --check tools/guided-experience/cf02-canonical-lifecycle.cjs
+          node --test tools/guided-experience/cf02-memory.test.cjs
           node --check tools/guided-experience/cf02-canonical-browser.cjs
           node --test tools/guided-experience/cf02-routes.test.mjs
           node tools/guided-experience/cf02-generate-views.mjs --check
@@ -44,14 +46,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d095c06a36d80bbac1456710acc690fa6e6e251e
+          ref: 3a44c905537757478265b79355e1e0cc745d5ce6
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = d095c06a36d80bbac1456710acc690fa6e6e251e
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = ec0649f08bcb77a3a15c54cba199b545eddab744
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 3a44c905537757478265b79355e1e0cc745d5ce6
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 47b72b0d2e65747dec7fe1f8131eb0c9bd3a4a12
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
       - name: Three real canonical routes and temporary state
@@ -63,3 +65,13 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           CF02_ENGINE: chromium
         run: node tools/guided-experience/cf02-canonical-matrix.cjs
+      - name: Six native journals in real canonical pages
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/guided-experience/cf02-canonical-lifecycle.cjs
+      - name: Firefox and WebKit canonical route matrix
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          CF02_ENGINE=firefox node tools/guided-experience/cf02-canonical-matrix.cjs
+          CF02_ENGINE=webkit node tools/guided-experience/cf02-canonical-matrix.cjs
