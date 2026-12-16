@@ -50,7 +50,14 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex'),mon
    await go('executive');await $('#capture').click();await page.waitForFunction(()=>document.getElementById('mode-label').textContent==='Captured session evidence'&&!document.getElementById('exec-app').hasAttribute('aria-busy'));
    await $('#evidence-pack > summary').click();await page.waitForFunction(()=>document.getElementById('evidence-pack-json').textContent.trim().length>0);
    const actual=await json('#evidence-pack-json'),model=await executive({read:key=>expected[sources.find(s=>s.key===key).id],capturedAt:actual.capturedAt});
-   for(const key of Object.keys(model))assert.deepEqual(actual[key],model[key],'Executive native parity: '+key);
+   // The visitor sees JSON evidence, so compare the complete JSON representation.
+   // JSON has no signed zero; the native model and fingerprint remain unchanged.
+   const serialized=JSON.parse(JSON.stringify(model));
+   for(const key of Object.keys(serialized))assert.deepEqual(actual[key],serialized[key],'Executive native parity: '+key);
+   const {capturedAt:ignored,...projection}=model;
+   const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,ordered(value[key])])):value;
+   assert.equal(actual.evidenceFingerprint.value,digest(ordered(projection)),'Executive canonical evidence fingerprint');
+   assert.equal(actual.evidenceFingerprint.algorithm,'SHA-256');
    await clean();return actual;
   };
   // Ladder: exact seven native decisions, including returned work.
