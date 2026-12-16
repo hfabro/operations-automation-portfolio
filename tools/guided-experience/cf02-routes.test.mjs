@@ -40,3 +40,12 @@ test('canonical direct entries initialize both policy profiles before capturing 
   }
  }
 });
+
+import {remainingFactoryRoutes,factoryResetContract,prepareFactoryMount} from '../../scripts/factory-mounted-routes.js';
+test('remaining controller adapters cover exactly the twelve admitted routes with scoped reset contracts',async()=>{
+ assert.deepEqual([...remainingFactoryRoutes].sort(),Object.keys(factoryRoutes).filter(id=>!['overview','executive','purchasing'].includes(id)).sort());
+ for(const id of remainingFactoryRoutes){const contract=factoryResetContract(id);if(['ladder','stock','hall'].includes(id)){assert.equal(typeof contract.key,'string');assert.ok(contract.focus.startsWith('#'));}else assert.equal(contract,null);}
+ await assert.rejects(prepareFactoryMount('constructor'),/Unregistered/);
+ await assert.rejects(prepareFactoryMount('overview'),/Unregistered/);
+ for(const id of remainingFactoryRoutes)assert.equal(typeof await prepareFactoryMount(id),'function');
+});
