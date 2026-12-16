@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="../../styles.css?v=20261213.ac1">
   <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
   <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
-  <link rel="stylesheet" href="executive.css">
+  <link rel="stylesheet" href="executive.css?v=20261216.cf03">
   <script src="../../scripts/site-config.js" defer></script>
   <script src="../../scripts/app.js?v=20261203.4" defer></script>
   <script src="../../business-intelligence/aster-hall-policy.js" defer></script>
@@ -57,7 +57,7 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../enterprise/">Aster Works</a></li><li aria-current="page">Executive review</li></ol></nav>
       <p class="exec-kicker">Aster Works · Management intelligence</p>
       <h1>Executive evidence review</h1>
-      <p>Review fictional operational decisions and their supporting evidence. Explore the guided cases or explicitly capture the current temporary factory session for a read-only view of its validated records.</p>
+      <p>Review what was decided, what was paid and whether the work was independently verified. Guided cases and captured session evidence remain separate.</p>
     </header>
     <p id="startup">Loading the guided evidence. This review requires JavaScript.</p>
     <p id="status" role="status" aria-atomic="true"></p>
@@ -66,6 +66,14 @@
         <div><h2 id="mode-label" aria-live="polite"></h2><p><strong id="coverage"></strong><br><span id="capture-time"></span></p></div>
         <div class="exec-actions"><button type="button" class="button button-primary" id="capture">Capture this session</button>
         <button type="button" class="button button-secondary" id="guided">Show guided evidence</button></div>
+        <p class="exec-capture-boundary">Capture is explicit and read-only. Native records may change after capture; refresh to check the current session. Missing sources are not zero activity estimates.</p>
+      </section>
+      <section class="exec-case-focus" aria-labelledby="exec-ca01-title">
+        <div class="exec-case-heading"><p class="exec-kicker">Manufacturing hall · Independent CA-01 scope</p><h2 id="exec-ca01-title">Condition to verified work</h2></div>
+        <p id="exec-ca01-basis"></p>
+        <dl class="exec-case-values" id="exec-ca01-values"></dl>
+        <p id="exec-ca01-next"></p>
+        <a href="../../business-intelligence/aster-hall-service.html">Inspect native CA-01 evidence</a>
       </section>
       <nav class="exec-jumps" aria-label="Executive review sections"><a href="#decisions">Decisions</a><a href="#review-evidence">Native evidence</a><a href="#pack-title">Evidence pack</a></nav>
       <section id="decisions" class="exec-section" aria-labelledby="decision-queue">

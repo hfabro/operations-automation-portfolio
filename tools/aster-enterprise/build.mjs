@@ -58,7 +58,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="../assets/hubs.css?v=20261203.4">
   <link rel="stylesheet" href="../assets/polish.css?v=20261203.4">
   <link rel="stylesheet" href="../assets/showcase.css?v=20261203.4">
-  <link rel="stylesheet" href="enterprise.css?v=1">
+  <link rel="stylesheet" href="enterprise.css?v=20261216.cf03">
   <script src="../scripts/site-config.js" defer></script>
   <script src="../scripts/app.js?v=20261203.4" defer></script>
   <link rel="stylesheet" href="../scripts/factory-session.css">
@@ -80,15 +80,23 @@ const html = `<!doctype html>
           <div>
             <p class="showcase-label">Fictional industrial equipment manufacturer</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
-            <p class="enterprise-lead">${text(company.industry.name)}. Follow a governed operations decision from condition to verified work.</p>
+            <p class="enterprise-lead">${text(company.industry.name)}. Trace one fictional compressor condition to a governed decision and its verified consequences.</p>
+            <div class="enterprise-actions enterprise-opening-actions">${link(hallService, 'showcase-button')} ${link(executive, 'showcase-link')}</div>
+            <p class="enterprise-note">Start with the hall or review the service case directly. Opening the spatial explorer leaves the temporary factory session; return to begin a fresh case.</p>
             <p>Illustrative product families: ${text(company.industry.products.join("; "))}.</p>
-            <div class="enterprise-actions">${link(executive, 'showcase-button')} ${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
+            <div class="enterprise-actions enterprise-secondary-actions">${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
           </div>
           <a class="enterprise-visual" href="${href(hall.link.url)}">
             <img src="../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" fetchpriority="high" decoding="async">
             <span><strong>Inside the manufacturing hall</strong><span>Open the facility explorer <span aria-hidden="true">↗</span></span></span>
           </a>
         </div>
+        <ol class="enterprise-journey" aria-label="CA-01 service case sequence">
+          <li><strong>01 · Observe</strong><span>Inspect the compressor condition</span></li>
+          <li><strong>02 · Decide</strong><span>Monitor or release a reviewed scope</span></li>
+          <li><strong>03 · Reconcile</strong><span>Request, receipt and settlement if released</span></li>
+          <li><strong>04 · Verify</strong><span>Independent review and scoped executive evidence</span></li>
+        </ol>
       </div>
     </section>
 
