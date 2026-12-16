@@ -1,7 +1,7 @@
-name: CF02 D3m focused diagnosis and repair
+name: CF02 D3o workplace focused regression
 on:
   push:
-    branches: [qa/cf02-d3m-validation]
+    branches: [qa/cf02-d3o-workplace-validation]
 permissions:
   contents: read
 jobs:
@@ -11,18 +11,55 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1077cc7b3270d0e1685535ba1d476360706b6c6d
+          ref: 1b9e6f762d87378f4823804aab00e84480b2fa5a
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify frozen repair source and static checks
+      - name: Verify exact source and test-only scope
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 1077cc7b3270d0e1685535ba1d476360706b6c6d
-          test "$(git rev-parse 'HEAD^{tree}')" = f613c74b5a41c7b75cb300ab1ef09c5c3a04cd23
-          git diff --check 6523839dc24e77bfbb34bf3f2551bbff4e1f2c59 HEAD
-          node --test tools/guided-experience/cf01-bi-intake.test.cjs
-          node tools/build-bi-pages.mjs --check
-          node tools/guided-experience/cf02-generate-views.mjs --check
+          test "$(git rev-parse HEAD)" = 1b9e6f762d87378f4823804aab00e84480b2fa5a
+          git rev-parse 'HEAD^{tree}'
+          test "$(git diff --name-only 76a8cafde582b1d29e3c5975d8d2c3f01b01874e HEAD)" = tools/workplace-planning/browser.cjs
+          git diff --check 76a8cafde582b1d29e3c5975d8d2c3f01b01874e HEAD
+          node --check tools/workplace-planning/browser.cjs
+          node --test tools/guided-experience/cf01-workplace.test.cjs
+          node --test tools/workplace-planning/model.test.mjs tools/workplace-planning/spatial.test.mjs tools/workplace-planning/exchange.test.mjs tools/workplace-planning/s1.test.mjs tools/workplace-planning/topology.test.mjs tools/workplace-planning/reporting.test.mjs tools/workplace-planning/walkthrough.test.mjs tools/workplace-planning/renovation.test.mjs
+          node tools/workplace-planning/build-exchange.mjs --check
           node tools/validate-site.mjs
           test -z "$(git status --porcelain)"
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1b9e6f762d87378f4823804aab00e84480b2fa5a
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source and install pinned auditors
+        run: |
+          set -eu
+          root="$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 1b9e6f762d87378f4823804aab00e84480b2fa5a
+          git -c safe.directory="$root" rev-parse 'HEAD^{tree}'
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Run complete affected workplace browser suite
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: |
+          set -eu
+          if [ "$BROWSER_ENGINE" = chromium ]; then export REQUIRE_WORKPLACE_GPU=1; fi
+          node tools/workplace-planning/browser.cjs
