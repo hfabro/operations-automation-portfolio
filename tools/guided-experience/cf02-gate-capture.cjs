@@ -2,7 +2,7 @@
 // QA-only evidence producer: separate exact frozen checkout, actual public mounts,
 // real native actions, no journal seeding or test-only application adapter.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn,execFileSync}=require('node:child_process'),{once}=require('node:events'),{createHash}=require('node:crypto'),{pathToFileURL}=require('node:url');
-const root=fs.realpathSync(process.env.FROZEN_ROOT),out=path.resolve(process.env.CAPTURE_OUTPUT),source='68140122c2f7c5f59c5d32c8191efbe35f955f1f',tree='4c17fc8be4148621d18c6c5d74f50bb02cff1387';
+const root=fs.realpathSync(process.env.FROZEN_ROOT),out=path.resolve(process.env.CAPTURE_OUTPUT),source='fc1b561c0818ac1ab0b30a238f1941700fa8807e',tree='b275114875d8ede41533d24bd63ebb8b5cd71818';
 const git=(...args)=>execFileSync('git',['-c','safe.directory='+root,...args],{cwd:root,encoding:'utf8'}).trim();
 assert.equal(git('rev-parse','HEAD'),source);assert.equal(git('rev-parse','HEAD^{tree}'),tree);assert.equal(git('status','--porcelain'),'');
 fs.mkdirSync(out,{recursive:true});
@@ -10,7 +10,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
 const J=require(path.join(root,'tools/bi-prototype/preview/journey-rules.js')),C=require(path.join(root,'tools/bi-prototype/preview/inbox-context.js')),Inbox=require(path.join(root,'tools/bi-prototype/preview/inbox-rules.js')),Trail=require(path.join(root,'tools/bi-prototype/preview/invoice-trail-rules.js')),R=require(path.join(root,'tools/bi-prototype/preview/report-model.js'));
 const port='4788',origin='http://127.0.0.1:'+port,base=origin+'/operations-automation-portfolio/';
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const report={source,tree,qa:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,engine:'chromium',base,rows:[],issues:[],limitations:['Chromium CI, CSS viewports; not physical-device, native AT, human acceptance, field performance, or trusted BFCache restoration.','Bounding-box and overflow heuristics are review aids, not independent visual acceptance.','Full-document and focus-viewport PNGs are actual public simulation states; no journals are injected.','Identity assessment limited to public fictional scenario and changed presentation; no private comparison data.']};
+const report={source,tree,qa:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,engine:'chromium',base,rows:[],linkChecks:[],issues:[],limitations:['Chromium CI, CSS viewports; not physical-device, native AT, human acceptance, field performance, or trusted BFCache restoration.','Bounding-box and overflow heuristics are review aids, not independent visual acceptance.','Full-document and focus-viewport PNGs are actual public simulation states; no journals are injected.','Identity assessment limited to public fictional scenario and changed presentation; no private comparison data.']};
 let browser,server;
 (async()=>{
 try{
@@ -39,6 +39,54 @@ try{
   };
   const theme=async value=>{if(await $('html').getAttribute('data-theme')!==value)await $('[data-theme-toggle]').click();assert.equal(await $('html').getAttribute('data-theme'),value);};
   const settle=()=>page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.complete&&i.naturalWidth).map(i=>i.decode().catch(()=>{})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+
+  // Audit the original broad bounding-rectangle flags in the exact current
+  // rendered state. Closed details are not actionable even if layout APIs return
+  // nonempty rectangles for their descendants.
+  async function pairs(name){
+   const result=await page.evaluate(()=>{
+    const root=document.querySelector('main'),controls=[...root.querySelectorAll('button,input:not([type=hidden]),select,summary,a[href]')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.closest('[hidden]');});
+    const R=r=>({x:r.x,y:r.y,w:r.width,h:r.height});
+    const closed=e=>{for(let d=e.closest('details:not([open])');d;d=d.parentElement?.closest('details:not([open])')){const summary=d.querySelector(':scope > summary');if(!summary?.contains(e))return summary?.innerText||'Closed disclosure';}return null;};
+    const info=e=>({index:[...root.querySelectorAll('button,input:not([type=hidden]),select,summary,a[href]')].indexOf(e),tag:e.tagName,id:e.id||null,label:(e.innerText||e.textContent||e.getAttribute('aria-label')||e.id||e.tagName).trim().slice(0,130),href:e.getAttribute('href'),concealedBy:closed(e),rects:[...e.getClientRects()].map(R)});
+    const intersection=(a,b)=>({w:Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h:Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)});
+    const rows=[];
+    for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){
+      const a=controls[i],b=controls[j];if(a.contains(b)||b.contains(a))continue;const ar=R(a.getBoundingClientRect()),br=R(b.getBoundingClientRect()),q=intersection(ar,br);
+      if(q.w<=3||q.h<=3||q.w*q.h<=Math.min(ar.w*ar.h,br.w*br.h)*.35)continue;
+      const x=info(a),y=info(b),actual=x.rects.flatMap(r=>y.rects.map(s=>intersection(r,s))).filter(z=>z.w>1&&z.h>1);
+      rows.push({a:x,b:y,broad:q,actual,disposition:x.concealedBy||y.concealedBy?'concealed disclosure':actual.length?'requires pointer check':'separate line rectangles'});
+    }return rows;
+   });
+   const unique=new Map();for(const row of result)for(const el of [row.a,row.b])unique.set(el.index,el);
+   for(const entry of unique.values()){
+    const loc=$('main').locator('button,input:not([type=hidden]),select,summary,a[href]').nth(entry.index);
+    if(entry.concealedBy){
+     // Attempt ordinary focus; hidden descendants must not become active.
+     entry.focusBlocked=await loc.evaluate(e=>{const before=document.activeElement;e.focus();const blocked=document.activeElement!==e;if(before&&before!==e)before.focus({preventScroll:true});return blocked;});
+     assert.equal(entry.focusBlocked,true,'closed disclosure must not receive focus: '+entry.label);
+     continue;
+    }
+    await loc.scrollIntoViewIfNeeded();
+    entry.hit=await loc.evaluate(e=>[...e.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>{const x=Math.max(0,r.left),y=Math.max(0,r.top),right=Math.min(innerWidth,r.right),bottom=Math.min(innerHeight,r.bottom);if(right<=x||bottom<=y)return {inViewport:false};const h=document.elementFromPoint((x+right)/2,(y+bottom)/2);return {inViewport:true,hit:!!h&&(h===e||e.contains(h)),target:h?.tagName+' '+(h?.id||'')};}));
+    assert.ok(entry.hit.some(h=>h.inViewport&&h.hit),'No pointer-hit line for '+entry.label);
+    await page.keyboard.press('Tab');await loc.focus();entry.keyboard=await loc.evaluate(e=>({active:document.activeElement===e,focusVisible:e.matches(':focus-visible')}));
+    assert.equal(entry.keyboard.active,true);assert.equal(entry.keyboard.focusVisible,true);
+   }
+   for(const row of result){row.a=unique.get(row.a.index);row.b=unique.get(row.b.index);if(row.disposition==='requires pointer check'){const both=[row.a,row.b].every(e=>e.hit?.some(h=>h.hit));row.disposition=both?'both controls have reachable hit areas; inspect intersections':'blocked target';}}
+   report.linkChecks.push({name,width,kind:'pair geometry',pairs:result});console.log('CF02_D3K_PAIRS '+JSON.stringify({name,width,pairs:result.map(r=>({a:r.a.label,aHref:r.a.href,aClosed:r.a.concealedBy,b:r.b.label,bHref:r.b.href,bClosed:r.b.concealedBy,actual:r.actual,disposition:r.disposition}))}));
+   assert.ok(result.every(r=>r.disposition!=='blocked target'));
+   return result;
+  }
+  async function actualTarget(loc,method){
+   await loc.scrollIntoViewIfNeeded();
+   const target=await loc.evaluate(e=>({tag:e.tagName,label:e.innerText||e.getAttribute('aria-label')||e.id,href:e.getAttribute('href'),rects:[...e.getClientRects()].map(r=>({x:r.x,y:r.y,w:r.width,h:r.height})),hits:[...e.getClientRects()].map(r=>{const x=Math.max(0,r.left),y=Math.max(0,r.top),right=Math.min(innerWidth,r.right),bottom=Math.min(innerHeight,r.bottom);if(right<=x||bottom<=y)return null;const px=(x+right)/2,py=(y+bottom)/2,t=document.elementFromPoint(px,py);return {x:px,y:py,hit:!!t&&(t===e||e.contains(t))};}).filter(Boolean)}));
+   const hit=target.hits.find(r=>r.hit);assert.ok(hit,'pointer hit required: '+target.label);
+   await page.keyboard.press('Tab');await loc.focus();assert.ok(await loc.evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')));
+   if(method==='pointer')await page.mouse.click(hit.x,hit.y);else await page.keyboard.press('Enter');
+   report.linkChecks.push({width,method,...target,activated:true});console.log('CF02_D3K_ACTIVATION '+JSON.stringify({width,method,label:target.label,href:target.href}));
+  }
+
   async function capture(name,focus,expectedTheme,state){
    await theme(expectedTheme);await settle();
    // Keyboard modality and a real visible focus target, not a synthetic CSS outline.
@@ -64,11 +112,22 @@ try{
    await clean();report.rows.push({name,url:page.url(),width,height,theme:expectedTheme,state,geometry,warnings,files});fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(report,null,2)+'\n');
    console.log('CF02_GATE_CAPTURE '+JSON.stringify({name,width,theme:expectedTheme,state,warnings,files,focus:geometry.focus,staleLines:geometry.staleLines}));
   }
-  await capture('overview',$('main a[href$="/enterprise/executive/"]').first(),'light',{route:'overview',source:'fictional enterprise orientation',records:'none'});
-  await go('machine');const asset=$('#machine-assets button').first();await asset.press('Enter');await $('#state-segments button').first().waitFor({state:'visible'});
-  await capture('machine',asset,'dark',{route:'machine',asset:await asset.innerText(),selection:await $('#asset-context').innerText(),source:'fixed fictional observation window'});
+  // Unchanged overview and machine captures retained from D3j.
+
+
   await go('management','?review=1#management-review-guide');const guide=$('#management-review-guide');assert.equal(await guide.getAttribute('open'),'');assert.match(await $('#management-review-scope').innerText(),/guided snapshot SYN-MANAGEMENT-1/);
   await capture('management',guide.locator('summary'),'light',{route:'management',guideOpen:true,source:await $('#management-review-scope').innerText()});
+  assert.equal(await $('#management-current').innerText(),'Current session');
+  assert.match(await $('#management-source-invoice-status').innerText(),/Choose Current session/);
+  if(width===390){
+   await pairs('management');
+   const choose=$('main a[href="#management-current"]'),inbox=$('main a').filter({hasText:'Stage a source invoice in the document inbox'});
+   assert.equal(await choose.count(),1);assert.equal(await inbox.count(),1);
+   await actualTarget(choose,'pointer');await page.waitForFunction(()=>location.hash==='#management-current');
+   await $('#management-current').press('Enter');assert.match(await $('#management-review-scope').innerText(),/Reviewing the current session/);assert.match(await $('#management-status').innerText(),/no session activity/);
+   await capture('management-current',$('#management-current'),'light',{route:'management',source:'current session',activity:'absent',linkChecks:'wrapped anchors verified'});
+   await actualTarget(inbox,'keyboard');await ready('inbox');assert.equal(new URL(page.url()).hash,'#context-heading');await clean();
+  }
   await go('purchasing');let state=J.create();
   const confirm=async selector=>{page.once('dialog',d=>d.accept());await $(selector).click();};
   async function act(type,payload,id,selector){
@@ -92,6 +151,7 @@ try{
   const trail=await Trail.build(J.serialize(state),target),totals=R.compile(state).totals||R.select(R.compile(state),{costCenter:'all',account:'all',project:'all'}).totals;
   assert.equal(trail.financial.postedNetCents,125000);assert.equal(trail.financial.unpaidNetCents,125000);assert.equal(trail.financial.paidNetCents,0);assert.equal(totals.paid,125000);assert.equal(totals.invoiced,250000);
   assert.match(await $('#invoice-trail-financial').innerText(),/full current journal/);
+  assert.match(await $('#invoice-trail-status').innerText(),/session revision 9/);
   await capture('invoice-trail',$('#invoice-trail-financial a'),'dark',{route:'purchasing',source:'current temporary purchasing',selected:target,sourceFingerprint:trail.receipt.sourceSha256,revision:state.revision,invoiceFinancial:trail.financial,journalTotals:totals});
   await go('executive');await $('#exec-app').waitFor({state:'visible'});await $('#capture').click();await page.waitForFunction(()=>document.getElementById('mode-label').textContent==='Captured session evidence'&&!document.getElementById('exec-app').hasAttribute('aria-busy'));
   assert.match(await $('#coverage').innerText(),/^1 \/ 6/);
@@ -99,9 +159,21 @@ try{
   const pack=JSON.parse(await $('#evidence-pack-json').textContent());assert.equal(pack.lakeside.finance.totals.paid,125000);assert.equal(pack.lakeside.finance.totals.invoiced,250000);assert.equal(pack.sources.filter(s=>s.status==='available').length,1);
   await $('#evidence-pack > summary').click();await page.getByText('Source coverage and provenance',{exact:true}).click();await page.getByText('Financial control · Lakeside',{exact:true}).click();
   await capture('executive',$('#capture'),'light',{route:'executive',source:await $('#mode-label').innerText(),coverage:await $('#coverage').innerText(),totals:pack.lakeside.finance.totals,fingerprint:pack.evidenceFingerprint.value,selectedInvoice:target});
+  assert.equal(await $('#sources').getByText('No activity in this session.',{exact:true}).count(),5);
+  assert.equal(await $('#sources').getByText('No saved checkpoint in this tab.',{exact:true}).count(),0);
+  assert.equal(pack.sources.filter(s=>s.status==='absent'&&s.reason==='No saved checkpoint in this tab.').length,5,'serialized native reasons unchanged');
+  assert.equal(pack.evidenceFingerprint.value,'dca24a4c8c8461d23b81285f216ff461bdcceee7e79880e585f3ef538b5964ee','native evidence fingerprint unchanged');
+  await pairs('executive');
+  // Activate the three disclosure controls implicated in the prior geometry
+  // warning. Concealed descendants are separately shown not to accept focus.
+  for(const [label,method] of [['Renovation continuity and conditional handback','pointer'],['Industrial capacity and investment screening','keyboard'],['KPI definitions and measurement coverage','pointer'],['Inspect evidence JSON','keyboard']]){
+   const summary=page.getByText(label,{exact:true});assert.equal(await summary.count(),1);const was=await summary.evaluate(e=>e.parentElement.open);
+   await actualTarget(summary,method);assert.equal(await summary.evaluate(e=>e.parentElement.open),!was);
+   await actualTarget(summary,method==='pointer'?'keyboard':'pointer');assert.equal(await summary.evaluate(e=>e.parentElement.open),was);
+  }
   await clean();report.issues.push(...issues);await ctx.close();
  }
- assert.equal(report.rows.length,10);assert.equal(report.rows.flatMap(r=>r.files).length,20);assert.equal(git('status','--porcelain'),'');report.completed=true;
+ assert.equal(report.rows.length,7);assert.equal(report.rows.flatMap(r=>r.files).length,14);assert.equal(git('status','--porcelain'),'');report.completed=true;
 }catch(e){report.failure=e.stack;process.exitCode=1;console.error(e);}
 finally{fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(report,null,2)+'\n');console.log('CF02_GATE_MANIFEST '+JSON.stringify({source,tree,completed:!!report.completed,browser:report.browser,rows:report.rows.length,files:report.rows.flatMap(r=>r.files).length,warnings:report.rows.flatMap(r=>r.warnings.map(w=>({name:r.name,width:r.width,warning:w}))),issues:report.issues,failure:report.failure,manifestSha256:hash(fs.readFileSync(path.join(out,'manifest.json')))}));if(browser)await browser.close();if(server)server.kill();}
 })();
