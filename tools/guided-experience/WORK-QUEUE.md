@@ -1,5 +1,17 @@
 # Connected factory director mailbox
 
+## D3o · CF02 draft 119 held · focused regression migration READY
+
+Director verified [49788867816](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49788867816) on approved a6dd4fd with exact merge tree fb02bacfcc67d074d57a6f7a4365c7c0522baab6. Four successful jobs, six direct failures and two dependent aggregates. Single worker verify integration 76a8cafde582b1d29e3c5975d8d2c3f01b01874e and preserve drafts. Test-only scope. No new full run or runtime edits.
+
+A. tools/aster-enterprise/browser.mjs verifyLakeside. Exercise cancellation first, verify no stage, then accept only expected review and handoff prompts at each action. Verify actual enabled role gates, held invoice, receiving, settlement and independent work verification through native UI. Replace current-state sessionStorage assumptions with independently replayed expected commands and rendered report/explicit executive evidence. Preserve untouched legacy sentinels, guided review, journey continuity and read-only navigation. Assert intent before activation and canonical destination after mount. No forced clicks or universal dialog acceptance.
+
+B. tools/workplace-planning/browser.cjs discovery. Set explicit system light and dark with contrary legacy sentinel. Assert real keyboard toggle changes the current document, fresh story follows system, sentinel unchanged. Keep navigation, no-script, accessibility and transfer checks. Rerun affected workplace tests in both shell engines and Chromium.
+
+C. tools/test-bi-purchasing-recovery.mjs and following batch-source, maintenance-work-source and report-handoff suites (tools/test-bi-*.mjs). First inventory remaining legacy assumptions. Change only affected transport setup/assertions. Use real confirmed UI and same-document current handoffs plus isolated G/cf02-* test fixtures for invalid, stale, missing, inaccessible, write failure and size-limit cases. Preserve exact 1 MiB boundary, native validation, cancellation, identity, raw-byte preservation, linked-source guards and refusal of partial mutation. No public hooks or legacy resume. Verify reload/new tab fresh and explicit restart. Map original assertions to successors. Run all four suites through completion in Chromium, Firefox and WebKit and retain failures.
+
+Use focused QA refs, site/diff and affected native checks. Verify no visitor or workflow changes. Report exact source/tree, jobs, preserved assertions and remaining failures in integration receipt. Return runtime defects or additional ownership needs with evidence, continue independent checks. Hold replacement draft, CF03 and production until director disposition.
+
 ## D3n · CF02-GATE replacement draft READY
 
 Director accepts focused D3m evidence for draft validation. [49786033150](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49786033150) passed all eleven browser jobs. Inspected downloaded reports: 464 layouts and 21 workflow checks per engine, WebKit enterprise 320/375 fits in both themes after settling, Firefox trends 14 checks, both guards 166 states each without faults. Preserve transient initial width as a CF03 layout-shift investigation item. [49787364034](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49787364034) passed static retry after only intake assertion changes. Integration adds receipt only to 1077cc7. Visitor bytes unchanged from #118. Focused results do not satisfy the full gate.
