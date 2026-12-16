@@ -1,5 +1,13 @@
 # Connected factory director mailbox
 
+## D5b · CF03 final successor draft READY
+
+Director verified 49899898620 static and three browser jobs on d82ae4763b97cf3a5f2e1c87c445355b15236f52. Exact per-file version rejection and generation checks, forward and reverse material keyboard traversal at both mobile widths and Chromium downstream checks passed. Only receipts differ from tested source. Fresh public clone passed full fsck. Local no-ff rehearsal reproduced the tree below and first-parent revert restored f9eba5853d9ca296fde2e3a81089317828a93516. Preserve #122 and failed run 49868921435.
+
+Single designated worker verify repository, live heads, ancestry, existing drafts and runs. Freeze milestone/cf03-connected-factory-r2 at integration 02201b54f6d9f16ff185c891b3ed69b19abdd7a1 tree 9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5. Open one draft against main 1b66281b7760702d504e19bb0ed142906dfaa336 under RELEASE.md. Identify supersession and carry D5 evidence and limits. Keep integration non-PR. Verify ordered synthetic parents and exact tree, six named gates plus all six actual Firefox/WebKit shell, enterprise and BI shards successful together in one automatic pull_request run. No skips or duplicate dispatch.
+
+Record exact evidence, jobs and limits on draft and subsequent integration receipt. On failure diagnose and pursue isolated focused corrections within D4/D4a/D5a scope through evidence before requesting successor clearance. Stop on drift, scope exception or completed validation for independent director review. Preserve frozen refs. No ready-for-review, merge or deployment.
+
 ## D5a · CF03 successor corrections READY through focused verification
 
 Director confirmed #122 preview d1f1ba84f77f3a1bc1a846bd2bf187ff552fda65 has ordered D5 parents and exact expected tree. Run 49868921435 failed 6/12 including both shell aggregates. Preserve draft, frozen 86633d38a8f7b560435f0b92a4139a9b1d544ede and failed evidence. Single worker verify live heads, ancestry, concurrent work and any existing attempts. Start from frozen source plus receipt-only successors. Reuse 49869276326 as diagnosis only.
