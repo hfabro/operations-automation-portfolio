@@ -11,19 +11,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 26a82d3453db46adeba2af3f238517f9c4cd7ea2
+          ref: 9d00edd425c09f57c8f70cfa21789ee442750c02
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 26a82d3453db46adeba2af3f238517f9c4cd7ea2
-          test "$(git rev-parse 'HEAD^{tree}')" = 492094f4e0668cf20e786471257916bb7e13748c
+          test "$(git rev-parse HEAD)" = 9d00edd425c09f57c8f70cfa21789ee442750c02
+          test "$(git rev-parse 'HEAD^{tree}')" = d810a4f2f0cad7cc6215d9546e947ce3a08102e4
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
           node --check tools/guided-experience/cf02-canonical-browser.cjs
+          node tools/build-bi-pages.mjs
+          node tools/guided-experience/cf02-generate-views.mjs
+          node --input-type=commonjs <<'NODE'
+          const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const paths=['business-intelligence/connected-journey.html','scripts/factory-views/purchasing.js','tools/bi-public-manifest.json'].sort();
+          const git=(...args)=>cp.execFileSync('git',['-c','safe.directory='+fs.realpathSync('.'),...args],{encoding:'utf8'});
+          assert.deepEqual(git('diff','--name-only').trim().split('\n').sort(),paths);
+          for(const path of paths){
+            const before=git('show','HEAD:'+path),after=fs.readFileSync(path,'utf8');
+            let start=0,end=0;
+            while(start<before.length&&start<after.length&&before[start]===after[start])start++;
+            while(end<before.length-start&&end<after.length-start&&before[before.length-1-end]===after[after.length-1-end])end++;
+            console.log('CF02_GENERATED_DELTA '+JSON.stringify({path,start,end,replacement:after.slice(start,after.length-end),beforeBlob:git('rev-parse','HEAD:'+path).trim(),afterBlob:git('hash-object',path).trim(),sha256:crypto.createHash('sha256').update(after).digest('hex')}));
+          }
+          NODE
           node --test tools/guided-experience/cf02-routes.test.mjs
           node tools/guided-experience/cf02-generate-views.mjs --check
           node tools/build-bi-pages.mjs --check
@@ -41,14 +56,33 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 26a82d3453db46adeba2af3f238517f9c4cd7ea2
+          ref: 9d00edd425c09f57c8f70cfa21789ee442750c02
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 26a82d3453db46adeba2af3f238517f9c4cd7ea2
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 492094f4e0668cf20e786471257916bb7e13748c
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 9d00edd425c09f57c8f70cfa21789ee442750c02
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = d810a4f2f0cad7cc6215d9546e947ce3a08102e4
+      - name: Reproduce canonical projections
+        run: |
+          node tools/build-bi-pages.mjs
+          node tools/guided-experience/cf02-generate-views.mjs
+          node --input-type=commonjs <<'NODE'
+          const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const paths=['business-intelligence/connected-journey.html','scripts/factory-views/purchasing.js','tools/bi-public-manifest.json'].sort();
+          const git=(...args)=>cp.execFileSync('git',['-c','safe.directory='+fs.realpathSync('.'),...args],{encoding:'utf8'});
+          assert.deepEqual(git('diff','--name-only').trim().split('\n').sort(),paths);
+          for(const path of paths){
+            const before=git('show','HEAD:'+path),after=fs.readFileSync(path,'utf8');
+            let start=0,end=0;
+            while(start<before.length&&start<after.length&&before[start]===after[start])start++;
+            while(end<before.length-start&&end<after.length-start&&before[before.length-1-end]===after[after.length-1-end])end++;
+            console.log('CF02_GENERATED_DELTA '+JSON.stringify({path,start,end,replacement:after.slice(start,after.length-end),beforeBlob:git('rev-parse','HEAD:'+path).trim(),afterBlob:git('hash-object',path).trim(),sha256:crypto.createHash('sha256').update(after).digest('hex')}));
+          }
+          NODE
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
       - name: Three real canonical routes and temporary state
