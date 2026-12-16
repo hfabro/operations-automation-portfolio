@@ -1,0 +1,48 @@
+name: CF03 forced-color capability and outcome closure
+on:
+  push:
+    branches: [qa/cf03-d4a-cssom-validation]
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      CF03_SOURCE: 2a6e659df9b90febe49e7347423264e45e515450
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2a6e659df9b90febe49e7347423264e45e515450
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact scoped CSS and test delta
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 2a6e659df9b90febe49e7347423264e45e515450
+          test "$(git rev-parse 'HEAD^{tree}')" = b4983f9263917fcca20b1f24c0f425436d729ffb
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git diff --name-only f6be8555071fd7f21d6590fd0414ef360b42c421 HEAD | sort | paste -sd, -)" = tools/guided-experience/cf03-consequence-browser.cjs
+          git diff --check f6be8555071fd7f21d6590fd0414ef360b42c421 HEAD
+          node tools/validate-site.mjs
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node --check tools/guided-experience/cf03-consequence-browser.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+      - name: Verify full consequence matrix with dark and light forced colors
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/guided-experience/cf03-consequence-browser.cjs
