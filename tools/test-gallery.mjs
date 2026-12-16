@@ -99,10 +99,11 @@ try {
   });
   await check('Light/dark layouts fit 320, 375, 768, and 1440px; accessibility screening',async()=>{
     for(const theme of ['light','dark']) {
-      await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),theme);
+      await page.emulateMedia({colorScheme:theme});
       for(const width of [320,375,768,1440]) {
         await page.setViewportSize({width,height:1000});await page.goto(base+'/work/');
         await page.evaluate(()=>document.fonts.ready);
+        assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${theme} ${width}`);
         assert.equal(await visible(),17);
         if(width===375 || width===1440) {

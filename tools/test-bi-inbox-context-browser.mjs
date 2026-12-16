@@ -45,7 +45,6 @@ try {
   browser = await selection.type.launch(selection.options); report.browser = browser.version();
   for (const theme of ['light', 'dark']) {
     const ctx = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
-    await ctx.addInitScript(theme=>localStorage.setItem('portfolio-theme',theme),theme);
     const page=await ctx.newPage();await observeInbox(page);const verifyTransfers=await noTransfers(page);page.on('pageerror', error => report.errors.push(error.message));
     page.on('response', response => {if (response.status() >= 400) report.errors.push(response.url() + ' ' + response.status());});
     await openInboxFixture(page,url,{raw:saved,readOnly:true,others:otherKeys}); await idle(page);

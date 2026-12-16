@@ -1,12 +1,26 @@
-// Apply the preference before styles render to avoid an incorrect-theme flash.
+// Apply system appearance before paint; overrides live only in this document.
 (function () {
   "use strict";
-  var stored = null;
-  try { stored = window.localStorage.getItem("portfolio-theme"); } catch (error) { /* Storage is optional. */ }
-  var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  var theme = stored === "light" || stored === "dark" ? stored : preferred;
+  var root = document.documentElement;
+  var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   var shellOnly = document.currentScript && document.currentScript.dataset.themeScope === "brand";
-  document.documentElement.dataset[shellOnly ? "brandTheme" : "theme"] = theme;
+  var attribute = shellOnly ? "brandTheme" : "theme";
   var chrome = document.querySelector('meta[name="theme-color"][data-dark]');
-  if (chrome && theme === "dark") chrome.content = chrome.dataset.dark;
+  var lightColor = chrome && chrome.content;
+  var override = false;
+  function systemAppearance() {
+    var theme = media && media.matches ? "dark" : "light";
+    root.dataset[attribute] = theme;
+    if (chrome) chrome.content = theme === "dark" ? chrome.dataset.dark : lightColor;
+    document.dispatchEvent(new Event("portfolio-theme-change"));
+  }
+  systemAppearance();
+  document.addEventListener("portfolio-theme-override", function () { override = true; });
+  if (media && media.addEventListener) media.addEventListener("change", function () {
+    if (!override) systemAppearance();
+  });
+  // A restored document is a fresh visitor session, not saved progress.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) { override = false; systemAppearance(); }
+  });
 })();

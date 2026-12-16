@@ -19,7 +19,6 @@ try {
   browser=await selection.type.launch(selection.options);report.browser=browser.version();
   for(const theme of ['light','dark']){
     const context=await browser.newContext({locale:'en-US',colorScheme:theme,reducedMotion:'reduce'});
-    await context.addInitScript(t=>localStorage.setItem('portfolio-theme',t),theme);
     const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400)report.errors.push(r.url()+': '+r.status());});
     for(const width of [320,375,768,1440]){
       await page.setViewportSize({width,height:900});

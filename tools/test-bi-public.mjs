@@ -7,6 +7,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {BI_PAGES} from './build-bi-pages.mjs';
+import {factoryRoutes} from '../scripts/factory-routes.js';
 import {selectBrowser} from './browser-engine.mjs';
 import {openShowcaseFixture} from './guided-experience/cf02-showcase-fixture.mjs';
 import {openManagementFixture} from './guided-experience/cf02-management-fixture.mjs';
@@ -86,13 +87,13 @@ try{
  if(process.argv.includes('--showcase-sources-only')){await verifyEvidenceSources(browser,prefix,report);await verifyBundleReview(browser,prefix,report);}
  else {
  for(const theme of ['light','dark']){
-  const context=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});await context.addInitScript(t=>{if(!localStorage.getItem('portfolio-theme'))localStorage.setItem('portfolio-theme',t);},theme);
+  const context=await browser.newContext({colorScheme:theme,reducedMotion:'reduce',acceptDownloads:false});
   const page=await context.newPage();watchTransfers(page);page.on('pageerror',e=>report.errors.push({url:page.url(),message:e.message}));page.on('response',r=>{if(r.status()>=400)report.errors.push({url:r.url(),status:r.status()});});
   await page.exposeFunction('recordPolicyViolation',item=>{if(selection.name==='webkit'&&item.phase==='screenshot'&&item.directive==='style-src-elem'&&item.blocked==='inline'&&!item.source)report.toolPolicyViolations.push(item);else report.policyViolations.push(item);});await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.recordPolicyViolation({directive:e.violatedDirective,blocked:e.blockedURI,source:e.sourceFile,phase:window.__biToolPhase||'runtime',url:location.href})));
   const checked=name=>report.checks.push({theme,name});
   if(!journeysOnly)for(const width of [320,375,768,1024,1440]){
    await page.setViewportSize({width,height:1000});
-   for(const route of BI_PAGES){const url=prefix+(route.output==='index.html'?'':route.output),response=await page.goto(url);assert.equal(response.status(),200,url);await page.locator('.bi-breadcrumbs').waitFor();await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,theme:document.documentElement.dataset.theme,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));
+   for(const route of BI_PAGES){const url=prefix+(route.output==='index.html'?'':route.output),response=await page.goto(url);assert.equal(response.status(),200,url);await page.locator('.bi-breadcrumbs').waitFor();const factory=Object.values(factoryRoutes).find(r=>r.file==='business-intelligence/'+route.output);if(factory)await readyFactory(page,factory.id);await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,theme:document.documentElement.dataset.theme,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));
     // Exact approved Alloy & Current canvas and ink values; retain independent computed-style assertions.
      const palette = {light: ['rgb(247, 250, 252)', 'rgb(21, 43, 66)'], dark: ['rgb(16, 30, 44)', 'rgb(247, 250, 252)']};
     const [background, ink] = palette[theme];

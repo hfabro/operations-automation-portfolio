@@ -20,7 +20,6 @@ try {
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
   for(const theme of ['light','dark']) {
     const context=await browser.newContext({reducedMotion:'reduce',colorScheme:theme});
-    await context.addInitScript(value=>localStorage.setItem('portfolio-theme',value),theme);
     const page=await context.newPage();
     for(const width of [375,1440]) {
       await page.setViewportSize({width,height:1000});

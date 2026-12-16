@@ -59,10 +59,9 @@ try {
   browser = await selection.type.launch(selection.options); report.browser = browser.version();
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
-    await context.addInitScript(({theme, keys}) => {
-      localStorage.setItem('portfolio-theme', theme);
+    await context.addInitScript(({keys}) => {
       for (const key of keys) if (sessionStorage.getItem(key) === null) sessionStorage.setItem(key, 'preserve-' + key);
-    }, {theme, keys});
+    }, {keys});
     await context.addInitScript(() => {
       const NativeWorker = window.Worker;
       window.Worker = class extends NativeWorker {

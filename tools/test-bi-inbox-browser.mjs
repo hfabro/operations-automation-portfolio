@@ -31,7 +31,7 @@ try {
   browser = await selection.type.launch(selection.options); report.browser = browser.version();
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({colorScheme: theme, reducedMotion: 'reduce', acceptDownloads: false});
-    await context.addInitScript(({theme, keys}) => {localStorage.setItem('portfolio-theme', theme); for (const key of keys) sessionStorage.setItem(key, 'preserve-inbox-' + key);}, {theme, keys});
+    await context.addInitScript(({keys}) => {for (const key of keys) sessionStorage.setItem(key, 'preserve-inbox-' + key);}, {keys});
     const page = await context.newPage(); await observeInbox(page);const verifyTransfers=await noTransfers(page); page.on('pageerror', error => report.errors.push({url: page.url(), message: error.message}));
     page.on('response', response => {if (response.status() >= 400) report.errors.push({url: response.url(), status: response.status()});});
     await page.exposeFunction('recordInboxPolicy', item => {

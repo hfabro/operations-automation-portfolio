@@ -3,8 +3,9 @@
  'use strict';
  const $=s=>document.querySelector(s),M=window.CmmsLifecycleModel,data=window.CMMS_DEMO_DATA;
  const root=document.documentElement;
- function theme(next,persist){root.dataset.theme=next;const t=$('[data-theme-toggle]');t.setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');const meta=$('meta[name=theme-color]');meta.content=getComputedStyle(root).getPropertyValue('--brand-canvas').trim();if(persist)try{localStorage.setItem('portfolio-theme',next);}catch{}}
- $('[data-theme-toggle]').addEventListener('click',()=>theme(root.dataset.theme==='dark'?'light':'dark',true));theme(root.dataset.theme==='dark'?'dark':'light',false);
+ function theme(next){root.dataset.theme=next;const t=$('[data-theme-toggle]');t.setAttribute('aria-pressed',String(next==='dark'));t.setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');const meta=$('meta[name=theme-color]');meta.content=getComputedStyle(root).getPropertyValue('--brand-canvas').trim();}
+ $('[data-theme-toggle]').addEventListener('click',()=>{theme(root.dataset.theme==='dark'?'light':'dark');document.dispatchEvent(new Event('portfolio-theme-override'));});
+ document.addEventListener('portfolio-theme-change',()=>theme(root.dataset.theme==='dark'?'dark':'light'));theme(root.dataset.theme==='dark'?'dark':'light');
  const dialog=$('[data-confirmation]'),actions=$('[data-step-actions]'),heading=$('[data-step-heading]'),message=$('[data-validation]');
  let state,pending=null,opener=null,lastConfirm=null,device=null,mission=null;
  function focusDecision(node){if(!device?.focusWithin(node,"nearest"))node.focus();}

@@ -1348,10 +1348,10 @@
     },
     {
       "id": "theme",
-      "type": "localStorage",
-      "key": "portfolio-theme",
+      "type": "memory",
+      "key": null,
       "owner": "scripts/app.js",
-      "writes": "Explicit appearance preference only."
+      "writes": "Temporary document appearance override; fresh entry follows system appearance."
     }
   ],
   "levels": {

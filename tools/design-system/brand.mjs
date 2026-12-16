@@ -26,7 +26,7 @@ export function brandStyleRefs(markup) {
 }
 
 export function demoTheme(root, shellOnly = true) {
-  // An early inline boot reuses the existing preference without adding a request.
+  // An early inline boot applies system appearance without adding a request.
   const script = read(root, 'scripts/theme.js').trim();
   const digest = createHash('sha256').update(script).digest('base64');
   return {
