@@ -60,10 +60,25 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   assert.equal(page.url(),base+'enterprise/');assert.notEqual(await popup.evaluate(()=>window.__factoryDocumentIdentity),await page.evaluate(()=>window.__factoryDocumentIdentity));
   await popup.locator('#capture').click();await popup.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('0 / 6'));await popup.close();
   const direct=await ctx.newPage();await direct.goto(base+'enterprise/executive/index.html?role=finance#review-evidence');await ready('executive',direct);await direct.locator('#exec-app').waitFor({state:'visible'});
-  assert.equal(direct.url(),base+'enterprise/executive/#review-evidence');assert.equal(await direct.locator('#role').inputValue(),'finance');assert.equal(await direct.evaluate(()=>document.activeElement.id),'review-evidence');await direct.close();
+  assert.equal(direct.url(),base+'enterprise/executive/#review-evidence');assert.equal(await direct.locator('#role').inputValue(),'finance');assert.equal(await direct.evaluate(()=>document.activeElement.id),'review-evidence');
+  await direct.locator('.factory-session-notice a').first().click();await ready('overview',direct);await direct.goBack();await ready('executive',direct);assert.equal(await direct.evaluate(()=>document.activeElement.id),'review-evidence');await direct.goForward();await ready('overview',direct);await direct.close();
+  // Gate the native digest in test only. A user focus move or departure must revoke deferred fragment focus.
+  const delayed=await ctx.newPage();delayed.on('pageerror',error=>errors.push(error.message));delayed.on('requestfailed',request=>failures.push(request.url()+': '+request.failure()?.errorText));
+  await delayed.addInitScript(()=>{
+   const original=crypto.subtle.digest.bind(crypto.subtle),gate={armed:true,pending:false,settled:0,release:null};window.__execDigestGate=gate;
+   crypto.subtle.digest=async(...args)=>{const hold=gate.armed;if(hold)gate.armed=false;const bytes=await original(...args);if(hold){await new Promise(resolve=>{gate.release=resolve;gate.pending=true;});gate.pending=false;gate.settled++;}return bytes;};
+  });
+  await delayed.goto(base+'enterprise/executive/index.html?role=finance#review-evidence');await delayed.waitForFunction(()=>window.__execDigestGate.pending&&document.querySelector('#exec-app')?.hidden);
+  await delayed.keyboard.press('Tab');const movedFocus=await delayed.evaluate(()=>{const el=document.activeElement;return {tag:el.tagName,id:el.id,href:el.getAttribute('href')};});assert.notEqual(movedFocus.tag,'BODY');
+  await delayed.evaluate(()=>window.__execDigestGate.release());await ready('executive',delayed);assert.deepEqual(await delayed.evaluate(()=>{const el=document.activeElement;return {tag:el.tagName,id:el.id,href:el.getAttribute('href')};}),movedFocus);
+  await delayed.locator('.factory-session-notice a').first().click();await ready('overview',delayed);
+  await delayed.evaluate(()=>{window.__execDigestGate.armed=true;});await delayed.goBack();await delayed.waitForFunction(()=>window.__execDigestGate.pending&&document.querySelector('#exec-app')?.hidden);
+  await delayed.locator('.factory-session-notice a').first().click();await ready('overview',delayed);const departedFocus=await delayed.evaluate(()=>document.activeElement.id);
+  await delayed.evaluate(()=>window.__execDigestGate.release());await delayed.waitForFunction(()=>window.__execDigestGate.settled===2);await delayed.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await delayed.locator('#exec-app').count(),0);assert.equal(await delayed.evaluate(()=>document.activeElement.id),departedFocus);assert.equal(await delayed.evaluate(()=>history.state.factoryRoute),'overview');await ready('overview',delayed);await delayed.close();
   const nojs=await browser.newContext({javaScriptEnabled:false});const fallback=await nojs.newPage();await fallback.goto(base+'enterprise/');assert.equal(await fallback.locator('#enterprise-title').isVisible(),true);await fallback.locator('main a[href$="/enterprise/executive/"]').first().click();assert.equal(await fallback.locator('h1').count(),1);await nojs.close();
   assert.deepEqual(errors,[]);assert.deepEqual(policy,[]);assert.deepEqual(failures,[]);assert.deepEqual(transfers,[]);
-  console.log('CF02_CANONICAL_PILOT_PASS '+JSON.stringify({engine:browser.version(),threeCanonicalRoutes:true,aliasAndFragment:true,historyPrivacy:true,purchasingNativeStage:true,executiveCurrentCapture:true,deniedHistoryRecovery:true,confirmationCancellation:true,modifiedLinkFreshTab:true,reloadClean:true,legacyCalls:0,legacySentinels:6,noScript:true,errors,policy,failures,transfers}));
+  console.log('CF02_CANONICAL_PILOT_PASS '+JSON.stringify({engine:browser.version(),threeCanonicalRoutes:true,aliasAndFragment:true,historyPrivacy:true,purchasingNativeStage:true,executiveCurrentCapture:true,deniedHistoryRecovery:true,confirmationCancellation:true,modifiedLinkFreshTab:true,executiveFragmentFocus:true,executiveHistoryFocus:true,userFocusPreserved:true,lateInitialFocusRevoked:true,reloadClean:true,legacyCalls:0,legacySentinels:6,noScript:true,errors,policy,failures,transfers}));
   await ctx.close();
  }finally{await browser?.close();server.kill();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -14,7 +14,8 @@ const events=new AbortController();
 const classic=new Map([...doc.querySelectorAll('script[src]:not([type="module"])')].map(el=>[el.src,Promise.resolve()]));
 const styles=new Map([...doc.querySelectorAll('link[rel="stylesheet"]')].map(el=>[el.href,{el,ready:Promise.resolve()}]));
 const ownedStyles=new Set([...styles.keys()].filter(href=>href!==absolute('scripts/factory-session.css')));
-let active=null,session=null,sessionFactory=null,nativeReady=null,serial=0,suspended=false,disposed=false;
+let active=null,session=null,sessionFactory=null,nativeReady=null,serial=0,focusVersion=0,suspended=false,disposed=false;
+doc.addEventListener('focusin',()=>{focusVersion++;},{signal:events.signal});
 const initial=resolve(location.href);
 const admitted=target=>target.kind==='route'&&Object.hasOwn(loaders,target.route);
 const notice=doc.createElement('section');notice.className='factory-session-notice';notice.setAttribute('aria-label','Temporary demonstration session');
@@ -99,7 +100,7 @@ function focus(target,reset=false){
  if(!el.matches('a,button,input,select,textarea,[tabindex]'))el.tabIndex=-1;
  el.focus({preventScroll:true});if(target.fragment)el.scrollIntoView({block:'start'});else if(!reset)win.scrollTo(0,0);
 }
-function apply(target,prepared,mode){
+function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
  const {view,template,mount}=prepared;
  if(target.route!=='overview'&&!session)session=sessionFactory();
  if(target.route==='purchasing'&&target.entrySearch){
@@ -115,7 +116,7 @@ function apply(target,prepared,mode){
  activateStyles(view);root.className=view.mainClass;doc.body.className=view.bodyClass;
  if(view.biPage)doc.body.dataset.biPage=view.biPage;else delete doc.body.dataset.biPage;
  root.replaceChildren(template.content.cloneNode(true));doc.title=view.title;
- const lease=mount?session.open():null,context={target,prepared,lease,controller:null};active=context;
+ const lease=mount?session.open():null,context={target,prepared,lease,controller:null,pending:false};active=context;
  try{
   if(mount)context.controller=mount(lease,target.entrySearch,{reset(raw){
    if(active!==context)throw Error('Factory view revoked.');lease.assertActive();
@@ -124,16 +125,31 @@ function apply(target,prepared,mode){
    const text=root.querySelector('#journey-status');if(text)text.textContent='Only this unlinked purchasing journey was restarted.';
   }});
  }catch(error){unmount();throw error;}
- retry.hidden=true;say();focus(target,mode==='reset');
+ const finish=()=>{
+  if(active!==context||context.target!==target||ticket!==serial||disposed||suspended)return;
+  lease?.assertActive();context.pending=false;
+  if(focusVersion===focusAtStart)focus(target,mode==='reset');
+  retry.hidden=true;say();
+ };
+ if(context.controller?.ready){
+  context.pending=true;
+  return context.controller.ready.then(rendered=>{
+   if(active!==context||context.target!==target||ticket!==serial||disposed||suspended)return;
+   lease?.assertActive();context.pending=false;
+   if(rendered!==true)throw Error('Initial evidence could not be rendered. '+(root.querySelector('#status')?.textContent||''));
+   finish();
+  });
+ }
+ finish();
 }
 async function go(target,mode='push'){
- const ticket=++serial;
+ const ticket=++serial,focusAtStart=focusVersion;
  if(disposed||suspended)return;
  retry.hidden=true;say('Preparing temporary fictional simulation…');
  try{
   const prepared=await prepare(target);
   if(ticket!==serial||disposed||suspended)return;
-  apply(target,prepared,mode);
+  await apply(target,prepared,mode,ticket,focusAtStart);
  }catch(error){if(ticket===serial&&!disposed&&!suspended)failed(error,target);}
 }
 function click(event){
@@ -143,7 +159,7 @@ function click(event){
  if(target.kind==='invalid'&&Object.hasOwn(loaders,target.route)){event.preventDefault();say(target.reason+' No records changed.');return;}
  if(!admitted(target))return;
  event.preventDefault();
- if(active?.target.route===target.route&&!target.entrySearch){
+ if(active?.target.route===target.route&&!active.pending&&!target.entrySearch){
   serial++;
   if(target.fragment&&!active.prepared.view.fragments.includes(target.fragment)){say('Unknown section. No records changed.');return;}
   try{history.pushState({factoryRoute:target.route},'',target.historyURL);active.target=target;focus(target);say();}
