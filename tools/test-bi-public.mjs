@@ -126,7 +126,8 @@ try{
   // Missing sources in the real volatile session cannot be replaced by guided data.
   await page.locator('.management-review-stops a').first().focus();await page.keyboard.press('Enter');assert.match(await page.locator('#management-finance').innerText(),/Unavailable/);
   // Fault injection belongs only to the isolated native-controller fixture.
-  await openManagementFixture(page,prefix+'management-overview.html?source=current',{initial:Object.fromEntries(reviewKeys.map((key,index)=>[key,reviewSaved[index]]))});
+  await openManagementFixture(page,prefix+'management-overview.html?source=current&review=1',{initial:Object.fromEntries(reviewKeys.map((key,index)=>[key,reviewSaved[index]]))});
+  assert.equal(await page.locator('#management-review-guide').getAttribute('open'),'');assert.match(await page.locator('#management-review-scope').innerText(),/my saved journals/);
   await page.evaluate(keys=>window.__cf02ManagementFixture.replace(keys[0],''),reviewKeys);await page.locator('#management-refresh').click();assert.match(await page.locator('#management-status').innerText(),/purchasing unavailable/);assert.match(await page.locator('#management-review-scope').innerText(),/my saved journals/);
   await page.locator('.management-review-stops a').first().focus();await page.keyboard.press('Enter');assert.match(await page.locator('#management-finance').innerText(),/Unavailable/);assert.equal(await page.evaluate(keys=>window.__cf02ManagementFixture.read(keys[0]),reviewKeys),'');
   await page.evaluate(({keys,values})=>keys.forEach((key,index)=>window.__cf02ManagementFixture.replace(key,values[index])),{keys:reviewKeys,values:reviewSaved});assert.deepEqual(await page.evaluate(keys=>keys.map(key=>window.__cf02ManagementFixture.read(key)),reviewKeys),reviewSaved);assert.deepEqual(await page.evaluate(()=>window.sessionWrites),[]);
