@@ -1,0 +1,46 @@
+name: CF03 WebKit transient width diagnosis
+on:
+  push:
+    branches: [qa/cf03-webkit-width-validation]
+permissions:
+  contents: read
+jobs:
+  width:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BROWSER_ENGINE: webkit
+      CF03_SOURCE: 7012169a83c4eb1ac5c929559fd4f053325f68e2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7012169a83c4eb1ac5c929559fd4f053325f68e2
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify read-only instrumentation scope
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: |
+          set -eu
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "$(git rev-parse HEAD)" = 7012169a83c4eb1ac5c929559fd4f053325f68e2
+          test "$(git rev-parse 'HEAD^{tree}')" = 90f785c43cccc3e6b60378d1798eea0f5a8f6ac0
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git diff --name-only 06d39773da464338cc8d7864bf237abb89f35c85 HEAD)" = tools/guided-experience/cf03-journey-capture.cjs
+          git diff --check 06d39773da464338cc8d7864bf237abb89f35c85 HEAD
+          node --check tools/guided-experience/cf03-journey-capture.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          node tools/guided-experience/cf03-journey-capture.cjs
+      - name: Retain diagnostic report only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf03-webkit-width
+          path: tmp/cf03-journey/webkit/report.json
+          retention-days: 14
+          if-no-files-found: warn
