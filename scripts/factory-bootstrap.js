@@ -154,7 +154,7 @@ if(root&&initial.kind==='invalid'&&Object.hasOwn(loaders,initial.route)){
 }else if(root&&admitted(initial)){
  // Preserve the one existing shell; resolve its relative links before changing history.
  for(const el of doc.querySelectorAll('body > header,body > footer'))rewrite(el,location.href);
- root.before(notice);say();
+ root.before(notice);say('Preparing temporary fictional simulation…');
  doc.addEventListener('click',click,{signal:events.signal});
  win.addEventListener('popstate',()=>{
   if(disposed||suspended)return;const target=resolve(location.href);
