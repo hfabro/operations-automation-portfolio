@@ -150,3 +150,25 @@
   .plant-map-title {display:none}
   .plant-table th,.plant-table td {padding-inline:.24rem;font-size:.80rem}
 }
+
+/* CF03: existing equipment choices and evidence, not new model relationships. */
+.plant-journey-entry{display:flex;align-items:center;gap:.55rem 1rem;flex-wrap:wrap;margin:0 0 .8rem;padding:.55rem .75rem;border-inline-start:3px solid var(--plant-accent);background:var(--plant-surface)}
+.plant-journey-entry p{flex:1 1 15rem;margin:0;color:var(--plant-muted);font-size:.86rem;line-height:1.35}
+#plant-app .plant-case-choice{min-height:44px;font-weight:740;border-color:var(--plant-accent);color:var(--plant-accent)}
+.plant-material-path{padding:.6rem .8rem;border-block:1px solid var(--plant-rule)}
+.plant-material-path h3{font-size:1rem;margin:0;color:var(--plant-ink)}
+.plant-material-path p{margin:.2rem 0 .4rem;color:var(--plant-muted);font-size:.82rem}
+.plant-flow-select{display:flex;flex-wrap:wrap;gap:.3rem}
+#plant-app .plant-flow-select button{min-height:44px;font-size:.82rem;padding-inline:.55rem}
+#plant-app .plant-flow-select button[aria-pressed="true"]{border-color:var(--plant-accent);color:var(--plant-accent);font-weight:750}
+.plant-evidence a{overflow-wrap:anywhere}
+@media(max-width:730px){
+ .plant-journey-entry{gap:.25rem .5rem;padding:.25rem .55rem}
+ .plant-journey-entry p{font-size:.8rem}
+ .plant-workhead{margin-bottom:.5rem}
+ .plant-toolbar{min-height:0}
+ .plant-scenario{gap:.35rem;padding-block:.35rem .5rem}
+ .plant-scenario .plant-impact-value{margin:0}
+ .plant-viewport,.plant-viewport[data-view="scene"]{aspect-ratio:1.47}
+}
+@media(forced-colors:active){#plant-app .plant-flow-select button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}}
