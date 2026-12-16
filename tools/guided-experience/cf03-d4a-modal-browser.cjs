@@ -4,6 +4,8 @@
 const assert=require('node:assert/strict'),path=require('node:path'),{spawn}=require('node:child_process'),{once}=require('node:events'),{randomInt}=require('node:crypto');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium',root=path.resolve(__dirname,'../..'),port=randomInt(8001,8199),mount='/operations-automation-portfolio',base='http://127.0.0.1:'+port+mount+'/';
 const {exercise}=require('./cf02-memory.test.cjs');
+const {mountScopedFixture}=require('./cf02-scoped-fixture.cjs');
+const S=require('../bi-prototype/preview/aster-hall-service.js');
 const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});
 let browser;
 const ready=(page,id)=>page.waitForFunction(id=>history.state?.factoryRoute===id&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),id);
@@ -11,7 +13,28 @@ const rev=async page=>Number((await page.locator('#hall-status').textContent()).
 const exact=async(page,n)=>assert.equal(await rev(page),n,'exact native revision');
 const open=async page=>assert.equal(await page.locator('#hall-preview').evaluate(e=>e.open),true);
 const closed=async page=>assert.equal(await page.locator('#hall-preview').evaluate(e=>e.open),false);
-const current=async page=>{await page.waitForFunction(()=>document.querySelector('#mode-label')?.textContent==='Guided evidence'&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'));await page.locator('#capture').click();await page.waitForFunction(()=>document.querySelector('#mode-label')?.textContent==='Captured session evidence'&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'));const pack=JSON.parse(await page.locator('#evidence-pack-json').textContent());return pack;};
+const current=async page=>{await page.waitForFunction(()=>document.querySelector('#mode-label')?.textContent==='Guided evidence'&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'));await page.locator('#capture').click();await page.waitForFunction(()=>document.querySelector('#mode-label')?.textContent==='Captured session evidence'&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'));if(!await page.locator('#evidence-pack').evaluate(e=>e.open))await page.locator('#evidence-pack > summary').click();await page.waitForFunction(()=>document.querySelector('#evidence-pack-json')?.textContent.trim().length>0);return JSON.parse(await page.locator('#evidence-pack-json').textContent());};
+async function deterministic(oracle){
+ const page=await browser.newPage({viewport:{width:768,height:900},colorScheme:'dark',reducedMotion:'reduce'});
+ try{
+  const raw=oracle.release[3].raw;
+  assert.equal(S.restore(raw).revision,4);
+  await mountScopedFixture(page,base,base+'business-intelligence/aster-hall-service.html','hall',S.storageKey,{raw});
+  await exact(page,4);
+  await page.locator('[data-action="invoice"]').press('Enter');await open(page);
+  const before=await page.evaluate(()=>({focus:document.activeElement?.id,context:document.querySelector('#hall-preview-context').textContent,evidence:document.querySelector('#hall-preview-evidence').textContent,raw:window.__cf02ScopedFixture.read()}));
+  assert.equal(before.focus,'hall-confirm');assert.equal(before.raw,raw);assert.match(before.context,/expected journal revision 4/);
+  await page.locator('#hall-preview').evaluate(d=>d.dispatchEvent(new Event('close')));
+  await open(page);await exact(page,4);
+  const after=await page.evaluate(()=>({focus:document.activeElement?.id,context:document.querySelector('#hall-preview-context').textContent,evidence:document.querySelector('#hall-preview-evidence').textContent,raw:window.__cf02ScopedFixture.read()}));
+  await page.locator('#hall-confirm').press('Enter');
+  const observed=await rev(page),stillOpen=await page.locator('#hall-preview').evaluate(e=>e.open);
+  if(observed!==5||stillOpen)throw Error('D4A_STALE_CLOSE_REGRESSION expected revision 5 and closed dialog; actual revision '+observed+' open='+stillOpen);
+  assert.deepEqual(after,before,'queued close preserves preview, focus and raw journal');
+  assert.equal(await page.evaluate(()=>window.__cf02ScopedFixture.read()),oracle.release[4].raw,'exact native invoice checkpoint');
+  console.log('D4A_DETERMINISTIC_PASS '+JSON.stringify({engine,revisionBefore:4,revisionAfter:5,rawParity:true,focusPreserved:true}));
+ }finally{await page.close();}
+}
 async function journey(width,theme,touch,oracle){
  const page=await browser.newPage({viewport:{width,height:width<500?844:900},colorScheme:theme,hasTouch:touch,reducedMotion:'reduce',acceptDownloads:false});
  const errors=[],transfers=[];page.on('pageerror',e=>errors.push(e.message));page.on('download',()=>transfers.push('download'));page.on('filechooser',()=>transfers.push('filechooser'));
@@ -69,5 +92,5 @@ async function teardown(){
 }
 (async()=>{try{
  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(([c])=>{throw Error('Server exited '+c);})]);browser=await pw[engine].launch();const oracle=await exercise();
- await journey(768,'dark',false,oracle);await journey(390,'light',true,oracle);await teardown();
+ await deterministic(oracle);await journey(768,'dark',false,oracle);await journey(390,'light',true,oracle);await teardown();
  }finally{if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
