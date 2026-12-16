@@ -16,7 +16,7 @@ const axe = await readFile(process.env.AXE_CORE_PATH || require.resolve('axe-cor
 const port = process.env.TEST_PORT || '4457', prefix = process.env.BI_BASE_URL || `http://127.0.0.1:${port}/operations-automation-portfolio/business-intelligence/`;
 const output = resolve(root, 'tmp/bi-invoice-trail', selection.name), key = 'portfolio-phase2-connected-v1', others = ['portfolio-phase2-machines-v1','portfolio-phase2-work-v1'];
 const report = {passed: false, engine: selection.name, checks: [], layouts: [], errors: [], transfers: [], policyViolations: [], toolPolicyViolations: []}, checked = name => report.checks.push(name);
-const ready = (page,status='Ready') => page.waitForFunction(status => !document.getElementById('invoice-trail-content').hidden && document.getElementById('invoice-trail-status').textContent.includes(' · '+status+' · saved revision '),status);
+const ready = (page,status='Ready') => page.waitForFunction(status => !document.getElementById('invoice-trail-content').hidden && document.getElementById('invoice-trail-status').textContent.includes(' · '+status+' · session revision '),status);
 const money = (c,currency='USD') => new Intl.NumberFormat('en-US',{style:'currency',currency,currencyDisplay:'code'}).format(c/100);
 const noTransfer = async page => assert.equal(await page.locator('#invoice-trail-download,#journey-download,#journey-saved-download,#journey-restore,input[type=file],a[download]').count(),0);
 async function evidence(page,raw) {

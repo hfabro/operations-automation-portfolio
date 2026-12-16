@@ -44,7 +44,7 @@ function drawQueue() {
   get('role-links').hidden=!destinations.length;
   put('queue-count',queue.length+' '+(queue.length===1?'decision':'decisions')+' in this view');
   render('queue',queue.length?queue.map(row=>'<li><span class="exec-status">'+esc(queueState[row.state]+' · '+sourceMode[row.mode])+
-    '</span><strong>'+esc(row.action)+'</strong><span>'+esc(row.owner)+'</span><p>'+esc(row.evidence)+'</p>'+
+    '</span><strong>'+esc(row.action)+'</strong><span>'+esc(row.owner)+'</span><p>'+esc(row.mode==='current'&&row.evidence==='No saved checkpoint in this tab.'?'No activity in this session.':row.evidence)+'</p>'+
     link(row.url,'Open '+sources[row.source].label)+'</li>').join(''):'<li>No open decisions in the admitted evidence for this responsibility.</li>');
 }
 
@@ -113,7 +113,7 @@ function draw() {
     esc(sourceMode[row.mode]+' · '+row.status)+' · '+esc(row.site??'Physical site unassigned')+'</span><small>'+
     esc(row.schema+' · Revision '+(row.revision??'unavailable'))+'</small><small>'+
     esc(row.lastEvent||row.effective||'Source time unavailable')+' · '+esc(row.timePrecision??'Published source basis')+'</small><small>'+
-    esc(row.reason??row.coverage)+'</small></li>').join(''));
+    esc(row.mode==='current'&&row.status==='absent'?'No activity in this session.':row.reason??row.coverage)+'</small></li>').join(''));
   drawFinance();
   render('operations',frontline(pack,sources));
   render('reliability',reliability(pack,sources));

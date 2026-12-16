@@ -20,8 +20,8 @@ export function mountInvoiceTrail(root,{native,ui,storage,entrySearch='',resolve
     if(!active)return;const ticket = ++epoch; unavailable('Validating the selected source invoice…');
     try {
       const raw = storage.getItem(key), selected = $('journey-document-select').value;
-      if (raw === null) throw Error('No saved purchasing progress. Use the document inbox after creating an approved PO.');
-      if (J.serialize(ui.getState()) !== J.serialize(J.restore(raw))) throw Error('The displayed workflow and saved purchasing differ. Reload saved progress before following invoice evidence.');
+      if (raw === null) throw Error('No purchasing activity in this session. Use the document inbox after creating an approved PO.');
+      if (J.serialize(ui.getState()) !== J.serialize(J.restore(raw))) throw Error('The displayed workflow and session purchasing differ. Refresh the purchasing context before following invoice evidence.');
       if (entry) {
         const requested = entry; entry = null;
         if (!ui.getState().documents.some(row => row.id === requested)) {missingEntry = true; throw Error('The linked invoice was not found. No substitute is shown in this trail; explicitly choose a document in the existing workflow controls.');}
@@ -38,7 +38,7 @@ export function mountInvoiceTrail(root,{native,ui,storage,entrySearch='',resolve
   }
   function render() {
     const d = model.document, f = model.financial;
-    $('invoice-trail-status').textContent = d.supplierId + ' / ' + d.number + ' · ' + d.status + ' · saved revision ' + model.revision + '. Read-only invoice evidence.';
+    $('invoice-trail-status').textContent = d.supplierId + ' / ' + d.number + ' · ' + d.status + ' · session revision ' + model.revision + '. Read-only invoice evidence.';
     $('invoice-trail-source').replaceChildren(pairs([['Document', d.id], ['Original source SHA-256', model.receipt.sourceSha256], ['Origin checkpoint SHA-256', model.receipt.contextSha256], ['Original / current net', money(model.receipt.originalImport.declaredNetCents, model.receipt.originalImport.currency) + ' / ' + money(d.declaredNetCents, d.currency)], ['Current retained version', d.currentVersion]]));
     $('invoice-trail-coding').replaceChildren(...model.lines.map(line => {
       const item = node('li'); item.append(node('strong', line.poLineId), node('p', line.account ? line.sourceRequestId + ' → ' + line.workOrder + ' → ' + line.account : 'PO coding unresolved. No expense bucket is inferred.'));
