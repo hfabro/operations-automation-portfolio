@@ -125,7 +125,7 @@ const families = [
     ['Missing or conflicting coding rule example'],'Captured revision/request, policy proposal and separately approved decision.',
     ['Effective date and rule result','New purchasing draft identity, original hold retained'],
     {dependencies:['lakeside-workflow'],journals:['purchasing'],controls:['request, source and checkpoint deep link','Explicit Finance review and acknowledged handoff']}),
-  family('connected-intake','Saved invoice batch and source inbox',
+  family('connected-intake','Temporary invoice batch and source inbox',
     ['invoice-batch.js','batch-rules.js','document-inbox.js','inbox-context.js','inbox-receipts.js','invoice-trail.js'].map(bi),
     'Standalone invoice preview and staged file evidence tied to an explicitly captured purchasing journal.',
     ['Guided source-file examples','Captured current purchasing source'],'Source file fingerprint, source invoice/version/line, scoped PO/receipt match.',
