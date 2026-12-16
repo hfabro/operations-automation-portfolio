@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D7b · Icon maintenance engineering accepted · HOLD for David
+
+Director verified [draft 124](https://github.com/hfabro/operations-automation-portfolio/pull/124) at 6228edd6a23e15e47a20e83708874d6109842e19. [49913925041](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49913925041) passed six gates and six actual compatibility shards together. All twelve logs reference 92aa544766e47e82124e3e3ac503fa11284b440d with production 928517149870cccc327eda48d25750b4517cc5ce first, frozen head second and exact tested tree da4f2b6e15805cc0a8cb539937ba5337662eb359. D7a recovery and limits stand. Physical tab display and production correction remain unverified.
+
+Worker stop. Preserve frozen refs and receipts. No further dispatch, edits, ready-for-review, merge or deployment. Await explicit owner authorization for this exact revision. RELEASE.md preflight, rollback, postmerge checks, decoded live bytes and live icon verification in both navigation directions remain required.
+
 ## D7a · Icon maintenance draft READY · no merge or deployment
 
 Director reviewed the three-line icon change and regression assertions. [49911705788](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49911705788) passed four jobs. Logs reproduce both 404s per engine before correction and show 19 corrected observations per engine without reported issues. This verifies URL resolution and HTTP responses, not physical tab rendering. Fresh public clone passed fsck. Reversing the two-commit delta in the isolated index restored production tree 9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5. Preserve failed first probe.
