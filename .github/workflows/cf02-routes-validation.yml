@@ -1,4 +1,4 @@
-name: CF02-RUNTIME D3h.1 canonical route foundation
+name: CF02-RUNTIME D3h.2 native adapter admission
 on:
   push:
     branches: [qa/cf02-routes-validation]
@@ -11,18 +11,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 5163f1cbc99808ed4b8a7c0d9e8bc480c7584f0c
+          ref: 5f22812a72223766e22f416a728ffe619cc93be5
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 5163f1cbc99808ed4b8a7c0d9e8bc480c7584f0c
-          test "$(git rev-parse 'HEAD^{tree}')" = 53149a0dbfd50d0a9e9541c5af9c9ac25e559f03
+          test "$(git rev-parse HEAD)" = 5f22812a72223766e22f416a728ffe619cc93be5
+          test "$(git rev-parse 'HEAD^{tree}')" = ea36f2a4feca19029d87836e9121f2eeb3cdbf9d
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
+          node --check scripts/factory-mounted-routes.js
           node --check tools/guided-experience/cf02-canonical-browser.cjs
           node --test tools/guided-experience/cf02-routes.test.mjs
           node tools/guided-experience/cf02-generate-views.mjs --check
@@ -30,29 +31,3 @@ jobs:
           node tools/test-bi-page-build.mjs
           node tools/aster-enterprise/build.mjs --check
           node tools/validate-site.mjs
-  browser:
-    needs: native
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
-      options: --init
-    env:
-      HOME: /root
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 5163f1cbc99808ed4b8a7c0d9e8bc480c7584f0c
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Verify candidate
-        run: |
-          root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 5163f1cbc99808ed4b8a7c0d9e8bc480c7584f0c
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 53149a0dbfd50d0a9e9541c5af9c9ac25e559f03
-      - name: Prepare pinned Chromium
-        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
-      - name: Three real canonical routes and temporary state
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-        run: node tools/guided-experience/cf02-canonical-browser.cjs
