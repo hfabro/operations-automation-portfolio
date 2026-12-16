@@ -1,46 +1,25 @@
-name: CF02-ZERO D3i.3a catalog contract correction and public audit
+name: CF02-ZERO D3i.3b design readiness and affected regression contracts
 on:
   push:
     branches: [qa/cf02-zero-validation]
 permissions:
   contents: read
 jobs:
-  parity:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 0bf969ff38e4ba943b075a8badeeeb2b1990060e
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify exact committed candidate and generator parity
-        run: |
-          set -eu
-          test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 0bf969ff38e4ba943b075a8badeeeb2b1990060e
-          test "$(git rev-parse 'HEAD^{tree}')" = 8848ea5bc6d5878e0027e76ec58a311a107c66f9
-          git diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
-          node tools/design-system/brand.mjs --check
-          node tools/build-system-pages.mjs --check
-          node tools/aster-enterprise/build.mjs --check
-          node tools/build-bi-pages.mjs --check
-          node tools/guided-experience/cf02-generate-views.mjs --check
-          node tools/test-system-page-build.mjs
-          node tools/test-bi-page-build.mjs
-          node --test tools/aster-enterprise/catalog.test.mjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs
-          node tools/validate-site.mjs
-          git diff --name-only --diff-filter=AM e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD | while IFS= read -r p; do case "$p" in *.js|*.mjs|*.cjs) node --check "$p";; esac; done
-          test -z "$(git status --porcelain)"
-  public-and-theme:
-    needs: parity
+  scoped:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
-        scope: [public, theme]
+        include:
+          - {engine: chromium, scope: design}
+          - {engine: firefox, scope: design}
+          - {engine: webkit, scope: design}
+          - {engine: chromium, scope: shell}
+          - {engine: chromium, scope: engine-layout}
+          - {engine: chromium, scope: bi-layout}
+          - {engine: chromium, scope: bi-intake}
+          - {engine: chromium, scope: bi-evidence}
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -49,19 +28,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0bf969ff38e4ba943b075a8badeeeb2b1990060e
-          fetch-depth: 1
+          ref: 513e62c19411ab5b3cbf16a784fd6a9538bca61c
+          fetch-depth: 0
           persist-credentials: false
-      - name: Verify candidate
+      - name: Verify candidate and exact scope of change since public proof
         run: |
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 0bf969ff38e4ba943b075a8badeeeb2b1990060e
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 8848ea5bc6d5878e0027e76ec58a311a107c66f9
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 513e62c19411ab5b3cbf16a784fd6a9538bca61c
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 00086078fc328075079635a11115784b139360fb
+          test "$(git -c safe.directory="$root" diff --name-only 0bf969ff38e4ba943b075a8badeeeb2b1990060e HEAD)" = tools/design-system/verify.cjs
+          git -c safe.directory="$root" diff --check e1c93630a0d135f78b2969f7e9fe909991d80c59 HEAD
+          node --check tools/design-system/verify.cjs
       - name: Prepare pinned browser harness
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Run focused audit or theme contracts
+      - name: Execute affected checks independently and retain every failure
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
@@ -69,13 +51,33 @@ jobs:
           SCOPE: ${{ matrix.scope }}
         run: |
           set -eu
+          status=0
+          check() {
+            echo "CF02_SCOPED_START $*"
+            if "$@"; then echo "CF02_SCOPED_PASS $*"; else echo "CF02_SCOPED_FAIL $*"; status=1; fi
+          }
           case "$SCOPE" in
-            public)
-              node tools/guided-experience/cf02-zero-public.cjs
-              node tools/guided-experience/cf02-browser.cjs ;;
-            theme)
-              node tools/guided-experience/cf02-zero-theme.cjs
-              node tools/design-system/verify.cjs
-              node tools/audit-demo-accessibility.mjs ;;
+            design)
+              check node tools/design-system/verify.cjs
+              if [ "$BROWSER_ENGINE" = webkit ]; then check node tools/audit-demo-accessibility.mjs; fi ;;
+            shell)
+              check node tools/test-browser.mjs
+              check node tools/test-gallery.mjs
+              check node tools/audit-accessibility.mjs ;;
+            engine-layout)
+              check node tools/test-engine-compatibility.mjs ;;
+            bi-layout)
+              check node tools/test-bi-public.mjs
+              check node tools/test-bi-trends.mjs ;;
+            bi-intake)
+              check node tools/test-bi-inbox-browser.mjs
+              check node tools/test-bi-inbox-context-browser.mjs
+              check node tools/test-bi-inbox-staging-browser.mjs
+              check node tools/test-bi-invoice-trail-browser.mjs ;;
+            bi-evidence)
+              check node tools/test-bi-table-export-browser.mjs
+              check node tools/test-bi-management-source-invoices-browser.mjs
+              check node tools/test-bi-policy-review.mjs ;;
             *) exit 1 ;;
           esac
+          exit "$status"
