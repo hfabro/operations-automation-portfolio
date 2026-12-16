@@ -98,7 +98,7 @@ async function prepare(target){
     const confirmChange=message=>win.confirm(message),native=globalThis,storage=lease.storage;
     const journey=mountJourney(root,{native,storage,batch:lease.batch,confirmChange,entrySearch,reload:()=>{throw Error('Refresh the temporary context explicitly.');},resetCase:raw=>context.reset(raw)});
     let editor,trail;
-    try{editor=mountDocuments(root,{native,ui:journey.ui,confirmChange,volatile:true});trail=mountInvoiceTrail(root,{native,ui:journey.ui,storage,entrySearch,resolveLink:href=>href.startsWith('#')?href:new URL(href,canonical).href});}
+    try{editor=mountDocuments(root,{native,ui:journey.ui,confirmChange,volatile:true});trail=mountInvoiceTrail(root,{native,ui:journey.ui,storage,entrySearch,resolveLink:href=>href.startsWith('#')?href:new URL(href,canonical).href,openReport(href,verify){const next=resolve(href,canonical);if(next.kind!=='route'||next.route!=='report')throw Error('Invalid invoice report destination.');context.navigate(next,verify);}});}
     catch(error){trail?.dispose();editor?.dispose();journey.dispose();throw error;}
     return {dispose(){trail.dispose();editor.dispose();journey.dispose();}};
    };
@@ -144,8 +144,8 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
    const resetTicket=++serial;apply(next,prepared,'reset',resetTicket,focusVersion);
    const text=root.querySelector(contract.status);if(text)text.textContent=contract.message;
   };
-  if(mount)context.controller=mount(lease,target.entrySearch,{reset:raw=>resetSource(key,raw),resetSource,navigate(next){
-   assertCurrent();if(!admitted(next))throw Error('Unregistered factory handoff.');void go(next);
+  if(mount)context.controller=mount(lease,target.entrySearch,{reset:raw=>resetSource(key,raw),resetSource,navigate(next,verify){
+   assertCurrent();if(!admitted(next))throw Error('Unregistered factory handoff.');const guard=()=>{assertCurrent();verify?.();};guard();void go(next,'push',guard);
   }});
  }catch(error){unmount();throw error;}
  const finish=()=>{
@@ -165,13 +165,14 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
  }
  finish();
 }
-async function go(target,mode='push'){
+async function go(target,mode='push',guard=null){
  const ticket=++serial,focusAtStart=focusVersion;
  if(disposed||suspended)return;
  retry.hidden=true;say('Preparing temporary fictional simulation…');
  try{
   const prepared=await prepare(target);
   if(ticket!==serial||disposed||suspended)return;
+  if(guard){try{guard();}catch(error){say('Handoff held: '+String(error.message||error).slice(0,200)+'. Refresh the current evidence and try again. No records changed by navigation.');return;}}
   await apply(target,prepared,mode,ticket,focusAtStart);
  }catch(error){if(ticket===serial&&!disposed&&!suspended)failed(error,target);}
 }

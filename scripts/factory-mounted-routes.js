@@ -34,11 +34,11 @@ export async function prepareFactoryMount(route){
   const storage=lease.storage,read=lease.read,batch=lease.batch;
   const assertSnapshot=expected=>batch(expected,{});
   const resolveLink=href=>new URL(href,routeURL(route)).href;
-  const go=(id,search='',hash='')=>{
+  const go=(id,search='',hash='',expected)=>{
    lease.assertActive();
    const target=resolveFactoryTarget(routeURL(id)+search+hash,routeURL(route));
    if(target.kind!=='route'||target.route!==id)throw Error('Invalid factory handoff.');
-   navigate(target);
+   navigate(target,expected===undefined?undefined:()=>assertSnapshot({[purchaseKey]:expected}));
   };
   const resetCase=raw=>{lease.assertActive();reset(d.resetKey,raw);};
   switch(route){
@@ -53,22 +53,24 @@ export async function prepareFactoryMount(route){
     assertSnapshot({[purchaseKey]:expected});
     if(invoiceId){
      if(expected===null||!native.Journey.restore(expected).documents.some(row=>row.id===invoiceId))throw Error('The selected invoice is no longer present.');
-     go('purchasing','?'+new URLSearchParams({invoice:invoiceId}),'#invoice-trail');
-    }else go('purchasing');
+     go('purchasing','?'+new URLSearchParams({invoice:invoiceId}),'#invoice-trail',expected);
+    }else go('purchasing','','',expected);
    }});
    case 'inbox':return mount(root,{native,storage,batch,confirmChange,resolveLink,openReceipt({route:target,search,expected}){
     if(!['purchasing','report'].includes(target))throw Error('Unregistered receipt handoff.');
-    assertSnapshot({[purchaseKey]:expected});go(target,search,target==='report'?'#report-document-detail':'#invoice-trail');
+    assertSnapshot({[purchaseKey]:expected});go(target,search,target==='report'?'#report-document-detail':'#invoice-trail',expected);
    }});
    case 'management':return mount(root,{native,read,assertSnapshot,entrySearch,resolveLink,openLink(href,expected){
     const target=resolveFactoryTarget(resolveLink(href),routeURL(route));
     if(target.kind!=='route'||!['finance','purchasing','report'].includes(target.route))return false;
-    if(new URLSearchParams(target.entrySearch).get('source')!=='example')assertSnapshot({[purchaseKey]:expected});
-    lease.assertActive();navigate(target);return true;
+    const current=new URLSearchParams(target.entrySearch).get('source')!=='example';
+    const pinned=current?Object.fromEntries([purchaseKey,'portfolio-phase2-machines-v1','portfolio-phase2-work-v1'].map(k=>[k,k===purchaseKey?expected:read(k)])):null;
+    if(pinned)assertSnapshot(pinned);
+    lease.assertActive();navigate(target,pinned?()=>assertSnapshot(pinned):undefined);return true;
    }});
    case 'finance':return mount(root,{native,storage,batch,confirmChange,entrySearch,openRequest(id,raw){
     assertSnapshot({[purchaseKey]:raw});if(!native.Journey.restore(raw).requests.some(row=>row.id===id))throw Error('Created request missing.');
-    go('purchasing','?'+new URLSearchParams({request:id}),'#journey-heading');
+    go('purchasing','?'+new URLSearchParams({request:id}),'#journey-heading',raw);
    }});
    case 'methods':return mount(root,{native,read,assertSnapshot,entrySearch});
    case 'showcase':return mount(root,{native,read,assertSnapshot,resolveLink});

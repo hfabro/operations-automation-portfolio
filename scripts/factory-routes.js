@@ -36,6 +36,7 @@ export function resolveFactoryTarget(href,from,base=projectBase){
   seen.add(name);search.set(name,value);
  }
  if(route.id==='finance'&&seen.size&&(!seen.has('source')||!seen.has('request')||!seen.has('checkpoint')))return invalid(route,'Finance entry requires source, request and checkpoint.');
+ if(route.id==='purchasing'&&seen.has('request')&&seen.has('invoice'))return invalid(route,'Choose one purchasing record identity.');
  if(route.id==='report'&&seen.has('invoice')&&search.get('source')!=='current')return invalid(route,'Invoice detail requires the current purchasing source.');
  let fragment='';try{fragment=decodeURIComponent(url.hash.slice(1));}catch{return invalid(route,'Invalid section reference.');}
  if(fragment&&!/^[A-Za-z][A-Za-z0-9_.:-]{0,127}$/.test(fragment))return invalid(route,'Invalid section reference.');

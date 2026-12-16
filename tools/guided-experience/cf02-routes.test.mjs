@@ -24,7 +24,7 @@ test('entry identity stays ephemeral; only static section can enter canonical hi
  assert.equal(resolve('?role=finance#review-evidence').historyURL,from+'#review-evidence');
 });
 test('reject unsupported, duplicated, incomplete and malformed parameters before mounting',()=>{
- for(const href of ['?role=bogus','?role=finance&role=all','?role=finance&other=1','#%zz','#%3Cscript%3E',base+'business-intelligence/finance-resolution.html?source=current&request=R',base+'business-intelligence/business-report.html?invoice=R',base+'business-intelligence/connected-journey.html?request=%00',base+'business-intelligence/connected-journey.html?request='+ 'x'.repeat(2049)])assert.equal(resolve(href).kind,'invalid',href);
+ for(const href of ['?role=bogus','?role=finance&role=all','?role=finance&other=1','#%zz','#%3Cscript%3E',base+'business-intelligence/finance-resolution.html?source=current&request=R',base+'business-intelligence/business-report.html?invoice=R',base+'business-intelligence/connected-journey.html?request=%00',base+'business-intelligence/connected-journey.html?request=R&invoice=I',base+'business-intelligence/connected-journey.html?request='+ 'x'.repeat(2049)])assert.equal(resolve(href).kind,'invalid',href);
 });
 test('external, outside base and non-admitted routes are true exits',()=>{
  for(const href of ['https://other.test/enterprise/','https://example.test/enterprise/',base+'work/industrial-facility/',base+'business-intelligence/policy-review.html',base+'enterprise/executive/extra','javascript:void(0)'])assert.equal(resolve(href).kind,'exit',href);
