@@ -1,6 +1,15 @@
 # Portfolio state
 
-## Current accepted application baseline — PR #108 (2026-12-14)
+## Current accepted application baseline — PR #123 (2026-12-16)
+
+Repository 1443678560. Protected main and Pages release `928517149870cccc327eda48d25750b4517cc5ce`, tree `9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5`; authorized second parent `02201b54f6d9f16ff185c891b3ed69b19abdd7a1`. Immediate first-parent rollback `1b66281b7760702d504e19bb0ed142906dfaa336`, tree `f9eba5853d9ca296fde2e3a81089317828a93516`. Isolated recovery rehearsal restored that tree, as recorded in the [release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/123#issuecomment-7786428233). Verify current protected refs and Pages before any later release or separately authorized recovery.
+
+- [PR validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493) and [postmerge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49906559885) each passed 12/12; [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49906558605) passed 3/3. Director release receipt records 271 decoded changed-path SHA-256 matches, 39 direct HTML routes, eight live Hall/executive journeys with native monitor/release parity (0/48000 simulated cents, 0/1 verification).
+- Strict live HTTP acceptance retained an exception: route-depth changes cause relative favicon requests to return 404, and one stylesheet 503 returned 200 on retry. D7 is development-only remediation; do not treat it as released or as clearance of the live HTTP exception. Human visual, physical device, native assistive technology, persisted BFCache and field-performance limits remain open; owner disposition for PR123 does not waive future release controls. Preserve all prior receipts, drafts and recovery evidence.
+
+## Historical application baseline — PR #108 (2026-12-14)
+
+The following record is retained for lineage; its pointers and directions apply only to that historical checkpoint.
 
 Repository 1443678560. Protected main and Pages verified at application merge `1c24e47c5abb48557788ea6451f467790439300e`, tree `52e592a1a8bf550227b490637582bc06b41e2cbb`; authorized second parent `8347f5cab8776593121f7739c47a9937dc55496d`. Immediate first-parent rollback `3be6a3b93347ed4d5d3f228eeb7460f1e64a9d67`, tree `094c1a1ca939c8a82260707a1a8c92762b21910f`. The exact application baseline remains PR108 if later documentation-only commits are released; verify current remote main, Pages and actual immediate first parent before publication or recovery.
 

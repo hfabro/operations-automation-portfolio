@@ -635,3 +635,30 @@ Diagnostic [49869276326](https://github.com/hfabro/operations-automation-portfol
 - Source delta from frozen #122 exactly tools/design-system/brand.mjs, tools/design-system/verify.cjs, tools/immersive/verify.cjs. Current integration differs from frozen #122 only in receipts. Create integration commit preserving prior integration and tested source ancestry, use exact tested tree plus this receipt, verify every other leaf mode/blob identical; expected-head fast-forward only. No visitor files, model, workflow, policy or recovery deletions. No duplicate run, no new draft until director review. Human visual/physical device/native AT/trusted persisted BFCache/field/deployed acceptance and screenshot CSP observations remain unchanged limits. Director recovery rehearsal required for successor.
 
 **Worker status: D5a focused VERIFIED; director GATE requested.** Stop at successor clearance.
+
+
+
+## D5b terminal mandatory validation — PASSED; independent director disposition requested
+
+[49903169493](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493), automatic pull_request attempt 1, completed success. Repository 1443678560; draft #123 open and not merged; frozen candidate 02201b54f6d9f16ff185c891b3ed69b19abdd7a1, tree 9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5; verified synthetic merge 8ad189c1d591f1204dac88c7e5b1cb8b5ef0e5a3, ordered parents 1b66281b7760702d504e19bb0ed142906dfaa336 then 02201b54f6d9f16ff185c891b3ed69b19abdd7a1, exact rehearsed tree 9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5. All twelve job logs identify exact synthetic merge. Main/base/rollback 1b66281b7760702d504e19bb0ed142906dfaa336, rollback tree f9eba5853d9ca296fde2e3a81089317828a93516. Director D5b d0a02d9acd575ea27115c50ed11fb42bf89e0087 reports fresh-clone full fsck, exact no-ff merge and first-parent revert rehearsal; not independently repeated by worker.
+
+| Mandatory job | Job ID | Result |
+|---|---:|---|
+| Responsive behavior and accessibility | [153795633419](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795633419) | success |
+| Links, policies, metadata, and scripts | [153795633995](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795633995) | success |
+| Connected BI contracts and purchasing journey | [153795634303](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634303) | success |
+| Compatibility shard (webkit / bi) / Browser compatibility shard | [153795634308](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634308) | success |
+| Compatibility shard (firefox / shell) / Browser compatibility shard | [153795634330](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634330) | success |
+| Workflow state, identity, and record integrity | [153795634349](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634349) | success |
+| Compatibility shard (webkit / enterprise) / Browser compatibility shard | [153795634479](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634479) | success |
+| Compatibility shard (firefox / bi) / Browser compatibility shard | [153795634508](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634508) | success |
+| Compatibility shard (firefox / enterprise) / Browser compatibility shard | [153795634595](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634595) | success |
+| Compatibility shard (webkit / shell) / Browser compatibility shard | [153795634996](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153795634996) | success |
+| Compatibility (webkit) | [153801742260](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153801742260) | success |
+| Compatibility (firefox) | [153801914746](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49903169493/job/153801914746) | success |
+
+All six named gates and all six actual compatibility shards successful together in this one run. Independently compared each shard step to compatibility-shard.yml: every applicable shell, enterprise or BI step succeeded; only other-group conditional steps skipped. No skipped mandatory jobs or applicable checks. Nonmandatory Bright homepage integration proof 49903169515 skipped, outside twelve gates. No duplicate dispatch.
+
+Static: 77 HTML/15 demos, canonical checks passed. Chromium brand version oracle, mobile material keyboard order and all five positioning widths passed; shell axe 56 page/viewport/theme checks, zero rule violations. Both Firefox and WebKit shell shards repeat actual material keyboard order, positioning and immersive progression/fallback. BI reports successful across all three engines; linked work/maintenance/purchasing isolation, explicit confirmation, current/historical source, refresh/reload and recovery retained. WebKit BI job 153795634308 purchasing recovery report records two tool-policy blocked inline styles during screenshot phase, zero reported application policy violations, errors or transfers in that report. Preserve CSP and distinction; no blanket CSP clearance. Focused evidence and limitations retained, including human visual/physical device/native AT/trusted persisted BFCache/field/deployed acceptance and lab measurement limits. #121 and #122 retained, including #122 failed 49868921435.
+
+**Worker status: D5b mandatory VERIFIED; director final disposition requested.** No remaining failed mandatory job. Preserve frozen head; stop for independent final review and explicit owner authorization of this exact candidate before ready-for-review, merge or deployment. Production unchanged.

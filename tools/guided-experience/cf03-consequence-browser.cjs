@@ -9,10 +9,81 @@ const ready=(page,id)=>page.waitForFunction(id=>history.state?.factoryRoute===id
 const execReady=(page,mode)=>page.waitForFunction(mode=>document.querySelector('#mode-label')?.textContent===mode&&!document.querySelector('#exec-app')?.hasAttribute('aria-busy'),mode);
 const rows=page=>page.locator('#exec-ca01-values').evaluate(el=>Object.fromEntries([...el.children].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent])));
 async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:n.any.map(c=>({id:c.id,data:c.data}))}))}))),[]);}
+
+const {monitor}=require('./cf02-browser.cjs');
+const iconRoutes={hall:'business-intelligence/aster-hall-service.html',overview:'enterprise/',executive:'enterprise/executive/'};
+const expectedIcon=base+'assets/favicon.svg';
+async function verifyIconJourney(negative=false){
+ const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:false});
+ await context.addInitScript(monitor,[]);
+ const page=await context.newPage(),issues=[],trace=[];
+ page.on('pageerror',e=>issues.push({kind:'pageerror',message:e.message}));
+ page.on('requestfailed',r=>issues.push({kind:'requestfailed',url:r.url(),error:r.failure()?.errorText}));
+ page.on('response',r=>{if(r.status()>=400)issues.push({kind:'http',url:r.url(),status:r.status()});});
+ page.on('download',()=>issues.push({kind:'download'}));page.on('filechooser',()=>issues.push({kind:'filechooser'}));
+ const styleSets={};
+ for(const id of Object.keys(iconRoutes)){
+  const view=(await import('../../scripts/factory-views/'+id+'.js')).default;
+  styleSets[id]=view.styles.map(s=>new URL(s,base).href).sort();
+ }
+ const inspect=async(id,label,expected=expectedIcon,status=200)=>{
+  await ready(page,id);
+  assert.equal(page.url(),base+iconRoutes[id]);
+  const icon=page.locator('head link[rel="icon"]');assert.equal(await icon.count(),1);
+  const href=await icon.evaluate(e=>e.href);
+  const response=await context.request.get(href);
+  trace.push({label,id,href,status:response.status()});
+  assert.equal(href,expected,label+' exact favicon URL');
+  assert.equal(response.status(),status,label+' favicon HTTP status');
+  if(!negative){
+   assert.equal(await icon.getAttribute('href'),expectedIcon,'existing icon pinned before navigation');
+   assert.deepEqual(await page.locator('head link[rel="stylesheet"]').evaluateAll(els=>els.filter(e=>e.media!=='not all').map(e=>e.sheet?.href).sort()),styleSets[id],label+' active stylesheet URLs');
+   assert.equal(await page.locator('body > header').count(),1);assert.ok(await page.locator('body > header').isVisible());assert.equal(await page.locator('body > footer').count(),1);assert.ok(await page.locator('body > footer').isVisible());
+   assert.ok(await page.locator('.factory-session-notice a').first().isVisible());
+   assert.equal(await page.locator('.factory-session-notice a').first().evaluate(e=>e.href),base+iconRoutes.overview);
+   assert.deepEqual(await page.evaluate(()=>window.__cf02Audit.inspect().events),[],label+' persistence');
+  }
+ };
+ const overview=()=>page.locator('.factory-session-notice a').first().click();
+ const executive=()=>page.locator('.enterprise-opening-actions a').nth(1).click();
+ const hall=()=>page.locator('.enterprise-opening-actions a').first().click();
+ try{
+  await page.goto(base+iconRoutes.hall);await inspect('hall','direct Hall');
+  await overview();await inspect('overview','Hall to overview');
+  await executive();
+  if(negative){
+   await inspect('executive','released Hall to executive',base+'enterprise/assets/favicon.svg',404);
+   await page.goto(base+iconRoutes.executive);await inspect('executive','direct nested executive');
+   await overview();await inspect('overview','released executive to overview',new URL('/assets/favicon.svg',base).href,404);
+  }else{
+   await inspect('executive','overview to executive');
+   await overview();await inspect('overview','executive to overview');
+   await hall();await inspect('hall','overview to Hall');
+   await page.goBack();await inspect('overview','Back to overview');
+   await page.goBack();await inspect('executive','Back to executive');
+   await page.goForward();await inspect('overview','Forward to overview');
+   await page.goForward();await inspect('hall','Forward to Hall');
+   await page.reload();await inspect('hall','Hall reload');
+   await page.goto(base+iconRoutes.executive);await inspect('executive','direct nested executive');
+   await overview();await inspect('overview','nested executive to overview');
+   await hall();await inspect('hall','nested executive to Hall');
+   await page.goBack();await inspect('overview','nested Back to overview');
+   await page.goBack();await inspect('executive','nested Back to executive');
+   await page.goForward();await inspect('overview','nested Forward to overview');
+   await page.reload();await inspect('overview','overview reload');
+   await executive();await inspect('executive','executive after reload');
+   await page.reload();await inspect('executive','nested executive reload');
+   assert.deepEqual(issues,[]);
+  }
+ }finally{console.log('D7_ICON_TRACE '+JSON.stringify({engine,negative,trace,issues}));await context.close();}
+}
 (async()=>{try{
- await once(server.stdout,'data');browser=await pw[engine].launch();const oracle=await exercise();
+ await once(server.stdout,'data');browser=await pw[engine].launch();
+ await verifyIconJourney(process.env.D7_ICON_NEGATIVE==='1');
+ if(process.env.D7_ICON_NEGATIVE==='1')return;
+ const oracle=await exercise();
  for(const [width,theme,mode,outcome] of [[320,'dark','keyboard','monitor'],[390,'light','touch','release'],[720,'light','keyboard','monitor'],[768,'dark','keyboard','release'],[1440,'light','keyboard','release'],[390,'dark','forced','monitor'],[390,'light','forced','release']]){
-  const page=await browser.newPage({viewport:{width,height:width<=390?844:900},colorScheme:theme,reducedMotion:mode==='forced'?'no-preference':'reduce',forcedColors:mode==='forced'?'active':'none',hasTouch:mode==='touch',acceptDownloads:false});const errors=[],transfers=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('download',()=>transfers.push('download'));page.on('filechooser',()=>transfers.push('filechooser'));page.on('request',r=>requests.push(r.url()));
+  const page=await browser.newPage({viewport:{width,height:width<=390?844:900},colorScheme:theme,reducedMotion:mode==='forced'?'no-preference':'reduce',forcedColors:mode==='forced'?'active':'none',hasTouch:mode==='touch',acceptDownloads:false});const errors=[],transfers=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('download',()=>transfers.push('download'));page.on('filechooser',()=>transfers.push('filechooser'));page.on('request',r=>requests.push(r.url()));page.on('requestfailed',r=>errors.push('requestfailed '+r.url()+' '+r.failure()?.errorText));page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url());});
   const $=s=>page.locator(s),activate=async l=>mode==='touch'?l.tap():l.press('Enter'),fit=async()=>{await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'settled document overflow');};
   await page.goto(base+'enterprise/');await ready(page,'overview');await fit();
   const entry=$('.enterprise-opening-actions a').first();assert.match(await entry.innerText(),/CA-01/);assert.equal(await entry.evaluate(e=>e.href),base+'business-intelligence/aster-hall-service.html');
