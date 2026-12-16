@@ -29,7 +29,13 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   await page.locator('#capture').click();await page.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('0 / 6'));await shell();
   await page.locator('.factory-session-notice a').first().click();await ready('overview');await page.locator('main a[href$="connected-journey.html#journey-heading"]').first().click();await ready('purchasing');await page.locator('#journey-coding dl').waitFor();assert.equal(page.url(),base+'business-intelligence/connected-journey.html#journey-heading');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'journey-heading');assert.match(await page.title(),/Connected purchasing/);
-  await page.locator('#journey-request-id').fill('D3H-PILOT-REQUEST');await page.locator('#journey-stage').click();await page.waitForFunction(()=>Array.from(document.querySelectorAll('#journey-request-select option')).some(x=>x.value==='D3H-PILOT-REQUEST'));
+  await page.locator('#journey-request-id').fill('D3H-PILOT-REQUEST');
+  // A dismissed native confirmation must leave the journal empty.
+  let dismissed=0,accepted=0;
+  page.once('dialog',async dialog=>{dismissed++;assert.match(dialog.message(),/Confirm this purchasing action/);await dialog.dismiss();});
+  await page.locator('#journey-stage').click();assert.equal(dismissed,1);assert.equal(await page.locator('#journey-request-select option').count(),0);
+  page.once('dialog',async dialog=>{accepted++;assert.match(dialog.message(),/Confirm this purchasing action/);await dialog.accept();});
+  await page.locator('#journey-stage').click();assert.equal(accepted,1);await page.waitForFunction(()=>Array.from(document.querySelectorAll('#journey-request-select option')).some(x=>x.value==='D3H-PILOT-REQUEST'));
   const record=await page.locator('#journey-audit').textContent();assert.ok(record);await shell();
   await page.locator('.factory-session-notice a').first().click();await ready('overview');await page.locator('main a[href$="/enterprise/executive/"]').first().click();await ready('executive');await page.locator('#exec-app').waitFor({state:'visible'});await page.locator('#capture').click();await page.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('1 / 6'));await page.locator('#evidence-pack > summary').click();const pack=JSON.parse(await page.locator('#evidence-pack-json').textContent());assert.equal(pack.sources.find(x=>x.id==='purchasing').revision,1);
   await page.goBack();await ready('overview');await page.goBack();await ready('purchasing');assert.equal(await page.locator('#journey-audit').textContent(),record);await page.goForward();await ready('overview');
@@ -40,11 +46,18 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   assert.equal(await page.locator('#enterprise-title').count(),1);assert.equal(await page.getByRole('link',{name:'Open destination in a new session'}).isVisible(),true);await page.evaluate(()=>{history.pushState=window.__realPush;});
   await page.locator('main a[href$="connected-journey.html#journey-heading"]').first().click();await ready('purchasing');assert.equal(await page.locator('#journey-audit').textContent(),record);
   await page.reload();await ready('purchasing');await page.locator('#journey-coding dl').waitFor();assert.equal(await page.locator('#journey-request-select option').count(),0);assert.notEqual(await page.evaluate(()=>window.__factoryDocumentIdentity),identity);await shell();
+  // Modified activation opens the native destination in a fresh document.
+  await page.locator('.factory-session-notice a').first().click();await ready('overview');
+  const popupPromise=ctx.waitForEvent('page');
+  await page.locator('main a[href$="/enterprise/executive/"]').first().click({modifiers:['Control']});
+  const popup=await popupPromise;await popup.waitForFunction(()=>history.state?.factoryRoute==='executive'&&document.querySelector('#exec-app')&&!document.querySelector('#exec-app').hidden);
+  assert.equal(page.url(),base+'enterprise/');assert.notEqual(await popup.evaluate(()=>window.__factoryDocumentIdentity),await page.evaluate(()=>window.__factoryDocumentIdentity));
+  await popup.locator('#capture').click();await popup.waitForFunction(()=>document.getElementById('coverage').textContent.startsWith('0 / 6'));await popup.close();
   const direct=await ctx.newPage();await direct.goto(base+'enterprise/executive/index.html?role=finance#review-evidence');await direct.waitForFunction(()=>history.state?.factoryRoute==='executive'&&document.querySelector('#exec-app')&&!document.querySelector('#exec-app').hidden);
   assert.equal(direct.url(),base+'enterprise/executive/#review-evidence');assert.equal(await direct.locator('#role').inputValue(),'finance');assert.equal(await direct.evaluate(()=>document.activeElement.id),'review-evidence');await direct.close();
   const nojs=await browser.newContext({javaScriptEnabled:false});const fallback=await nojs.newPage();await fallback.goto(base+'enterprise/');assert.equal(await fallback.locator('#enterprise-title').isVisible(),true);await fallback.locator('main a[href$="/enterprise/executive/"]').first().click();assert.equal(await fallback.locator('h1').count(),1);await nojs.close();
   assert.deepEqual(errors,[]);assert.deepEqual(policy,[]);assert.deepEqual(failures,[]);assert.deepEqual(transfers,[]);
-  console.log('CF02_CANONICAL_PILOT_PASS '+JSON.stringify({engine:browser.version(),threeCanonicalRoutes:true,aliasAndFragment:true,historyPrivacy:true,purchasingNativeStage:true,executiveCurrentCapture:true,deniedHistoryRecovery:true,reloadClean:true,legacyCalls:0,legacySentinels:6,noScript:true,errors,policy,failures,transfers}));
+  console.log('CF02_CANONICAL_PILOT_PASS '+JSON.stringify({engine:browser.version(),threeCanonicalRoutes:true,aliasAndFragment:true,historyPrivacy:true,purchasingNativeStage:true,executiveCurrentCapture:true,deniedHistoryRecovery:true,confirmationCancellation:true,modifiedLinkFreshTab:true,reloadClean:true,legacyCalls:0,legacySentinels:6,noScript:true,errors,policy,failures,transfers}));
   await ctx.close();
  }finally{await browser?.close();server.kill();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
