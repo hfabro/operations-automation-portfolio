@@ -129,6 +129,7 @@ function apply(target,prepared,mode){
 async function go(target,mode='push'){
  const ticket=++serial;
  if(disposed||suspended)return;
+ retry.hidden=true;say('Preparing temporary fictional simulation…');
  try{
   const prepared=await prepare(target);
   if(ticket!==serial||disposed||suspended)return;
