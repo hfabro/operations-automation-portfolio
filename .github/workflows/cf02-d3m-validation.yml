@@ -1,7 +1,7 @@
-name: CF02 D3o remaining BI recovery and handoff regression
+name: CF02 D3q positioning and unreached release checks
 on:
   push:
-    branches: [qa/cf02-d3o-remaining-bi-validation]
+    branches: [qa/cf02-d3q-positioning-validation]
 permissions:
   contents: read
 jobs:
@@ -11,26 +11,26 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 805d73bfff29a97e3f573c7a1285c03af0b76743
+          ref: 0f0857cb7c9b9f81dcd33731fa3b7f2dac4e527b
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source and test-only scope
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 805d73bfff29a97e3f573c7a1285c03af0b76743
+          test "$(git rev-parse HEAD)" = 0f0857cb7c9b9f81dcd33731fa3b7f2dac4e527b
+          test "$(git rev-parse 'HEAD^{tree}')" = 2fa21ee0344b31323e2018973b9fcbf2f8093916
           git rev-parse 'HEAD^{tree}'
-          test "$(git diff --name-only a5e180653d517e40e5ee3c48ae288e7cbe3bfdc5 HEAD | sort | paste -sd, -)" = tools/test-bi-maintenance-work-source.mjs,tools/test-bi-report-handoff.mjs
-          git diff --check a5e180653d517e40e5ee3c48ae288e7cbe3bfdc5 HEAD
-          node --check tools/test-bi-maintenance-work-source.mjs
-          node --check tools/test-bi-report-handoff.mjs
+          test "$(git diff --name-only 61f7348f02cebb3822e4116b112ce68412524b2f HEAD | sort | paste -sd, -)" = tools/positioning/verify.cjs
+          git diff --check 61f7348f02cebb3822e4116b112ce68412524b2f HEAD
+          node --check tools/positioning/verify.cjs
           node --test tools/guided-experience/cf02-memory.test.cjs
           node tools/build-bi-pages.mjs --check
           node tools/validate-site.mjs
           test -z "$(git status --porcelain)"
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 805d73bfff29a97e3f573c7a1285c03af0b76743
+          ref: 0f0857cb7c9b9f81dcd33731fa3b7f2dac4e527b
           fetch-depth: 1
           persist-credentials: false
       - name: Verify exact source and install pinned auditors
@@ -51,47 +51,104 @@ jobs:
           set -eu
           root="$(pwd -P)"
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 805d73bfff29a97e3f573c7a1285c03af0b76743
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 0f0857cb7c9b9f81dcd33731fa3b7f2dac4e527b
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 2fa21ee0344b31323e2018973b9fcbf2f8093916
           git -c safe.directory="$root" rev-parse 'HEAD^{tree}'
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-      - name: Run purchasing recovery and existing batch source regression
+      - name: Verify pinned engine executable
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node -e "const fs=require('node:fs'),path=process.env.PLAYWRIGHT_MODULE,p=require(path);if(require(path+'/package.json').version!=='1.62.1')throw Error('Playwright package/image version mismatch');const executable=p[process.env.BROWSER_ENGINE].executablePath();if(!fs.existsSync(executable))throw Error('Pinned image browser missing: '+executable);console.log('Pinned browser ready: '+executable);"
+      - name: Verify professional positioning and direct audience paths including fresh repeats
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: |
-          set -eu
-          node tools/test-bi-purchasing-recovery.mjs
-      - name: Run existing batch source independently
-        if: always()
+        run: node tools/positioning/verify.cjs
+      - name: Chromium — Verify design system theme continuity and reflow
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+        run: node tools/design-system/verify.cjs
+      - name: Chromium — Verify contextual workflow landings and Aster Works entry
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: chromium
+        run: node tools/ux-acceptance/verify.cjs
+      - name: Chromium — Verify Smart Factory evidence
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: chromium
+        run: node tools/test-smart-factory-evidence.cjs
+      - name: Chromium — Verify Decision case discovery and model boundaries
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+        run: node tools/test-decision-cases.cjs
+      - name: Chromium — Verify Aster Works with WebGL 2 and failure states
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+          BROWSER_ENGINE: chromium
+          REQUIRE_IMMERSIVE_GPU: '1'
+        run: node tools/immersive/verify.cjs
+
+      - name: Chromium — Verify gallery discovery and accessible presentation
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/test-gallery.mjs
+
+      - name: Chromium — Screen the portfolio shell for WCAG 2.2 AA issues
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/audit-accessibility.mjs
+
+      - name: Chromium — Screen all demos and expanded help for accessibility
+        if: ${{ matrix.engine == 'chromium' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
+        run: node tools/audit-demo-accessibility.mjs
+      - name: WebKit — Verify contextual workflow landings and Aster Works entry
+        if: ${{ matrix.engine == 'webkit' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/ux-acceptance/verify.cjs
+      - name: WebKit — Verify Smart Factory evidence
+        if: ${{ matrix.engine == 'webkit' }}
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node tools/test-smart-factory-evidence.cjs
+      - name: WebKit — Verify Decision case discovery and model boundaries
+        if: ${{ matrix.engine == 'webkit' }}
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: node tools/test-bi-batch-source.mjs
-      - name: Run maintenance and work source independently
-        if: always()
+        run: node tools/test-decision-cases.cjs
+      - name: WebKit — Verify Aster Works progressive enhancement
+        if: ${{ matrix.engine == 'webkit' }}
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: node tools/test-bi-maintenance-work-source.mjs
-      - name: Run report handoff independently
-        if: always()
+        run: node tools/immersive/verify.cjs
+      - name: WebKit — Screen demo entry and expanded-help states
+        if: ${{ matrix.engine == 'webkit' }}
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
           AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
           BROWSER_ENGINE: ${{ matrix.engine }}
-        run: node tools/test-bi-report-handoff.mjs
-      - name: Retain focused reports
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: cf02-d3o-bi-closure-${{ matrix.engine }}
-          path: |
-            tmp/bi-purchasing-recovery/
-            tmp/bi-batch-source/
-            tmp/bi-maintenance-work-source/
-            tmp/bi-report-handoff/
-          retention-days: 14
-          if-no-files-found: warn
+        run: node tools/audit-demo-accessibility.mjs
