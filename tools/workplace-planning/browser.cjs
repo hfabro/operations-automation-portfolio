@@ -200,20 +200,43 @@ async function defaultView(browser) {
   }
 }
 async function discovery(browser) {
-  const page = await browser.newPage();
-  await page.goto(base + 'work/');
-  await page.locator('#additional-systems').getByRole('link', { name: 'Read the case study' }).click();
-  await page.waitForURL(base + story);
-  await page.getByRole('link', { name: 'Open the planning studio' }).press('Enter');
-  await page.waitForURL(base + studio + '#workspace');
-  await page.locator('#studio-app').waitFor();
-  await page.goto(base + 'demos/');
-  await page.getByRole('navigation', { name: 'Jump to demo topics' }).getByText('Workplace Planning Studio').click();
-  await page.waitForURL(base + studio + '#workspace');
-  await page.locator('[data-theme-toggle]').press('Enter');
-  await page.goto(base + story);
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await page.close();
+  for (const colorScheme of ['light', 'dark']) {
+    const opposite = colorScheme === 'light' ? 'dark' : 'light';
+    const page = await browser.newPage({ colorScheme, acceptDownloads: false });
+    const transfers = [];
+    page.on('filechooser', () => transfers.push('filechooser'));
+    page.on('download', () => transfers.push('download'));
+    try {
+      await page.goto(base + 'work/');
+      // Seed a contrary historical preference from the harness only.
+      await page.evaluate(value => localStorage.setItem('portfolio-theme', value), opposite);
+      await page.locator('#additional-systems').getByRole('link', { name: 'Read the case study' }).click();
+      await page.waitForURL(base + story);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      await page.getByRole('link', { name: 'Open the planning studio' }).press('Enter');
+      await page.waitForURL(base + studio + '#workspace');
+      await page.locator('#studio-app').waitFor();
+      await page.goto(base + 'demos/');
+      await page.getByRole('navigation', { name: 'Jump to demo topics' }).getByText('Workplace Planning Studio').click();
+      await page.waitForURL(base + studio + '#workspace');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      const toggle = page.locator('[data-theme-toggle]');
+      assert.equal(await toggle.getAttribute('aria-label'), 'Switch to ' + opposite + ' theme');
+      await toggle.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), opposite);
+      assert.equal(await toggle.getAttribute('aria-label'), 'Switch to ' + colorScheme + ' theme');
+      assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
+      assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      await page.goto(base + story);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
+      assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-theme')), opposite);
+      assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).sort(), Object.keys(sessionStorage)]), [['portfolio-theme'], []]);
+      assert.equal(await page.locator('input[type=file],a[download]').count(), 0);
+      assert.deepEqual(transfers, []);
+    } finally {
+      await page.close();
+    }
+  }
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(base + studio + '#workspace');
   assert.equal(await plain.locator('#studio-app').isVisible(), false);
