@@ -78,3 +78,20 @@
  .exec-case-values{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(forced-colors:active){.exec-case-focus{border-block-start-color:CanvasText}}
+
+/* CF03: pair native system colors for capture actions in forced-color mode.
+   Keep user-selected contrast palette, visible focus and disabled state. */
+@media(forced-colors:active){
+ #main .exec-actions :is(#capture,#guided){
+  forced-color-adjust:none;color:ButtonText;background:ButtonFace;border:2px solid ButtonText;
+ }
+ #main .exec-actions :is(#capture,#guided):enabled:hover{
+  color:HighlightText;background:Highlight;border-color:Highlight;
+ }
+ #main .exec-actions :is(#capture,#guided):focus-visible{
+  outline:3px solid Highlight;outline-offset:3px;
+ }
+ #main .exec-actions :is(#capture,#guided):disabled{
+  color:GrayText;background:ButtonFace;border-color:GrayText;
+ }
+}

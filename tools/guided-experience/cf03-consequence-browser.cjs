@@ -11,7 +11,7 @@ const rows=page=>page.locator('#exec-ca01-values').evaluate(el=>Object.fromEntri
 async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));assert.deepEqual(await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:n.any.map(c=>({id:c.id,data:c.data}))}))}))),[]);}
 (async()=>{try{
  await once(server.stdout,'data');browser=await pw[engine].launch();const oracle=await exercise();
- for(const [width,theme,mode,outcome] of [[320,'dark','keyboard','monitor'],[390,'light','touch','release'],[720,'light','keyboard','monitor'],[768,'dark','keyboard','release'],[1440,'light','keyboard','release'],[390,'dark','forced','monitor']]){
+ for(const [width,theme,mode,outcome] of [[320,'dark','keyboard','monitor'],[390,'light','touch','release'],[720,'light','keyboard','monitor'],[768,'dark','keyboard','release'],[1440,'light','keyboard','release'],[390,'dark','forced','monitor'],[390,'light','forced','release']]){
   const page=await browser.newPage({viewport:{width,height:width<=390?844:900},colorScheme:theme,reducedMotion:mode==='forced'?'no-preference':'reduce',forcedColors:mode==='forced'?'active':'none',hasTouch:mode==='touch',acceptDownloads:false});const errors=[],transfers=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('download',()=>transfers.push('download'));page.on('filechooser',()=>transfers.push('filechooser'));page.on('request',r=>requests.push(r.url()));
   const $=s=>page.locator(s),activate=async l=>mode==='touch'?l.tap():l.press('Enter'),fit=async()=>{await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'settled document overflow');};
   await page.goto(base+'enterprise/');await ready(page,'overview');await fit();
@@ -38,6 +38,15 @@ async function audit(page){if(!process.env.AXE_CORE_PATH)return;await page.evalu
   assert.match(await $('#exec-ca01-basis').innerText(),/^Captured session evidence · Validated native source/);
   assert.deepEqual(await rows(page),{'Simulated paid':outcome==='monitor'?'$0.00':'$480.00','Latest independently verified':outcome==='monitor'?'No':'Yes','Invoice status':outcome==='monitor'?'None':'Paid'});
   await fit();await audit(page);
+  if(mode==='forced'){
+   for(const id of ['capture','guided']){
+    const b=$('#'+id);await b.focus();assert.equal(await b.evaluate(e=>document.activeElement===e),true);
+    const style=await b.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,outline:s.outlineStyle,outlineColor:s.outlineColor,outlineWidth:s.outlineWidth,forced:s.forcedColorAdjust};});
+    assert.equal(style.forced,'none');assert.notEqual(style.color,style.background);assert.notEqual(style.outline,'none');assert.ok(parseFloat(style.outlineWidth)>=2);
+    console.log('CF03_FORCED_CONTROL '+JSON.stringify({engine,width,theme,id,...style}));
+   }
+   await audit(page);
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(transfers,[]);assert.ok(requests.every(u=>u.startsWith(base)&&!/scene\.bundle\.js/.test(u)));
   const observed=await page.evaluate(()=>({forcedColors:matchMedia('(forced-colors: active)').matches,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}));console.log('CF03_CONSEQUENCE '+JSON.stringify({engine,width,theme,mode,outcome,firstActionBottom:Math.round(first.y+first.height),values:await rows(page),observed}));await page.close();
  }
