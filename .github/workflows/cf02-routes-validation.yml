@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 15c11cc4a154c5f5f31c0f6f87195e14d54d73d1
+          ref: 962cf32c1d912008418af844efd88a8f8d673406
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact candidate and generated route projections
         run: |
           set -eu
           test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = 15c11cc4a154c5f5f31c0f6f87195e14d54d73d1
-          test "$(git rev-parse 'HEAD^{tree}')" = 5ef08b0b0c0fa7759cd8f282dbea7274b9a97031
+          test "$(git rev-parse HEAD)" = 962cf32c1d912008418af844efd88a8f8d673406
+          test "$(git rev-parse 'HEAD^{tree}')" = fb479400f0d65b2fb77e7f7e62e9d2b647d1fe84
           git diff --check fe56ecca7bd76b7ed0a81d3d58dfb2df7e31e942 HEAD
           node --check scripts/factory-routes.js
           node --check scripts/factory-bootstrap.js
@@ -41,14 +41,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 15c11cc4a154c5f5f31c0f6f87195e14d54d73d1
+          ref: 962cf32c1d912008418af844efd88a8f8d673406
           fetch-depth: 1
           persist-credentials: false
       - name: Verify candidate
         run: |
           root="$(pwd -P)"
-          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 15c11cc4a154c5f5f31c0f6f87195e14d54d73d1
-          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = 5ef08b0b0c0fa7759cd8f282dbea7274b9a97031
+          test "$(git -c safe.directory="$root" rev-parse HEAD)" = 962cf32c1d912008418af844efd88a8f8d673406
+          test "$(git -c safe.directory="$root" rev-parse 'HEAD^{tree}')" = fb479400f0d65b2fb77e7f7e62e9d2b647d1fe84
       - name: Prepare pinned Chromium
         run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
       - name: Three real canonical routes and temporary state
