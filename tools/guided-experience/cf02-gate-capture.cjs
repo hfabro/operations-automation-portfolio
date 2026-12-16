@@ -79,10 +79,9 @@ try{
    return result;
   }
   async function actualTarget(loc,method){
-   await loc.scrollIntoViewIfNeeded();
+   await page.keyboard.press('Tab');await loc.focus();await loc.scrollIntoViewIfNeeded();await settle();assert.ok(await loc.evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')));
    const target=await loc.evaluate(e=>({tag:e.tagName,label:e.innerText||e.getAttribute('aria-label')||e.id,href:e.getAttribute('href'),rects:[...e.getClientRects()].map(r=>({x:r.x,y:r.y,w:r.width,h:r.height})),hits:[...e.getClientRects()].map(r=>{const x=Math.max(0,r.left),y=Math.max(0,r.top),right=Math.min(innerWidth,r.right),bottom=Math.min(innerHeight,r.bottom);if(right<=x||bottom<=y)return null;const px=(x+right)/2,py=(y+bottom)/2,t=document.elementFromPoint(px,py);return {x:px,y:py,hit:!!t&&(t===e||e.contains(t))};}).filter(Boolean)}));
    const hit=target.hits.find(r=>r.hit);assert.ok(hit,'pointer hit required: '+target.label);
-   await page.keyboard.press('Tab');await loc.focus();assert.ok(await loc.evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')));
    if(method==='pointer')await page.mouse.click(hit.x,hit.y);else await page.keyboard.press('Enter');
    report.linkChecks.push({width,method,...target,activated:true});console.log('CF02_D3K_ACTIVATION '+JSON.stringify({width,method,label:target.label,href:target.href}));
   }
@@ -123,10 +122,10 @@ try{
    await pairs('management');
    const choose=$('main a[href="#management-current"]'),inbox=$('main a').filter({hasText:'Stage a source invoice in the document inbox'});
    assert.equal(await choose.count(),1);assert.equal(await inbox.count(),1);
-   await actualTarget(choose,'pointer');await page.waitForFunction(()=>location.hash==='#management-current');
+   for(const method of ['pointer','keyboard']){await actualTarget(choose,method);await page.waitForFunction(()=>location.hash==='#management-current');assert.equal(await $('#management-current').evaluate(e=>e===document.activeElement),true);}
    await $('#management-current').press('Enter');assert.match(await $('#management-review-scope').innerText(),/Reviewing the current session/);assert.match(await $('#management-status').innerText(),/no session activity/);
    await capture('management-current',$('#management-current'),'light',{route:'management',source:'current session',activity:'absent',linkChecks:'wrapped anchors verified'});
-   await actualTarget(inbox,'keyboard');await ready('inbox');assert.equal(new URL(page.url()).hash,'#context-heading');await clean();
+   for(const method of ['pointer','keyboard']){if(method==='keyboard')await go('management','?review=1#management-review-guide');await actualTarget(inbox,method);await ready('inbox');assert.equal(new URL(page.url()).hash,'#context-heading');await clean();}
   }
   await go('purchasing');let state=J.create();
   const confirm=async selector=>{page.once('dialog',d=>d.accept());await $(selector).click();};

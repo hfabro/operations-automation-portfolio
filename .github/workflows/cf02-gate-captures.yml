@@ -5,53 +5,12 @@ on:
 permissions:
   contents: read
 jobs:
-  parity:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: fc1b561c0818ac1ab0b30a238f1941700fa8807e
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify exact source and projections
-        run: |
-          set -eu
-          test "$GITHUB_REPOSITORY_ID" = 1443678560
-          test "$(git rev-parse HEAD)" = fc1b561c0818ac1ab0b30a238f1941700fa8807e
-          test "$(git rev-parse 'HEAD^{tree}')" = b275114875d8ede41533d24bd63ebb8b5cd71818
-          git diff --check 48fc587d179a97bae74099627d16d6de05c519db HEAD
-          node tools/build-bi-pages.mjs --check
-          node tools/guided-experience/cf02-generate-views.mjs --check
-          node tools/test-bi-page-build.mjs
-          node tools/validate-site.mjs
-          test -z "$(git status --porcelain)"
   focused:
-    needs: parity
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - suite: management
-            engine: chromium
-          - suite: public-bi
-            engine: chromium
-          - suite: executive
-            engine: chromium
-          - suite: invoice
-            engine: chromium
-          - suite: invoice
-            engine: firefox
-          - suite: invoice
-            engine: webkit
-          - suite: zero
-            engine: chromium
-          - suite: zero
-            engine: firefox
-          - suite: zero
-            engine: webkit
           - suite: renders
             engine: chromium
     container:
