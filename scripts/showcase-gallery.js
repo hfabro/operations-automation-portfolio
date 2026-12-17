@@ -129,3 +129,42 @@
     target.focus({preventScroll: true});
   });
 })();
+
+// Reveal only an obscured, still-current homepage method link reached by native Tab.
+(() => {
+  if (!document.body.classList.contains('home-page')) return;
+  let pending = false, frame = 0;
+  const cancelFrame = () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
+  const cancel = () => { pending = false; cancelFrame(); };
+  document.addEventListener('keydown', event => {
+    cancel();
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    pending = true;
+    frame = requestAnimationFrame(cancel);
+  }, true);
+  document.addEventListener('focusout', () => { if (!pending) cancel(); }, true);
+  document.addEventListener('focusin', event => {
+    const target = event.target, keyboard = pending;
+    cancel();
+    if (!keyboard || !target.matches?.('.home-method-links a')) return;
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (document.activeElement !== target || !document.hasFocus() || document.hidden || !target.matches(':focus-visible')) return;
+        const ring = 6, rect = target.getBoundingClientRect();
+        let upper = 0;
+        for (const bar of document.querySelectorAll('[data-header], .home-contents')) {
+          const box = bar.getBoundingClientRect(), position = getComputedStyle(bar).position;
+          if ((position === 'sticky' || position === 'fixed') && box.bottom > 0 && box.top <= upper + 1) upper = Math.max(upper, box.bottom);
+        }
+        const top = upper + ring, bottom = innerHeight - ring;
+        if (rect.height > bottom - top) return;
+        const delta = rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
+        if (delta) window.scrollBy({top: delta, left: 0, behavior: 'instant'});
+      });
+    });
+  }, true);
+  for (const type of ['pointerdown', 'touchstart', 'wheel']) document.addEventListener(type, cancel, {capture:true, passive:true});
+  for (const type of ['pagehide', 'blur', 'resize']) window.addEventListener(type, cancel);
+  document.addEventListener('visibilitychange', cancel);
+})();
