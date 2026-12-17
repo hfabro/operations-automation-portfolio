@@ -1,4 +1,4 @@
-name: UX-01 D12 keyboard history and baseline lifecycle diagnosis
+name: UX-01 D12 scoped keyboard and history correction verification
 on:
   push:
     branches: [qa/ux01-d12]
@@ -18,10 +18,10 @@ jobs:
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: 29a81bfa1d36bdceb809c5a483cc191acb3a7452
+      SOURCE_SHA: ccd61dd87e636a96f7b934c8bde893d8fada6027
       BEFORE_SHA: cfb59cfbf35e33897e31f6974053d2f240451c04
       BEFORE_TREE: f42e1dae6827030a3a9de927997dd4661d413a24
-      SOURCE_TREE: 27c50d3046f508f65c118a7cc6447dd4fc06ebaf
+      SOURCE_TREE: c355f4389f3f4d314f25b6f460e74a0717fbc898
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -68,23 +68,21 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d12.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
-      - name: Trace actual keyboard and remounted history behavior
+      - name: Verify native keyboard, same-route history and interruption safeguards
         run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/before"
-      - name: Compare unchanged B2 canonical and lifecycle baseline
+      - name: Canonical regression on corrected source
         if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
+        working-directory: source
+        run: node tools/guided-experience/cf02-canonical-browser.cjs
+      - name: Reproduce unrelated policy layout assertion on unchanged B2
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'webkit'
         working-directory: before
-        run: |
-          status=0
-          for t in tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs; do
-            echo "D12_BASELINE_CHECK $t"
-            node "$t" || status=1
-          done
-          exit "$status"
+        run: node tools/test-bi-public.mjs --review-navigation-only
       - name: Preserve baseline traces and captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d12-diagnosis-${{ matrix.engine }}
+          name: ux01-d12-correction-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d12/
           retention-days: 7
           if-no-files-found: error

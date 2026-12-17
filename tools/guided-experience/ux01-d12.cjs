@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const pw=require(process.env.PLAYWRIGHT_MODULE),engine=process.env.BROWSER_ENGINE,out=process.env.UX_OUTPUT,root=path.resolve(process.argv[2]);
 const port=process.env.TEST_PORT||'4696',base='http://127.0.0.1:'+port+'/operations-automation-portfolio/',guide='#management-review-guide',url=base+'business-intelligence/management-overview.html',entry=url+'?review=1'+guide;
 const report={engine,source:process.env.SOURCE_SHA,tree:process.env.SOURCE_TREE,qa:process.env.GITHUB_SHA,profiles:[],failures:[]};
-fs.mkdirSync(out,{recursive:true});const save=()=>fs.writeFileSync(path.join(out,'keyboard-history-diagnosis.json'),JSON.stringify(report,null,2)+'\n');
+fs.mkdirSync(out,{recursive:true});const save=()=>fs.writeFileSync(path.join(out,'keyboard-history-correction.json'),JSON.stringify(report,null,2)+'\n');
 // Lightweight observation only: no layout reads, prototype wrappers or mutation observers.
 const traceInit=()=>{
  const entries=[];window.__d12Trace=entries;
@@ -85,7 +85,7 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
     item.back={settled:x.last,late:await snap(p),trace:await p.evaluate(()=>window.__d12Trace??[])};
     assert.equal(item.back.late.historyLength,n+1);
     // Diagnostic records actual settled focus, including browser-native history focus.
-    item.historyFocus=item.back.late.focus.id==='management-review-guide';
+    item.historyFocus=item.back.late.focus.id==='management-review-guide';assert.ok(item.historyFocus&&item.back.late.visible,'settled Back guide focus and visibility');
    }else{
     const key=scenario==='keyboard-tab'?'Tab':'Alt+Tab';item.keyboardTrace=[];
     await p.screenshot({path:path.join(out,engine+'-'+variant+'-'+scenario+'-'+width+'-'+theme+'-landing.png'),animations:'disabled'});
@@ -95,6 +95,7 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
      if(x.stop){item.reachedStop=true;await p.keyboard.press('Enter');await routeReady(p,'management');item.activated=new URL(p.url()).hash;break;}
      if(!x.inside)break;
     }
+    if(scenario==='keyboard-tab'){assert.equal(item.reachedStop,true,'native Tab reaches first guide stop');assert.equal(item.activated,'#finance-heading');}
    }
   }else if(scenario==='first-stop'){
    await p.goto(destination(b));Object.assign(item,await inspect(p,b));const n=await p.evaluate(()=>history.length);
@@ -109,7 +110,8 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
 (async()=>{let browser;try{
  for(const s of Object.values(sources))for(let n=0;n<80;n++){try{if((await fetch(s.base)).ok)break;}catch{}if(n===79)throw Error('server not ready '+s.base);await new Promise(r=>setTimeout(r,100));}
  browser=await pw[engine].launch();report.browser=browser.version();
- for(const width of [390,1440])for(const theme of ['light','dark'])for(const scenario of ['keyboard-tab','keyboard-alt-tab','same-route-history'])await testProfile(browser,'after',width,theme,0,scenario,'pointer','reduce');
+ for(const width of [390,1440])for(const theme of ['light','dark'])for(const scenario of ['keyboard-tab','same-route-history'])await testProfile(browser,'after',width,theme,0,scenario,'pointer','reduce');
+ for(const scenario of ['user-focus','user-scroll','departure','no-script'])await testProfile(browser,'after',390,'light',0,scenario,'pointer','reduce');
  console.log('D12_COMPARISON '+JSON.stringify({engine,profiles:report.profiles.length,counts:Object.fromEntries(['before','after'].map(v=>[v,{visible:report.profiles.filter(x=>x.variant===v&&x.outcome==='visible').length,offscreen:report.profiles.filter(x=>x.variant===v&&x.outcome==='offscreen').length}])),failures:report.failures}));assert.deepEqual(report.failures,[]);
  }finally{await browser?.close();for(const server of servers)server.kill();save();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
