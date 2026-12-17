@@ -165,7 +165,13 @@
       "source": "tools/bi-shell.css",
       "output": "business-intelligence/bi-shell.css",
       "sourceSha256": "5a9816ffdd20cbef5824867e86592e6335c7b6a8f314b2210f2fbe6f86181872",
-      "sha256": "5a9816ffdd20cbef5824867e86592e6335c7b6a8f314b2210f2fbe6f86181872"
+      "sha256": "8be0d1e0590f27cdc3800c99a26914d3bbb1def88ab97a2adc6661ca8c121c8e",
+      "dependencies": [
+        {
+          "source": "styles.css",
+          "sourceSha256": "d34a6b1a85acd7be06725fe0cb21e761b4eaa35d98c505ac9616569f0ce3e429"
+        }
+      ]
     },
     {
       "source": "tools/bi-prototype/preview/business-report-controller.js",
@@ -219,7 +225,7 @@
       "source": "tools/bi-prototype/preview/business-trends.html",
       "output": "business-intelligence/business-trends.html",
       "sourceSha256": "b83d641b39805c000a9f19e151aaa10cf2d11f104745145844964e371f7e31ee",
-      "sha256": "d1917ea8f038ff16c25c37c4719eaf1106c8e9784731f64629d339e22535834d"
+      "sha256": "2a6302f82f58266509eb9fd749e2dda2bb98b55c036b245efd7e9abac8794130"
     },
     {
       "source": "tools/bi-prototype/preview/business-trends.js",
@@ -345,7 +351,7 @@
       "source": "tools/bi-prototype/preview/erp-controls.html",
       "output": "business-intelligence/erp-controls.html",
       "sourceSha256": "b7bf8a0734c72cb41c243caafa8103834b0c52ffa062d9b2723304acc5011053",
-      "sha256": "8598bd707c0f64ad18c8e4c3308445465208c213c60fcc0e7fa2bfa5a1dd7d36"
+      "sha256": "62777a6aa57d0e81950f7bea56d89a3c24e4b5536a3fd5b04ee86719f5609c5e"
     },
     {
       "source": "tools/bi-prototype/preview/erp-controls.js",
@@ -405,7 +411,7 @@
       "source": "tools/bi-prototype/preview/guided-entry.html",
       "output": "business-intelligence/guided-entry.html",
       "sourceSha256": "ecba184093fa30b39db622699e7cc96dee83608c5180e7cf98ba83dd846adb0f",
-      "sha256": "f81700da828c047a8c1769a0b6367e7eba16ea41842c7f3c95c4c14ef6655fe7"
+      "sha256": "3e36a8a5f9c1c3cc94d155c9b29bbaaf9353cd3147ed1a28d69cb47a3da0eebb"
     },
     {
       "source": "tools/bi-prototype/preview/guided-entry.js",
@@ -417,7 +423,7 @@
       "source": "tools/bi-prototype/preview/index.html",
       "output": "business-intelligence/historical-analysis.html",
       "sourceSha256": "8eeffbf4737c90e84b40f7721eb47fb969d631859437a7c97803022a23dd3fb7",
-      "sha256": "6e3dfbbc664ad3cc9e753968454a77925a961a625710fc42b626006225bfed94"
+      "sha256": "e2092092f67eaeab25072d741d06bc7fc17416c541147fe7ba4ec01f05e6f086"
     },
     {
       "source": "tools/bi-prototype/preview/inbox-context.js",
@@ -483,7 +489,7 @@
       "source": "tools/bi-prototype/preview/invoice-intake.html",
       "output": "business-intelligence/invoice-intake.html",
       "sourceSha256": "ae816731ad4f31b6b8af07baabd4f55d1e9647b9e919c1700fd82e7d05924d6d",
-      "sha256": "3d968914648c050f030b03febb4deb79a526452467772ff17a0d43c11af0c420"
+      "sha256": "6dc738d8d0c157be77b1d9b325d84f1d9a933ca4a291ac36a0e2871142b0fbe8"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-intake.js",
@@ -633,7 +639,7 @@
       "source": "tools/bi-prototype/preview/policy-review.html",
       "output": "business-intelligence/policy-review.html",
       "sourceSha256": "4bf0e841e398e15389127b87db4e89118a298d46ed55b5424ee292760eb80768",
-      "sha256": "3cbe5b7dca762f40a5de37eb49820de75d3e7667c817440734a7badb58f0dd83"
+      "sha256": "8ca47d9d968997b6ae0e7d3bcc82d349940b38161cbfce3f5c8aeef163be3a95"
     },
     {
       "source": "tools/bi-prototype/preview/policy-review.js",

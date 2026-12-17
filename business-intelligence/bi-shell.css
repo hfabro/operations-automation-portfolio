@@ -29,3 +29,19 @@
 .bi-public-page {
   background: var(--brand-editorial) no-repeat top center / 100% 34rem, var(--brand-workspace), var(--bg);
 }
+
+/* Generated static BI system appearance from canonical brand and shell roles. */
+@media (prefers-color-scheme: dark) {
+:root[data-static-bi]:not([data-theme]):not([data-brand-theme]) {
+  --brand-canvas: #101e2c;
+  --brand-surface: var(--alloy-graphite);
+  --brand-raised: #21384b;
+  --brand-ink: var(--alloy-ceramic);
+  --brand-muted: #c4d4e1;
+  --brand-line: #526b80;
+  --brand-accent: #b4d4ff;
+  --brand-tint: #254461;
+  --brand-control-line: var(--alloy-metal);
+ color-scheme: dark; --warm: #eaa88e;
+}
+}
