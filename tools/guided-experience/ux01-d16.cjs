@@ -181,4 +181,66 @@ async function main(){
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}
 }
-(group?child():main()).catch(e=>{record('FAILURE',{error:String(e),stack:e.stack});process.exitCode=1;});
+(task==='generate'?Promise.resolve().then(generateThemeCandidate):group?child():main()).catch(e=>{record('FAILURE',{error:String(e),stack:e.stack});process.exitCode=1;});
+
+
+function generateThemeCandidate(){
+ const {execFileSync}=require('node:child_process');
+ const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+ const run=(...args)=>execFileSync(process.execPath,args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const write=(p,s)=>fs.writeFileSync(path.join(root,p),s);
+ const replace=(s,a,b)=>{assert.equal(s.split(a).length,2,'unique generator anchor '+a.slice(0,100));return s.replace(a,b);};
+ const generator='tools/build-bi-pages.mjs',test='tools/test-bi-page-build.mjs',shell='business-intelligence/bi-shell.css',manifest='tools/bi-public-manifest.json';
+ const expected=[generator,test,shell,manifest,...routes.map(n=>'business-intelligence/'+n)].sort();
+ assert.equal(git('status','--porcelain'),'');
+ console.log(run(generator,'--check'));
+ let g=read(generator);
+ g=replace(g,"import {themeMeta,brandStyleRefs}","import {themeMeta,brandStyleRefs,brand}");
+ const helper=[
+  'const staticBIThemePages=new Set('+JSON.stringify(routes)+');',
+  'const staticThemeTag='+JSON.stringify(themeTag)+';',
+  'const staticShellVersion="20261217.d16";',
+  'function staticThemeFallback(root,shell){',
+  ' const blocks=[...brand(root).matchAll(/:root:is\\(\\[data-theme="dark"\\], \\[data-brand-theme="dark"\\]\\)\\s*\\{([^{}]+)\\}/g)];',
+  ' if(blocks.length!==1)throw Error("Expected exactly one canonical brand dark block");',
+  ' const declarations=blocks[0][1];',
+  ' if([...declarations.matchAll(/--brand-[\\w-]+\\s*:/g)].length!==9||!declarations.includes("--brand-canvas:")||!declarations.includes("--brand-ink:"))throw Error("Unexpected canonical dark roles");',
+  ' const warm=[...shell.matchAll(/:root\\[data-theme="dark"\\]\\s*\\{([^{}]+)\\}/g)];',
+  ' if(warm.length!==1||!warm[0][1].includes("color-scheme: dark;"))throw Error("Unexpected canonical shell dark roles");',
+  ' return "\\n/* Generated static BI system appearance from canonical brand and shell roles. */\\n@media (prefers-color-scheme: dark) {\\n:root[data-static-bi]:not([data-theme]):not([data-brand-theme]) {"+declarations+warm[0][1]+"\\n}\\n}\\n";',
+  '}',
+  ''
+ ].join('\n');
+ g=replace(g,'export function buildPlan(root){',helper+'export function buildPlan(root){');
+ const projectCode=[
+  '  const mounted=html.includes(\'src="../scripts/factory-bootstrap.js"\');',
+  '  if(staticBIThemePages.has(page.output)===mounted)throw Error("Unexpected static/mounted BI theme classification: "+page.output);',
+  '  if(!mounted){',
+  '   if(html.split(\'<html lang="en">\').length!==2||html.split(staticThemeTag).length!==2||html.split("</head>").length!==2||html.split(\'bi-shell.css?v=20261203.4\').length!==2)throw Error("Unexpected static BI theme projection: "+page.output);',
+  '   html=html.replace(\'<html lang="en">\'," <html lang=\\"en\\" data-static-bi>".trimStart()).replace(staticThemeTag,"").replace("</head>",staticThemeTag+"</head>").replace("bi-shell.css?v=20261203.4","bi-shell.css?v="+staticShellVersion);',
+  '  }',
+  ''
+ ].join('\n');
+ g=replace(g,'  add(source,\'business-intelligence/\'+page.output,original,',projectCode+'  add(source,\'business-intelligence/\'+page.output,original,');
+ g=replace(g,"const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell.trimEnd()+'\\n');","const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell+staticThemeFallback(root,shell));entries.at(-1).dependencies=[{source:'styles.css',sourceSha256:hash(text(resolve(root,'styles.css')))}];");
+ write(generator,g);
+ let t=read(test);
+ const extra=[
+  ' const staticThemePages=new Set('+JSON.stringify(routes)+');',
+  ' for(const page of BI_PAGES){const html=plan.get("business-intelligence/"+page.output);const tag='+JSON.stringify(themeTag)+';assert.equal(html.split(tag).length,2);if(staticThemePages.has(page.output)){assert.match(html,/<html lang="en" data-static-bi>/);assert.ok(html.includes(tag+"</head>"));assert.match(html,/bi-shell\\.css\\?v=20261217\\.d16/);}else{assert.doesNotMatch(html,/data-static-bi/);assert.match(html,/bi-shell\\.css\\?v=20261203\\.4/);}}',
+  ' const generatedShell=plan.get("business-intelligence/bi-shell.css"),canonicalShell=readFileSync(join(temporary,"tools/bi-shell.css"),"utf8");assert.ok(generatedShell.startsWith(canonicalShell));assert.match(generatedShell,/@media \\(prefers-color-scheme: dark\\) \\{\\n:root\\[data-static-bi\\]:not\\(\\[data-theme\\]\\):not\\(\\[data-brand-theme\\]\\)/);',
+  ' const manifest=JSON.parse(plan.get("tools/bi-public-manifest.json")),shellEntry=manifest.files.find(v=>v.output==="business-intelligence/bi-shell.css");assert.equal(shellEntry.dependencies.length,1);assert.equal(shellEntry.dependencies[0].source,"styles.css");assert.match(shellEntry.dependencies[0].sourceSha256,/^[0-9a-f]{64}$/);',
+  ''
+ ].join('\n');
+ t=replace(t,' for(const step of BI_STORY){',extra+' for(const step of BI_STORY){');
+ write(test,t);
+ console.log(run(generator));console.log(run(generator,'--check'));console.log(run(test));
+ const changed=git('diff','--name-only').split('\n').sort();assert.deepEqual(changed,expected);
+ git('diff','--check');
+ // Prove each generated static route changed only marker, stylesheet version and script position.
+ for(const name of routes){const p='business-intelligence/'+name,b=execFileSync('git',['show','HEAD:'+p],{cwd:root,encoding:'utf8'});const old=b.replace('<html lang="en">','<html lang="en" data-static-bi>').replace(themeTag,'').replace('</head>',themeTag+'</head>').replace('bi-shell.css?v=20261203.4','bi-shell.css?v=20261217.d16');assert.equal(read(p),old,p);}
+ console.log('D16_GENERATED_SCOPE '+JSON.stringify(expected));
+ for(const p of expected){const b=fs.readFileSync(path.join(root,p)),gitBlob=git('hash-object',p),digest=sha(b),chunks=b.toString('base64').match(/.{1,3000}/g)||[];console.log('D16_GENERATED_META '+JSON.stringify({path:p,sha256:digest,blob:gitBlob,size:b.length,chunks:chunks.length}));for(let index=0;index<chunks.length;index++)console.log('D16_GENERATED_CHUNK '+JSON.stringify({path:p,index,data:chunks[index]}));const dest=path.join(out,'generated',p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,b);}
+ console.log(run('tools/validate-site.mjs'));console.log(run('tools/design-system/brand.mjs','--check'));console.log(run('tools/test-card-links.mjs'));console.log(run('tools/positioning/verify.cjs'));
+}

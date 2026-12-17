@@ -1,4 +1,4 @@
-name: UX-01 D16 native no-script recovery and isolated library center-hit verification
+name: UX-01 D16 deterministic canonical static BI projection candidate
 on:
   push:
     branches: [qa/ux01-d16]
@@ -15,27 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: noscript-focus, engine: chromium, width: 390, height: 844, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: chromium, width: 390, height: 844, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: chromium, width: 768, height: 650, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: chromium, width: 768, height: 650, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: chromium, width: 1440, height: 900, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: chromium, width: 1440, height: 900, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: firefox, width: 390, height: 844, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: firefox, width: 390, height: 844, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: firefox, width: 768, height: 650, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: firefox, width: 768, height: 650, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: firefox, width: 1440, height: 900, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: firefox, width: 1440, height: 900, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: webkit, width: 390, height: 844, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: webkit, width: 390, height: 844, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: webkit, width: 768, height: 650, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: webkit, width: 768, height: 650, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: webkit, width: 1440, height: 900, theme: light, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: noscript-focus, engine: webkit, width: 1440, height: 900, theme: dark, group: no-script, mode: normal, motion: reduce, extra: 'no'}
-          - {task: library-probe, engine: webkit, width: 768, height: 900, theme: light, group: library, mode: forced, motion: reduce, extra: 'no'}
-          - {task: library-probe, engine: webkit, width: 768, height: 900, theme: dark, group: library, mode: forced, motion: reduce, extra: 'no'}
-          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: capture-state, mode: normal, motion: reduce, extra: 'yes'}
+          - {task: generate, engine: chromium, width: 390, height: 844, theme: light, group: generation, mode: normal, motion: reduce, extra: 'no'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
