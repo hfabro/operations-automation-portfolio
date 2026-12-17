@@ -1,3 +1,4 @@
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -27,7 +28,7 @@ const unchanged=async()=>assert.deepEqual(await page.evaluate(keys=>[localStorag
 // The navigation callback retains the exact target and invokes the real mount guard.
 async function open(raw=null,current=false){
  await createPage();
- const address=url+(current?'?source=current&measure=paid':''),project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const address=url+(current?'?source=current&measure=paid':''),project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=[
  "const view=(await import('./factory-views/report.js')).default;",
  "for(const ref of view.scripts){const el=document.createElement('script');el.src=new URL('../'+ref,import.meta.url).href;el.async=false;await new Promise((yes,no)=>{el.onload=yes;el.onerror=no;document.head.append(el);});}",

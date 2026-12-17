@@ -1,3 +1,4 @@
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -17,7 +18,7 @@ const axe=await readFile(process.env.AXE_CORE_PATH||require.resolve('axe-core/ax
 async function createPage(){await context?.close();context=await browser.newContext({acceptDownloads:false});page=await context.newPage();page.on('pageerror',error=>report.errors.push(error.message));for(const event of ['filechooser','download'])page.on(event,()=>report.transfers.push(event));await page.exposeFunction('recordSourcePolicy',item=>report.policyViolations.push(item));await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>window.recordSourcePolicy({directive:event.violatedDirective,blocked:event.blockedURI,source:event.sourceFile})));}
 async function open(route,values=empty){
  await createPage();
- const url=base+route+'.html',project=new URL('../',base).href,script=project+'scripts/factory-bootstrap.js';
+ const url=base+route+'.html',project=new URL('../',base).href,script=project+factoryBootstrapPath;
  // Only this intercepted test document receives the injected source authority.
  const body=[
  "const view=(await import('./factory-views/"+(route==='machine-intelligence'?'machine':'work')+".js')).default;",

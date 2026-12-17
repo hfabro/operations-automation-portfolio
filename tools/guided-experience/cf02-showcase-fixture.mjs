@@ -1,7 +1,8 @@
 // Test-only exact-source and transport fault fixture for native showcase review.
+import factoryBootstrapPath from '../factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 export async function openShowcaseFixture(page,url,{initial={},entry='showcase'}={}){
- const project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=`
  const root=document.getElementById('main'),project=new URL('../',import.meta.url);
  const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','portfolio-phase2-work-v1'],values=new Map(keys.map(k=>[k,null]));for(const [k,v]of Object.entries(JSON.parse(${JSON.stringify(JSON.stringify(initial))})))values.set(k,v);

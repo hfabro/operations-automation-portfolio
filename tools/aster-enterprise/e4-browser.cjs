@@ -1,3 +1,4 @@
+const factoryBootstrapPath=require('../factory-bootstrap-path.cjs');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
@@ -60,7 +61,7 @@ async function planning(page,width) {
 // A separate intercepted controller instance admits malformed and exact source fixtures.
 // Canonical navigation and guided UI are exercised first, without fixture substitution.
 async function enterEvidenceFixture(page){
- const url=root+'enterprise/executive/',script=root+'scripts/factory-bootstrap.js';
+ const url=root+'enterprise/executive/',script=root+factoryBootstrapPath;
  const body=`
  import {mountExecutive} from '../enterprise/executive/executive-controller.js';
  const raw=new Map();

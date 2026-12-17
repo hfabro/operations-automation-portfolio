@@ -1,7 +1,8 @@
 // Test-only native read-only management and downstream evidence fixture.
+import factoryBootstrapPath from '../factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 export async function openManagementFixture(page,url,{initial={},writable=false,entry='management'}={}){
- const project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=`
  const root=document.getElementById('main'),project=new URL('../',import.meta.url);
  const writable=${JSON.stringify(writable)};

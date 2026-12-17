@@ -1,4 +1,5 @@
 'use strict';
+const factoryBootstrapPath=require('../factory-bootstrap-path.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn,execFileSync}=require('node:child_process'),{once}=require('node:events');
 const {attach,sensitivity,scanDocument}=require('./cf01-transfer-guard.cjs');
 const root=path.resolve(__dirname,'../..'),out=path.resolve(process.env.CF01_GUARD_OUTPUT||path.join(root,'tmp/cf01-guard')),port=Number(process.env.TEST_PORT||4781),mount='/operations-automation-portfolio',base='http://127.0.0.1:'+port+mount+'/',engine=process.env.BROWSER_ENGINE||'chromium';
@@ -60,7 +61,7 @@ const ready=p=>p.waitForFunction(()=>!document.getElementById('inbox-results').h
   {
    const context=await browser.newContext({acceptDownloads:false,viewport:{width:390,height:900},reducedMotion:'reduce'}),monitor=await attach(context),p=await context.newPage();
    try{
-    const url=base+'business-intelligence/invoice-batch.html',script=base+'scripts/factory-bootstrap.js',malformed='{damaged';
+    const url=base+'business-intelligence/invoice-batch.html',script=base+factoryBootstrapPath,malformed='{damaged';
     let served=0;
     const body=`import {mountBatch} from '../business-intelligence/invoice-batch-controller.js';
       const view=(await import('./factory-views/batch.js')).default;

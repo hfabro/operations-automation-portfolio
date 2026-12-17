@@ -1,3 +1,4 @@
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -15,7 +16,7 @@ const axe=await readFile(process.env.AXE_CORE_PATH||require.resolve('axe-core/ax
 async function open(raw=null,init){
  await context?.close();context=await browser.newContext({acceptDownloads:false});if(init)await context.addInitScript(init);
  page=await context.newPage();page.on('pageerror',error=>report.errors.push(error.message));
- const url=base+'invoice-batch.html',project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const url=base+'invoice-batch.html',project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=`
  const foundation=(await import('./factory-views/executive.js')).default,view=(await import('./factory-views/batch.js')).default;
  for(const ref of new Set([...foundation.scripts,...view.scripts])){
