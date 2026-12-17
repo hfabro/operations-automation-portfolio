@@ -9,6 +9,12 @@
 - While active, follow submitted jobs to completion within available runtime and work on independent checks meanwhile. Reuse runs and resume existing IDs. No scheduled polling, automatic wakeups, new worker, side channels or overlapping writes. GitHub is asynchronous. Never imply delivery to another chat.
 - Return once at a genuine milestone. Write REVIEW READY in receipts for independent acceptance. If all work is blocked earlier, write one NEEDS DIRECTOR with a minimal reproducer, evidence, proposed remedy and all decisions together. In chat give the result, any unresolved risk and whether David personally has a decision. No routine handoff prompt or request that David go to another chat. Stop on security, confidentiality, conflicting ownership or irreversible authority boundaries. Codex owns architecture and independent acceptance. David alone authorizes production.
 
+## D23 · PR125 deployed and verified · UX-01 CLOSED
+
+[Production receipt](https://github.com/hfabro/operations-automation-portfolio/pull/125#issuecomment-7816534403) and [state index](../redesign/STATE.md). David authorized exact candidate de433136f57c3708462cd787d192218eb2c84f43. Protected main and Pages eb42608745fb42e80089d4ffb5f35c5cb3ab0b24, tree 6fb8dbf29d4aa736c16a759073ed4ac6f304299e. Immediate rollback 7998e06d3ac5e7817c60055e8e5ec5eebbecf274. Director verified postmerge 12/12, Pages 3/3, all 70 changed paths, nine additional URLs and live browser journeys. Initial stylesheet 503 cleared on direct and repeated route checks. Keep limitations in the receipt. D22 hold resolved for this exact release only.
+
+Controlled maintenance. No worker task, scheduled activity, relay, dispatch, further edits or promotion. Preserve evidence and recovery. Require new scope before further development and separate exact authorization before any new production change.
+
 ## D22 · UX-01 engineering ACCEPTED · HOLD for David's exact production decision
 
 [Draft PR125](https://github.com/hfabro/operations-automation-portfolio/pull/125) remains frozen at de433136f57c3708462cd787d192218eb2c84f43, tree 6fb8dbf29d4aa736c16a759073ed4ac6f304299e. D21 receipt 5fb86157d366d408555deeeaad9e3e3812e4a57a accepted. Supersedes D21 READY and closes development. No active worker assignment, relay, polling, new dispatch, scheduling, edits, promotion, merge or deployment.
