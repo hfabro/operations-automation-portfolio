@@ -208,7 +208,7 @@ function generateThemeCandidate(){
   ' if([...declarations.matchAll(/--brand-[\\w-]+\\s*:/g)].length!==9||!declarations.includes("--brand-canvas:")||!declarations.includes("--brand-ink:"))throw Error("Unexpected canonical dark roles");',
   ' const warm=[...shell.matchAll(/:root\\[data-theme="dark"\\]\\s*\\{([^{}]+)\\}/g)];',
   ' if(warm.length!==1||!warm[0][1].includes("color-scheme: dark;"))throw Error("Unexpected canonical shell dark roles");',
-  ' return "\\n/* Generated static BI system appearance from canonical brand and shell roles. */\\n@media (prefers-color-scheme: dark) {\\n:root[data-static-bi]:not([data-theme]):not([data-brand-theme]) {"+declarations+warm[0][1]+"\\n}\\n}\\n";',
+  ' return "\\n/* Generated static BI system appearance from canonical brand and shell roles. */\\n@media (prefers-color-scheme: dark) {\\n:root[data-static-bi]:not([data-theme]):not([data-brand-theme]) {"+declarations+warm[0][1].trimEnd()+"\\n}\\n}\\n";',
   '}',
   ''
  ].join('\n');
@@ -237,7 +237,7 @@ function generateThemeCandidate(){
  write(test,t);
  console.log(run(generator));console.log(run(generator,'--check'));console.log(run(test));
  const changed=git('diff','--name-only').split('\n').sort();assert.deepEqual(changed,expected);
- git('diff','--check');
+ try{git('diff','--check');}catch(e){console.error('STRICT_DIFF_FAILURE '+String(e.stdout||'')+' '+String(e.stderr||''));throw e;}
  // Prove each generated static route changed only marker, stylesheet version and script position.
  for(const name of routes){const p='business-intelligence/'+name,b=execFileSync('git',['show','HEAD:'+p],{cwd:root,encoding:'utf8'});const old=b.replace('<html lang="en">','<html lang="en" data-static-bi>').replace(themeTag,'').replace('</head>',themeTag+'</head>').replace('bi-shell.css?v=20261203.4','bi-shell.css?v=20261217.d16');assert.equal(read(p),old,p);}
  console.log('D16_GENERATED_SCOPE '+JSON.stringify(expected));
