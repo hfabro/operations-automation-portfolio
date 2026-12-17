@@ -31,6 +31,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: qa
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,6 +59,7 @@ jobs:
           test -z "$(git -C source status --porcelain)"
           # Preserve append-only claim history. Require a clean product/QA diff and
           # retain the full diagnostic; allow only the known single receipt-space error.
+          git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
           git -C qa diff --check "$CONTROL_SHA" HEAD
           git -C source diff --check "$CONTROL_SHA" HEAD -- index.html assets/bright-home.css
           full_status=0
