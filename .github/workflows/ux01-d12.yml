@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: [webkit]
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -57,13 +57,13 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d12.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
-      - name: Trace unchanged B2 management landing
+      - name: Reproduce unchanged B2 with quiet and light-trace trials
         run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source"
       - name: Preserve baseline traces and captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d12-before-${{ matrix.engine }}
+          name: ux01-d12-quiet-before-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d12/
           retention-days: 7
           if-no-files-found: error
