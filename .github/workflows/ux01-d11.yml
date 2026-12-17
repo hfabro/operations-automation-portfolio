@@ -1,0 +1,102 @@
+name: UX-01 D11 isolated B2 comparison
+on:
+  push:
+    branches: [qa/ux01-d11]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      HOME: /root
+      CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      CONTROL_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
+      SOURCE_SHA: 6ad40ebe60ee58910012384717dcae08d5006b91
+      SOURCE_TREE: 2335969328d9037c66f0e29b994a4b5705c9ce79
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Set runner-local paths
+        run: |
+          set -eu
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nUX_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/ux01-d11" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.CONTROL_SHA }}
+          path: control
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source identity and pinned environment
+        run: |
+          set -eu
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C control rev-parse HEAD)" = "$CONTROL_SHA"
+          test "$(git -C control rev-parse HEAD^{tree})" = "$CONTROL_TREE"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git -C control status --porcelain)"
+          test -z "$(git -C source status --porcelain)"
+          git -C source diff --check "$CONTROL_SHA" HEAD
+          git -C source diff --name-only "$CONTROL_SHA" HEAD
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css index.html tools/guided-experience/WORK-RECEIPTS.md)"
+          printf 'QA=%s A=%s/%s B2=%s/%s engine=%s\n' "$GITHUB_SHA" "$CONTROL_SHA" "$CONTROL_TREE" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Alternating B2 comparison, forced colors and landing diagnosis
+        run: node qa/tools/guided-experience/ux01-d11.cjs "$GITHUB_WORKSPACE/control" "$GITHUB_WORKSPACE/source"
+      - name: Static and generator parity
+        if: always() && matrix.engine == 'chromium'
+        working-directory: source
+        run: |
+          set -eu
+          node tools/validate-site.mjs
+          node tools/design-system/brand.mjs --check
+          node tools/test-card-links.mjs
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+      - name: Preserve existing native and professional assertions
+        if: always()
+        working-directory: source
+        run: |
+          status=0
+          for test in tools/positioning/verify.cjs tools/test-decision-cases.cjs tools/guided-experience/cf03-entry-browser.cjs tools/guided-experience/cf03-consequence-browser.cjs tools/guided-experience/cf01-route-matrix.cjs; do
+            echo "D11_CHECK $test"
+            if [ "$test" = tools/guided-experience/cf01-route-matrix.cjs ]; then
+              GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node "$test" || status=1
+            else
+              node "$test" || status=1
+            fi
+          done
+          exit "$status"
+      - name: Existing homepage and artwork assertions
+        if: always() && matrix.engine == 'chromium'
+        working-directory: source
+        run: GITHUB_SHA="$SOURCE_SHA" VISUAL_OUTPUT="$UX_OUTPUT/home-browser" node tools/immersive-experience/home-browser.cjs
+      - name: Retain bounded D11 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ux01-d11-${{ matrix.engine }}
+          path: ${{ runner.temp }}/ux01-d11/
+          retention-days: 7
+          if-no-files-found: error
