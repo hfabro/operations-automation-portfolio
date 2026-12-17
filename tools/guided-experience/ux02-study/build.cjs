@@ -1,0 +1,64 @@
+'use strict';
+// Study-only builder: never run on the maintained source checkout.
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const base='eb42608745fb42e80089d4ffb5f35c5cb3ab0b24';
+const root=path.resolve(process.argv[2]||'.');
+const mode=process.argv[3];
+assert.ok(['A','B','C','guide'].includes(mode),'choose A, B, C or guide');
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+assert.equal(git('rev-parse','HEAD'),base);
+assert.equal(git('rev-parse','HEAD^{tree}'),'6fb8dbf29d4aa736c16a759073ed4ac6f304299e');
+assert.equal(git('status','--porcelain'),'','disposable clean baseline required');
+const read=(f,sha)=>{const buf=fs.readFileSync(path.join(root,f));assert.equal(createHash('sha1').update('blob '+buf.length+'\0').update(buf).digest('hex'),sha,f);return buf.toString('utf8');};
+const write=(f,s)=>fs.writeFileSync(path.join(root,f),s,'utf8');
+const unique=(s,pattern)=>{const m=[...s.matchAll(pattern)];assert.equal(m.length,1,'expected exactly one '+pattern);return m[0];};
+const inventory=(s,re)=>[...s.matchAll(re)].map(m=>m[1]).sort();
+if(mode!=='guide'){
+ const name='index.html',cssName='assets/bright-home.css';
+ const before=read(name,'ba566699e56f6e6ab8bc0dc82733404b3a33d05c');
+ const css=read(cssName,'02b763c79ceacf3a2822e669798c73c03dca06e5');
+ const hero=unique(before,/<div class="home-position">([\s\S]*?)\n        <\/div>\n        (<fieldset class="bright-exhibit"[\s\S]*?<\/fieldset>)/g);
+ const body=hero[1],exhibit=hero[2];
+ const actions=unique(body,/<div class="hero-actions home-actions home-decision-actions">([\s\S]*?)<\/div>/g);
+ const links=[...actions[1].matchAll(/<a\b[^>]*>[^<]*<\/a>/g)].map(m=>m[0]);
+ assert.equal(links.length,5);
+ assert.deepEqual(links.map(l=>unique(l,/href="([^"]+)"/g)[1]),['business-intelligence/aster-hall-service.html','work/industrial-facility/#workbench','resume/','demos/#demo-library','business-intelligence/management-overview.html?review=1#management-review-guide']);
+ const prominent=mode==='C'?links.slice(0,1):links.slice(0,3);
+ const rest=mode==='C'?links.slice(1):links.slice(3);
+ const group='<div class="hero-actions home-actions home-decision-actions">\n            '+prominent.join('\n            ')+'\n          </div>\n          <nav class="d24-more" aria-label="Other ways to explore">\n            '+rest.join('\n            ')+'\n          </nav>';
+ const changed=body.replace(actions[0],group);
+ let output;
+ if(mode==='B'){
+   const simulation=unique(changed,/<p class="home-simulation">[^]*?<\/p>/g);
+   const cut=changed.indexOf(simulation[0]);
+   const lead=changed.slice(0,cut).trimEnd(),prompt=changed.slice(cut).trimEnd();
+   output=before.replace(hero[0],'<div class="home-position d24-position">\n          <div class="d24-lead">'+lead+'\n          </div>\n          '+exhibit+'\n          <div class="d24-prompt">\n          '+prompt+'\n          </div>\n        </div>');
+ }else output=before.replace(hero[0],'<div class="home-position d24-position">'+changed.trimEnd()+'\n        </div>\n        '+exhibit);
+ const variant=unique(output,/<section class="home-intro home-canvas"/g);
+ output=output.replace(variant[0],'<section class="home-intro home-canvas d24-'+mode.toLowerCase()+'"');
+ for(const re of [/\bhref="([^"]+)"/g,/\bid="([^"]+)"/g,/\bsrc="([^"]+)"/g,/\baria-controls="([^"]+)"/g])assert.deepEqual(inventory(output,re),inventory(before,re),'native inventory '+re);
+ const prefix='.home-page .home-canvas.d24-'+mode.toLowerCase();
+ let extra='\n/* D24 disposable study '+mode+'; not a release stylesheet version. */\n'+prefix+' .home-decision-actions{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:.25rem .6rem}\n'+prefix+' .home-decision-actions a{grid-column:auto;min-width:0;min-height:44px;padding:.4rem .5rem;overflow-wrap:anywhere;text-align:center;justify-content:center;font-size:inherit}\n'+prefix+' .home-decision-actions .home-decision-entry{grid-column:1/-1;justify-content:center}\n'+prefix+' .home-decision-actions .home-factory-entry{border:none;border-radius:0;text-decoration:underline;text-underline-offset:.2em}\n'+prefix+' .d24-more{display:flex;flex-wrap:wrap;gap:0 1rem;margin:.35rem 0 0;padding-top:.15rem;border-top:1px solid var(--canvas-border)}\n'+prefix+' .d24-more a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;line-height:1.25}\n'+prefix+' .d24-more a:focus-visible{outline:3px solid var(--canvas-accent);outline-offset:2px}\n';
+ if(mode==='C')extra+=prefix+' .d24-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6rem}\n';
+ if(mode==='B')extra+=prefix+' .d24-position{display:contents}\n'+prefix+' .d24-lead{grid-area:d24lead;min-width:0;align-self:end}\n'+prefix+' .d24-prompt{grid-area:d24prompt;min-width:0;align-self:start}\n@media(min-width:601px){'+prefix+' .home-intro-grid{grid-template-areas:"d24lead exhibit" "d24prompt exhibit" "proof exhibit" "links links";grid-template-rows:auto auto auto auto}}\n@media(max-width:600px){'+prefix+' .home-intro-grid{grid-template-areas:"d24lead" "exhibit" "d24prompt" "proof" "links";grid-template-columns:minmax(0,1fr)}}\n';
+ write(name,output);write(cssName,css.trimEnd()+'\n'+extra);
+ assert.deepEqual(git('diff','--name-only').split('\n').sort(),[cssName,name].sort());
+}else{
+ const name='tools/bi-prototype/preview/aster-hall-service.html',cssName='tools/bi-prototype/preview/aster-hall-service.css';
+ const before=read(name,'514a1133e1c033f350c749c4226bea1d0ada5ae8'),css=read(cssName,'ff4944a2fd4d70db42950cf6401e479e65829e5c');
+ const anchor=unique(before,/<div id="hall-step-actions" class="hall-actions"><\/div>/g);
+ const help='\n      <details class="hall-decision-help">\n        <summary>Read this decision in plain language</summary>\n        <div>\n          <p>Use the current case evidence above. This explanation does not change the case, confirm a decision or restart your session.</p>\n          <dl>\n            <dt>What happened?</dt><dd>Read the current evidence and its operating context. A warning is a reason to investigate, not a diagnosis.</dd>\n            <dt>What can I decide?</dt><dd>Choose one of the available native actions above. Review the preview before confirming, or cancel to leave the record unchanged.</dd>\n            <dt>What changes?</dt><dd>Only a confirmed, eligible action can update this case. The next step and source record show what changed.</dd>\n            <dt>What remains unresolved?</dt><dd>Check the decision significance, outstanding controls and later evidence. A completed payment does not verify work; monitoring does not authorize service.</dd>\n          </dl>\n          <p>Follow the existing six stages: condition, purchase, receipt, settlement, work and outcome. Some stages may not apply to your choice. Use the case record below for the underlying sources.</p>\n        </div>\n      </details>';
+ write(name,before.replace(anchor[0],anchor[0]+help));
+ write(cssName,css.trimEnd()+'\n/* D24 optional native explanation, no new controller or journal. */\n.hall-decision-help{margin-block:.5rem;border:1px solid var(--brand-line);border-radius:.45rem;padding:0 .7rem}\n.hall-decision-help summary{display:list-item;min-height:44px;padding-block:.65rem;cursor:pointer;font-weight:650;line-height:1.35}\n.hall-decision-help summary:focus-visible{outline:3px solid var(--brand-accent);outline-offset:2px}\n.hall-decision-help>div{padding-bottom:.65rem;max-width:68ch}\n.hall-decision-help dt{font-weight:700;margin-top:.45rem}\n.hall-decision-help dd{margin-inline-start:0;margin-bottom:.35rem}\n');
+ for(const cmd of [['tools/build-bi-pages.mjs'],['tools/guided-experience/cf02-generate-views.mjs'],['tools/build-bi-pages.mjs','--check'],['tools/guided-experience/cf02-generate-views.mjs','--check']])execFileSync(process.execPath,cmd,{cwd:root,stdio:'inherit'});
+ const allowed=[name,cssName,'business-intelligence/aster-hall-service.html','business-intelligence/aster-hall-service.css','tools/bi-public-manifest.json','scripts/factory-views/hall.js'];
+ const changed=git('diff','--name-only').split('\n');
+ assert.ok(changed.every(f=>allowed.includes(f)),JSON.stringify(changed));
+ assert.ok(changed.includes('scripts/factory-views/hall.js'),'mounted guide regenerated');
+}
+git('diff','--check');
+console.log('D24 study '+mode+' prepared in disposable baseline '+base+'; '+git('diff','--name-only').replace(/\n/g,', '));
