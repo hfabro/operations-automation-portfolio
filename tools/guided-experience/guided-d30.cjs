@@ -223,7 +223,7 @@ async function detail(){
    }));
    assert.deepEqual(row.errors,[]);
    console.log('D30_DETAIL_FONT '+JSON.stringify({group,engine,font,width:row.width,doc:row.doc,protrusions:row.protrusions.slice(0,12).map(x=>[x.selector,x.text,x.box,x.sw,x.cw,x.boxes,x.ancestors.slice(0,2).map(a=>[a.selector,a.box,a.overflowX])]),clipped:row.clippedText.map(x=>[x.selector,x.text,x.ancestors.slice(0,3).map(a=>[a.selector,a.overflowX,a.overflowY])]),verticalOnly:row.verticalOnly}));
-  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+  }catch(e){row.failure=compact(e.message);console.log('D30_DETAIL_ERROR '+JSON.stringify({group,engine,kind:row.kind,font:row.font,script:row.script,direction:row.direction,failure:row.failure}));}finally{await context.close();write();}
  }
  for(const script of [true,false])for(const direction of ['forward','reverse']){
   const {page,context}=await pageFor(390,844,{javaScriptEnabled:script,hasTouch:true});
@@ -232,21 +232,21 @@ async function detail(){
    await loaded(page);
    for(let k=0;k<55;k++){
     await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await new Promise(resolve=>setTimeout(resolve,70));
     const step=await page.evaluate(()=>{
-     const e=document.activeElement,b=e.getBoundingClientRect();
+     const e=document.activeElement,proxy=e instanceof HTMLInputElement&&e.type==='radio'&&e.labels?.length?e.labels[0]:e,b=proxy.getBoundingClientRect();
      const name=x=>x?(x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(typeof x.className==='string'&&x.className.trim()?'.'+x.className.trim().replace(/\s+/g,'.'):'')):null;
      let x1=Math.max(0,b.left),x2=Math.min(innerWidth,b.right),y1=Math.max(0,b.top),y2=Math.min(innerHeight,b.bottom);
-     const ancestors=[];for(let a=e.parentElement;a;a=a.parentElement){const s=getComputedStyle(a),r=a.getBoundingClientRect();if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)){x1=Math.max(x1,r.left);x2=Math.min(x2,r.right);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowY)){y1=Math.max(y1,r.top);y2=Math.min(y2,r.bottom);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)||/^(auto|scroll|hidden|clip)$/.test(s.overflowY))ancestors.push([name(a),s.overflowX,s.overflowY,a.scrollLeft,a.scrollTop]);}
-     const points=[];if(x2>x1&&y2>y1)for(const x of [.15,.5,.85])for(const y of [.15,.5,.85]){const hit=document.elementFromPoint(x1+(x2-x1)*x,y1+(y2-y1)*y);points.push({hit:name(hit),own:!!hit&&(e.contains(hit)||hit.contains(e))});}
-     const cs=getComputedStyle(e);return {target:name(e),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,80),href:e.getAttribute('href'),focusVisible:e.matches(':focus-visible'),box:[b.left,b.top,b.right,b.bottom],intersection:[x1,y1,x2,y2],outline:[cs.outlineStyle,cs.outlineWidth,cs.outlineOffset],points,ancestors,scrollY,visible:points.some(p=>p.own)};
+     const ancestors=[];for(let a=proxy.parentElement;a;a=a.parentElement){const s=getComputedStyle(a),r=a.getBoundingClientRect();if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)){x1=Math.max(x1,r.left);x2=Math.min(x2,r.right);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowY)){y1=Math.max(y1,r.top);y2=Math.min(y2,r.bottom);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)||/^(auto|scroll|hidden|clip)$/.test(s.overflowY))ancestors.push([name(a),s.overflowX,s.overflowY,a.scrollLeft,a.scrollTop]);}
+     const points=[];if(x2>x1&&y2>y1)for(const x of [.15,.5,.85])for(const y of [.15,.5,.85]){const hit=document.elementFromPoint(x1+(x2-x1)*x,y1+(y2-y1)*y);points.push({hit:name(hit),own:!!hit&&(proxy.contains(hit)||hit.contains(proxy))});}
+     const cs=getComputedStyle(proxy);return {target:name(e),proxy:name(proxy),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,80),href:e.getAttribute('href'),focusVisible:e.matches(':focus-visible'),box:[b.left,b.top,b.right,b.bottom],intersection:[x1,y1,x2,y2],outline:[cs.outlineStyle,cs.outlineWidth,cs.outlineOffset],points,ancestors,scrollY,visible:points.some(p=>p.own)};
     });
     row.steps.push(step);
    }
    const relevant=row.steps.filter(x=>x.target!=='body'&&x.target!=='html'&&x.box[2]>x.box[0]&&x.box[3]>x.box[1]);
    console.log('D30_DETAIL_FOCUS '+JSON.stringify({group,engine,script,direction,steps:relevant.length,anchors:relevant.filter(x=>x.target?.startsWith('a')).length,zeroVisible:relevant.filter(x=>!x.visible).map(x=>({target:x.target,text:x.text,box:x.box,intersection:x.intersection,hits:[...new Set(x.points.map(p=>p.hit))],ancestors:x.ancestors})),partial:relevant.filter(x=>x.visible&&x.points.some(p=>!p.own)).map(x=>[x.target,x.text,[...new Set(x.points.filter(p=>!p.own).map(p=>p.hit))]])}));
    assert.deepEqual(row.errors,[]);
-  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+  }catch(e){row.failure=compact(e.message);console.log('D30_DETAIL_ERROR '+JSON.stringify({group,engine,kind:row.kind,font:row.font,script:row.script,direction:row.direction,failure:row.failure}));}finally{await context.close();write();}
  }
  // Orientation is a viewport simulation, not a physical sensor test.
  const {page,context}=await pageFor(390,844,{hasTouch:true});
@@ -266,7 +266,7 @@ async function detail(){
   }
   await page.locator('#hall-cancel').tap();await page.locator('#hall-preview').waitFor({state:'hidden'});assert.deepEqual(await snap(),before);
   assert.deepEqual(row.errors,[]);console.log('D30_ORIENTATION '+JSON.stringify({group,engine,sizes:row.sizes,cancelParity:true}));
- }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+ }catch(e){row.failure=compact(e.message);console.log('D30_DETAIL_ERROR '+JSON.stringify({group,engine,kind:row.kind,font:row.font,script:row.script,direction:row.direction,failure:row.failure}));}finally{await context.close();write();}
 }
 
 (async()=>{try{
@@ -319,7 +319,7 @@ async function detail(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task.startsWith('detail-'))await detail();else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task.startsWith('detail-')){await detail();if(task==='detail-combined')for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
