@@ -1,4 +1,4 @@
-name: UX-01 D16 deterministic canonical static BI projection candidate
+name: UX-01 D16 combined actual product validation
 on:
   push:
     branches: [qa/ux01-d16]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 28
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,14 +15,69 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: generate, engine: chromium, width: 390, height: 844, theme: light, group: generation, mode: normal, motion: reduce, extra: 'no'}
+          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: chromium, width: 768, height: 844, theme: light, group: 'smoke', mode: normal, motion: normal, extra: 'yes', repeat: 1}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: review, engine: chromium, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: transfer, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: positioning, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: journeys, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 900, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 900, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: firefox, width: 768, height: 844, theme: light, group: 'smoke', mode: normal, motion: normal, extra: 'yes', repeat: 1}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: review, engine: firefox, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: transfer, engine: firefox, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: positioning, engine: firefox, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: journeys, engine: firefox, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 900, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 900, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
+          - {task: boundary, engine: webkit, width: 768, height: 844, theme: light, group: 'smoke', mode: normal, motion: normal, extra: 'yes', repeat: 1}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 2}
+          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 3}
+          - {task: transfer, engine: webkit, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: positioning, engine: webkit, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: journeys, engine: webkit, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: static, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: canonical, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: lifecycle, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
+      SOURCE_SHA: dad26ad1269a4c8a6160cc955825a60adc80ba54
       BEFORE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
       BEFORE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
-      SOURCE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
+      SOURCE_TREE: 4fc970d2df5073926edcfbc7197993c60a9e3693
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
@@ -31,6 +86,7 @@ jobs:
       FOCUS_MODE: ${{ matrix.mode }}
       FOCUS_MOTION: ${{ matrix.motion }}
       FOCUS_EXTRA: ${{ matrix.extra }}
+      D16_ACTUAL: 'yes'
     steps:
       - name: Set runner-local paths
         run: |
@@ -72,22 +128,59 @@ jobs:
           git -C qa diff --check "$CONTROL_SHA" HEAD
           git -C source diff --check "$CONTROL_SHA" HEAD
           test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d16.yml tools/guided-experience/ux01-d16.cjs)"
-          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css demos/index.html index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs)"
-          test -z "$(git -C source diff --name-only "$BEFORE_SHA" HEAD)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html demos/index.html index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/test-bi-page-build.mjs)"
+          test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/test-bi-page-build.mjs)"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d16.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Native no-script recovery or isolated library control
-        if: matrix.task != 'boundary'
-        run: node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
-      - name: Baseline and ephemeral focus correction (preserve all outcomes)
-        if: matrix.task == 'boundary'
+      - name: Actual served source palette and native focus
+        if: matrix.task == 'palette' || matrix.task == 'boundary'
+        run: |
+          set -eu
+          D16_VARIANT=actual node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+          if [ "${{ matrix.task }}" = palette ]; then
+            node -e 'const fs=require("fs"),a=require("assert/strict"),rows=fs.readFileSync(process.env.UX_OUTPUT+"/observations.jsonl","utf8").trim().split("\n").map(JSON.parse),cases=rows.filter(x=>x.type==="CASE"),inter=rows.filter(x=>x.type==="INTERACTION");a.equal(cases.length,24);a.equal(inter.length,18);for(const x of cases){a.equal(x.variant,"actual");a.equal(x.exact,true,x.route+" "+x.group);a.equal(x.events.errors.length,0);a.equal(x.settled.csp.filter(v=>v.phase!=="screenshot").length,0);}for(const x of inter){a.equal(x.variant,"actual");a.ok(!x.failure,JSON.stringify(x));a.ok(x.checks.length>0&&x.checks.every(v=>v.pass),JSON.stringify(x));}console.log("ACTUAL_PALETTE_PASS "+JSON.stringify({cases:cases.length,interactions:inter.length,checks:inter.reduce((n,x)=>n+x.checks.length,0)}));'
+          fi
+      - name: Public BI review across all 17 routes, exact unchanged assertions
+        if: matrix.task == 'review'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --review-navigation-only
+      - name: Public BI journeys and management review
+        if: matrix.task == 'journeys'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --journeys-only
+      - name: Native route and transfer guard
+        if: matrix.task == 'transfer'
+        working-directory: source
+        run: GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs
+      - name: Positioning, direct decisions and management guide
+        if: matrix.task == 'positioning'
+        working-directory: source
+        run: node tools/positioning/verify.cjs
+      - name: Canonical visitor regression
+        if: matrix.task == 'canonical'
+        working-directory: source
+        run: node tools/guided-experience/cf02-canonical-browser.cjs
+      - name: Connected native lifecycle regression
+        if: matrix.task == 'lifecycle'
+        working-directory: source
+        run: CF02_PROOF_OUTPUT="$UX_OUTPUT/lifecycle" node tools/guided-experience/cf02-lifecycle-browser.cjs
+      - name: Static, generator, route and card tests
+        if: matrix.task == 'static'
+        working-directory: source
         run: |
           status=0
-          original="$UX_OUTPUT"
-          UX_OUTPUT="$original/control" D16_VARIANT=control node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" boundary || status=1
-          UX_OUTPUT="$original/enhanced" D16_VARIANT=enhanced node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" boundary || status=1
+          for t in tools/validate-site.mjs tools/test-bi-page-build.mjs tools/test-card-links.mjs tools/guided-experience/cf02-routes.test.mjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          node tools/build-bi-pages.mjs --check || status=1
+          node tools/design-system/brand.mjs --check || status=1
           exit "$status"
+      - name: Preserve native BI report files
+        if: always() && (matrix.task == 'review' || matrix.task == 'journeys')
+        run: mkdir -p "$UX_OUTPUT"; if [ -d source/tmp/bi-public ]; then cp -a source/tmp/bi-public "$UX_OUTPUT/"; fi
       - name: Ensure evidence directory
         if: always()
         run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
@@ -95,7 +188,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d16-recovery-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}
+          name: ux01-d16-actual-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.repeat }}
           path: ${{ runner.temp }}/ux01-d16/
           retention-days: 7
           if-no-files-found: error

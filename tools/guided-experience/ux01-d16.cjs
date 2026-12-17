@@ -18,6 +18,7 @@ async function watch(p,instrument){
  return events;
 }
 async function configure(ctx,state){
+ if(state.variant==='actual'){if(state.delay!=='none')await ctx.route('**/*',async route=>{const p=new URL(route.request().url()).pathname;if((state.delay==='css'&&p.endsWith('/bi-shell.css'))||(state.delay==='theme'&&p.endsWith('/scripts/theme.js')))await delay(250);await route.continue();});return;}
  const {brand}=await import(pathToFileURL(path.join(root,'tools/design-system/brand.mjs')).href);
  const blocks=[...brand(root).matchAll(/:root:is\(\[data-theme="dark"\], \[data-brand-theme="dark"\]\)\s*\{([^{}]+)\}/g)];
  assert.equal(blocks.length,1,'exactly one canonical dark block');
@@ -51,14 +52,14 @@ async function palette(browser){
    item.events=JSON.parse(JSON.stringify(events));
   })(),22000,label);}catch(e){item.failure=String(e);item.elapsed=Date.now()-start;record('CASE',item);throw e;}record('CASE',item);
  }
- const variants=['control','sync-fallback'];
+ const variants=process.env.D16_ACTUAL==='yes'?['actual']:['control','sync-fallback'];
  const instrument=group.endsWith('-read');
  if(group==='interaction'||group==='noscript'||group==='forced'){
   const opposite=theme==='dark'?'light':'dark';
   const settle=async p=>{await p.waitForLoadState('load',{timeout:8000});await deadline(p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}),5000,'frames');};
   for(const name of routes){
    const ctx=await browser.newContext({viewport:{width,height:h},colorScheme:theme,reducedMotion:'reduce',javaScriptEnabled:group!=='noscript',forcedColors:group==='forced'?'active':'none',acceptDownloads:false});
-   const state={variant:'sync-fallback',delay:'none'},item={route:name,variant:state.variant,checks:[],failures:[]};
+   const state={variant:process.env.D16_ACTUAL==='yes'?'actual':'sync-fallback',delay:'none'},item={route:name,variant:state.variant,checks:[],failures:[]};
    try{await configure(ctx,state);const p=await ctx.newPage(),events=await watch(p,false);const url=prefix+name;await p.goto(url,{waitUntil:'load',timeout:10000});if(group!=='noscript')await settle(p);
     const check=async(label,appearance)=>{const o=await p.evaluate(sample);const pass=exact(o,appearance);item.checks.push({label,pass,appearance,sample:o});if(!pass)item.failures.push(label);return o;};
     if(group==='noscript'){
