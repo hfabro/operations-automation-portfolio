@@ -261,13 +261,24 @@ async function d17cache(browser){
    if(network.every(x=>x.status===304)&&(!primed||network.some(x=>x.ifNoneMatch!==x.etag)))return {pass:false,reason:'unprimed or inconsistent browser 304'};
    return {pass:true,transport:network.some(x=>x.status===200)?'source bytes verified':'real browser 304 with verified prior priming',cache:'not cache-only'};
   }
-  if(!primed||resource.transfer!==0||resource.decoded!==expected.size||resource.encoded!==expected.size)return {pass:false,reason:'unprimed or inconsistent cache evidence'};
+  if(!primed||resource.transfer!==0)return {pass:false,reason:'unprimed or inconsistent cache evidence'};
   if(response.some(x=>x.etag&&x.etag!=='"'+expected.sha+'"'))return {pass:false,reason:'cache validator mismatch'};
-  return {pass:true,transport:'no request',cache:response.some(x=>x.sha===expected.sha&&x.size===expected.size)?'observed source body':'opaque or unavailable cache body; direct source equality unverified'};
+  const exactBody=response.some(x=>x.url===identity&&x.sha===expected.sha&&x.size===expected.size&&x.etag==='"'+expected.sha+'"');
+  const timingExact=resource.decoded===expected.size&&resource.encoded===expected.size;
+  // Zero sizes are unavailable timing evidence, not contradictory nonzero sizes. Require independent exact body, size AND validator in that case.
+  const timingUnavailable=resource.decoded===0&&resource.encoded===0;
+  if(!timingExact&&!(timingUnavailable&&exactBody))return {pass:false,reason:'cache size unverified or inconsistent'};
+  return {pass:true,transport:'no request',cache:exactBody?'observed source body':'opaque or unavailable cache body; direct source equality unverified',sizeEvidence:timingExact?'resource timing':'exact response bytes and validator; timing sizes unavailable'};
  };
  const ex=known.candidate[boot],good={expected:ex,identity:ex.url,network:[{url:ex.url,status:200,sha:ex.sha,size:ex.size,etag:'"'+ex.sha+'"'}],resource:{transfer:ex.size+300,encoded:ex.size,decoded:ex.size},response:[{status:200,sha:ex.sha,size:ex.size}],primed:false};
  assert.equal(classify(good).pass,true);assert.equal(classify({...good,identity:known.d18[boot].url}).pass,false);assert.equal(classify({...good,network:[{...good.network[0],sha:known.d18[boot].sha}]}).pass,false);assert.equal(classify({...good,response:[{status:200,sha:known.d18[boot].sha,size:known.d18[boot].size}]}).pass,false);assert.equal(classify({...good,network:[],resource:{transfer:0,encoded:ex.size,decoded:ex.size},response:[]}).pass,false);
- record('D19_CACHE_NEGATIVE',{wrongURL:true,staleTransport:true,staleResponse:true,unprimedCache:true,isolatedOracle:true});
+ const cached={...good,network:[],primed:true,resource:{transfer:0,encoded:0,decoded:0},response:[{url:ex.url,status:200,sha:ex.sha,size:ex.size,etag:'"'+ex.sha+'"'}]};
+ assert.equal(classify(cached).pass,true);
+ assert.equal(classify({...cached,response:[]}).pass,false);
+ assert.equal(classify({...cached,response:[{...cached.response[0],sha:known.d18[boot].sha}]}).pass,false);
+ assert.equal(classify({...cached,resource:{transfer:0,encoded:1,decoded:1}}).pass,false);
+ assert.equal(classify({...cached,response:[{...cached.response[0],etag:null}]}).pass,false);
+ record('D19_CACHE_NEGATIVE',{wrongURL:true,staleTransport:true,staleResponse:true,unprimedCache:true,zeroTimingWithoutExactBodyRejected:true,wrongNonzeroSizeRejected:true,missingValidatorRejected:true,isolatedOracle:true});
  const route='business-intelligence/management-overview.html',bare=route+'#management-review-guide',guided=route+'?review=1#management-review-guide';
  const config={viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false};
  const snap=p=>p.evaluate(()=>{const g=document.querySelector('#management-review-guide'),s=g?.querySelector('summary'),a=document.activeElement,r=s?.getBoundingClientRect(),header=document.querySelector('body > header.site-header'),hb=header?.getBoundingClientRect();return {href:location.href,history:history.state,length:history.length,summary:a===s,metric:a===document.querySelector('[data-measure="ordered"]'),first:a===g?.querySelector('.management-review-stops a'),open:g?.open,tabindex:g?.getAttribute('tabindex'),active:a?.outerHTML.slice(0,160),focusId:a?.id,clear:r?{top:r.top,bottom:r.bottom,header:header&&['sticky','fixed'].includes(getComputedStyle(header).position)?Math.max(0,hb.bottom):0,viewport:innerHeight}:null,notice:document.querySelectorAll('.factory-session-notice').length,icon:document.querySelector('link[rel=icon]')?.href,resources:performance.getEntriesByType('resource').filter(e=>/\/scripts\/factory-(?:bootstrap\.js|views\/management\.js)(?:\?|$)/.test(e.name)).map(e=>({name:e.name,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize}))};});
@@ -286,17 +297,22 @@ async function d17cache(browser){
    for(const f of required){const expected=known[phase][f],resources=dom.resources.filter(x=>identify(x.name)===f);assert.equal(resources.length,1,f+' one resource');const identity=resources[0].name,n=network.filter(x=>identify(x.url)===f),resp=rr.filter(x=>identify(x.url)===f);const v=classify({expected,identity,network:n,resource:resources[0],response:resp,primed:primed.has(expected.url+'|'+expected.sha)});row.verdicts.push({file:f,...v});assert.ok(v.pass,JSON.stringify({f,v,identity,expected,n,resp,resource:resources[0]}));if(n.some(x=>x.status===200))primed.add(expected.url+'|'+expected.sha);}
    if(phase==='candidate'&&entry.includes('management')&&behavior){
     const step=async key=>{await p.keyboard.press(key);await delay(80);const x=await snap(p);row.trace.push({key,...x});return x;};
-    assert.equal(dom.summary,true);assert.equal(dom.tabindex,null);assert.equal(dom.open,!reload&&entry.includes('review=1'));assert.ok(dom.clear.top>=dom.clear.header-1&&dom.clear.bottom<=dom.clear.viewport+1,JSON.stringify(dom.clear));
+    assert.equal(dom.summary,true);assert.equal(dom.tabindex,null);assert.equal(dom.open,!reload&&entry.includes('review=1'));const visible=x=>x.summary&&x.clear&&x.clear.top>=x.clear.header-1&&x.clear.bottom<=x.clear.viewport+1;
+    // Sample first and fixed late observations, including native smooth scroll. Never wait until a condition becomes true.
+    row.initialLate=[];for(const ms of [80,170,250]){await delay(ms);row.initialLate.push(await snap(p));}
+    assert.ok(visible(row.initialLate.at(-1)),JSON.stringify({initial:dom.clear,late:row.initialLate.map(x=>x.clear)}));
     if(!dom.open){assert.equal((await step('Tab')).metric,true);assert.equal((await step('Shift+Tab')).summary,true);assert.equal((await step('Enter')).open,true);}
     assert.equal((await step('Tab')).first,true);assert.equal((await step('Shift+Tab')).summary,true);assert.equal((await step('Tab')).first,true);
     await p.keyboard.press('Enter');await p.waitForURL(u=>u.hash==='#finance-heading',{timeout:10000});await ready(p);assert.equal((await snap(p)).focusId,'finance-heading');await p.goBack({waitUntil:'load',timeout:10000});await ready(p);const back=await snap(p);row.back=back;assert.equal(back.href,project+bare);assert.equal(back.summary,true);assert.equal(back.tabindex,null);// Reload after Back retains one forward entry; the next push truncates and replaces it.
     const expectedLength=reload?dom.length:dom.length+1;
     assert.equal(back.length,expectedLength);
     row.backLate=[];for(const ms of [80,170,250]){await delay(ms);row.backLate.push(await snap(p));}
-    row.backVisible=row.backLate.at(-1).clear.top>=row.backLate.at(-1).clear.header-1&&row.backLate.at(-1).clear.bottom<=row.backLate.at(-1).clear.viewport+1;
+    row.backVisible=visible(row.backLate.at(-1));assert.ok(row.backVisible,JSON.stringify(row.backLate.map(x=>x.clear)));
     // Prove the exact forward entry rather than rely on length alone.
     await p.goForward({waitUntil:'load',timeout:10000});await ready(p);row.forward=await snap(p);assert.equal(new URL(row.forward.href).hash,'#finance-heading');assert.equal(row.forward.length,expectedLength);
     await p.goBack({waitUntil:'load',timeout:10000});await ready(p);row.secondBack=await snap(p);assert.equal(row.secondBack.href,project+bare);assert.equal(row.secondBack.summary,true);assert.equal(row.secondBack.length,expectedLength);
+    row.secondBackLate=[];for(const ms of [80,170,250]){await delay(ms);row.secondBackLate.push(await snap(p));}
+    assert.ok(visible(row.secondBackLate.at(-1)),JSON.stringify(row.secondBackLate.map(x=>x.clear)));
    }
    row.csp=await p.evaluate(()=>window.__d19Csp||[]);assert.deepEqual(row.csp,[]);assert.deepEqual(row.errors,[]);assert.deepEqual(row.transfers,[]);
   }catch(e){row.failure=String(e);errors.push({phase,label,entry,msg:String(e)});}

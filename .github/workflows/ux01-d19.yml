@@ -1,4 +1,4 @@
-name: UX-01 D19 history branch and late focus diagnostic
+name: UX-01 D19 bounded cache size corroboration and settled focus proof
 on:
   push:
     branches: [qa/ux01-d19]
