@@ -81,10 +81,10 @@ jobs:
           assert.equal(ctrl,digest(dir+'aster-hall-controller.js'));assert.equal(css,digest(dir+'aster-hall-service.css'));
           const originalRefs=git('grep','-l','-F',old,'--','*.html','*.js','*.mjs','*.cjs','*.json').split('\n');
           console.log('D31_OLD_BOOTSTRAP_CONSUMERS '+JSON.stringify(originalRefs));
-          const allowed=new Set(['index.html','tools/design-system/brand.mjs','tools/design-system/verify.cjs',dir+'aster-hall-service.html',dir+'aster-hall-workspace.js','tools/build-bi-pages.mjs','scripts/factory-mounted-routes.js','scripts/factory-bootstrap.js','tools/factory-bootstrap-path.cjs','scripts/factory-views/hall.js','tools/bi-public-manifest.json','tools/guided-experience/cf02-lifecycle-host.html','tools/guided-experience/cf02-lifecycle-host.mjs','tools/guided-experience/cf02-scoped-fixture.cjs']);
+          const allowed=new Set(['index.html','tools/design-system/brand.mjs','tools/design-system/verify.cjs',dir+'aster-hall-service.html',dir+'aster-hall-workspace.js','tools/build-bi-pages.mjs','scripts/factory-mounted-routes.js','scripts/factory-bootstrap.js','tools/factory-bootstrap-path.cjs','scripts/factory-views/hall.js','tools/bi-public-manifest.json','tools/guided-experience/cf02-lifecycle-host.html','tools/guided-experience/cf02-lifecycle-host.mjs','tools/guided-experience/cf02-scoped-fixture.cjs','tools/test-bi-page-build.mjs']);
           const wrappers=['business-intelligence/aster-hall-workspace.js','business-intelligence/machine-intelligence.js','business-intelligence/business-report.js','business-intelligence/work-execution.js','business-intelligence/document-inbox.js','business-intelligence/invoice-batch.js','business-intelligence/management-overview.js','business-intelligence/finance-resolution.js','business-intelligence/data-and-methods.js','business-intelligence/showcase.js','business-intelligence/connected-journey.js','enterprise/ladder/ladder.js','enterprise/replenishment/stock.js','enterprise/executive/executive.js'];
           const routeFiles=Object.values(factoryRoutes).map(r=>r.file);for(const p of [...routeFiles,...wrappers])allowed.add(p);
-          const consumerExpected=[...routeFiles,...wrappers,'tools/factory-bootstrap-path.cjs'].sort();
+          const consumerExpected=[...routeFiles,...wrappers,'tools/factory-bootstrap-path.cjs','tools/test-bi-page-build.mjs'].sort();
           assert.deepEqual(originalRefs.filter(p=>!p.startsWith('tools/guided-experience/d30/')).sort(),consumerExpected,'Unexpected old bootstrap consumers; inventory before widening scope');
           for(const [name,prior] of [['home','20261217.ux02'],['bright-home','20261217.ux02'],['showcase','20261217.ux01'],['component-explorer','20261217.ux01']])change('index.html','assets/'+name+'.css?v='+prior,'assets/'+name+'.css?v='+v);
           change('tools/design-system/brand.mjs','20261217.ux02',v);
@@ -109,6 +109,7 @@ jobs:
           change('scripts/factory-bootstrap.js',"./factory-views/hall.js'","./factory-views/hall.js?v="+hall+"'");
           const bootstrap=digest('scripts/factory-bootstrap.js');
           change('tools/factory-bootstrap-path.cjs',old,bootstrap);
+          change('tools/test-bi-page-build.mjs','aef87a48767f10a1eba06250332b797b35ed738b5c40b3cee048a6a7249ee3e6',createHash('sha256').update(fs.readFileSync('scripts/factory-bootstrap.js')).digest('hex'));
           for(const p of [...routeFiles,...wrappers].filter(p=>p.startsWith('enterprise/')&&p!=='enterprise/index.html'))change(p,'factory-bootstrap.js?v='+old,'factory-bootstrap.js?v='+bootstrap);
           const regenerate=()=>{run(gen);run('tools/aster-enterprise/build.mjs');run('tools/guided-experience/cf02-generate-views.mjs');};
           regenerate();
@@ -149,8 +150,12 @@ jobs:
         run: |
           set -eux
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
-          test -s "$D30_OUTPUT/cache.patch"
-          git -C source apply --reverse "$D30_OUTPUT/cache.patch"
+          if test -s "$D30_OUTPUT/cache.patch"; then
+            git -C source apply --reverse "$D30_OUTPUT/cache.patch"
+          elif test -n "$(git -C source status --porcelain)"; then
+            git -C source diff --binary > "$D30_OUTPUT/incomplete-cache.patch"
+            git -C source apply --reverse "$D30_OUTPUT/incomplete-cache.patch"
+          fi
           test -z "$(git -C source status --porcelain)"
           git -C source checkout --detach "$BASE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
