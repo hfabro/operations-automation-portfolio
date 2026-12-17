@@ -36,7 +36,7 @@ async function stable(p,selector){
  for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark'])for(let rep=0;rep<3;rep++)for(const v of order(rep+(width===390||theme==='dark'?1:0)))await profile(v,width,theme,'opening',rep,async(p,i,base)=>{
   await p.addInitScript(observe);await p.goto(base,{waitUntil:'load'});await p.locator('#home-assets-panel img').first().evaluate(e=>e.decode());await settle(p);
   i.lab=await p.evaluate(()=>({...window.__ux,nav:performance.getEntriesByType('navigation')[0]?.duration,bytes:performance.getEntriesByType('resource').reduce((n,e)=>n+e.transferSize,0)}));
-  const hero=p.locator('.home-intro'),lead=hero.locator('.home-position .home-intro-lead');assert.equal(await lead.innerText(),'I build systems that help teams spot risks, act on evidence and verify results.');assert.equal(await hero.locator('.home-position .showcase-label').innerText(),'Manufacturing · Facilities · Reliability');
+  const hero=p.locator('.home-intro'),lead=hero.locator('.home-position .home-intro-lead');assert.equal(await lead.innerText(),'I build systems that help teams spot risks, act on evidence and verify results.');assert.equal(await hero.locator('.home-position .showcase-label').textContent(),'Manufacturing · Facilities · Reliability');
   i.capability=await geom(lead);assert.ok(i.capability.opening,'capability not opening-visible');
   assert.equal(await hero.locator('.home-experience').count(),1);i.paths={};
   for(const [name,dest] of [['Explore the factory','work/industrial-facility/#workbench'],['Try a business challenge','demos/#demo-library'],['Review business performance','business-intelligence/management-overview.html?review=1#management-review-guide'],['View résumé','resume/']]){const l=hero.getByRole('link',{name,exact:true});assert.equal(await l.count(),1);assert.equal(await l.getAttribute('href'),dest);i.paths[name]=await geom(l);assert.ok(i.paths[name].opening,name+' not opening');assert.ok(i.paths[name].height>=44-1,name+' target height');}
@@ -61,7 +61,7 @@ async function stable(p,selector){
    const violations=await audit(p);i.states.push({id,labels,violations});if([390,1440].includes(width))await shot(p,v+'-forced-'+width+'-'+theme+'-'+id);
    await p.keyboard.press('ArrowRight');
   }
- });
+ },{forcedColors:'active'});
  for(const width of [390,1440])for(const theme of ['light','dark'])for(let rep=0;rep<3;rep++)for(const v of order(rep+(theme==='dark'?1:0)))for(const route of ['management','bi'])await profile(v,width,theme,'landing-'+route,rep,async(p,i,base)=>{
   await p.goto(base,{waitUntil:'load'});await settle(p);let selector,action;
   if(route==='management'){const l=p.locator('.home-position').getByRole('link',{name:'Review business performance',exact:true});const dest=base+'business-intelligence/management-overview.html#management-review-guide';assert.equal(await l.getAttribute('href'),'business-intelligence/management-overview.html?review=1#management-review-guide');await click(p,l,dest);await p.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));assert.equal(await p.locator('#management-review-guide').getAttribute('open'),'');selector='#management-review-guide > summary';action=p.locator(selector);}

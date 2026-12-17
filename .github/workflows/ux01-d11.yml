@@ -19,8 +19,8 @@ jobs:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
       CONTROL_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
-      SOURCE_SHA: e10fa2c5bdff18ec939d953bc368c1ad433aeb98
-      SOURCE_TREE: 4940142b76dd6aa1f9c8fcf7fe21b12cf671ea26
+      SOURCE_SHA: 5f282a46015b0d037e1ad8c84cb83ecfc2cd74b3
+      SOURCE_TREE: a2d274c566235f2d24bf0806853873096010cd95
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
