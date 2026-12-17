@@ -34,6 +34,7 @@ async function observe(route,profile,capture=false){
  row.http=response.status();
  if(js&&route.includes('aster-hall-service.html'))await page.locator('#hall-step-actions [data-action]').first().waitFor({timeout:12000});
  if(textScale)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+ if(profile.heavy)await page.evaluate(()=>{for(const e of document.querySelectorAll('.home-position,.home-position a,.d25-other-paths a'))e.style.fontWeight='800';});
  await page.evaluate(()=>document.fonts.ready);
  row.layout=await page.evaluate(()=>{
  const rect=e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y+scrollY),w:Math.round(r.width),h:Math.round(r.height)}};
@@ -44,20 +45,25 @@ async function observe(route,profile,capture=false){
  return {text:(e.innerText||e.textContent||'').trim().slice(0,160),href:e.getAttribute('href'),...rect(e),lines:lines.size,aboveFold:e.getBoundingClientRect().bottom<=innerHeight&&e.getBoundingClientRect().top>=0};
  };
  const main=document.querySelector('main');
- const actions=Array.from(document.querySelectorAll('.home-decision-actions a,.d24-more a,.home-quick-links a,.bright-exhibit>label,#hall-step-actions button')).filter(visible).map(describe);
+ const actions=Array.from(document.querySelectorAll('.home-decision-actions a,.d24-more a,.d25-other-paths a,.home-quick-links a,.bright-exhibit>label,#hall-step-actions button')).filter(visible).map(describe);
  const first=main&&Array.from(main.querySelectorAll('a[href],button,summary')).filter(visible).slice(0,8).map(describe);
  const image=document.querySelector('#home-assets-panel .bright-product img');
  const evidence=document.querySelector('#hall-step-evidence');
  const overflowElements=document.documentElement.scrollWidth>innerWidth?Array.from(document.querySelectorAll('body *')).filter(e=>visible(e)&&e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,id:e.id||null,cl:typeof e.className==='string'?e.className.slice(0,80):null,right:Math.round(e.getBoundingClientRect().right)})):[];
- return {lab:window.__d24Lab||null,overflowElements,viewport:{width:innerWidth,height:innerHeight},scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,title:document.title,heading:document.querySelector('h1')?.innerText||null,first,actions,illustration:image?rect(image):null,evidence:evidence?rect(evidence):null,bodyClass:document.body.className,navLinks:Array.from(document.querySelectorAll('header a[href]')).map(e=>e.getAttribute('href')),guide:document.querySelector('#hall-step-heading')?.innerText||null};
+ const metrics=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {tag:e.tagName,id:e.id,cl:typeof e.className==='string'?e.className:null,w:Math.round(r.width),right:Math.round(r.right),client:e.clientWidth,scroll:e.scrollWidth,overflow:s.overflowX,minWidth:s.minWidth,maxWidth:s.maxWidth,display:s.display,font:s.fontFamily,weight:s.fontWeight,fontSize:s.fontSize};};
+ const project=Array.from(document.querySelectorAll('.home-work,#selected-demos,.showcase-filter,.showcase-filter > [role="group"],.gallery-navigation,.showcase-projects,.home-project:first-of-type,.home-project:first-of-type .showcase-project-copy,.home-project:first-of-type img')).map(metrics);
+ const externalOverflow=Array.from(document.querySelectorAll('body *')).filter(e=>visible(e)&&e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.showcase-projects')).slice(0,20).map(metrics);
+ const typography=Array.from(document.querySelectorAll('.home-position h1,.home-position .home-intro-lead,.home-position a,.d25-other-paths a')).map(e=>({...metrics(e),text:e.textContent.trim().slice(0,100)}));
+ const fonts=Array.from(document.fonts).map(f=>({family:f.family,status:f.status,weight:f.weight}));
+ return {project,externalOverflow,typography,fonts,lab:window.__d24Lab||null,overflowElements,viewport:{width:innerWidth,height:innerHeight},scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,title:document.title,heading:document.querySelector('h1')?.innerText||null,first,actions,illustration:image?rect(image):null,evidence:evidence?rect(evidence):null,bodyClass:document.body.className,navLinks:Array.from(document.querySelectorAll('header a[href]')).map(e=>e.getAttribute('href')),guide:document.querySelector('#hall-step-heading')?.innerText||null};
  });
- phase='pre-capture';row.cspBefore=await page.evaluate(()=>window.__d24Csp||[]);if(capture&&task!=='diagnostic'){phase='capture';const slug=route==='./'?'home':'hall';const id=[slug,width,height,theme,js?'js':'nojs',forcedColors,mediaFailure?'missing':'normal',textScale?'large':'default'].join('-');try{await page.screenshot({path:path.join(out,id+'.png'),timeout:15000});await page.evaluate(()=>scrollBy(0,innerHeight));await page.screenshot({path:path.join(out,id+'-scrolled.png'),timeout:15000});}catch(e){row.captureFailure=String(e.message).split('\n')[0].slice(0,300);}}
+ phase='pre-capture';row.cspBefore=await page.evaluate(()=>window.__d24Csp||[]);if(capture&&task!=='diagnostic'){phase='capture';const slug=route==='./'?'home':'hall';const id=[slug,width,height,theme,js?'js':'nojs',forcedColors,mediaFailure?'missing':'normal',textScale?'large':profile.heavy?'heavy':'default'].join('-');try{await page.screenshot({path:path.join(out,id+'.png'),timeout:15000});await page.evaluate(()=>scrollBy(0,innerHeight));await page.screenshot({path:path.join(out,id+'-scrolled.png'),timeout:15000});}catch(e){row.captureFailure=String(e.message).split('\n')[0].slice(0,300);}}
  phase='post-capture';row.cspAfter=await page.evaluate(()=>window.__d24Csp||[]);if((task==='guide'||task==='csp-guide')&&js&&width===390&&theme==='light'){phase='disclosure';
  const summary=page.locator('#hall-case-record > summary');
  const snapshot=()=>page.evaluate(()=>({actions:Array.from(document.querySelectorAll('#hall-step-actions [data-action]')).map(x=>x.dataset.action),heading:document.querySelector('#hall-step-heading')?.textContent,evidence:document.querySelector('#hall-step-evidence')?.textContent,progress:document.querySelector('#hall-progress')?.textContent}));
  const before=await snapshot();
  await summary.click();
- assert.ok(await page.getByRole('region',{name:'Plain-language decision explanation'}).isVisible());
+ assert.ok(await page.locator('#hall-condition-help').isVisible());
  assert.deepEqual(await snapshot(),before);
  await page.setViewportSize({width:768,height:900});
  assert.deepEqual(await snapshot(),before);
@@ -74,7 +80,7 @@ async function observe(route,profile,capture=false){
 (async()=>{try{
  await ready();browser=await pw[engine].launch({timeout:30000});report.browser=browser.version();
  if(task==='csp-control'||task==='csp-guide'){
- for(const [width,height] of [[390,844],[1440,900]])for(const theme of ['light','dark'])for(const capture of [false])await observe('business-intelligence/aster-hall-service.html',{width,height,theme,captureTrial:capture},capture);
+ for(const [width,height] of [[390,844],[1440,900]])for(const theme of ['light','dark'])for(const capture of [engine!=='webkit'])await observe('business-intelligence/aster-hall-service.html',{width,height,theme,captureTrial:capture},capture);
 }else if(task==='routes'){
  const indexed=Array.from(fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]).pathname.slice(mount.length+1)||'./');
  const tracked=execFileSync('git',['ls-files','-z','--','*.html'],{cwd:root,encoding:'utf8'}).split('\0').filter(f=>f&&!/^(tools|references-private|tmp|\.)\//.test(f)).map(f=>f==='index.html'?'./':f.replace(/\/index\.html$/,'/'));
@@ -85,10 +91,10 @@ async function observe(route,profile,capture=false){
  for(const [width,height] of profiles)for(const theme of ['light','dark']){
  const profile={width,height,theme};if(task!=='guide')await observe('./',profile,true);if(task==='guide'&&(width===390&&height===844||width===1440)||!['compare','guide'].includes(task)&&(width===390&&height===844||width===1440))await observe('business-intelligence/aster-hall-service.html',profile,true);
  }
- if(engine==='chromium'&&task!=='guide')for(const extra of [{js:false},{forcedColors:'active'},{mediaFailure:true},{textScale:true}])await observe('./',{width:390,height:844,theme:'light',...extra},true);
+ if(engine==='chromium'&&task!=='guide')for(const extra of [{js:false},{forcedColors:'active'},{mediaFailure:true},{textScale:true},{heavy:true}])await observe('./',{width:390,height:844,theme:'light',...extra},true);
  }
  assert.ok(report.rows.length>0);const failures=report.rows.filter(x=>x.failure||x.http!==200||x.errors.length);report.failures=failures.length;report.captureFailures=report.rows.filter(x=>x.captureFailure).length;report.overflow=report.rows.filter(x=>x.layout&&x.layout.scrollWidth>x.width).map(x=>({route:x.route,width:x.width,scrollWidth:x.layout.scrollWidth}));save();
  console.log(JSON.stringify({task,engine,observations:report.rows.length,failures:report.failures,captureFailures:report.captureFailures,overflow:report.overflow.length}));
- if(['diagnostic','compare','guide','csp-control','csp-guide'].includes(task))for(const x of report.rows){const l=x.layout;console.log('D24_OBSERVATION '+JSON.stringify({variant:report.variant,route:x.route,width:x.width,height:x.height,theme:x.theme,js:x.js!==false,forcedColors:x.forcedColors||'none',mediaFailure:!!x.mediaFailure,textScale:!!x.textScale,http:x.http,failure:x.failure,errors:x.errors,consoleCsp:x.consoleCsp,cspBefore:x.cspBefore,cspAfter:x.cspAfter,cspAfterInteraction:x.cspAfterInteraction,captureTrial:x.captureTrial,captureFailure:x.captureFailure,disclosureReadOnly:x.disclosureReadOnly,scrollWidth:l?.scrollWidth,overflowElements:l?.overflowElements,lab:l?.lab,actions:l?.actions,illustration:l?.illustration,evidence:l?.evidence,guide:l?.guide}));}
+ if(['diagnostic','compare','guide','csp-control','csp-guide'].includes(task))for(const x of report.rows){const l=x.layout;console.log('D24_OBSERVATION '+JSON.stringify({variant:report.variant,route:x.route,width:x.width,height:x.height,theme:x.theme,js:x.js!==false,forcedColors:x.forcedColors||'none',mediaFailure:!!x.mediaFailure,textScale:!!x.textScale,http:x.http,failure:x.failure,errors:x.errors,consoleCsp:x.consoleCsp,cspBefore:x.cspBefore,cspAfter:x.cspAfter,cspAfterInteraction:x.cspAfterInteraction,captureTrial:x.captureTrial,captureFailure:x.captureFailure,disclosureReadOnly:x.disclosureReadOnly,scrollWidth:l?.scrollWidth,overflowElements:l?.overflowElements,project:x.textScale?l?.project:undefined,externalOverflow:x.textScale?l?.externalOverflow:undefined,typography:x.width===390&&x.theme==='light'?l?.typography:undefined,fonts:x.width===390&&x.theme==='light'?l?.fonts:undefined,lab:l?.lab,actions:l?.actions,illustration:l?.illustration,evidence:l?.evidence,guide:l?.guide}));}
  assert.equal(failures.length,0,'runtime or interaction failures retained');assert.equal(report.captureFailures,0,'capture failures retained separately');
  }finally{if(browser)await browser.close();server.kill();save();const files=fs.readdirSync(out).filter(x=>x!=='SHA256SUMS').sort();fs.writeFileSync(path.join(out,'SHA256SUMS'),files.map(f=>createHash('sha256').update(fs.readFileSync(path.join(out,f))).digest('hex')+'  '+f).join('\n')+'\n');}})().catch(e=>{console.error(e.message);process.exitCode=1;});

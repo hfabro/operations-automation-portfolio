@@ -1,4 +1,4 @@
-name: D24 mounted guide and security-preserving runtime closure
+name: D25 initial mobile and contextual guide comparisons
 on:
   push:
     branches: [qa/ux02-d24]
@@ -15,17 +15,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: mounted, variant: control, engine: chromium}
-          - {task: mounted, variant: guide, engine: chromium}
-          - {task: consequence, variant: guide, engine: firefox}
-          - {task: consequence, variant: guide, engine: webkit}
-          - {task: csp-guide, variant: guide, engine: webkit}
+          - {task: compare, variant: control, engine: chromium}
+          - {task: compare, variant: C2, engine: chromium}
+          - {task: compare, variant: C3, engine: chromium}
+          - {task: compare, variant: reflow, engine: chromium}
+          - {task: compare, variant: C2-reflow, engine: chromium}
+          - {task: compare, variant: C3-reflow, engine: chromium}
+          - {task: csp-guide, variant: G2, engine: chromium}
+          - {task: csp-guide, variant: G2, engine: webkit}
     env:
       HOME: /root
       SOURCE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
       SOURCE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
-      STUDY_SHA: b74a85a5c047acb7d7bb1fd6161a7be64feb2644
-      STUDY_TREE: 9268389d41360f5f48171c18ec6d0f698601aaf7
+      STUDY_SHA: 81ca6029b3af8e99fc82fb34a87c2f25c6b05594
+      STUDY_TREE: 0964b982d994748c1c0113a5e909136ebfcd3aca
       VARIANT: ${{ matrix.variant }}
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
@@ -68,8 +71,8 @@ jobs:
           test -z "$(git -C study status --porcelain)"
           git -C study merge-base --is-ancestor "$SOURCE_SHA" HEAD
           git -C study diff --check "$SOURCE_SHA" HEAD
-          test "$(git -C study diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/ux02-study/METHODS.md tools/guided-experience/ux02-study/build.cjs)"
-          node --check study/tools/guided-experience/ux02-study/build.cjs
+          test "$(git -C study diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/ux02-study/D25-METHODS.md tools/guided-experience/ux02-study/METHODS.md tools/guided-experience/ux02-study/RESULTS.md tools/guided-experience/ux02-study/build.cjs tools/guided-experience/ux02-study/d25-build.cjs)"
+          node --check study/tools/guided-experience/ux02-study/d25-build.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux02-d24.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
@@ -79,7 +82,7 @@ jobs:
           set -eux
           mkdir -p "$UX_OUTPUT"
           if [ "$VARIANT" != control ]; then
-            node study/tools/guided-experience/ux02-study/build.cjs "$GITHUB_WORKSPACE/source" "$VARIANT"
+            node study/tools/guided-experience/ux02-study/d25-build.cjs "$GITHUB_WORKSPACE/source" "$VARIANT"
             git -C source diff --check
             git -C source diff --binary HEAD > "$RUNNER_TEMP/d24-variant.patch"
             sha256sum "$RUNNER_TEMP/d24-variant.patch" | awk '{print $1}' > "$UX_OUTPUT/patch-sha256.txt"
@@ -94,24 +97,30 @@ jobs:
             printf '%s\n' "$SOURCE_TREE" > "$UX_OUTPUT/candidate-tree.txt"
           fi
           git -C source diff --name-only HEAD | tee "$UX_OUTPUT/changed-paths.txt"
-      - name: Matched runtime proof without screenshot instrumentation
-        if: matrix.task == 'csp-guide'
+      - name: Matched measurements and captures
         run: node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
-      - name: Mounted native parity and explicit executive capture
-        if: matrix.task != 'csp-guide'
+      - name: Unchanged homepage and positioning gates
+        if: always() && steps.build.outcome == 'success' && matrix.task == 'compare'
         working-directory: source
         run: |
-          set -eu
-          mkdir -p "$UX_OUTPUT"
-          node --test tools/guided-experience/cf02-routes.test.mjs > "$UX_OUTPUT/routes.txt" 2>&1 || { tail -60 "$UX_OUTPUT/routes.txt"; exit 1; }
-          if [ "${{ matrix.task }}" = mounted ]; then
-            node tools/guided-experience/cf02-canonical-browser.cjs > "$UX_OUTPUT/canonical.txt" 2>&1 || { tail -60 "$UX_OUTPUT/canonical.txt"; exit 1; }
-            CF02_PROOF_OUTPUT="$UX_OUTPUT" node tools/guided-experience/cf02-lifecycle-browser.cjs > "$UX_OUTPUT/lifecycle.txt" 2>&1 || { tail -60 "$UX_OUTPUT/lifecycle.txt"; exit 1; }
-            tail -8 "$UX_OUTPUT/canonical.txt"
-            tail -8 "$UX_OUTPUT/lifecycle.txt"
-          fi
-          node tools/guided-experience/cf03-consequence-browser.cjs > "$UX_OUTPUT/consequence.txt" 2>&1 || { tail -60 "$UX_OUTPUT/consequence.txt"; exit 1; }
-          tail -12 "$UX_OUTPUT/consequence.txt"
+          set -u
+          status=0
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" VISUAL_OUTPUT="$RUNNER_TEMP/d25-existing-home" node tools/immersive-experience/home-browser.cjs > "$UX_OUTPUT/home-regression.txt" 2>&1 || status=1
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" node tools/positioning/verify.cjs > "$UX_OUTPUT/positioning.txt" 2>&1 || status=1
+          tail -25 "$UX_OUTPUT/home-regression.txt"
+          tail -25 "$UX_OUTPUT/positioning.txt"
+          exit "$status"
+      - name: Unchanged native guide gates
+        if: always() && steps.build.outcome == 'success' && matrix.variant == 'G2'
+        working-directory: source
+        run: |
+          set -u
+          status=0
+          node --test tools/aster-enterprise/e2.test.cjs > "$UX_OUTPUT/native-model.txt" 2>&1 || status=1
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" node tools/aster-enterprise/e2-browser.cjs > "$UX_OUTPUT/native-browser.txt" 2>&1 || status=1
+          tail -20 "$UX_OUTPUT/native-model.txt"
+          tail -25 "$UX_OUTPUT/native-browser.txt"
+          exit "$status"
       - name: Preserve compact evidence hashes
         if: always()
         run: |
@@ -123,7 +132,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: d24-${{ matrix.variant }}-${{ matrix.engine }}
+          name: d25-${{ matrix.variant }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux02-d24/
           retention-days: 7
           if-no-files-found: error
