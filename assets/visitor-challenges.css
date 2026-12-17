@@ -26,3 +26,12 @@
  .systems-page.showcase-route .hub-hero .showcase-button{color:LinkText;background:Canvas;border-color:LinkText;text-decoration:underline;text-underline-offset:.2em}
  .systems-page.showcase-route .hub-hero .showcase-button:focus-visible{outline:3px solid Highlight;outline-offset:3px}
 }
+
+/* Preserve the first action's clearance at narrow phone widths without shrinking targets or text. */
+@media(max-width:360px){
+ .showcase-route #demo-library .visitor-challenge-path{margin-block:.5rem}
+ .showcase-route #demo-library .visitor-challenge-path li{padding-block:.35rem}
+ .showcase-route #demo-library .visitor-challenge-grid{margin-block-start:.5rem}
+ .showcase-route #demo-library .visitor-challenge--recommended{gap:.4rem}
+ .showcase-route #demo-library .visitor-challenge--recommended .visitor-challenge-value{padding-top:.5rem}
+}
