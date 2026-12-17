@@ -360,7 +360,11 @@
 .home-page .home-canvas .home-decision-actions a[href="resume/"]{grid-column:span 2;justify-content:center;text-align:center}
 .home-page .home-canvas .home-decision-actions .home-factory-entry{border:1px solid var(--canvas-border);border-radius:999px}
 @media(max-width:600px){
- .home-page .home-canvas .home-simulation{margin:.15rem 0;font-size:.92rem;line-height:1.25}
+ .home-page .home-canvas .home-simulation{margin:0;font-size:.92rem;line-height:1.25}
+ .home-page .home-canvas .home-position .showcase-label{margin-bottom:.15rem}
+ .home-page .home-canvas .home-position h1{margin-block:.1rem}
+ .home-page .home-canvas .home-position .home-intro-lead{margin:.1rem 0}
+ .home-page .home-canvas .home-decision-actions{margin-top:0}
  .home-page .home-canvas .home-decision-actions{column-gap:.35rem}
  .home-page .home-canvas .home-decision-actions :is(.home-decision-entry,.home-factory-entry){padding:.2rem .25rem}
 }
