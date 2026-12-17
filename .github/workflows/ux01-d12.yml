@@ -14,12 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit]
+        engine: [chromium, firefox, webkit]
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: cfb59cfbf35e33897e31f6974053d2f240451c04
-      SOURCE_TREE: f42e1dae6827030a3a9de927997dd4661d413a24
+      SOURCE_SHA: 29a81bfa1d36bdceb809c5a483cc191acb3a7452
+      BEFORE_SHA: cfb59cfbf35e33897e31f6974053d2f240451c04
+      BEFORE_TREE: f42e1dae6827030a3a9de927997dd4661d413a24
+      SOURCE_TREE: 27c50d3046f508f65c118a7cc6447dd4fc06ebaf
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -38,13 +40,22 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BEFORE_SHA }}
+          path: before
+          fetch-depth: 0
+          persist-credentials: false
       - name: Verify source, ancestry and strict diff integrity
+        id: preflight
         run: |
           set -eu
           test "${{ github.repository_id }}" = 1443678560
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git -C before rev-parse HEAD)" = "$BEFORE_SHA"
+          test "$(git -C before rev-parse HEAD^{tree})" = "$BEFORE_TREE"
           test -z "$(git -C source status --porcelain)"
           test -z "$(git -C qa status --porcelain)"
           git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
@@ -52,18 +63,18 @@ jobs:
           git -C qa diff --check "$CONTROL_SHA" HEAD
           git -C source diff --check "$CONTROL_SHA" HEAD
           test "$(git -C source rev-parse 8c5706f0acdd9d86ea66f163c18238941a743857:tools/guided-experience/WORK-RECEIPTS.md)" = 9bf42c8f3579f14c406b70bac48d84389cb51e8b
-          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css index.html tools/guided-experience/WORK-RECEIPTS.md)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs)"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d12.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
-      - name: Reproduce unchanged B2 with quiet and light-trace trials
-        run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source"
+      - name: Compare exact before and after management entry
+        run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/before"
       - name: Preserve baseline traces and captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d12-quiet-before-${{ matrix.engine }}
+          name: ux01-d12-paired-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d12/
           retention-days: 7
           if-no-files-found: error
