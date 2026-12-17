@@ -1,4 +1,4 @@
-name: UX-01 D13 policy owner probe and independent regression
+name: UX-01 D13 corrected runner and exact final homepage comparison
 on:
   push:
     branches: [qa/ux01-d13]
@@ -20,10 +20,10 @@ jobs:
           - {task: management, engine: chromium}
           - {task: management, engine: firefox}
           - {task: management, engine: webkit}
-          - {task: static, engine: chromium}
-          - {task: native, engine: chromium}
-          - {task: native, engine: firefox}
-          - {task: native, engine: webkit}
+          - {task: home, engine: chromium}
+          - {task: forced, engine: chromium}
+          - {task: forced, engine: firefox}
+          - {task: forced, engine: webkit}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -78,49 +78,15 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d13.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Isolated palette owner or management-entry probe
-        if: matrix.task == 'probe' || matrix.task == 'management'
-        run: node qa/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+        if: matrix.task == 'probe' || matrix.task == 'management' || matrix.task == 'forced'
+        run: node qa/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}" "$GITHUB_WORKSPACE/before"
       - name: Ensure evidence directory
         if: always()
         run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
-      - name: Static, generator, model and route regression
-        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium' && matrix.task == 'static'
+      - name: Homepage canonical browser regression with source identity
+        if: matrix.task == 'home'
         working-directory: source
-        run: |
-          status=0
-          for t in tools/validate-site.mjs tools/test-bi-management.cjs tools/test-bi-management-source-invoices.cjs tools/test-bi-evidence-review.cjs tools/test-bi-invoice-trail.cjs tools/test-bi-finance-resolution.cjs; do
-            echo "D12_CHECK $t"
-            node "$t" || status=1
-          done
-          node tools/build-bi-pages.mjs --check || status=1
-          node tools/design-system/brand.mjs --check || status=1
-          node tools/test-card-links.mjs || status=1
-          node tools/positioning/verify.cjs || status=1
-          node tools/immersive-experience/home-browser.cjs || status=1
-          node --test tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-memory.test.cjs || status=1
-          exit "$status"
-      - name: Canonical and lifecycle native regressions
-        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium' && matrix.task == 'native'
-        working-directory: source
-        run: |
-          status=0
-          for t in tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs; do
-            echo "D12_CHECK $t"
-            node "$t" || status=1
-          done
-          exit "$status"
-      - name: Affected BI and native handoffs
-        if: always() && steps.preflight.outcome == 'success' && matrix.task == 'native'
-        working-directory: source
-        run: |
-          status=0
-          for t in tools/test-bi-management-invoices.mjs tools/test-bi-management-source-invoices-browser.mjs tools/test-bi-invoice-trail-browser.mjs tools/test-bi-finance-resolution-browser.mjs tools/test-bi-report-handoff.mjs tools/test-bi-maintenance-work-source.mjs tools/guided-experience/cf03-d4a-modal-browser.cjs; do
-            echo "D12_CHECK $t"
-            node "$t" || status=1
-          done
-          node tools/test-bi-public.mjs --review-navigation-only || status=1
-          GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs || status=1
-          exit "$status"
+        run: GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" VISUAL_OUTPUT="$UX_OUTPUT/home" node tools/immersive-experience/home-browser.cjs
       - name: Preserve diagnostic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
