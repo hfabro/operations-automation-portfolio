@@ -1,4 +1,4 @@
-name: D31 exact D30 replay and focus diagnostics
+name: D31 responsive focus hypothesis and exact replay transport
 on:
   push:
     branches: [qa/guided-d31]
@@ -63,6 +63,7 @@ jobs:
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Build exact combined candidate from independently validated changes
         if: startsWith(matrix.task, 'combined-')
+        shell: bash
         run: |
           set -eux
           test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
@@ -88,8 +89,19 @@ jobs:
           git -C source apply --cached "$D30_OUTPUT/combined.patch"
           git -C source write-tree | tee "$D30_OUTPUT/candidate-tree.txt"
           test "$(cat "$D30_OUTPUT/candidate-tree.txt")" = f722c8d92a818e66a77b4c8879d2b52750338cd6
-          git -C source diff --name-only | sort | tee "$D30_OUTPUT/changed-paths.txt"
+          git -C source diff --name-only "$BASE_SHA" | sort | tee "$D30_OUTPUT/changed-paths.txt"
+          test "$(wc -l < "$D30_OUTPUT/changed-paths.txt")" = 12
           while IFS= read -r f; do printf "%s " "$f"; git -C source hash-object "$f"; done < "$D30_OUTPUT/changed-paths.txt" | tee "$D30_OUTPUT/blob-identities.txt"
+          # Only the 12 previously verified public source/projection blobs; export exact bytes for a connector-only fast-forward commit, never credentials or runtime data.
+          if test "$BROWSER_ENGINE" = chromium; then
+            test "$(cat "$D30_OUTPUT/changed-paths.txt")" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css business-intelligence/aster-hall-controller.js business-intelligence/aster-hall-service.css business-intelligence/aster-hall-service.html scripts/factory-views/hall.js tools/bi-prototype/preview/aster-hall-controller.js tools/bi-prototype/preview/aster-hall-service.css tools/bi-prototype/preview/aster-hall-service.html tools/bi-public-manifest.json)"
+            set +x
+            while read -r f sha; do
+              n=0
+              while IFS= read -r chunk; do printf 'D31_REPLAY_BLOB %s %s %s %s\n' "$f" "$sha" "$n" "$chunk"; n=$((n+1)); done < <(base64 -w 2048 "source/$f")
+            done < "$D30_OUTPUT/blob-identities.txt"
+            set -x
+          fi
           git -C source grep -nE "aster-hall-(service\\.(css|html)|controller\\.js)|factory-views/hall\\.js|assets/(home|bright-home|showcase|component-explorer)\\.css" -- "*.html" "*.js" "*.mjs" "*.cjs" "*.json" > "$D30_OUTPUT/dependency-references.txt" || test "$?" = 1
           if test "$BROWSER_ENGINE" = chromium; then
             cut -c1-400 "$D30_OUTPUT/dependency-references.txt" | grep -vE "WORK-(QUEUE|RECEIPTS)|/d30/" | head -n 120 || true
@@ -115,6 +127,30 @@ jobs:
           export D30_OUTPUT="$output/control"
           node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-control
           git -C source apply "$output/combined.patch"
+      - name: Responsive navigation focus hypothesis (diagnostic, not accepted)
+        run: |
+          set -eux
+          output="$D30_OUTPUT"
+          cp source/assets/home.css "$RUNNER_TEMP/d31-home-before.css"
+          trap 'cp "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css' EXIT
+          cat >> source/assets/home.css <<'CSS'
+
+          /* D31 focus trial: retain main header, keep secondary navigation in flow on narrow layouts. */
+          @media(max-width:900px){
+            .home-page .home-contents{position:static}
+            .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}
+          }
+          @media(max-width:700px){
+            .home-page .home-index > div{position:static;inset:auto;box-shadow:none}
+          }
+          CSS
+          git diff --no-index -- "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css > "$output/focus-trial.patch" || test "$?" = 1
+          git -C source diff --check
+          export D30_OUTPUT="$output/trial"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-trial
+          cp "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css
+          trap - EXIT
+          test "$(git -C source diff --binary | sha256sum | cut -d' ' -f1)" = "$(sha256sum "$output/combined.patch" | cut -d' ' -f1)"
       - name: Confirm combined candidate exact reversal
         if: always() && startsWith(matrix.task, 'combined-')
         run: |

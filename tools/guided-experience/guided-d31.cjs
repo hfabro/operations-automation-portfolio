@@ -231,26 +231,30 @@ async function detail(){
   try{
    await loaded(page);
    for(let k=0;k<55;k++){
+    const capturePair=engine==='chromium'&&width===390&&!script&&((direction==='forward'&&k===20)||(direction==='reverse'&&[9,12,13,14,16,19].includes(k)));
+    if(capturePair){const file='before-'+group+'-'+direction+'-'+k+'.png';try{await page.screenshot({path:path.join(out,file),timeout:3500});row.captures.push({file,step:k,phase:'before'});}catch(e){row.captures.push({step:k,phase:'before',error:compact(e.message)});}}
     await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');
-    await new Promise(resolve=>setTimeout(resolve,70));
+    // Bounded synchronous geometry stabilization; no animation frame dependency in no-script contexts.
+    let last='',settled=false;
+    for(let poll=0;poll<6;poll++){await new Promise(resolve=>setTimeout(resolve,50));const now=await page.evaluate(()=>{const e=document.activeElement,p=e instanceof HTMLInputElement&&e.type==='radio'&&e.labels?.length?e.labels[0]:e,r=p.getBoundingClientRect();return JSON.stringify([scrollX,scrollY,r.x,r.y,r.width,r.height]);});if(now===last){settled=true;break;}last=now;}
     const step=await page.evaluate(()=>{
      const e=document.activeElement,proxy=e instanceof HTMLInputElement&&e.type==='radio'&&e.labels?.length?e.labels[0]:e,b=proxy.getBoundingClientRect();
      const name=x=>x?(x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(typeof x.className==='string'&&x.className.trim()?'.'+x.className.trim().replace(/\s+/g,'.'):'')):null;
      let x1=Math.max(0,b.left),x2=Math.min(innerWidth,b.right),y1=Math.max(0,b.top),y2=Math.min(innerHeight,b.bottom);
      const ancestors=[];for(let a=proxy.parentElement;a;a=a.parentElement){const s=getComputedStyle(a),r=a.getBoundingClientRect();if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)){x1=Math.max(x1,r.left);x2=Math.min(x2,r.right);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowY)){y1=Math.max(y1,r.top);y2=Math.min(y2,r.bottom);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)||/^(auto|scroll|hidden|clip)$/.test(s.overflowY))ancestors.push([name(a),s.overflowX,s.overflowY,a.scrollLeft,a.scrollTop]);}
-     const points=[];if(x2>x1&&y2>y1)for(const x of [.15,.5,.85])for(const y of [.15,.5,.85]){const hit=document.elementFromPoint(x1+(x2-x1)*x,y1+(y2-y1)*y);points.push({hit:name(hit),own:!!hit&&(proxy.contains(hit)||hit.contains(proxy))});}
+     const points=[];if(x2>x1&&y2>y1)for(const x of [.08,.25,.5,.75,.92])for(const y of [.08,.25,.5,.75,.92]){const hit=document.elementFromPoint(x1+(x2-x1)*x,y1+(y2-y1)*y);points.push({hit:name(hit),hitHref:hit?.closest('a')?.getAttribute('href')||null,hitText:(hit?.innerText||'').trim().replace(/\s+/g,' ').slice(0,70),own:!!hit&&proxy.contains(hit)});}
      const sticky=[...document.querySelectorAll('header.site-header,nav.home-contents')].map(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return {target:name(a),position:s.position,box:[r.left,r.top,r.right,r.bottom],z:s.zIndex};});
      const cs=getComputedStyle(proxy);return {sticky,target:name(e),proxy:name(proxy),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,80),href:e.getAttribute('href'),focusVisible:e.matches(':focus-visible'),box:[b.left,b.top,b.right,b.bottom],intersection:[x1,y1,x2,y2],outline:[cs.outlineStyle,cs.outlineWidth,cs.outlineOffset],points,ancestors,scrollY,visible:points.some(p=>p.own)};
     });
-    step.index=k;step.classification=step.visible?(step.points.every(p=>p.own)?'clear':'partial'):(step.intersection[2]<=step.intersection[0]||step.intersection[3]<=step.intersection[1]?'outside-or-clipped':'covered-or-sampling');
+    step.index=k;step.settled=settled;step.classification=step.visible?(step.points.every(p=>p.own)?'clear':'partial'):(step.intersection[2]<=step.intersection[0]||step.intersection[3]<=step.intersection[1]?'outside-or-clipped':'covered-or-sampling');
     row.steps.push(step);
     // Screenshot capture is diagnostic only and isolated to Chromium, due to prior WebKit CSP instrumentation failures.
-    if(engine==='chromium'&&width===390&&step.target!=='body'&&step.target!=='html'&&(!step.visible||step.points.some(p=>!p.own))&&row.captures.length<12){
+    if(capturePair||(engine==='chromium'&&width===390&&step.target!=='body'&&step.target!=='html'&&(!step.visible||step.points.some(p=>!p.own))&&row.captures.length<16)){
      const file=`focus-${group}-${script?'script':'noscript'}-${direction}-${k}.png`;try{await page.screenshot({path:path.join(out,file),timeout:3500});row.captures.push({file,step:k,target:step.target,text:step.text,classification:step.classification});}catch(e){row.captures.push({step:k,error:compact(e.message)});}
     }
    }
    const relevant=row.steps.filter(x=>x.target!=='body'&&x.target!=='html'&&x.box[2]>x.box[0]&&x.box[3]>x.box[1]);
-   console.log('D30_DETAIL_FOCUS '+JSON.stringify({group,engine,width,height,script,direction,steps:relevant.length,anchors:relevant.filter(x=>x.target?.startsWith('a')).length,zeroVisible:relevant.filter(x=>!x.visible).map(x=>({target:x.target,text:x.text,box:x.box,intersection:x.intersection,hits:[...new Set(x.points.map(p=>p.hit))],ancestors:x.ancestors})),partial:relevant.filter(x=>x.visible&&x.points.some(p=>!p.own)).map(x=>[x.target,x.text,[...new Set(x.points.filter(p=>!p.own).map(p=>p.hit))]])}));
+   console.log('D30_DETAIL_FOCUS '+JSON.stringify({group,engine,width,height,script,direction,steps:relevant.length,anchors:relevant.filter(x=>x.target?.startsWith('a')).length,zeroVisible:relevant.filter(x=>!x.visible).map(x=>({target:x.target,text:x.text,box:x.box,intersection:x.intersection,hits:[...new Set(x.points.map(p=>[p.hit,p.hitHref,p.hitText].join('|')))],ancestors:x.ancestors,sticky:x.sticky,settled:x.settled,classification:x.classification})),partial:relevant.filter(x=>x.visible&&x.points.some(p=>!p.own)).map(x=>[x.target,x.text,[...new Set(x.points.filter(p=>!p.own).map(p=>p.hit))]])}));
    assert.deepEqual(row.errors,[]);
   }catch(e){row.failure=compact(e.message);console.log('D30_DETAIL_ERROR '+JSON.stringify({group,engine,kind:row.kind,width,height,font:row.font,script:row.script,direction:row.direction,failure:row.failure}));}finally{await context.close();write();}
  }
@@ -325,7 +329,7 @@ async function detail(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task.startsWith('detail-')){await detail();if(task==='detail-combined')for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
