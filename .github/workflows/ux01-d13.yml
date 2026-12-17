@@ -1,4 +1,4 @@
-name: UX-01 D13 independent baseline and lifecycle diagnosis
+name: UX-01 D13 paired homepage accessibility and appearance
 on:
   push:
     branches: [qa/ux01-d13]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,14 +15,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: lifecycle, engine: chromium}
-          - {task: policy, engine: webkit}
           - {task: forced, engine: chromium}
+          - {task: forced, engine: firefox}
+          - {task: forced, engine: webkit}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: 1300c8e7d40bc366a70ce10c2b2b405bf72fafb1
-      SOURCE_TREE: 756a74024f483ddb1cbc1b9e1c702b27bdffab6e
+      SOURCE_SHA: 594c98635e5c10a9c04dfe42a4f30e17bc83c964
+      BEFORE_SHA: 57f6ea0f24f9057dbd793a8f353d4edaa4ea1755
+      BEFORE_TREE: d3c6aeaa3e75adfdac04268e6aede5ec00b3a607
+      SOURCE_TREE: d2d0672c45b39eeae78493a0b4270cf28b6ef86c
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -41,6 +43,12 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BEFORE_SHA }}
+          path: before
+          fetch-depth: 0
+          persist-credentials: false
       - name: Verify exact scope, ancestry and strict diff
         run: |
           set -eu
@@ -48,6 +56,9 @@ jobs:
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git -C before rev-parse HEAD)" = "$BEFORE_SHA"
+          test "$(git -C before rev-parse HEAD^{tree})" = "$BEFORE_TREE"
+          test -z "$(git -C before status --porcelain)"
           test -z "$(git -C source status --porcelain)"
           test -z "$(git -C qa status --porcelain)"
           git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
@@ -55,28 +66,17 @@ jobs:
           git -C qa diff --check "$CONTROL_SHA" HEAD
           git -C source diff --check "$CONTROL_SHA" HEAD
           test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d13.yml tools/guided-experience/ux01-d13.cjs)"
-          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs)"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d13.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Complete canonical and lifecycle scripts
-        if: matrix.task == 'lifecycle'
-        working-directory: source
-        run: |
-          mkdir -p "$UX_OUTPUT"
-          status=0
-          node tools/guided-experience/cf02-canonical-browser.cjs || status=1
-          node tools/guided-experience/cf02-lifecycle-browser.cjs || status=1
-          printf 'exit=%s\n' "$status" > "$UX_OUTPUT/lifecycle.txt"
-          exit "$status"
-      - name: Trace policy review or reproduce forced colors
-        if: matrix.task != 'lifecycle'
-        run: node qa/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+      - name: Compare homepage forced and normal states
+        run: node qa/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" forced "$GITHUB_WORKSPACE/before"
       - name: Preserve diagnostic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d13-${{ matrix.task }}-${{ matrix.engine }}
+          name: ux01-d13-paired-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d13/
           retention-days: 7
           if-no-files-found: error
