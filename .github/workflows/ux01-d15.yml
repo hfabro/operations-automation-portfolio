@@ -31,10 +31,10 @@ jobs:
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: cfaee7f88a95ae28ccbc4d138bd6a6938342fc0f
+      SOURCE_SHA: 544f66f85e70f64c710e2484ca17cd8ab61c93d9
       BEFORE_SHA: 83541c38232bd8644f92ae3d8a990af33a82a5d3
       BEFORE_TREE: db2e4abe44e1e6afaf2bd91a906a095dff375d67
-      SOURCE_TREE: 8dacfda4c4e130404ea01bfae161608fe939d416
+      SOURCE_TREE: 16ee1f3b97e73be14905bbda8d3e1326026f360a
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
@@ -80,8 +80,8 @@ jobs:
           git -C qa diff --check "$CONTROL_SHA" HEAD
           git -C source diff --check "$CONTROL_SHA" HEAD
           test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d15.yml tools/guided-experience/ux01-d15.cjs)"
-          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css demos/index.html index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs)"
-          test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' demos/index.html tools/guided-experience/WORK-RECEIPTS.md)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css demos/index.html index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs)"
+          test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' assets/visitor-challenges.css demos/index.html tools/guided-experience/WORK-RECEIPTS.md)"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d15.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
