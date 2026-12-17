@@ -1,0 +1,9 @@
+# ED-02 · verified isolated study results
+
+Source 19436c593ac1e7e98d6dfc47da871e77b23565bf, tree 2f1dff1d0e8561cc938e8f949591d54e2b12c60f. Exact [proof run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50132434620), job 154583095449, QA 02a2491bdc5a7bad02eaed7ace46f4a014cd4ec2. The executed command was `node --test tools/immersive-experience/ed-02/queue.test.cjs` in the pinned runner image. Seven test groups passed: four hand-calculated fixtures with both implementations, 512 deterministic differential cases, invalid/missing/duplicate/budget controls, all-down interval. Fixture SHA-256 047b85e7c0b8ccda0145011d9f790c9ae41e6150bb966950dcdeb7cfd059ad86. Artifact 17152791360, SHA-256 70da416d746defd1ece546666bbeda16c09c301912b4211cafb6a34e7192542a; includes proof output, sparse data and checksums. No divergences observed.
+
+## Sparse stress fixture
+H=200000 s. Three arrivals, two completed (10 and 100035 s), one unfinished (4 s remaining). Busy 31 s + idle 199949 s + down 20 s = 200000 s. Consumed plus remaining service = 31+4=35 s. Time-weighted WIP integral 51 job-s. Energy 4002180 J = 31*100 + 199949*20 + 20*5. Exact throughput 2/200000 jobs/s, average WIP 51/200000 jobs, scheduled utilization 31/200000, available utilization 31/199980. No rounding in the model comparison. Twelve counterbalanced repetitions on the same runner: median reference 5.1889535 ms, event 0.010079 ms (~515x). This is a deliberately sparse bounded case, not general scaling evidence.
+
+## Recommendation
+Keep the independent tick oracle and prefer the boundary-event candidate for future separately admitted sparse queue computation. Dense/high-load generalization, physical validation, visitor integration and domain-specific assumptions remain out of scope. No operational throughput/savings claim, Aster Works linkage or production authority. This results-only commit does not change the tested source or fixtures.
