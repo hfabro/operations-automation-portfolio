@@ -104,13 +104,60 @@ async function inventory(){
  report.inventory.anchorReachable=[...reachable].sort();report.inventory.notAnchorReachable=files.filter(f=>!reachable.has(f));report.inventory.reachabilityLimit='Resolved same-origin anchors present in fresh scripted DOM; not proof of actual activation, conditional routes, terminal outcomes or absence of dead ends.';
  console.log('D30 inventory reconciliation',JSON.stringify({files:files.length,catalog:catFiles.length,bi:manifestFiles.length,anchorReachable:reachable.size,unreachable:report.inventory.notAnchorReachable,missing:report.inventory.missingFromCatalog}));
 }
+
+async function guidedComparison(){
+ const variant=task.slice(6),control=variant==='control';
+ for(const [width,height] of [[390,844],[1440,900]])for(const outcome of ['monitor','release']){
+  const {page,context}=await pageFor(width,height);
+  const row={kind:'guide',variant,width,height,outcome,trace:[]};report.rows.push(row);runtimeErrors(page,row);
+  try{
+   await loaded(page,base+'business-intelligence/aster-hall-service.html');
+   await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
+   const snap=()=>page.evaluate(()=>({status:document.querySelector('#hall-status').textContent,heading:document.querySelector('#hall-step-heading').textContent,actions:[...document.querySelectorAll('#hall-step-actions [data-action]')].map(e=>e.dataset.action),evidence:document.querySelector('#hall-step-evidence').innerText,progress:[...document.querySelectorAll('#hall-progress li')].map(e=>[e.textContent,e.dataset.state]),report:document.querySelector('#hall-outcome-report').textContent,url:location.href.slice(location.origin.length)}));
+   const cap=async label=>{await page.screenshot({path:path.join(out,variant+'-'+width+'-'+outcome+'-'+label+'.png'),animations:'disabled'});};
+   const coach=page.locator('#hall-decision-coach'),summary=coach.locator('summary');
+   assert.equal(await coach.count(),control?0:1);
+   row.initial=await snap();row.actionGeometry=await page.locator('[data-action="monitor"]').boundingBox();await cap('opening');
+   async function toggle(){
+    if(control)return;
+    const before=await snap();const open=await coach.evaluate(e=>e.open);
+    await summary.click();assert.equal(await coach.evaluate(e=>e.open),!open);assert.deepEqual(await snap(),before,'Disclosure must not change native state or location');
+    await summary.click();assert.equal(await coach.evaluate(e=>e.open),open);assert.deepEqual(await snap(),before);
+   }
+   await toggle();
+   async function decision(action, cancel=false){
+    const trigger=page.locator('[data-action="'+action+'"]'),before=await snap();
+    await trigger.click();await page.locator('#hall-preview').waitFor({state:'visible'});
+    assert.deepEqual(await snap(),before,'Preview must not commit');
+    if(cancel){await cap('preview');await page.locator('#hall-cancel').click();await page.locator('#hall-preview').waitFor({state:'hidden'});assert.deepEqual(await snap(),before);return;}
+    await page.locator('#hall-confirm').click();await page.locator('#hall-preview').waitFor({state:'hidden'});
+    const after=await snap();row.trace.push({action,...after});assert.notEqual(after.status,before.status);
+   }
+   await decision(outcome,true);
+   const actions=outcome==='monitor'?['monitor']:['release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','verify'];
+   for(const action of actions){await decision(action);if(action==='invoice'){await cap('exception');await toggle();}}
+   row.final=await snap();await cap('outcome');
+   assert.match(row.final.report,outcome==='monitor'?/Paid\$0\.00/:/Paid\$480\.00/);
+   assert.match(row.final.report,outcome==='monitor'?/Latest verifiedNo/:/Latest verifiedYes/);
+   await toggle();
+   assert.deepEqual(row.errors,[]);
+   console.log('D30_GUIDE '+JSON.stringify({variant,width,outcome,initial:row.initial,actionGeometry:row.actionGeometry,trace:row.trace,final:row.final}));
+  }catch(e){row.failure=compact(e.message);console.log('D30_GUIDE_ERROR '+JSON.stringify({variant,width,outcome,failure:row.failure}));}finally{await context.close();write();}
+ }
+}
+
 (async()=>{try{
  await ready();browser=await pw[engine].launch({headless:true});report.browserVersion=browser.version();report.platformFontLimit='Chromium CDP reports actual platform glyph fonts for sampled selectors only; other engines expose computed family and loaded FontFace status, not actual glyph-font identity. Linux runner is not Windows; supported Windows keyboard settings remain untested.';
  if(task==='accessibility'){
   for(const [w,h] of [[319,844],[320,844],[321,844],[375,844],[390,844],[390,650],[599,844],[600,844],[601,844],[719,844],[720,844],[721,844],[768,900],[1440,900]])await geometry(w,h,200);
   for(const [w,h] of [[320,844],[390,844],[720,844],[1440,900]])await geometry(w,h,100);
   for(const kind of ['fixture','home'])for(const script of [true,false])for(const direction of ['forward','reverse'])await keyboard(kind,script,direction);
- }else if(task==='inventory')await inventory();else throw Error('unknown task');
+ }else if(task==='diagnosis'){
+  for(const w of [320,720])await geometry(w,844,200);
+  for(const row of report.rows){console.log('D30_OFFENDERS '+JSON.stringify({width:row.width,docWidth:row.docWidth,fonts:row.platformFonts||row.fonts,root:row.rootFont,offenders:row.overflow?.filter(x=>x.right>row.width+1||x.texts?.length).slice(0,14).map(x=>({selector:x.selector,text:x.text,right:x.right,clientWidth:x.clientWidth,scrollWidth:x.scrollWidth,whiteSpace:x.whiteSpace,overflowWrap:x.overflowWrap,grid:x.grid,ancestors:x.ancestors.slice(0,4).map(a=>({selector:a.selector,right:a.right,clientWidth:a.clientWidth,scrollWidth:a.scrollWidth,grid:a.grid,minWidth:a.minWidth,overflowX:a.overflowX}))}))}));}
+  if(engine==='chromium')for(const script of [true,false])for(const direction of ['forward','reverse'])await keyboard('home',script,direction);
+  for(const row of report.rows.filter(x=>x.kind==='keyboard'))console.log('D30_KEYBOARD_DETAIL '+JSON.stringify({fixture:row.fixture,script:row.scriptEnabled,direction:row.direction,failure:row.failure,anchors:row.sequence.filter(x=>x.tag==='A').length,last:row.sequence.at(-1),touch:row.touch}));
+ }else if(task==='inventory')await inventory();else if(task.startsWith('guide-'))await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
