@@ -1,4 +1,4 @@
-name: UX-02 D24 baseline measurements
+name: UX-02 D24 matched study comparisons
 on:
   push:
     branches: [qa/ux02-d24]
@@ -15,12 +15,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: diagnostic, engine: chromium}
-          - {task: diagnostic, engine: webkit}
+          - {task: compare, variant: control, engine: chromium}
+          - {task: compare, variant: A, engine: chromium}
+          - {task: compare, variant: B, engine: chromium}
+          - {task: compare, variant: C, engine: chromium}
+          - {task: guide, variant: guide, engine: chromium}
+          - {task: compare, variant: control, engine: firefox}
+          - {task: compare, variant: A, engine: firefox}
+          - {task: compare, variant: B, engine: firefox}
+          - {task: compare, variant: C, engine: firefox}
+          - {task: guide, variant: guide, engine: firefox}
+          - {task: compare, variant: control, engine: webkit}
+          - {task: compare, variant: A, engine: webkit}
+          - {task: compare, variant: B, engine: webkit}
+          - {task: compare, variant: C, engine: webkit}
+          - {task: guide, variant: guide, engine: webkit}
     env:
       HOME: /root
       SOURCE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
       SOURCE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
+      STUDY_SHA: b74a85a5c047acb7d7bb1fd6161a7be64feb2644
+      STUDY_TREE: 9268389d41360f5f48171c18ec6d0f698601aaf7
+      VARIANT: ${{ matrix.variant }}
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner paths
@@ -38,6 +54,12 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.STUDY_SHA }}
+          path: study
+          fetch-depth: 0
+          persist-credentials: false
       - name: Exact baseline and QA boundary
         run: |
           set -eux
@@ -51,21 +73,61 @@ jobs:
           git -C qa diff --check "$SOURCE_SHA" HEAD
           test "$(git -C qa diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux02-d24.yml tools/guided-experience/ux02-d24.cjs)"
           git -C source merge-base --is-ancestor 7998e06d3ac5e7817c60055e8e5ec5eebbecf274 HEAD
+          test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
+          test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
+          test -z "$(git -C study status --porcelain)"
+          git -C study merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          git -C study diff --check "$SOURCE_SHA" HEAD
+          test "$(git -C study diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/ux02-study/METHODS.md tools/guided-experience/ux02-study/build.cjs)"
+          node --check study/tools/guided-experience/ux02-study/build.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux02-d24.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Baseline layout and routes
-        if: matrix.task != 'native'
+      - name: Build isolated variant and prove reverse delta
+        id: build
+        run: |
+          set -eux
+          mkdir -p "$UX_OUTPUT"
+          if [ "$VARIANT" != control ]; then
+            node study/tools/guided-experience/ux02-study/build.cjs "$GITHUB_WORKSPACE/source" "$VARIANT"
+            git -C source diff --check
+            git -C source diff --binary HEAD > "$RUNNER_TEMP/d24-variant.patch"
+            sha256sum "$RUNNER_TEMP/d24-variant.patch" | awk '{print $1}' > "$UX_OUTPUT/patch-sha256.txt"
+            export GIT_INDEX_FILE="$RUNNER_TEMP/d24-reverse-index"
+            git -C source read-tree "$SOURCE_SHA"
+            git -C source apply --cached "$RUNNER_TEMP/d24-variant.patch"
+            git -C source write-tree | tee "$UX_OUTPUT/candidate-tree.txt"
+            git -C source apply --cached --reverse "$RUNNER_TEMP/d24-variant.patch"
+            test "$(git -C source write-tree)" = "$SOURCE_TREE"
+            unset GIT_INDEX_FILE
+          else
+            printf '%s\n' "$SOURCE_TREE" > "$UX_OUTPUT/candidate-tree.txt"
+          fi
+          git -C source diff --name-only HEAD | tee "$UX_OUTPUT/changed-paths.txt"
+      - name: Matched measurements and renders
         run: node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
-      - name: Unchanged native CA-01 oracle and browser assertions
-        if: matrix.task == 'native'
+      - name: Existing homepage native and positioning regressions
+        if: always() && steps.build.outcome == 'success' && matrix.task == 'compare' && matrix.engine == 'chromium'
         working-directory: source
         run: |
-          set -eu
-          mkdir -p "$UX_OUTPUT"
-          node --test tools/aster-enterprise/e2.test.cjs > "$UX_OUTPUT/native-model.txt" 2>&1 || { tail -40 "$UX_OUTPUT/native-model.txt"; exit 1; }
-          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" G2_CAPTURE_DIR="$UX_OUTPUT" node tools/aster-enterprise/e2-browser.cjs > "$UX_OUTPUT/native-browser.txt" 2>&1 || { tail -40 "$UX_OUTPUT/native-browser.txt"; exit 1; }
-          tail -15 "$UX_OUTPUT/native-browser.txt"
+          set -u
+          status=0
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" VISUAL_OUTPUT="$RUNNER_TEMP/d24-existing-home" node tools/immersive-experience/home-browser.cjs > "$UX_OUTPUT/home-regression.txt" 2>&1 || status=1
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" node tools/positioning/verify.cjs > "$UX_OUTPUT/positioning.txt" 2>&1 || status=1
+          tail -25 "$UX_OUTPUT/home-regression.txt"
+          tail -25 "$UX_OUTPUT/positioning.txt"
+          exit "$status"
+      - name: Existing native CA-01 oracle and browser assertions
+        if: always() && steps.build.outcome == 'success' && matrix.task == 'guide'
+        working-directory: source
+        run: |
+          set -u
+          status=0
+          node --test tools/aster-enterprise/e2.test.cjs > "$UX_OUTPUT/native-model.txt" 2>&1 || status=1
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" G2_CAPTURE_DIR="$UX_OUTPUT" node tools/aster-enterprise/e2-browser.cjs > "$UX_OUTPUT/native-browser.txt" 2>&1 || status=1
+          tail -15 "$UX_OUTPUT/native-model.txt"
+          tail -25 "$UX_OUTPUT/native-browser.txt"
+          exit "$status"
       - name: Preserve compact evidence hashes
         if: always()
         run: |
@@ -77,7 +139,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: d24-baseline-${{ matrix.task }}-${{ matrix.engine }}
+          name: d24-${{ matrix.variant }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux02-d24/
           retention-days: 7
           if-no-files-found: error
