@@ -131,7 +131,7 @@ async function boundary(browser){
   // No screenshot or axe calls before activation; register navigation listener before keypress.
   await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),p.keyboard.press('Enter')]);await p.locator('main').waitFor({timeout:8000});item.navigation.push({kind:'keyboard',url:p.url(),pre});
   await p.waitForLoadState('load',{timeout:8000});await frames();await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');
-  await land();let f;for(let j=0;j<8;j++){f=await step('capture-reverse-'+j,'Shift+Tab');if(f.href==='smart-factory/')break;}assert.equal(f.href,'smart-factory/');await p.evaluate(()=>window.__d16Phase='screenshot');await p.screenshot({path:path.join(out,group+'-'+h+'-focus.png'),timeout:5000,animations:'allow'});await p.evaluate(()=>window.__d16Phase='runtime');
+  await land();let f;for(let j=0;j<8;j++){f=await step('capture-reverse-'+j,'Shift+Tab');if(f.href==='smart-factory/')break;}assert.equal(f.href,'smart-factory/');item.captureBefore=await point();await p.evaluate(()=>window.__d16Phase='screenshot');const capture=await p.screenshot({path:path.join(out,group+'-'+h+'-focus.png'),timeout:5000,animations:'allow'});await p.evaluate(()=>window.__d16Phase='runtime');item.captureAfter=await point();item.captureHash=sha(capture);record('CAPTURE_STATE',{variant,profile:group,height:h,before:item.captureBefore,after:item.captureAfter,hash:item.captureHash});
   await land();const a=links.last();await a.scrollIntoViewIfNeeded();await frames();await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),a.tap({timeout:5000})]);await p.locator('main').waitFor({timeout:8000});await p.waitForLoadState('load',{timeout:8000});await frames();item.navigation.push({kind:'touch',url:p.url()});await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   if(process.env.FOCUS_EXTRA==='yes'&&(n===390||n===768||n===1440)){
    await p.goto(base,{waitUntil:'load',timeout:10000});const nav=p.locator('header a[href="#contact"]');if(!await nav.isVisible())await p.locator('[data-nav-toggle]').click();await nav.click();await p.waitForURL('**/#contact',{timeout:8000});await frames();await contact.focus();
@@ -142,11 +142,41 @@ async function boundary(browser){
  })(),70000,'boundary '+group);}catch(e){item.failure=String(e);}finally{item.events=events;record('FOCUS_RESULT',item);await deadline(ctx.close(),5000,'boundary close');}
  if(item.failure||item.errors.length)throw Error(JSON.stringify({failure:item.failure,errors:item.errors}));
 }
-async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
+
+async function noscriptFocus(browser){
+ const [w,t]=group.split('-'),n=Number(w),h=Number(process.env.HEIGHT),ctx=await browser.newContext({viewport:{width:n,height:h},colorScheme:t,reducedMotion:'reduce',javaScriptEnabled:false,hasTouch:true,acceptDownloads:false}),p=await ctx.newPage();
+ const item={profile:group,height:h,states:[],navigation:[],errors:[]};
+ const links=p.locator('.home-method-links a'),contact=p.locator('a[data-contact-link=linkedin]');
+ const point=()=>p.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();let hit=0;for(let y=Math.max(0,Math.ceil(r.top));y<Math.min(innerHeight,r.bottom);y+=2){const a=document.elementFromPoint(r.left+r.width/2,y);if(a===e||e.contains(a))hit+=2;}return {href:e.getAttribute('href'),method:e.matches('.home-method-links a'),focusVisible:e.matches(':focus-visible'),rect:r.toJSON(),hit,scrollY,theme:document.documentElement.dataset.theme};});
+ try{
+  await p.goto(base+'#contact',{waitUntil:'load',timeout:10000});assert.equal(await links.count(),4);await contact.focus();assert.equal(await contact.evaluate(e=>e===document.activeElement),true);
+  const wanted=['smart-factory/','business-intelligence/historical-analysis.html','business-intelligence/data-and-methods.html','work/'];let seen=[];
+  for(let j=0;j<10&&seen.length<4;j++){await p.keyboard.press('Shift+Tab');const o=await point();item.states.push({name:'reverse-'+j,...o});if(o.method){seen.push(o.href);if(o.hit<24)item.errors.push(o);}}
+  assert.deepEqual(seen,wanted);await p.keyboard.press('Shift+Tab');seen=[];
+  for(let j=0;j<4;j++){await p.keyboard.press('Tab');const o=await point();item.states.push({name:'forward-'+j,...o});seen.push(o.href);if(o.hit<24)item.errors.push(o);}
+  assert.deepEqual(seen,wanted.slice().reverse());await Promise.all([p.waitForURL('**/smart-factory/',{waitUntil:'load',timeout:8000}),p.keyboard.press('Enter')]);item.navigation.push(p.url());await p.goBack({waitUntil:'load',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');
+  const a=links.last();await a.scrollIntoViewIfNeeded();await Promise.all([p.waitForURL('**/smart-factory/',{waitUntil:'load',timeout:8000}),a.tap({timeout:5000})]);item.navigation.push(p.url());await p.goBack({waitUntil:'load',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');
+  await p.screenshot({path:path.join(out,group+'-noscript.png'),timeout:5000});item.overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(item.overflow,false);
+ }catch(e){item.failure=String(e);}finally{record('NOSCRIPT_FOCUS',item);await deadline(ctx.close(),5000,'close no-script');}
+ if(item.failure)throw Error(item.failure);
+}
+async function libraryProbe(browser){
+ const [w,t]=group.split('-'),n=Number(w),h=Number(process.env.HEIGHT),result=[];
+ for(let j=0;j<3;j++){const ctx=await browser.newContext({viewport:{width:n,height:h},colorScheme:t,forcedColors:'active',reducedMotion:'reduce',hasTouch:true,acceptDownloads:false});const p=await ctx.newPage(),item={profile:group,repeat:j};try{
+ const url=base+'demos/#demo-library',expected=base+'demos/digital-kanban/';await p.goto(url,{waitUntil:'load',timeout:10000});const card=p.locator('.visitor-challenge').nth(2),a=card.locator('a');await a.focus();assert.equal(await a.evaluate(e=>e===document.activeElement),true);
+ await Promise.all([p.waitForURL(expected,{waitUntil:'load',timeout:8000}),p.keyboard.press('Enter')]);await p.goBack({waitUntil:'load',timeout:8000});assert.equal(p.url(),url);await p.goForward({waitUntil:'load',timeout:8000});assert.equal(p.url(),expected);await p.goBack({waitUntil:'load',timeout:8000});assert.equal(p.url(),url);
+ const probe=()=>card.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,target=document.elementFromPoint(x,y),link=e.querySelector('a');return {x,y,hit:target===link||link.contains(target),actual:target?.outerHTML.slice(0,200),rect:r.toJSON(),scrollY};});
+ await card.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));item.initial=await probe();await deadline(p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),5000,'frames');item.settled=await probe();
+ assert.ok(item.settled.hit,'center hit '+JSON.stringify(item.settled));await Promise.all([p.waitForURL(expected,{waitUntil:'load',timeout:8000}),p.touchscreen.tap(item.settled.x,item.settled.y)]);assert.equal(p.url(),expected);item.pass=true;
+ }catch(e){item.failure=String(e);}finally{result.push(item);record('LIBRARY_PROBE',item);await deadline(ctx.close(),5000,'close library');}}
+ assert.ok(result.every(v=>v.pass),JSON.stringify(result));
+}
+
+async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
  const fail=[];try{await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));}),8000,'server');
- const groups=task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
+ const groups=task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
  for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}
