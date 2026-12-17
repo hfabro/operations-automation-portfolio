@@ -1,4 +1,4 @@
-name: UX-01 D12 isolated management entry diagnosis
+name: UX-01 D12 focused interruption and native regression
 on:
   push:
     branches: [qa/ux01-d12]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -27,7 +27,7 @@ jobs:
       - name: Set runner-local paths
         run: |
           set -eu
-          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux01-d12" >> "$GITHUB_ENV"
+          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\nAXE_CORE_PATH=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux01-d12" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -68,13 +68,47 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d12.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
-      - name: Compare exact before and after management entry
+      - name: Management interruption, departure and no-script safeguards
         run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/before"
+      - name: Static, generator, model and route regression
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/validate-site.mjs tools/test-bi-management.cjs tools/test-bi-management-source-invoices.cjs tools/test-bi-evidence-review.cjs tools/test-bi-invoice-trail.cjs tools/test-bi-finance-resolution.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          node tools/build-bi-pages.mjs --check || status=1
+          node --test tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-memory.test.cjs || status=1
+          exit "$status"
+      - name: Canonical and lifecycle native regressions
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          exit "$status"
+      - name: Affected BI and native handoffs
+        if: always() && steps.preflight.outcome == 'success'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/test-bi-management-invoices.mjs tools/test-bi-management-source-invoices-browser.mjs tools/test-bi-invoice-trail-browser.mjs tools/test-bi-finance-resolution-browser.mjs tools/test-bi-report-handoff.mjs tools/test-bi-maintenance-work-source.mjs tools/guided-experience/cf03-d4a-modal-browser.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          node tools/test-bi-public.mjs --review-navigation-only || status=1
+          GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs || status=1
+          exit "$status"
       - name: Preserve baseline traces and captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d12-paired-${{ matrix.engine }}
+          name: ux01-d12-guards-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d12/
           retention-days: 7
           if-no-files-found: error

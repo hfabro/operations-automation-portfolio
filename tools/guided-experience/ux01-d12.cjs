@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const pw=require(process.env.PLAYWRIGHT_MODULE),engine=process.env.BROWSER_ENGINE,out=process.env.UX_OUTPUT,root=path.resolve(process.argv[2]);
 const port=process.env.TEST_PORT||'4696',base='http://127.0.0.1:'+port+'/operations-automation-portfolio/',guide='#management-review-guide',url=base+'business-intelligence/management-overview.html',entry=url+'?review=1'+guide;
 const report={engine,source:process.env.SOURCE_SHA,tree:process.env.SOURCE_TREE,qa:process.env.GITHUB_SHA,profiles:[],failures:[]};
-fs.mkdirSync(out,{recursive:true});const save=()=>fs.writeFileSync(path.join(out,'comparison.json'),JSON.stringify(report,null,2)+'\n');
+fs.mkdirSync(out,{recursive:true});const save=()=>fs.writeFileSync(path.join(out,'interruption.json'),JSON.stringify(report,null,2)+'\n');
 // Lightweight observation only: no layout reads, prototype wrappers or mutation observers.
 const traceInit=()=>{
  const entries=[];window.__d12Trace=entries;
@@ -28,7 +28,7 @@ async function inspect(p,b,source='example',strict=true){
 }
 async function activate(p,l,kind){if(kind==='keyboard'){await l.focus();await p.keyboard.press('Enter');}else if(kind==='touch')await l.tap();else await l.click();}
 async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion){
- const b=sources[variant].base,context=await browser.newContext({viewport:{width,height:width<600?844:900},colorScheme:theme,reducedMotion:motion,hasTouch:kind==='touch',deviceScaleFactor:1});
+ const b=sources[variant].base,context=await browser.newContext({viewport:{width,height:width<600?844:900},colorScheme:theme,reducedMotion:motion,hasTouch:kind==='touch',deviceScaleFactor:1,javaScriptEnabled:scenario!=='no-script'});
  const p=await context.newPage(),item={variant,width,theme,rep,scenario,kind,motion,errors:[],transfers:[],documents:[],failedRequests:[]};p.setDefaultTimeout(15000);
  p.on('pageerror',e=>item.errors.push(e.message));p.on('download',()=>item.transfers.push('download'));p.on('filechooser',()=>item.transfers.push('filechooser'));p.on('response',r=>{if(r.request().resourceType()==='document')item.documents.push(r.url());});p.on('requestfailed',r=>item.failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
  try{
@@ -49,6 +49,29 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
    if(scenario==='history'){await p.goBack();await routeReady(p,'showcase');await p.goForward();await routeReady(p,'management');const s=await settle(p);assert.ok(s.last.visible);assert.equal(s.last.focus.id,'management-review-guide');assert.equal(await p.evaluate(()=>history.length),n+1);item.forward=s.last;}
   }else if(scenario==='no-fragment'||scenario==='other-fragment'){
    const hash=scenario==='no-fragment'?'':'#finance-heading';await p.goto(guideURL(b)+hash);await routeReady(p,'management');assert.equal(p.url(),guideURL(b)+hash);assert.equal(await p.locator(guide).getAttribute('open'),null);item.negative=await snap(p);assert.notEqual(item.negative.focus.id,'management-review-guide');
+  }else if(['user-focus','user-scroll','departure'].includes(scenario)){
+   // Delay the actual view module, not the production controller or user action.
+   let release,held;const gate=new Promise(r=>{release=r;}),waiting=new Promise(r=>{held=r;});
+   await p.route('**/scripts/factory-views/management.js',async route=>{held();await gate;await route.continue();});
+   await p.goto(destination(b),{waitUntil:'domcontentloaded'});await waiting;
+   try{
+    if(scenario==='user-focus'){
+     await p.keyboard.press('Tab');
+     const focus=await p.evaluate(()=>({id:document.activeElement.id,tag:document.activeElement.tagName,href:document.activeElement.getAttribute('href')}));
+     assert.notEqual(focus.tag,'BODY');
+     release();await routeReady(p,'management');await settle(p);
+     assert.notEqual(await p.evaluate(()=>document.activeElement.id),'management-review-guide');item.interruption={focus,after:await snap(p)};
+    }else if(scenario==='user-scroll'){
+     await p.mouse.wheel(0,-600);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     release();await routeReady(p,'management');await settle(p);assert.notEqual(await p.evaluate(()=>document.activeElement.id),'management-review-guide');item.interruption=await snap(p);
+    }else{
+     await p.locator('.factory-session-notice a').first().click();await routeReady(p,'overview');
+     const prior=await p.evaluate(()=>({focus:document.activeElement.id,scroll:scrollY,length:history.length,url:location.href}));
+     release();await p.waitForTimeout(900);assert.equal(await p.locator(guide).count(),0);assert.deepEqual(await p.evaluate(()=>({focus:document.activeElement.id,scroll:scrollY,length:history.length,url:location.href})),prior);item.departure=prior;
+    }
+   }finally{release();}
+  }else if(scenario==='no-script'){
+   await p.goto(destination(b));assert.equal(await p.locator(guide).count(),1);assert.equal(await p.locator('.factory-session-notice').count(),0);assert.equal(await p.locator('h1').count(),1);item.noScript=true;
   }else if(scenario==='first-stop'){
    await p.goto(destination(b));Object.assign(item,await inspect(p,b));const n=await p.evaluate(()=>history.length);
    await p.locator('.management-review-stops a').first().click();await routeReady(p,'management');assert.equal(new URL(p.url()).hash,'#finance-heading');assert.equal(await p.evaluate(()=>history.length),n+1);assert.equal(await p.evaluate(()=>document.activeElement.id),'finance-heading');item.firstStop=true;
@@ -62,9 +85,7 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
 (async()=>{let browser;try{
  for(const s of Object.values(sources))for(let n=0;n<80;n++){try{if((await fetch(s.base)).ok)break;}catch{}if(n===79)throw Error('server not ready '+s.base);await new Promise(r=>setTimeout(r,100));}
  browser=await pw[engine].launch();report.browser=browser.version();
- for(const width of [390,1440])for(const theme of ['light','dark'])for(let rep=0;rep<3;rep++)for(const variant of rep%2===0?['before','after']:['after','before'])await testProfile(browser,variant,width,theme,rep,'home','pointer','reduce');
- for(const width of [320,375,720,768])for(const theme of ['light','dark'])await testProfile(browser,'after',width,theme,0,'home','keyboard','no-preference');
- for(const [scenario,kind,motion] of [['direct','pointer','no-preference'],['reload','pointer','reduce'],['bi-example','keyboard','reduce'],['bi-current','pointer','reduce'],['history','pointer','reduce'],['no-fragment','pointer','reduce'],['other-fragment','pointer','reduce'],['first-stop','pointer','reduce'],['home','touch','no-preference']])await testProfile(browser,'after',390,'light',1,scenario,kind,motion);
+ for(const scenario of ['user-focus','user-scroll','departure','no-script'])await testProfile(browser,'after',390,'light',0,scenario,'pointer','reduce');
  console.log('D12_COMPARISON '+JSON.stringify({engine,profiles:report.profiles.length,counts:Object.fromEntries(['before','after'].map(v=>[v,{visible:report.profiles.filter(x=>x.variant===v&&x.outcome==='visible').length,offscreen:report.profiles.filter(x=>x.variant===v&&x.outcome==='offscreen').length}])),failures:report.failures}));assert.deepEqual(report.failures,[]);
  }finally{await browser?.close();for(const server of servers)server.kill();save();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
