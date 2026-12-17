@@ -1,4 +1,4 @@
-name: D24 focused WebKit CSP attribution
+name: D24 ordinary WebKit screenshot validation
 on:
   push:
     branches: [qa/ux02-d24]
