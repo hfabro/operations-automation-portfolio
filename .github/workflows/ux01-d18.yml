@@ -1,0 +1,59 @@
+name: UX-01 D18 canonical generation relay
+on:
+  push:
+    branches: [qa/ux01-d18]
+permissions:
+  contents: read
+jobs:
+  generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      SOURCE_SHA: 38fe824a7176b30247bb458989e1fd8504c96f9f
+      SOURCE_TREE: 0cae9a6e1f87d9be1b6a279e7be43073d4b72ce2
+      BASE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact immutable source and QA scope
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git -C qa rev-parse "$BASE_SHA^{tree}")" = "da4f2b6e15805cc0a8cb539937ba5337662eb359"
+          test -z "$(git -C source status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C source merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d18.yml tools/guided-experience/ux01-d18.cjs)"
+          git -C source diff --check "$BASE_SHA" HEAD
+      - name: Generate using both canonical owners and verify exact output deltas
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ux01-d18"
+          node --check qa/tools/guided-experience/ux01-d18.cjs
+          node qa/tools/guided-experience/ux01-d18.cjs source > "$RUNNER_TEMP/ux01-d18/generation.txt" 2>&1 || { cat "$RUNNER_TEMP/ux01-d18/generation.txt"; exit 1; }
+          cat "$RUNNER_TEMP/ux01-d18/generation.txt"
+      - name: Preserve generation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ux01-d18-generation
+          path: ${{ runner.temp }}/ux01-d18/
+          retention-days: 7
+          if-no-files-found: warn
