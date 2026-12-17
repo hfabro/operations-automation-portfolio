@@ -72,7 +72,15 @@ async function observe(route,profile,capture=false){
  await page.getByRole('dialog').waitFor();
  await page.getByRole('button',{name:'Cancel',exact:true}).click();
  assert.deepEqual(await snapshot(),before);
- row.disclosureReadOnly=true;row.cspAfterInteraction=await page.evaluate(()=>window.__d24Csp||[]);
+ row.disclosureReadOnly=true;
+ if(process.env.VARIANT?.startsWith('G2')) {
+   await summary.click();assert.ok(await page.locator('#hall-condition-help').isVisible());
+   const button=page.locator('[data-action="monitor"]');await button.click();await page.getByRole('dialog').waitFor();await page.locator('#hall-confirm').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+   assert.equal(await page.locator('#hall-condition-help').isVisible(),false);
+   assert.ok(await page.locator('#hall-outcome').isVisible());
+   row.monitorHelpHidden=true;
+ }
+ row.cspAfterInteraction=await page.evaluate(()=>window.__d24Csp||[]);
  }
  }catch(e){row.failure=String(e.message).split('\n')[0].slice(0,300);}
  finally{await context.close();save();}
@@ -91,10 +99,11 @@ async function observe(route,profile,capture=false){
  for(const [width,height] of profiles)for(const theme of ['light','dark']){
  const profile={width,height,theme};if(task!=='guide')await observe('./',profile,true);if(task==='guide'&&(width===390&&height===844||width===1440)||!['compare','guide'].includes(task)&&(width===390&&height===844||width===1440))await observe('business-intelligence/aster-hall-service.html',profile,true);
  }
+ if(task==='compare'&&engine!=='chromium')await observe('./',{width:390,height:844,theme:'light',textScale:true},true);
  if(engine==='chromium'&&task!=='guide')for(const extra of [{js:false},{forcedColors:'active'},{mediaFailure:true},{textScale:true},{heavy:true}])await observe('./',{width:390,height:844,theme:'light',...extra},true);
  }
  assert.ok(report.rows.length>0);const failures=report.rows.filter(x=>x.failure||x.http!==200||x.errors.length);report.failures=failures.length;report.captureFailures=report.rows.filter(x=>x.captureFailure).length;report.overflow=report.rows.filter(x=>x.layout&&x.layout.scrollWidth>x.width).map(x=>({route:x.route,width:x.width,scrollWidth:x.layout.scrollWidth}));save();
  console.log(JSON.stringify({task,engine,observations:report.rows.length,failures:report.failures,captureFailures:report.captureFailures,overflow:report.overflow.length}));
- if(['diagnostic','compare','guide','csp-control','csp-guide'].includes(task))for(const x of report.rows){const l=x.layout;console.log('D24_OBSERVATION '+JSON.stringify({variant:report.variant,route:x.route,width:x.width,height:x.height,theme:x.theme,js:x.js!==false,forcedColors:x.forcedColors||'none',mediaFailure:!!x.mediaFailure,textScale:!!x.textScale,http:x.http,failure:x.failure,errors:x.errors,consoleCsp:x.consoleCsp,cspBefore:x.cspBefore,cspAfter:x.cspAfter,cspAfterInteraction:x.cspAfterInteraction,captureTrial:x.captureTrial,captureFailure:x.captureFailure,disclosureReadOnly:x.disclosureReadOnly,scrollWidth:l?.scrollWidth,overflowElements:l?.overflowElements,project:x.textScale?l?.project:undefined,externalOverflow:x.textScale?l?.externalOverflow:undefined,typography:x.width===390&&x.theme==='light'?l?.typography:undefined,fonts:x.width===390&&x.theme==='light'?l?.fonts:undefined,lab:l?.lab,actions:l?.actions,illustration:l?.illustration,evidence:l?.evidence,guide:l?.guide}));}
+ if(['diagnostic','compare','guide','csp-control','csp-guide'].includes(task))for(const x of report.rows){const l=x.layout;console.log('D24_OBSERVATION '+JSON.stringify({variant:report.variant,route:x.route,width:x.width,height:x.height,theme:x.theme,js:x.js!==false,forcedColors:x.forcedColors||'none',mediaFailure:!!x.mediaFailure,textScale:!!x.textScale,http:x.http,failure:x.failure,errors:x.errors,consoleCsp:x.consoleCsp,cspBefore:x.cspBefore,cspAfter:x.cspAfter,cspAfterInteraction:x.cspAfterInteraction,captureTrial:x.captureTrial,captureFailure:x.captureFailure,disclosureReadOnly:x.disclosureReadOnly,monitorHelpHidden:x.monitorHelpHidden,scrollWidth:l?.scrollWidth,overflowElements:l?.overflowElements,project:x.textScale?l?.project:undefined,externalOverflow:x.textScale?l?.externalOverflow:undefined,typography:x.width===390&&x.theme==='light'?l?.typography:undefined,fonts:x.width===390&&x.theme==='light'?l?.fonts:undefined,lab:l?.lab,actions:l?.actions,illustration:l?.illustration,evidence:l?.evidence,guide:l?.guide}));}
  assert.equal(failures.length,0,'runtime or interaction failures retained');assert.equal(report.captureFailures,0,'capture failures retained separately');
  }finally{if(browser)await browser.close();server.kill();save();const files=fs.readdirSync(out).filter(x=>x!=='SHA256SUMS').sort();fs.writeFileSync(path.join(out,'SHA256SUMS'),files.map(f=>createHash('sha256').update(fs.readFileSync(path.join(out,f))).digest('hex')+'  '+f).join('\n')+'\n');}})().catch(e=>{console.error(e.message);process.exitCode=1;});
