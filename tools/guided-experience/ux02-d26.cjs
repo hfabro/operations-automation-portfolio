@@ -61,7 +61,20 @@ async function checkProfile(width,height,theme,extra={}){
 async function traversal(width,height,name,href,kind){
  const page=await pageFor(width,height,{javaScriptEnabled:kind!=='no-script'});const row={width,height,name,kind};rows.push(row);
  try{
-  await topLoad(page);console.log('D26_STAGE '+kind+' loaded');const l=links(page,name);row.initial=await geom(l);
+  if(kind==='no-script'){
+   // Disabled page scripting in Firefox can leave promise-returning evaluation pending.
+   // Poll synchronous font status from the Node runner; never await a page promise.
+   await page.goto(base,{waitUntil:'load',timeout:15000});
+   console.log('D26_STAGE no-script navigation loaded');
+   let status;
+   for(let i=0;i<40;i++){status=await page.evaluate(()=>document.fonts.status);if(status==='loaded')break;await new Promise(r=>setTimeout(r,100));}
+   assert.equal(status,'loaded');
+   console.log('D26_STAGE no-script fonts loaded');
+   assert.equal(await page.evaluate(()=>scrollY),0);
+  }else await topLoad(page);
+  console.log('D26_STAGE '+kind+' loaded');const l=links(page,name);row.initial=await geom(l);
+  assert.equal(await l.getAttribute('href'),href);
+  assert.ok(row.initial.h>=44&&row.initial.bottom<=2*height+1);
   if(kind==='keyboard'){
    const sequence=[];
    for(let j=0;j<80;j++){await page.keyboard.press('Tab');const active=await page.evaluate(()=>({text:document.activeElement?.textContent?.trim().slice(0,100),href:document.activeElement?.getAttribute('href')}));sequence.push(active);if(active.text===name&&active.href===href)break;}

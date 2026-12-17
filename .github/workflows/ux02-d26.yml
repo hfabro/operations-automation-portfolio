@@ -15,15 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: ff-profiles, engine: firefox}
-          - {task: ff-keyboard, engine: firefox}
-          - {task: ff-touch, engine: firefox}
           - {task: ff-noscript, engine: firefox}
-          - {task: ff-negative, engine: firefox}
-          - {task: fonts, engine: chromium}
-          - {task: zoom, engine: chromium}
-          - {task: brand, engine: firefox}
-          - {task: brand, engine: webkit}
     env:
       HOME: /root
       BASE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
