@@ -1,4 +1,4 @@
-name: UX-01 D14 tablet width and height boundary evidence
+name: UX-01 D14 WebKit native reverse and forward tab isolation
 on:
   push:
     branches: [qa/ux01-d14]
@@ -15,12 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light}
-          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light}
-          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light}
-          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light}
-          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light}
-          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light}
           - {task: boundary, engine: webkit, width: 768, height: 579, theme: light}
           - {task: boundary, engine: webkit, width: 768, height: 580, theme: light}
           - {task: boundary, engine: webkit, width: 768, height: 650, theme: light}

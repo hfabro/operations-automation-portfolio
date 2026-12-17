@@ -71,21 +71,26 @@ async function tablet(browser){
 
 async function boundary(browser){
  const [w,t,m]=group.split('-'),n=Number(w),h=Number(process.env.HEIGHT),ctx=await browser.newContext({viewport:{width:n,height:h},colorScheme:t,forcedColors:m==='forced'?'active':'none',reducedMotion:'reduce',hasTouch:true,acceptDownloads:false}),p=await ctx.newPage(),events=await watch(p,false),variant=process.env.D14_VARIANT;
- const item={profile:group,variant,height:h,states:[],errors:[]},links=p.locator('.home-method-links a'),contact=p.locator('a[data-contact-link=linkedin]');
- const point=async a=>a.evaluate(e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);const samples=[];for(let y=Math.max(0,Math.ceil(r.top));y<Math.min(innerHeight,r.bottom);y+=2){const hit=document.elementFromPoint(r.left+r.width/2,y);if(hit===e||e.contains(hit))samples.push(y);}return {focus:document.activeElement===e,rect:r.toJSON(),hitHeight:samples.length*2,minHeight:cs.minHeight,href:e.getAttribute('href'),focusVisible:e.matches(':focus-visible')};});
- async function state(name,shot=false){const x=await p.evaluate(measure);item.states.push({name,...x});if(shot){await p.evaluate(()=>window.__d14Phase='screenshot');await p.screenshot({path:path.join(out,group+'-'+h+'-'+name+'.png'),timeout:5000,animations:'allow'});await p.evaluate(()=>window.__d14Phase='runtime');}record('BOUNDARY',{variant,profile:group,height:h,name,...x});}
+ const item={profile:group,variant,height:h,states:[],errors:[],navigation:[]},links=p.locator('.home-method-links a'),contact=p.locator('a[data-contact-link=linkedin]');
+ const point=async()=>p.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect(),c=getComputedStyle(e),header=document.querySelector('header').getBoundingClientRect();let hitHeight=0;for(let y=Math.max(0,Math.ceil(r.top));y<Math.min(innerHeight,r.bottom);y+=2){const top=document.elementFromPoint(r.left+r.width/2,y);if(top===e||e.contains(top))hitHeight+=2;}return {focus:e.outerHTML.slice(0,220),href:e.getAttribute('href'),method:e.matches('.home-method-links a'),rect:r.toJSON(),header:header.toJSON(),hitHeight,scrollY,focusVisible:e.matches(':focus-visible'),documentFocus:document.hasFocus(),minHeight:c.minHeight};});
+ const frames=()=>deadline(p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),5000,'two frames');
+ async function step(name,key){if(key)await p.keyboard.press(key);const immediate=await point();await frames();const settled=await point();item.states.push({name,immediate,settled});record('FOCUS',{variant,profile:group,height:h,name,immediate,settled});if(settled.method&&settled.hitHeight<24)item.errors.push({name,immediate,settled});return settled;}
+ async function land(){await p.goto(base+'#contact',{waitUntil:'load',timeout:10000});await deadline(p.evaluate(()=>document.fonts.ready),5000,'fonts');await frames();await contact.focus();await frames();assert.equal(await contact.evaluate(e=>document.activeElement===e),true);}
  try{await deadline((async()=>{
-  await p.goto(base+'#contact',{waitUntil:'load',timeout:10000});await deadline(p.evaluate(()=>document.fonts.ready),5000,'fonts');await state('direct-contact',true);
-  await contact.focus();await contact.hover({timeout:5000});await state('contact-focus-hover');
-  assert.equal(await links.count(),4);
-  // Use real sequential keyboard navigation, not artificial repositioning to conceal focus occlusion.
-  await links.first().focus();for(let j=0;j<4;j++){if(j)await p.keyboard.press('Tab');const a=links.nth(j),g=await point(a);item.states.push({name:'neighbor-keyboard-'+j,...g});record('NEIGHBOR',{variant,profile:group,height:h,index:j,...g});assert.equal(g.focus,true);if(variant==='after'&&g.hitHeight<24)item.errors.push({index:j,reason:'focused link hit height below 24px',g});}
-  await state('last-keyboard',true);await p.keyboard.press('Enter');await p.waitForURL('**/smart-factory/',{timeout:8000,waitUntil:'domcontentloaded'});await p.goBack({timeout:8000,waitUntil:'domcontentloaded'});assert.equal(new URL(p.url()).hash,'#contact');await state('back',true);
-  assert.ok(item.states.filter(x=>x.overflow!==undefined).every(x=>!x.overflow),'horizontal overflow');
- })(),50000,'boundary '+group);}catch(e){item.failure=String(e);}finally{item.events=events;record('BOUNDARY_RESULT',item);await deadline(ctx.close(),5000,'boundary close');}
+  await land();assert.equal(await links.count(),4);
+  const expected=['smart-factory/','business-intelligence/historical-analysis.html','business-intelligence/data-and-methods.html','work/'];
+  let seen=[];for(let j=0;j<8&&seen.length<4;j++){const f=await step('reverse-'+j,'Shift+Tab');if(f.method)seen.push(f.href);}
+  assert.deepEqual(seen,expected,'native reverse Tab order from contact');
+  seen=[];for(let j=0;j<3;j++){const f=await step('forward-'+j,'Tab');seen.push(f.href);}assert.deepEqual(seen,expected.slice(0,3).reverse(),'native forward Tab order');
+  const pre=await point();assert.equal(pre.href,'smart-factory/');assert.ok(pre.documentFocus);
+  // No screenshot or axe calls before activation; register navigation listener before keypress.
+  await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),p.keyboard.press('Enter')]);await p.locator('main').waitFor({timeout:8000});item.navigation.push({kind:'keyboard',url:p.url(),pre});
+  await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');
+  await land();let f;for(let j=0;j<8;j++){f=await step('capture-reverse-'+j,'Shift+Tab');if(f.href==='smart-factory/')break;}assert.equal(f.href,'smart-factory/');await p.evaluate(()=>window.__d14Phase='screenshot');await p.screenshot({path:path.join(out,group+'-'+h+'-focus.png'),timeout:5000,animations:'allow'});await p.evaluate(()=>window.__d14Phase='runtime');
+  await land();const a=links.last();await a.scrollIntoViewIfNeeded();await frames();await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),a.tap({timeout:5000})]);item.navigation.push({kind:'touch',url:p.url()});await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ })(),60000,'boundary '+group);}catch(e){item.failure=String(e);}finally{item.events=events;record('FOCUS_RESULT',item);await deadline(ctx.close(),5000,'boundary close');}
  if(item.failure||item.errors.length)throw Error(JSON.stringify({failure:item.failure,errors:item.errors}));
 }
-
 async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
