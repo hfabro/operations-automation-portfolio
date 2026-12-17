@@ -374,14 +374,14 @@
  .home-page .home-canvas .home-decision-actions .home-factory-entry{border-color:LinkText}
  .home-page .home-canvas .home-position .home-decision-entry,
  [data-theme=dark] .home-page .home-canvas .home-position .home-decision-entry{
-  forced-color-adjust:none;background:ButtonFace;color:ButtonText;border-color:ButtonText
+  forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:CanvasText
  }
  .home-page .home-canvas .home-position .home-decision-entry:is(:focus-visible,:hover){outline:3px solid Highlight;outline-offset:2px}
  .home-page .home-canvas .bright-exhibit>label{forced-color-adjust:none;background:Canvas;color:CanvasText;border:1px solid CanvasText;text-decoration:none}
  .home-page .home-canvas #home-assets:checked~label[for=home-assets],
  .home-page .home-canvas #home-workflows:checked~label[for=home-workflows],
  .home-page .home-canvas #home-evidence:checked~label[for=home-evidence]{background:Canvas;color:CanvasText;border:3px double CanvasText;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
- .home-page .home-canvas #home-assets:focus-visible~label[for=home-assets],
- .home-page .home-canvas #home-workflows:focus-visible~label[for=home-workflows],
- .home-page .home-canvas #home-evidence:focus-visible~label[for=home-evidence]{outline:3px solid Highlight;outline-offset:2px}
+ .home-page .home-canvas #home-assets:focus~label[for=home-assets],
+ .home-page .home-canvas #home-workflows:focus~label[for=home-workflows],
+ .home-page .home-canvas #home-evidence:focus~label[for=home-evidence]{outline:3px solid Highlight;outline-offset:2px}
 }
