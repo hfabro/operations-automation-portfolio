@@ -38,7 +38,7 @@ function cancelGuideLanding(){guideLanding?.abort();guideLanding=null;}
 function beginGuideLanding(target,mode,focusAtStart){
  if(!managementGuide(target))return null;
  const controller=new AbortController(),{signal}=controller;guideLanding=controller;
- const original=mode==='initial'?root.querySelector('#management-review-guide'):null;
+ const original=mode==='initial'||mode==='history'&&active?.target.route==='management'?root.querySelector('#management-review-guide'):null;
  let nativeFocus=0;
  const interrupt=event=>{if(event.isTrusted)controller.abort();};
  for(const name of ['pointerdown','keydown','wheel','touchstart'])doc.addEventListener(name,interrupt,{capture:true,passive:true,signal});
@@ -188,7 +188,13 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion,land
     if(!current())return;
     lease?.assertActive();
     // Resolve the actual mounted node, not the discarded native fragment target.
-    if(landing.allowed()&&root.querySelector('#management-review-guide'))focus(target);
+    const guide=root.querySelector('#management-review-guide');
+    if(landing.allowed()&&guide){
+     // Make the existing semantic controls explicit sequential focus targets.
+     // Do not intercept Tab, synthesize activation or change their destinations.
+     for(const control of guide.querySelectorAll('summary,.management-review-stops a[href]'))control.tabIndex=0;
+     focus(target);
+    }
     complete();
    });
   }
