@@ -1,4 +1,4 @@
-name: UX-01 D19 integrated exact candidate and cache proof
+name: UX-01 D19 history branch and late focus diagnostic
 on:
   push:
     branches: [qa/ux01-d19]
@@ -16,64 +16,8 @@ jobs:
       matrix:
         include:
           - {task: d17-cache, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-scope, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: positioning, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: canonical, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: lifecycle, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: transfer, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: review, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: journeys, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: brand, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-a, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-b, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-c, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: enterprise, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: compat-bi, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: compat-enterprise, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: discovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: discovery, engine: chromium, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
           - {task: d17-cache, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-scope, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: positioning, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: canonical, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: lifecycle, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: transfer, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: review, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: journeys, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: brand, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-a, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-b, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-c, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: enterprise, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: compat-bi, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: compat-enterprise, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: discovery, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: discovery, engine: firefox, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
           - {task: d17-cache, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-scope, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: positioning, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: canonical, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: lifecycle, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: transfer, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: journeys, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: brand, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-a, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-b, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: fixtures-c, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: enterprise, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: compat-bi, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: compat-enterprise, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: discovery, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: discovery, engine: webkit, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: static, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: recovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: consumers, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: modal-showcase, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: consumers, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: modal-showcase, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: consumers, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: modal-showcase, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274

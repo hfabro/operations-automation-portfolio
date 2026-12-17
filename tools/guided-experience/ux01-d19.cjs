@@ -275,6 +275,7 @@ async function d17cache(browser){
  const mk=()=>browser.newContext(config);
  async function visit(ctx,primed,label,entry,{reload=false,existing=null,behavior=true}={}){
   const p=existing||await ctx.newPage(),row={phase,label,entry,errors:[],transfers:[],csp:[],trace:[],verdicts:[]},responses=[],start=requests.length;
+  if(!existing)await p.addInitScript(()=>{window.__d19Csp=[];document.addEventListener('securitypolicyviolation',e=>window.__d19Csp.push({directive:e.violatedDirective,blocked:e.blockedURI}));});
   const err=e=>row.errors.push(e.message),transfer=()=>row.transfers.push('transfer'),listener=r=>{if(identify(r.url()))responses.push((async()=>{let body=null,error=null;try{body=await r.body()}catch(e){error=String(e)}const hdr=await r.allHeaders();return {url:r.url(),status:r.status(),sha:body?sha(body):null,size:body?.length??null,etag:hdr.etag??null,error};})());};
   p.on('pageerror',err);p.on('download',transfer);p.on('filechooser',transfer);p.on('response',listener);
   try{
@@ -288,9 +289,16 @@ async function d17cache(browser){
     assert.equal(dom.summary,true);assert.equal(dom.tabindex,null);assert.equal(dom.open,!reload&&entry.includes('review=1'));assert.ok(dom.clear.top>=dom.clear.header-1&&dom.clear.bottom<=dom.clear.viewport+1,JSON.stringify(dom.clear));
     if(!dom.open){assert.equal((await step('Tab')).metric,true);assert.equal((await step('Shift+Tab')).summary,true);assert.equal((await step('Enter')).open,true);}
     assert.equal((await step('Tab')).first,true);assert.equal((await step('Shift+Tab')).summary,true);assert.equal((await step('Tab')).first,true);
-    await p.keyboard.press('Enter');await p.waitForURL(u=>u.hash==='#finance-heading',{timeout:10000});await ready(p);assert.equal((await snap(p)).focusId,'finance-heading');await p.goBack({waitUntil:'load',timeout:10000});await ready(p);const back=await snap(p);row.back=back;assert.equal(back.href,project+bare);assert.equal(back.summary,true);assert.equal(back.tabindex,null);assert.equal(back.length,dom.length+1);
+    await p.keyboard.press('Enter');await p.waitForURL(u=>u.hash==='#finance-heading',{timeout:10000});await ready(p);assert.equal((await snap(p)).focusId,'finance-heading');await p.goBack({waitUntil:'load',timeout:10000});await ready(p);const back=await snap(p);row.back=back;assert.equal(back.href,project+bare);assert.equal(back.summary,true);assert.equal(back.tabindex,null);// Reload after Back retains one forward entry; the next push truncates and replaces it.
+    const expectedLength=reload?dom.length:dom.length+1;
+    assert.equal(back.length,expectedLength);
+    row.backLate=[];for(const ms of [80,170,250]){await delay(ms);row.backLate.push(await snap(p));}
+    row.backVisible=row.backLate.at(-1).clear.top>=row.backLate.at(-1).clear.header-1&&row.backLate.at(-1).clear.bottom<=row.backLate.at(-1).clear.viewport+1;
+    // Prove the exact forward entry rather than rely on length alone.
+    await p.goForward({waitUntil:'load',timeout:10000});await ready(p);row.forward=await snap(p);assert.equal(new URL(row.forward.href).hash,'#finance-heading');assert.equal(row.forward.length,expectedLength);
+    await p.goBack({waitUntil:'load',timeout:10000});await ready(p);row.secondBack=await snap(p);assert.equal(row.secondBack.href,project+bare);assert.equal(row.secondBack.summary,true);assert.equal(row.secondBack.length,expectedLength);
    }
-   assert.deepEqual(row.errors,[]);assert.deepEqual(row.transfers,[]);
+   row.csp=await p.evaluate(()=>window.__d19Csp||[]);assert.deepEqual(row.csp,[]);assert.deepEqual(row.errors,[]);assert.deepEqual(row.transfers,[]);
   }catch(e){row.failure=String(e);errors.push({phase,label,entry,msg:String(e)});}
   finally{record('D19_CACHE_VISIT',row);p.off('pageerror',err);p.off('download',transfer);p.off('filechooser',transfer);p.off('response',listener);}
   return p;
