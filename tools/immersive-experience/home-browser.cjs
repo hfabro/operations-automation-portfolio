@@ -57,7 +57,21 @@ async function run(){
     assert.equal(initial.theme,theme);assert.ok(initial.scrollWidth<=width+1,'opening overflow');
     const aster=page.locator('a.home-aster');assert.equal(await aster.getAttribute('href'),'work/industrial-facility/#workbench');
     assert.equal(await aster.locator('img').getAttribute('src'),'assets/showcase/aster-hall-r2.jpg');
-    const openingEntries=[['business challenge',page.locator('.home-position').getByRole('link',{name:'Try a business challenge'})],['business performance',page.locator('.home-position').getByRole('link',{name:'Review business performance'})],['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')]];
+    const decisions=page.getByRole('navigation',{name:'More decisions and evidence',exact:true});
+    assert.equal(await decisions.count(),1);
+    assert.equal(await decisions.getByRole('link').count(),2);
+    const moved=[['business challenge','Try a business challenge','demos/#demo-library'],['business performance','Review business performance','business-intelligence/management-overview.html?review=1#management-review-guide']];
+    item.movedEntries=[];
+    for(const [name,label,href] of moved){
+     const link=decisions.getByRole('link',{name:label,exact:true});
+     assert.equal(await page.getByRole('link',{name:label,exact:true}).count(),1);
+     assert.equal(await link.getAttribute('href'),href);
+     assert.ok(await link.isVisible());
+     const box=await link.boundingBox();assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1);
+     item.movedEntries.push({name,box});
+     if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*height,'secondary entry exceeds one additional viewport: '+name);
+    }
+    const openingEntries=[...(width>600?moved.map(([name,label])=>[name,decisions.getByRole('link',{name:label,exact:true})]):[]),['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')],...(width<=600?[['service decision',page.locator('.home-position').getByRole('link',{name:'Try the service decision',exact:true})],['direct factory',page.locator('.home-position').getByRole('link',{name:'Explore the factory',exact:true})]]:[])];
     item.openingEntries=[];
     for(const [name,locator] of openingEntries){
      const box=await locator.boundingBox();
