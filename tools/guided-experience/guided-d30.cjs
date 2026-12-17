@@ -1,0 +1,117 @@
+'use strict';
+// D30 baseline measurements. Reproducing a defect is not a passing product result.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawn,execFileSync}=require('node:child_process'),{randomInt}=require('node:crypto'),{pathToFileURL}=require('node:url');
+const root=path.resolve(process.argv[2]),task=process.argv[3],out=process.env.D30_OUTPUT,engine=process.env.BROWSER_ENGINE;
+const pw=require(process.env.PLAYWRIGHT_MODULE),port=randomInt(7400,7900),mount='/operations-automation-portfolio/',base='http://127.0.0.1:'+port+mount;
+const report={task,engine,platform:os.platform(),release:os.release(),source:process.env.BASE_SHA,scope:'Baseline diagnostic observations, not human, Windows, device or accessibility acceptance',rows:[]};
+fs.mkdirSync(out,{recursive:true});
+const server=spawn(process.execPath,['tools/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount.slice(0,-1)},stdio:'ignore'});
+let browser;
+const compact=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,200);
+const write=()=>fs.writeFileSync(path.join(out,'observations.json'),JSON.stringify(report,null,2)+'\n');
+async function ready(){for(let i=0;i<80;i++){try{if((await fetch(base)).ok)return;}catch{}await new Promise(r=>setTimeout(r,125));}throw Error('preview unavailable');}
+async function pageFor(width,height,extra={}){
+ const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',...extra});
+ const page=await context.newPage();page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(15000);
+ return {page,context};
+}
+async function loaded(page,url=base){
+ const response=await page.goto(url,{waitUntil:'load'});
+ for(let i=0;i<40;i++){if(await page.evaluate(()=>document.fonts.status)==='loaded')break;await new Promise(r=>setTimeout(r,100));}
+ return response;
+}
+function runtimeErrors(page,row){
+ row.errors=[];page.on('pageerror',e=>row.errors.push(compact(e.message)));
+ page.on('console',m=>{if(m.type()==='error'&&/content security policy|violates the following/i.test(m.text()))row.errors.push('CSP '+compact(m.text()));});
+}
+async function geometry(width,height,scale){
+ const {page,context}=await pageFor(width,height);
+ const row={kind:'geometry',width,height,scale};report.rows.push(row);runtimeErrors(page,row);
+ try{
+  await loaded(page);
+  if(scale!==100)await page.evaluate(s=>document.documentElement.style.fontSize=s+'%',scale);
+  for(let i=0;i<40;i++){if(await page.evaluate(()=>document.fonts.status)==='loaded')break;await new Promise(r=>setTimeout(r,100));}
+  Object.assign(row,await page.evaluate(()=>{
+   const width=document.documentElement.clientWidth;
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:+r.x.toFixed(2),y:+(r.y+scrollY).toFixed(2),w:+r.width.toFixed(2),h:+r.height.toFixed(2),right:+r.right.toFixed(2)};};
+   const label=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).slice(0,4).join('.'):'');
+   const info=e=>{const s=getComputedStyle(e);return {selector:label(e),...rect(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,display:s.display,minWidth:s.minWidth,maxWidth:s.maxWidth,whiteSpace:s.whiteSpace,overflowX:s.overflowX,overflowWrap:s.overflowWrap,wordBreak:s.wordBreak,grid:s.gridTemplateColumns,font:s.fontFamily,fontSize:s.fontSize,weight:s.fontWeight};};
+   const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
+   const bad=[];
+   for(const e of document.querySelectorAll('body *')){
+    if(!visible(e)||e.closest('[aria-hidden=true]')&&e.tagName==='path')continue;
+    const r=e.getBoundingClientRect(),s=getComputedStyle(e),texts=[];
+    for(const n of e.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;const range=document.createRange();range.selectNodeContents(n);for(const box of range.getClientRects()){if(box.right>width+1||box.left<-1||box.right>r.right+1&&s.overflowX!=='visible')texts.push({text:n.textContent.trim().slice(0,140),left:box.left,right:box.right});}}
+    if(r.right>width+1||r.left<-1||e.scrollWidth>e.clientWidth+1||texts.length){
+     const ancestors=[];for(let a=e.parentElement;a&&ancestors.length<8;a=a.parentElement)ancestors.push(info(a));
+     bad.push({...info(e),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,140),texts,ancestors});
+    }
+   }
+   bad.sort((a,b)=>Math.max(b.right-width,b.scrollWidth-b.clientWidth,-b.x)-Math.max(a.right-width,a.scrollWidth-a.clientWidth,-a.x));
+   const targets=[...document.querySelectorAll('h1,h2,h3,.home-machine-proof time,.home-machine-proof,.home-position,.home-decision-links,.home-factory-entry,.home-decision-entry')].filter(visible).slice(0,80).map(e=>({...info(e),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,140)}));
+   return {docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,clientWidth:width,rootFont:getComputedStyle(document.documentElement).fontSize,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status,weight:f.weight})),overflowCount:bad.length,overflow:bad.slice(0,45),targets};
+  }));
+  if(engine==='chromium'&&(width===320||width===720)&&scale===200){
+   const cdp=await context.newCDPSession(page);
+   try{await cdp.send('DOM.enable');await cdp.send('CSS.enable');const {root:doc}=await cdp.send('DOM.getDocument');
+    row.platformFonts=[];for(const selector of ['h1','h2','.home-machine-proof','.home-position','.home-decision-links','.home-machine-proof time']){const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.nodeId,selector});if(nodeId){const fonts=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});row.platformFonts.push({selector,fonts:fonts.fonts});}}
+   }catch(e){row.platformFontLimit=compact(e.message);}finally{await cdp.detach();}
+  }
+  console.log('D30 geometry',engine,width,height,scale,'document',row.docWidth,'overflow',row.overflowCount);
+ }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+}
+async function keyboard(kind,scriptEnabled,direction){
+ const {page,context}=await pageFor(390,844,{javaScriptEnabled:scriptEnabled,hasTouch:true});
+ const row={kind:'keyboard',fixture:kind,scriptEnabled,direction,sequence:[]};report.rows.push(row);runtimeErrors(page,row);
+ try{
+  if(kind==='fixture')await page.setContent('<!doctype html><html lang="en"><meta charset="utf-8"><title>Native keyboard fixture</title><main><a href="#target">Anchor one</a><button type="button">Button one</button><a href="#target">Anchor two</a><button type="button">Button two</button><p id="target">Target</p></main></html>');
+  else await loaded(page);
+  const active=()=>page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return {tag:e.tagName,id:e.id,text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,120),href:e.getAttribute('href'),visible:r.width>0&&r.height>0,inView:r.top>=0&&r.bottom<=innerHeight,covered:!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
+  for(let k=0;k<(kind==='fixture'?10:45);k++){await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');row.sequence.push(await active());}
+  const first=page.getByRole('link',{name:kind==='fixture'?'Anchor one':'Review business performance',exact:true});
+  if(await first.count()===1){await first.tap({timeout:8000});row.touch={url:page.url(),active:await active()};}
+  console.log('D30 keyboard',engine,kind,scriptEnabled,direction,'anchors',row.sequence.filter(x=>x.tag==='A').length);
+ }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+}
+async function inventory(){
+ const {catalog}=await import(pathToFileURL(path.join(root,'tools/aster-enterprise/catalog.mjs')).href);
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'tools/bi-public-manifest.json'),'utf8'));
+ const files=execFileSync('git',['ls-files'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(s=>s.endsWith('.html')&&!s.startsWith('tools/'));
+ const fileFor=u=>u===''?'index.html':u.endsWith('/')?u+'index.html':u;
+ const fileToRoute=f=>f==='index.html'?'':f.endsWith('/index.html')?f.slice(0,-'index.html'.length):f;
+ const catFiles=catalog.routes.map(x=>fileFor(x.url));
+ const manifestFiles=manifest.pages.map(x=>'business-intelligence/'+x.output);
+ report.inventory={files,catalogRoutes:catalog.routes,manifestPages:manifest.pages,missingFromCatalog:files.filter(f=>!catFiles.includes(f)),missingFromFiles:catFiles.filter(f=>!files.includes(f)),duplicateCatalogFiles:catFiles.filter((x,i)=>catFiles.indexOf(x)!==i),unmappedBI:manifestFiles.filter(f=>!catFiles.includes(f)),families:catalog.families.map(f=>({id:f.id,name:f.name,scope:f.scope,authority:f.authority,controls:f.controls,measures:f.measures}))};
+ const graph={};
+ for(const f of files){
+  const {page,context}=await pageFor(390,844);
+  const row={file:f,route:fileToRoute(f),family:catalog.routes.find(x=>fileFor(x.url)===f)?.family||null};report.rows.push(row);runtimeErrors(page,row);
+  try{
+   const response=await loaded(page,base+row.route);row.status=response?.status();
+   Object.assign(row,await page.evaluate(()=>{
+    const norm=s=>String(s||'').trim().replace(/\s+/g,' ').slice(0,220);
+    const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
+    const m=document.querySelector('main')||document.body;
+    const label=e=>norm(e.getAttribute('aria-label')||e.innerText||e.value||e.getAttribute('title'));
+    return {title:document.title,heading:[...m.querySelectorAll('h1,h2')].filter(vis).slice(0,12).map(label),opening:[...m.querySelectorAll('p,button,a,summary,h1,h2,legend')].filter(e=>vis(e)&&e.getBoundingClientRect().top<innerHeight).slice(0,35).map(e=>({tag:e.tagName,text:label(e),href:e.getAttribute('href')})),actions:[...m.querySelectorAll('button,a[href],summary,input,select')].filter(vis).slice(0,40).map(e=>({tag:e.tagName,text:label(e),href:e.getAttribute('href'),disabled:e.disabled||e.getAttribute('aria-disabled')==='true'})),links:[...document.querySelectorAll('a[href]')].map(e=>({label:label(e),href:e.href})).filter(x=>x.href.startsWith(location.origin+'/operations-automation-portfolio/')),documentWidth:document.documentElement.scrollWidth};
+   }));
+   graph[f]=row.links.map(x=>{const u=new URL(x.href);return fileFor(decodeURIComponent(u.pathname.slice(mount.length)));}).filter(x=>files.includes(x));
+   console.log('D30 inventory',f,row.status,'family',row.family,'links',graph[f].length);
+  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+ }
+ const reachable=new Set(['index.html']),queue=['index.html'];while(queue.length){for(const f of graph[queue.shift()]||[]){if(!reachable.has(f)){reachable.add(f);queue.push(f);}}}
+ report.inventory.anchorReachable=[...reachable].sort();report.inventory.notAnchorReachable=files.filter(f=>!reachable.has(f));report.inventory.reachabilityLimit='Resolved same-origin anchors present in fresh scripted DOM; not proof of actual activation, conditional routes, terminal outcomes or absence of dead ends.';
+ console.log('D30 inventory reconciliation',JSON.stringify({files:files.length,catalog:catFiles.length,bi:manifestFiles.length,anchorReachable:reachable.size,unreachable:report.inventory.notAnchorReachable,missing:report.inventory.missingFromCatalog}));
+}
+(async()=>{try{
+ await ready();browser=await pw[engine].launch({headless:true});report.browserVersion=browser.version();report.platformFontLimit='Chromium CDP reports actual platform glyph fonts for sampled selectors only; other engines expose computed family and loaded FontFace status, not actual glyph-font identity. Linux runner is not Windows; supported Windows keyboard settings remain untested.';
+ if(task==='accessibility'){
+  for(const [w,h] of [[319,844],[320,844],[321,844],[375,844],[390,844],[390,650],[599,844],[600,844],[601,844],[719,844],[720,844],[721,844],[768,900],[1440,900]])await geometry(w,h,200);
+  for(const [w,h] of [[320,844],[390,844],[720,844],[1440,900]])await geometry(w,h,100);
+  for(const kind of ['fixture','home'])for(const script of [true,false])for(const direction of ['forward','reverse'])await keyboard(kind,script,direction);
+ }else if(task==='inventory')await inventory();else throw Error('unknown task');
+ report.collectionFailures=report.rows.filter(x=>x.failure).length;
+ assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
+ }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
+})();

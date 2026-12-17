@@ -1,0 +1,75 @@
+name: D30 isolated guided decisions baseline
+on:
+  push:
+    branches: [qa/guided-d30]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: accessibility, engine: chromium}
+          - {task: accessibility, engine: firefox}
+          - {task: accessibility, engine: webkit}
+          - {task: inventory, engine: chromium}
+    env:
+      HOME: /root
+      BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
+      BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Set bounded runner paths
+        run: |
+          printf 'PLAYWRIGHT_MODULE=%s\nD30_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/d30" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable source and QA ownership
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C source rev-parse HEAD)" = "$BASE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C qa diff --check "$BASE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/guided-d30.yml tools/guided-experience/guided-d30.cjs)"
+          for d in qa source; do test -z "$(git -C "$d" status --porcelain)"; done
+          node --check qa/tools/guided-experience/guided-d30.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Collect baseline observations without changing product
+        run: node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+      - name: Confirm source unchanged
+        if: always()
+        run: test -z "$(git -C source status --porcelain)"
+      - name: Evidence manifest
+        if: always()
+        run: |
+          mkdir -p "$D30_OUTPUT"
+          cd "$D30_OUTPUT"
+          printf 'source=%s\ntree=%s\nqa=%s\ntask=%s\nengine=%s\n' "$BASE_SHA" "$BASE_TREE" "$GITHUB_SHA" "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: d30-baseline-${{ matrix.task }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/d30/
+          retention-days: 7
+          if-no-files-found: error
