@@ -58,6 +58,7 @@ async function stable(p,selector){
   }
   i.arrowTraversal=i.keyboardTrace.filter(x=>x.key==='ArrowRight').map(x=>x.selected);
   i.keyboardNative=i.tabEntry&&i.arrowTraversal.join(',')==='home-workflows,home-evidence';
+  assert.ok(i.keyboardNative,'native Tab and forward arrow traversal required');
   console.log('D11_KEYBOARD '+JSON.stringify({v,width,theme,tabEntry:i.tabEntry,keyboardNative:i.keyboardNative,trace:i.keyboardTrace}));
  },{forcedColors:'active'});
  // Compare exact paired normal/forced rule-target identities; preserve absolute findings.

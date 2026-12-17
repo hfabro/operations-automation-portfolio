@@ -14,13 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit]
+        engine: [chromium, firefox, webkit]
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
       CONTROL_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
-      SOURCE_SHA: 5f282a46015b0d037e1ad8c84cb83ecfc2cd74b3
-      SOURCE_TREE: a2d274c566235f2d24bf0806853873096010cd95
+      SOURCE_SHA: 905263a1e39e2168c426875ff27005877117a478
+      SOURCE_TREE: 8485c4174f05b9521201da8d9c0ddceb7b030e0e
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -77,7 +77,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d11.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Isolated WebKit keyboard and forced-colors comparison
+      - name: Isolated cross-engine keyboard and forced-colors comparison
         run: node qa/tools/guided-experience/ux01-d11.cjs "$GITHUB_WORKSPACE/control" "$GITHUB_WORKSPACE/source"
       - name: Retain bounded D11 evidence
         if: always()
