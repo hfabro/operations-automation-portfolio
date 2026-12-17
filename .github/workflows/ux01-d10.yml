@@ -68,7 +68,11 @@ jobs:
           status=0
           for test in tools/positioning/verify.cjs tools/test-decision-cases.cjs tools/guided-experience/cf03-entry-browser.cjs tools/guided-experience/cf03-consequence-browser.cjs tools/guided-experience/cf01-route-matrix.cjs; do
             echo "UX01_CHECK $test"
-            node "$test" || status=1
+            if [ "$test" = tools/guided-experience/cf01-route-matrix.cjs ]; then
+              GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node "$test" || status=1
+            else
+              node "$test" || status=1
+            fi
           done
           exit "$status"
       - name: Existing homepage assertions and captures
