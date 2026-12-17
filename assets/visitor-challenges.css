@@ -19,3 +19,10 @@
 .showcase-route #demo-library .visitor-challenge-action:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:960px){.showcase-route #demo-library .visitor-challenge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.visitor-challenge-path{grid-template-columns:1fr}.visitor-challenge-path li{padding:.55rem .75rem}.showcase-route #demo-library .visitor-challenge-grid{grid-template-columns:1fr;gap:10px}.showcase-route #demo-library .visitor-challenge--recommended{grid-column:auto}.showcase-route #demo-library .visitor-challenge{padding:1rem}}
+
+/* UX-01 C: retain visible route-local controls in the user's system colors. */
+@media(forced-colors:active){
+ .systems-page.showcase-route .brand-mark{color:CanvasText;background:Canvas;border:1px solid CanvasText}
+ .systems-page.showcase-route .hub-hero .showcase-button{color:LinkText;background:Canvas;border-color:LinkText;text-decoration:underline;text-underline-offset:.2em}
+ .systems-page.showcase-route .hub-hero .showcase-button:focus-visible{outline:3px solid Highlight;outline-offset:3px}
+}
