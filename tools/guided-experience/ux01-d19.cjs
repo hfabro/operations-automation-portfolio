@@ -364,11 +364,58 @@ async function d17scope(browser){
  const ctx=await browser.newContext({viewport:{width:390,height:844},forcedColors:'active',colorScheme:'dark',acceptDownloads:false});try{for(const route of pages){const p=await ctx.newPage();try{await p.goto(base+route,{waitUntil:'load',timeout:10000});const o=await p.evaluate(()=>({home:document.body.classList.contains('home-page'),matches:document.querySelectorAll('.home-page .showcase-filter button,.home-page .home-contact a[data-contact-link="linkedin"]').length,refs:[...document.querySelectorAll('link[rel=stylesheet]')].map(x=>x.getAttribute('href')).filter(x=>x.includes('assets/showcase.css')),heading:!!document.querySelector('h1')}));assert.equal(o.home,false);assert.equal(o.matches,0);assert.equal(o.heading,true);record('D17_SCOPE',{route,...o});}finally{await p.close();}}}finally{await ctx.close();}
 }
 
-async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='compat-bi'||task==='compat-enterprise')await d18compat(browser);else if(task==='d17-scope')await d17scope(browser);else if(task==='d17-cache')await d17cache(browser);else if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
+async function d19guide(browser){
+ const direct=base+'business-intelligence/management-overview.html',frag='#management-review-guide',hub=base+'business-intelligence/',view=base+'scripts/factory-views/management.js?v=11b5fa9b678ebab2',fail=[];
+ const ready=p=>p.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:15000});
+ const snap=p=>p.evaluate(()=>{const g=document.querySelector('#management-review-guide'),s=g?.querySelector('summary'),a=document.activeElement,r=s?.getBoundingClientRect();return {href:location.href,route:history.state?.factoryRoute,length:history.length,summary:a===s,active:a?.outerHTML.slice(0,180),open:g?.open,tabindex:g?.getAttribute('tabindex'),scope:document.querySelector('#management-review-scope')?.textContent,first:a===g?.querySelector('.management-review-stops a'),headerActive:!!a?.closest('body > header'),rect:r?{top:r.top,bottom:r.bottom}:null,notice:document.querySelectorAll('.factory-session-notice').length};});
+ const visible=async p=>{await delay(500);return p.evaluate(()=>{const s=document.querySelector('#management-review-guide > summary'),r=s?.getBoundingClientRect(),h=document.querySelector('body > header.site-header'),hr=h?.getBoundingClientRect();return !!r&&r.top>=(h&&['sticky','fixed'].includes(getComputedStyle(h).position)?Math.max(0,hr.bottom):0)-1&&r.bottom<=innerHeight+1;});};
+ for(const kind of ['cross-example-keyboard','cross-current-touch','same-route-fixture','interrupted-load']){
+  const touch=kind==='cross-current-touch',ctx=await browser.newContext({viewport:touch?{width:390,height:844}:{width:768,height:650},hasTouch:touch,acceptDownloads:false,reducedMotion:'reduce'}),p=await ctx.newPage(),row={kind,trace:[],errors:[],transfers:[],csp:[]};
+  p.on('pageerror',e=>row.errors.push(e.message));p.on('download',()=>row.transfers.push('download'));p.on('filechooser',()=>row.transfers.push('filechooser'));
+  await p.addInitScript(()=>{window.__d19Csp=[];document.addEventListener('securitypolicyviolation',e=>window.__d19Csp.push({directive:e.violatedDirective,blocked:e.blockedURI}));});
+  let release=null;
+  try{
+   if(kind.startsWith('cross-')){
+    await p.goto(hub,{waitUntil:'load'});await ready(p);
+    const locator=p.locator(kind==='cross-example-keyboard'?'.review-entry':'.review-entry-current[href*="management-overview"]');assert.equal(await locator.count(),1);
+    const prior=await p.evaluate(()=>{window.__d19Main=document.querySelector('main');window.__d19Notice=document.querySelector('.factory-session-notice');return history.length;});
+    if(touch){await locator.scrollIntoViewIfNeeded();const b=await locator.boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);}
+    else{await locator.focus();await p.keyboard.press('Enter');} // explicit native activation; sequential traversal is covered separately by cache proof
+    await p.waitForURL(direct+frag);await ready(p);const after=await snap(p);row.trace.push(after);assert.equal(after.route,'management');assert.equal(after.open,true);assert.equal(after.tabindex,null);assert.equal(after.notice,1);assert.equal(after.length,prior+1);
+    assert.ok(await p.evaluate(()=>window.__d19Main===document.querySelector('main')&&window.__d19Notice===document.querySelector('.factory-session-notice')));
+    if(touch)assert.match(after.scope,/current session/);else assert.match(after.scope,/guided snapshot SYN-MANAGEMENT-1/);
+    assert.ok(after.summary);assert.ok(await visible(p));
+    if(!touch){await p.keyboard.press('Tab');assert.ok((await snap(p)).first);}
+   }else if(kind==='same-route-fixture'){
+    await p.goto(direct+frag,{waitUntil:'load'});await ready(p);const first=await snap(p);assert.equal(first.open,false);assert.equal(first.tabindex,null);
+    // No actual management-page link points to this fragment. Use a QA-only native anchor to exercise the admitted same-route branch, not evidence of a published control.
+    await p.evaluate(()=>{const a=document.createElement('a');a.id='d19-isolated-anchor';a.href='#management-review-guide';a.textContent='QA-only guide anchor';document.querySelector('main').prepend(a);window.__d19Main=document.querySelector('main');window.__d19Notice=document.querySelector('.factory-session-notice');});
+    await p.locator('#d19-isolated-anchor').click();await ready(p);const next=await snap(p);row.trace.push(first,next);assert.equal(next.summary,true);assert.equal(next.open,false);assert.equal(next.tabindex,null);assert.equal(next.length,first.length+1);assert.ok(await visible(p));
+    assert.ok(await p.evaluate(()=>window.__d19Main===document.querySelector('main')&&window.__d19Notice===document.querySelector('.factory-session-notice')));
+    await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement===document.querySelector('[data-measure="ordered"]')),true);await p.keyboard.press('Shift+Tab');assert.ok((await snap(p)).summary);
+   }else{
+    // Separate controlled network gate, exact unchanged served view; real click while import is held.
+    let seen;const held=new Promise(r=>{seen=r;}),gate=new Promise(r=>{release=r;});
+    await p.route(view,async route=>{const response=await route.fetch({timeout:10000});const body=await response.body();assert.equal(sha(body),'11b5fa9b678ebab28a3ad7320e6cb26a2e8803e56e15ab25e854ca214e4bb75d');seen();await gate;await route.fulfill({response,body});});
+    await p.goto(direct+frag,{waitUntil:'domcontentloaded',timeout:15000});await deadline(held,12000,'management view held');
+    // Trusted user click on the native header navigation toggle; no scripted focus and no navigation.
+    const toggle=p.locator('[data-nav-toggle]');assert.ok(await toggle.isVisible());await toggle.click();
+    const before=await snap(p);row.trace.push(before);assert.equal(before.headerActive,true);assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    release();release=null;await ready(p);await delay(500);const after=await snap(p);row.trace.push(after);assert.equal(after.summary,false);assert.equal(after.headerActive,true);assert.equal(after.tabindex,null);assert.equal(after.notice,1);assert.equal(after.href,direct+frag);
+    await p.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   }
+   row.csp=await p.evaluate(()=>window.__d19Csp);assert.deepEqual(row.csp,[]);assert.deepEqual(row.errors,[]);assert.deepEqual(row.transfers,[]);
+  }catch(e){row.failure=String(e);fail.push({kind,error:String(e)});}
+  finally{if(release)release();record('D19_GUIDE',row);await ctx.close();}
+ }
+ assert.deepEqual(fail,[]);
+}
+
+async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='compat-bi'||task==='compat-enterprise')await d18compat(browser);else if(task==='d17-scope')await d17scope(browser);else if(task==='d19-guide')await d19guide(browser);else if(task==='d17-cache')await d17cache(browser);else if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
  const fail=[];try{await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));}),8000,'server');
- const groups=task.startsWith('compat-')?['compat']:task==='d17-scope'?['scope']:task==='d17-cache'?['cache']:task==='d17-palette'?['diagnostic']:task==='d17-focus'?(['yes','smoke'].includes(process.env.D17_FULL)?(process.env.D17_FULL==='smoke'?[390,1440]:[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE].join('-'))):[width+'-'+theme+'-'+process.env.FOCUS_MODE]):task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
+ const groups=task.startsWith('compat-')?['compat']:task==='d17-scope'?['scope']:task==='d19-guide'?['guide']:task==='d17-cache'?['cache']:task==='d17-palette'?['diagnostic']:task==='d17-focus'?(['yes','smoke'].includes(process.env.D17_FULL)?(process.env.D17_FULL==='smoke'?[390,1440]:[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE].join('-'))):[width+'-'+theme+'-'+process.env.FOCUS_MODE]):task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
  for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task.startsWith('compat-')?360000:task==='palette'||task==='d17-focus'||task==='d17-palette'||task==='d17-cache'||task==='d17-scope'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}

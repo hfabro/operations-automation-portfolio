@@ -1,4 +1,4 @@
-name: UX-01 D19 bounded cache size corroboration and settled focus proof
+name: UX-01 D19 focused guide navigation and interruption proof
 on:
   push:
     branches: [qa/ux01-d19]
@@ -15,9 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: d17-cache, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-cache, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-cache, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d19-guide, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d19-guide, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d19-guide, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -92,7 +92,7 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d19.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Actual served source palette and native focus
-        if: matrix.task == 'd17-cache' || matrix.task == 'd17-scope' || matrix.task == 'd17-focus' || matrix.task == 'compat-bi' || matrix.task == 'compat-enterprise'
+        if: matrix.task == 'd19-guide' || matrix.task == 'd17-scope' || matrix.task == 'd17-focus' || matrix.task == 'compat-bi' || matrix.task == 'compat-enterprise'
         run: |
           set -eu
           D16_VARIANT=actual node qa/tools/guided-experience/ux01-d19.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
