@@ -1,4 +1,4 @@
-name: UX-01 D16 combined actual product validation
+name: UX-01 D16 isolate actual no-script CSSOM discrepancy
 on:
   push:
     branches: [qa/ux01-d16]
@@ -15,62 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: chromium, width: 768, height: 844, theme: light, group: 'smoke', mode: normal, motion: normal, extra: 'yes', repeat: 1}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: review, engine: chromium, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: transfer, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: positioning, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: journeys, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 900, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 900, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: firefox, width: 768, height: 844, theme: light, group: 'smoke', mode: normal, motion: normal, extra: 'yes', repeat: 1}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: review, engine: firefox, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: transfer, engine: firefox, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: positioning, engine: firefox, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: journeys, engine: firefox, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 900, theme: light, group: 'focus', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 900, theme: light, group: 'focus', mode: forced, motion: normal, extra: 'no', repeat: 1}
-          - {task: boundary, engine: webkit, width: 768, height: 844, theme: light, group: 'smoke', mode: normal, motion: normal, extra: 'yes', repeat: 1}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 2}
-          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: 'public', mode: normal, motion: reduce, extra: 'no', repeat: 3}
-          - {task: transfer, engine: webkit, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: positioning, engine: webkit, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: journeys, engine: webkit, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: static, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: canonical, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: lifecycle, engine: chromium, width: 390, height: 844, theme: light, group: 'native', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: noscript-cssom, engine: webkit, width: 390, height: 844, theme: light, group: 'no-script-cssom', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: noscript-cssom, engine: webkit, width: 390, height: 844, theme: dark, group: 'no-script-cssom', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: noscript-cssom, engine: webkit, width: 1440, height: 900, theme: light, group: 'no-script-cssom', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: noscript-cssom, engine: webkit, width: 1440, height: 900, theme: dark, group: 'no-script-cssom', mode: normal, motion: reduce, extra: 'no', repeat: 1}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -130,11 +78,12 @@ jobs:
           test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d16.yml tools/guided-experience/ux01-d16.cjs)"
           test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html demos/index.html index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/test-bi-page-build.mjs)"
           test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/test-bi-page-build.mjs)"
+          git -C source grep -n 'showcase-gallery.js' -- '*.html' '*.mjs' '*.js' '*.json' || test "$?" = 1
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d16.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Actual served source palette and native focus
-        if: matrix.task == 'palette' || matrix.task == 'boundary'
+        if: matrix.task == 'palette' || matrix.task == 'boundary' || matrix.task == 'noscript-cssom'
         run: |
           set -eu
           D16_VARIANT=actual node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
@@ -188,7 +137,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d16-actual-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.repeat }}
+          name: ux01-d16-cssom-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.repeat }}
           path: ${{ runner.temp }}/ux01-d16/
           retention-days: 7
           if-no-files-found: error

@@ -173,12 +173,38 @@ async function libraryProbe(browser){
  assert.ok(result.every(v=>v.pass),JSON.stringify(result));
 }
 
-async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
+
+async function noScriptCSSOM(browser){
+ const cases=[];
+ const [bg,ink]=theme==='dark'?['rgb(16, 30, 44)','rgb(247, 250, 252)']:['rgb(247, 250, 252)','rgb(21, 43, 66)'];
+ const oracle=o=>!o.theme&&o.html.bg===bg&&o.body?.bg===bg&&o.body?.ink===ink&&o.links.every(l=>l.sheet)&&!o.overflow;
+ for(let repeat=0;repeat<3;repeat++)for(const name of (repeat===0?routes:['erp-controls.html']))for(const mode of (repeat===0?['direct','pass-through']:['direct','pass-through'])){
+  const ctx=await browser.newContext({viewport:{width,height:Number(process.env.HEIGHT)},colorScheme:theme,reducedMotion:'reduce',javaScriptEnabled:false,acceptDownloads:false});
+  const item={route:name,repeat,mode,checks:[]};
+  try{
+   if(mode==='pass-through')await ctx.route('**/*',route=>route.continue());
+   const p=await ctx.newPage(),events=await watch(p,false);
+   await p.goto(prefix+name,{waitUntil:'load',timeout:10000});
+   const first=await p.evaluate(sample);const notice=await p.locator('.bi-noscript').isVisible();
+   item.first={pass:oracle(first)&&notice,sample:first,notice};
+   // Diagnostic only: fixed independent geometry read, not a wait for colors, no page or CSS mutation.
+   item.geometry=await p.evaluate(()=>{const b=document.body,m=document.querySelector('main');return {body:b.getBoundingClientRect().toJSON(),main:m.getBoundingClientRect().toJSON(),bodyClient:b.clientHeight,documentHeight:document.documentElement.scrollHeight,bodyConnected:b.isConnected,bodyCount:document.querySelectorAll('body').length,bodyClass:b.className,marker:document.documentElement.hasAttribute('data-static-bi'),scripts:[...document.scripts].map(s=>({src:s.getAttribute('src'),defer:s.defer})),styleSheets:[...document.styleSheets].map(s=>({href:s.href,disabled:s.disabled,count:s.cssRules.length}))};});
+   const second=await p.evaluate(sample);item.afterGeometry={pass:oracle(second)&&notice,sample:second};
+   const png=await p.screenshot({path:path.join(out,name+'-'+mode+'-'+repeat+'.png'),timeout:5000,animations:'allow'});item.captureHash=sha(png);
+   const last=await p.evaluate(sample);item.afterScreenshot={pass:oracle(last)&&notice,sample:last};item.events=events;
+   item.pass=item.first.pass&&item.afterGeometry.pass&&item.afterScreenshot.pass&&events.errors.length===0;
+  }catch(e){item.failure=String(e);}finally{cases.push(item);record('NOSCRIPT_CSSOM',item);await deadline(ctx.close(),5000,'close diagnostic context');}
+ }
+ record('NOSCRIPT_CSSOM_SUMMARY',{cases:cases.length,first:cases.filter(x=>x.first?.pass).length,geometry:cases.filter(x=>x.afterGeometry?.pass).length,afterScreenshot:cases.filter(x=>x.afterScreenshot?.pass).length,failures:cases.filter(x=>!x.pass).map(x=>({route:x.route,repeat:x.repeat,mode:x.mode,first:x.first?.pass,geometry:x.afterGeometry?.pass,capture:x.afterScreenshot?.pass,failure:x.failure}))});
+ assert.ok(cases.every(x=>x.pass),'Preserve any exact CSSOM mismatch at any observation; no screenshot pass substitution');
+}
+
+async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-cssom')await noScriptCSSOM(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
  const fail=[];try{await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));}),8000,'server');
- const groups=task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
- for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
+ const groups=task==='noscript-cssom'?['no-script-cssom']:task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
+ for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'||task==='noscript-cssom'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}
 }
