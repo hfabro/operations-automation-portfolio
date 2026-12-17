@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: [webkit]
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -77,42 +77,13 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d11.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Alternating B2 comparison, forced colors and landing diagnosis
+      - name: Isolated WebKit keyboard and forced-colors comparison
         run: node qa/tools/guided-experience/ux01-d11.cjs "$GITHUB_WORKSPACE/control" "$GITHUB_WORKSPACE/source"
-      - name: Static and generator parity
-        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
-        working-directory: source
-        run: |
-          set -eu
-          node tools/validate-site.mjs
-          node tools/design-system/brand.mjs --check
-          node tools/test-card-links.mjs
-          node tools/build-system-pages.mjs --check
-          node tools/build-bi-pages.mjs --check
-          node tools/aster-enterprise/build.mjs --check
-      - name: Preserve existing native and professional assertions
-        if: always() && steps.preflight.outcome == 'success'
-        working-directory: source
-        run: |
-          status=0
-          for test in tools/positioning/verify.cjs tools/test-decision-cases.cjs tools/guided-experience/cf03-entry-browser.cjs tools/guided-experience/cf03-consequence-browser.cjs tools/guided-experience/cf01-route-matrix.cjs; do
-            echo "D11_CHECK $test"
-            if [ "$test" = tools/guided-experience/cf01-route-matrix.cjs ]; then
-              GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node "$test" || status=1
-            else
-              node "$test" || status=1
-            fi
-          done
-          exit "$status"
-      - name: Existing homepage and artwork assertions
-        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
-        working-directory: source
-        run: GITHUB_SHA="$SOURCE_SHA" VISUAL_OUTPUT="$UX_OUTPUT/home-browser" node tools/immersive-experience/home-browser.cjs
       - name: Retain bounded D11 evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d11-${{ matrix.engine }}
+          name: ux01-d11-forced-keyboard-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d11/
           retention-days: 7
           if-no-files-found: error

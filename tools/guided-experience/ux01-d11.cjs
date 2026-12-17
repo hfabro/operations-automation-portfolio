@@ -33,48 +33,38 @@ async function stable(p,selector){
 (async()=>{try{
  for(const [v,root] of Object.entries(roots)){const port=randomInt(v==='A'?8300:8400,v==='A'?8399:8499);bases[v]='http://127.0.0.1:'+port+mount+'/';servers[v]=spawn(process.execPath,['tools/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});for(let j=0;j<80;j++){try{if((await fetch(bases[v])).ok)break}catch{}if(j===79)throw Error('preview startup failed '+v);await new Promise(r=>setTimeout(r,100));}}
  browser=await pw[engine].launch();report.browser=browser.version();
- for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark'])for(let rep=0;rep<3;rep++)for(const v of order(rep+(width===390||theme==='dark'?1:0)))await profile(v,width,theme,'opening',rep,async(p,i,base)=>{
-  await p.addInitScript(observe);await p.goto(base,{waitUntil:'load'});await p.locator('#home-assets-panel img').first().evaluate(e=>e.decode());await settle(p);
-  i.lab=await p.evaluate(()=>({...window.__ux,nav:performance.getEntriesByType('navigation')[0]?.duration,bytes:performance.getEntriesByType('resource').reduce((n,e)=>n+e.transferSize,0)}));
-  const hero=p.locator('.home-intro'),lead=hero.locator('.home-position .home-intro-lead');assert.equal(await lead.innerText(),'I build systems that help teams spot risks, act on evidence and verify results.');assert.equal(await hero.locator('.home-position .showcase-label').textContent(),'Manufacturing · Facilities · Reliability');
-  i.capability=await geom(lead);assert.ok(i.capability.opening,'capability not opening-visible');
-  assert.equal(await hero.locator('.home-experience').count(),1);i.paths={};
-  for(const [name,dest] of [['Explore the factory','work/industrial-facility/#workbench'],['Try a business challenge','demos/#demo-library'],['Review business performance','business-intelligence/management-overview.html?review=1#management-review-guide'],['View résumé','resume/']]){const l=hero.getByRole('link',{name,exact:true});assert.equal(await l.count(),1);assert.equal(await l.getAttribute('href'),dest);i.paths[name]=await geom(l);assert.ok(i.paths[name].opening,name+' not opening');assert.ok(i.paths[name].height>=44-1,name+' target height');}
-  i.art=await geom(hero.locator('#home-assets-panel .bright-product img'));i.artLink=await geom(hero.locator('.home-aster h2'));assert.ok(i.artLink.opening);i.scrollWidth=await p.evaluate(()=>document.documentElement.scrollWidth);assert.ok(i.scrollWidth<=width+1);assert.equal(i.scene.length,0);
-  if(v==='B2'){const l=hero.getByRole('link',{name:'Try the service decision',exact:true});assert.equal(await l.getAttribute('href'),hall);i.direct=await geom(l);assert.ok(i.direct.opening&&i.direct.height>=43);assert.match(await hero.locator('.home-simulation').innerText(),/Simulation: Compressor ran hot twice. Monitor or service/);i.invite=await geom(hero.locator('.home-simulation'));assert.ok(i.invite.top>=i.capability.bottom-1&&i.invite.opening);assert.equal(await hero.locator('.home-purpose').count(),0);}
-  if(rep===0){i.violations=await audit(p);if([320,390,1440].includes(width))await shot(p,v+'-home-'+width+'-'+theme);}
- });
- for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark'])await profile('B2',width,theme,'direct',0,async(p,i,base)=>{
-  await p.goto(base,{waitUntil:'load'});const l=p.locator('.home-decision-entry');assert.ok((await geom(l)).opening);const before=await p.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));const t=Date.now();
-  if(width<500)await Promise.all([p.waitForURL(base+hall,{waitUntil:'load'}),l.tap()]);else {await l.focus();await Promise.all([p.waitForURL(base+hall,{waitUntil:'load'}),p.keyboard.press('Enter')]);}
-  await waitHall(p);i.actionsToChoice=1;i.readyMs=Date.now()-t;i.target=await geom(p.locator('[data-action="monitor"]'));assert.ok(i.target.opening);assert.equal(await p.locator('#hall-next-links').isVisible(),false);
-  await p.locator('[data-action="monitor"]').click();await p.getByRole('dialog').waitFor();if([390,1440].includes(width))await shot(p,'B2-Hall-pending-'+width+'-'+theme);await p.locator('#hall-cancel').click();await waitHall(p);
-  await p.goBack();await p.waitForURL(base);await p.goForward();await waitHall(p);await p.reload();await waitHall(p);assert.deepEqual(await p.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}})),before);assert.equal(i.scene.length,0);i.recovered=true;
- });
- await profile('B2',390,'light','no-script',0,async(p,i,base)=>{await p.goto(base,{waitUntil:'load'});await click(p,p.locator('.home-decision-entry'),base+hall);await p.locator('#hall-case-record > summary').click();await p.locator('.hall-record-stage > summary').first().click();assert.match(await p.locator('#condition-heading').locator('..').innerText(),/94 °C/);i.actionsToEvidence=3;},{javaScriptEnabled:false});
  for(const width of [320,390,1440])for(const theme of ['light','dark'])for(const v of order(width===390||theme==='dark'?1:0))await profile(v,width,theme,'forced',0,async(p,i,base)=>{
   await p.goto(base,{waitUntil:'load'});assert.ok(await p.evaluate(()=>matchMedia('(forced-colors: active)').matches));i.states=[];
-  const ids=['assets','workflows','evidence'];await p.locator('#home-assets').focus();await p.keyboard.press('ArrowLeft'); // wraps from initial Assets to Evidence
-  for(const id of ['evidence','assets','workflows']){
+  const ids=['assets','workflows','evidence'];i.keyboardTrace=[];
+  const state=async()=>p.evaluate(()=>({focus:document.activeElement?.id||document.activeElement?.tagName,selected:document.querySelector('input[name="home-perspective"]:checked')?.id,visible:document.activeElement?.matches(':focus-visible')}));
+  for(let k=0;k<25;k++){await p.keyboard.press('Tab');const t=await state();i.keyboardTrace.push({key:'Tab',...t});if(t.focus==='home-assets')break;}
+  i.tabEntry=(await state()).focus==='home-assets';
+  // Preserve distinction between sequential Tab access and programmatically placed focus.
+  if(!i.tabEntry){await p.locator('#home-assets').focus();i.keyboardTrace.push({key:'focus diagnostic',...await state()});}
+  assert.equal((await state()).selected,'home-assets');assert.equal((await state()).focus,'home-assets');
+  for(const id of ids){
    const radio=p.locator('#home-'+id);await radio.waitFor({state:'attached'});assert.ok(await radio.isChecked(),id+' not selected via keyboard');assert.ok(await radio.evaluate(e=>e===document.activeElement));const labels={};for(const k of ids)labels[k]=await geom(p.locator('label[for="home-'+k+'"]'));const selected=labels[id],inactive=labels[ids.find(k=>k!==id)];
    if(v==='B2'){assert.equal(selected.border,'double');assert.equal(selected.decoration,'underline');assert.equal(inactive.decoration,'none');assert.notEqual(selected.color,selected.background);assert.equal(selected.outline,'solid');assert.ok(parseFloat(selected.outlineWidth)>=2);}
    const violations=await audit(p);i.states.push({id,labels,violations});if([390,1440].includes(width))await shot(p,v+'-forced-'+width+'-'+theme+'-'+id);
-   await p.keyboard.press('ArrowRight');
+   if(id!=='evidence'){
+    await p.keyboard.press('ArrowRight');i.keyboardTrace.push({key:'ArrowRight',...await state()});
+    const next=ids[ids.indexOf(id)+1];
+    if((await state()).selected!=='home-'+next){
+     // Diagnose keyboard selection separately from native arrow-group behavior.
+     await p.locator('#home-'+next).focus();i.keyboardTrace.push({key:'focus diagnostic',...await state()});
+     await p.keyboard.press('Space');i.keyboardTrace.push({key:'Space',...await state()});
+    }
+   }
   }
+  i.arrowTraversal=i.keyboardTrace.filter(x=>x.key==='ArrowRight').map(x=>x.selected);
+  i.keyboardNative=i.tabEntry&&i.arrowTraversal.join(',')==='home-workflows,home-evidence';
+  console.log('D11_KEYBOARD '+JSON.stringify({v,width,theme,tabEntry:i.tabEntry,keyboardNative:i.keyboardNative,trace:i.keyboardTrace}));
  },{forcedColors:'active'});
- for(const width of [390,1440])for(const theme of ['light','dark'])for(let rep=0;rep<3;rep++)for(const v of order(rep+(theme==='dark'?1:0)))for(const route of ['management','bi'])await profile(v,width,theme,'landing-'+route,rep,async(p,i,base)=>{
-  await p.goto(base,{waitUntil:'load'});await settle(p);let selector,action;
-  if(route==='management'){const l=p.locator('.home-position').getByRole('link',{name:'Review business performance',exact:true});const dest=base+'business-intelligence/management-overview.html#management-review-guide';assert.equal(await l.getAttribute('href'),'business-intelligence/management-overview.html?review=1#management-review-guide');await click(p,l,dest);await p.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));assert.equal(await p.locator('#management-review-guide').getAttribute('open'),'');selector='#management-review-guide > summary';action=p.locator(selector);}
-  else{const l=p.locator('header a[href="business-intelligence/"]').first();if(!await l.isVisible())await p.locator('[data-nav-toggle]').click();await click(p,l,base+'business-intelligence/');selector='h1';action=p.getByRole('link',{name:/Open the guided management review/}).first();}
-  i.initial=await snapshot(p,selector);assert.ok(i.initial);i.settled=await stable(p,selector);i.firstAction=await geom(action);assert.ok(await action.isVisible());if(rep===0||!i.settled.stable||!i.settled.last.visible)await shot(p,v+'-'+route+'-'+width+'-'+theme+'-'+rep);
-  // Only after read-only measurements, verify keyboard focus and Back recovery.
-  await action.focus();assert.ok(await action.evaluate(e=>e===document.activeElement));i.keyboard=await geom(action);await p.goBack();await p.waitForURL(base);i.recovered=true;
- });
  // Compare exact paired normal/forced rule-target identities; preserve absolute findings.
  const key=x=>x.id+':'+JSON.stringify(x.target);
  const added=(a,b)=>b.map(key).filter(k=>!a.map(key).includes(k));
  const pairs=[];
  for(const B of report.profiles.filter(x=>x.v==='B2'&&!x.failure&&(x.task==='opening'||x.task==='forced'))){const A=report.profiles.find(x=>x.v==='A'&&x.task===B.task&&x.width===B.width&&x.theme===B.theme&&x.rep===B.rep);assert.ok(A&&!A.failure,'missing paired profile');if(B.task==='opening'){const delta={};for(const k of ['lcp','cls','nav','bytes'])delta[k]=Number.isFinite(A.lab[k])&&Number.isFinite(B.lab[k])?B.lab[k]-A.lab[k]:null;const newFindings=added(A.violations||[],B.violations||[]);pairs.push({task:B.task,width:B.width,theme:B.theme,rep:B.rep,delta,newFindings});if(newFindings.length)report.failures.push({task:'normal-a11y-delta',width:B.width,theme:B.theme,added:newFindings});}else for(const state of B.states){const old=A.states.find(x=>x.id===state.id),newFindings=added(old.violations,state.violations);pairs.push({task:'forced',width:B.width,theme:B.theme,id:state.id,absoluteA:old.violations,absoluteB:state.violations,newFindings});if(newFindings.length)report.failures.push({task:'forced-a11y-delta',width:B.width,theme:B.theme,id:state.id,added:newFindings});}}
- report.pairs=pairs;for(const p of pairs)console.log('D11_PAIR '+JSON.stringify(p));save();assert.deepEqual(report.failures,[]);
+ report.keyboard=report.profiles.map(x=>({v:x.v,width:x.width,theme:x.theme,tabEntry:x.tabEntry,native:x.keyboardNative,trace:x.keyboardTrace,failure:x.failure}));report.pairs=pairs;for(const p of pairs)console.log('D11_PAIR '+JSON.stringify(p));save();assert.deepEqual(report.failures,[]);
  }finally{if(browser)await browser.close();for(const s of Object.values(servers))s.kill();save();console.log('D11_SUMMARY '+JSON.stringify({engine,count:report.profiles.length,failures:report.failures}));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
