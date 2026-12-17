@@ -50,7 +50,9 @@ async function geometry(width,height,scale){
    }
    bad.sort((a,b)=>Math.max(b.right-width,b.scrollWidth-b.clientWidth,-b.x)-Math.max(a.right-width,a.scrollWidth-a.clientWidth,-a.x));
    const targets=[...document.querySelectorAll('h1,h2,h3,.home-machine-proof time,.home-machine-proof,.home-position,.home-decision-links,.home-factory-entry,.home-decision-entry')].filter(visible).slice(0,80).map(e=>({...info(e),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,140)}));
-   return {docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,clientWidth:width,rootFont:getComputedStyle(document.documentElement).fontSize,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status,weight:f.weight})),overflowCount:bad.length,overflow:bad.slice(0,45),targets};
+   const uncontained=bad.filter(x=>!x.ancestors.some(a=>/^(auto|scroll|hidden|clip)$/.test(a.overflowX))&&!/\.sr-only|\.visually-hidden|\.component-radio|\.bright-radio/.test(x.selector));
+   const relevant=uncontained.filter(x=>x.right>width+1||x.x<-1||x.texts.some(t=>t.right>width+1||t.left<-1)||x.scrollWidth>x.clientWidth+1);
+   return {docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,clientWidth:width,rootFont:getComputedStyle(document.documentElement).fontSize,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status,weight:f.weight})),overflowCount:bad.length,overflow:bad.slice(0,45),uncontainedCount:relevant.length,uncontained:relevant.slice(0,80),targets};
   }));
   if(engine==='chromium'&&(width===320||width===720)&&scale===200){
    const cdp=await context.newCDPSession(page);
@@ -70,7 +72,13 @@ async function keyboard(kind,scriptEnabled,direction){
   const active=()=>page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return {tag:e.tagName,id:e.id,text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,120),href:e.getAttribute('href'),visible:r.width>0&&r.height>0,inView:r.top>=0&&r.bottom<=innerHeight,covered:!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
   for(let k=0;k<(kind==='fixture'?10:45);k++){await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');row.sequence.push(await active());}
   const first=page.getByRole('link',{name:kind==='fixture'?'Anchor one':'Review business performance',exact:true});
-  if(await first.count()===1){await first.tap({timeout:8000});row.touch={url:page.url(),active:await active()};}
+  if(await first.count()===1){
+   const href=await first.evaluate(e=>e.href);
+   if(kind==='home'){
+    await Promise.all([page.waitForURL(href,{waitUntil:'load'}),first.tap({timeout:8000})]);
+   }else{await first.tap({timeout:8000});await page.waitForURL(href);}
+   row.touch={url:page.url(),active:await active()};
+  }
   console.log('D30 keyboard',engine,kind,scriptEnabled,direction,'anchors',row.sequence.filter(x=>x.tag==='A').length);
  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
 }
@@ -154,7 +162,7 @@ async function guidedComparison(){
   for(const kind of ['fixture','home'])for(const script of [true,false])for(const direction of ['forward','reverse'])await keyboard(kind,script,direction);
  }else if(task==='diagnosis'){
   for(const w of [320,720])await geometry(w,844,200);
-  for(const row of report.rows){console.log('D30_OFFENDERS '+JSON.stringify({width:row.width,docWidth:row.docWidth,fonts:row.platformFonts||row.fonts,root:row.rootFont,offenders:row.overflow?.filter(x=>x.right>row.width+1||x.texts?.length).slice(0,14).map(x=>({selector:x.selector,text:x.text,right:x.right,clientWidth:x.clientWidth,scrollWidth:x.scrollWidth,whiteSpace:x.whiteSpace,overflowWrap:x.overflowWrap,grid:x.grid,ancestors:x.ancestors.slice(0,4).map(a=>({selector:a.selector,right:a.right,clientWidth:a.clientWidth,scrollWidth:a.scrollWidth,grid:a.grid,minWidth:a.minWidth,overflowX:a.overflowX}))}))}));}
+  for(const row of report.rows){console.log('D30_OFFENDERS '+JSON.stringify({width:row.width,docWidth:row.docWidth,fonts:row.platformFonts||row.fonts,root:row.rootFont,offenders:row.uncontained?.slice(0,24).map(x=>({selector:x.selector,text:x.text,right:x.right,clientWidth:x.clientWidth,scrollWidth:x.scrollWidth,whiteSpace:x.whiteSpace,overflowWrap:x.overflowWrap,grid:x.grid,ancestors:x.ancestors.slice(0,4).map(a=>({selector:a.selector,right:a.right,clientWidth:a.clientWidth,scrollWidth:a.scrollWidth,grid:a.grid,minWidth:a.minWidth,overflowX:a.overflowX}))}))}));}
   if(engine==='chromium')for(const script of [true,false])for(const direction of ['forward','reverse'])await keyboard('home',script,direction);
   for(const row of report.rows.filter(x=>x.kind==='keyboard'))console.log('D30_KEYBOARD_DETAIL '+JSON.stringify({fixture:row.fixture,script:row.scriptEnabled,direction:row.direction,failure:row.failure,anchors:row.sequence.filter(x=>x.tag==='A').length,last:row.sequence.at(-1),touch:row.touch}));
  }else if(task==='inventory')await inventory();else if(task.startsWith('guide-'))await guidedComparison();else throw Error('unknown task');

@@ -1,4 +1,4 @@
-name: D30 isolated offender diagnosis and guided comparison
+name: D30 unclipped reflow diagnosis and cross-engine guide comparison
 on:
   push:
     branches: [qa/guided-d30]
@@ -18,10 +18,14 @@ jobs:
           - {task: diagnosis, engine: chromium}
           - {task: diagnosis, engine: firefox}
           - {task: diagnosis, engine: webkit}
-          - {task: guide-A, engine: chromium}
-          - {task: guide-B, engine: chromium}
-          - {task: guide-C, engine: chromium}
-          - {task: guide-control, engine: chromium}
+          - {task: guide-control, engine: firefox}
+          - {task: guide-A, engine: firefox}
+          - {task: guide-B, engine: firefox}
+          - {task: guide-C, engine: firefox}
+          - {task: guide-control, engine: webkit}
+          - {task: guide-A, engine: webkit}
+          - {task: guide-B, engine: webkit}
+          - {task: guide-C, engine: webkit}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
