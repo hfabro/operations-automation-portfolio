@@ -1,8 +1,8 @@
 {
-  "scope": "Completed D30 runs through 50171604543. Digests are GitHub-reported archive SHA-256, not independently downloaded/rehashed. Runner archives also contain SHA256SUMS. No raw captures retained in Git. Subsequent diagnostic results recorded separately.",
+  "scope": "All nine D30 runs. Digests are GitHub-reported archive SHA-256, not independently downloaded/rehashed. Runner archives also contain SHA256SUMS where collection completed. No raw captures retained in Git.",
   "source": "67bc2f42b4b6b3fd165ea08433821b821a89142e",
   "sourceTree": "fc188cf6f0a0ff978ec068134b93f543e44bb362",
-  "combinedTree": "bacd03ba9472d6a6ea1c28701e711c9b36f8d78a",
+  "combinedTree": "f722c8d92a818e66a77b4c8879d2b52750338cd6",
   "runs": [
     {
       "run": 50161987207,
@@ -423,6 +423,122 @@
           "expires_at": "2026-12-24T22:22:04Z"
         }
       ]
+    },
+    {
+      "run": 50173038602,
+      "artifacts": [
+        {
+          "id": 17172750713,
+          "name": "d30-comparison-combined-detail-firefox",
+          "size": 23752,
+          "digest": "sha256:e9d408cb2d5b7765e061d1043679f70e570fea71b8af2782d591e3dc6bd31b96",
+          "expires_at": "2026-12-24T22:40:12Z"
+        },
+        {
+          "id": 17172032215,
+          "name": "d30-comparison-combined-detail-chromium",
+          "size": 23770,
+          "digest": "sha256:f60df0e08fd8afbc3973cfb04c4c868ca9d7ee17b8fc9ee7d16f45ecd526c70a",
+          "expires_at": "2026-12-24T22:30:13Z"
+        },
+        {
+          "id": 17171538606,
+          "name": "d30-comparison-combined-detail-webkit",
+          "size": 22778,
+          "digest": "sha256:5b88ad08c2c508a8b3d8d53950165d29c3a19dc0f5fec194d760eca3ea661574",
+          "expires_at": "2026-12-24T22:40:15Z"
+        }
+      ]
+    },
+    {
+      "run": 50175976719,
+      "artifacts": [
+        {
+          "id": 17173780064,
+          "name": "d30-comparison-combined-home-firefox",
+          "size": 307669,
+          "digest": "sha256:26671889b1850cb4f67c519666ed624171d345ea7a1fc316b04b5fd353ffdc3f",
+          "expires_at": "2026-12-24T22:46:13Z"
+        },
+        {
+          "id": 17173490133,
+          "name": "d30-comparison-combined-guide-webkit",
+          "size": 17494,
+          "digest": "sha256:7dcd958aeb98537dc7a705aaacef2577d32c89eaefd8a79db1448dd11bbfc9b6",
+          "expires_at": "2026-12-24T22:46:24Z"
+        },
+        {
+          "id": 17173361175,
+          "name": "d30-comparison-combined-stress-webkit",
+          "size": 46786,
+          "digest": "sha256:79ee3ca7723aad91893497bc4077e3aa8216bc5171add0647183e9e0699a7574",
+          "expires_at": "2026-12-24T22:46:19Z"
+        },
+        {
+          "id": 17173225399,
+          "name": "d30-comparison-combined-home-chromium",
+          "size": 24063868,
+          "digest": "sha256:1c20ee73b98ab60c2060cd4861fa5b69b1a026248376fec85f6b296b8e7721ce",
+          "expires_at": "2026-12-24T22:46:55Z"
+        },
+        {
+          "id": 17173221287,
+          "name": "d30-comparison-combined-detail-webkit",
+          "size": 62871,
+          "digest": "sha256:14e89ae8229dc005c68ba56a2de662a357827a1b50c4df2b8e5457281c706d01",
+          "expires_at": "2026-12-24T22:46:21Z"
+        },
+        {
+          "id": 17172712242,
+          "name": "d30-comparison-combined-detail-firefox",
+          "size": 65160,
+          "digest": "sha256:c69ade6765cb4df3e087661660ba947ced871a9a4df68f8cbb5108da90dfed29",
+          "expires_at": "2026-12-24T22:46:17Z"
+        },
+        {
+          "id": 17172677439,
+          "name": "d30-comparison-combined-home-webkit",
+          "size": 244407,
+          "digest": "sha256:7c7922d6f8525be074cb53748318acd58c1ae8b31447f6004149441e3a528d05",
+          "expires_at": "2026-12-24T22:46:39Z"
+        },
+        {
+          "id": 17172471483,
+          "name": "d30-comparison-combined-guide-chromium",
+          "size": 17505,
+          "digest": "sha256:a725dd0ab4638b119b8c2153a77c2ddffe8b8a159223e06f9a4dbb6bd9d71862",
+          "expires_at": "2026-12-24T22:46:13Z"
+        },
+        {
+          "id": 17172317231,
+          "name": "d30-comparison-combined-stress-chromium",
+          "size": 48367,
+          "digest": "sha256:a97ca4779e4c0b467b8f6c1643461ddc6accd51a0742339cc8808e1856e90e52",
+          "expires_at": "2026-12-24T22:45:40Z"
+        },
+        {
+          "id": 17172217991,
+          "name": "d30-comparison-combined-guide-firefox",
+          "size": 17536,
+          "digest": "sha256:6c73eb31fe1fa2afd209fcb7e181ea997260087956093c27cd2c5a7ed1d05c67",
+          "expires_at": "2026-12-24T22:46:19Z"
+        },
+        {
+          "id": 17171539473,
+          "name": "d30-comparison-combined-stress-firefox",
+          "size": 50418,
+          "digest": "sha256:36b2cbd07360b9095fc30a3fd94f0000f6a47e93a5d6b8918a9c2e7824913df3",
+          "expires_at": "2026-12-24T22:46:00Z"
+        },
+        {
+          "id": 17171014458,
+          "name": "d30-comparison-combined-detail-chromium",
+          "size": 62277,
+          "digest": "sha256:cfe2c30f6df5a182e96942390d2e84104e104712fee8894ef9f8d7af2617ea01",
+          "expires_at": "2026-12-24T22:46:15Z"
+        }
+      ]
     }
-  ]
+  ],
+  "priorCombinedTree": "bacd03ba9472d6a6ea1c28701e711c9b36f8d78a"
 }
