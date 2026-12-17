@@ -7,7 +7,7 @@ permissions:
 jobs:
   proof:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 12
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,20 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: static, engine: chromium}
-          - {task: home, engine: chromium}
-          - {task: positioning, engine: chromium}
-          - {task: positioning, engine: firefox}
-          - {task: positioning, engine: webkit}
-          - {task: layout, engine: chromium}
-          - {task: layout, engine: firefox}
-          - {task: layout, engine: webkit}
-          - {task: visual, engine: chromium}
-          - {task: cache, engine: chromium}
-          - {task: cache, engine: firefox}
-          - {task: cache, engine: webkit}
-          - {task: native, engine: chromium}
-          - {task: brand, engine: chromium}
+          - {task: ff-profiles, engine: firefox}
+          - {task: ff-keyboard, engine: firefox}
+          - {task: ff-touch, engine: firefox}
+          - {task: ff-noscript, engine: firefox}
+          - {task: ff-negative, engine: firefox}
+          - {task: fonts, engine: chromium}
+          - {task: zoom, engine: chromium}
+          - {task: brand, engine: firefox}
+          - {task: brand, engine: webkit}
     env:
       HOME: /root
       BASE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
@@ -138,7 +133,7 @@ jobs:
           GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" node tools/guided-experience/cf01-route-matrix.cjs
           node tools/guided-experience/cf03-consequence-browser.cjs
       - name: Independent discovery, cache or matched captures
-        if: matrix.task == 'layout' || matrix.task == 'visual' || matrix.task == 'cache'
+        if: startsWith(matrix.task, 'ff-') || matrix.task == 'fonts' || matrix.task == 'zoom'
         run: node qa/tools/guided-experience/ux02-d26.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/control" "${{ matrix.task }}"
       - name: Evidence manifest
         if: always()
