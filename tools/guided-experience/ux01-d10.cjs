@@ -39,6 +39,28 @@ async function header(p,i,href){
 (async()=>{fs.mkdirSync(out,{recursive:true});try{
  for(let i=0;i<80;i++){try{if((await fetch(base)).ok)break}catch{};if(i===79)throw Error('preview startup failed');await new Promise(r=>setTimeout(r,100));}
  browser=await pw[engine].launch();report.browser=browser.version();
+ if(process.env.UX_PHASE==='performance-pair'){
+  const isB=process.env.SOURCE_SHA!=='7998e06d3ac5e7817c60055e8e5ec5eebbecf274';
+  const primary=isB?'.home-decision-entry':'.home-factory-entry';
+  const observe=()=>{window.__ux={lcp:null,cls:null};for(const [type,key] of [['largest-contentful-paint','lcp'],['layout-shift','cls']]){try{if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;if(key==='cls')window.__ux.cls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(key==='lcp')window.__ux.lcp=e.startTime;else if(!e.hadRecentInput)window.__ux.cls+=e.value}).observe({type,buffered:true})}catch{}}};
+  for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark'])for(let repetition=0;repetition<3;repetition++)await profile(width,theme,'performance-'+repetition,async(p,i)=>{
+   await p.addInitScript(observe);await go(p,i,'');await p.locator('#home-assets-panel img').first().evaluate(e=>e.decode());await settle(p);
+   i.lab=await p.evaluate(()=>({ ...window.__ux,nav:performance.getEntriesByType('navigation')[0]?.duration,bytes:performance.getEntriesByType('resource').reduce((a,e)=>a+e.transferSize,0)}));
+   i.repetition=repetition;i.target=await geom(p.locator(primary));assert.ok(i.target.opening);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.equal(i.requests.filter(u=>u.includes('scene.bundle.js')).length,0);
+   console.log('UX01_PERF '+JSON.stringify({source:report.source,width,theme,repetition,lab:i.lab,target:i.target}));
+  });
+  for(const [width,theme,input,motion] of [[390,'light','touch','reduce'],[1440,'dark','keyboard','no-preference'],[320,'dark','keyboard','reduce']])await profile(width,theme,'input-'+input,async(p,i)=>{
+   await go(p,i,'');const l=p.locator(primary),dest=await l.evaluate(e=>e.href);assert.ok((await geom(l)).opening);
+   if(input==='keyboard'){await l.focus();assert.equal(await l.evaluate(e=>document.activeElement===e),true);await Promise.all([p.waitForURL(dest,{waitUntil:'load'}),p.keyboard.press('Enter')]);}
+   else await Promise.all([p.waitForURL(dest,{waitUntil:'load'}),l.tap()]);
+   i.actions=1;assert.equal(p.url(),dest);
+   if(isB){await waitHall(p);i.target=await geom(p.locator('[data-action="monitor"]'));assert.ok(i.target.opening);}
+   await p.goBack();await p.waitForURL(base);i.recovered=true;
+   console.log('UX01_INPUT '+JSON.stringify({source:report.source,width,theme,input,motion,actions:i.actions,recovered:i.recovered,dest:new URL(dest).pathname+new URL(dest).hash}));
+  },{hasTouch:input==='touch',reducedMotion:motion});
+  assert.deepEqual(report.failures,[]);return;
+ }
  if(process.env.UX_PHASE==='forced-pair'){
   for(const width of [320,390,1440])for(const theme of ['light','dark'])await profile(width,theme,'forced-pair',async(p,i)=>{
    await go(p,i,'');const l=p.locator('.home-intro .home-decision-entry, .home-intro .home-factory-entry').first();

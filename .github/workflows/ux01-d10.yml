@@ -14,12 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium]
+        engine: [chromium, firefox, webkit]
     env:
       HOME: /root
       SOURCE_SHA: b605cf98dda627f29c6015187632e0518ff33a70
       SOURCE_TREE: 426ef60fc3118ea8659aa45c433263c9a0d34835
-      UX_PHASE: forced-pair
+      UX_PHASE: performance-pair
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local evidence and auditor paths
@@ -56,7 +56,7 @@ jobs:
           path: control
           fetch-depth: 1
           persist-credentials: false
-      - name: Matched forced-colors control and candidate
+      - name: Matched repeat lab performance and input profiles
         run: |
           set -eu
           test "$(git -C control rev-parse HEAD)" = "7998e06d3ac5e7817c60055e8e5ec5eebbecf274"
@@ -67,36 +67,25 @@ jobs:
           node - <<'NODE'
           const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
           const reports=['A','B'].map(n=>JSON.parse(fs.readFileSync(path.join(process.env.UX_OUTPUT,n,'matrix.json'),'utf8')));
-          const [a,b]=reports;assert.equal(a.tasks.length,6);assert.equal(b.tasks.length,6);assert.equal(a.browser,b.browser);
-          const flatten=x=>x.flatMap(v=>v.targets.map(t=>v.id+':'+JSON.stringify(t))).sort();
-          const comparisons=a.tasks.map((x,i)=>{const y=b.tasks[i];assert.equal(x.width,y.width);assert.equal(x.theme,y.theme);assert.equal(x.forced,true);assert.equal(y.forced,true);const old=flatten(x.violations),next=flatten(y.violations),added=next.filter(k=>!old.includes(k)),removed=old.filter(k=>!next.includes(k));return {width:x.width,theme:x.theme,control:old,candidate:next,added,removed,heroA:x.heroViolations,heroB:y.heroViolations,focusA:x.focusStyle,focusB:y.focusStyle};});
-          fs.writeFileSync(path.join(process.env.UX_OUTPUT,'forced-comparison.json'),JSON.stringify(comparisons,null,2)+'\n');
-          for(const item of comparisons)console.log('UX01_FORCED_PAIR '+JSON.stringify(item));
-          // Keep absolute findings in the report. Classify unchanged baseline targets separately.
-          for(const x of comparisons){
-            assert.deepEqual(x.added,[],'new candidate forced-color violation');
-            const oldHero=flatten(x.heroA),newHero=flatten(x.heroB);
-            assert.deepEqual(newHero.filter(k=>!oldHero.includes(k)),[],'new hero violation');
-            assert.ok(!newHero.some(k=>k.includes('home-decision-entry')),'new primary link must pass');
-            assert.deepEqual(newHero,x.theme==='dark'?['color-contrast:["label[for=\\"home-assets\\"]"]']:[],'remaining hero findings must match the explicitly identified baseline target');
+          const [a,b]=reports;assert.equal(a.browser,b.browser);assert.equal(a.tasks.length,39);assert.equal(b.tasks.length,39);
+          const median=xs=>xs.sort((x,y)=>x-y)[Math.floor(xs.length/2)];
+          const stats=xs=>xs.every(Number.isFinite)?{min:Math.min(...xs),median:median([...xs]),max:Math.max(...xs)}:null;
+          const pairs=[];
+          for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark']){
+            const get=r=>r.tasks.filter(x=>x.width===width&&x.theme===theme&&x.task.startsWith('performance-'));
+            const x=get(a),y=get(b);assert.equal(x.length,3);assert.equal(y.length,3);
+            const metrics=Object.fromEntries(['lcp','cls','nav','bytes'].map(k=>{const A=stats(x.map(t=>t.lab[k])),B=stats(y.map(t=>t.lab[k]));return [k,{A,B,medianDelta:A&&B?B.median-A.median:null}]}));
+            pairs.push({width,theme,metrics});
           }
-          console.log('UX01_FORCED_DISPOSITION '+JSON.stringify({classification:'differential only; absolute baseline findings remain',profiles:comparisons.length,added:comparisons.reduce((n,x)=>n+x.added.length,0),remaining:comparisons.map(x=>({width:x.width,theme:x.theme,count:x.candidate.length}))}));
+          fs.writeFileSync(path.join(process.env.UX_OUTPUT,'performance-comparison.json'),JSON.stringify(pairs,null,2)+'\n');
+          for(const row of pairs)console.log('UX01_PERF_PAIR '+JSON.stringify(row));
+          console.log('UX01_PERF_DISPOSITION '+JSON.stringify({profiles:pairs.length,repeats:3,scope:'same-runner sequential cold contexts; lab only; no statistical or field clearance'}));
           NODE
-      - name: Verify corrected source static and parity checks
-        working-directory: source
-        run: |
-          set -eu
-          node tools/validate-site.mjs
-          node tools/design-system/brand.mjs --check
-          node tools/test-card-links.mjs
-          node tools/build-system-pages.mjs --check
-          node tools/build-bi-pages.mjs --check
-          node tools/aster-enterprise/build.mjs --check
       - name: Retain bounded baseline evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-forced-pair-${{ matrix.engine }}
+          name: ux01-performance-pair-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01/
           retention-days: 7
           if-no-files-found: error
