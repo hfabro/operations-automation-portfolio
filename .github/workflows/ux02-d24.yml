@@ -1,47 +1,22 @@
-name: UX-02 D24 matched study comparisons
+name: D24 ED-02 isolated numerical proof
 on:
   push:
     branches: [qa/ux02-d24]
 permissions:
   contents: read
 jobs:
-  baseline:
+  ed02:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {task: compare, variant: control, engine: chromium}
-          - {task: compare, variant: A, engine: chromium}
-          - {task: compare, variant: B, engine: chromium}
-          - {task: compare, variant: C, engine: chromium}
-          - {task: guide, variant: guide, engine: chromium}
-          - {task: compare, variant: control, engine: firefox}
-          - {task: compare, variant: A, engine: firefox}
-          - {task: compare, variant: B, engine: firefox}
-          - {task: compare, variant: C, engine: firefox}
-          - {task: guide, variant: guide, engine: firefox}
-          - {task: compare, variant: control, engine: webkit}
-          - {task: compare, variant: A, engine: webkit}
-          - {task: compare, variant: B, engine: webkit}
-          - {task: compare, variant: C, engine: webkit}
-          - {task: guide, variant: guide, engine: webkit}
     env:
       HOME: /root
-      SOURCE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
-      SOURCE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
-      STUDY_SHA: b74a85a5c047acb7d7bb1fd6161a7be64feb2644
-      STUDY_TREE: 9268389d41360f5f48171c18ec6d0f698601aaf7
-      VARIANT: ${{ matrix.variant }}
-      BROWSER_ENGINE: ${{ matrix.engine }}
+      BASE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
+      ED_SHA: 19436c593ac1e7e98d6dfc47da871e77b23565bf
+      ED_TREE: 2f1dff1d0e8561cc938e8f949591d54e2b12c60f
     steps:
-      - name: Set runner paths
-        run: |
-          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\nAXE_CORE_PATH=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux02-d24" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -50,96 +25,57 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.SOURCE_SHA }}
-          path: source
+          ref: ${{ env.ED_SHA }}
+          path: ed
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ env.STUDY_SHA }}
-          path: study
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Exact baseline and QA boundary
+      - name: Exact isolated model boundary
         run: |
           set -eux
           test "${{ github.repository_id }}" = 1443678560
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
-          test -z "$(git -C source status --porcelain)"
+          test "$(git -C ed rev-parse HEAD)" = "$ED_SHA"
+          test "$(git -C ed rev-parse HEAD^{tree})" = "$ED_TREE"
+          test "$(git -C ed rev-parse "$BASE_SHA^{tree}")" = 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
           test -z "$(git -C qa status --porcelain)"
-          git -C qa merge-base --is-ancestor "$SOURCE_SHA" HEAD
-          git -C qa diff --check "$SOURCE_SHA" HEAD
-          test "$(git -C qa diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux02-d24.yml tools/guided-experience/ux02-d24.cjs)"
-          git -C source merge-base --is-ancestor 7998e06d3ac5e7817c60055e8e5ec5eebbecf274 HEAD
-          test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
-          test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
-          test -z "$(git -C study status --porcelain)"
-          git -C study merge-base --is-ancestor "$SOURCE_SHA" HEAD
-          git -C study diff --check "$SOURCE_SHA" HEAD
-          test "$(git -C study diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/ux02-study/METHODS.md tools/guided-experience/ux02-study/build.cjs)"
-          node --check study/tools/guided-experience/ux02-study/build.cjs
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
-          node --check qa/tools/guided-experience/ux02-d24.cjs
-          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Build isolated variant and prove reverse delta
-        id: build
+          test -z "$(git -C ed status --porcelain)"
+          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C ed merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C qa diff --check "$BASE_SHA" HEAD
+          git -C ed diff --check "$BASE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux02-d24.yml tools/guided-experience/ux02-d24.cjs)"
+          test "$(git -C ed diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/immersive-experience/ed-02/CONTRACT.md tools/immersive-experience/ed-02/event.cjs tools/immersive-experience/ed-02/fixtures.json tools/immersive-experience/ed-02/input.cjs tools/immersive-experience/ed-02/queue.test.cjs tools/immersive-experience/ed-02/reference.cjs)"
+          node --version
+      - name: Hand fixtures, exact differential and failure controls
+        working-directory: ed
         run: |
-          set -eux
-          mkdir -p "$UX_OUTPUT"
-          if [ "$VARIANT" != control ]; then
-            node study/tools/guided-experience/ux02-study/build.cjs "$GITHUB_WORKSPACE/source" "$VARIANT"
-            git -C source diff --check
-            git -C source diff --binary HEAD > "$RUNNER_TEMP/d24-variant.patch"
-            sha256sum "$RUNNER_TEMP/d24-variant.patch" | awk '{print $1}' > "$UX_OUTPUT/patch-sha256.txt"
-            export GIT_INDEX_FILE="$RUNNER_TEMP/d24-reverse-index"
-            git -C source read-tree "$SOURCE_SHA"
-            git -C source apply --cached "$RUNNER_TEMP/d24-variant.patch"
-            git -C source write-tree | tee "$UX_OUTPUT/candidate-tree.txt"
-            git -C source apply --cached --reverse "$RUNNER_TEMP/d24-variant.patch"
-            test "$(git -C source write-tree)" = "$SOURCE_TREE"
-            unset GIT_INDEX_FILE
-          else
-            printf '%s\n' "$SOURCE_TREE" > "$UX_OUTPUT/candidate-tree.txt"
-          fi
-          git -C source diff --name-only HEAD | tee "$UX_OUTPUT/changed-paths.txt"
-      - name: Matched measurements and renders
-        run: node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
-      - name: Existing homepage native and positioning regressions
-        if: always() && steps.build.outcome == 'success' && matrix.task == 'compare' && matrix.engine == 'chromium'
-        working-directory: source
+          mkdir -p "$RUNNER_TEMP/ed02"
+          node --test tools/immersive-experience/ed-02/queue.test.cjs > "$RUNNER_TEMP/ed02/tests.txt" 2>&1 || { cat "$RUNNER_TEMP/ed02/tests.txt"; exit 1; }
+          cat "$RUNNER_TEMP/ed02/tests.txt"
+      - name: Matched bounded sparse horizon diagnostic
+        working-directory: ed
         run: |
-          set -u
-          status=0
-          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" VISUAL_OUTPUT="$RUNNER_TEMP/d24-existing-home" node tools/immersive-experience/home-browser.cjs > "$UX_OUTPUT/home-regression.txt" 2>&1 || status=1
-          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" node tools/positioning/verify.cjs > "$UX_OUTPUT/positioning.txt" 2>&1 || status=1
-          tail -25 "$UX_OUTPUT/home-regression.txt"
-          tail -25 "$UX_OUTPUT/positioning.txt"
-          exit "$status"
-      - name: Existing native CA-01 oracle and browser assertions
-        if: always() && steps.build.outcome == 'success' && matrix.task == 'guide'
-        working-directory: source
-        run: |
-          set -u
-          status=0
-          node --test tools/aster-enterprise/e2.test.cjs > "$UX_OUTPUT/native-model.txt" 2>&1 || status=1
-          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" G2_CAPTURE_DIR="$UX_OUTPUT" node tools/aster-enterprise/e2-browser.cjs > "$UX_OUTPUT/native-browser.txt" 2>&1 || status=1
-          tail -15 "$UX_OUTPUT/native-model.txt"
-          tail -25 "$UX_OUTPUT/native-browser.txt"
-          exit "$status"
-      - name: Preserve compact evidence hashes
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),fs=require('node:fs');
+          const {tick}=require('./tools/immersive-experience/ed-02/reference.cjs'),{event}=require('./tools/immersive-experience/ed-02/event.cjs');
+          const input={horizon:200000,stop:{start:100000,end:100020},power:{busy:100,idle:20,down:5},jobs:[{id:'A',at:0,service:10},{id:'B',at:99995,service:20},{id:'C',at:199999,service:5}]};
+          const expected=tick(input);assert.deepEqual(event(input),expected);assert.equal(expected.completed.length,2);assert.equal(expected.remainingService,4);
+          const times={tick:[],event:[]};for(let i=0;i<12;i++)for(const [name,fn] of (i%2?[['event',event],['tick',tick]]:[['tick',tick],['event',event]])){const t=performance.now(),result=fn(input);times[name].push(performance.now()-t);assert.deepEqual(result,expected);}
+          const med=x=>{const s=[...x].sort((a,b)=>a-b);return (s[5]+s[6])/2;};
+          const report={scope:'single bounded fictional sparse fixture; unthrottled runner; not operational benchmark',fixture:input,result:expected,exactRatios:{throughputJobsPerSecond:[expected.completed.length,input.horizon],averageWip:[expected.wipSeconds,input.horizon],scheduledUtilization:[expected.busySeconds,input.horizon],availableUtilization:[expected.busySeconds,input.horizon-expected.downSeconds]},milliseconds:times,mediansMs:{tick:med(times.tick),event:med(times.event)}};
+          console.log('ED02_SPARSE '+JSON.stringify(report));fs.writeFileSync(process.env.RUNNER_TEMP+'/ed02/sparse.json',JSON.stringify(report,null,2)+'\n');
+          NODE
+      - name: Preserve evidence
         if: always()
         run: |
-          mkdir -p "$UX_OUTPUT"
-          cd "$UX_OUTPUT"
-          printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
+          mkdir -p "$RUNNER_TEMP/ed02"
+          cd "$RUNNER_TEMP/ed02"
+          printf '%s\n' "$ED_SHA" "$ED_TREE" > source.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
-      - name: Preserve diagnostic evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: d24-${{ matrix.variant }}-${{ matrix.engine }}
-          path: ${{ runner.temp }}/ux02-d24/
+          name: d24-ed02-proof
+          path: ${{ runner.temp }}/ed02/
           retention-days: 7
           if-no-files-found: error
