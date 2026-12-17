@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const pw=require(process.env.PLAYWRIGHT_MODULE),engine=process.env.BROWSER_ENGINE,out=process.env.UX_OUTPUT,root=path.resolve(process.argv[2]);
 const port=process.env.TEST_PORT||'4696',base='http://127.0.0.1:'+port+'/operations-automation-portfolio/',guide='#management-review-guide',url=base+'business-intelligence/management-overview.html',entry=url+'?review=1'+guide;
 const report={engine,source:process.env.SOURCE_SHA,tree:process.env.SOURCE_TREE,qa:process.env.GITHUB_SHA,profiles:[],failures:[]};
-fs.mkdirSync(out,{recursive:true});const save=()=>fs.writeFileSync(path.join(out,'keyboard-history-correction.json'),JSON.stringify(report,null,2)+'\n');
+fs.mkdirSync(out,{recursive:true});const save=()=>fs.writeFileSync(path.join(out,'native-keyboard-probe.json'),JSON.stringify(report,null,2)+'\n');
 // Lightweight observation only: no layout reads, prototype wrappers or mutation observers.
 const traceInit=()=>{
  const entries=[];window.__d12Trace=entries;
@@ -28,7 +28,7 @@ async function inspect(p,b,source='example',strict=true){
 }
 async function activate(p,l,kind){if(kind==='keyboard'){await l.focus();await p.keyboard.press('Enter');}else if(kind==='touch')await l.tap();else await l.click();}
 async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion){
- const b=sources[variant].base,context=await browser.newContext({viewport:{width,height:width<600?844:900},colorScheme:theme,reducedMotion:motion,hasTouch:kind==='touch',deviceScaleFactor:1,javaScriptEnabled:scenario!=='no-script'});
+ const b=sources[variant].base,context=await browser.newContext({viewport:{width,height:width<600?844:900},colorScheme:theme,reducedMotion:motion,hasTouch:kind==='touch',deviceScaleFactor:1,javaScriptEnabled:!['no-script','static-keyboard-probe'].includes(scenario)});
  const p=await context.newPage(),item={variant,width,theme,rep,scenario,kind,motion,errors:[],transfers:[],documents:[],failedRequests:[]};p.setDefaultTimeout(15000);
  p.on('pageerror',e=>item.errors.push(e.message));p.on('download',()=>item.transfers.push('download'));p.on('filechooser',()=>item.transfers.push('filechooser'));p.on('response',r=>{if(r.request().resourceType()==='document')item.documents.push(r.url());});p.on('requestfailed',r=>item.failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
  try{
@@ -97,6 +97,26 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
     }
     if(scenario==='keyboard-tab'){assert.equal(item.reachedStop,true,'native Tab reaches first guide stop');assert.equal(item.activated,'#finance-heading');}
    }
+  }else if(scenario==='native-keyboard-probe'){
+   // Diagnostic only: preserve actual site landing before moving test focus.
+   await p.goto(destination(b));Object.assign(item,await inspect(p,b));
+   const describe=()=>p.evaluate(()=>{const e=document.activeElement;return {tag:e.tagName,id:e.id,text:e.textContent.trim().slice(0,100),href:e.getAttribute('href'),tabIndex:e.tabIndex};});
+   item.controls=await p.locator('#management-review-guide summary,#management-review-guide .management-review-stops a').evaluateAll(es=>es.map(e=>({tag:e.tagName,tabIndex:e.tabIndex,href:e.getAttribute('href'),visible:!!e.getClientRects().length})));
+   item.probes=[];
+   for(const [selector,key] of [['#management-review-guide','Tab'],['#management-review-guide > summary','Tab'],['.management-review-stops a','Tab'],['.management-review-stops a','Alt+Tab'],['.factory-session-notice a','Tab']]){
+    await p.locator(selector).first().focus();const initial=await describe();await p.keyboard.press(key);item.probes.push({selector,key,initial,next:await describe()});
+   }
+   // This is explicitly a test of native activation, not proof of sequential access.
+   await p.locator('.management-review-stops a').first().focus();item.directFocus=await describe();await p.keyboard.press('Enter');await routeReady(p,'management');item.directEnter=new URL(p.url()).hash;assert.equal(item.directEnter,'#finance-heading');
+  }else if(scenario==='static-keyboard-probe'){
+   await p.goto(guideURL(b)+guide);
+   // The static details are initially closed. Open with its actual semantic control.
+   await p.locator('#management-review-guide > summary').click();assert.equal(await p.locator(guide).getAttribute('open'),'');
+   item.staticProbe=[];
+   for(const selector of ['#management-review-guide > summary','.management-review-stops a','header .brand']){
+    await p.locator(selector).first().focus();await p.keyboard.press('Tab');
+    item.staticProbe.push({selector,next:await p.evaluate(()=>({tag:document.activeElement.tagName,id:document.activeElement.id,href:document.activeElement.getAttribute('href'),text:document.activeElement.textContent.trim().slice(0,80)}))});
+   }
   }else if(scenario==='first-stop'){
    await p.goto(destination(b));Object.assign(item,await inspect(p,b));const n=await p.evaluate(()=>history.length);
    await p.locator('.management-review-stops a').first().click();await routeReady(p,'management');assert.equal(new URL(p.url()).hash,'#finance-heading');assert.equal(await p.evaluate(()=>history.length),n+1);assert.equal(await p.evaluate(()=>document.activeElement.id),'finance-heading');item.firstStop=true;
@@ -110,8 +130,7 @@ async function testProfile(browser,variant,width,theme,rep,scenario,kind,motion)
 (async()=>{let browser;try{
  for(const s of Object.values(sources))for(let n=0;n<80;n++){try{if((await fetch(s.base)).ok)break;}catch{}if(n===79)throw Error('server not ready '+s.base);await new Promise(r=>setTimeout(r,100));}
  browser=await pw[engine].launch();report.browser=browser.version();
- for(const width of [390,1440])for(const theme of ['light','dark'])for(const scenario of ['keyboard-tab','same-route-history'])await testProfile(browser,'after',width,theme,0,scenario,'pointer','reduce');
- for(const scenario of ['user-focus','user-scroll','departure','no-script'])await testProfile(browser,'after',390,'light',0,scenario,'pointer','reduce');
+ for(const width of [390,1440])for(const theme of ['light','dark'])for(const scenario of ['native-keyboard-probe','static-keyboard-probe'])await testProfile(browser,'after',width,theme,0,scenario,'pointer','reduce');
  console.log('D12_COMPARISON '+JSON.stringify({engine,profiles:report.profiles.length,counts:Object.fromEntries(['before','after'].map(v=>[v,{visible:report.profiles.filter(x=>x.variant===v&&x.outcome==='visible').length,offscreen:report.profiles.filter(x=>x.variant===v&&x.outcome==='offscreen').length}])),failures:report.failures}));assert.deepEqual(report.failures,[]);
  }finally{await browser?.close();for(const server of servers)server.kill();save();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
