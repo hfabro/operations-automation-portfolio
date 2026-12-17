@@ -14,7 +14,7 @@ const loaders=Object.freeze({
  work:()=>import('./factory-views/work.js'),
  inbox:()=>import('./factory-views/inbox.js'),
  batch:()=>import('./factory-views/batch.js'),
- management:()=>import('./factory-views/management.js'),
+ management:()=>import('./factory-views/management.js?v=11b5fa9b678ebab2'),
  finance:()=>import('./factory-views/finance.js'),
  methods:()=>import('./factory-views/methods.js'),
  showcase:()=>import('./factory-views/showcase.js')

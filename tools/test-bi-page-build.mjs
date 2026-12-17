@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../',import.meta.url)),expected=buildPlan(root
 assert.deepEqual(checkPlan(root,expected),[],'Checked-in BI artifacts must match canonical source.');
 assert.equal(BI_PAGES.length,17);assert.equal(BI_STORY.length,4);
 const digest=createHash('sha256').update(readFileSync(join(root,'scripts/factory-bootstrap.js'))).digest('hex');
-assert.equal(digest,'2b9a4ad591d723b0014a039f65be1e83009955ea3f1b079d3458ac0b874cb313');
+assert.equal(digest,'aef87a48767f10a1eba06250332b797b35ed738b5c40b3cee048a6a7249ee3e6');
 assert.equal(factoryBootstrapPath,'scripts/factory-bootstrap.js?v='+digest.slice(0,16));
 const mounted=BI_PAGES.map(p=>expected.get('business-intelligence/'+p.output)).filter(html=>html.includes('factory-bootstrap.js'));
 assert.equal(mounted.length,11);
