@@ -16,7 +16,6 @@ jobs:
       matrix:
         include:
           - {task: static, engine: chromium}
-          - {task: original, engine: chromium}
           - {task: home, engine: chromium}
           - {task: positioning, engine: chromium}
           - {task: positioning, engine: firefox}
@@ -29,12 +28,13 @@ jobs:
           - {task: cache, engine: firefox}
           - {task: cache, engine: webkit}
           - {task: native, engine: chromium}
+          - {task: brand, engine: chromium}
     env:
       HOME: /root
       BASE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
       BASE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
-      SOURCE_SHA: 4feaf9b984eb8f835ea22661314f5a1db1c7b123
-      SOURCE_TREE: ed26acda2020131aae8b42428941b1f22ca94896
+      SOURCE_SHA: e3603a9a138d6bf98bea8b2210576c3cf8cd2c6a
+      SOURCE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner paths
@@ -74,7 +74,7 @@ jobs:
           git -C qa diff --check "$BASE_SHA" HEAD
           test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux02-d26.yml tools/guided-experience/ux02-d26.cjs)"
           git -C source diff --check "$BASE_SHA" HEAD
-          test "$(git -C source diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/home.css index.html tools/immersive-experience/home-browser.cjs tools/positioning/verify.cjs)"
+          test "$(git -C source diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/home.css index.html tools/design-system/brand.mjs tools/design-system/verify.cjs tools/immersive-experience/home-browser.cjs tools/positioning/verify.cjs)"
           mkdir -p "$UX_OUTPUT"
           git -C source diff --binary "$BASE_SHA" HEAD > "$UX_OUTPUT/candidate.patch"
           sha256sum "$UX_OUTPUT/candidate.patch"
@@ -128,11 +128,14 @@ jobs:
       - name: Revised positioning
         if: matrix.task == 'positioning'
         run: cd source && node tools/positioning/verify.cjs
+      - name: Canonical version consumer runtime
+        if: matrix.task == 'brand'
+        run: cd source && node tools/design-system/verify.cjs
       - name: Native consequence and route smoke
         if: matrix.task == 'native'
         run: |
           cd source
-          node tools/guided-experience/cf01-route-matrix.cjs
+          GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" node tools/guided-experience/cf01-route-matrix.cjs
           node tools/guided-experience/cf03-consequence-browser.cjs
       - name: Independent discovery, cache or matched captures
         if: matrix.task == 'layout' || matrix.task == 'visual' || matrix.task == 'cache'

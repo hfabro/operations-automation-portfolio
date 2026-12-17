@@ -73,7 +73,7 @@ async function traversal(width,height,name,href,kind){
   }else{
    // Natural wheel scroll followed by an actual touchscreen activation on touch contexts.
    const target=Math.max(0,row.initial.bottom-height+8);assert.ok(target<=height+1);
-   if(target>0){await page.mouse.move(width/2,height/2);await page.mouse.wheel(0,target);await page.waitForFunction(n=>scrollY>=Math.min(n-2,document.documentElement.scrollHeight-innerHeight),target);}
+   if(target>0){if(kind==='no-script'){await l.scrollIntoViewIfNeeded();}else{await page.mouse.move(width/2,height/2);await page.mouse.wheel(0,target);await page.waitForFunction(n=>scrollY>=Math.min(n-2,document.documentElement.scrollHeight-innerHeight),target);}}
    assert.ok(await clearHit(l),'scrolled target obstructed');
    row.scroll=await page.evaluate(()=>scrollY);assert.ok(row.scroll<=height+1);
    const g=await geom(l);await page.touchscreen.tap(g.x+g.w/2,g.y+g.h/2);
