@@ -1,3 +1,4 @@
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -48,7 +49,7 @@ const status=()=>page.locator('#journey-status').innerText();
 // replay validators and native document forms are the maintained implementation.
 async function openFixture(value=null,dependencies=[null,null]){
  await createPage();
- const project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=[
  "const foundation=(await import('./factory-views/executive.js')).default,view=(await import('./factory-views/purchasing.js')).default;",
  "for(const ref of new Set([...foundation.scripts,...view.scripts])){const el=document.createElement('script');el.src=new URL('../'+ref,import.meta.url).href;el.async=false;await new Promise((yes,no)=>{el.onload=yes;el.onerror=no;document.head.append(el);});}",

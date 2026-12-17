@@ -351,3 +351,47 @@
  .home-page .home-canvas .home-actions a{font-size:.82rem;padding-block:.2rem}
  .home-page .home-canvas .home-actions .home-factory-entry{padding-inline:.35rem}
 }
+
+/* UX-01 D11: professional introduction, one independent fictional decision. */
+.home-page .home-canvas .home-simulation{margin:.45rem 0 .15rem;font-size:1rem;line-height:1.35;color:var(--canvas-ink)}
+.home-page .home-canvas .home-decision-actions{grid-template-columns:repeat(10,minmax(0,1fr))}
+.home-page .home-canvas .home-decision-actions a{grid-column:span 5;overflow-wrap:normal}
+.home-page .home-canvas .home-decision-actions :is(.home-decision-entry,.home-factory-entry){grid-column:span 4;justify-content:center;text-align:center;padding:.4rem .4rem}
+.home-page .home-canvas .home-decision-actions a[href="resume/"]{grid-column:span 2;justify-content:center;text-align:center}
+.home-page .home-canvas .home-decision-actions .home-factory-entry{border:1px solid var(--canvas-border);border-radius:999px}
+@media(max-width:600px){
+ .home-page .home-canvas .home-simulation{margin:0;font-size:.92rem;line-height:1.25}
+ .home-page .home-canvas{padding-top:.25rem}
+ .home-page .home-canvas .home-intro-grid{row-gap:.2rem}
+ .home-page .home-canvas .home-position .showcase-label{margin-bottom:.15rem}
+ .home-page .home-canvas .home-position h1{margin-block:.1rem}
+ .home-page .home-canvas .home-position .home-intro-lead{margin:.1rem 0}
+ .home-page .home-canvas .home-decision-actions{margin-top:0}
+ .home-page .home-canvas .home-decision-actions{column-gap:.35rem}
+ .home-page .home-canvas .home-decision-actions :is(.home-decision-entry,.home-factory-entry){padding:.2rem .25rem}
+}
+@media(forced-colors:active){
+ .home-page .home-canvas .home-decision-actions .home-factory-entry{border-color:LinkText}
+ .home-page .home-canvas .home-position .home-decision-entry,
+ [data-theme=dark] .home-page .home-canvas .home-position .home-decision-entry{
+  forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:CanvasText
+ }
+ .home-page .home-canvas .home-position .home-decision-entry:is(:focus-visible,:hover){outline:3px solid Highlight;outline-offset:2px}
+ .home-page .home-canvas .bright-exhibit>label{forced-color-adjust:none;background:Canvas;color:CanvasText;border:1px solid CanvasText;text-decoration:none}
+ .home-page .home-canvas #home-assets:checked~label[for=home-assets],
+ .home-page .home-canvas #home-workflows:checked~label[for=home-workflows],
+ .home-page .home-canvas #home-evidence:checked~label[for=home-evidence]{background:Canvas;color:CanvasText;border:3px double CanvasText;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+ .home-page .home-canvas #home-assets:focus~label[for=home-assets],
+ .home-page .home-canvas #home-workflows:focus~label[for=home-workflows],
+ .home-page .home-canvas #home-evidence:focus~label[for=home-evidence]{outline:3px solid Highlight;outline-offset:2px}
+}
+
+/* UX-01 D13: homepage camera controls, including both native radio states. */
+@media(forced-colors:active){
+ .home-page .bright-gallery .bright-camera>label{color:CanvasText;background:Canvas;border:1px solid CanvasText;text-decoration:none}
+ .home-page .bright-gallery #home-camera-first:checked~label[for=home-camera-first],
+ .home-page .bright-gallery #home-camera-second:checked~label[for=home-camera-second]{color:CanvasText;background:Canvas;border:3px double CanvasText;text-decoration:underline;text-underline-offset:.2em}
+ .home-page .bright-gallery #home-camera-first:focus~label[for=home-camera-first],
+ .home-page .bright-gallery #home-camera-second:focus~label[for=home-camera-second]{outline:3px solid Highlight;outline-offset:2px}
+ .home-page .bright-gallery .bright-camera>label:hover{outline:2px solid Highlight;outline-offset:2px}
+}

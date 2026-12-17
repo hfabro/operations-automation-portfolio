@@ -774,7 +774,7 @@ async function checkFocus(page,selector){assert.equal(await page.locator(selecto
   const pretty=JSON.stringify(JSON.parse(receiptRaw),null,2);
   await indexPage.evaluate(raw=>window.cf02Lifecycle.seed('purchasing',raw),pretty);
   await rows.filter({hasText:invoiceId}).getByRole('link',{name:/Open purchasing trail/}).click();
-  assert.match(await indexPage.locator('#management-source-invoice-status').textContent(),/Saved purchasing changed/);
+  assert.equal(await indexPage.locator('#management-source-invoice-status').textContent(),'Session purchasing changed. Refresh the management overview before following invoice evidence.');
   assert.deepEqual(await snap(indexPage),{...indexed,purchasing:pretty});assert.equal(await indexPage.evaluate(()=>window.cf02Lifecycle.writes()),indexWrites+1);
   await clean(indexPage);await indexPage.close();
   }

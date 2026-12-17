@@ -231,3 +231,12 @@ body.showcase-page,
     cursor: pointer;
   }
 }
+
+/* UX-01 D13: homepage filter and contact control states in system colors. */
+@media(forced-colors:active){
+ .home-page .showcase-filter button,.home-page .showcase-filter button:hover{color:CanvasText;background:Canvas;border-color:CanvasText}
+ .home-page .showcase-filter button[aria-pressed="true"]{color:CanvasText;background:Canvas;border-color:CanvasText;border-style:double;border-width:3px;text-decoration:underline;text-underline-offset:.2em}
+ .home-page .home-contact a[data-contact-link="linkedin"],.home-page .home-contact a[data-contact-link="linkedin"]:hover{color:LinkText;background:Canvas;border-color:LinkText;text-decoration:underline;text-underline-offset:.2em}
+ .home-page .showcase-filter button:hover,.home-page .home-contact a[data-contact-link="linkedin"]:hover{text-decoration-thickness:2px;outline:2px solid Highlight;outline-offset:2px}
+ .home-page .showcase-filter button:focus-visible,.home-page .home-contact a[data-contact-link="linkedin"]:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+}

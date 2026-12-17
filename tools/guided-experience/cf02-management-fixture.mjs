@@ -1,13 +1,14 @@
 // Test-only native read-only management and downstream evidence fixture.
+import factoryBootstrapPath from '../factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 export async function openManagementFixture(page,url,{initial={},writable=false,entry='management'}={}){
- const project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=`
  const root=document.getElementById('main'),project=new URL('../',import.meta.url);
  const writable=${JSON.stringify(writable)};
  const values=new Map(Object.entries(JSON.parse(${JSON.stringify(JSON.stringify(initial))})));
  const key='portfolio-phase2-connected-v1';
- const views={management:(await import('./factory-views/management.js')).default,purchasing:(await import('./factory-views/purchasing.js')).default,report:(await import('./factory-views/report.js')).default,finance:(await import('./factory-views/finance.js')).default};
+ const views={management:(await import('./factory-views/management.js?v=11b5fa9b678ebab2')).default,purchasing:(await import('./factory-views/purchasing.js')).default,report:(await import('./factory-views/report.js')).default,finance:(await import('./factory-views/finance.js')).default};
  const foundation=(await import('./factory-views/executive.js')).default;
  for(const ref of new Set([...foundation.scripts,...Object.values(views).flatMap(v=>v.scripts)])){
   const el=document.createElement('script');el.src=new URL('../'+ref,import.meta.url).href;el.async=false;

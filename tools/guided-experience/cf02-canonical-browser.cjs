@@ -102,6 +102,26 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   assert.equal(new URL(invoice.url()).search,'');assert.match(await i('#report-document-detail').innerText(),new RegExp(invoiceId));
   await i('#report-workflow').click();await ready('purchasing',invoice);await i('#invoice-trail-content').waitFor();assert.equal(await i('#journey-document-select').inputValue(),invoiceId);
   assert.equal(await invoice.evaluate(()=>window.__factoryDocumentIdentity),invoiceIdentity);assert.deepEqual(await invoice.evaluate(()=>window.__factoryLegacyCalls),[]);assert.deepEqual(await invoice.evaluate(()=>window.__factorySentinels()),keys.map(key=>'legacy-sentinel:'+key));await invoice.close();
+  // D12: orient the mounted guide, not the native static node discarded on initial entry.
+  const guided=await ctx.newPage();guided.on('pageerror',error=>errors.push(error.message));
+  const guideURL=base+'business-intelligence/management-overview.html',fragment='#management-review-guide';
+  await guided.goto(guideURL+'?review=1'+fragment);await ready('management',guided);
+  assert.equal(guided.url(),guideURL+fragment);assert.equal(await guided.locator(fragment).getAttribute('open'),'');
+  assert.equal(await guided.locator('#management-example').getAttribute('aria-pressed'),'true');
+  assert.ok(await guided.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide > summary')),'native guide summary focus');
+  const orientation=()=>guided.evaluate(()=>{const r=document.querySelector('#management-review-guide > summary').getBoundingClientRect(),header=document.querySelector('body > header.site-header'),b=header.getBoundingClientRect(),sticky=['sticky','fixed'].includes(getComputedStyle(header).position)?Math.max(0,b.bottom):0;return {top:r.top,bottom:r.bottom,viewport:innerHeight,sticky};});
+  const fit=await orientation();assert.ok(fit.top>=fit.sticky-1&&fit.bottom<=fit.viewport+1,JSON.stringify(fit));
+  await guided.keyboard.press('Tab');assert.ok(await guided.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide .management-review-stops a')),'native Tab reaches the first guide stop');
+  const guideHistory=await guided.evaluate(()=>history.length);
+  await guided.locator('.management-review-stops a').first().click();await ready('management',guided);assert.equal(new URL(guided.url()).hash,'#finance-heading');assert.equal(await guided.evaluate(()=>document.activeElement.id),'finance-heading');
+  await guided.goBack();await ready('management',guided);assert.equal(guided.url(),guideURL+fragment);assert.equal(await guided.evaluate(()=>history.length),guideHistory+1);assert.ok(await guided.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide > summary')),'native guide summary focus');await guided.close();
+  const closed=await ctx.newPage();
+  await closed.goto(guideURL+fragment);await ready('management',closed);
+  const closedState=()=>closed.evaluate(()=>{const guide=document.querySelector('#management-review-guide'),a=document.activeElement;return {summary:a===guide.querySelector('summary'),open:guide.open,tabindex:guide.getAttribute('tabindex'),metric:a===document.querySelector('[data-measure="ordered"]'),first:a===guide.querySelector('.management-review-stops a')};});
+  const checkClosed=async()=>{let state=await closedState();assert.equal(state.summary,true);assert.equal(state.open,false);assert.equal(state.tabindex,null);await closed.keyboard.press('Tab');assert.equal((await closedState()).metric,true);await closed.keyboard.press('Shift+Tab');assert.equal((await closedState()).summary,true);await closed.keyboard.press('Enter');assert.equal((await closedState()).open,true);await closed.keyboard.press('Tab');assert.equal((await closedState()).first,true);};
+  await checkClosed();
+  await closed.reload();await ready('management',closed);await checkClosed();
+  await closed.close();
   const invalid=await ctx.newPage();await invalid.goto(base+'business-intelligence/connected-journey.html?request=R&invoice=I');await invalid.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.includes('Choose one purchasing record identity'));assert.deepEqual(await invalid.evaluate(()=>window.__factoryLegacyCalls),[]);await invalid.close();
   console.log('CF02_INVOICE_GUARD_PASS '+JSON.stringify({receipt:true,exactInvoice:invoiceId,asyncDriftHeld:true,roundTrip:true,ambiguousRefused:true,privateHistory:true,legacyCalls:0}));
   const nojs=await browser.newContext({javaScriptEnabled:false});const fallback=await nojs.newPage();await fallback.goto(base+'enterprise/');assert.equal(await fallback.locator('#enterprise-title').isVisible(),true);await fallback.locator('main a[href$="/enterprise/executive/"]').first().click();assert.equal(await fallback.locator('h1').count(),1);await nojs.close();

@@ -1,3 +1,4 @@
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -56,7 +57,7 @@ try{
  let state=J.create();for(let index=0;index<15;index++)state=J.dispatch(state,{id:'EXPORT-CMD-'+index,type:'importDocument',actor:J.roles.importDocument,payload:{documentId:'EXPORT-DOC-'+index,supplierId:'SYN-SUP-01',number:'EXPORT-REF-'+index,currency:'USD',declaredNetCents:100,sourceLabel:'Fictional full-table coverage',lines:[{poLineId:'UNKNOWN-PO',quantity:1,priceCents:100}]}});
  const raw=J.serialize(state);
  // Exact source fixture is admitted only inside this intercepted native-controller test.
- const fixtureURL=url+'?source=current',project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const fixtureURL=url+'?source=current',project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const fixtureModule=`
  const view=(await import('./factory-views/methods.js')).default;
  const foundation=(await import('./factory-views/executive.js')).default;

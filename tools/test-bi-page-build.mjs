@@ -3,11 +3,30 @@ import {mkdtempSync,mkdirSync,copyFileSync,cpSync,readFileSync,writeFileSync,rmS
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import {buildPlan,writePlan,checkPlan,BI_PAGES,BI_STORY} from './build-bi-pages.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),expected=buildPlan(root);
 assert.deepEqual(checkPlan(root,expected),[],'Checked-in BI artifacts must match canonical source.');
 assert.equal(BI_PAGES.length,17);assert.equal(BI_STORY.length,4);
+const digest=createHash('sha256').update(readFileSync(join(root,'scripts/factory-bootstrap.js'))).digest('hex');
+assert.equal(digest,'aef87a48767f10a1eba06250332b797b35ed738b5c40b3cee048a6a7249ee3e6');
+assert.equal(factoryBootstrapPath,'scripts/factory-bootstrap.js?v='+digest.slice(0,16));
+const managementView=readFileSync(join(root,'scripts/factory-views/management.js'),'utf8'),managementDigest=createHash('sha256').update(managementView).digest('hex');
+assert.equal(managementDigest,'11b5fa9b678ebab28a3ad7320e6cb26a2e8803e56e15ab25e854ca214e4bb75d');
+const bootSource=readFileSync(join(root,'scripts/factory-bootstrap.js'),'utf8'),viewRefs=[...bootSource.matchAll(/import\('\.\/factory-views\/management\.js([^']*)'\)/g)].map(m=>m[1]);
+const verifyManagementRef=refs=>assert.deepEqual(refs,['?v='+managementDigest.slice(0,16)]);
+verifyManagementRef(viewRefs);assert.throws(()=>verifyManagementRef(['']));assert.throws(()=>verifyManagementRef(['?v=wrong']));assert.throws(()=>verifyManagementRef([...viewRefs,...viewRefs]));
+assert.match(managementView,/id=\\"management-review-guide\\"[>]/);
+assert.doesNotMatch(managementView,/id=\\"management-review-guide\\" tabindex=/);
+const mounted=BI_PAGES.map(p=>expected.get('business-intelligence/'+p.output)).filter(html=>html.includes('factory-bootstrap.js'));
+assert.equal(mounted.length,11);
+for(const html of mounted)assert.deepEqual([...html.matchAll(/<script type="module" src="([^"]*factory-bootstrap\.js[^"]*)"><\/script>/g)].map(m=>m[1]),['../'+factoryBootstrapPath]);
+const compatibility=[...expected].filter(([path,body])=>path.endsWith('.js')&&body.includes('Generated compatibility entry; factory bootstrap owns the temporary session.'));
+assert.equal(compatibility.length,11);
+for(const [path,body] of compatibility)assert.equal(body,"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../"+factoryBootstrapPath+"';\n",path);
+
 const parent=resolve(tmpdir()),temporary=mkdtempSync(join(parent,'portfolio-bi-build-'));
 try{
  mkdirSync(join(temporary,'tools/bi-prototype'),{recursive:true});
@@ -17,6 +36,10 @@ try{
  copyFileSync(join(root,'styles.css'),join(temporary,'styles.css'));
  const plan=buildPlan(temporary);assert.deepEqual([...plan],[...expected]);writePlan(temporary,plan);assert.deepEqual(checkPlan(temporary,plan),[]);
  for(const page of BI_PAGES){const html=readFileSync(join(temporary,'business-intelligence',page.output),'utf8');assert.match(html,/name="robots" content="index, follow"/);assert.match(html,/rel="canonical"/);assert.match(html,/primary-nav/);assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/(?:href|src)="[^\"]*tools\//);if(page.output!=='index.html')assert.match(html,/<noscript>/);if(page.output==='aster-hall-service.html'){assert.match(html,/JavaScript is required to run the guided CA-01 decisions/);assert.match(html,/open “Case sources, completed decisions and full reconciliation” below/);assert.match(html,/No journal action runs without your confirmation/);assert.match(html,/<details id="hall-case-record"/);}}
+ const staticThemePages=new Set(["policy-review.html","business-trends.html","guided-entry.html","invoice-intake.html","erp-controls.html","historical-analysis.html"]);
+ for(const page of BI_PAGES){const html=plan.get("business-intelligence/"+page.output);const tag="<script src=\"../scripts/theme.js?v=20261203.4\"></script>";assert.equal(html.split(tag).length,2);if(staticThemePages.has(page.output)){assert.match(html,/<html lang="en" data-static-bi>/);assert.ok(html.includes(tag+"</head>"));assert.match(html,/bi-shell\.css\?v=20261217\.d16/);}else{assert.doesNotMatch(html,/data-static-bi/);assert.match(html,/bi-shell\.css\?v=20261203\.4/);}}
+ const generatedShell=plan.get("business-intelligence/bi-shell.css"),canonicalShell=readFileSync(join(temporary,"tools/bi-shell.css"),"utf8");assert.ok(generatedShell.startsWith(canonicalShell));assert.match(generatedShell,/@media \(prefers-color-scheme: dark\) \{\n:root\[data-static-bi\]:not\(\[data-theme\]\):not\(\[data-brand-theme\]\)/);
+ const manifest=JSON.parse(plan.get("tools/bi-public-manifest.json")),shellEntry=manifest.files.find(v=>v.output==="business-intelligence/bi-shell.css");assert.equal(shellEntry.dependencies.length,1);assert.equal(shellEntry.dependencies[0].source,"styles.css");assert.match(shellEntry.dependencies[0].sourceSha256,/^[0-9a-f]{64}$/);
  for(const step of BI_STORY){const html=readFileSync(join(temporary,'business-intelligence',step.route.split('?')[0]),'utf8');assert.match(html,/aria-label="Connected story steps"/);assert.equal((html.match(/aria-current="step"/g)||[]).length,1);assert.match(html,/Step [1-4] of 4/);assert.match(html,/workflows?|workflow/i);assert.match(html,/business-report\.html\?source=current&amp;measure=paid|business-report\.html\?source=current&measure=paid/);}
  const historical=readFileSync(join(temporary,'business-intelligence/historical-analysis.html'),'utf8');assert.match(historical,/creativecommons\.org\/licenses\/by\/4\.0/);assert.match(historical,/Boudewijn van Dongen/);
  const hub=readFileSync(join(temporary,'business-intelligence/index.html'),'utf8');assert.match(hub,/href="historical-analysis\.html"/);assert.doesNotMatch(hub,/href="showcase\.html"/);assert(existsSync(join(temporary,'business-intelligence/invoice-sample.csv')));

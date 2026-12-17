@@ -249,6 +249,14 @@
   .home-bi-path li + li { border-inline-start: 0; border-block-start: 1px solid var(--line); }
   .home-contact { border-inline-start: 0; border-top: 1px solid var(--line); padding-inline: 0; }
 }
+/* UX-01 D14: keep the methods row and contact landing clear of both sticky bars at tablet widths. */
+@media (min-width: 701px) and (max-width: 820px) and (min-height: 580px) {
+  .home-page .home-method-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+  .home-page .home-method-links a { min-width: 0; scroll-margin-block-start: 3.55rem; }
+  .home-page .home-background { padding-block: 1rem; }
+  .home-page .home-background-grid { gap: .75rem; }
+  .home-page .home-contact { padding-block: .75rem; }
+}
 @media (max-width: 540px) {
 
   .home-feature figcaption { align-items: center; }
@@ -301,4 +309,24 @@
 }
 @media (max-width: 365px) {
   .home-intro h1 { font-size: 2.18rem; }
+}
+
+/* UX-01 D13: explicit system colors for the homepage machine replay only. */
+@media(forced-colors:active){
+ .home-page .home-feature{background:Canvas;color:CanvasText;border-top-color:CanvasText}
+ .home-page .home-feature :is(.home-feature-top,h2,.machine-readout,.machine-attribution,.machine-times,.machine-legend,.machine-control,.machine-result,figcaption){color:CanvasText}
+ .home-page .home-feature figcaption{border-top-color:CanvasText}
+ .home-page .home-feature :is(.machine-preset,.machine-preset:hover){color:LinkText;background:Canvas}
+ .home-page .home-feature a{color:LinkText}
+ .home-page .home-feature :is(.machine-preset,input,a):focus-visible{outline:3px solid Highlight;outline-offset:2px}
+ .home-page .home-feature :is(.machine-preset,a):hover{text-decoration:underline;text-decoration-thickness:2px}
+ .home-page .machine-preview input{accent-color:Highlight}
+ .home-page .machine-signal svg{background:Canvas;border-bottom:1px solid CanvasText}
+ .home-page .machine-signal .signal-good{fill:CanvasText}
+ .home-page .machine-signal .signal-excluded{fill:transparent;stroke:CanvasText}
+ .home-page .machine-timeline{background:Canvas;outline:1px solid CanvasText}
+ .home-page .machine-preview [data-state="RUN"]{--state:CanvasText}
+ .home-page .machine-preview [data-state="STOP"]{--state:Canvas}
+ .home-page .machine-preview [data-state="UNKNOWN"]{--state:repeating-linear-gradient(135deg,CanvasText 0 2px,Canvas 2px 5px)}
+ .home-page .machine-timeline span,.home-page .machine-legend span::before{forced-color-adjust:none;border:1px solid CanvasText;box-sizing:border-box}
 }

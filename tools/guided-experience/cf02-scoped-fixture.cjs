@@ -1,11 +1,12 @@
 'use strict';
 // Isolated E3 negative-path transport. This module is served only by the Playwright
 // interception after real canonical entry checks; no production test API or storage shim.
+const factoryBootstrapPath=require('../factory-bootstrap-path.cjs');
 const assert=require('node:assert/strict');
 async function mountScopedFixture(page,base,url,kind,key,{raw:initial=null,denyRead=false}={}){
  assert.ok(['ladder','stock','hall'].includes(kind));
  assert.equal(new URL(url).origin,new URL(base).origin);
- const script=base+'scripts/factory-bootstrap.js';
+ const script=base+factoryBootstrapPath;
  const module=`
  const root=document.getElementById('main'),markup=root.innerHTML;
  const key=${JSON.stringify(key)},kind=${JSON.stringify(kind)};

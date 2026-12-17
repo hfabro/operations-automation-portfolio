@@ -1,8 +1,9 @@
 // Isolated browser-only native controller fixture. No public bootstrap changes,
 // storage interception, or production test API. Canonical route proof is separate.
+import factoryBootstrapPath from '../factory-bootstrap-path.cjs';
 import assert from 'node:assert/strict';
 export async function openInboxFixture(page,url,{raw,readOnly=false,others=[]}){
- const project=new URL('../',url).href,script=project+'scripts/factory-bootstrap.js';
+ const project=new URL('../',url).href,script=project+factoryBootstrapPath;
  const body=`
  const key='portfolio-phase2-connected-v1',root=document.getElementById('main');
  const initial=JSON.parse(${JSON.stringify(JSON.stringify(raw))}),otherKeys=${JSON.stringify(others)},readOnly=${JSON.stringify(readOnly)};

@@ -1,9 +1,10 @@
-import {themeMeta,brandStyleRefs} from './design-system/brand.mjs';
+import {themeMeta,brandStyleRefs,brand} from './design-system/brand.mjs';
 // Canonical simulations stay in bi-prototype/preview; publish only this explicit static projection.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
 import {resolve,dirname,basename,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 
 export const BI_PAGES=[
  {source:'aster-hall-service.html',output:'aster-hall-service.html',label:'Aster Works CA-01 service',title:'Aster Works · CA-01 service journey'},
@@ -57,6 +58,18 @@ function header(page){return `<header class="site-header" data-header><div class
 </div></header>`;}
 function footer(){return `<footer class="site-footer"><div class="container bi-footer"><a href="../">David H. Fabro · Portfolio</a><nav aria-label="Business intelligence footer"><a href="./">All BI demonstrations</a><a href="management-overview.html">Management overview</a><a href="data-and-methods.html">Data model and methods</a><a href="historical-analysis.html#methods">Historical source and methods</a><a href="data-attribution.txt">Research data license</a></nav><p>Company records and outcomes are simulated. Historical research is separately attributed.</p><p>© 2026 David H. Fabro · Original portfolio material. Third-party data retain their own license.</p></div></footer>`;}
 
+const staticBIThemePages=new Set(["policy-review.html","business-trends.html","guided-entry.html","invoice-intake.html","erp-controls.html","historical-analysis.html"]);
+const staticThemeTag="<script src=\"../scripts/theme.js?v=20261203.4\"></script>";
+const staticShellVersion="20261217.d16";
+function staticThemeFallback(root,shell){
+ const blocks=[...brand(root).matchAll(/:root:is\(\[data-theme="dark"\], \[data-brand-theme="dark"\]\)\s*\{([^{}]+)\}/g)];
+ if(blocks.length!==1)throw Error("Expected exactly one canonical brand dark block");
+ const declarations=blocks[0][1];
+ if([...declarations.matchAll(/--brand-[\w-]+\s*:/g)].length!==9||!declarations.includes("--brand-canvas:")||!declarations.includes("--brand-ink:"))throw Error("Unexpected canonical dark roles");
+ const warm=[...shell.matchAll(/:root\[data-theme="dark"\]\s*\{([^{}]+)\}/g)];
+ if(warm.length!==1||!warm[0][1].includes("color-scheme: dark;"))throw Error("Unexpected canonical shell dark roles");
+ return "\n/* Generated static BI system appearance from canonical brand and shell roles. */\n@media (prefers-color-scheme: dark) {\n:root[data-static-bi]:not([data-theme]):not([data-brand-theme]) {"+declarations+warm[0][1].trimEnd()+"\n}\n}\n";
+}
 export function buildPlan(root){
  const paletteMeta=themeMeta(root);
  const sourceRoot=resolve(root,'tools/bi-prototype/preview'),plan=new Map(),entries=[],assets=new Set();
@@ -83,15 +96,21 @@ export function buildPlan(root){
   if(!html.includes('<main id="main">'))throw Error('Unexpected main landmark: '+page.source);
   html=html.replace('<main id="main">','<main id="main">'+crumbs+fallback);
   const guide=connectedGuide(page);if(guide)html=html.replace('</section>','</section>'+guide);
-  if(page.output==='connected-journey.html')html=html.replace('<script type="module" src="connected-journey.js"></script>','<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../scripts/factory-bootstrap.js"></script>');
+  if(page.output==='connected-journey.html')html=html.replace('<script type="module" src="connected-journey.js"></script>','<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../'+factoryBootstrapPath+'"></script>');
   const factoryEntries={'aster-hall-service.html':'aster-hall-workspace.js','machine-intelligence.html':'machine-intelligence.js','business-report.html':'business-report.js','work-execution.html':'work-execution.js','document-inbox.html':'document-inbox.js','invoice-batch.html':'invoice-batch.js','management-overview.html':'management-overview.js','finance-resolution.html':'finance-resolution.js','data-and-methods.html':'data-and-methods.js','index.html':'showcase.js'};
   if(Object.hasOwn(factoryEntries,page.output)){
    const entry='<script type="module" src="'+factoryEntries[page.output]+'"></script>';
    if(html.split(entry).length!==2)throw Error('Unexpected factory entry: '+page.output);
    // Project native dependencies as inert, ordered metadata. The shared bootstrap loads the common native foundation first.
-   html=html.replace(/<script src="([a-z0-9-]+\.js)" defer><\/script>/g,'<meta name="factory-native-script" content="$1">').replace(entry,'<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../scripts/factory-bootstrap.js"></script>');
+   html=html.replace(/<script src="([a-z0-9-]+\.js)" defer><\/script>/g,'<meta name="factory-native-script" content="$1">').replace(entry,'<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../'+factoryBootstrapPath+'"></script>');
   }
   if(/(?:href|src)="[^\"]*tools\//.test(html))throw Error('Development route leaked into public page: '+page.source);
+  const mounted=html.includes('src="../'+factoryBootstrapPath+'"');
+  if(staticBIThemePages.has(page.output)===mounted)throw Error("Unexpected static/mounted BI theme classification: "+page.output);
+  if(!mounted){
+   if(html.split('<html lang="en">').length!==2||html.split(staticThemeTag).length!==2||html.split("</head>").length!==2||html.split('bi-shell.css?v=20261203.4').length!==2)throw Error("Unexpected static BI theme projection: "+page.output);
+   html=html.replace('<html lang="en">'," <html lang=\"en\" data-static-bi>".trimStart()).replace(staticThemeTag,"").replace("</head>",staticThemeTag+"</head>").replace("bi-shell.css?v=20261203.4","bi-shell.css?v="+staticShellVersion);
+  }
   add(source,'business-intelligence/'+page.output,original,'<!-- Generated by tools/build-bi-pages.mjs; edit the canonical simulation source. -->\n'+brandStyleRefs(html.trimEnd())+'\n');
  }
  // The native enterprise replenishment route consumes this approved policy projection.
@@ -102,10 +121,10 @@ export function buildPlan(root){
  if(assets.has('business-trends.js'))for(const name of ['business-trends-worker.js','business-time-rules.js','business-time-data.js'])assets.add(name);
  for(const name of [...assets].sort()){
   const source='tools/bi-prototype/preview/'+name,original=text(resolve(sourceRoot,name));
-  const content=factoryEntryAssets.has(name)?"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../scripts/factory-bootstrap.js';\n":extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
+  const content=factoryEntryAssets.has(name)?"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../"+factoryBootstrapPath+"';\n":extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
   add(source,'business-intelligence/'+name,original,content.trimEnd()+'\n');
  }
- const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell.trimEnd()+'\n');
+ const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell+staticThemeFallback(root,shell));entries.at(-1).dependencies=[{source:'styles.css',sourceSha256:hash(text(resolve(root,'styles.css')))}];
  const attribution=text(resolve(root,'tools/bi-prototype/THIRD-PARTY-DATA.md'));
  const notice='Public research-data notice\n\nThe source-derived file on this route is p2p-data.js; historical-analysis.html presents the attributed analysis. The remaining company simulations are independently fictional.\n\n'+attribution;
  add('tools/bi-prototype/THIRD-PARTY-DATA.md','business-intelligence/data-attribution.txt',attribution,notice.trimEnd()+'\n');
