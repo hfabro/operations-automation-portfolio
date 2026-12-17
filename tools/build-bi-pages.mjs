@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {resolve,dirname,basename,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 
 export const BI_PAGES=[
  {source:'aster-hall-service.html',output:'aster-hall-service.html',label:'Aster Works CA-01 service',title:'Aster Works · CA-01 service journey'},
@@ -95,16 +96,16 @@ export function buildPlan(root){
   if(!html.includes('<main id="main">'))throw Error('Unexpected main landmark: '+page.source);
   html=html.replace('<main id="main">','<main id="main">'+crumbs+fallback);
   const guide=connectedGuide(page);if(guide)html=html.replace('</section>','</section>'+guide);
-  if(page.output==='connected-journey.html')html=html.replace('<script type="module" src="connected-journey.js"></script>','<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../scripts/factory-bootstrap.js"></script>');
+  if(page.output==='connected-journey.html')html=html.replace('<script type="module" src="connected-journey.js"></script>','<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../'+factoryBootstrapPath+'"></script>');
   const factoryEntries={'aster-hall-service.html':'aster-hall-workspace.js','machine-intelligence.html':'machine-intelligence.js','business-report.html':'business-report.js','work-execution.html':'work-execution.js','document-inbox.html':'document-inbox.js','invoice-batch.html':'invoice-batch.js','management-overview.html':'management-overview.js','finance-resolution.html':'finance-resolution.js','data-and-methods.html':'data-and-methods.js','index.html':'showcase.js'};
   if(Object.hasOwn(factoryEntries,page.output)){
    const entry='<script type="module" src="'+factoryEntries[page.output]+'"></script>';
    if(html.split(entry).length!==2)throw Error('Unexpected factory entry: '+page.output);
    // Project native dependencies as inert, ordered metadata. The shared bootstrap loads the common native foundation first.
-   html=html.replace(/<script src="([a-z0-9-]+\.js)" defer><\/script>/g,'<meta name="factory-native-script" content="$1">').replace(entry,'<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../scripts/factory-bootstrap.js"></script>');
+   html=html.replace(/<script src="([a-z0-9-]+\.js)" defer><\/script>/g,'<meta name="factory-native-script" content="$1">').replace(entry,'<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../'+factoryBootstrapPath+'"></script>');
   }
   if(/(?:href|src)="[^\"]*tools\//.test(html))throw Error('Development route leaked into public page: '+page.source);
-  const mounted=html.includes('src="../scripts/factory-bootstrap.js"');
+  const mounted=html.includes('src="../'+factoryBootstrapPath+'"');
   if(staticBIThemePages.has(page.output)===mounted)throw Error("Unexpected static/mounted BI theme classification: "+page.output);
   if(!mounted){
    if(html.split('<html lang="en">').length!==2||html.split(staticThemeTag).length!==2||html.split("</head>").length!==2||html.split('bi-shell.css?v=20261203.4').length!==2)throw Error("Unexpected static BI theme projection: "+page.output);
@@ -120,7 +121,7 @@ export function buildPlan(root){
  if(assets.has('business-trends.js'))for(const name of ['business-trends-worker.js','business-time-rules.js','business-time-data.js'])assets.add(name);
  for(const name of [...assets].sort()){
   const source='tools/bi-prototype/preview/'+name,original=text(resolve(sourceRoot,name));
-  const content=factoryEntryAssets.has(name)?"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../scripts/factory-bootstrap.js';\n":extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
+  const content=factoryEntryAssets.has(name)?"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../"+factoryBootstrapPath+"';\n":extname(name)==='.js'?original.replace(/(["'])([a-z0-9-]+\.html(?:[?#][^"']*)?)\1/g,(_,quote,ref)=>quote+rewriteRoute(ref)+quote):original;
   add(source,'business-intelligence/'+name,original,content.trimEnd()+'\n');
  }
  const shell=text(resolve(root,'tools/bi-shell.css'));add('tools/bi-shell.css','business-intelligence/bi-shell.css',shell,shell+staticThemeFallback(root,shell));entries.at(-1).dependencies=[{source:'styles.css',sourceSha256:hash(text(resolve(root,'styles.css')))}];

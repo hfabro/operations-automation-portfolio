@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { themeMeta, brandStyleRefs } from '../design-system/brand.mjs';
 import { catalog } from './catalog.mjs';
+import factoryBootstrapPath from '../factory-bootstrap-path.cjs';
 
 const root = new URL('../../', import.meta.url);
 const canonical = 'https://hfabro.github.io/operations-automation-portfolio/enterprise/';
@@ -62,7 +63,7 @@ const html = `<!doctype html>
   <script src="../scripts/site-config.js" defer></script>
   <script src="../scripts/app.js?v=20261203.4" defer></script>
   <link rel="stylesheet" href="../scripts/factory-session.css">
-  <script type="module" src="../scripts/factory-bootstrap.js"></script>
+  <script type="module" src="../${factoryBootstrapPath}"></script>
 </head>
 <body class="hub-page showcase-page enterprise-page">
   <a class="skip-link" href="#main">Skip to main content</a>
