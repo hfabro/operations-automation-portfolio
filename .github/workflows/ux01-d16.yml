@@ -1,4 +1,4 @@
-name: UX-01 D16 theme interactions and active-document Back verification
+name: UX-01 D16 final environment diagnostics and focus interruption
 on:
   push:
     branches: [qa/ux01-d16]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 22
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,65 +15,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: reused-plain}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: interaction}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: noscript}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: forced}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: negatives}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: reused-plain}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: interaction}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: noscript}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: forced}
-          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: negatives}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: reused-plain}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: interaction}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: noscript}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: forced}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: negatives}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: reused-plain}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: interaction}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: noscript}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: forced}
-          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: negatives}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: reused-plain}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: interaction}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: noscript}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: forced}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: negatives}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: reused-plain}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: interaction}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: noscript}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: forced}
-          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: negatives}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: reused-plain}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: interaction}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: noscript}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: forced}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: negatives}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: reused-plain}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: interaction}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: noscript}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: forced}
-          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: negatives}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: reused-plain}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: interaction}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: noscript}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: forced}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: reused-plain}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: interaction}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: noscript}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: forced}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: reused-plain}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: interaction}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: noscript}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: forced}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: reused-plain}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: interaction}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: noscript}
-          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: forced}
-          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: focus}
-          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: focus}
-          - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: focus}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: 'noscript,fresh-plain,css-plain,css-read,theme-late,theme-read', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: 'noscript,fresh-plain,css-plain', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'noscript,fresh-plain,css-plain', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: 'noscript,fresh-plain,css-plain', mode: normal, motion: reduce, extra: 'no'}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: 'noscript,fresh-plain,css-plain', mode: normal, motion: reduce, extra: 'no'}
+          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: firefox, width: 768, height: 900, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: webkit, width: 768, height: 900, theme: light, group: forced-normal-motion, mode: forced, motion: normal, extra: 'no'}
+          - {task: boundary, engine: chromium, width: 768, height: 844, theme: light, group: smoke-interruption, mode: normal, motion: normal, extra: 'yes'}
+          - {task: boundary, engine: firefox, width: 768, height: 844, theme: light, group: smoke-interruption, mode: normal, motion: normal, extra: 'yes'}
+          - {task: boundary, engine: webkit, width: 768, height: 844, theme: light, group: smoke-interruption, mode: normal, motion: normal, extra: 'yes'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -86,6 +54,9 @@ jobs:
       THEME: ${{ matrix.theme }}
       HEIGHT: ${{ matrix.height }}
       PALETTE_GROUP: ${{ matrix.group }}
+      FOCUS_MODE: ${{ matrix.mode }}
+      FOCUS_MOTION: ${{ matrix.motion }}
+      FOCUS_EXTRA: ${{ matrix.extra }}
     steps:
       - name: Set runner-local paths
         run: |
@@ -150,7 +121,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d16-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.group }}
+          name: ux01-d16-final-env-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}
           path: ${{ runner.temp }}/ux01-d16/
           retention-days: 7
           if-no-files-found: error
