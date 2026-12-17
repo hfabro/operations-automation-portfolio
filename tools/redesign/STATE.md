@@ -1,6 +1,12 @@
 # Portfolio state
 
-## Current accepted application baseline — PR #123 (2026-12-16)
+## Current accepted application baseline — PR #124 (2026-12-16)
+
+Protected main and Pages merge `7998e06d3ac5e7817c60055e8e5ec5eebbecf274`, tree `da4f2b6e15805cc0a8cb539937ba5337662eb359`, authorized second parent `6228edd6a23e15e47a20e83708874d6109842e19`. Immediate rollback is first parent `928517149870cccc327eda48d25750b4517cc5ce`, tree `9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5`. Verify live refs and follow [release controls](../../RELEASE.md) before any release or recovery.
+
+[Release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/124#issuecomment-7788027441) records [PR](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49913925041) and [postmerge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49920345697) 12/12 each, [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/49920340235) 3/3, four decoded file matches, 57 correct live icon responses and 21 consequence profiles. D7 resolved the icon HTTP exception in tested scope. Preserve limits on physical tab rendering, human/device/AT, persisted BFCache and field performance. [UX-01](../guided-experience/UX-01-NAVIGATION.md) is planning only.
+
+## Previous application baseline — PR #123 (2026-12-16)
 
 Repository 1443678560. Protected main and Pages release `928517149870cccc327eda48d25750b4517cc5ce`, tree `9cddc224545d34f4c54a3a86fcb5eb3a37fd4ad5`; authorized second parent `02201b54f6d9f16ff185c891b3ed69b19abdd7a1`. Immediate first-parent rollback `1b66281b7760702d504e19bb0ed142906dfaa336`, tree `f9eba5853d9ca296fde2e3a81089317828a93516`. Isolated recovery rehearsal restored that tree, as recorded in the [release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/123#issuecomment-7786428233). Verify current protected refs and Pages before any later release or separately authorized recovery.
 
