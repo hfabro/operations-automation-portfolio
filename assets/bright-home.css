@@ -385,3 +385,13 @@
  .home-page .home-canvas #home-workflows:focus~label[for=home-workflows],
  .home-page .home-canvas #home-evidence:focus~label[for=home-evidence]{outline:3px solid Highlight;outline-offset:2px}
 }
+
+/* UX-01 D13: homepage camera controls, including both native radio states. */
+@media(forced-colors:active){
+ .home-page .bright-gallery .bright-camera>label{color:CanvasText;background:Canvas;border:1px solid CanvasText;text-decoration:none}
+ .home-page .bright-gallery #home-camera-first:checked~label[for=home-camera-first],
+ .home-page .bright-gallery #home-camera-second:checked~label[for=home-camera-second]{color:CanvasText;background:Canvas;border:3px double CanvasText;text-decoration:underline;text-underline-offset:.2em}
+ .home-page .bright-gallery #home-camera-first:focus~label[for=home-camera-first],
+ .home-page .bright-gallery #home-camera-second:focus~label[for=home-camera-second]{outline:3px solid Highlight;outline-offset:2px}
+ .home-page .bright-gallery .bright-camera>label:hover{outline:2px solid Highlight;outline-offset:2px}
+}

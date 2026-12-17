@@ -114,3 +114,15 @@
  .component-motion-range label{font-size:.85rem}
  .component-motion-actions button{padding:.35rem .45rem;font-size:.85rem}
 }
+
+/* UX-01 D13: homepage component-view labels retain selection and focus cues. */
+@media(forced-colors:active){
+ .home-page .component-views>label{color:CanvasText;background:Canvas;border:1px solid CanvasText;text-decoration:none}
+ .home-page .component-views #component-assembled:checked~label[for=component-assembled],
+ .home-page .component-views #component-exploded:checked~label[for=component-exploded],
+ .home-page .component-views #component-motion:checked~label[for=component-motion]{color:CanvasText;background:Canvas;border:3px double CanvasText;text-decoration:underline;text-underline-offset:.2em}
+ .home-page .component-views #component-assembled:focus~label[for=component-assembled],
+ .home-page .component-views #component-exploded:focus~label[for=component-exploded],
+ .home-page .component-views #component-motion:focus~label[for=component-motion]{outline:3px solid Highlight;outline-offset:3px}
+ .home-page .component-views>label:hover{outline:2px solid Highlight;outline-offset:2px}
+}
