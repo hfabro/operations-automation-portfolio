@@ -1,4 +1,4 @@
-name: D31 responsive focus hypothesis and exact replay transport
+name: D31 refined responsive focus and keyboard behavior
 on:
   push:
     branches: [qa/guided-d31]
@@ -23,8 +23,8 @@ jobs:
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
       BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
       BROWSER_ENGINE: ${{ matrix.engine }}
-      STUDY_SHA: bf1e90d282c1311c1ee780983f2016ecda857a0b
-      STUDY_TREE: bfea5696121fbb0dc9832ea90cd95f524bfb4605
+      CANDIDATE_SHA: 1271540f86e1fdc274f791cd50c81920b2e9875c
+      CANDIDATE_TREE: f722c8d92a818e66a77b4c8879d2b52750338cd6
     steps:
       - name: Set bounded runner paths
         run: |
@@ -37,22 +37,19 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.BASE_SHA }}
+          ref: ${{ env.CANDIDATE_SHA }}
           path: source
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ env.STUDY_SHA }}
-          path: study
           fetch-depth: 0
           persist-credentials: false
       - name: Verify immutable source and QA ownership
         run: |
           set -eux
           test "${{ github.repository_id }}" = 1443678560
-          test "$(git -C source rev-parse HEAD)" = "$BASE_SHA"
-          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          test "$(git -C source rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          git -C source merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C source diff --check "$BASE_SHA" HEAD
+          test "$(git -C source diff --name-only "$BASE_SHA" HEAD | wc -l)" = 12
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
           git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
           git -C qa diff --check "$BASE_SHA" HEAD
@@ -61,76 +58,12 @@ jobs:
           node --check qa/tools/guided-experience/guided-d31.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Build exact combined candidate from independently validated changes
-        if: startsWith(matrix.task, 'combined-')
+      - name: Refined responsive navigation hypothesis (diagnostic, not accepted)
         shell: bash
         run: |
           set -eux
-          test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
-          test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
-          git -C study merge-base --is-ancestor "$BASE_SHA" HEAD
-          test -z "$(git -C study status --porcelain)"
-          test "$(git -C study diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/d30/build-guide.cjs tools/guided-experience/d30/build-reflow.cjs tools/guided-experience/d30/challenge-debrief.md tools/guided-experience/d30/comprehension-audit.md tools/guided-experience/d30/evidence-register.json)"
-          mkdir -p "$D30_OUTPUT"
-          node study/tools/guided-experience/d30/build-guide.cjs "$GITHUB_WORKSPACE/source" C
-          git -C source diff --binary > "$D30_OUTPUT/guide.patch"
-          git -C source apply --reverse "$D30_OUTPUT/guide.patch"
-          node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" review
-          git -C source diff --binary > "$D30_OUTPUT/review-only.patch"
-          git -C source apply --reverse "$D30_OUTPUT/review-only.patch"
-          test -z "$(git -C source status --porcelain)"
-          node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" all
-          git -C source diff --binary > "$D30_OUTPUT/reflow.patch"
-          git -C source apply "$D30_OUTPUT/guide.patch"
-          git -C source diff --check
-          git -C source diff --binary > "$D30_OUTPUT/combined.patch"
-          export GIT_INDEX_FILE="$RUNNER_TEMP/d30-combined-index"
-          git -C source read-tree "$BASE_SHA"
-          git -C source apply --cached "$D30_OUTPUT/combined.patch"
-          git -C source write-tree | tee "$D30_OUTPUT/candidate-tree.txt"
-          test "$(cat "$D30_OUTPUT/candidate-tree.txt")" = f722c8d92a818e66a77b4c8879d2b52750338cd6
-          git -C source diff --name-only "$BASE_SHA" | sort | tee "$D30_OUTPUT/changed-paths.txt"
-          test "$(wc -l < "$D30_OUTPUT/changed-paths.txt")" = 12
-          while IFS= read -r f; do printf "%s " "$f"; git -C source hash-object "$f"; done < "$D30_OUTPUT/changed-paths.txt" | tee "$D30_OUTPUT/blob-identities.txt"
-          # Only the 12 previously verified public source/projection blobs; export exact bytes for a connector-only fast-forward commit, never credentials or runtime data.
-          if test "$BROWSER_ENGINE" = chromium; then
-            test "$(cat "$D30_OUTPUT/changed-paths.txt")" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css business-intelligence/aster-hall-controller.js business-intelligence/aster-hall-service.css business-intelligence/aster-hall-service.html scripts/factory-views/hall.js tools/bi-prototype/preview/aster-hall-controller.js tools/bi-prototype/preview/aster-hall-service.css tools/bi-prototype/preview/aster-hall-service.html tools/bi-public-manifest.json)"
-            set +x
-            while read -r f sha; do
-              n=0
-              while IFS= read -r chunk; do printf 'D31_REPLAY_BLOB %s %s %s %s\n' "$f" "$sha" "$n" "$chunk"; n=$((n+1)); done < <(base64 -w 2048 "source/$f")
-            done < "$D30_OUTPUT/blob-identities.txt"
-            set -x
-          fi
-          git -C source grep -nE "aster-hall-(service\\.(css|html)|controller\\.js)|factory-views/hall\\.js|assets/(home|bright-home|showcase|component-explorer)\\.css" -- "*.html" "*.js" "*.mjs" "*.cjs" "*.json" > "$D30_OUTPUT/dependency-references.txt" || test "$?" = 1
-          if test "$BROWSER_ENGINE" = chromium; then
-            cut -c1-400 "$D30_OUTPUT/dependency-references.txt" | grep -vE "WORK-(QUEUE|RECEIPTS)|/d30/" | head -n 120 || true
-          fi
-          git -C source apply --cached --reverse "$D30_OUTPUT/combined.patch"
-          test "$(git -C source write-tree)" = "$BASE_TREE"
-          unset GIT_INDEX_FILE
-          cd source
-          node tools/build-bi-pages.mjs --check
-          node tools/guided-experience/cf02-generate-views.mjs --check
-          node tools/validate-site.mjs
-          node --test tools/aster-enterprise/e2.test.cjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/discovery-provenance.test.mjs
-      - name: Focused residual diagnosis and orientation
-        if: matrix.task == 'combined-detail'
-        run: |
-          set -eux
-          test "$(cat "$D30_OUTPUT/candidate-tree.txt")" != "$BASE_TREE"
           output="$D30_OUTPUT"
-          export D30_OUTPUT="$output/combined"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-combined
-          git -C source apply --reverse "$output/combined.patch"
-          test -z "$(git -C source status --porcelain)"
-          export D30_OUTPUT="$output/control"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-control
-          git -C source apply "$output/combined.patch"
-      - name: Responsive navigation focus hypothesis (diagnostic, not accepted)
-        run: |
-          set -eux
-          output="$D30_OUTPUT"
+          mkdir -p "$output"
           cp source/assets/home.css "$RUNNER_TEMP/d31-home-before.css"
           trap 'cp "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css' EXIT
           cat >> source/assets/home.css <<'CSS'
@@ -138,30 +71,36 @@ jobs:
           /* D31 focus trial: retain main header, keep secondary navigation in flow on narrow layouts. */
           @media(max-width:900px){
             .home-page .home-contents{position:static}
-            .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}
+            .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}
+            .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}
           }
           @media(max-width:700px){
             .home-page .home-index > div{position:static;inset:auto;box-shadow:none}
           }
           CSS
-          git diff --no-index -- "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css > "$output/focus-trial.patch" || test "$?" = 1
+          test "$(git -C source diff --name-only)" = assets/home.css
           git -C source diff --check
-          export D30_OUTPUT="$output/trial"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-trial
+          git -C source diff --binary > "$output/focus-refined.patch"
+          git -C source hash-object assets/home.css > "$output/focus-refined-blob.txt"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/d31-focus-index"
+          git -C source read-tree "$CANDIDATE_SHA"
+          git -C source apply --cached "$output/focus-refined.patch"
+          git -C source write-tree | tee "$output/focus-refined-tree.txt"
+          git -C source apply --cached --reverse "$output/focus-refined.patch"
+          test "$(git -C source write-tree)" = "$CANDIDATE_TREE"
+          unset GIT_INDEX_FILE
+          export D30_OUTPUT="$output/refined"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-refined
+          export D30_OUTPUT="$output/reflow"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" reflow-final
           cp "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css
           trap - EXIT
-          test "$(git -C source diff --binary | sha256sum | cut -d' ' -f1)" = "$(sha256sum "$output/combined.patch" | cut -d' ' -f1)"
-      - name: Confirm combined candidate exact reversal
-        if: always() && startsWith(matrix.task, 'combined-')
+      - name: Verify reversal to exact candidate and base
+        if: always()
         run: |
-          test -s "$D30_OUTPUT/combined.patch"
-          if test "$(git -C source rev-parse HEAD)" != "$BASE_SHA"; then
-            test "$(git -C source rev-parse HEAD^{tree})" = "$(cat "$D30_OUTPUT/candidate-tree.txt")"
-            test -z "$(git -C source status --porcelain)"
-            git -C source checkout --detach "$BASE_SHA"
-          else
-            git -C source apply --reverse "$D30_OUTPUT/combined.patch"
-          fi
+          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          test -z "$(git -C source status --porcelain)"
+          git -C source checkout --detach "$BASE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
           test -z "$(git -C source status --porcelain)"
       - name: Evidence manifest
@@ -174,7 +113,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: d31-replay-${{ matrix.task }}-${{ matrix.engine }}
+          name: d31-refined-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/d30/
           retention-days: 7
           if-no-files-found: error

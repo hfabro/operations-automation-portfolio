@@ -231,7 +231,7 @@ async function detail(){
   try{
    await loaded(page);
    for(let k=0;k<55;k++){
-    const capturePair=engine==='chromium'&&width===390&&!script&&((direction==='forward'&&k===20)||(direction==='reverse'&&[9,12,13,14,16,19].includes(k)));
+    const capturePair=(engine==='chromium'&&width===390&&((!script&&((direction==='forward'&&k===20)||(direction==='reverse'&&[9,12,13,14,16,19].includes(k))))||(script&&direction==='forward'&&k===30)))||(engine==='firefox'&&width===320&&script&&direction==='reverse'&&k===22);
     if(capturePair){const file='before-'+group+'-'+direction+'-'+k+'.png';try{await page.screenshot({path:path.join(out,file),timeout:3500});row.captures.push({file,step:k,phase:'before'});}catch(e){row.captures.push({step:k,phase:'before',error:compact(e.message)});}}
     await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');
     // Bounded synchronous geometry stabilization; no animation frame dependency in no-script contexts.
@@ -257,6 +257,33 @@ async function detail(){
    console.log('D30_DETAIL_FOCUS '+JSON.stringify({group,engine,width,height,script,direction,steps:relevant.length,anchors:relevant.filter(x=>x.target?.startsWith('a')).length,zeroVisible:relevant.filter(x=>!x.visible).map(x=>({target:x.target,text:x.text,box:x.box,intersection:x.intersection,hits:[...new Set(x.points.map(p=>[p.hit,p.hitHref,p.hitText].join('|')))],ancestors:x.ancestors,sticky:x.sticky,settled:x.settled,classification:x.classification})),partial:relevant.filter(x=>x.visible&&x.points.some(p=>!p.own)).map(x=>[x.target,x.text,[...new Set(x.points.filter(p=>!p.own).map(p=>p.hit))]])}));
    assert.deepEqual(row.errors,[]);
   }catch(e){row.failure=compact(e.message);console.log('D30_DETAIL_ERROR '+JSON.stringify({group,engine,kind:row.kind,width,height,font:row.font,script:row.script,direction:row.direction,failure:row.failure}));}finally{await context.close();write();}
+ }
+ if(group==='refined')for(const script of [true,false])for(const width of [390,720]){
+  const {page,context}=await pageFor(width,844,{javaScriptEnabled:script,hasTouch:true});
+  const row={kind:'keyboard-navigation',group,width,script,steps:[]};report.rows.push(row);runtimeErrors(page,row);
+  try{
+   await loaded(page);
+   const state=()=>page.evaluate(()=>{const e=document.activeElement,n=document.querySelector('.home-index');return {target:e.tagName.toLowerCase(),text:(e.innerText||'').trim().slice(0,80),href:e.getAttribute('href'),open:n.open,hash:location.hash,scrollY,header:document.querySelector('[data-header]').getBoundingClientRect().bottom};});
+   const snap=async label=>{await new Promise(r=>setTimeout(r,140));const current=await state();row.steps.push({label,...current});return current;};
+   const until=async selector=>{for(let i=0;i<85;i++){await page.keyboard.press('Tab');if(await page.evaluate(q=>document.activeElement.matches(q),selector))return;}throw Error('Native Tab target unavailable '+selector);};
+   if(width===390){
+    await until('.home-index summary');
+    const initial=await snap('summary-focused');
+    await page.keyboard.press('Enter');const toggled=await snap('enter-toggle');assert.notEqual(toggled.open,initial.open);
+    if(!toggled.open){await page.keyboard.press('Enter');assert.equal((await snap('enter-reopen')).open,true);}
+    await page.keyboard.press('Escape');const escaped=await snap('escape');
+    if(script){assert.equal(escaped.open,false);assert.equal(escaped.target,'summary');}
+    if(!escaped.open){await page.keyboard.press('Enter');assert.equal((await snap('enter-reopen-after-escape')).open,true);}
+   }
+   await until('.home-index a[href="#review-paths"]');const before=await snap('review-link-focused');assert.equal(before.href,'#review-paths');
+   if(engine==='chromium')await page.screenshot({path:path.join(out,'fragment-before-'+width+'-'+script+'.png')});
+   await page.keyboard.press('Enter');await page.waitForURL('**/#review-paths');const landing=await snap('fragment-landing');assert.equal(landing.hash,'#review-paths');
+   const heading=await page.locator('#review-title').boundingBox();row.landing={heading,headerBottom:landing.header};
+   if(engine==='chromium')await page.screenshot({path:path.join(out,'fragment-landing-'+width+'-'+script+'.png')});
+   await page.goBack();await page.waitForURL(base);const back=await snap('history-return');assert.equal(back.hash,'');
+   await page.keyboard.press('Shift+Tab');await snap('reverse-after-return');
+   assert.deepEqual(row.errors,[]);console.log('D31_KEYBOARD_NAV '+JSON.stringify({engine,width,script,steps:row.steps,landing:row.landing}));
+  }catch(e){row.failure=compact(e.message);console.log('D31_KEYBOARD_NAV_ERROR '+JSON.stringify({engine,width,script,steps:row.steps,failure:row.failure}));}finally{await context.close();write();}
  }
  // Orientation is a viewport simulation, not a physical sensor test.
  const {page,context}=await pageFor(390,844,{hasTouch:true});
@@ -329,7 +356,7 @@ async function detail(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
