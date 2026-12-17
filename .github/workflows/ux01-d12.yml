@@ -1,0 +1,69 @@
+name: UX-01 D12 isolated management entry diagnosis
+on:
+  push:
+    branches: [qa/ux01-d12]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      HOME: /root
+      CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      SOURCE_SHA: cfb59cfbf35e33897e31f6974053d2f240451c04
+      SOURCE_TREE: f42e1dae6827030a3a9de927997dd4661d413a24
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Set runner-local paths
+        run: |
+          set -eu
+          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux01-d12" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source, ancestry and strict diff integrity
+        run: |
+          set -eu
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git -C source status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C source merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C qa diff --check "$CONTROL_SHA" HEAD
+          git -C source diff --check "$CONTROL_SHA" HEAD
+          test "$(git -C source rev-parse 8c5706f0acdd9d86ea66f163c18238941a743857:tools/guided-experience/WORK-RECEIPTS.md)" = 9bf42c8f3579f14c406b70bac48d84389cb51e8b
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css index.html tools/guided-experience/WORK-RECEIPTS.md)"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --check qa/tools/guided-experience/ux01-d12.cjs
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+          printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
+      - name: Trace unchanged B2 management landing
+        run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source"
+      - name: Preserve baseline traces and captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ux01-d12-before-${{ matrix.engine }}
+          path: ${{ runner.temp }}/ux01-d12/
+          retention-days: 7
+          if-no-files-found: error
