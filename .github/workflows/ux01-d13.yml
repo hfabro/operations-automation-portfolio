@@ -1,4 +1,4 @@
-name: UX-01 D13 isolated WebKit filter system-color correction
+name: UX-01 D13 policy owner probe and independent regression
 on:
   push:
     branches: [qa/ux01-d13]
@@ -15,7 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: forced, engine: webkit}
+          - {task: probe, engine: webkit}
+          - {task: probe, engine: chromium}
+          - {task: management, engine: chromium}
+          - {task: management, engine: firefox}
+          - {task: management, engine: webkit}
+          - {task: static, engine: chromium}
+          - {task: native, engine: chromium}
+          - {task: native, engine: firefox}
+          - {task: native, engine: webkit}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -48,6 +56,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact scope, ancestry and strict diff
+        id: preflight
         run: |
           set -eu
           test "${{ github.repository_id }}" = 1443678560
@@ -68,13 +77,55 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d13.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Compare homepage forced and normal states
-        run: node qa/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" forced "$GITHUB_WORKSPACE/before"
+      - name: Isolated palette owner or management-entry probe
+        if: matrix.task == 'probe' || matrix.task == 'management'
+        run: node qa/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+      - name: Ensure evidence directory
+        if: always()
+        run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
+      - name: Static, generator, model and route regression
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium' && matrix.task == 'static'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/validate-site.mjs tools/test-bi-management.cjs tools/test-bi-management-source-invoices.cjs tools/test-bi-evidence-review.cjs tools/test-bi-invoice-trail.cjs tools/test-bi-finance-resolution.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          node tools/build-bi-pages.mjs --check || status=1
+          node tools/design-system/brand.mjs --check || status=1
+          node tools/test-card-links.mjs || status=1
+          node tools/positioning/verify.cjs || status=1
+          node tools/immersive-experience/home-browser.cjs || status=1
+          node --test tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-memory.test.cjs || status=1
+          exit "$status"
+      - name: Canonical and lifecycle native regressions
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium' && matrix.task == 'native'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          exit "$status"
+      - name: Affected BI and native handoffs
+        if: always() && steps.preflight.outcome == 'success' && matrix.task == 'native'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/test-bi-management-invoices.mjs tools/test-bi-management-source-invoices-browser.mjs tools/test-bi-invoice-trail-browser.mjs tools/test-bi-finance-resolution-browser.mjs tools/test-bi-report-handoff.mjs tools/test-bi-maintenance-work-source.mjs tools/guided-experience/cf03-d4a-modal-browser.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          node tools/test-bi-public.mjs --review-navigation-only || status=1
+          GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs || status=1
+          exit "$status"
       - name: Preserve diagnostic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d13-filter-correction-${{ matrix.engine }}
+          name: ux01-d13-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d13/
           retention-days: 7
           if-no-files-found: error

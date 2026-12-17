@@ -62,4 +62,48 @@ async function forced(browser){
  }
  console.log('D13_PAIRS '+JSON.stringify({pairs:report.pairs.length,forced:report.pairs.filter(x=>x.mode==='forced').map(x=>({w:x.width,t:x.theme,id:x.id,a:x.before,b:x.after,added:x.added.length})),normal:report.pairs.filter(x=>x.mode==='normal').length}));save();
 }
-(async()=>{let browser;const servers=Object.entries(roots).map(([v,r])=>spawn(process.execPath,['tools/serve.mjs'],{cwd:r,env:{...process.env,PORT:v==='before'?'4697':'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']}));try{for(const b of Object.values(bases))for(let n=0;n<80;n++){try{if((await fetch(b)).ok)break;}catch{}if(n===79)throw Error('server not ready '+b);await new Promise(r=>setTimeout(r,100));}browser=await pw[engine].launch();report.browser=browser.version();await forced(browser);console.log('D13_SUMMARY '+JSON.stringify({task,engine,profiles:report.profiles.length,failures:report.failures}));assert.deepEqual(report.failures,[]);}finally{await browser?.close();for(const s of servers)s.kill();save();}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function paletteProbe(browser){
+ const routes=['policy-review.html','business-trends.html','guided-entry.html','invoice-intake.html','erp-controls.html','historical-analysis.html','management-overview.html'];
+ const snapshot=async p=>p.evaluate(()=>{
+  const describe=e=>{const s=getComputedStyle(e);return {tag:e.tagName,cls:e.className,display:s.display,visibility:s.visibility,color:s.color,background:s.backgroundColor,image:s.backgroundImage,scheme:s.colorScheme,bg:s.getPropertyValue('--bg'),ink:s.getPropertyValue('--ink'),brandCanvas:s.getPropertyValue('--brand-canvas'),brandInk:s.getPropertyValue('--brand-ink'),editorial:s.getPropertyValue('--brand-editorial'),workspace:s.getPropertyValue('--brand-workspace'),rect:e.getBoundingClientRect().toJSON()};};
+  return {url:location.href,nav:performance.timeOrigin,ready:document.readyState,theme:document.documentElement.dataset.theme,bodyConnected:document.body.isConnected,html:describe(document.documentElement),body:describe(document.body),main:describe(document.querySelector('main')),heading:describe(document.querySelector('h1')),lead:describe(document.querySelector('.lead')||document.querySelector('h1')),links:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>({href:e.href.split('/').pop(),media:e.media,sheet:!!e.sheet})),animations:document.getAnimations().map(a=>a.playState),font:document.fonts.status};
+ });
+ const original='background: var(--brand-editorial) no-repeat top center / 100% 34rem, var(--brand-workspace), var(--bg);';
+ const replacement='background-color: var(--bg); background-image: var(--brand-editorial), var(--brand-workspace); background-repeat: no-repeat, repeat; background-position: top center, 0 0; background-size: 100% 34rem, auto; color: var(--ink);';
+ // Isolated HTTP response experiments only. The repository and source checkout remain unchanged.
+ for(const width of [390,1440])for(const theme of ['light','dark'])for(const variant of ['original','split-longhands','explicit-body-tokens','missing-shell','wrong-palette']){
+ const ctx=await browser.newContext({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce'});const p=await ctx.newPage();let requestEdits=0,errors=[],requests=[],violations=[];
+ p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.request().resourceType()==='stylesheet')requests.push({url:r.url().split('/').pop(),status:r.status()});});
+ await p.exposeFunction('recordD13Violation',x=>violations.push(x));await p.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.recordD13Violation({directive:e.violatedDirective,blocked:e.blockedURI})));
+ if(variant!=='original')await p.route('**/business-intelligence/bi-shell.css*',async route=>{
+  requestEdits++;const response=await route.fetch(),css=await response.text();assert.ok(css.includes(original),'exact canonical shell anchor');let body=css;
+  if(variant==='split-longhands')body=css.replace(original,replacement);
+  if(variant==='explicit-body-tokens')body=css+'\n.bi-public-page { --bg: var(--brand-canvas); --ink: var(--brand-ink); color:var(--ink); background-color:var(--bg); }\n';
+  if(variant==='missing-shell')body='/* isolated missing shell negative control */';
+  if(variant==='wrong-palette')body=css+'\n.bi-public-page { background: rgb(255, 0, 255); color: rgb(255, 0, 255); }\n';
+  await route.fulfill({response,body});
+ });
+ try{
+ // Compare reused native entry immediately after factory-mounted index, then direct remaining routes.
+ await p.goto(prefix);await ready(p,'showcase');
+ for(const route of (variant==='original'||variant==='split-longhands'||variant==='explicit-body-tokens'?routes:['policy-review.html'])){
+  requests=[];const response=await p.goto(prefix+route);assert.equal(response.status(),200);
+  if(route==='management-overview.html')await ready(p,'management');
+  await p.locator('.bi-breadcrumbs').waitFor();await p.evaluate(()=>document.fonts.ready);await frame(p);
+  const first=await snapshot(p),simple=await p.locator('body').evaluate(e=>({color:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor,ink:getComputedStyle(e).getPropertyValue('--ink')}));
+  await p.screenshot({path:path.join(out,[variant,width,theme,route,'early'].join('-')+'.png'),animations:'allow'});for(let n=0;n<8;n++)await frame(p);const late=await snapshot(p);
+  const expected=theme==='light'?['rgb(247, 250, 252)','rgb(21, 43, 66)']:['rgb(16, 30, 44)','rgb(247, 250, 252)'];const matches=late.html.background===expected[0]&&late.body.background===expected[0]&&late.body.color===expected[1];
+  if(['missing-shell','wrong-palette'].includes(variant))assert.equal(matches,false,'negative palette must fail exact existing assertions');
+  const item={variant,width,theme,route,requestEdits,requests:[...requests],errors:[...errors],violations:[...violations],first,simple,late,matches};report.profiles.push(item);console.log('D13_PROBE '+JSON.stringify(item));save();
+ }
+ }catch(e){report.failures.push({variant,width,theme,error:String(e)});}finally{await ctx.close();}
+ }
+}
+async function managementEntry(browser){
+ for(const width of [390,1440])for(const theme of ['light','dark']){
+ const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},colorScheme:theme,reducedMotion:'reduce'}),p=await ctx.newPage(),item={width,theme,errors:[],transfers:[]};p.on('pageerror',e=>item.errors.push(e.message));p.on('download',()=>item.transfers.push('download'));p.on('filechooser',()=>item.transfers.push('filechooser'));
+ try{await p.goto(base);await p.getByRole('link',{name:'Review business performance',exact:true}).click();await ready(p,'management');await p.evaluate(()=>document.fonts.ready);await frame(p);item.landing=await p.evaluate(()=>{const e=document.querySelector('#management-review-guide > summary'),r=e.getBoundingClientRect(),h=document.querySelector('header.site-header').getBoundingClientRect();return{focus:e===document.activeElement,open:e.parentElement.open,top:r.top,bottom:r.bottom,header:h.bottom,height:innerHeight,url:location.href,example:document.querySelector('#management-example').getAttribute('aria-pressed')};});assert.ok(item.landing.focus&&item.landing.open&&item.landing.top>=item.landing.header-1&&item.landing.bottom<=item.landing.height+1);assert.equal(item.landing.example,'true');assert.ok(item.landing.url.endsWith('management-overview.html#management-review-guide'));await p.screenshot({path:path.join(out,'management-'+width+'-'+theme+'.png'),animations:'disabled'});await p.keyboard.press('Tab');assert.ok(await p.evaluate(()=>document.activeElement===document.querySelector('.management-review-stops a')));await p.keyboard.press('Enter');await ready(p,'management');assert.equal(new URL(p.url()).hash,'#finance-heading');assert.equal(await p.evaluate(()=>document.activeElement.id),'finance-heading');assert.deepEqual(item.errors,[]);assert.deepEqual(item.transfers,[]);item.firstStop=true;}catch(e){item.failure=String(e);report.failures.push(item.failure);}finally{report.profiles.push(item);console.log('D13_MANAGEMENT '+JSON.stringify(item));save();await ctx.close();}
+ }
+}
+(async()=>{let browser;const server=spawn(process.execPath,['tools/serve.mjs'],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});try{for(let n=0;n<80;n++){try{if((await fetch(base)).ok)break;}catch{}if(n===79)throw Error('server not ready');await new Promise(r=>setTimeout(r,100));}browser=await pw[engine].launch();report.browser=browser.version();if(task==='probe')await paletteProbe(browser);else if(task==='management')await managementEntry(browser);else throw Error('unknown task');console.log('D13_SUMMARY '+JSON.stringify({task,engine,profiles:report.profiles.length,failures:report.failures}));assert.deepEqual(report.failures,[]);}finally{await browser?.close();server.kill();save();}})().catch(e=>{console.error(e);process.exitCode=1;});
