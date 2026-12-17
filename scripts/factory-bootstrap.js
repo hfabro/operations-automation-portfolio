@@ -188,7 +188,13 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion,land
     if(!current())return;
     lease?.assertActive();
     // Resolve the actual mounted node, not the discarded native fragment target.
-    if(landing.allowed()&&root.querySelector('#management-review-guide'))focus(target);
+    const guide=root.querySelector('#management-review-guide'),summary=guide?.querySelector('summary');
+    // The native summary is the guide's sequential keyboard entry. Focusing the
+    // containing DETAILS instead skips its children in WebKit.
+    if(landing.allowed()&&summary){
+     summary.focus({preventScroll:true});
+     guide.scrollIntoView({block:'start'});
+    }
     complete();
    });
   }
