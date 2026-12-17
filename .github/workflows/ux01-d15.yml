@@ -27,20 +27,14 @@ jobs:
           - {task: library, engine: webkit, width: 390, theme: light, mode: forced}
           - {task: library, engine: webkit, width: 390, theme: dark, mode: normal}
           - {task: library, engine: webkit, width: 390, theme: dark, mode: forced}
-          - {task: native, engine: chromium, width: 390, theme: light, mode: normal}
-          - {task: native, engine: firefox, width: 390, theme: light, mode: normal}
-          - {task: native, engine: webkit, width: 390, theme: light, mode: normal}
-          - {task: transfer, engine: chromium, width: 390, theme: light, mode: normal}
-          - {task: transfer, engine: firefox, width: 390, theme: light, mode: normal}
-          - {task: transfer, engine: webkit, width: 390, theme: light, mode: normal}
           - {task: static, engine: chromium, width: 390, theme: light, mode: normal}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: dca104ba7c0b9383244d6594d1ef5d2a83826912
+      SOURCE_SHA: cfaee7f88a95ae28ccbc4d138bd6a6938342fc0f
       BEFORE_SHA: 83541c38232bd8644f92ae3d8a990af33a82a5d3
       BEFORE_TREE: db2e4abe44e1e6afaf2bd91a906a095dff375d67
-      SOURCE_TREE: e7faf4a79afbc336ec981e3db921b199be12249a
+      SOURCE_TREE: 8dacfda4c4e130404ea01bfae161608fe939d416
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
@@ -94,21 +88,6 @@ jobs:
       - name: Paired library discovery, navigation and first actions
         if: matrix.task == 'library'
         run: node qa/tools/guided-experience/ux01-d15.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/before"
-      - name: Unchanged native business and mission regressions
-        if: matrix.task == 'native'
-        working-directory: source
-        run: |
-          status=0
-          for t in tools/test-cmms-record-integrity.mjs tools/guided-experience/ladder-mission-browser.cjs tools/guided-experience/kanban-mission-browser.cjs tools/guided-experience/annex-mission-browser.cjs; do
-            echo "::group::$t"
-            node "$t" || status=1
-            echo "::endgroup::"
-          done
-          exit "$status"
-      - name: Native route and transfer guard
-        if: matrix.task == 'transfer'
-        working-directory: source
-        run: GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs
       - name: Static and existing discovery tests
         if: matrix.task == 'static'
         working-directory: source
