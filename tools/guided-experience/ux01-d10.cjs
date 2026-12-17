@@ -45,6 +45,7 @@ async function header(p,i,href){
    assert.equal(await l.count(),1);await l.focus();assert.equal(await l.evaluate(e=>document.activeElement===e),true);
    i.forced=await p.evaluate(()=>matchMedia('(forced-colors: active)').matches);assert.equal(i.forced,true);
    i.target=await geom(l);assert.ok(i.target.opening);i.focusStyle=await l.evaluate(e=>{const s=getComputedStyle(e);return {outline:s.outlineStyle,width:s.outlineWidth,outlineColor:s.outlineColor,color:s.color,background:s.backgroundColor};});
+   assert.notEqual(i.focusStyle.color,i.focusStyle.background);assert.equal(i.focusStyle.outline,'solid');assert.ok(parseFloat(i.focusStyle.width)>=2);
    i.violations=await audit(p);i.heroViolations=await p.evaluate(async()=> (await axe.run(document.querySelector('.home-intro'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await p.screenshot({path:path.join(out,'forced-'+width+'-'+theme+'.png'),animations:'disabled'});
