@@ -57,6 +57,20 @@ async function observe(route,profile,capture=false){
  const fonts=Array.from(document.fonts).map(f=>({family:f.family,status:f.status,weight:f.weight}));
  return {project,externalOverflow,typography,fonts,lab:window.__d24Lab||null,overflowElements,viewport:{width:innerWidth,height:innerHeight},scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,title:document.title,heading:document.querySelector('h1')?.innerText||null,first,actions,illustration:image?rect(image):null,evidence:evidence?rect(evidence):null,bodyClass:document.body.className,navLinks:Array.from(document.querySelectorAll('header a[href]')).map(e=>e.getAttribute('href')),guide:document.querySelector('#hall-step-heading')?.innerText||null};
  });
+ if(task==='font-proof'){
+ const cdp=await context.newCDPSession(page);
+ try{
+  await cdp.send('DOM.enable');await cdp.send('CSS.enable');const {root:doc}=await cdp.send('DOM.getDocument');
+  row.platformFonts=[];
+  for(const selector of ['.home-position h1','.home-intro-lead','.home-decision-entry','.home-position a[href="resume/"]','.home-feature figcaption a']){
+   const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.nodeId,selector});assert.ok(nodeId,selector);
+   const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});assert.ok(fonts.length,selector);
+   const layout=await page.locator(selector).evaluate(e=>{const s=getComputedStyle(e),r=document.createRange();r.selectNodeContents(e);return {fontFamily:s.fontFamily,fontWeight:s.fontWeight,fontSize:s.fontSize,lines:new Set([...r.getClientRects()].filter(x=>x.width>0&&x.height>0).map(x=>Math.round(x.top))).size}});
+   row.platformFonts.push({selector,fonts,...layout});
+  }
+  console.log('D25_PLATFORM_FONTS '+JSON.stringify({variant:process.env.VARIANT,width,height,theme,heavy:!!profile.heavy,textScale:!!textScale,platformFonts:row.platformFonts}));
+ }finally{await cdp.detach()}
+ }
  phase='pre-capture';row.cspBefore=await page.evaluate(()=>window.__d24Csp||[]);if(capture&&task!=='diagnostic'){phase='capture';const slug=route==='./'?'home':'hall';const id=[slug,width,height,theme,js?'js':'nojs',forcedColors,mediaFailure?'missing':'normal',textScale?'large':profile.heavy?'heavy':'default'].join('-');try{await page.screenshot({path:path.join(out,id+'.png'),timeout:15000});await page.evaluate(()=>scrollBy(0,innerHeight));await page.screenshot({path:path.join(out,id+'-scrolled.png'),timeout:15000});}catch(e){row.captureFailure=String(e.message).split('\n')[0].slice(0,300);}}
  if(task==='sheet-guide'&&capture&&js){
   phase='capture';const summary=page.locator('#hall-case-record > summary');await summary.click();await summary.scrollIntoViewIfNeeded();
@@ -92,7 +106,9 @@ async function observe(route,profile,capture=false){
 }
 (async()=>{try{
  await ready();browser=await pw[engine].launch({timeout:30000});report.browser=browser.version();
- if(task==='sheet-home'||task==='sheet-guide'){
+ if(task==='font-proof'){
+ for(const profile of [{width:390,height:844,theme:'light'},{width:390,height:650,theme:'light'},{width:390,height:844,theme:'dark'},{width:390,height:844,theme:'light',heavy:true},{width:390,height:844,theme:'light',textScale:true},{width:1440,height:900,theme:'light'}])await observe('./',profile,false);
+ }else if(task==='sheet-home'||task==='sheet-guide'){
  for(const [width,height] of [[390,844],[1440,900]])for(const theme of ['light','dark'])await observe(task==='sheet-home'?'./':'business-intelligence/aster-hall-service.html',{width,height,theme},true);
  if(task==='sheet-home')await observe('./',{width:390,height:844,theme:'light',textScale:true},true);
  }else if(task==='csp-control'||task==='csp-guide'){
