@@ -330,3 +330,11 @@
  .home-page .machine-preview [data-state="UNKNOWN"]{--state:repeating-linear-gradient(135deg,CanvasText 0 2px,Canvas 2px 5px)}
  .home-page .machine-timeline span,.home-page .machine-legend span::before{forced-color-adjust:none;border:1px solid CanvasText;box-sizing:border-box}
 }
+
+/* Machine evidence reflow: retain natural wrapping and target size. */
+.home-page .home-machine-proof{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
+.home-page .home-machine-proof > *{min-width:0}
+.home-page .home-machine-proof .home-feature figcaption{flex-wrap:wrap}
+.home-page .home-machine-proof .home-feature figcaption > span{min-width:0;overflow-wrap:anywhere}
+.home-page .home-machine-proof .home-feature figcaption > a{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:700px){.home-page .home-machine-proof{grid-template-columns:minmax(0,1fr)}}

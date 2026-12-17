@@ -48,7 +48,7 @@ async function verifyCareerProof(page,width) {
 // The raw review URL conveys one-shot intent. The mounted factory consumes
 // its query, so an early URL match alone cannot prove that the guide is ready.
 async function verifyReviewEntry(page,width) {
-  const link=page.locator('.home-position').getByRole('link',{name:'Review business performance'});
+  const link=page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Review business performance',exact:true});
   const expected=new URL(review,base),canonical=new URL(expected);canonical.search='';
   const observed=[];
   const recordNavigation=frame=>{if(frame===page.mainFrame())observed.push(frame.url());};
@@ -110,8 +110,21 @@ async function verifyWidth(browser,width) {
   const aster=page.locator('.home-aster');
   assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
   await verifyCareerProof(page,width);
-  for(const item of [home.getByRole('link',{name:'Try a business challenge'}),home.getByRole('link',{name:'Review business performance'}),
-    home.getByRole('link',{name:'View résumé'}),aster.locator('h2')]) {
+  const decisions=page.getByRole('navigation',{name:'More decisions and evidence',exact:true});
+  assert.equal(await decisions.count(),1);
+  assert.equal(await decisions.getByRole('link').count(),2);
+  const moved=[];
+  for(const [name,href] of [['Try a business challenge','demos/#demo-library'],['Review business performance',review]]){
+    const link=decisions.getByRole('link',{name,exact:true});
+    assert.equal(await page.getByRole('link',{name,exact:true}).count(),1);
+    assert.equal(await link.getAttribute('href'),href);
+    assert.ok(await link.isVisible());
+    const box=await link.boundingBox();
+    assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1);
+    if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*844,'secondary entry exceeds one additional viewport');
+    moved.push(link);
+  }
+  for(const item of [...(width>600?moved:[]),home.getByRole('link',{name:'View résumé'}),aster.locator('h2'),...(width<=600?[home.getByRole('link',{name:'Try the service decision',exact:true}),home.getByRole('link',{name:'Explore the factory',exact:true})]:[])]) {
     assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
   }
   assert.equal(await fits(page),true);
@@ -156,7 +169,7 @@ async function verifyWidth(browser,width) {
     await page.waitForURL(base);
     inSpatialVisit=false;
     const before=await snapshots(page);
-    await home.getByRole('link',{name:'Try a business challenge'}).click();
+    await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
     await page.waitForURL(base+'demos/#demo-library');
     const cards=page.locator('.showcase-demo-featured article');
     assert.equal(await cards.count(),5);
@@ -204,9 +217,9 @@ async function withoutScript(browser) {
   await page.goto(base);
   await verifyCareerProof(page,390);
   assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
-  await page.locator('.home-position').getByRole('link',{name:'Try a business challenge'}).click();
+  await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
   await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);await page.goBack();
-  await page.locator('.home-position').getByRole('link',{name:'Review business performance'}).click();
+  await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Review business performance',exact:true}).click();
   await page.waitForURL(base+review);
   await page.goBack();
   await page.locator('.home-position').getByRole('link',{name:'View résumé'}).click();
