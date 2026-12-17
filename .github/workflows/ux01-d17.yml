@@ -1,4 +1,4 @@
-name: UX-01 D17 isolated palette and native focus diagnostic
+name: UX-01 D17 corrected focus, cache simulation and recovery proof
 on:
   push:
     branches: [qa/ux01-d17]
@@ -15,26 +15,52 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: d17-palette, engine: webkit, width: 390, height: 844, theme: dark, group: diagnostic, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: chromium, width: 768, height: 579, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 579, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 580, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 580, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 900, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 768, height: 900, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 579, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 579, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 580, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 580, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 900, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 768, height: 900, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 579, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 579, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 580, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 580, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 900, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 900, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
+          - {task: d17-cache, engine: chromium, width: 768, height: 650, theme: light, group: cache, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-cache, engine: firefox, width: 768, height: 650, theme: light, group: cache, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-cache, engine: webkit, width: 768, height: 650, theme: light, group: cache, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: static, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: positioning, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: brand, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: recovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: 53571bbc0705b7fa2915ff17e4204fc97f9cd564
-      BEFORE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
-      BEFORE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
-      SOURCE_TREE: 32224435ef39638e969bdb91a83217d17962c43e
+      SOURCE_SHA: 950b66ba97ad45ef8519ecd31e76e1d1bdd5b98e
+      BEFORE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      BEFORE_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
+      SOURCE_TREE: 0cede57a8d040265197d3eca75ce149feaec2de2
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
@@ -44,6 +70,8 @@ jobs:
       FOCUS_MOTION: ${{ matrix.motion }}
       FOCUS_EXTRA: ${{ matrix.extra }}
       D16_ACTUAL: 'yes'
+      D17_CSS_VARIANT: ${{ matrix.variant }}
+      D17_FULL: ${{ matrix.full }}
     steps:
       - name: Set runner-local paths
         run: |
@@ -85,13 +113,13 @@ jobs:
           git -C qa diff --check "$CONTROL_SHA" HEAD
           git -C source diff --check "$CONTROL_SHA" HEAD
           test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d17.yml tools/guided-experience/ux01-d17.cjs)"
-          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html demos/index.html index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/test-bi-page-build.mjs)"
-          test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/test-bi-page-build.mjs)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html demos/index.html index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/design-system/brand.mjs tools/design-system/verify.cjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/test-bi-page-build.mjs)"
+          test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html demos/index.html index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/design-system/brand.mjs tools/design-system/verify.cjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/test-bi-page-build.mjs)"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d17.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Actual served source palette and native focus
-        if: matrix.task == 'd17-palette' || matrix.task == 'd17-focus'
+        if: matrix.task == 'd17-cache' || matrix.task == 'd17-focus'
         run: |
           set -eu
           D16_VARIANT=actual node qa/tools/guided-experience/ux01-d17.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
@@ -136,7 +164,7 @@ jobs:
           node tools/design-system/brand.mjs --check || status=1
           exit "$status"
       - name: Inventory exact asset and module references on both trees
-        if: always() && matrix.task == 'd17-palette'
+        if: always() && matrix.task == 'recovery'
         run: |
           set -eu
           for ref in "$CONTROL_SHA" "$SOURCE_SHA"; do
@@ -144,6 +172,29 @@ jobs:
             git -C source grep -nE '(home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|visitor-challenges\.css|factory-bootstrap\.js)' "$ref" -- '*.html' '*.js' '*.mjs' '*.cjs' '*.css' || test "$?" = 1
             echo "::endgroup::"
           done
+      - name: Design-system actual browser validation
+        if: matrix.task == 'brand'
+        working-directory: source
+        run: node tools/design-system/verify.cjs
+      - name: Isolated reverse-delta rehearsal and cache identity
+        if: matrix.task == 'recovery'
+        working-directory: source
+        run: |
+          set -eux
+          export GIT_INDEX_FILE="$RUNNER_TEMP/ux01-recovery-index"
+          git read-tree "$SOURCE_SHA"
+          git diff --binary 53571bbc0705b7fa2915ff17e4204fc97f9cd564 "$SOURCE_SHA" | git apply --cached --reverse
+          test "$(git write-tree)" = 32224435ef39638e969bdb91a83217d17962c43e
+          git diff --binary "$CONTROL_SHA" 53571bbc0705b7fa2915ff17e4204fc97f9cd564 | git apply --cached --reverse
+          test "$(git write-tree)" = da4f2b6e15805cc0a8cb539937ba5337662eb359
+          unset GIT_INDEX_FILE
+          git diff --check "$CONTROL_SHA" HEAD
+          git diff --check 53571bbc0705b7fa2915ff17e4204fc97f9cd564 HEAD
+          node tools/design-system/brand.mjs --check
+          node tools/build-bi-pages.mjs --check
+          git diff --stat "$CONTROL_SHA" HEAD
+          git status --porcelain
+          echo D17_RECOVERY_PASS
       - name: Preserve native BI report files
         if: always() && (matrix.task == 'review' || matrix.task == 'journeys')
         run: mkdir -p "$UX_OUTPUT"; if [ -d source/tmp/bi-public ]; then cp -a source/tmp/bi-public "$UX_OUTPUT/"; fi
@@ -154,7 +205,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d17-actual-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.repeat }}
+          name: ux01-d17-actual-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.variant }}-${{ matrix.repeat }}
           path: ${{ runner.temp }}/ux01-d17/
           retention-days: 7
           if-no-files-found: error

@@ -203,10 +203,17 @@ const d17point=()=>{const e=document.activeElement,r=e.getBoundingClientRect(),c
  return {tag:e.tagName,href:e.getAttribute('href'),id:e.id,cls:String(e.className),text:(e.textContent||'').trim().slice(0,70),method:e.matches('.home-method-links a'),contact:e.matches('a[data-contact-link=linkedin]'),visible:e.matches(':focus-visible'),rect:r.toJSON(),top,ring,outline:c.outlineStyle,outlineWidth:c.outlineWidth,outlineOffset:c.outlineOffset,clearance:r.top-top-ring,bottomClearance:innerHeight-r.bottom-ring,hit,scrollY,documentFocus:document.hasFocus()};};
 async function d17focus(browser){
  const [w,t,m]=group.split('-'),n=Number(w),h=Number(process.env.HEIGHT);
- for(const js of [true,false]){
+ for(const js of process.env.D17_CSS_VARIANT==='actual'?[true,false]:[false]){
   for(const capture of [false,true]){
    const ctx=await browser.newContext({viewport:{width:n,height:h},colorScheme:t,forcedColors:m==='forced'?'active':'none',reducedMotion:'reduce',javaScriptEnabled:js,hasTouch:true,acceptDownloads:false});
-   const item={profile:group,height:h,js,capture,steps:[],navigation:[],flags:[]};try{
+   const variant=process.env.D17_CSS_VARIANT||'actual';
+   const item={profile:group,height:h,js,capture,variant,steps:[],navigation:[],flags:[]};try{
+    if(variant!=='actual'){
+     await ctx.route('**/assets/home.css*',async route=>{const response=await route.fetch({timeout:8000}),body=await response.text();assert.equal(body,fs.readFileSync(path.join(root,'assets/home.css'),'utf8'));
+       const rule=variant==='margin'?'@media (min-height:580px) and (max-height:899px){.home-page .home-method-links a{scroll-margin-block:9rem 1rem;}}':'@media (min-height:580px) and (max-height:899px){.home-page .home-contents{position:static}.home-page .home-method-links a{scroll-margin-block:6rem 1rem;}}';
+       await route.fulfill({response,body:body+'\n'+rule+'\n'});
+     });
+    }
     const p=await ctx.newPage();const point=()=>p.evaluate(d17point);
     await p.goto(base+'#contact',{waitUntil:'load',timeout:10000});item.initial=await point();
     const step=async(key)=>{await p.keyboard.press(key);const first=await point();if(js)await deadline(p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),4000,'focus frames');else await delay(40);const frames=await point();await delay(100);const settled=await point();const x={key,first,frames,settled};item.steps.push(x);if(settled.tag!=='BODY'&&settled.tag!=='HTML'&&(settled.hit<Math.min(24,settled.rect.height)||settled.visible&&settled.ring>0&&(settled.clearance<-.25||settled.bottomClearance<-.25)))item.flags.push({key,settled});return settled;};
@@ -220,23 +227,60 @@ async function d17focus(browser){
     if(!capture){
      for(let j=0;j<8;j++){f=await step('Tab');if(f.href==='smart-factory/'&&f.method)break;}
      if(f.method&&f.href==='smart-factory/'){
-      await Promise.all([p.waitForURL('**/smart-factory/',{waitUntil:'commit',timeout:8000}),p.keyboard.press('Enter')]);item.navigation.push(p.url());await p.goBack({waitUntil:'load',timeout:8000});item.back=p.url();
+      await Promise.all([p.waitForURL('**/smart-factory/',{waitUntil:'commit',timeout:8000}),p.keyboard.press('Enter')]);item.navigation.push(p.url());await p.waitForLoadState('load',{timeout:10000});await p.goBack({waitUntil:'load',timeout:8000});item.back=p.url();
      }
-     if(js&&f.method){await p.keyboard.press('Tab');await p.keyboard.press('Shift+Tab');item.interruptionBefore=await point();await p.mouse.wheel(0,80);await delay(100);item.interruptionAfter=await point();}
+     if(js&&f.method){await p.keyboard.press('Tab');await p.keyboard.press('Shift+Tab');item.interruptionBefore=await point();await p.mouse.wheel(0,80);await delay(100);item.interruptionAfter=await point();} const target=p.locator('.home-method-links a[href="smart-factory/"]');await target.scrollIntoViewIfNeeded();await Promise.all([p.waitForURL('**/smart-factory/',{waitUntil:'load',timeout:8000}),target.tap({timeout:5000})]);item.touch=p.url();await p.goBack({waitUntil:'load',timeout:8000});item.touchBack=p.url();
     }else{
-     item.captureBefore=await point();item.captureHash=sha(await p.screenshot({path:path.join(out,group+'-'+h+'-'+js+'-capture.png'),timeout:5000,animations:'allow'}));item.captureAfter=await point();
+     item.captureBefore=await point();item.captureHash=sha(await p.screenshot({path:path.join(out,group+'-'+h+'-'+js+'-'+variant+'-capture.png'),timeout:5000,animations:'allow'}));item.captureAfter=await point();
     }
    }catch(e){item.failure=String(e);}finally{record('D17_FOCUS',item);await deadline(ctx.close(),5000,'focus close');}
   }
  }
 }
 
-async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
+
+async function d17cache(browser){
+ const http=require('node:http'),requests=[];let phase='baseline';
+ const oldServer=spawn(process.execPath,[path.join(process.env.GITHUB_WORKSPACE,'before/tools/serve.mjs')],{cwd:path.join(process.env.GITHUB_WORKSPACE,'before'),env:{...process.env,PORT:'4697',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
+ let proxy;
+ try{
+  await deadline(new Promise((yes,no)=>{oldServer.stdout.once('data',yes);oldServer.once('error',no);oldServer.once('exit',c=>no(Error('baseline server '+c)));}),8000,'baseline server');
+  proxy=http.createServer(async(req,res)=>{try{
+   const url=new URL(req.url,'http://127.0.0.1:4698');const upstream=await fetch('http://127.0.0.1:'+(phase==='baseline'?4697:4696)+url.pathname+url.search);const data=Buffer.from(await upstream.arrayBuffer()),etag='"'+sha(data)+'"',asset=/\.(?:js|mjs|css)$/.test(url.pathname),cc=asset?'public, max-age=600':'no-store',unchanged=asset&&upstream.ok&&req.headers['if-none-match']===etag;
+   const headers={'Content-Type':upstream.headers.get('content-type')||'text/plain','Cache-Control':cc,'X-Content-Type-Options':'nosniff',ETag:etag};
+   requests.push({phase,url:url.pathname+url.search,status:unchanged?304:upstream.status,etag,ifNoneMatch:req.headers['if-none-match']||null,cacheControl:req.headers['cache-control']||null,sha:sha(data)});
+   res.writeHead(unchanged?304:upstream.status,headers);res.end(unchanged?undefined:data);
+  }catch(e){res.writeHead(502);res.end('Local fixture error');}});
+  await new Promise(r=>proxy.listen(4698,'127.0.0.1',r));
+  const project='http://127.0.0.1:4698/operations-automation-portfolio/',boot='scripts/factory-bootstrap.js',files=['assets/home.css','assets/component-explorer.css','assets/showcase.css','scripts/showcase-gallery.js','assets/bright-home.css',boot],expected=Object.fromEntries(files.map(f=>[f,{baseline:sha(fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE,'before',f))),candidate:sha(fs.readFileSync(path.join(root,f)))}]));
+  const routes=['','business-intelligence/management-overview.html#management-review-guide'];
+  const ctx=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});
+  async function visit(context,label,route){const page=await context.newPage(),responses=[],errors=[],start=requests.length;
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('response',r=>{const url=new URL(r.url());if(files.some(f=>url.pathname.endsWith('/'+f)))responses.push({url:url.pathname+url.search,status:r.status(),promise:r.body().then(sha).catch(()=>null)});});
+   await page.goto(project+route,{waitUntil:'load',timeout:15000});
+   if(route)await page.locator('.factory-session-notice [role=status]').waitFor({timeout:10000});
+   if(route)await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:15000});
+   const dom=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,160),href:location.href,resources:performance.getEntriesByType('resource').filter(e=>/home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|factory-bootstrap\.js/.test(e.name)).map(e=>({name:e.name,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize})),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.getAttribute('href')),notice:document.querySelector('.factory-session-notice [role=status]')?.textContent}));
+   const result={label,route,dom,errors,responses:await Promise.all(responses.map(async x=>({url:x.url,status:x.status,sha:await x.promise}))),requests:requests.slice(start).filter(x=>files.some(f=>x.url.includes('/'+f)))};record('D17_CACHE',result);await page.close();return result;
+  }
+  for(const route of routes)await visit(ctx,'baseline-warm',route);
+  phase='candidate';
+  for(const route of routes)await visit(ctx,'candidate-warm',route);
+  const revalidate=await ctx.newPage();await revalidate.goto(project,{waitUntil:'load',timeout:15000});const before=requests.length;
+  const body=await revalidate.evaluate(async url=>{const r=await fetch(url,{cache:'no-cache'});return {status:r.status,text:await r.text()};},project+boot);
+  record('D17_REVALIDATE',{hash:sha(body.text),status:body.status,requests:requests.slice(before)});await revalidate.close();
+  for(const route of routes)await visit(ctx,'candidate-after-revalidation',route);await ctx.close();
+  const cold=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});for(const route of routes)await visit(cold,'candidate-cold',route);await cold.close();record('D17_CACHE_EXPECTED',{expected,cachePolicy:'simulated local asset max-age=600; ETag; HTML no-store; no live traffic'});
+ }finally{if(proxy)await new Promise(r=>proxy.close(r));oldServer.kill();}
+}
+
+async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='d17-cache')await d17cache(browser);else if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
  const fail=[];try{await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));}),8000,'server');
- const groups=task==='d17-palette'?['diagnostic']:task==='d17-focus'?[width+'-'+theme+'-'+process.env.FOCUS_MODE]:task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
- for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'||task==='d17-focus'||task==='d17-palette'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
+ const groups=task==='d17-cache'?['cache']:task==='d17-palette'?['diagnostic']:task==='d17-focus'?(process.env.D17_FULL==='yes'?[700,701,720,768,820,821].flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE].join('-'))):[width+'-'+theme+'-'+process.env.FOCUS_MODE]):task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
+ for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'||task==='d17-focus'||task==='d17-palette'||task==='d17-cache'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}
 }
