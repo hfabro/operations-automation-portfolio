@@ -1,4 +1,4 @@
-name: UX-01 D14 bounded delayed theme isolation and tablet candidate
+name: UX-01 D14 tablet width and height boundary evidence
 on:
   push:
     branches: [qa/ux01-d14]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 18
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,21 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: palette, engine: webkit, width: 390, theme: dark}
-          - {task: palette, engine: webkit, width: 1440, theme: dark}
-          - {task: tablet, engine: chromium, width: 768, theme: light}
-          - {task: tablet-baseline, engine: chromium, width: 768, theme: light}
-          - {task: forced, engine: chromium, width: 768, theme: light}
-          - {task: management, engine: chromium, width: 768, theme: light}
-          - {task: tablet, engine: firefox, width: 768, theme: light}
-          - {task: tablet-baseline, engine: firefox, width: 768, theme: light}
-          - {task: forced, engine: firefox, width: 768, theme: light}
-          - {task: management, engine: firefox, width: 768, theme: light}
-          - {task: tablet, engine: webkit, width: 768, theme: light}
-          - {task: tablet-baseline, engine: webkit, width: 768, theme: light}
-          - {task: forced, engine: webkit, width: 768, theme: light}
-          - {task: management, engine: webkit, width: 768, theme: light}
-          - {task: static, engine: chromium, width: 768, theme: light}
+          - {task: boundary, engine: chromium, width: 768, height: 579, theme: light}
+          - {task: boundary, engine: chromium, width: 768, height: 580, theme: light}
+          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light}
+          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light}
+          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light}
+          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light}
+          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light}
+          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light}
+          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -40,6 +34,7 @@ jobs:
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
+      HEIGHT: ${{ matrix.height }}
     steps:
       - name: Set runner-local paths
         run: |
@@ -62,12 +57,6 @@ jobs:
           ref: ${{ env.BEFORE_SHA }}
           path: before
           fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: matrix.task == 'forced' || matrix.task == 'management'
-        with:
-          ref: 638c1666a0de5e19f1786eb44304851522b58cce
-          path: qa-d13
           persist-credentials: false
       - name: Verify exact scope, ancestry and strict diff
         id: preflight
@@ -92,41 +81,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d14.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Delayed-theme isolation without early screenshot
-        if: matrix.task == 'palette'
-        run: node qa/tools/guided-experience/ux01-d14.cjs "$GITHUB_WORKSPACE/before" palette
-        env:
-          SOURCE_SHA: ${{ env.BEFORE_SHA }}
-          SOURCE_TREE: ${{ env.BEFORE_TREE }}
-      - name: Tablet candidate
-        if: matrix.task == 'tablet'
-        run: node qa/tools/guided-experience/ux01-d14.cjs "$GITHUB_WORKSPACE/source" tablet
-      - name: Matched unchanged tablet baseline
-        if: matrix.task == 'tablet-baseline'
-        run: node qa/tools/guided-experience/ux01-d14.cjs "$GITHUB_WORKSPACE/before" tablet
-        env:
-          SOURCE_SHA: ${{ env.BEFORE_SHA }}
-          SOURCE_TREE: ${{ env.BEFORE_TREE }}
-      - name: Preserve D13 forced color and management entry regression coverage
-        if: matrix.task == 'forced' || matrix.task == 'management'
+      - name: Paired width-height boundary and neighboring link evidence
         run: |
-          test "$(git -C qa-d13 rev-parse HEAD)" = 638c1666a0de5e19f1786eb44304851522b58cce
-          node qa-d13/tools/guided-experience/ux01-d13.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}" "$GITHUB_WORKSPACE/before"
-      - name: Static and home regression
-        if: matrix.task == 'static'
-        working-directory: source
-        run: |
-          mkdir -p "$UX_OUTPUT"
           status=0
-          for t in tools/validate-site.mjs tools/test-bi-page-build.mjs tools/test-card-links.mjs tools/positioning/verify.cjs; do
-            echo "::group::$t"
-            node "$t" || status=1
-            echo "::endgroup::"
-          done
-          node tools/build-bi-pages.mjs --check || status=1
-          node tools/design-system/brand.mjs --check || status=1
-          node --test tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-memory.test.cjs || status=1
-          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" VISUAL_OUTPUT="$UX_OUTPUT/home" node tools/immersive-experience/home-browser.cjs || status=1
+          original="$UX_OUTPUT"
+          SOURCE_SHA="$BEFORE_SHA" SOURCE_TREE="$BEFORE_TREE" UX_OUTPUT="$original/before" D14_VARIANT=before node qa/tools/guided-experience/ux01-d14.cjs "$GITHUB_WORKSPACE/before" boundary || status=1
+          UX_OUTPUT="$original/after" D14_VARIANT=after node qa/tools/guided-experience/ux01-d14.cjs "$GITHUB_WORKSPACE/source" boundary || status=1
           exit "$status"
       - name: Ensure evidence directory
         if: always()
@@ -135,7 +95,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d14-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.theme }}
+          name: ux01-d14-boundary-${{ matrix.engine }}-${{ matrix.height }}
           path: ${{ runner.temp }}/ux01-d14/
           retention-days: 7
           if-no-files-found: error
