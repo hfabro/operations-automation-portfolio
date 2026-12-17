@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
+import factoryBootstrapPath from '../factory-bootstrap-path.cjs';
 import {factoryRoutes,resolveFactoryTarget,routeURL} from '../../scripts/factory-routes.js';
 const base='https://example.test/operations-automation-portfolio/',from=base+'enterprise/executive/';
 const resolve=href=>resolveFactoryTarget(href,from,base);
@@ -51,8 +52,32 @@ test('remaining controller adapters cover exactly the twelve admitted routes wit
 });
 
 // No retired public entry may provide an alternative persistent journal transport.
+const bootstrapURL=new URL(factoryBootstrapPath,base).href;
+const entryURL=(path,ref)=>new URL(ref,new URL(path,base)).href;
+function requireBootstrap(path,refs){
+ assert.equal(refs.length,1,path+' must have exactly one bootstrap entry');
+ assert.equal(entryURL(path,refs[0]),bootstrapURL,path+' must resolve to the single exact module identity');
+}
 test('all former public direct-entry modules delegate to the shared bootstrap',()=>{
  const entries=["business-intelligence/aster-hall-workspace.js","business-intelligence/machine-intelligence.js","business-intelligence/business-report.js","business-intelligence/work-execution.js","business-intelligence/document-inbox.js","business-intelligence/invoice-batch.js","business-intelligence/management-overview.js","business-intelligence/finance-resolution.js","business-intelligence/data-and-methods.js","business-intelligence/showcase.js","business-intelligence/connected-journey.js","enterprise/ladder/ladder.js","enterprise/replenishment/stock.js","enterprise/executive/executive.js"];
- for(const path of entries){const source=readFileSync(new URL('../../'+path,import.meta.url),'utf8');assert.match(source,/^\/\/ [^\n]+\nimport '\.{2}\/+(?:\.\.\/)?scripts\/factory-bootstrap\.js';\n$/);assert.doesNotMatch(source,/sessionStorage|localStorage|mount[A-Z]|window\./);}
- for(const route of Object.values(factoryRoutes)){const html=readFileSync(new URL('../../'+route.file,import.meta.url),'utf8');assert.equal((html.match(/<script type="module" src="[^"]*factory-bootstrap\.js"><\/script>/g)||[]).length,1,route.file);}
+ assert.equal(entries.length,14);
+ for(const path of entries){
+  const source=readFileSync(new URL('../../'+path,import.meta.url),'utf8');
+  const match=source.match(/^\/\/ [^\n]+\nimport '(\.{2}\/+(?:\.\.\/)?scripts\/factory-bootstrap\.js[^']*)';\n$/);
+  assert.ok(match,path);requireBootstrap(path,[match[1]]);
+  assert.doesNotMatch(source,/sessionStorage|localStorage|mount[A-Z]|window\./);
+ }
+ assert.equal(Object.values(factoryRoutes).length,15);
+ for(const route of Object.values(factoryRoutes)){
+  const html=readFileSync(new URL('../../'+route.file,import.meta.url),'utf8');
+  const refs=[...html.matchAll(/<script type="module" src="([^"]*factory-bootstrap\.js[^"]*)"><\/script>/g)].map(m=>m[1]);
+  requireBootstrap(route.file,refs);
+ }
+});
+test('bootstrap identity rejects missing, incorrect, and duplicate versions',()=>{
+ const path='enterprise/executive/index.html',good='../../'+factoryBootstrapPath;
+ assert.doesNotThrow(()=>requireBootstrap(path,[good]));
+ assert.throws(()=>requireBootstrap(path,[good.split('?')[0]]),/single exact module identity/);
+ assert.throws(()=>requireBootstrap(path,[good.replace(/v=.*/,'v=wrong')]),/single exact module identity/);
+ assert.throws(()=>requireBootstrap(path,[good,good]),/exactly one/);
 });

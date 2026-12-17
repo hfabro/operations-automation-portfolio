@@ -3,11 +3,23 @@ import {mkdtempSync,mkdirSync,copyFileSync,cpSync,readFileSync,writeFileSync,rmS
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import factoryBootstrapPath from './factory-bootstrap-path.cjs';
 import {buildPlan,writePlan,checkPlan,BI_PAGES,BI_STORY} from './build-bi-pages.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),expected=buildPlan(root);
 assert.deepEqual(checkPlan(root,expected),[],'Checked-in BI artifacts must match canonical source.');
 assert.equal(BI_PAGES.length,17);assert.equal(BI_STORY.length,4);
+const digest=createHash('sha256').update(readFileSync(join(root,'scripts/factory-bootstrap.js'))).digest('hex');
+assert.equal(digest,'2b9a4ad591d723b0014a039f65be1e83009955ea3f1b079d3458ac0b874cb313');
+assert.equal(factoryBootstrapPath,'scripts/factory-bootstrap.js?v='+digest.slice(0,16));
+const mounted=BI_PAGES.map(p=>expected.get('business-intelligence/'+p.output)).filter(html=>html.includes('factory-bootstrap.js'));
+assert.equal(mounted.length,11);
+for(const html of mounted)assert.deepEqual([...html.matchAll(/<script type="module" src="([^"]*factory-bootstrap\.js[^"]*)"><\/script>/g)].map(m=>m[1]),['../'+factoryBootstrapPath]);
+const compatibility=[...expected].filter(([path,body])=>path.endsWith('.js')&&body.includes('Generated compatibility entry; factory bootstrap owns the temporary session.'));
+assert.equal(compatibility.length,11);
+for(const [path,body] of compatibility)assert.equal(body,"// Generated compatibility entry; factory bootstrap owns the temporary session.\nimport '../"+factoryBootstrapPath+"';\n",path);
+
 const parent=resolve(tmpdir()),temporary=mkdtempSync(join(parent,'portfolio-bi-build-'));
 try{
  mkdirSync(join(temporary,'tools/bi-prototype'),{recursive:true});
