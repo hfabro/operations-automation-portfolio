@@ -20,10 +20,11 @@ jobs:
       SOURCE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
       SOURCE_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
       BROWSER_ENGINE: ${{ matrix.engine }}
-      PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
-      AXE_CORE_PATH: ${{ runner.temp }}/portfolio-qa/node_modules/axe-core/axe.min.js
-      UX_OUTPUT: ${{ runner.temp }}/ux01
     steps:
+      - name: Set runner-local evidence and auditor paths
+        run: |
+          set -eu
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nUX_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/ux01" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
