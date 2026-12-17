@@ -1,21 +1,126 @@
-name: UX-01 D18 canonical generation relay
+name: UX-01 D18 exact candidate cache, focus and affected regression
 on:
   push:
     branches: [qa/ux01-d18]
 permissions:
   contents: read
 jobs:
-  generation:
+  study:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 32
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: d17-cache, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-scope, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: positioning, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: canonical, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: lifecycle, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: transfer, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: review, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: journeys, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: brand, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-a, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-b, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-c, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: enterprise, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: compat-bi, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: compat-enterprise, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 579, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 580, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 650, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 900, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 900, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'smoke'}
+          - {task: discovery, engine: chromium, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 579, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 580, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 650, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 900, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: chromium, width: 390, height: 900, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'smoke'}
+          - {task: d17-cache, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-scope, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: positioning, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: canonical, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: lifecycle, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: transfer, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: review, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: journeys, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: brand, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-a, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-b, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-c, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: enterprise, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: compat-bi, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: compat-enterprise, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 579, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 580, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 650, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 900, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 900, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'smoke'}
+          - {task: discovery, engine: firefox, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 579, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 580, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 650, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 900, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: firefox, width: 390, height: 900, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'smoke'}
+          - {task: d17-cache, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-scope, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: positioning, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: canonical, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: lifecycle, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: transfer, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: review, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: journeys, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: brand, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-a, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-b, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: fixtures-c, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: enterprise, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: compat-bi, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: compat-enterprise, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 579, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 580, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 650, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 900, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 900, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'smoke'}
+          - {task: discovery, engine: webkit, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 579, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 580, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 650, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 900, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
+          - {task: d17-focus, engine: webkit, width: 390, height: 900, theme: light, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'smoke'}
+          - {task: static, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: recovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
     env:
-      SOURCE_SHA: 38fe824a7176b30247bb458989e1fd8504c96f9f
-      SOURCE_TREE: 0cae9a6e1f87d9be1b6a279e7be43073d4b72ce2
-      BASE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      HOME: /root
+      CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      SOURCE_SHA: 66cd76ca3c5fbaeba6a3016d1129ec459742b037
+      BEFORE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      BEFORE_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
+      SOURCE_TREE: dd050cc7a9b8ef1698ab920dc2b7171f7bbb47a8
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      WIDTH: ${{ matrix.width }}
+      THEME: ${{ matrix.theme }}
+      HEIGHT: ${{ matrix.height }}
+      PALETTE_GROUP: ${{ matrix.group }}
+      FOCUS_MODE: ${{ matrix.mode }}
+      FOCUS_MOTION: ${{ matrix.motion }}
+      FOCUS_EXTRA: ${{ matrix.extra }}
+      D16_ACTUAL: 'yes'
+      D17_CSS_VARIANT: ${{ matrix.variant }}
+      D17_FULL: ${{ matrix.full }}
     steps:
+      - name: Set runner-local paths
+        run: |
+          set -eu
+          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\nAXE_CORE_PATH=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux01-d18" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -28,32 +133,185 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
-      - name: Exact immutable source and QA scope
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BEFORE_SHA }}
+          path: before
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact scope, ancestry and strict diff
+        id: preflight
         run: |
           set -eux
           test "${{ github.repository_id }}" = 1443678560
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
-          test "$(git -C qa rev-parse "$BASE_SHA^{tree}")" = "da4f2b6e15805cc0a8cb539937ba5337662eb359"
+          test "$(git -C before rev-parse HEAD)" = "$BEFORE_SHA"
+          test "$(git -C before rev-parse HEAD^{tree})" = "$BEFORE_TREE"
+          test -z "$(git -C before status --porcelain)"
           test -z "$(git -C source status --porcelain)"
           test -z "$(git -C qa status --porcelain)"
-          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
-          git -C source merge-base --is-ancestor "$BASE_SHA" HEAD
-          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d18.yml tools/guided-experience/ux01-d18.cjs)"
-          git -C source diff --check "$BASE_SHA" HEAD
-      - name: Generate using both canonical owners and verify exact output deltas
+          git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C source merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C qa diff --check "$CONTROL_SHA" HEAD
+          git -C source diff --check "$CONTROL_SHA" HEAD
+          test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d18.yml tools/guided-experience/ux01-d18.cjs)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/aster-hall-service.html business-intelligence/aster-hall-workspace.js business-intelligence/bi-shell.css business-intelligence/business-report.html business-intelligence/business-report.js business-intelligence/business-trends.html business-intelligence/connected-journey.html business-intelligence/connected-journey.js business-intelligence/data-and-methods.html business-intelligence/data-and-methods.js business-intelligence/document-inbox.html business-intelligence/document-inbox.js business-intelligence/erp-controls.html business-intelligence/finance-resolution.html business-intelligence/finance-resolution.js business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/index.html business-intelligence/invoice-batch.html business-intelligence/invoice-batch.js business-intelligence/invoice-intake.html business-intelligence/machine-intelligence.html business-intelligence/machine-intelligence.js business-intelligence/management-overview.html business-intelligence/management-overview.js business-intelligence/policy-review.html business-intelligence/showcase.js business-intelligence/work-execution.html business-intelligence/work-execution.js demos/index.html enterprise/executive/executive.js enterprise/executive/index.html enterprise/index.html enterprise/ladder/index.html enterprise/ladder/ladder.js enterprise/replenishment/index.html enterprise/replenishment/stock.js index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/aster-enterprise/build.mjs tools/aster-enterprise/e4-browser.cjs tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/design-system/brand.mjs tools/design-system/verify.cjs tools/factory-bootstrap-path.cjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf01-route-matrix.cjs tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-inbox-fixture.mjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/guided-experience/cf02-management-fixture.mjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-scoped-fixture.cjs tools/guided-experience/cf02-showcase-fixture.mjs tools/test-bi-batch-source.mjs tools/test-bi-maintenance-work-source.mjs tools/test-bi-page-build.mjs tools/test-bi-purchasing-recovery.mjs tools/test-bi-report-handoff.mjs tools/test-bi-table-export-browser.mjs)"
+          test "$(git -C source diff --name-only f8288f8924c0fa6119294df768f7527c4df301b6 HEAD | sort)" = "$(printf '%s\n' business-intelligence/aster-hall-service.html business-intelligence/aster-hall-workspace.js business-intelligence/business-report.html business-intelligence/business-report.js business-intelligence/connected-journey.html business-intelligence/connected-journey.js business-intelligence/data-and-methods.html business-intelligence/data-and-methods.js business-intelligence/document-inbox.html business-intelligence/document-inbox.js business-intelligence/finance-resolution.html business-intelligence/finance-resolution.js business-intelligence/index.html business-intelligence/invoice-batch.html business-intelligence/invoice-batch.js business-intelligence/machine-intelligence.html business-intelligence/machine-intelligence.js business-intelligence/management-overview.html business-intelligence/management-overview.js business-intelligence/showcase.js business-intelligence/work-execution.html business-intelligence/work-execution.js enterprise/executive/executive.js enterprise/executive/index.html enterprise/index.html enterprise/ladder/index.html enterprise/ladder/ladder.js enterprise/replenishment/index.html enterprise/replenishment/stock.js index.html scripts/showcase-gallery.js tools/aster-enterprise/build.mjs tools/aster-enterprise/e4-browser.cjs tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/factory-bootstrap-path.cjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf01-route-matrix.cjs tools/guided-experience/cf02-inbox-fixture.mjs tools/guided-experience/cf02-management-fixture.mjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-scoped-fixture.cjs tools/guided-experience/cf02-showcase-fixture.mjs tools/test-bi-batch-source.mjs tools/test-bi-maintenance-work-source.mjs tools/test-bi-page-build.mjs tools/test-bi-purchasing-recovery.mjs tools/test-bi-report-handoff.mjs tools/test-bi-table-export-browser.mjs)"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --check qa/tools/guided-experience/ux01-d18.cjs
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Actual served source palette and native focus
+        if: matrix.task == 'd17-cache' || matrix.task == 'd17-scope' || matrix.task == 'd17-focus' || matrix.task == 'compat-bi' || matrix.task == 'compat-enterprise'
         run: |
           set -eu
-          mkdir -p "$RUNNER_TEMP/ux01-d18"
-          node --check qa/tools/guided-experience/ux01-d18.cjs
-          node qa/tools/guided-experience/ux01-d18.cjs source > "$RUNNER_TEMP/ux01-d18/generation.txt" 2>&1 || { cat "$RUNNER_TEMP/ux01-d18/generation.txt"; exit 1; }
-          cat "$RUNNER_TEMP/ux01-d18/generation.txt"
-      - name: Preserve generation evidence
+          D16_VARIANT=actual node qa/tools/guided-experience/ux01-d18.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+          if [ "${{ matrix.task }}" = palette ]; then
+            node -e 'const fs=require("fs"),a=require("assert/strict"),rows=fs.readFileSync(process.env.UX_OUTPUT+"/observations.jsonl","utf8").trim().split("\n").map(JSON.parse),cases=rows.filter(x=>x.type==="CASE"),inter=rows.filter(x=>x.type==="INTERACTION");a.equal(cases.length,24);a.equal(inter.length,18);for(const x of cases){a.equal(x.variant,"actual");a.equal(x.exact,true,x.route+" "+x.group);a.equal(x.events.errors.length,0);a.equal(x.settled.csp.filter(v=>v.phase!=="screenshot").length,0);}for(const x of inter){a.equal(x.variant,"actual");a.ok(!x.failure,JSON.stringify(x));a.ok(x.checks.length>0&&x.checks.every(v=>v.pass),JSON.stringify(x));}console.log("ACTUAL_PALETTE_PASS "+JSON.stringify({cases:cases.length,interactions:inter.length,checks:inter.reduce((n,x)=>n+x.checks.length,0)}));'
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.task == 'discovery'
+        with:
+          ref: 83541c38232bd8644f92ae3d8a990af33a82a5d3
+          path: discovery-before
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reuse exact D15 discovery harness against final source
+        if: matrix.task == 'discovery'
+        run: |
+          set -eu
+          test "$(git -C discovery-before rev-parse HEAD^{tree})" = db2e4abe44e1e6afaf2bd91a906a095dff375d67
+          git -C qa show 74d59a185546dcf7dc40cc5b9f0dc8988a5afeca:tools/guided-experience/ux01-d15.cjs > "$RUNNER_TEMP/d15.cjs"
+          test "$(git -C qa hash-object "$RUNNER_TEMP/d15.cjs")" = fc95e457996247bc8d88c52c1ab67431c0d0c2ed
+          MODE="${{ matrix.mode }}" BEFORE_SHA=83541c38232bd8644f92ae3d8a990af33a82a5d3 BEFORE_TREE=db2e4abe44e1e6afaf2bd91a906a095dff375d67 node "$RUNNER_TEMP/d15.cjs" "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/discovery-before"
+      - name: Public BI review across all 17 routes, exact unchanged assertions
+        if: matrix.task == 'review'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --review-navigation-only
+      - name: Public BI journeys and management review
+        if: matrix.task == 'journeys'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --journeys-only
+      - name: Native route and transfer guard
+        if: matrix.task == 'transfer'
+        working-directory: source
+        run: GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs
+      - name: Positioning, direct decisions and management guide
+        if: matrix.task == 'positioning'
+        working-directory: source
+        run: node tools/positioning/verify.cjs
+      - name: Canonical visitor regression
+        if: matrix.task == 'canonical'
+        working-directory: source
+        run: node tools/guided-experience/cf02-canonical-browser.cjs
+      - name: Connected native lifecycle regression
+        if: matrix.task == 'lifecycle'
+        working-directory: source
+        run: CF02_PROOF_OUTPUT="$UX_OUTPUT/lifecycle" node tools/guided-experience/cf02-lifecycle-browser.cjs
+      - name: Static, generator, route and card tests
+        if: matrix.task == 'static'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/validate-site.mjs tools/test-bi-page-build.mjs tools/test-card-links.mjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-memory.test.cjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          node tools/build-bi-pages.mjs --check || status=1
+          node tools/aster-enterprise/build.mjs --check || status=1
+          node tools/design-system/brand.mjs --check || status=1
+          exit "$status"
+      - name: Inventory exact asset and module references on both trees
+        if: always() && matrix.task == 'recovery'
+        run: |
+          set -eu
+          for ref in "$CONTROL_SHA" "$SOURCE_SHA"; do
+            echo "::group::asset references $ref"
+            git -C source grep -nE '(home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|visitor-challenges\.css|factory-bootstrap\.js)' "$ref" -- '*.html' '*.js' '*.mjs' '*.cjs' '*.css' || test "$?" = 1
+            echo "::endgroup::"
+          done
+      - name: Design-system actual browser validation
+        if: matrix.task == 'brand'
+        working-directory: source
+        run: node tools/design-system/verify.cjs
+      - name: Isolated reverse-delta rehearsal and cache identity
+        if: matrix.task == 'recovery'
+        working-directory: source
+        run: |
+          set -eux
+          export GIT_INDEX_FILE="$RUNNER_TEMP/ux01-recovery-index"
+          git read-tree "$SOURCE_SHA"
+          git diff --binary f8288f8924c0fa6119294df768f7527c4df301b6 "$SOURCE_SHA" | git apply --cached --reverse
+          test "$(git write-tree)" = 7aae93a77824061166b84d0f5d7d57d502158b4f
+          git diff --binary "$CONTROL_SHA" f8288f8924c0fa6119294df768f7527c4df301b6 | git apply --cached --reverse
+          test "$(git write-tree)" = da4f2b6e15805cc0a8cb539937ba5337662eb359
+          unset GIT_INDEX_FILE
+          git diff --check "$CONTROL_SHA" HEAD
+          git diff --check f8288f8924c0fa6119294df768f7527c4df301b6 HEAD
+          node tools/design-system/brand.mjs --check
+          node tools/build-bi-pages.mjs --check
+          git diff --stat "$CONTROL_SHA" HEAD
+          git status --porcelain
+          git merge-base --is-ancestor 928517149870cccc327eda48d25750b4517cc5ce "$CONTROL_SHA"
+          node tools/aster-enterprise/build.mjs --check
+          echo D18_RECOVERY_PASS
+      - name: Affected fixtures-a original native assertions
+        if: matrix.task == 'fixtures-a'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/test-bi-inbox-browser.mjs tools/test-bi-inbox-context-browser.mjs tools/test-bi-inbox-staging-browser.mjs tools/test-bi-batch-source.mjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - name: Affected fixtures-b original native assertions
+        if: matrix.task == 'fixtures-b'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/test-bi-management-invoices.mjs tools/test-bi-management-source-invoices-browser.mjs tools/test-bi-maintenance-work-source.mjs tools/test-bi-report-handoff.mjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - name: Affected fixtures-c original native assertions
+        if: matrix.task == 'fixtures-c'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/test-bi-purchasing-recovery.mjs tools/test-bi-table-export-browser.mjs tools/test-bi-finance-resolution-browser.mjs tools/test-bi-invoice-trail-browser.mjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - name: Affected enterprise original native assertions
+        if: matrix.task == 'enterprise'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/aster-enterprise/e3a-browser.cjs tools/aster-enterprise/e3b-browser.cjs tools/aster-enterprise/e4-browser.cjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - name: Preserve native BI report files
+        if: always() && (matrix.task == 'review' || matrix.task == 'journeys')
+        run: mkdir -p "$UX_OUTPUT"; if [ -d source/tmp/bi-public ]; then cp -a source/tmp/bi-public "$UX_OUTPUT/"; fi
+      - name: Ensure evidence directory
+        if: always()
+        run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
+      - name: Preserve diagnostic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d18-generation
+          name: ux01-d18-actual-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.variant }}-${{ matrix.repeat }}
           path: ${{ runner.temp }}/ux01-d18/
           retention-days: 7
-          if-no-files-found: warn
+          if-no-files-found: error
