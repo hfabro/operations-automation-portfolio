@@ -1,0 +1,428 @@
+{
+  "scope": "Completed D30 runs through 50171604543. Digests are GitHub-reported archive SHA-256, not independently downloaded/rehashed. Runner archives also contain SHA256SUMS. No raw captures retained in Git. Subsequent diagnostic results recorded separately.",
+  "source": "67bc2f42b4b6b3fd165ea08433821b821a89142e",
+  "sourceTree": "fc188cf6f0a0ff978ec068134b93f543e44bb362",
+  "combinedTree": "bacd03ba9472d6a6ea1c28701e711c9b36f8d78a",
+  "runs": [
+    {
+      "run": 50161987207,
+      "artifacts": [
+        {
+          "id": 17166448368,
+          "name": "d30-baseline-accessibility-firefox",
+          "size": 179865,
+          "digest": "sha256:f9e91bbf9497df4a2b5ed5c32c73e54cc12a2573a6577353cf47e0bc71524f0d",
+          "expires_at": "2026-12-24T21:29:57Z"
+        },
+        {
+          "id": 17166333912,
+          "name": "d30-baseline-accessibility-webkit",
+          "size": 176416,
+          "digest": "sha256:776ff2b755b71f0d4ea3db1d5066a71577496f033a7839719c75074abe4733b5",
+          "expires_at": "2026-12-24T21:30:11Z"
+        },
+        {
+          "id": 17166052635,
+          "name": "d30-baseline-accessibility-chromium",
+          "size": 172303,
+          "digest": "sha256:b6d3c301a35b1239543e86427a1ed387f4de1cbdda9d6cc1bbb913eebec344bd",
+          "expires_at": "2026-12-24T21:29:57Z"
+        },
+        {
+          "id": 17165759413,
+          "name": "d30-baseline-inventory-chromium",
+          "size": 50129,
+          "digest": "sha256:0c2c130c10c1c085dd8e8902554080adc9465af1910e7b19579a2b0f11e79505",
+          "expires_at": "2026-12-24T21:29:49Z"
+        }
+      ]
+    },
+    {
+      "run": 50163300020,
+      "artifacts": [
+        {
+          "id": 17167985572,
+          "name": "d30-comparison-guide-A-chromium",
+          "size": 1966261,
+          "digest": "sha256:4bec2adf067d5a82ce8464cc08c7fae920760e2af6d8fc326a2fb5261cbc8bed",
+          "expires_at": "2026-12-24T21:36:52Z"
+        },
+        {
+          "id": 17165913818,
+          "name": "d30-comparison-diagnosis-webkit",
+          "size": 21075,
+          "digest": "sha256:46cfba03ea24217f2e205850f5f955d8068d9ad71b45c69a21a3ea0bee88c052",
+          "expires_at": "2026-12-24T21:36:27Z"
+        },
+        {
+          "id": 17165818968,
+          "name": "d30-comparison-guide-control-chromium",
+          "size": 1934090,
+          "digest": "sha256:5b96c0cbef06e0021d1ee9d70a08c0cd0bd814e109b26d33ff7ca94b2410ac7a",
+          "expires_at": "2026-12-24T21:36:48Z"
+        },
+        {
+          "id": 17165724059,
+          "name": "d30-comparison-guide-B-chromium",
+          "size": 1938145,
+          "digest": "sha256:4faea6657974c34c9a932cf72d33a0a418ad8d955422cd4132ebba9c69ef7ea7",
+          "expires_at": "2026-12-24T21:36:57Z"
+        },
+        {
+          "id": 17165619242,
+          "name": "d30-comparison-diagnosis-chromium",
+          "size": 23573,
+          "digest": "sha256:64481b595a62e1645e57a6f52fa830da6dd955736b2b20078fec9191c2f1cdf7",
+          "expires_at": "2026-12-24T21:36:41Z"
+        },
+        {
+          "id": 17164904991,
+          "name": "d30-comparison-guide-C-chromium",
+          "size": 1903303,
+          "digest": "sha256:52a709d35fecb32cd7dfa4b1eb2ea0861973ea39292c5d506a51034e9dd8eaea",
+          "expires_at": "2026-12-24T21:36:52Z"
+        },
+        {
+          "id": 17164889858,
+          "name": "d30-comparison-diagnosis-firefox",
+          "size": 21579,
+          "digest": "sha256:6ea3d485fe873cce9a44a2b4afd87f5503e33dbbdfb6329a7d114b1055fdbe37",
+          "expires_at": "2026-12-24T21:36:23Z"
+        }
+      ]
+    },
+    {
+      "run": 50164400083,
+      "artifacts": [
+        {
+          "id": 17168625155,
+          "name": "d30-comparison-diagnosis-firefox",
+          "size": 41541,
+          "digest": "sha256:c0ead5691eb61665c8529fecd68bb3be063e3864e59a1706a60ee7f365077afd",
+          "expires_at": "2026-12-24T21:42:28Z"
+        },
+        {
+          "id": 17168445409,
+          "name": "d30-comparison-guide-C-webkit",
+          "size": 2610244,
+          "digest": "sha256:2669b6e26e1d5e9a3cf29719be4df6dd8c053c297231cd8361cefebdc1759eb8",
+          "expires_at": "2026-12-24T21:42:46Z"
+        },
+        {
+          "id": 17168340274,
+          "name": "d30-comparison-guide-C-firefox",
+          "size": 1931683,
+          "digest": "sha256:1bdef200af4f2d39bec25fb965c24fe395d894646b8c2c5ac3cb7632c52efcab",
+          "expires_at": "2026-12-24T21:42:42Z"
+        },
+        {
+          "id": 17168002109,
+          "name": "d30-comparison-guide-B-webkit",
+          "size": 2654453,
+          "digest": "sha256:174ccd68812310cac3165fdccb5a27a3796b014ff9ed2c6ce63fff044d97808b",
+          "expires_at": "2026-12-24T21:43:00Z"
+        },
+        {
+          "id": 17167411109,
+          "name": "d30-comparison-guide-control-webkit",
+          "size": 2644898,
+          "digest": "sha256:4676954300f970dcf9f8840887e55dff5278cfbbfe962ae2c9d89a4a4525fd24",
+          "expires_at": "2026-12-24T21:43:05Z"
+        },
+        {
+          "id": 17167311598,
+          "name": "d30-comparison-diagnosis-webkit",
+          "size": 34291,
+          "digest": "sha256:7104a737359f42bb67feb84fa919cdc55e2380c91c4ee4a10c45af06527fa81b",
+          "expires_at": "2026-12-24T21:42:17Z"
+        },
+        {
+          "id": 17167206414,
+          "name": "d30-comparison-guide-control-firefox",
+          "size": 1972196,
+          "digest": "sha256:f76bdbdd47e3bd89649751869f8b83100f45d376c255a487ab291972a7f0404d",
+          "expires_at": "2026-12-24T21:43:01Z"
+        },
+        {
+          "id": 17166806815,
+          "name": "d30-comparison-diagnosis-chromium",
+          "size": 36780,
+          "digest": "sha256:87cc34f233088c780821fbdf3710c48b0492f76582f0ee0b7eadc97c73518153",
+          "expires_at": "2026-12-24T21:42:20Z"
+        },
+        {
+          "id": 17166648931,
+          "name": "d30-comparison-guide-A-webkit",
+          "size": 2687474,
+          "digest": "sha256:47209a5ea5b7a739e54f725ad677136b8e6afe1b66e5279d4735c25adc368008",
+          "expires_at": "2026-12-24T21:43:04Z"
+        },
+        {
+          "id": 17166583233,
+          "name": "d30-comparison-guide-B-firefox",
+          "size": 2003513,
+          "digest": "sha256:08403bac909cf71bed95c1cbd5ca785abc6bf2d43161b47ddcdcdb42e10fa94f",
+          "expires_at": "2026-12-24T21:43:06Z"
+        },
+        {
+          "id": 17166563273,
+          "name": "d30-comparison-guide-A-firefox",
+          "size": 1930574,
+          "digest": "sha256:36a4b4889932188363ad81ea92b10aa6a74f7901b70f160cf287061b0bf173a7",
+          "expires_at": "2026-12-24T21:42:55Z"
+        }
+      ]
+    },
+    {
+      "run": 50166715125,
+      "artifacts": [
+        {
+          "id": 17169540181,
+          "name": "d30-comparison-reflow-webkit",
+          "size": 708867,
+          "digest": "sha256:5bdfb1854b4936f04de8b668edba77e5b6a78158da535815ffe3b1062faa1fff",
+          "expires_at": "2026-12-24T21:56:03Z"
+        },
+        {
+          "id": 17169460229,
+          "name": "d30-comparison-guide-B-webkit",
+          "size": 2654452,
+          "digest": "sha256:6d75a242f920216cb93486e9a5e77a43a4097f8eaceb23d9981ca0f8d733697d",
+          "expires_at": "2026-12-24T21:55:13Z"
+        },
+        {
+          "id": 17169055871,
+          "name": "d30-comparison-guide-control-webkit",
+          "size": 2644896,
+          "digest": "sha256:25e22e39acc5bba266cb3332efb1bd2200cabe0db2029b73113089fe79584b7b",
+          "expires_at": "2026-12-24T21:55:07Z"
+        },
+        {
+          "id": 17168577236,
+          "name": "d30-comparison-guide-C-webkit",
+          "size": 2610242,
+          "digest": "sha256:864c9386dea4c5dee07e8520322201c23dbc16411e6d5b10546b1f4accba02c1",
+          "expires_at": "2026-12-24T21:55:24Z"
+        },
+        {
+          "id": 17168412388,
+          "name": "d30-comparison-reflow-chromium",
+          "size": 699989,
+          "digest": "sha256:a38b21894279261a9dae739102e6b817fc3662e60b74a798da5b23ee432a5497",
+          "expires_at": "2026-12-24T21:54:57Z"
+        },
+        {
+          "id": 17167842442,
+          "name": "d30-comparison-guide-A-webkit",
+          "size": 2687471,
+          "digest": "sha256:d336bd59c1e668df0be5d453a57304373bb420d97c0038a9a32839d693f05f44",
+          "expires_at": "2026-12-24T21:55:32Z"
+        },
+        {
+          "id": 17166734728,
+          "name": "d30-comparison-reflow-firefox",
+          "size": 882285,
+          "digest": "sha256:21baad6cce4ef17e2103be74d38a829da094aa7ba3156b9fa1609cc721a80f80",
+          "expires_at": "2026-12-24T21:55:23Z"
+        }
+      ]
+    },
+    {
+      "run": 50167416338,
+      "artifacts": [
+        {
+          "id": 17169705503,
+          "name": "d30-comparison-combined-guide-firefox",
+          "size": 16368,
+          "digest": "sha256:8959c6b49cbf3e67373dcbea141a1917c64427f945235131eb1bc2a55a388f14",
+          "expires_at": "2026-12-24T21:59:25Z"
+        },
+        {
+          "id": 17169356267,
+          "name": "d30-comparison-guide-C-webkit",
+          "size": 8844,
+          "digest": "sha256:607784f3e7c04a4ca8862509415ad75de0b3957823985d2e584e28c2b311dee3",
+          "expires_at": "2026-12-24T21:58:58Z"
+        },
+        {
+          "id": 17169331319,
+          "name": "d30-comparison-combined-home-firefox",
+          "size": 13488,
+          "digest": "sha256:a8496a409101c4224a485d3138a314646377239d47f60b8517863bdb6ae66d33",
+          "expires_at": "2026-12-24T21:58:49Z"
+        },
+        {
+          "id": 17169281296,
+          "name": "d30-comparison-combined-guide-webkit",
+          "size": 16325,
+          "digest": "sha256:5d0838817bcf4d369e206741ea78c3dde052b202a3490b136fb607077f06671d",
+          "expires_at": "2026-12-24T21:59:27Z"
+        },
+        {
+          "id": 17169191875,
+          "name": "d30-comparison-combined-lifecycle-chromium",
+          "size": 13494,
+          "digest": "sha256:a1e546baecbfb5f4a6c4d3b67fc27daeddcaee1ffcfcf5f9f9be6311b83c3439",
+          "expires_at": "2026-12-24T21:59:14Z"
+        },
+        {
+          "id": 17168642780,
+          "name": "d30-comparison-combined-guide-chromium",
+          "size": 16335,
+          "digest": "sha256:9d9b904ca24f3eb806dea067f94ca321dbb37a8210054e7837528ab7908d8422",
+          "expires_at": "2026-12-24T21:59:12Z"
+        },
+        {
+          "id": 17168468028,
+          "name": "d30-comparison-combined-lifecycle-firefox",
+          "size": 13491,
+          "digest": "sha256:41a47e06f53c7c17dae34f78dcadca5f0906a2a717ad14c257b3bd0b93afff19",
+          "expires_at": "2026-12-24T21:59:25Z"
+        },
+        {
+          "id": 17168382383,
+          "name": "d30-comparison-combined-home-chromium",
+          "size": 13488,
+          "digest": "sha256:00db3a988d07d231d5fc3c9c312fa1d14061b83aef15eca5cab32c81f49e82bc",
+          "expires_at": "2026-12-24T21:58:38Z"
+        },
+        {
+          "id": 17168268347,
+          "name": "d30-comparison-guide-A-webkit",
+          "size": 8851,
+          "digest": "sha256:9aeccd76a276cad6c6ed5247c123079883e46c3d73f8ebfc9b4ab795d70d9e34",
+          "expires_at": "2026-12-24T21:59:13Z"
+        },
+        {
+          "id": 17167294370,
+          "name": "d30-comparison-combined-home-webkit",
+          "size": 13486,
+          "digest": "sha256:78bbf4e87ebc5eaa6cee8ca77acfa277f5774ef6c8a78cac8519ec21309c0d82",
+          "expires_at": "2026-12-24T21:58:34Z"
+        },
+        {
+          "id": 17167268477,
+          "name": "d30-comparison-combined-lifecycle-webkit",
+          "size": 13490,
+          "digest": "sha256:5e1984427438f2a52cc3a753866804606dd6b89d09932e3ca71b84736acc753d",
+          "expires_at": "2026-12-24T21:59:08Z"
+        },
+        {
+          "id": 17167258621,
+          "name": "d30-comparison-guide-control-webkit",
+          "size": 3677,
+          "digest": "sha256:fec1550273e810543738b5e91b027bb9213a10a8efd18b5d257ab2fda34525d1",
+          "expires_at": "2026-12-24T21:59:23Z"
+        },
+        {
+          "id": 17167078658,
+          "name": "d30-comparison-guide-B-webkit",
+          "size": 8847,
+          "digest": "sha256:d88a8d663f4bd1359992532dea2cf9b82a76aeadc011bab47505f2a5fc5e0cc6",
+          "expires_at": "2026-12-24T21:59:24Z"
+        }
+      ]
+    },
+    {
+      "run": 50169887344,
+      "artifacts": [
+        {
+          "id": 17169941180,
+          "name": "d30-comparison-combined-home-chromium",
+          "size": 24063784,
+          "digest": "sha256:2e4f9cbb2ea477df6d8aad2a5d874d3c0d4a4b198aeffcf485952817ac87f811",
+          "expires_at": "2026-12-24T22:12:52Z"
+        },
+        {
+          "id": 17169811816,
+          "name": "d30-comparison-combined-home-webkit",
+          "size": 244303,
+          "digest": "sha256:67913e83b8534859645b3a049bbeb7392506f4d9445aa00600c752cd423a4d07",
+          "expires_at": "2026-12-24T22:12:23Z"
+        },
+        {
+          "id": 17169697139,
+          "name": "d30-comparison-visual-chromium",
+          "size": 9931975,
+          "digest": "sha256:2bc2c28d35c8922ac772be44517e09f99d12ae0a0b0821852733a5e69c77f59c",
+          "expires_at": "2026-12-24T22:11:44Z"
+        },
+        {
+          "id": 17169683998,
+          "name": "d30-comparison-combined-home-firefox",
+          "size": 307425,
+          "digest": "sha256:156cc8a3f07c5923bc364b121799b8eafdcde00c5e2b2257e8aad8ebc3566d14",
+          "expires_at": "2026-12-24T22:12:05Z"
+        }
+      ]
+    },
+    {
+      "run": 50171604543,
+      "artifacts": [
+        {
+          "id": 17171871136,
+          "name": "d30-comparison-audit-frontline-chromium",
+          "size": 441,
+          "digest": "sha256:7e91e4d6bba05b562f1f59c594f96490225b30c0ba4d2433a9bad184964df05b",
+          "expires_at": "2026-12-24T22:22:39Z"
+        },
+        {
+          "id": 17171545481,
+          "name": "d30-comparison-combined-modal-firefox",
+          "size": 13489,
+          "digest": "sha256:cb781f8e8fafa6487e1adf84778030443e85df3cfd7c1a410e01dc34dac09302",
+          "expires_at": "2026-12-24T22:21:12Z"
+        },
+        {
+          "id": 17171416938,
+          "name": "d30-comparison-combined-modal-chromium",
+          "size": 13489,
+          "digest": "sha256:07b0eda7b349557dd6a0a0943bf6a5cc728197e77344e92c2cef3e2525405779",
+          "expires_at": "2026-12-24T22:21:15Z"
+        },
+        {
+          "id": 17171375980,
+          "name": "d30-comparison-combined-modal-webkit",
+          "size": 13488,
+          "digest": "sha256:fc5fb18d7b48e3bad6c4d8b3b21596a5b95f51968daf8163ea533f00606fe102",
+          "expires_at": "2026-12-24T22:21:08Z"
+        },
+        {
+          "id": 17171241415,
+          "name": "d30-comparison-audit-operations-chromium",
+          "size": 440,
+          "digest": "sha256:f5d26fe2db7191c9c5eed668510ba5143a3b48cbc3771bb5b5da985af596af2f",
+          "expires_at": "2026-12-24T22:23:02Z"
+        },
+        {
+          "id": 17171186204,
+          "name": "d30-comparison-combined-stress-firefox",
+          "size": 49292,
+          "digest": "sha256:ff1a44550849cda3055ff1ed7f9a4e67e0362b0cc5995e0217d2aa4a8356dd42",
+          "expires_at": "2026-12-24T22:21:37Z"
+        },
+        {
+          "id": 17170906442,
+          "name": "d30-comparison-combined-stress-chromium",
+          "size": 47206,
+          "digest": "sha256:0b8fa61182d3d72d8423f4befe3ea11f0a8578d2e6b7f6039ebd4607d22bb419",
+          "expires_at": "2026-12-24T22:21:14Z"
+        },
+        {
+          "id": 17170541818,
+          "name": "d30-comparison-audit-analytics-chromium",
+          "size": 442,
+          "digest": "sha256:5da1446b4c2c8c38f56af8099aee6e97374c4ec480d8db32630d43e334d3dd6e",
+          "expires_at": "2026-12-24T22:23:05Z"
+        },
+        {
+          "id": 17169169512,
+          "name": "d30-comparison-combined-stress-webkit",
+          "size": 45622,
+          "digest": "sha256:2d84ded88184934dada9ff425dbdb8b374fbcc96b43dc1bc35b5feeff40af219",
+          "expires_at": "2026-12-24T22:22:04Z"
+        }
+      ]
+    }
+  ]
+}
