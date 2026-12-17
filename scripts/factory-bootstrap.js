@@ -188,13 +188,7 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion,land
     if(!current())return;
     lease?.assertActive();
     // Resolve the actual mounted node, not the discarded native fragment target.
-    const guide=root.querySelector('#management-review-guide');
-    if(landing.allowed()&&guide){
-     // Make the existing semantic controls explicit sequential focus targets.
-     // Do not intercept Tab, synthesize activation or change their destinations.
-     for(const control of guide.querySelectorAll('summary,.management-review-stops a[href]'))control.tabIndex=0;
-     focus(target);
-    }
+    if(landing.allowed()&&root.querySelector('#management-review-guide'))focus(target);
     complete();
    });
   }
