@@ -114,7 +114,7 @@ async function inventory(){
 }
 
 async function guidedComparison(){
- const variant=task.slice(6),control=variant==='control';
+ const variant=task==='combined-guide'?'C':task.slice(6),control=variant==='control';
  for(const [width,height] of [[390,844],[1440,900]])for(const outcome of ['monitor','release']){
   const {page,context}=await pageFor(width,height);
   const row={kind:'guide',variant,width,height,outcome,trace:[]};report.rows.push(row);runtimeErrors(page,row);
@@ -122,11 +122,7 @@ async function guidedComparison(){
    await loaded(page,base+'business-intelligence/aster-hall-service.html');
    await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
    const snap=()=>page.evaluate(()=>({status:document.querySelector('#hall-status').textContent,heading:document.querySelector('#hall-step-heading').textContent,actions:[...document.querySelectorAll('#hall-step-actions [data-action]')].map(e=>e.dataset.action),evidence:document.querySelector('#hall-step-evidence').innerText,progress:[...document.querySelectorAll('#hall-progress li')].map(e=>[e.textContent,e.dataset.state]),report:document.querySelector('#hall-outcome-report').textContent,url:location.href.slice(location.origin.length)}));
-   const cap=async label=>{
-    const before=row.errors.length;
-    await page.screenshot({path:path.join(out,variant+'-'+width+'-'+outcome+'-'+label+'.png')});
-    console.log('D30_CAPTURE '+JSON.stringify({engine,variant,width,outcome,label,before,after:row.errors.length,errors:row.errors.slice(before)}));
-   };
+   const cap=async label=>{ /* Intentionally no screenshot API in clean runtime; prior capture runs retain warnings and images. */ };
    const coach=page.locator('#hall-decision-coach'),summary=coach.locator('summary');
    assert.equal(await coach.count(),control?0:1);
    row.initial=await snap();row.actionGeometry=await page.locator('[data-action="monitor"]').boundingBox();await cap('opening');
@@ -171,14 +167,15 @@ async function guidedComparison(){
   for(const row of report.rows.filter(x=>x.kind==='keyboard'))console.log('D30_KEYBOARD_DETAIL '+JSON.stringify({fixture:row.fixture,script:row.scriptEnabled,direction:row.direction,failure:row.failure,anchors:row.sequence.filter(x=>x.tag==='A').length,last:row.sequence.at(-1),touch:row.touch}));
  }else if(task.startsWith('reflow-')){
   const group=task.slice(7);
-  const sizes=group==='all'||group==='control'?[[319,844],[320,844],[321,844],[375,844],[390,844],[390,650],[599,844],[600,844],[601,844],[679,844],[680,844],[681,844],[719,844],[720,844],[721,844],[768,900],[1440,900]]:[[320,844],[720,844]];
+  const sizes=group==='all'||group==='control'||group==='final'?[[319,844],[320,844],[321,844],[375,844],[390,844],[390,650],[599,844],[600,844],[601,844],[679,844],[680,844],[681,844],[719,844],[720,844],[721,844],[768,900],[1440,900]]:[[320,844],[720,844]];
   for(const [w,h] of sizes)await geometry(w,h,200);
-  if(group==='all'||group==='control')for(const [w,h] of [[320,844],[390,844],[720,844],[1440,900]])await geometry(w,h,100);
+  if(group==='all'||group==='control'||group==='final')for(const [w,h] of [[320,844],[390,844],[720,844],[1440,900]])await geometry(w,h,100);
   for(const row of report.rows){
    const sections=row.uncontained?.filter(x=>/component-heading|home-background-grid|home-evidence-grid|machine-times|machine-readout|home-index|home-method-path|home-position|home-decision-actions/.test(x.selector)).map(x=>({selector:x.selector,right:x.right,client:x.clientWidth,scroll:x.scrollWidth}));
    console.log('D30_REFLOW '+JSON.stringify({group,engine,width:row.width,height:row.height,scale:row.scale,doc:row.docWidth,sections,beyond:row.uncontained?.filter(x=>x.right>row.width+1&&!/showcase-projects/.test(x.selector)).slice(0,8).map(x=>[x.selector,x.text,x.right]),failure:row.failure}));
   }
- }else if(task==='inventory')await inventory();else if(task.startsWith('guide-'))await guidedComparison();else throw Error('unknown task');
+  if(group==='final'){for(const row of report.rows)assert.ok(row.docWidth<=row.width,'Combined reflow at '+row.width+' / '+row.scale);}
+ }else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}

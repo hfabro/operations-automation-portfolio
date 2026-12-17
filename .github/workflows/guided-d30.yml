@@ -1,4 +1,4 @@
-name: D30 reversible reflow hypotheses and WebKit capture diagnosis
+name: D30 combined candidate and clean WebKit runtime
 on:
   push:
     branches: [qa/guided-d30]
@@ -15,9 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: reflow, engine: chromium}
-          - {task: reflow, engine: firefox}
-          - {task: reflow, engine: webkit}
+          - {task: combined-guide, engine: chromium}
+          - {task: combined-home, engine: chromium}
+          - {task: combined-lifecycle, engine: chromium}
+          - {task: combined-guide, engine: firefox}
+          - {task: combined-home, engine: firefox}
+          - {task: combined-lifecycle, engine: firefox}
+          - {task: combined-guide, engine: webkit}
+          - {task: combined-home, engine: webkit}
+          - {task: combined-lifecycle, engine: webkit}
           - {task: guide-control, engine: webkit}
           - {task: guide-A, engine: webkit}
           - {task: guide-B, engine: webkit}
@@ -32,7 +38,7 @@ jobs:
     steps:
       - name: Set bounded runner paths
         run: |
-          printf 'PLAYWRIGHT_MODULE=%s\nD30_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/d30" >> "$GITHUB_ENV"
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nD30_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/d30" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -63,10 +69,10 @@ jobs:
           test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/guided-d30.yml tools/guided-experience/guided-d30.cjs)"
           for d in qa source; do test -z "$(git -C "$d" status --porcelain)"; done
           node --check qa/tools/guided-experience/guided-d30.cjs
-          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Independent CSS hypothesis and combined measurements
-        if: matrix.task == 'reflow'
+      - name: Build exact combined candidate from independently validated changes
+        if: startsWith(matrix.task, 'combined-')
         run: |
           set -eux
           test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
@@ -75,26 +81,47 @@ jobs:
           test -z "$(git -C study status --porcelain)"
           test "$(git -C study diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/d30/build-guide.cjs tools/guided-experience/d30/build-reflow.cjs tools/guided-experience/d30/challenge-debrief.md tools/guided-experience/d30/comprehension-audit.md)"
           mkdir -p "$D30_OUTPUT"
-          output="$D30_OUTPUT"
-          for group in control index component evidence machine methods entry all; do
-            export D30_OUTPUT="$output/$group"
-            mkdir -p "$D30_OUTPUT"
-            test -z "$(git -C source status --porcelain)"
-            if test "$group" != control; then
-              node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" "$group"
-              git -C source diff --binary > "$D30_OUTPUT/reflow.patch"
-              export GIT_INDEX_FILE="$RUNNER_TEMP/d30-reflow-index"
-              git -C source read-tree "$BASE_SHA"
-              git -C source apply --cached "$D30_OUTPUT/reflow.patch"
-              git -C source write-tree > "$D30_OUTPUT/candidate-tree.txt"
-              git -C source apply --cached --reverse "$D30_OUTPUT/reflow.patch"
-              test "$(git -C source write-tree)" = "$BASE_TREE"
-              unset GIT_INDEX_FILE
-            else printf '%s\n' "$BASE_TREE" > "$D30_OUTPUT/candidate-tree.txt"; fi
-            node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "reflow-$group"
-            if test "$group" != control; then git -C source apply --reverse "$D30_OUTPUT/reflow.patch"; fi
-            test -z "$(git -C source status --porcelain)"
-          done
+          node study/tools/guided-experience/d30/build-guide.cjs "$GITHUB_WORKSPACE/source" C
+          git -C source diff --binary > "$D30_OUTPUT/guide.patch"
+          git -C source apply --reverse "$D30_OUTPUT/guide.patch"
+          node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" all
+          git -C source diff --binary > "$D30_OUTPUT/reflow.patch"
+          git -C source apply "$D30_OUTPUT/guide.patch"
+          git -C source diff --check
+          git -C source diff --binary > "$D30_OUTPUT/combined.patch"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/d30-combined-index"
+          git -C source read-tree "$BASE_SHA"
+          git -C source apply --cached "$D30_OUTPUT/combined.patch"
+          git -C source write-tree | tee "$D30_OUTPUT/candidate-tree.txt"
+          git -C source apply --cached --reverse "$D30_OUTPUT/combined.patch"
+          test "$(git -C source write-tree)" = "$BASE_TREE"
+          unset GIT_INDEX_FILE
+          cd source
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/aster-enterprise/e2.test.cjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/discovery-provenance.test.mjs
+      - name: Combined native guide and consequence
+        if: matrix.task == 'combined-guide'
+        run: |
+          cd source
+          node tools/guided-experience/cf03-consequence-browser.cjs
+          node tools/guided-experience/cf03-entry-browser.cjs
+          node ../qa/tools/guided-experience/guided-d30.cjs "$PWD" combined-guide
+      - name: Combined homepage and reflow
+        if: matrix.task == 'combined-home'
+        run: |
+          cd source
+          node tools/immersive-experience/home-browser.cjs
+          node tools/positioning/verify.cjs
+          node tools/guided-experience/cf03-entry-browser.cjs
+          node ../qa/tools/guided-experience/guided-d30.cjs "$PWD" reflow-final
+      - name: Combined original lifecycle checks
+        if: matrix.task == 'combined-lifecycle'
+        run: |
+          cd source
+          node tools/guided-experience/cf02-canonical-browser.cjs
+          node tools/guided-experience/cf02-lifecycle-browser.cjs
       - name: Verify and build isolated presentation variant
         if: startsWith(matrix.task, 'guide-')
         run: |
@@ -129,12 +156,15 @@ jobs:
           node --test tools/aster-enterprise/e2.test.cjs
           node tools/validate-site.mjs
           node tools/guided-experience/cf03-consequence-browser.cjs
-      - name: Matched guided captures and disclosure parity
+      - name: Clean guide runtime parity (no capture instrumentation)
         if: startsWith(matrix.task, 'guide-')
         run: node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
-      - name: Confirm diagnostic source unchanged
-        if: always() && matrix.task == 'reflow'
-        run: test -z "$(git -C source status --porcelain)"
+      - name: Confirm combined candidate exact reversal
+        if: always() && startsWith(matrix.task, 'combined-')
+        run: |
+          test -s "$D30_OUTPUT/combined.patch"
+          git -C source apply --reverse "$D30_OUTPUT/combined.patch"
+          test -z "$(git -C source status --porcelain)"
       - name: Evidence manifest
         if: always()
         run: |
