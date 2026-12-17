@@ -1,4 +1,4 @@
-name: UX-01 D13 paired homepage accessibility and appearance
+name: UX-01 D13 isolated WebKit filter system-color correction
 on:
   push:
     branches: [qa/ux01-d13]
@@ -15,16 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: forced, engine: chromium}
-          - {task: forced, engine: firefox}
           - {task: forced, engine: webkit}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: 594c98635e5c10a9c04dfe42a4f30e17bc83c964
+      SOURCE_SHA: 8b06f81ea7056c759976f43f6e693cac349a17d0
       BEFORE_SHA: 57f6ea0f24f9057dbd793a8f353d4edaa4ea1755
       BEFORE_TREE: d3c6aeaa3e75adfdac04268e6aede5ec00b3a607
-      SOURCE_TREE: d2d0672c45b39eeae78493a0b4270cf28b6ef86c
+      SOURCE_TREE: 9284665f24783cf3cbdf163552a74b0cf48490ce
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -76,7 +74,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d13-paired-${{ matrix.engine }}
+          name: ux01-d13-filter-correction-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d13/
           retention-days: 7
           if-no-files-found: error

@@ -26,7 +26,7 @@ async function policy(browser){
 
 const roots={before:path.resolve(process.argv[4]),after:root},bases={before:'http://127.0.0.1:4697/operations-automation-portfolio/',after:base};
 async function forced(browser){
- for(const width of [320,375,390,680,768,1024,1440])for(const theme of ['light','dark'])for(const mode of ['normal','forced'])for(const variant of (width===390||theme==='dark'?['after','before']:['before','after'])){
+ for(const width of [320,375,390,680,768,1024,1440])for(const theme of ['dark'])for(const mode of ['forced'])for(const variant of (width===390||theme==='dark'?['after','before']:['before','after'])){
  const ctx=await browser.newContext({viewport:{width,height:width<500?844:900},colorScheme:theme,forcedColors:mode==='forced'?'active':'none',reducedMotion:'reduce',deviceScaleFactor:1,hasTouch:width<500}),p=await ctx.newPage(),item={variant,width,theme,mode,states:[],errors:[],transfers:[]};
  p.on('pageerror',e=>item.errors.push(e.message));p.on('response',r=>{if(r.status()>=400)item.errors.push('HTTP '+r.status()+' '+r.url());});p.on('download',()=>item.transfers.push('download'));p.on('filechooser',()=>item.transfers.push('filechooser'));
  const shot=label=>p.screenshot({path:path.join(out,[variant,mode,width,theme,label].join('-')+'.png'),animations:'disabled'});
