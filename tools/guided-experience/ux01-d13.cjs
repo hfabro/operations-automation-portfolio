@@ -63,39 +63,44 @@ async function forced(browser){
  console.log('D13_PAIRS '+JSON.stringify({pairs:report.pairs.length,forced:report.pairs.filter(x=>x.mode==='forced').map(x=>({w:x.width,t:x.theme,id:x.id,a:x.before,b:x.after,added:x.added.length})),normal:report.pairs.filter(x=>x.mode==='normal').length}));save();
 }
 
+
 async function paletteProbe(browser){
  const routes=['policy-review.html','business-trends.html','guided-entry.html','invoice-intake.html','erp-controls.html','historical-analysis.html','management-overview.html'];
- const snapshot=async p=>p.evaluate(()=>{
-  const describe=e=>{const s=getComputedStyle(e);return {tag:e.tagName,cls:e.className,display:s.display,visibility:s.visibility,color:s.color,background:s.backgroundColor,image:s.backgroundImage,scheme:s.colorScheme,bg:s.getPropertyValue('--bg'),ink:s.getPropertyValue('--ink'),brandCanvas:s.getPropertyValue('--brand-canvas'),brandInk:s.getPropertyValue('--brand-ink'),editorial:s.getPropertyValue('--brand-editorial'),workspace:s.getPropertyValue('--brand-workspace'),rect:e.getBoundingClientRect().toJSON()};};
-  return {url:location.href,nav:performance.timeOrigin,ready:document.readyState,theme:document.documentElement.dataset.theme,bodyConnected:document.body.isConnected,html:describe(document.documentElement),body:describe(document.body),main:describe(document.querySelector('main')),heading:describe(document.querySelector('h1')),lead:describe(document.querySelector('.lead')||document.querySelector('h1')),links:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>({href:e.href.split('/').pop(),media:e.media,sheet:!!e.sheet})),animations:document.getAnimations().map(a=>a.playState),font:document.fonts.status};
- });
- const original='background: var(--brand-editorial) no-repeat top center / 100% 34rem, var(--brand-workspace), var(--bg);';
- const replacement='background-color: var(--bg); background-image: var(--brand-editorial), var(--brand-workspace); background-repeat: no-repeat, repeat; background-position: top center, 0 0; background-size: 100% 34rem, auto; color: var(--ink);';
- // Isolated HTTP response experiments only. The repository and source checkout remain unchanged.
- for(const width of [390,1440])for(const theme of ['light','dark'])for(const variant of ['original','split-longhands','explicit-body-tokens','missing-shell','wrong-palette']){
- const ctx=await browser.newContext({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce'});const p=await ctx.newPage();let requestEdits=0,errors=[],requests=[],violations=[];
- p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.request().resourceType()==='stylesheet')requests.push({url:r.url().split('/').pop(),status:r.status()});});
- await p.exposeFunction('recordD13Violation',x=>violations.push(x));await p.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.recordD13Violation({directive:e.violatedDirective,blocked:e.blockedURI})));
- if(variant!=='original')await p.route('**/business-intelligence/bi-shell.css*',async route=>{
-  requestEdits++;const response=await route.fetch(),css=await response.text();assert.ok(css.includes(original),'exact canonical shell anchor');let body=css;
-  if(variant==='split-longhands')body=css.replace(original,replacement);
-  if(variant==='explicit-body-tokens')body=css+'\n.bi-public-page { --bg: var(--brand-canvas); --ink: var(--brand-ink); color:var(--ink); background-color:var(--bg); }\n';
-  if(variant==='missing-shell')body='/* isolated missing shell negative control */';
-  if(variant==='wrong-palette')body=css+'\n.bi-public-page { background: rgb(255, 0, 255); color: rgb(255, 0, 255); }\n';
-  await route.fulfill({response,body});
- });
+ const sample=async p=>p.evaluate(()=>{const s=e=>{const c=getComputedStyle(e);return {color:c.color,bg:c.backgroundColor,image:c.backgroundImage,ink:c.getPropertyValue('--ink'),canvas:c.getPropertyValue('--bg'),scheme:c.colorScheme};};return {html:s(document.documentElement),body:s(document.body),main:s(document.querySelector('main')),h1:s(document.querySelector('h1')),identity:{url:location.href,timeOrigin:performance.timeOrigin,bodyConnected:document.body.isConnected,ready:document.readyState,fonts:document.fonts.status,theme:document.documentElement.dataset.theme,styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>({href:l.href.split('/').pop(),sheet:!!l.sheet,applies:!l.media||matchMedia(l.media).matches}))}};});
+ for(const width of [390,1440])for(const theme of ['light','dark'])for(const variant of ['reused','fresh','fresh-no-js','missing-shell','wrong-palette']){
+ const ctx=await browser.newContext({viewport:{width,height:1000},colorScheme:theme,reducedMotion:'reduce',javaScriptEnabled:variant!=='fresh-no-js'});let p=await ctx.newPage(),events=[],errors=[];
+ if(variant!=='fresh-no-js'){await p.exposeFunction('d13PolicyEvent',e=>events.push(e));await p.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.d13PolicyEvent({url:location.href,directive:e.violatedDirective,blocked:e.blockedURI,source:e.sourceFile,phase:window.__d13Phase||'runtime'})));}
+ p.on('pageerror',e=>errors.push(e.message));
+ if(variant==='missing-shell'||variant==='wrong-palette')await p.route('**/business-intelligence/bi-shell.css*',async r=>{const response=await r.fetch(),css=await response.text();await r.fulfill({response,body:variant==='missing-shell'?'/* isolated negative */':css+'\n.bi-public-page { background:magenta;color:magenta; }\n'});});
  try{
- // Compare reused native entry immediately after factory-mounted index, then direct remaining routes.
- await p.goto(prefix);await ready(p,'showcase');
- for(const route of (variant==='original'||variant==='split-longhands'||variant==='explicit-body-tokens'?routes:['policy-review.html'])){
-  requests=[];const response=await p.goto(prefix+route);assert.equal(response.status(),200);
-  if(route==='management-overview.html')await ready(p,'management');
-  await p.locator('.bi-breadcrumbs').waitFor();await p.evaluate(()=>document.fonts.ready);await frame(p);
-  const first=await snapshot(p),simple=await p.locator('body').evaluate(e=>({color:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor,ink:getComputedStyle(e).getPropertyValue('--ink')}));
-  await p.screenshot({path:path.join(out,[variant,width,theme,route,'early'].join('-')+'.png'),animations:'allow'});for(let n=0;n<8;n++)await frame(p);const late=await snapshot(p);
-  const expected=theme==='light'?['rgb(247, 250, 252)','rgb(21, 43, 66)']:['rgb(16, 30, 44)','rgb(247, 250, 252)'];const matches=late.html.background===expected[0]&&late.body.background===expected[0]&&late.body.color===expected[1];
-  if(['missing-shell','wrong-palette'].includes(variant))assert.equal(matches,false,'negative palette must fail exact existing assertions');
-  const item={variant,width,theme,route,requestEdits,requests:[...requests],errors:[...errors],violations:[...violations],first,simple,late,matches};report.profiles.push(item);console.log('D13_PROBE '+JSON.stringify(item));save();
+ if(variant==='reused'){await p.goto(prefix);await ready(p,'showcase');}
+ for(const route of (variant==='reused'||variant==='fresh'?routes:['policy-review.html'])){
+ if(variant==='fresh'&&route!==routes[0]){await p.close();p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.exposeFunction('d13PolicyEvent',e=>events.push(e));await p.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.d13PolicyEvent({url:location.href,directive:e.violatedDirective,blocked:e.blockedURI,source:e.sourceFile,phase:window.__d13Phase||'runtime'})));}
+ events.length=0;errors.length=0;
+ const response=await p.goto(prefix+route);assert.equal(response.status(),200);
+ if(route==='management-overview.html'&&variant!=='fresh-no-js')await ready(p,'management');
+ await p.locator('.bi-breadcrumbs').waitFor();
+ await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+ const original=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));
+ const prior=await sample(p);
+ // Independent, read-only DOM/layout observations, no style mutation or waiting for expected colors.
+ const boundary=await p.evaluate(()=>{const b=document.body,h=document.documentElement,m=document.querySelector('main');const geometry=[h.offsetHeight,b.offsetHeight,m.offsetHeight,b.getBoundingClientRect().height,m.getBoundingClientRect().height];const applied=[...document.styleSheets].filter(s=>!s.disabled).map(s=>({href:s.href?.split('/').pop(),rules:s.cssRules.length}));return {geometry,applied,bodyIdentity:b===document.querySelector('body'),mainIdentity:m===document.querySelector('#main'),hit:document.elementFromPoint(5,innerHeight-5)?.tagName};});
+ const afterGeometry=await sample(p);
+ await frame(p);
+ const afterFrame=await sample(p);
+ // Read from an actual locator and evaluate a second time, separately.
+ const locator=await p.locator('body').evaluate(b=>({bg:getComputedStyle(b).backgroundColor,ink:getComputedStyle(b).color,token:getComputedStyle(b).getPropertyValue('--ink')}));
+ const expected=theme==='light'?['rgb(247, 250, 252)','rgb(21, 43, 66)']:['rgb(16, 30, 44)','rgb(247, 250, 252)'];
+ const matches=s=>s.html.bg===expected[0]&&s.body.bg===expected[0]&&s.body.color===expected[1];
+ const checks={original:original.canvas===expected[0]&&original.bodyBackground===expected[0]&&original.bodyInk===expected[1],prior:matches(prior),geometry:matches(afterGeometry),frame:matches(afterFrame)};
+ if(['missing-shell','wrong-palette'].includes(variant))assert.equal(checks.frame,false,'negative palette must fail unchanged assertion');
+ const beforeCaptureEvents=[...events];
+ if(variant!=='fresh-no-js')await p.evaluate(()=>{window.__d13Phase='screenshot';});
+ await p.screenshot({path:path.join(out,[variant,width,theme,route].join('-')+'.png'),animations:'allow'});
+ if(variant!=='fresh-no-js'){await frame(p);await p.evaluate(()=>{window.__d13Phase='runtime';});}
+ const afterCapture=await sample(p);
+ const item={variant,width,theme,route,original,prior,boundary,afterGeometry,afterFrame,locator,afterCapture,checks,beforeCaptureEvents,events:[...events],errors:[...errors]};
+ report.profiles.push(item);console.log('D13_BOUNDARY '+JSON.stringify(item));save();
  }
  }catch(e){report.failures.push({variant,width,theme,error:String(e)});}finally{await ctx.close();}
  }

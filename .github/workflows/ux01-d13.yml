@@ -1,4 +1,4 @@
-name: UX-01 D13 corrected runner and exact final homepage comparison
+name: UX-01 D13 isolated read-only WebKit palette boundary
 on:
   push:
     branches: [qa/ux01-d13]
@@ -17,13 +17,6 @@ jobs:
         include:
           - {task: probe, engine: webkit}
           - {task: probe, engine: chromium}
-          - {task: management, engine: chromium}
-          - {task: management, engine: firefox}
-          - {task: management, engine: webkit}
-          - {task: home, engine: chromium}
-          - {task: forced, engine: chromium}
-          - {task: forced, engine: firefox}
-          - {task: forced, engine: webkit}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -83,10 +76,6 @@ jobs:
       - name: Ensure evidence directory
         if: always()
         run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
-      - name: Homepage canonical browser regression with source identity
-        if: matrix.task == 'home'
-        working-directory: source
-        run: GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" VISUAL_OUTPUT="$UX_OUTPUT/home" node tools/immersive-experience/home-browser.cjs
       - name: Preserve diagnostic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
