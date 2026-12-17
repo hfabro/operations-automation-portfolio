@@ -1,4 +1,4 @@
-name: D30 unclipped reflow diagnosis and cross-engine guide comparison
+name: D30 reversible reflow hypotheses and WebKit capture diagnosis
 on:
   push:
     branches: [qa/guided-d30]
@@ -15,13 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: diagnosis, engine: chromium}
-          - {task: diagnosis, engine: firefox}
-          - {task: diagnosis, engine: webkit}
-          - {task: guide-control, engine: firefox}
-          - {task: guide-A, engine: firefox}
-          - {task: guide-B, engine: firefox}
-          - {task: guide-C, engine: firefox}
+          - {task: reflow, engine: chromium}
+          - {task: reflow, engine: firefox}
+          - {task: reflow, engine: webkit}
           - {task: guide-control, engine: webkit}
           - {task: guide-A, engine: webkit}
           - {task: guide-B, engine: webkit}
@@ -31,8 +27,8 @@ jobs:
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
       BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
       BROWSER_ENGINE: ${{ matrix.engine }}
-      STUDY_SHA: 01e5ce989c537adfd5a125d7e9ef7c6c429954dd
-      STUDY_TREE: 25570e81bf2c428fd2cbe2208a1b899590ef1144
+      STUDY_SHA: a9bf9411c7a8db49004db3cb208eef7d72eb65a5
+      STUDY_TREE: b52161d8d97acef9976feac2cc6ec6fc732de59a
     steps:
       - name: Set bounded runner paths
         run: |
@@ -50,7 +46,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: startsWith(matrix.task, 'guide-')
         with:
           ref: ${{ env.STUDY_SHA }}
           path: study
@@ -70,9 +65,36 @@ jobs:
           node --check qa/tools/guided-experience/guided-d30.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Collect focused offender and keyboard observations
-        if: matrix.task == 'diagnosis'
-        run: node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" diagnosis
+      - name: Independent CSS hypothesis and combined measurements
+        if: matrix.task == 'reflow'
+        run: |
+          set -eux
+          test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
+          test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
+          git -C study merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git -C study status --porcelain)"
+          test "$(git -C study diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/d30/build-guide.cjs tools/guided-experience/d30/build-reflow.cjs tools/guided-experience/d30/challenge-debrief.md tools/guided-experience/d30/comprehension-audit.md)"
+          mkdir -p "$D30_OUTPUT"
+          output="$D30_OUTPUT"
+          for group in control index component evidence machine methods entry all; do
+            export D30_OUTPUT="$output/$group"
+            mkdir -p "$D30_OUTPUT"
+            test -z "$(git -C source status --porcelain)"
+            if test "$group" != control; then
+              node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" "$group"
+              git -C source diff --binary > "$D30_OUTPUT/reflow.patch"
+              export GIT_INDEX_FILE="$RUNNER_TEMP/d30-reflow-index"
+              git -C source read-tree "$BASE_SHA"
+              git -C source apply --cached "$D30_OUTPUT/reflow.patch"
+              git -C source write-tree > "$D30_OUTPUT/candidate-tree.txt"
+              git -C source apply --cached --reverse "$D30_OUTPUT/reflow.patch"
+              test "$(git -C source write-tree)" = "$BASE_TREE"
+              unset GIT_INDEX_FILE
+            else printf '%s\n' "$BASE_TREE" > "$D30_OUTPUT/candidate-tree.txt"; fi
+            node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "reflow-$group"
+            if test "$group" != control; then git -C source apply --reverse "$D30_OUTPUT/reflow.patch"; fi
+            test -z "$(git -C source status --porcelain)"
+          done
       - name: Verify and build isolated presentation variant
         if: startsWith(matrix.task, 'guide-')
         run: |
@@ -81,7 +103,7 @@ jobs:
           test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
           git -C study merge-base --is-ancestor "$BASE_SHA" HEAD
           test -z "$(git -C study status --porcelain)"
-          test "$(git -C study diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/d30/build-guide.cjs tools/guided-experience/d30/challenge-debrief.md)"
+          test "$(git -C study diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/d30/build-guide.cjs tools/guided-experience/d30/build-reflow.cjs tools/guided-experience/d30/challenge-debrief.md tools/guided-experience/d30/comprehension-audit.md)"
           mkdir -p "$D30_OUTPUT"
           case "${{ matrix.task }}" in
             guide-control) ;;
@@ -111,7 +133,7 @@ jobs:
         if: startsWith(matrix.task, 'guide-')
         run: node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
       - name: Confirm diagnostic source unchanged
-        if: always() && matrix.task == 'diagnosis'
+        if: always() && matrix.task == 'reflow'
         run: test -z "$(git -C source status --porcelain)"
       - name: Evidence manifest
         if: always()
