@@ -1,4 +1,4 @@
-name: UX-01 D12 isolated native WebKit keyboard behavior
+name: UX-01 D12 native summary focus final comparison and regression
 on:
   push:
     branches: [qa/ux01-d12]
@@ -14,14 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit]
+        engine: [chromium, firefox, webkit]
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: a49a16a73de932b9e1f355d51425090f54313204
+      SOURCE_SHA: adb9df11a7cd89e9105a24535d61ecc0a7a55b73
       BEFORE_SHA: cfb59cfbf35e33897e31f6974053d2f240451c04
       BEFORE_TREE: f42e1dae6827030a3a9de927997dd4661d413a24
-      SOURCE_TREE: 52c93725875a773ec763c9bf21a0f5c8fb0d76a5
+      SOURCE_TREE: fbdf07bcc2239f96d7bbbe73031bdc57b37703c1
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -68,13 +68,47 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d12.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
-      - name: Compare native link traversal on mounted and static pages
+      - name: Final paired landing, first stop, history and interruption safeguards
         run: node qa/tools/guided-experience/ux01-d12.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/before"
+      - name: Static, generator, model and route regression
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/validate-site.mjs tools/test-bi-management.cjs tools/test-bi-management-source-invoices.cjs tools/test-bi-evidence-review.cjs tools/test-bi-invoice-trail.cjs tools/test-bi-finance-resolution.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          node tools/build-bi-pages.mjs --check || status=1
+          node --test tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/cf02-memory.test.cjs || status=1
+          exit "$status"
+      - name: Canonical and lifecycle native regressions
+        if: always() && steps.preflight.outcome == 'success' && matrix.engine == 'chromium'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          exit "$status"
+      - name: Affected BI and native handoffs
+        if: always() && steps.preflight.outcome == 'success'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/test-bi-management-invoices.mjs tools/test-bi-management-source-invoices-browser.mjs tools/test-bi-invoice-trail-browser.mjs tools/test-bi-finance-resolution-browser.mjs tools/test-bi-report-handoff.mjs tools/test-bi-maintenance-work-source.mjs tools/guided-experience/cf03-d4a-modal-browser.cjs; do
+            echo "D12_CHECK $t"
+            node "$t" || status=1
+          done
+          node tools/test-bi-public.mjs --review-navigation-only || status=1
+          GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs || status=1
+          exit "$status"
       - name: Preserve baseline traces and captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d12-native-probe-${{ matrix.engine }}
+          name: ux01-d12-final-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d12/
           retention-days: 7
           if-no-files-found: error
