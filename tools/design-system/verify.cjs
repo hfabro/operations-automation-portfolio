@@ -74,13 +74,13 @@ async function captureBrand(page, route, width, theme) {
 function assertBrandRef(href,route) {
   const url=new URL(href,base);
   const file=url.pathname.split('/').at(-1);
-  const expected={'styles.css':'20261213.ac1','demo-workspace.css':'20261213.ac1','bright-home.css':'20261216.cf03'}[file];
+  const expected={'styles.css':'20261213.ac1','demo-workspace.css':'20261213.ac1','bright-home.css':'20261217.ux01'}[file];
   assert.ok(expected,route+' recognized shared CSS family');
   assert.equal(url.search,'?v='+expected,route+' '+file+' exact shared CSS cache version');
 }
 async function verifyBrandVersions() {
   const {brandStyleRefs}=await import('./brand.mjs');
-  const cases=[['styles.css','20261213.ac1','20261216.cf03'],['assets/demo-workspace.css','20261213.ac1','20261216.cf03'],['assets/bright-home.css','20261216.cf03','20261213.ac1']];
+  const cases=[['styles.css','20261213.ac1','20261216.cf03'],['assets/demo-workspace.css','20261213.ac1','20261216.cf03'],['assets/bright-home.css','20261217.ux01','20261216.cf03'],['assets/bright-home.css','20261217.ux01','20261213.ac1']];
   for(const [file,expected,wrong] of cases) for(const prefix of ['', '../','../../']) {
     const correct=prefix+file+'?v='+expected,incorrect=prefix+file+'?v='+wrong,unversioned=prefix+file;
     assertBrandRef(correct,'version oracle');
