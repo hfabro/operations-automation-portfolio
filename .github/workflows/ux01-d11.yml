@@ -19,8 +19,8 @@ jobs:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
       CONTROL_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
-      SOURCE_SHA: 6ad40ebe60ee58910012384717dcae08d5006b91
-      SOURCE_TREE: 2335969328d9037c66f0e29b994a4b5705c9ce79
+      SOURCE_SHA: e10fa2c5bdff18ec939d953bc368c1ad433aeb98
+      SOURCE_TREE: 4940142b76dd6aa1f9c8fcf7fe21b12cf671ea26
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local paths
@@ -75,6 +75,7 @@ jobs:
           test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css index.html tools/guided-experience/WORK-RECEIPTS.md)"
           printf 'QA=%s A=%s/%s B2=%s/%s engine=%s\n' "$GITHUB_SHA" "$CONTROL_SHA" "$CONTROL_TREE" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --check qa/tools/guided-experience/ux01-d11.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Alternating B2 comparison, forced colors and landing diagnosis
         run: node qa/tools/guided-experience/ux01-d11.cjs "$GITHUB_WORKSPACE/control" "$GITHUB_WORKSPACE/source"
