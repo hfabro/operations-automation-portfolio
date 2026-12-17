@@ -1,4 +1,4 @@
-name: UX-01 D19 independent guide tabindex differential
+name: UX-01 D19 canonical generation and dependency version relay
 on:
   push:
     branches: [qa/ux01-d19]
@@ -15,16 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: differential, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: differential, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: differential, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: generation, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: 193a43b858364778e66f34d7d9df94219dd28393
+      SOURCE_SHA: 41c53d22e3ea62f5c6915bbda901e2cd4ff428b4
       BEFORE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
       BEFORE_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
-      SOURCE_TREE: 18e04e374d2855982468664f44339e66f83f30fa
+      SOURCE_TREE: 87ee9c9e58fd18a8ceef63c1b9b43f0faee8dad8
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
@@ -69,13 +67,13 @@ jobs:
           test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d19.yml tools/guided-experience/ux01-d19.cjs)"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d19.cjs
-      - name: Independent actual and isolated single-attribute comparison
+      - name: Native generator relay and exact dependent identity
         run: node qa/tools/guided-experience/ux01-d19.cjs "$GITHUB_WORKSPACE/source"
       - name: Retain diagnostic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d19-differential-${{ matrix.engine }}
+          name: ux01-d19-generation-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d19/
           retention-days: 7
           if-no-files-found: error
