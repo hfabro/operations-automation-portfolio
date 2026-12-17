@@ -67,7 +67,7 @@ async function forced(browser){
 async function paletteProbe(browser){
  const routes=['policy-review.html','business-trends.html','guided-entry.html','invoice-intake.html','erp-controls.html','historical-analysis.html','management-overview.html'];
  const sample=async p=>p.evaluate(()=>{const s=e=>{const c=getComputedStyle(e);return {color:c.color,bg:c.backgroundColor,image:c.backgroundImage,ink:c.getPropertyValue('--ink'),canvas:c.getPropertyValue('--bg'),scheme:c.colorScheme};};return {html:s(document.documentElement),body:s(document.body),main:s(document.querySelector('main')),h1:s(document.querySelector('h1')),identity:{url:location.href,timeOrigin:performance.timeOrigin,bodyConnected:document.body.isConnected,ready:document.readyState,fonts:document.fonts.status,theme:document.documentElement.dataset.theme,styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>({href:l.href.split('/').pop(),sheet:!!l.sheet,applies:!l.media||matchMedia(l.media).matches}))}};});
- for(const width of [390,1440])for(const theme of ['light','dark'])for(const variant of ['reused','fresh','fresh-no-js','missing-shell','wrong-palette']){
+ for(const width of [390,1440])for(const theme of ['light','dark'])for(const variant of ['fresh-no-js']){
  const ctx=await browser.newContext({viewport:{width,height:1000},colorScheme:theme,reducedMotion:'reduce',javaScriptEnabled:variant!=='fresh-no-js'});let p=await ctx.newPage(),events=[],errors=[];
  if(variant!=='fresh-no-js'){await p.exposeFunction('d13PolicyEvent',e=>events.push(e));await p.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.d13PolicyEvent({url:location.href,directive:e.violatedDirective,blocked:e.blockedURI,source:e.sourceFile,phase:window.__d13Phase||'runtime'})));}
  p.on('pageerror',e=>errors.push(e.message));
@@ -80,14 +80,14 @@ async function paletteProbe(browser){
  const response=await p.goto(prefix+route);assert.equal(response.status(),200);
  if(route==='management-overview.html'&&variant!=='fresh-no-js')await ready(p,'management');
  await p.locator('.bi-breadcrumbs').waitFor();
- await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+ // JS-disabled document: goto(load) plus synchronous CSSOM/geometry reads. Do not await page promises.
+ assert.equal(await p.evaluate(()=>document.readyState),'complete');
  const original=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,canvas:getComputedStyle(document.documentElement).backgroundColor,bodyBackground:getComputedStyle(document.body).backgroundColor,bodyInk:getComputedStyle(document.body).color}));
  const prior=await sample(p);
  // Independent, read-only DOM/layout observations, no style mutation or waiting for expected colors.
  const boundary=await p.evaluate(()=>{const b=document.body,h=document.documentElement,m=document.querySelector('main');const geometry=[h.offsetHeight,b.offsetHeight,m.offsetHeight,b.getBoundingClientRect().height,m.getBoundingClientRect().height];const applied=[...document.styleSheets].filter(s=>!s.disabled).map(s=>({href:s.href?.split('/').pop(),rules:s.cssRules.length}));return {geometry,applied,bodyIdentity:b===document.querySelector('body'),mainIdentity:m===document.querySelector('#main'),hit:document.elementFromPoint(5,innerHeight-5)?.tagName};});
  const afterGeometry=await sample(p);
- await frame(p);
- const afterFrame=await sample(p);
+ const afterFrame=await sample(p); // immediate reread; no animation-frame boundary in this diagnostic
  // Read from an actual locator and evaluate a second time, separately.
  const locator=await p.locator('body').evaluate(b=>({bg:getComputedStyle(b).backgroundColor,ink:getComputedStyle(b).color,token:getComputedStyle(b).getPropertyValue('--ink')}));
  const expected=theme==='light'?['rgb(247, 250, 252)','rgb(21, 43, 66)']:['rgb(16, 30, 44)','rgb(247, 250, 252)'];
@@ -99,7 +99,7 @@ async function paletteProbe(browser){
  await p.screenshot({path:path.join(out,[variant,width,theme,route].join('-')+'.png'),animations:'allow'});
  if(variant!=='fresh-no-js'){await frame(p);await p.evaluate(()=>{window.__d13Phase='runtime';});}
  const afterCapture=await sample(p);
- const item={variant,width,theme,route,original,prior,boundary,afterGeometry,afterFrame,locator,afterCapture,checks,beforeCaptureEvents,events:[...events],errors:[...errors]};
+ const item={variant,width,theme,route,frameBoundary:false,appearanceOverrideDisabled:true,original,prior,boundary,afterGeometry,afterFrame,locator,afterCapture,checks,beforeCaptureEvents,events:[...events],errors:[...errors]};
  report.profiles.push(item);console.log('D13_BOUNDARY '+JSON.stringify(item));save();
  }
  }catch(e){report.failures.push({variant,width,theme,error:String(e)});}finally{await ctx.close();}

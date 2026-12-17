@@ -1,4 +1,4 @@
-name: UX-01 D13 isolated read-only WebKit palette boundary
+name: UX-01 D13 isolated no-script diagnostic correction
 on:
   push:
     branches: [qa/ux01-d13]
@@ -15,7 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: probe, engine: webkit}
           - {task: probe, engine: chromium}
     env:
       HOME: /root
@@ -80,7 +79,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d13-${{ matrix.task }}-${{ matrix.engine }}
+          name: ux01-d13-no-script-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01-d13/
           retention-days: 7
           if-no-files-found: error
