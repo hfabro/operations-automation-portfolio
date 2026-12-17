@@ -1,0 +1,154 @@
+name: D26 isolated mobile navigation and reflow proof
+on:
+  push:
+    branches: [qa/ux02-d26]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: static, engine: chromium}
+          - {task: original, engine: chromium}
+          - {task: home, engine: chromium}
+          - {task: positioning, engine: chromium}
+          - {task: positioning, engine: firefox}
+          - {task: positioning, engine: webkit}
+          - {task: layout, engine: chromium}
+          - {task: layout, engine: firefox}
+          - {task: layout, engine: webkit}
+          - {task: visual, engine: chromium}
+          - {task: cache, engine: chromium}
+          - {task: cache, engine: firefox}
+          - {task: cache, engine: webkit}
+          - {task: native, engine: chromium}
+    env:
+      HOME: /root
+      BASE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
+      BASE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
+      SOURCE_SHA: 4feaf9b984eb8f835ea22661314f5a1db1c7b123
+      SOURCE_TREE: ed26acda2020131aae8b42428941b1f22ca94896
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Set runner paths
+        run: |
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nUX_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/d26" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: control
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source and isolated QA scope
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git -C control rev-parse HEAD)" = "$BASE_SHA"
+          test "$(git -C control rev-parse HEAD^{tree})" = "$BASE_TREE"
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          for d in qa source control; do test -z "$(git -C "$d" status --porcelain)"; done
+          git -C source merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C source merge-base --is-ancestor 7998e06d3ac5e7817c60055e8e5ec5eebbecf274 HEAD
+          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C qa diff --check "$BASE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux02-d26.yml tools/guided-experience/ux02-d26.cjs)"
+          git -C source diff --check "$BASE_SHA" HEAD
+          test "$(git -C source diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/home.css index.html tools/immersive-experience/home-browser.cjs tools/positioning/verify.cjs)"
+          mkdir -p "$UX_OUTPUT"
+          git -C source diff --binary "$BASE_SHA" HEAD > "$UX_OUTPUT/candidate.patch"
+          sha256sum "$UX_OUTPUT/candidate.patch"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/d26-index"
+          git -C source read-tree "$BASE_SHA"
+          git -C source apply --cached "$UX_OUTPUT/candidate.patch"
+          test "$(git -C source write-tree)" = "$SOURCE_TREE"
+          git -C source apply --cached --reverse "$UX_OUTPUT/candidate.patch"
+          test "$(git -C source write-tree)" = "$BASE_TREE"
+          unset GIT_INDEX_FILE
+          node --check qa/tools/guided-experience/ux02-d26.cjs
+          node --check source/tools/positioning/verify.cjs
+          node --check source/tools/immersive-experience/home-browser.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Reconstruct pinned C2-reflow2
+        if: matrix.task == 'static'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bbddf7884804dde22cafc68a035ef1efe1059072
+          path: study
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Static and exact source reproduction
+        if: matrix.task == 'static'
+        run: |
+          set -eux
+          test "$(git -C study rev-parse HEAD^{tree})" = 4cd3d61e527153f467b941096b37b8565341aaef
+          node study/tools/guided-experience/ux02-study/d25-build.cjs "$GITHUB_WORKSPACE/control" C2-reflow2
+          git -C control diff --name-only HEAD
+          node -e "const fs=require('node:fs'),a=fs.readFileSync('control/assets/home.css','utf8'),b=fs.readFileSync('source/assets/home.css','utf8');if(a.slice(a.lastIndexOf('.home-page .home-machine-proof{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}'))!==b.slice(b.lastIndexOf('.home-page .home-machine-proof{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}')))throw Error('reflow recipe mismatch')"
+          cd source
+          node tools/validate-site.mjs
+          node tools/design-system/brand.mjs --check
+          node tools/build-system-pages.mjs --check
+          node tools/build-bi-pages.mjs --check
+          node tools/aster-enterprise/build.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node --test tools/guided-experience/discovery-provenance.test.mjs
+      - name: Original baseline tests
+        if: matrix.task == 'original'
+        run: |
+          cd control
+          GITHUB_SHA="$BASE_SHA" VISUAL_OUTPUT="$UX_OUTPUT/original" node tools/immersive-experience/home-browser.cjs
+          node tools/positioning/verify.cjs
+      - name: Revised homepage
+        if: matrix.task == 'home'
+        run: |
+          cd source
+          GITHUB_SHA="$SOURCE_SHA" VISUAL_OUTPUT="$UX_OUTPUT/home" node tools/immersive-experience/home-browser.cjs
+      - name: Revised positioning
+        if: matrix.task == 'positioning'
+        run: cd source && node tools/positioning/verify.cjs
+      - name: Native consequence and route smoke
+        if: matrix.task == 'native'
+        run: |
+          cd source
+          node tools/guided-experience/cf01-route-matrix.cjs
+          node tools/guided-experience/cf03-consequence-browser.cjs
+      - name: Independent discovery, cache or matched captures
+        if: matrix.task == 'layout' || matrix.task == 'visual' || matrix.task == 'cache'
+        run: node qa/tools/guided-experience/ux02-d26.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/control" "${{ matrix.task }}"
+      - name: Evidence manifest
+        if: always()
+        run: |
+          mkdir -p "$UX_OUTPUT"
+          cd "$UX_OUTPUT"
+          printf 'source=%s\ntree=%s\ntask=%s\nengine=%s\n' "$SOURCE_SHA" "$SOURCE_TREE" "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: d26-${{ matrix.task }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/d26/
+          retention-days: 7
+          if-no-files-found: error
