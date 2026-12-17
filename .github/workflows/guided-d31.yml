@@ -1,4 +1,4 @@
-name: D31 refined responsive focus and keyboard behavior
+name: D31 scoped cache-version generation and static validation
 on:
   push:
     branches: [qa/guided-d31]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,16 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: combined-detail, engine: chromium}
-          - {task: combined-detail, engine: firefox}
-          - {task: combined-detail, engine: webkit}
+          - {task: cache-preparation, engine: chromium}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
       BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
       BROWSER_ENGINE: ${{ matrix.engine }}
-      CANDIDATE_SHA: 1271540f86e1fdc274f791cd50c81920b2e9875c
-      CANDIDATE_TREE: f722c8d92a818e66a77b4c8879d2b52750338cd6
+      CANDIDATE_SHA: 28323184b4aea722721dd18cd41ce89c5c89644f
+      CANDIDATE_TREE: 175716f22825d853385674708590853ffd8484fa
     steps:
       - name: Set bounded runner paths
         run: |
@@ -58,47 +56,101 @@ jobs:
           node --check qa/tools/guided-experience/guided-d31.cjs
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Refined responsive navigation hypothesis (diagnostic, not accepted)
+      - name: Generate bounded cache-version successor
         shell: bash
         run: |
           set -eux
-          output="$D30_OUTPUT"
-          mkdir -p "$output"
-          cp source/assets/home.css "$RUNNER_TEMP/d31-home-before.css"
-          trap 'cp "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css' EXIT
-          cat >> source/assets/home.css <<'CSS'
-
-          /* D31 focus trial: retain main header, keep secondary navigation in flow on narrow layouts. */
-          @media(max-width:900px){
-            .home-page .home-contents{position:static}
-            .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}
-            .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}
+          mkdir -p "$D30_OUTPUT"
+          cd source
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {factoryRoutes} from './scripts/factory-routes.js';
+          const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
+          const read=p=>fs.readFileSync(p,'utf8');
+          const digest=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,16);
+          const change=(p,a,b,n=1)=>{let s=read(p);assert.equal(s.split(a).length-1,n,'exact anchor '+p+' '+a);fs.writeFileSync(p,s.split(a).join(b));};
+          const run=(p,...args)=>execFileSync(process.execPath,[p,...args],{stdio:'inherit'});
+          const old='aef87a48767f10a1',v='20261217.d31';
+          assert.equal(digest('scripts/factory-bootstrap.js'),old);
+          const publicHall='business-intelligence/aster-hall-controller.js',publicCss='business-intelligence/aster-hall-service.css';
+          const dir='tools/bi-prototype/preview/';
+          const ctrl=digest(publicHall),css=digest(publicCss);
+          assert.equal(ctrl,digest(dir+'aster-hall-controller.js'));assert.equal(css,digest(dir+'aster-hall-service.css'));
+          const originalRefs=git('grep','-l','-F',old,'--','*.html','*.js','*.mjs','*.cjs','*.json').split('\n');
+          console.log('D31_OLD_BOOTSTRAP_CONSUMERS '+JSON.stringify(originalRefs));
+          const allowed=new Set(['index.html','tools/design-system/brand.mjs','tools/design-system/verify.cjs',dir+'aster-hall-service.html',dir+'aster-hall-workspace.js','tools/build-bi-pages.mjs','scripts/factory-mounted-routes.js','scripts/factory-bootstrap.js','tools/factory-bootstrap-path.cjs','scripts/factory-views/hall.js','tools/bi-public-manifest.json','tools/guided-experience/cf02-lifecycle-host.html','tools/guided-experience/cf02-lifecycle-host.mjs','tools/guided-experience/cf02-scoped-fixture.cjs']);
+          const wrappers=['business-intelligence/aster-hall-workspace.js','business-intelligence/machine-intelligence.js','business-intelligence/business-report.js','business-intelligence/work-execution.js','business-intelligence/document-inbox.js','business-intelligence/invoice-batch.js','business-intelligence/management-overview.js','business-intelligence/finance-resolution.js','business-intelligence/data-and-methods.js','business-intelligence/showcase.js','business-intelligence/connected-journey.js','enterprise/ladder/ladder.js','enterprise/replenishment/stock.js','enterprise/executive/executive.js'];
+          const routeFiles=Object.values(factoryRoutes).map(r=>r.file);for(const p of [...routeFiles,...wrappers])allowed.add(p);
+          const consumerExpected=[...routeFiles,...wrappers,'tools/factory-bootstrap-path.cjs'].sort();
+          assert.deepEqual(originalRefs.filter(p=>!p.startsWith('tools/guided-experience/d30/')).sort(),consumerExpected,'Unexpected old bootstrap consumers; inventory before widening scope');
+          for(const [name,prior] of [['home','20261217.ux02'],['bright-home','20261217.ux02'],['showcase','20261217.ux01'],['component-explorer','20261217.ux01']])change('index.html','assets/'+name+'.css?v='+prior,'assets/'+name+'.css?v='+v);
+          change('tools/design-system/brand.mjs','20261217.ux02',v);
+          change('tools/design-system/verify.cjs','20261217.ux02',v,3);
+          change(dir+'aster-hall-service.html','href="aster-hall-service.css"','href="aster-hall-service.css?v='+css+'"');
+          change(dir+'aster-hall-service.html','href="aster-hall-controller.js"','href="aster-hall-controller.js?v='+ctrl+'"');
+          change(dir+'aster-hall-workspace.js',"./aster-hall-controller.js'","./aster-hall-controller.js?v="+ctrl+"'");
+          const gen='tools/build-bi-pages.mjs';
+          // Only the two known Hall dependencies may have content-derived version suffixes in the source.
+          const anchor="  if((original.match(/<header>/g)||[]).length!==1";
+          const addition="  if(page.output==='aster-hall-service.html')for(const name of ['aster-hall-service.css','aster-hall-controller.js']){\n   const ref=name+'?v='+hash(text(resolve(sourceRoot,name))).slice(0,16);\n   if(original.split('href=\"'+ref+'\"').length!==2)throw Error('Hall asset version differs: '+name);\n   assets.add(name);\n  }\n";
+          change(gen,anchor,addition+anchor);
+          change('scripts/factory-mounted-routes.js',"../business-intelligence/aster-hall-controller.js'","../business-intelligence/aster-hall-controller.js?v="+ctrl+"'");
+          const mounted=digest('scripts/factory-mounted-routes.js');
+          change('scripts/factory-bootstrap.js',"./factory-mounted-routes.js'","./factory-mounted-routes.js?v="+mounted+"'");
+          for(const [p,needle,next] of [
+           ['tools/guided-experience/cf02-lifecycle-host.html','../../business-intelligence/aster-hall-service.css"','../../business-intelligence/aster-hall-service.css?v='+css+'"'],
+           ['tools/guided-experience/cf02-lifecycle-host.mjs',"../../business-intelligence/aster-hall-controller.js'","../../business-intelligence/aster-hall-controller.js?v="+ctrl+"'"],
+           ['tools/guided-experience/cf02-scoped-fixture.cjs',"../business-intelligence/aster-hall-controller.js'","../business-intelligence/aster-hall-controller.js?v="+ctrl+"'"]])change(p,needle,next);
+          run(gen);run('tools/guided-experience/cf02-generate-views.mjs');
+          const hall=digest('scripts/factory-views/hall.js');
+          change('scripts/factory-bootstrap.js',"./factory-views/hall.js'","./factory-views/hall.js?v="+hall+"'");
+          const bootstrap=digest('scripts/factory-bootstrap.js');
+          change('tools/factory-bootstrap-path.cjs',old,bootstrap);
+          for(const p of [...routeFiles,...wrappers].filter(p=>p.startsWith('enterprise/')&&p!=='enterprise/index.html'))change(p,'factory-bootstrap.js?v='+old,'factory-bootstrap.js?v='+bootstrap);
+          const regenerate=()=>{run(gen);run('tools/aster-enterprise/build.mjs');run('tools/guided-experience/cf02-generate-views.mjs');};
+          regenerate();
+          assert.equal(digest('scripts/factory-views/hall.js'),hall);assert.equal(digest('scripts/factory-bootstrap.js'),bootstrap);
+          const changed=git('diff','--name-only').split('\n');assert.ok(changed.every(p=>allowed.has(p)),'Unexpected paths '+changed.filter(p=>!allowed.has(p)).join(', '));
+          const diff=git('diff','--binary');regenerate();assert.equal(git('diff','--binary'),diff);
+          for(const p of [gen,'tools/aster-enterprise/build.mjs','tools/guided-experience/cf02-generate-views.mjs','tools/build-system-pages.mjs'])run(p,'--check');
+          const ids={homepage:v,controller:ctrl,css,mounted,view:hall,bootstrap};
+          console.log('D31_CACHE_IDENTITIES '+JSON.stringify(ids));
+          console.log('D31_CACHE_CHANGED '+JSON.stringify(changed));
+          // All changed runtime consumers apart from canonical Hall HTML/descriptor have only version substitutions.
+          for(const p of [...routeFiles,...wrappers].filter(p=>p!=='business-intelligence/aster-hall-service.html')){
+           const before=execFileSync('git',['show','HEAD:'+p],{encoding:'utf8'});assert.equal(read(p),before.replaceAll(old,bootstrap),'Non-version change '+p);
           }
-          @media(max-width:700px){
-            .home-page .home-index > div{position:static;inset:auto;box-shadow:none}
-          }
-          CSS
-          test "$(git -C source diff --name-only)" = assets/home.css
-          git -C source diff --check
-          git -C source diff --binary > "$output/focus-refined.patch"
-          git -C source hash-object assets/home.css > "$output/focus-refined-blob.txt"
-          export GIT_INDEX_FILE="$RUNNER_TEMP/d31-focus-index"
-          git -C source read-tree "$CANDIDATE_SHA"
-          git -C source apply --cached "$output/focus-refined.patch"
-          git -C source write-tree | tee "$output/focus-refined-tree.txt"
-          git -C source apply --cached --reverse "$output/focus-refined.patch"
-          test "$(git -C source write-tree)" = "$CANDIDATE_TREE"
+          git('diff','--check');
+          fs.writeFileSync(process.env.D30_OUTPUT+'/cache-identities.json',JSON.stringify(ids,null,2)+'\n');
+          NODE
+          git diff --binary > "$D30_OUTPUT/cache.patch"
+          git diff --name-only | sort > "$D30_OUTPUT/cache-paths.txt"
+          while IFS= read -r f; do printf '%s ' "$f"; git hash-object "$f"; done < "$D30_OUTPUT/cache-paths.txt" > "$D30_OUTPUT/cache-blob-identities.txt"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/d31-cache-index"
+          git read-tree "$CANDIDATE_SHA"
+          git apply --cached "$D30_OUTPUT/cache.patch"
+          git write-tree | tee "$D30_OUTPUT/cache-tree.txt"
+          git apply --cached --reverse "$D30_OUTPUT/cache.patch"
+          test "$(git write-tree)" = "$CANDIDATE_TREE"
           unset GIT_INDEX_FILE
-          export D30_OUTPUT="$output/refined"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-refined
-          export D30_OUTPUT="$output/reflow"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" reflow-final
-          cp "$RUNNER_TEMP/d31-home-before.css" source/assets/home.css
-          trap - EXIT
+          node tools/validate-site.mjs
+          node --test tools/aster-enterprise/e2.test.cjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/discovery-provenance.test.mjs
+          node tools/test-bi-page-build.mjs
+          set +x
+          while read -r f sha; do
+            n=0
+            while IFS= read -r chunk; do printf 'D31_CACHE_BLOB %s %s %s %s\n' "$f" "$sha" "$n" "$chunk"; n=$((n+1)); done < <(base64 -w 2048 "$f")
+          done < "$D30_OUTPUT/cache-blob-identities.txt"
       - name: Verify reversal to exact candidate and base
         if: always()
         run: |
+          set -eux
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          test -s "$D30_OUTPUT/cache.patch"
+          git -C source apply --reverse "$D30_OUTPUT/cache.patch"
           test -z "$(git -C source status --porcelain)"
           git -C source checkout --detach "$BASE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
@@ -113,7 +165,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: d31-refined-${{ matrix.task }}-${{ matrix.engine }}
+          name: d31-cache-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/d30/
           retention-days: 7
           if-no-files-found: error
