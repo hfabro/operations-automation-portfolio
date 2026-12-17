@@ -151,7 +151,9 @@
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (document.activeElement !== target || !document.hasFocus() || document.hidden || !target.matches(':focus-visible')) return;
-        const ring = 6, rect = target.getBoundingClientRect();
+        const outline = getComputedStyle(target);
+        const ring = Math.max(6, Math.ceil((parseFloat(outline.outlineWidth) || 0) + Math.max(0, parseFloat(outline.outlineOffset) || 0)) + 1);
+        const rect = target.getBoundingClientRect();
         let upper = 0;
         for (const bar of document.querySelectorAll('[data-header], .home-contents')) {
           const box = bar.getBoundingClientRect(), position = getComputedStyle(bar).position;
