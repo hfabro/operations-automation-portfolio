@@ -1,4 +1,4 @@
-name: UX-01 D18 remaining affected consumer coverage
+name: UX-01 D18 inventoried modal and showcase fixture consumer proof
 on:
   push:
     branches: [qa/ux01-d18]
@@ -240,12 +240,16 @@ jobs:
         working-directory: source
         run: |
           status=0
-          for t in tools/aster-enterprise/e2-browser.cjs tools/aster-enterprise/browser.mjs tools/aster-enterprise/p2-browser.cjs tools/test-bi-ubl-inbox.mjs; do
+          for t in tools/guided-experience/cf03-d4a-modal-browser.cjs; do
             echo "::group::$t"
             node "$t" || status=1
             echo "::endgroup::"
           done
           exit "$status"
+      - name: Exact showcase fixture source and bundle review
+        if: matrix.task == 'consumers'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --showcase-sources-only
       - name: Preserve native BI report files
         if: always() && (matrix.task == 'review' || matrix.task == 'journeys')
         run: mkdir -p "$UX_OUTPUT"; if [ -d source/tmp/bi-public ]; then cp -a source/tmp/bi-public "$UX_OUTPUT/"; fi
