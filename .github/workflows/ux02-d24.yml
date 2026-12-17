@@ -1,0 +1,88 @@
+name: UX-02 D24 baseline measurements
+on:
+  push:
+    branches: [qa/ux02-d24]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: layout, engine: chromium}
+          - {task: layout, engine: firefox}
+          - {task: layout, engine: webkit}
+          - {task: routes, engine: chromium}
+          - {task: native, engine: chromium}
+          - {task: native, engine: firefox}
+          - {task: native, engine: webkit}
+    env:
+      HOME: /root
+      SOURCE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
+      SOURCE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Set runner paths
+        run: |
+          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\nAXE_CORE_PATH=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux02-d24" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact baseline and QA boundary
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git -C source status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          git -C qa merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          git -C qa diff --check "$SOURCE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$SOURCE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux02-d24.yml tools/guided-experience/ux02-d24.cjs)"
+          git -C source merge-base --is-ancestor 7998e06d3ac5e7817c60055e8e5ec5eebbecf274 HEAD
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --check qa/tools/guided-experience/ux02-d24.cjs
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Baseline layout and routes
+        if: matrix.task != 'native'
+        run: node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+      - name: Unchanged native CA-01 oracle and browser assertions
+        if: matrix.task == 'native'
+        working-directory: source
+        run: |
+          set -eu
+          mkdir -p "$UX_OUTPUT"
+          node --test tools/aster-enterprise/e2.test.cjs > "$UX_OUTPUT/native-model.txt" 2>&1 || { tail -40 "$UX_OUTPUT/native-model.txt"; exit 1; }
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_WORKSPACE="$PWD" G2_CAPTURE_DIR="$UX_OUTPUT" node tools/aster-enterprise/e2-browser.cjs > "$UX_OUTPUT/native-browser.txt" 2>&1 || { tail -40 "$UX_OUTPUT/native-browser.txt"; exit 1; }
+          tail -15 "$UX_OUTPUT/native-browser.txt"
+      - name: Preserve compact evidence hashes
+        if: always()
+        run: |
+          mkdir -p "$UX_OUTPUT"
+          cd "$UX_OUTPUT"
+          printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: d24-baseline-${{ matrix.task }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/ux02-d24/
+          retention-days: 7
+          if-no-files-found: error
