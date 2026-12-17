@@ -1,0 +1,144 @@
+name: D31 exact D30 replay and focus diagnostics
+on:
+  push:
+    branches: [qa/guided-d31]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: combined-detail, engine: chromium}
+          - {task: combined-detail, engine: firefox}
+          - {task: combined-detail, engine: webkit}
+    env:
+      HOME: /root
+      BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
+      BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      STUDY_SHA: bf1e90d282c1311c1ee780983f2016ecda857a0b
+      STUDY_TREE: bfea5696121fbb0dc9832ea90cd95f524bfb4605
+    steps:
+      - name: Set bounded runner paths
+        run: |
+          printf 'PLAYWRIGHT_MODULE=%s\nAXE_CORE_PATH=%s\nD30_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" "$RUNNER_TEMP/d30" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.STUDY_SHA }}
+          path: study
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable source and QA ownership
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C source rev-parse HEAD)" = "$BASE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C qa diff --check "$BASE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/guided-d31.yml tools/guided-experience/guided-d31.cjs)"
+          for d in qa source; do test -z "$(git -C "$d" status --porcelain)"; done
+          node --check qa/tools/guided-experience/guided-d31.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Build exact combined candidate from independently validated changes
+        if: startsWith(matrix.task, 'combined-')
+        run: |
+          set -eux
+          test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
+          test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
+          git -C study merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git -C study status --porcelain)"
+          test "$(git -C study diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' tools/guided-experience/d30/build-guide.cjs tools/guided-experience/d30/build-reflow.cjs tools/guided-experience/d30/challenge-debrief.md tools/guided-experience/d30/comprehension-audit.md tools/guided-experience/d30/evidence-register.json)"
+          mkdir -p "$D30_OUTPUT"
+          node study/tools/guided-experience/d30/build-guide.cjs "$GITHUB_WORKSPACE/source" C
+          git -C source diff --binary > "$D30_OUTPUT/guide.patch"
+          git -C source apply --reverse "$D30_OUTPUT/guide.patch"
+          node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" review
+          git -C source diff --binary > "$D30_OUTPUT/review-only.patch"
+          git -C source apply --reverse "$D30_OUTPUT/review-only.patch"
+          test -z "$(git -C source status --porcelain)"
+          node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" all
+          git -C source diff --binary > "$D30_OUTPUT/reflow.patch"
+          git -C source apply "$D30_OUTPUT/guide.patch"
+          git -C source diff --check
+          git -C source diff --binary > "$D30_OUTPUT/combined.patch"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/d30-combined-index"
+          git -C source read-tree "$BASE_SHA"
+          git -C source apply --cached "$D30_OUTPUT/combined.patch"
+          git -C source write-tree | tee "$D30_OUTPUT/candidate-tree.txt"
+          test "$(cat "$D30_OUTPUT/candidate-tree.txt")" = f722c8d92a818e66a77b4c8879d2b52750338cd6
+          git -C source diff --name-only | sort | tee "$D30_OUTPUT/changed-paths.txt"
+          while IFS= read -r f; do printf "%s " "$f"; git -C source hash-object "$f"; done < "$D30_OUTPUT/changed-paths.txt" | tee "$D30_OUTPUT/blob-identities.txt"
+          git -C source grep -nE "aster-hall-(service\\.(css|html)|controller\\.js)|factory-views/hall\\.js|assets/(home|bright-home|showcase|component-explorer)\\.css" -- "*.html" "*.js" "*.mjs" "*.cjs" "*.json" > "$D30_OUTPUT/dependency-references.txt" || test "$?" = 1
+          if test "$BROWSER_ENGINE" = chromium; then
+            cut -c1-400 "$D30_OUTPUT/dependency-references.txt" | grep -vE "WORK-(QUEUE|RECEIPTS)|/d30/" | head -n 120 || true
+          fi
+          git -C source apply --cached --reverse "$D30_OUTPUT/combined.patch"
+          test "$(git -C source write-tree)" = "$BASE_TREE"
+          unset GIT_INDEX_FILE
+          cd source
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/validate-site.mjs
+          node --test tools/aster-enterprise/e2.test.cjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/discovery-provenance.test.mjs
+      - name: Focused residual diagnosis and orientation
+        if: matrix.task == 'combined-detail'
+        run: |
+          set -eux
+          test "$(cat "$D30_OUTPUT/candidate-tree.txt")" != "$BASE_TREE"
+          output="$D30_OUTPUT"
+          export D30_OUTPUT="$output/combined"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-combined
+          git -C source apply --reverse "$output/combined.patch"
+          test -z "$(git -C source status --porcelain)"
+          export D30_OUTPUT="$output/control"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-control
+          git -C source apply "$output/combined.patch"
+      - name: Confirm combined candidate exact reversal
+        if: always() && startsWith(matrix.task, 'combined-')
+        run: |
+          test -s "$D30_OUTPUT/combined.patch"
+          if test "$(git -C source rev-parse HEAD)" != "$BASE_SHA"; then
+            test "$(git -C source rev-parse HEAD^{tree})" = "$(cat "$D30_OUTPUT/candidate-tree.txt")"
+            test -z "$(git -C source status --porcelain)"
+            git -C source checkout --detach "$BASE_SHA"
+          else
+            git -C source apply --reverse "$D30_OUTPUT/combined.patch"
+          fi
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          test -z "$(git -C source status --porcelain)"
+      - name: Evidence manifest
+        if: always()
+        run: |
+          mkdir -p "$D30_OUTPUT"
+          cd "$D30_OUTPUT"
+          printf 'source=%s\ntree=%s\nqa=%s\ntask=%s\nengine=%s\n' "$BASE_SHA" "$BASE_TREE" "$GITHUB_SHA" "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: d31-replay-${{ matrix.task }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/d30/
+          retention-days: 7
+          if-no-files-found: error
