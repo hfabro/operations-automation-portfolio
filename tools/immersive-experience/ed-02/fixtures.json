@@ -1,0 +1,197 @@
+[
+  {
+    "name": "empty",
+    "input": {
+      "horizon": 10,
+      "stop": {
+        "start": 3,
+        "end": 5
+      },
+      "power": {
+        "busy": 30,
+        "idle": 10,
+        "down": 5
+      },
+      "jobs": []
+    },
+    "expected": {
+      "horizon": 10,
+      "admitted": 0,
+      "excluded": 0,
+      "completed": [],
+      "unfinished": 0,
+      "remainingService": 0,
+      "admittedService": 0,
+      "wipSeconds": 0,
+      "busySeconds": 0,
+      "idleSeconds": 8,
+      "downSeconds": 2,
+      "energyWattSeconds": 90
+    }
+  },
+  {
+    "name": "saturated FIFO",
+    "input": {
+      "horizon": 10,
+      "stop": {
+        "start": 3,
+        "end": 5
+      },
+      "power": {
+        "busy": 30,
+        "idle": 10,
+        "down": 5
+      },
+      "jobs": [
+        {
+          "id": "a",
+          "at": 0,
+          "service": 4
+        },
+        {
+          "id": "b",
+          "at": 0,
+          "service": 4
+        },
+        {
+          "id": "c",
+          "at": 0,
+          "service": 4
+        }
+      ]
+    },
+    "expected": {
+      "horizon": 10,
+      "admitted": 3,
+      "excluded": 0,
+      "completed": [
+        {
+          "id": "a",
+          "at": 6
+        },
+        {
+          "id": "b",
+          "at": 10
+        }
+      ],
+      "unfinished": 1,
+      "remainingService": 4,
+      "admittedService": 12,
+      "wipSeconds": 26,
+      "busySeconds": 8,
+      "idleSeconds": 0,
+      "downSeconds": 2,
+      "energyWattSeconds": 250
+    }
+  },
+  {
+    "name": "boundary arrival and completion",
+    "input": {
+      "horizon": 8,
+      "stop": {
+        "start": 2,
+        "end": 4
+      },
+      "power": {
+        "busy": 30,
+        "idle": 10,
+        "down": 5
+      },
+      "jobs": [
+        {
+          "id": "a",
+          "at": 0,
+          "service": 2
+        },
+        {
+          "id": "b",
+          "at": 2,
+          "service": 2
+        },
+        {
+          "id": "c",
+          "at": 4,
+          "service": 1
+        },
+        {
+          "id": "excluded",
+          "at": 8,
+          "service": 1
+        }
+      ]
+    },
+    "expected": {
+      "horizon": 8,
+      "admitted": 3,
+      "excluded": 1,
+      "completed": [
+        {
+          "id": "a",
+          "at": 2
+        },
+        {
+          "id": "b",
+          "at": 6
+        },
+        {
+          "id": "c",
+          "at": 7
+        }
+      ],
+      "unfinished": 0,
+      "remainingService": 0,
+      "admittedService": 5,
+      "wipSeconds": 9,
+      "busySeconds": 5,
+      "idleSeconds": 1,
+      "downSeconds": 2,
+      "energyWattSeconds": 170
+    }
+  },
+  {
+    "name": "paused job resumes before queued work",
+    "input": {
+      "horizon": 9,
+      "stop": {
+        "start": 3,
+        "end": 6
+      },
+      "power": {
+        "busy": 30,
+        "idle": 10,
+        "down": 5
+      },
+      "jobs": [
+        {
+          "id": "a",
+          "at": 1,
+          "service": 5
+        },
+        {
+          "id": "b",
+          "at": 5,
+          "service": 2
+        }
+      ]
+    },
+    "expected": {
+      "horizon": 9,
+      "admitted": 2,
+      "excluded": 0,
+      "completed": [
+        {
+          "id": "a",
+          "at": 9
+        }
+      ],
+      "unfinished": 1,
+      "remainingService": 2,
+      "admittedService": 7,
+      "wipSeconds": 12,
+      "busySeconds": 5,
+      "idleSeconds": 1,
+      "downSeconds": 3,
+      "energyWattSeconds": 175
+    }
+  }
+]
