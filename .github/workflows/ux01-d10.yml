@@ -17,9 +17,9 @@ jobs:
         engine: [chromium, firefox, webkit]
     env:
       HOME: /root
-      SOURCE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
-      UX_PHASE: A-navigation-correction
+      SOURCE_SHA: c3fcb78cdfefd9fc44e96abc3aef2a355954b508
+      SOURCE_TREE: 4083e0a040a22ce0d5795bd74395011b0778ee1b
+      UX_PHASE: B
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local evidence and auditor paths
@@ -49,10 +49,10 @@ jobs:
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Baseline route matrix and actual captures
+      - name: Candidate route matrix and actual captures
         run: node qa/tools/guided-experience/ux01-d10.cjs "$GITHUB_WORKSPACE/source"
       - name: Static and generator parity
-        if: always() && env.UX_PHASE != 'A-navigation-correction' && matrix.engine == 'chromium'
+        if: always() && matrix.engine == 'chromium'
         working-directory: source
         run: |
           set -eu
@@ -63,7 +63,7 @@ jobs:
           node tools/build-bi-pages.mjs --check
           node tools/aster-enterprise/build.mjs --check
       - name: Preserve native entry and professional routes
-        if: always() && env.UX_PHASE != 'A-navigation-correction'
+        if: always()
         working-directory: source
         run: |
           status=0
@@ -84,7 +84,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-A-${{ matrix.engine }}
+          name: ux01-B-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01/
           retention-days: 7
           if-no-files-found: error

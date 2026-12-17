@@ -4,6 +4,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE),engine=process.env.BROWSER_ENGIN
 const mount='/operations-automation-portfolio',port=randomInt(8300,8399),base='http://127.0.0.1:'+port+mount+'/';
 const server=spawn(process.execPath,['tools/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});
 const report={source:process.env.SOURCE_SHA,tree:process.env.SOURCE_TREE,qa:process.env.GITHUB_SHA,engine,conditions:'cold isolated contexts, loopback, DPR1, reduced motion, unthrottled, automation not human timing',openings:[],tasks:[],failures:[]};
+const candidate=process.env.UX_PHASE==='B';
 const hall='business-intelligence/aster-hall-service.html',facility='work/industrial-facility/#workbench',executive='enterprise/executive/';
 const routes=['','work/','demos/#demo-library','smart-factory/','business-intelligence/','enterprise/',facility,hall,executive,'resume/','about/#credentials','#contact'];
 const save=()=>fs.writeFileSync(path.join(out,'matrix.json'),JSON.stringify(report,null,2)+'\n');
@@ -44,10 +45,27 @@ async function header(p,i,href){
   i.controls=await inventory(p);i.hero=await p.locator('.home-intro').innerText();i.lab=await p.evaluate(()=>window.__ux);
   i.directHall=await p.locator('.home-intro a[href="'+hall+'"]').count();
   i.directHallOpening=i.controls.filter(x=>x.opening&&x.href===base+hall).length;
+  if(candidate){assert.equal(i.directHall,1);assert.equal(i.directHallOpening,1);for(const label of ['Explore the factory','Try a business challenge','Review business performance','View résumé']){const link=p.locator('.home-intro').getByRole('link',{name:label,exact:true});assert.equal(await link.count(),1);assert.ok((await geom(link)).opening,'retained opening link '+label);}assert.match(i.hero,/94 °C, then 93 °C \(90 °C watch\). Cause unconfirmed/);}
   i.violations=await audit(p);assert.deepEqual(i.violations,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.equal(i.requests.filter(u=>u.includes('scene.bundle.js')).length,0);
   if(width===390||width===1440)await p.screenshot({path:path.join(out,'home-'+width+'-'+theme+'.png'),animations:'disabled'});
  });
+ if(candidate){
+ for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark'])await profile(width,theme,'home-direct-hall',async(p,i)=>{
+  await go(p,i,'');const l=p.locator('.home-intro').getByRole('link',{name:'Try the CA-01 decision',exact:true});assert.equal(await l.evaluate(e=>e.href),base+hall);assert.ok((await geom(l)).opening);
+  const before=await p.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));const t=Date.now();
+  await act(p,i,l,'direct Hall');await waitHall(p);i.actionsToChoice=i.actions;i.readyMs=Date.now()-t;i.target=await geom(p.locator('[data-action="monitor"]'));assert.ok(i.target.opening);
+  assert.equal(await p.locator('#hall-next-links').isVisible(),false);assert.equal(await p.locator('dialog[open]').count(),0);
+  const icon=await p.locator('link[rel="icon"]').evaluate(e=>e.href);assert.equal(icon,base+'assets/favicon.svg');
+  await act(p,i,p.locator('[data-action="monitor"]'),'preview only');await p.getByRole('dialog').waitFor();if(width===390||width===1440)await p.screenshot({path:path.join(out,'hall-pending-'+width+'-'+theme+'.png'),animations:'disabled'});
+  await act(p,i,p.locator('#hall-cancel'),'cancel preview');await p.getByRole('dialog').waitFor({state:'hidden'});await waitHall(p);
+  await p.goBack();await p.waitForURL(base);await p.goForward();await waitHall(p);
+  await p.reload();await waitHall(p);assert.deepEqual(await p.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}})),before);assert.equal(i.requests.filter(u=>u.includes('scene.bundle.js')).length,0);i.recovered=true;
+ });
+ for(const width of [320,390,1440])await profile(width,'light','direct-forced-colors',async(p,i)=>{await go(p,i,'');const l=p.locator('.home-decision-entry');await l.focus();assert.equal(await l.evaluate(e=>document.activeElement===e),true);i.forced=await p.evaluate(()=>matchMedia('(forced-colors: active)').matches);i.target=await geom(l);i.violations=await audit(p);assert.deepEqual(i.violations,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));},{forcedColors:'active'});
+ await profile(320,'light','reflow-320',async(p,i)=>{await go(p,i,'');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));i.target=await geom(p.locator('.home-decision-entry'));assert.ok(i.target.opening);});
+ await profile(390,'light','direct-no-script',async(p,i)=>{await go(p,i,'');await act(p,i,p.locator('.home-decision-entry'),'direct Hall');assert.equal(p.url(),base+hall);await p.locator('#hall-case-record > summary').click();await p.locator('.hall-record-stage > summary').first().click();i.evidence=await p.locator('#condition-heading').locator('..').innerText();assert.match(i.evidence,/94 °C/);i.actionsToChoice=i.actions;},{javaScriptEnabled:false});
+ }
  for(const width of [390,1440])for(const theme of ['light','dark']){
   for(const route of routes)await profile(width,theme,'surface-'+(route||'home'),async(p,i)=>{
    await go(p,i,route);if(route===hall)await waitHall(p);
@@ -77,6 +95,6 @@ async function header(p,i,href){
   await profile(width,theme,'hall-to-executive',async(p,i)=>{await go(p,i,hall);await waitHall(p);assert.equal(await p.locator('#hall-next-links').isVisible(),false);await act(p,i,p.locator('[data-action="monitor"]'),'preview monitor');await p.getByRole('dialog').waitFor();await act(p,i,p.locator('#hall-confirm'),'confirm monitor');i.actions--;i.confirmations++;await p.getByRole('dialog').waitFor({state:'hidden'});await act(p,i,p.getByRole('link',{name:'Review executive evidence',exact:true}),'executive');await p.locator('#capture').waitFor();await act(p,i,p.locator('#capture'),'capture source');await p.waitForFunction(()=>document.querySelector('#exec-ca01-basis')?.textContent.startsWith('Captured session evidence · Validated native source'));i.evidence=await p.locator('#exec-ca01-basis').innerText();i.target=await geom(p.locator('#capture'));});
  }
  await profile(390,'light','no-script',async(p,i)=>{await go(p,i,'');await act(p,i,p.getByRole('link',{name:'Explore the factory',exact:true}),'facility');await act(p,i,p.getByRole('link',{name:'Review the CA-01 service case',exact:true}),'Hall');assert.equal(p.url(),base+hall);await p.locator('#hall-case-record > summary').click();i.actions++;await p.locator('.hall-record-stage > summary').first().click();i.actions++;i.evidence=await p.locator('#condition-heading').locator('..').innerText();assert.match(i.evidence,/94 °C/);},{javaScriptEnabled:false});
- }finally{if(browser)await browser.close();server.kill();save();for(const x of report.openings)console.log('UX01_OPEN '+JSON.stringify({width:x.width,theme:x.theme,directHall:x.directHall,directHallOpening:x.directHallOpening,openingControls:x.controls?.filter(c=>c.opening).map(c=>[c.text,c.top,c.bottom]),lab:x.lab,failure:x.failure}));for(const x of report.tasks)console.log('UX01_TASK '+JSON.stringify({width:x.width,theme:x.theme,task:x.task,actions:x.actions,events:x.events,target:x.target,actionsToChoice:x.actionsToChoice,confirmations:x.confirmations,firstOpening:x.firstOpening,evidence:x.evidence,recovered:x.recovered,pendingActivation:x.pendingActivation,failure:x.failure}));console.log('UX01_SUMMARY '+JSON.stringify({engine,openings:report.openings.length,tasks:report.tasks.length,failures:report.failures}));}
+ }finally{if(browser)await browser.close();server.kill();save();for(const x of report.openings)console.log('UX01_OPEN '+JSON.stringify({width:x.width,theme:x.theme,directHall:x.directHall,directHallOpening:x.directHallOpening,openingControls:x.controls?.filter(c=>c.opening).map(c=>[c.text,c.top,c.bottom]),lab:x.lab,failure:x.failure}));for(const x of report.tasks)console.log('UX01_TASK '+JSON.stringify({width:x.width,theme:x.theme,task:x.task,actions:x.actions,events:x.events,target:x.target,actionsToChoice:x.actionsToChoice,readyMs:x.readyMs,confirmations:x.confirmations,firstOpening:x.firstOpening,evidence:x.evidence,recovered:x.recovered,pendingActivation:x.pendingActivation,failure:x.failure}));console.log('UX01_SUMMARY '+JSON.stringify({engine,openings:report.openings.length,tasks:report.tasks.length,failures:report.failures}));}
  assert.deepEqual(report.failures,[]);
 })().catch(e=>{console.error(e);process.exitCode=1});
