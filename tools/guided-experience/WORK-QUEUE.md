@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## D9 · UX-01 navigation and engagement · PLANNING ONLY / HOLD
+
+The owner requested updated project instructions and Markdown for the next phase. Read the [UX-01 brief](https://github.com/hfabro/operations-automation-portfolio/blob/763fd564fcad8b0b055d503ce117b629863b29d5/tools/guided-experience/UX-01-NAVIGATION.md) and companion direction at docs/ux01-navigation-plan commit 763fd564fcad8b0b055d503ce117b629863b29d5. These documents are isolated from production. The [PR124 receipt](https://github.com/hfabro/operations-automation-portfolio/pull/124#issuecomment-7788027441) remains the baseline. D8 closes all previous work. Do not replay historical READY items.
+
+First proposed assignment is the UX-01 baseline of entry, orientation and return paths before a controlled homepage comparison. Preserve UX-01 through UX-06 identifiers and demo-only rules. No portfolio search, file transfers, persistence or new model. Keep prior integration and receipts intact. Wait for explicit admission naming a verified base, worker branch, receipt location, scope and acceptance checks. No implementation, dispatch, recurring reviews, new PR, merge or release is authorized here.
+
 ## D8 · Connected factory and icon maintenance CLOSED · STOP
 
 [PR124 release receipt](https://github.com/hfabro/operations-automation-portfolio/pull/124#issuecomment-7788027441) records authorized candidate 6228edd6a23e15e47a20e83708874d6109842e19, protected production and Pages 7998e06d3ac5e7817c60055e8e5ec5eebbecf274, immediate rollback 928517149870cccc327eda48d25750b4517cc5ce, postmerge 12/12, Pages 3/3, live bytes 4/4, icon HTTP 57/57 and 21 live consequence profiles. PR123 icon defect resolved in tested scope. Retain documented limits and recovery references. This closes D7b and all earlier assignments. No further polling, edits, dispatch or release action pending a new owner request.
