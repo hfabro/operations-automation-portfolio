@@ -1,6 +1,12 @@
 # Portfolio state
 
-## Current accepted application baseline — PR #125 (2026-12-17)
+## Current production baseline — PR #126 (2026-12-17)
+
+Repository 1443678560. Protected main and Pages 67bc2f42b4b6b3fd165ea08433821b821a89142e, tree fc188cf6f0a0ff978ec068134b93f543e44bb362. Approved head e3603a9a138d6bf98bea8b2210576c3cf8cd2c6a. [Production receipt, live evidence and exceptions](https://github.com/hfabro/operations-automation-portfolio/pull/126#issuecomment-7821186560). [Premerge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50153704768) and [postmerge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50157288473) passed 12/12 each. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50157286685) passed 3/3. Retain the doubled-text, keyboard and cache qualifications from D29. No physical-device, native AT or human usability claim.
+
+Immediate recovery target is [PR125](https://github.com/hfabro/operations-automation-portfolio/pull/125#issuecomment-7816534403), eb42608745fb42e80089d4ffb5f35c5cb3ab0b24. Isolated reverse application restored tree 6fb8dbf29d4aa736c16a759073ed4ac6f304299e. Preserve PR124 behind it. Follow RELEASE.md for any separately authorized recovery. This control index supersedes the historical snapshot embedded in the deployed application.
+
+## Historical application baseline — PR #125 (2026-12-17)
 
 Repository 1443678560. Protected main and Pages eb42608745fb42e80089d4ffb5f35c5cb3ab0b24, tree 6fb8dbf29d4aa736c16a759073ed4ac6f304299e. Approved second parent de433136f57c3708462cd787d192218eb2c84f43. [Production evidence and limitations](https://github.com/hfabro/operations-automation-portfolio/pull/125#issuecomment-7816534403). [Premerge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50119503254) and [postmerge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50124820935) passed 12/12 each. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50124819325) passed 3/3.
 
