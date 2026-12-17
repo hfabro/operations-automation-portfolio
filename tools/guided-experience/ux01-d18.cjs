@@ -256,7 +256,8 @@ async function d17cache(browser){
   await new Promise(r=>proxy.listen(4698,'127.0.0.1',r));
   const project='http://127.0.0.1:4698/operations-automation-portfolio/',boot='scripts/factory-bootstrap.js',version=require(path.join(root,'tools/factory-bootstrap-path.cjs')),files=['assets/home.css','assets/component-explorer.css','assets/showcase.css','scripts/showcase-gallery.js','assets/bright-home.css',boot],expected=Object.fromEntries(files.map(f=>[f,{baseline:sha(fs.readFileSync(path.join(before,f))),candidate:sha(fs.readFileSync(path.join(root,f)))}]));
   assert.equal(expected[boot].candidate,'2b9a4ad591d723b0014a039f65be1e83009955ea3f1b079d3458ac0b874cb313');
-  const routes=['','business-intelligence/management-overview.html#management-review-guide','enterprise/executive/'];
+  const bare='business-intelligence/management-overview.html#management-review-guide',guided='business-intelligence/management-overview.html?review=1#management-review-guide';
+  const routes=['',bare,guided,'enterprise/executive/'];
   const ctx=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});
   async function visit(context,label,route,reload=false){
    const page=await context.newPage(),responses=[],pageErrors=[],transfers=[];let start=requests.length;const item={label,route,phase};const check=(v,msg)=>{if(!v)errors.push({label,route,msg});};
@@ -267,7 +268,7 @@ async function d17cache(browser){
     const ready=()=>page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:15000});
     if(route)await ready();
     if(reload){responses.length=0;pageErrors.length=0;start=requests.length;await page.reload({waitUntil:'load',timeout:15000});if(route)await ready();}
-    const dom=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,160),summary:document.activeElement===document.querySelector('#management-review-guide > summary'),href:location.href,resources:performance.getEntriesByType('resource').filter(e=>/home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|factory-bootstrap\.js/.test(e.name)).map(e=>({name:e.name,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize})),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.getAttribute('href')),notice:document.querySelector('.factory-session-notice [role=status]')?.textContent,notices:document.querySelectorAll('.factory-session-notice').length,history:history.state,icon:document.querySelector('link[rel=icon]')?.href}));
+    const dom=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,160),summary:document.activeElement===document.querySelector('#management-review-guide > summary'),guideOpen:document.querySelector('#management-review-guide')?.open,href:location.href,resources:performance.getEntriesByType('resource').filter(e=>/home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|factory-bootstrap\.js/.test(e.name)).map(e=>({name:e.name,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize})),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.getAttribute('href')),notice:document.querySelector('.factory-session-notice [role=status]')?.textContent,notices:document.querySelectorAll('.factory-session-notice').length,history:history.state,icon:document.querySelector('link[rel=icon]')?.href}));
     Object.assign(item,{dom,responses:await Promise.all(responses.map(async x=>({url:x.url,status:x.status,sha:await x.promise}))),requests:requests.slice(start).filter(x=>files.some(f=>x.url.includes('/'+f))),errors:pageErrors,transfers});
     check(pageErrors.length===0,'page errors');check(transfers.length===0,'unexpected transfers');
     if(route){
@@ -279,12 +280,17 @@ async function d17cache(browser){
      const obs=item.responses.filter(x=>x.url.endsWith('/'+(phase==='candidate'?version:boot)));
      // Cache-only events can omit body bytes; first versioned load must have server byte evidence.
      check(obs.every(x=>!x.sha||x.sha===expected[boot][phase]),'known response bytes');
-     if(label==='candidate-warm'&&route.includes('management'))check(item.requests.some(x=>x.url.endsWith('/'+version)&&x.status===200&&x.sha===expected[boot].candidate),'warm first candidate fetch exact hash');
+     if(label==='candidate-warm'&&route===bare)check(item.requests.some(x=>x.url.endsWith('/'+version)&&x.status===200&&x.sha===expected[boot].candidate),'warm first candidate fetch exact hash');
      if(phase==='candidate'&&route.includes('management')){
       check(dom.summary,'native summary initial focus');const historyBefore=await page.evaluate(()=>history.length);
-      await page.keyboard.press('Tab');item.firstStop=await page.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide .management-review-stops a'));
-      check(item.firstStop,'native first stop');
-      if(item.firstStop){await page.keyboard.press('Enter');await page.waitForURL('**/#finance-heading',{timeout:10000}).catch(()=>{});item.stopURL=page.url();check(new URL(page.url()).hash==='#finance-heading','first stop history');await page.goBack({waitUntil:'load',timeout:10000});await ready();item.back=await page.evaluate(()=>({href:location.href,summary:document.activeElement===document.querySelector('#management-review-guide > summary'),length:history.length}));check(item.back.href===project+route&&item.back.summary&&item.back.length===historyBefore+1,'native Back summary/history');}
+      // Canonical review=1 intent is required to open the guide; reload consumes the transient query.
+      const shouldOpen=route===guided&&!reload;
+      check(dom.guideOpen===shouldOpen,'guide open state matches entry intent');
+      await page.keyboard.press('Tab');item.afterTab=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,180),first:document.activeElement===document.querySelector('#management-review-guide .management-review-stops a'),open:document.querySelector('#management-review-guide')?.open}));item.firstStop=item.afterTab.first;
+      check(item.firstStop===shouldOpen,'native Tab matches open versus closed guide');
+      // Closed fragment entry still supports explicit keyboard opening and first-stop traversal.
+      if(!shouldOpen){await page.keyboard.press('Shift+Tab');item.returnSummary=await page.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide > summary'));check(item.returnSummary,'reverse native Tab returns to summary');if(item.returnSummary){await page.keyboard.press('Enter');item.explicitOpen=await page.evaluate(()=>document.querySelector('#management-review-guide')?.open);check(item.explicitOpen,'native Enter opens closed guide');await page.keyboard.press('Tab');item.explicitFirst=await page.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide .management-review-stops a'));check(item.explicitFirst,'native first stop after explicit open');item.firstStop=item.explicitFirst;}}
+      if(item.firstStop){await page.keyboard.press('Enter');await page.waitForURL('**/#finance-heading',{timeout:10000}).catch(()=>{});item.stopURL=page.url();check(new URL(page.url()).hash==='#finance-heading','first stop history');await page.goBack({waitUntil:'load',timeout:10000});await ready();item.back=await page.evaluate(()=>({href:location.href,summary:document.activeElement===document.querySelector('#management-review-guide > summary'),length:history.length}));check(item.back.href===project+bare&&item.back.summary&&item.back.length===historyBefore+1,'native Back summary/history');}
      }
     }else{
      for(const f of files.slice(0,5)){const seen=item.responses.filter(x=>x.url.includes('/'+f));const resource=dom.resources.filter(x=>new URL(x.name).pathname.endsWith('/'+f));check(resource.length===1,'homepage one '+f);check(seen.every(x=>!x.sha||x.sha===expected[f][phase]),'homepage bytes '+f);}
@@ -293,7 +299,7 @@ async function d17cache(browser){
   }
   for(const route of routes)await visit(ctx,'baseline-warm',route);
   phase='candidate';for(const route of routes)await visit(ctx,'candidate-warm',route);
-  await visit(ctx,'candidate-browser-reload',routes[1],true);
+  await visit(ctx,'candidate-browser-reload',guided,true);
   const conditional=await fetch(project+version,{headers:{'If-None-Match':'"'+expected[boot].baseline+'"','Cache-Control':'no-cache'}}),conditionalHash=sha(Buffer.from(await conditional.arrayBuffer()));
   assert.equal(conditional.status,200);assert.equal(conditionalHash,expected[boot].candidate);
   const same=await fetch(project+version,{headers:{'If-None-Match':'"'+expected[boot].candidate+'"','Cache-Control':'no-cache'}});assert.equal(same.status,304);
