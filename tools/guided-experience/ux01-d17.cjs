@@ -255,32 +255,46 @@ async function d17cache(browser){
   const project='http://127.0.0.1:4698/operations-automation-portfolio/',boot='scripts/factory-bootstrap.js',files=['assets/home.css','assets/component-explorer.css','assets/showcase.css','scripts/showcase-gallery.js','assets/bright-home.css',boot],expected=Object.fromEntries(files.map(f=>[f,{baseline:sha(fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE,'before',f))),candidate:sha(fs.readFileSync(path.join(root,f)))}]));
   const routes=['','business-intelligence/management-overview.html#management-review-guide'];
   const ctx=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});
-  async function visit(context,label,route){const page=await context.newPage(),responses=[],errors=[],start=requests.length;
+  async function visit(context,label,route,reload=false){const page=await context.newPage(),responses=[],errors=[];let start=requests.length;
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{const url=new URL(r.url());if(files.some(f=>url.pathname.endsWith('/'+f)))responses.push({url:url.pathname+url.search,status:r.status(),promise:r.body().then(sha).catch(()=>null)});});
    await page.goto(project+route,{waitUntil:'load',timeout:15000});
    if(route)await page.locator('.factory-session-notice [role=status]').waitFor({timeout:10000});
    if(route)await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:15000});
+   if(reload){responses.length=0;errors.length=0;start=requests.length;await page.reload({waitUntil:'load',timeout:15000});if(route)await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:15000});}
    const dom=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,160),href:location.href,resources:performance.getEntriesByType('resource').filter(e=>/home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|factory-bootstrap\.js/.test(e.name)).map(e=>({name:e.name,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize})),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.getAttribute('href')),notice:document.querySelector('.factory-session-notice [role=status]')?.textContent}));
    const result={label,route,dom,errors,responses:await Promise.all(responses.map(async x=>({url:x.url,status:x.status,sha:await x.promise}))),requests:requests.slice(start).filter(x=>files.some(f=>x.url.includes('/'+f)))};record('D17_CACHE',result);await page.close();return result;
   }
   for(const route of routes)await visit(ctx,'baseline-warm',route);
   phase='candidate';
   for(const route of routes)await visit(ctx,'candidate-warm',route);
-  const revalidate=await ctx.newPage();await revalidate.goto(project,{waitUntil:'load',timeout:15000});const before=requests.length;
-  const body=await revalidate.evaluate(async url=>{const r=await fetch(url,{cache:'no-cache'});return {status:r.status,text:await r.text()};},project+boot);
-  record('D17_REVALIDATE',{hash:sha(body.text),status:body.status,requests:requests.slice(before)});await revalidate.close();
+  // Real browser reload, with unchanged document CSP. Do not use in-page fetch.
+  const reload=await visit(ctx,'candidate-browser-reload',routes[1],true);
+  record('D17_REVALIDATE',{mode:'ordinary browser reload',responses:reload.responses,requests:reload.requests,active:reload.dom.active});
+  // Independent HTTP conditional check; not a claim about the browser cache.
+  const conditional=await fetch(project+boot,{headers:{'If-None-Match':'"'+expected[boot].baseline+'"','Cache-Control':'no-cache'}});
+  const conditionalHash=sha(Buffer.from(await conditional.arrayBuffer()));
+  assert.equal(conditional.status,200);assert.equal(conditionalHash,expected[boot].candidate);
+  const same=await fetch(project+boot,{headers:{'If-None-Match':'"'+expected[boot].candidate+'"','Cache-Control':'no-cache'}});
+  assert.equal(same.status,304);
+  record('D17_CONDITIONAL',{status:conditional.status,hash:conditionalHash,unchangedStatus:same.status,mode:'separate local HTTP request; not browser cache'});
   for(const route of routes)await visit(ctx,'candidate-after-revalidation',route);await ctx.close();
   const cold=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});for(const route of routes)await visit(cold,'candidate-cold',route);await cold.close();record('D17_CACHE_EXPECTED',{expected,cachePolicy:'simulated local asset max-age=600; ETag; HTML no-store; no live traffic'});
  }finally{if(proxy)await new Promise(r=>proxy.close(r));oldServer.kill();}
 }
 
-async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='d17-cache')await d17cache(browser);else if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
+
+async function d17scope(browser){
+ const pages=['about/','approach/','business-intelligence/','demos/','enterprise/','smart-factory/','work/compliance-automation/','work/digital-kanban/','work/facilities-decision-support/','work/facilities-digital-operations/','work/facility-utility-tracing/','work/','work/industrial-facility/','work/ladder-inspection/','work/repair-or-replace/','work/telemetry-energy/','work/toolbox-talks/'];
+ const ctx=await browser.newContext({viewport:{width:390,height:844},forcedColors:'active',colorScheme:'dark',acceptDownloads:false});try{for(const route of pages){const p=await ctx.newPage();try{await p.goto(base+route,{waitUntil:'load',timeout:10000});const o=await p.evaluate(()=>({home:document.body.classList.contains('home-page'),matches:document.querySelectorAll('.home-page .showcase-filter button,.home-page .home-contact a[data-contact-link="linkedin"]').length,refs:[...document.querySelectorAll('link[rel=stylesheet]')].map(x=>x.getAttribute('href')).filter(x=>x.includes('assets/showcase.css')),heading:!!document.querySelector('h1')}));assert.equal(o.home,false);assert.equal(o.matches,0);assert.equal(o.heading,true);record('D17_SCOPE',{route,...o});}finally{await p.close();}}}finally{await ctx.close();}
+}
+
+async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='d17-scope')await d17scope(browser);else if(task==='d17-cache')await d17cache(browser);else if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
  const fail=[];try{await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));}),8000,'server');
- const groups=task==='d17-cache'?['cache']:task==='d17-palette'?['diagnostic']:task==='d17-focus'?(process.env.D17_FULL==='yes'?[700,701,720,768,820,821].flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE].join('-'))):[width+'-'+theme+'-'+process.env.FOCUS_MODE]):task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
- for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'||task==='d17-focus'||task==='d17-palette'||task==='d17-cache'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
+ const groups=task==='d17-scope'?['scope']:task==='d17-cache'?['cache']:task==='d17-palette'?['diagnostic']:task==='d17-focus'?(process.env.D17_FULL==='yes'?[700,701,720,768,820,821].flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE].join('-'))):[width+'-'+theme+'-'+process.env.FOCUS_MODE]):task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
+ for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'||task==='d17-focus'||task==='d17-palette'||task==='d17-cache'||task==='d17-scope'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}
 }

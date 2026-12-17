@@ -1,4 +1,4 @@
-name: UX-01 D17 corrected focus, cache simulation and recovery proof
+name: UX-01 D17 cache revalidation and affected discovery proof
 on:
   push:
     branches: [qa/ux01-d17]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 28
+    timeout-minutes: 32
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --init
@@ -15,45 +15,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: d17-focus, engine: chromium, width: 768, height: 579, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 579, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 580, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 580, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 900, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: chromium, width: 768, height: 900, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 579, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 579, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 580, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 580, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 900, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: firefox, width: 768, height: 900, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 579, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 579, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 580, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 580, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 900, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 900, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'yes'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: margin, full: 'no'}
-          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: nonsticky, full: 'no'}
-          - {task: d17-cache, engine: chromium, width: 768, height: 650, theme: light, group: cache, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-cache, engine: firefox, width: 768, height: 650, theme: light, group: cache, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: d17-cache, engine: webkit, width: 768, height: 650, theme: light, group: cache, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: static, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: positioning, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: brand, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
-          - {task: recovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-cache, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-scope, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-cache, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-scope, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-cache, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: d17-scope, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: positioning, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: positioning, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: chromium, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: chromium, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: firefox, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: firefox, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: webkit, width: 390, height: 844, theme: light, group: native, mode: normal, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
+          - {task: discovery, engine: webkit, width: 390, height: 844, theme: dark, group: native, mode: forced, motion: reduce, extra: 'no', repeat: 1, variant: actual, full: 'no'}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -119,13 +94,28 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d17.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Actual served source palette and native focus
-        if: matrix.task == 'd17-cache' || matrix.task == 'd17-focus'
+        if: matrix.task == 'd17-cache' || matrix.task == 'd17-scope'
         run: |
           set -eu
           D16_VARIANT=actual node qa/tools/guided-experience/ux01-d17.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
           if [ "${{ matrix.task }}" = palette ]; then
             node -e 'const fs=require("fs"),a=require("assert/strict"),rows=fs.readFileSync(process.env.UX_OUTPUT+"/observations.jsonl","utf8").trim().split("\n").map(JSON.parse),cases=rows.filter(x=>x.type==="CASE"),inter=rows.filter(x=>x.type==="INTERACTION");a.equal(cases.length,24);a.equal(inter.length,18);for(const x of cases){a.equal(x.variant,"actual");a.equal(x.exact,true,x.route+" "+x.group);a.equal(x.events.errors.length,0);a.equal(x.settled.csp.filter(v=>v.phase!=="screenshot").length,0);}for(const x of inter){a.equal(x.variant,"actual");a.ok(!x.failure,JSON.stringify(x));a.ok(x.checks.length>0&&x.checks.every(v=>v.pass),JSON.stringify(x));}console.log("ACTUAL_PALETTE_PASS "+JSON.stringify({cases:cases.length,interactions:inter.length,checks:inter.reduce((n,x)=>n+x.checks.length,0)}));'
           fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.task == 'discovery'
+        with:
+          ref: 83541c38232bd8644f92ae3d8a990af33a82a5d3
+          path: discovery-before
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reuse exact D15 discovery harness against final source
+        if: matrix.task == 'discovery'
+        run: |
+          set -eu
+          test "$(git -C discovery-before rev-parse HEAD^{tree})" = db2e4abe44e1e6afaf2bd91a906a095dff375d67
+          git -C qa show 74d59a185546dcf7dc40cc5b9f0dc8988a5afeca:tools/guided-experience/ux01-d15.cjs > "$RUNNER_TEMP/d15.cjs"
+          test "$(git -C qa hash-object "$RUNNER_TEMP/d15.cjs")" = fc95e457996247bc8d88c52c1ab67431c0d0c2ed
+          MODE="${{ matrix.mode }}" BEFORE_SHA=83541c38232bd8644f92ae3d8a990af33a82a5d3 BEFORE_TREE=db2e4abe44e1e6afaf2bd91a906a095dff375d67 node "$RUNNER_TEMP/d15.cjs" "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/discovery-before"
       - name: Public BI review across all 17 routes, exact unchanged assertions
         if: matrix.task == 'review'
         working-directory: source
