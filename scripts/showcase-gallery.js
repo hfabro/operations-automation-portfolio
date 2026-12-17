@@ -130,7 +130,7 @@
   });
 })();
 
-// Reveal only an obscured, still-current homepage method link reached by native Tab.
+// Reveal only an obscured, still-current homepage method or About link reached by native Tab.
 (() => {
   if (!document.body.classList.contains('home-page')) return;
   let pending = false, frame = 0;
@@ -146,7 +146,7 @@
   document.addEventListener('focusin', event => {
     const target = event.target, keyboard = pending;
     cancel();
-    if (!keyboard || !target.matches?.('.home-method-links a')) return;
+    if (!keyboard || !target.matches?.('.home-method-links a, .home-background a[href="about/"]')) return;
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         frame = 0;
