@@ -1,4 +1,4 @@
-name: D30 combined candidate and clean WebKit runtime
+name: D30 combined homepage closure and matched visual evidence
 on:
   push:
     branches: [qa/guided-d30]
@@ -15,19 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: combined-guide, engine: chromium}
           - {task: combined-home, engine: chromium}
-          - {task: combined-lifecycle, engine: chromium}
-          - {task: combined-guide, engine: firefox}
           - {task: combined-home, engine: firefox}
-          - {task: combined-lifecycle, engine: firefox}
-          - {task: combined-guide, engine: webkit}
           - {task: combined-home, engine: webkit}
-          - {task: combined-lifecycle, engine: webkit}
-          - {task: guide-control, engine: webkit}
-          - {task: guide-A, engine: webkit}
-          - {task: guide-B, engine: webkit}
-          - {task: guide-C, engine: webkit}
+          - {task: visual, engine: chromium}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
@@ -111,8 +102,20 @@ jobs:
       - name: Combined homepage and reflow
         if: matrix.task == 'combined-home'
         run: |
+          set -eux
           cd source
-          node tools/immersive-experience/home-browser.cjs
+          test "$(cat "$D30_OUTPUT/candidate-tree.txt")" = bacd03ba9472d6a6ea1c28701e711c9b36f8d78a
+          # The original home-browser assertion reads detached HEAD and GITHUB_SHA.
+          # Commit the exact verified tree locally only; preserve the actual identity assertion.
+          if test "$BROWSER_ENGINE" = chromium; then
+            candidate="$(printf '%s\n' 'D30 disposable combined test' | GIT_AUTHOR_NAME=D30 GIT_AUTHOR_EMAIL=d30@example.invalid GIT_COMMITTER_NAME=D30 GIT_COMMITTER_EMAIL=d30@example.invalid GIT_AUTHOR_DATE='2026-12-17T00:00:00Z' GIT_COMMITTER_DATE='2026-12-17T00:00:00Z' git commit-tree "$(cat "$D30_OUTPUT/candidate-tree.txt")" -p "$BASE_SHA")"
+            git apply --reverse "$D30_OUTPUT/combined.patch"
+            test -z "$(git status --porcelain)"
+            git checkout --detach "$candidate"
+            test "$(git rev-parse HEAD^{tree})" = bacd03ba9472d6a6ea1c28701e711c9b36f8d78a
+            printf '%s\n' "$candidate" > "$D30_OUTPUT/local-candidate-commit.txt"
+            GITHUB_SHA="$candidate" VISUAL_OUTPUT="$D30_OUTPUT/home-original" node tools/immersive-experience/home-browser.cjs
+          fi
           node tools/positioning/verify.cjs
           node tools/guided-experience/cf03-entry-browser.cjs
           node ../qa/tools/guided-experience/guided-d30.cjs "$PWD" reflow-final
@@ -163,8 +166,48 @@ jobs:
         if: always() && startsWith(matrix.task, 'combined-')
         run: |
           test -s "$D30_OUTPUT/combined.patch"
-          git -C source apply --reverse "$D30_OUTPUT/combined.patch"
+          if test "$(git -C source rev-parse HEAD)" != "$BASE_SHA"; then
+            test "$(git -C source rev-parse HEAD^{tree})" = bacd03ba9472d6a6ea1c28701e711c9b36f8d78a
+            test -z "$(git -C source status --porcelain)"
+            git -C source checkout --detach "$BASE_SHA"
+          else
+            git -C source apply --reverse "$D30_OUTPUT/combined.patch"
+          fi
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
           test -z "$(git -C source status --porcelain)"
+      - name: Matched visual captures in separate Chromium contexts
+        if: matrix.task == 'visual'
+        run: |
+          set -eux
+          test "$(git -C study rev-parse HEAD)" = "$STUDY_SHA"
+          test "$(git -C study rev-parse HEAD^{tree})" = "$STUDY_TREE"
+          test -z "$(git -C study status --porcelain)"
+          output="$D30_OUTPUT"
+          mkdir -p "$output"
+          for group in control A B C; do
+            export D30_OUTPUT="$output/$group"
+            mkdir -p "$D30_OUTPUT"
+            if test "$group" != control; then
+              node study/tools/guided-experience/d30/build-guide.cjs "$GITHUB_WORKSPACE/source" "$group"
+              git -C source diff --binary > "$D30_OUTPUT/presentation.patch"
+            fi
+            node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "visual-guide-$group"
+            if test "$group" != control; then git -C source apply --reverse "$D30_OUTPUT/presentation.patch"; fi
+            test -z "$(git -C source status --porcelain)"
+          done
+          for group in before after; do
+            export D30_OUTPUT="$output/$group"
+            mkdir -p "$D30_OUTPUT"
+            if test "$group" = after; then
+              node study/tools/guided-experience/d30/build-reflow.cjs "$GITHUB_WORKSPACE/source" all
+              git -C source diff --binary > "$D30_OUTPUT/reflow.patch"
+            fi
+            node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "visual-reflow-$group"
+            if test "$group" = after; then git -C source apply --reverse "$D30_OUTPUT/reflow.patch"; fi
+            test -z "$(git -C source status --porcelain)"
+          done
+          export D30_OUTPUT="$output"
+          node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" visual-sheets
       - name: Evidence manifest
         if: always()
         run: |

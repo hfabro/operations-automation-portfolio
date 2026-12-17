@@ -114,7 +114,7 @@ async function inventory(){
 }
 
 async function guidedComparison(){
- const variant=task==='combined-guide'?'C':task.slice(6),control=variant==='control';
+ const visual=task.startsWith('visual-guide-'),variant=task==='combined-guide'?'C':visual?task.slice(13):task.slice(6),control=variant==='control';
  for(const [width,height] of [[390,844],[1440,900]])for(const outcome of ['monitor','release']){
   const {page,context}=await pageFor(width,height);
   const row={kind:'guide',variant,width,height,outcome,trace:[]};report.rows.push(row);runtimeErrors(page,row);
@@ -122,7 +122,7 @@ async function guidedComparison(){
    await loaded(page,base+'business-intelligence/aster-hall-service.html');
    await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
    const snap=()=>page.evaluate(()=>({status:document.querySelector('#hall-status').textContent,heading:document.querySelector('#hall-step-heading').textContent,actions:[...document.querySelectorAll('#hall-step-actions [data-action]')].map(e=>e.dataset.action),evidence:document.querySelector('#hall-step-evidence').innerText,progress:[...document.querySelectorAll('#hall-progress li')].map(e=>[e.textContent,e.dataset.state]),report:document.querySelector('#hall-outcome-report').textContent,url:location.href.slice(location.origin.length)}));
-   const cap=async label=>{ /* Intentionally no screenshot API in clean runtime; prior capture runs retain warnings and images. */ };
+   const cap=async label=>{if(visual)await page.screenshot({path:path.join(out,variant+'-'+width+'-'+outcome+'-'+label+'.png')});};
    const coach=page.locator('#hall-decision-coach'),summary=coach.locator('summary');
    assert.equal(await coach.count(),control?0:1);
    row.initial=await snap();row.actionGeometry=await page.locator('[data-action="monitor"]').boundingBox();await cap('opening');
@@ -175,7 +175,36 @@ async function guidedComparison(){
    console.log('D30_REFLOW '+JSON.stringify({group,engine,width:row.width,height:row.height,scale:row.scale,doc:row.docWidth,sections,beyond:row.uncontained?.filter(x=>x.right>row.width+1&&!/showcase-projects/.test(x.selector)).slice(0,8).map(x=>[x.selector,x.text,x.right]),failure:row.failure}));
   }
   if(group==='final'){for(const row of report.rows)assert.ok(row.docWidth<=row.width,'Combined reflow at '+row.width+' / '+row.scale);}
- }else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task.startsWith('visual-reflow-')){
+  const group=task.slice(14);
+  for(const width of [320,720]) {
+   const {page,context}=await pageFor(width,844);
+   const row={kind:'visual-reflow',group,width};report.rows.push(row);runtimeErrors(page,row);
+   try{
+    await loaded(page);await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+    await page.evaluate(()=>document.fonts.ready);
+    for(const [label,selector] of [['index','.home-contents'],['component','.component-heading'],['machine','.home-machine-proof'],['evidence','.home-evidence-grid'],['background','.home-background-grid'],['methods','.home-method-path']]){
+     await page.locator(selector).evaluate(e=>e.scrollIntoView({block:'start'}));
+     await page.screenshot({path:path.join(out,width+'-'+label+'.png')});
+    }
+    row.docWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
+    assert.deepEqual(row.errors,[]);
+   }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+  }
+ }else if(task==='visual-sheets'){
+  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+  function sheet(name,heading,cells,width){
+   for(const cell of cells)assert.ok(fs.existsSync(path.join(out,cell.file)),cell.file);
+   const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>'+esc(heading)+'</title><style>body{font:16px system-ui;margin:24px;background:#eef2f6;color:#152b42}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}figure{margin:0;background:white;padding:12px;border:1px solid #486074}figcaption{font-weight:bold;margin-bottom:8px}img{display:block;width:100%;height:auto;max-width:'+width+'px}</style><h1>'+esc(heading)+'</h1><p>Actual captures at matched viewport; fictional data; not independent visual acceptance.</p><main>'+cells.map(c=>'<figure><figcaption>'+esc(c.label)+'</figcaption><img src="'+esc(c.file)+'" alt="'+esc(c.label)+' actual browser capture"></figure>').join('')+'</main></html>';
+   fs.writeFileSync(path.join(out,name+'.html'),html);report.rows.push({kind:'sheet',name,cells:cells.length});
+  }
+  for(const width of [390,1440])for(const [label,outcome] of [['opening','release'],['preview','release'],['exception','release'],['outcome','release']]){
+   sheet('guide-'+width+'-'+label,'CA-01 '+width+'px · '+label,['control','A','B','C'].map(v=>({label:v,file:v+'/'+v+'-'+width+'-'+outcome+'-'+label+'.png'})),width);
+  }
+  for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
+   sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
+  }
+ }else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
