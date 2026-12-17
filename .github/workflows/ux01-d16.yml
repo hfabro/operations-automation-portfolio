@@ -74,10 +74,10 @@ jobs:
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
-      SOURCE_SHA: dad26ad1269a4c8a6160cc955825a60adc80ba54
+      SOURCE_SHA: 53571bbc0705b7fa2915ff17e4204fc97f9cd564
       BEFORE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
       BEFORE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
-      SOURCE_TREE: 4fc970d2df5073926edcfbc7197993c60a9e3693
+      SOURCE_TREE: 32224435ef39638e969bdb91a83217d17962c43e
       BROWSER_ENGINE: ${{ matrix.engine }}
       WIDTH: ${{ matrix.width }}
       THEME: ${{ matrix.theme }}
@@ -113,7 +113,7 @@ jobs:
       - name: Verify exact scope, ancestry and strict diff
         id: preflight
         run: |
-          set -eu
+          set -eux
           test "${{ github.repository_id }}" = 1443678560
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
