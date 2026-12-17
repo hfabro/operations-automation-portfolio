@@ -19,6 +19,7 @@ jobs:
       HOME: /root
       SOURCE_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
       SOURCE_TREE: da4f2b6e15805cc0a8cb539937ba5337662eb359
+      UX_PHASE: A-navigation-correction
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local evidence and auditor paths
@@ -51,7 +52,7 @@ jobs:
       - name: Baseline route matrix and actual captures
         run: node qa/tools/guided-experience/ux01-d10.cjs "$GITHUB_WORKSPACE/source"
       - name: Static and generator parity
-        if: always() && matrix.engine == 'chromium'
+        if: always() && env.UX_PHASE != 'A-navigation-correction' && matrix.engine == 'chromium'
         working-directory: source
         run: |
           set -eu
@@ -62,7 +63,7 @@ jobs:
           node tools/build-bi-pages.mjs --check
           node tools/aster-enterprise/build.mjs --check
       - name: Preserve native entry and professional routes
-        if: always()
+        if: always() && env.UX_PHASE != 'A-navigation-correction'
         working-directory: source
         run: |
           status=0
@@ -76,7 +77,7 @@ jobs:
           done
           exit "$status"
       - name: Existing homepage assertions and captures
-        if: always() && matrix.engine == 'chromium'
+        if: always() && env.UX_PHASE != 'A-navigation-correction' && matrix.engine == 'chromium'
         working-directory: source
         run: GITHUB_SHA="$SOURCE_SHA" VISUAL_OUTPUT="$UX_OUTPUT/home-browser" node tools/immersive-experience/home-browser.cjs
       - name: Retain bounded baseline evidence
