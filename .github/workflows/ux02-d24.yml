@@ -1,4 +1,4 @@
-name: D25 focused machine reflow and contextual decision parity
+name: D25 paired candidate and matched comparison sheets
 on:
   push:
     branches: [qa/ux02-d24]
@@ -15,20 +15,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: compare, variant: reflow2, engine: chromium}
-          - {task: compare, variant: reflow2, engine: firefox}
-          - {task: compare, variant: reflow2, engine: webkit}
-          - {task: compare, variant: C2-reflow2, engine: chromium}
-          - {task: csp-guide, variant: G2-context, engine: chromium}
-          - {task: csp-guide, variant: G2-context, engine: firefox}
-          - {task: csp-guide, variant: G2-context, engine: webkit}
-          - {task: mounted, variant: G2-context, engine: chromium}
+          - {task: compare, variant: paired-reflow2, engine: chromium}
+          - {task: csp-guide, variant: paired-reflow2, engine: chromium}
+          - {task: csp-guide, variant: paired-reflow2, engine: firefox}
+          - {task: csp-guide, variant: paired-reflow2, engine: webkit}
+          - {task: mounted, variant: paired-reflow2, engine: chromium}
+          - {task: sheets, variant: control, engine: chromium}
     env:
       HOME: /root
       SOURCE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
       SOURCE_TREE: 6fb8dbf29d4aa736c16a759073ed4ac6f304299e
-      STUDY_SHA: 62d056432159da59f93c4a22666fe71452597b61
-      STUDY_TREE: 4973a692d5a3298a44374aa5a040f1bf44887791
+      STUDY_SHA: bbddf7884804dde22cafc68a035ef1efe1059072
+      STUDY_TREE: 4cd3d61e527153f467b941096b37b8565341aaef
       VARIANT: ${{ matrix.variant }}
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
@@ -98,10 +96,10 @@ jobs:
           fi
           git -C source diff --name-only HEAD | tee "$UX_OUTPUT/changed-paths.txt"
       - name: Matched measurements and captures
-        if: matrix.task != 'mounted'
+        if: matrix.task != 'mounted' && matrix.task != 'sheets'
         run: node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
       - name: Unchanged homepage and positioning gates
-        if: always() && steps.build.outcome == 'success' && matrix.task == 'compare' && matrix.engine == 'chromium' && matrix.variant == 'reflow2'
+        if: always() && steps.build.outcome == 'success' && matrix.task == 'compare' && matrix.engine == 'chromium' && matrix.variant == 'paired-reflow2'
         working-directory: source
         run: |
           set -u
@@ -135,6 +133,74 @@ jobs:
           tail -8 "$UX_OUTPUT/canonical.txt"
           tail -8 "$UX_OUTPUT/lifecycle.txt"
           tail -12 "$UX_OUTPUT/consequence.txt"
+      - name: Affected static and navigation gates
+        if: matrix.task == 'compare'
+        working-directory: source
+        run: |
+          set -eu
+          node tools/build-bi-pages.mjs --check
+          node tools/guided-experience/cf02-generate-views.mjs --check
+          node tools/design-system/brand.mjs --check
+          node --test tools/guided-experience/discovery-provenance.test.mjs tools/guided-experience/cf02-routes.test.mjs
+          node tools/test-bi-page-build.mjs
+          node tools/ux-acceptance/verify.cjs > "$UX_OUTPUT/navigation.txt" 2>&1 || { tail -60 "$UX_OUTPUT/navigation.txt"; exit 1; }
+          tail -12 "$UX_OUTPUT/navigation.txt"
+      - name: Reconstruct matched offline comparison
+        if: matrix.task == 'sheets'
+        run: |
+          set -eu
+          OUT="$UX_OUTPUT"
+          for v in control C C2 C3 C2-reflow2 paired-reflow2; do
+            git -C source restore --source="$SOURCE_SHA" --staged --worktree .
+            test -z "$(git -C source status --porcelain)"
+            if [ "$v" = C ]; then
+              node study/tools/guided-experience/ux02-study/build.cjs "$GITHUB_WORKSPACE/source" C
+            elif [ "$v" != control ]; then
+              node study/tools/guided-experience/ux02-study/d25-build.cjs "$GITHUB_WORKSPACE/source" "$v"
+            fi
+            mkdir -p "$OUT/$v"
+            git -C source diff --binary HEAD > "$RUNNER_TEMP/sheet.patch"
+            if [ -s "$RUNNER_TEMP/sheet.patch" ]; then
+              export GIT_INDEX_FILE="$RUNNER_TEMP/sheet-index"
+              git -C source read-tree "$SOURCE_SHA"
+              git -C source apply --cached "$RUNNER_TEMP/sheet.patch"
+              git -C source write-tree > "$OUT/$v/tree.txt"
+              git -C source apply --cached --reverse "$RUNNER_TEMP/sheet.patch"
+              test "$(git -C source write-tree)" = "$SOURCE_TREE"
+              unset GIT_INDEX_FILE
+            else
+              printf '%s\n' "$SOURCE_TREE" > "$OUT/$v/tree.txt"
+            fi
+            VARIANT="$v" UX_OUTPUT="$OUT/$v" node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" sheet-home
+            if [ "$v" = control ] || [ "$v" = paired-reflow2 ]; then
+              VARIANT="$v" UX_OUTPUT="$OUT/$v" node qa/tools/guided-experience/ux02-d24.cjs "$GITHUB_WORKSPACE/source" sheet-guide
+            fi
+          done
+          git -C source restore --source="$SOURCE_SHA" --staged --worktree .
+          test -z "$(git -C source status --porcelain)"
+          node <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
+          const pw=require(process.env.PLAYWRIGHT_MODULE),out=process.env.UX_OUTPUT;
+          const variants=['control','C','C2','C3','C2-reflow2','paired-reflow2'];
+          const labels={control:'PR125 control',C:'D24 C (rejected)',C2:'D25 C2 (gate conflict)',C3:'D25 C3 (gate conflict)','C2-reflow2':'C2 + reflow (gate conflict)','paired-reflow2':'Reflow + contextual guide'};
+          (async()=>{const browser=await pw.chromium.launch();try{
+            for(const [width,height] of [[390,844],[1440,900]])for(const theme of ['light','dark']){
+              for(const route of ['home','hall']){
+                const modes=route==='home'?variants:['control','paired-reflow2'];
+                const base=route+'-'+width+'-'+height+'-'+theme+'-js-none-normal-default';
+                const images=route==='home'?[[base+'.png','Initial'],[base+'-scrolled.png','Scrolled']]:[[base+'.png','Closed'],[base+'-scrolled.png','Scrolled'],['hall-'+width+'-'+height+'-'+theme+'-open.png','Disclosure open']];
+                const cards=modes.map(v=>'<section><h2>'+labels[v]+'</h2>'+images.map(([f,l])=>{assert.ok(fs.existsSync(path.join(out,v,f)),v+'/'+f);return '<figure><figcaption>'+l+'</figcaption><img src="'+v+'/'+f+'" alt="'+l+'"></figure>'}).join('')+'</section>').join('');
+                const name=route+'-'+width+'-'+theme+'-comparison';
+                fs.writeFileSync(path.join(out,name+'.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><title>'+name+'</title><style>body{font:16px system-ui;margin:16px;background:#f4f5f7;color:#17243b}main{display:grid;grid-template-columns:repeat('+modes.length+',minmax(0,1fr));gap:12px}section{min-width:0}h2{font-size:17px;margin:0 0 12px}figure{margin:0 0 12px}img{width:100%;height:auto;display:block;border:1px solid #777;box-sizing:border-box}figcaption{font-weight:700;margin-bottom:5px}</style><h1>'+route+' · '+width+' × '+height+' · '+theme+'</h1><p>Matched cold Chromium captures; study evidence, not release acceptance.</p><main>'+cards+'</main></html>');
+                const page=await browser.newPage({viewport:{width:route==='home'?2500:1600,height:900},deviceScaleFactor:1});
+                await page.goto(pathToFileURL(path.join(out,name+'.html')).href);await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
+                assert.equal(await page.locator('img').count(),modes.length*images.length);
+                await page.screenshot({path:path.join(out,name+'.png'),fullPage:true,timeout:20000});await page.close();
+              }
+            }
+            console.log('D25_COMPARISON_SHEETS 8 raster sheets plus offline HTML and source images');
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
       - name: Preserve compact evidence hashes
         if: always()
         run: |
