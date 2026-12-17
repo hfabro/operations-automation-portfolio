@@ -143,7 +143,13 @@ const resetContract=route=>route==='purchasing'?{key,focus:'#journey-reset',stat
 function focus(target,reset=false){
  const el=reset?root.querySelector(resetContract(target.route).focus):target.fragment?doc.getElementById(target.fragment):root.querySelector('h1');
  if(!el||!root.contains(el)&&el!==root)return;
- if(!el.matches('a,button,input,select,textarea,[tabindex]'))el.tabIndex=-1;
+ // Same-route navigation must preserve the native summary in the sequential focus order.
+  if(!reset&&managementGuide(target)){
+   const summary=el.querySelector('summary');
+   if(summary){summary.focus({preventScroll:true});el.scrollIntoView({block:'start'});}
+   return;
+  }
+  if(!el.matches('a,button,input,select,textarea,[tabindex]'))el.tabIndex=-1;
  el.focus({preventScroll:true});if(target.fragment)el.scrollIntoView({block:'start'});else if(!reset)win.scrollTo(0,0);
 }
 function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion,landing=null){
