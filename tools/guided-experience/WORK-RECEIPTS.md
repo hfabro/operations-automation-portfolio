@@ -1060,3 +1060,8 @@ D14 [50055582030](https://github.com/hfabro/operations-automation-portfolio/acti
 4. Shared menu comparison only: preserve existing shell; director may admit descriptive labels in separate scope if human navigation results support it.
 
 **Disposition:** all admitted worker work and ordinary corrections exhausted. Combined UX-01 REVIEW READY for independent Codex review, not production ready. No further routine worker assignment in D15; stop at combined milestone. No PR, merge, release suite, deployment, automatic publication or irreversible action. Owner approval remains separate.
+
+
+### D16 · ACTIVE — continuous UX-01 stabilization
+
+Claimed by designated worker under control a6e8e55592f6c7ea208b69ec0f3593b0dce667de, starting 4a031afe295cc80b16ef2dac1fc12feaf34b9f64; D15 accepted for development, no release. Verified repository ID1443678560, protected main7998e06, plan763fd564 and rollback9285171. Track1 pre-script static BI scoped canonical palette differential first; track2 home reverse-focus CSS/conditional minimal showcase-gallery enhancement; track3 integrated proof. Independent tracks, one writer, no intermediate handoff or production operation. QA isolated from PR124; preserve previous negative evidence, no library changes. Next: inspect D14 QA and canonical source and submit exact reproducible differential plus focused visibility evidence.
