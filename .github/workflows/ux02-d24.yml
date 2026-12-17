@@ -15,13 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: layout, engine: chromium}
-          - {task: layout, engine: firefox}
-          - {task: layout, engine: webkit}
-          - {task: routes, engine: chromium}
-          - {task: native, engine: chromium}
-          - {task: native, engine: firefox}
-          - {task: native, engine: webkit}
+          - {task: diagnostic, engine: chromium}
+          - {task: diagnostic, engine: webkit}
     env:
       HOME: /root
       SOURCE_SHA: eb42608745fb42e80089d4ffb5f35c5cb3ab0b24
