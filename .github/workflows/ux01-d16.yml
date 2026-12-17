@@ -1,0 +1,120 @@
+name: UX-01 D16 canonical pre-script palette differential
+on:
+  push:
+    branches: [qa/ux01-d16]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: fresh-read}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: fresh-read}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: fresh-read}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: fresh-read}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: fresh-read}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: fresh-read}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: fresh-read}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: fresh-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: fresh-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: reused-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: theme-late}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: theme-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: css-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: negatives}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: fresh-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: reused-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: theme-late}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: theme-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: css-read}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: negatives}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: fresh-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: reused-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: theme-late}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: theme-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: css-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: negatives}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: fresh-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: reused-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: theme-late}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: theme-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: css-read}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: negatives}
+    env:
+      HOME: /root
+      CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      SOURCE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
+      BEFORE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
+      BEFORE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
+      SOURCE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      WIDTH: ${{ matrix.width }}
+      THEME: ${{ matrix.theme }}
+      HEIGHT: ${{ matrix.height }}
+      PALETTE_GROUP: ${{ matrix.group }}
+    steps:
+      - name: Set runner-local paths
+        run: |
+          set -eu
+          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\nAXE_CORE_PATH=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux01-d16" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BEFORE_SHA }}
+          path: before
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact scope, ancestry and strict diff
+        id: preflight
+        run: |
+          set -eu
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git -C before rev-parse HEAD)" = "$BEFORE_SHA"
+          test "$(git -C before rev-parse HEAD^{tree})" = "$BEFORE_TREE"
+          test -z "$(git -C before status --porcelain)"
+          test -z "$(git -C source status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C source merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C qa diff --check "$CONTROL_SHA" HEAD
+          git -C source diff --check "$CONTROL_SHA" HEAD
+          test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d16.yml tools/guided-experience/ux01-d16.cjs)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css demos/index.html index.html scripts/factory-bootstrap.js tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs)"
+          test -z "$(git -C source diff --name-only "$BEFORE_SHA" HEAD)"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --check qa/tools/guided-experience/ux01-d16.cjs
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Canonical theme differential, diagnostic controls retained
+        run: node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" palette
+      - name: Ensure evidence directory
+        if: always()
+        run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ux01-d16-palette-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.theme }}-${{ matrix.group }}
+          path: ${{ runner.temp }}/ux01-d16/
+          retention-days: 7
+          if-no-files-found: error
