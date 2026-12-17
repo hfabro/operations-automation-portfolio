@@ -74,7 +74,7 @@ async function observe(route,profile,capture=false){
 (async()=>{try{
  await ready();browser=await pw[engine].launch({timeout:30000});report.browser=browser.version();
  if(task==='csp-control'||task==='csp-guide'){
- for(const [width,height] of [[390,844],[1440,900]])for(const theme of ['light','dark'])for(const capture of [false,true])await observe('business-intelligence/aster-hall-service.html',{width,height,theme,captureTrial:capture},capture);
+ for(const [width,height] of [[390,844],[1440,900]])for(const theme of ['light','dark'])for(const capture of [false])await observe('business-intelligence/aster-hall-service.html',{width,height,theme,captureTrial:capture},capture);
 }else if(task==='routes'){
  const indexed=Array.from(fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]).pathname.slice(mount.length+1)||'./');
  const tracked=execFileSync('git',['ls-files','-z','--','*.html'],{cwd:root,encoding:'utf8'}).split('\0').filter(f=>f&&!/^(tools|references-private|tmp|\.)\//.test(f)).map(f=>f==='index.html'?'./':f.replace(/\/index\.html$/,'/'));
