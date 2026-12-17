@@ -1,4 +1,4 @@
-name: UX-01 D17 exact mixed WebKit reproduction
+name: UX-01 D17 isolated palette and native focus diagnostic
 on:
   push:
     branches: [qa/ux01-d17]
@@ -15,8 +15,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
-          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 2}
+          - {task: d17-palette, engine: webkit, width: 390, height: 844, theme: dark, group: diagnostic, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: chromium, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: firefox, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: light, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: d17-focus, engine: webkit, width: 768, height: 650, theme: dark, group: focus, mode: forced, motion: reduce, extra: 'no', repeat: 1}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -80,7 +91,7 @@ jobs:
           node --check qa/tools/guided-experience/ux01-d17.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
       - name: Actual served source palette and native focus
-        if: matrix.task == 'palette' || matrix.task == 'boundary'
+        if: matrix.task == 'd17-palette' || matrix.task == 'd17-focus'
         run: |
           set -eu
           D16_VARIANT=actual node qa/tools/guided-experience/ux01-d17.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
@@ -125,7 +136,7 @@ jobs:
           node tools/design-system/brand.mjs --check || status=1
           exit "$status"
       - name: Inventory exact asset and module references on both trees
-        if: always() && matrix.repeat == 1
+        if: always() && matrix.task == 'd17-palette'
         run: |
           set -eu
           for ref in "$CONTROL_SHA" "$SOURCE_SHA"; do

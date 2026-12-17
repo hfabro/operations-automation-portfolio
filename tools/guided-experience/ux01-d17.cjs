@@ -173,12 +173,70 @@ async function libraryProbe(browser){
  assert.ok(result.every(v=>v.pass),JSON.stringify(result));
 }
 
-async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
+
+async function d17palette(browser){
+ for(const spec of [{name:'erp-controls.html',js:false},{name:'policy-review.html',js:true}]){
+  for(const routing of ['direct','pass-through',...(spec.js?['delay-css']:[])]){
+   for(const instrument of [false,true]){
+    const ctx=await browser.newContext({viewport:{width:390,height:844},colorScheme:'dark',javaScriptEnabled:spec.js,reducedMotion:'reduce',deviceScaleFactor:1,acceptDownloads:false});
+    const item={...spec,routing,instrument};try{
+     if(routing!=='direct')await ctx.route('**/*',async route=>{if(routing==='delay-css'&&new URL(route.request().url()).pathname.endsWith('/bi-shell.css'))await delay(250);await route.continue();});
+     const p=await ctx.newPage(),events={errors:[],failed:[],responses:[],console:[]};
+     p.on('pageerror',e=>events.errors.push(e.message));p.on('requestfailed',q=>events.failed.push(q.failure()?.errorText));p.on('response',q=>{if(['stylesheet','document','script'].includes(q.request().resourceType()))events.responses.push({url:q.url(),status:q.status()});});p.on('console',q=>{if(q.type()==='error')events.console.push(q.text().slice(0,300));});
+     if(instrument)await watch(p,spec.js);
+     await p.goto(prefix+spec.name,{waitUntil:'load',timeout:10000});
+     if(spec.js)await deadline(p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}),5000,'fonts/frames');
+     item.first=await p.evaluate(sample);item.notice=await p.locator('.bi-noscript').isVisible();item.links=await p.locator('a[href]').count();
+     await delay(200);item.late=await p.evaluate(sample);
+     const label=spec.name+'-'+routing+'-'+instrument;
+     item.captureBefore=sha(await p.screenshot({path:path.join(out,label+'-first.png'),timeout:5000,animations:'allow'}));item.postCapture=await p.evaluate(sample);
+     await delay(200);item.final=await p.evaluate(sample);item.captureAfter=sha(await p.screenshot({path:path.join(out,label+'-late.png'),timeout:5000,animations:'allow'}));
+     item.events=events;const ok=s=>s.html.bg==='rgb(16, 30, 44)'&&s.body?.bg==='rgb(16, 30, 44)'&&s.body?.ink==='rgb(247, 250, 252)'&&s.links.every(l=>l.sheet);
+     item.checks=[item.first,item.late,item.postCapture,item.final].map(ok);
+    }catch(e){item.failure=String(e);}finally{record('D17_PALETTE',item);await deadline(ctx.close(),5000,'close diagnostic');}
+   }
+  }
+ }
+}
+const d17point=()=>{const e=document.activeElement,r=e.getBoundingClientRect(),c=getComputedStyle(e);let top=0;for(const x of document.querySelectorAll('[data-header],.home-contents')){const b=x.getBoundingClientRect(),s=getComputedStyle(x);if(['sticky','fixed'].includes(s.position)&&b.bottom>0&&b.top<=top+1)top=Math.max(top,b.bottom);}
+ const ring=c.outlineStyle==='none'?0:Math.max(0,parseFloat(c.outlineWidth)||0)+Math.max(0,parseFloat(c.outlineOffset)||0);let hit=0;for(let y=Math.max(0,Math.ceil(r.top));y<Math.min(innerHeight,r.bottom);y+=2){const a=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),y);if(a===e||e.contains(a))hit+=2;}
+ return {tag:e.tagName,href:e.getAttribute('href'),id:e.id,cls:String(e.className),text:(e.textContent||'').trim().slice(0,70),method:e.matches('.home-method-links a'),contact:e.matches('a[data-contact-link=linkedin]'),visible:e.matches(':focus-visible'),rect:r.toJSON(),top,ring,outline:c.outlineStyle,outlineWidth:c.outlineWidth,outlineOffset:c.outlineOffset,clearance:r.top-top-ring,bottomClearance:innerHeight-r.bottom-ring,hit,scrollY,documentFocus:document.hasFocus()};};
+async function d17focus(browser){
+ const [w,t,m]=group.split('-'),n=Number(w),h=Number(process.env.HEIGHT);
+ for(const js of [true,false]){
+  for(const capture of [false,true]){
+   const ctx=await browser.newContext({viewport:{width:n,height:h},colorScheme:t,forcedColors:m==='forced'?'active':'none',reducedMotion:'reduce',javaScriptEnabled:js,hasTouch:true,acceptDownloads:false});
+   const item={profile:group,height:h,js,capture,steps:[],navigation:[],flags:[]};try{
+    const p=await ctx.newPage();const point=()=>p.evaluate(d17point);
+    await p.goto(base+'#contact',{waitUntil:'load',timeout:10000});item.initial=await point();
+    const step=async(key)=>{await p.keyboard.press(key);const first=await point();if(js)await deadline(p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),4000,'focus frames');else await delay(40);const frames=await point();await delay(100);const settled=await point();const x={key,first,frames,settled};item.steps.push(x);if(settled.tag!=='BODY'&&settled.tag!=='HTML'&&(settled.hit<Math.min(24,settled.rect.height)||settled.visible&&settled.ring>0&&(settled.clearance<-.25||settled.bottomClearance<-.25)))item.flags.push({key,settled});return settled;};
+    let f=item.initial;
+    // Native Tab from initial fragment; do not call focus or scroll to a target.
+    for(let j=0;j<24&&!f.contact;j++)f=await step('Tab');
+    item.reachedContact=f.contact;
+    if(!f.contact){item.nativeTraversalLimited=true;throw Error('Native contact not reached within bound');}
+    for(let j=0;j<8;j++){f=await step('Shift+Tab');if(f.href==='work/')break;}
+    item.reverseMethods=item.steps.filter(x=>x.key==='Shift+Tab'&&x.settled.method).map(x=>x.settled.href);
+    if(!capture){
+     for(let j=0;j<8;j++){f=await step('Tab');if(f.href==='smart-factory/'&&f.method)break;}
+     if(f.method&&f.href==='smart-factory/'){
+      await Promise.all([p.waitForURL('**/smart-factory/',{waitUntil:'commit',timeout:8000}),p.keyboard.press('Enter')]);item.navigation.push(p.url());await p.goBack({waitUntil:'load',timeout:8000});item.back=p.url();
+     }
+     if(js&&f.method){await p.keyboard.press('Tab');await p.keyboard.press('Shift+Tab');item.interruptionBefore=await point();await p.mouse.wheel(0,80);await delay(100);item.interruptionAfter=await point();}
+    }else{
+     item.captureBefore=await point();item.captureHash=sha(await p.screenshot({path:path.join(out,group+'-'+h+'-'+js+'-capture.png'),timeout:5000,animations:'allow'}));item.captureAfter=await point();
+    }
+   }catch(e){item.failure=String(e);}finally{record('D17_FOCUS',item);await deadline(ctx.close(),5000,'focus close');}
+  }
+ }
+}
+
+async function child(){const pw=require(process.env.PLAYWRIGHT_MODULE);const browser=await pw[engine].launch({timeout:12000});try{if(task==='d17-palette')await d17palette(browser);else if(task==='d17-focus')await d17focus(browser);else if(task==='palette')await palette(browser);else if(task==='boundary')await boundary(browser);else if(task==='noscript-focus')await noscriptFocus(browser);else if(task==='library-probe')await libraryProbe(browser);else await tablet(browser);}finally{await deadline(browser.close(),5000,'close browser');}}
 async function main(){
  const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:'4696',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
  const fail=[];try{await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));}),8000,'server');
- const groups=task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
- for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
+ const groups=task==='d17-palette'?['diagnostic']:task==='d17-focus'?[width+'-'+theme+'-'+process.env.FOCUS_MODE]:task==='noscript-focus'||task==='library-probe'?[width+'-'+theme]:task==='boundary'?(process.env.FOCUS_EXTRA==='yes'?(process.env.FOCUS_WIDTHS||'390,768,1440').split(',').map(Number):[700,701,720,768,820,821]).flatMap(w=>['light','dark'].map(t=>[w,t,process.env.FOCUS_MODE||'normal'].join('-'))):task==='palette'?(process.env.PALETTE_GROUP||'theme-read').split(','):[720,767,768,769,820].flatMap(w=>['light','dark'].flatMap(t=>['normal','forced'].map(m=>[w,t,m].join('-'))));
+ for(const g of groups){const child=spawn(process.execPath,[__filename,root,task,g],{stdio:'inherit',detached:true});let timer;const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);resolve(v);};timer=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch{}finish('hard-timeout');},task==='palette'||task==='d17-focus'||task==='d17-palette'?165000:85000);child.on('exit',(code,signal)=>finish(code===0?'ok':String(code)+'/'+signal));child.on('error',e=>finish(String(e)));});record('GROUP',{group:g,result});if(result!=='ok')fail.push({group:g,result});}
  record('SUMMARY',{failures:fail});if(fail.length)process.exitCode=1;
  }finally{server.kill();}
 }
