@@ -1,4 +1,4 @@
-name: UX-01 D18 focused cache guide-intent diagnostic
+name: UX-01 D18 closed-guide traversal and Firefox cache byte diagnostic
 on:
   push:
     branches: [qa/ux01-d18]
@@ -59,6 +59,12 @@ jobs:
           path: before
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f8288f8924c0fa6119294df768f7527c4df301b6
+          path: d17-before
+          fetch-depth: 0
+          persist-credentials: false
       - name: Verify exact scope, ancestry and strict diff
         id: preflight
         run: |
@@ -69,6 +75,8 @@ jobs:
           test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
           test "$(git -C before rev-parse HEAD)" = "$BEFORE_SHA"
           test "$(git -C before rev-parse HEAD^{tree})" = "$BEFORE_TREE"
+          test "$(git -C d17-before rev-parse HEAD^{tree})" = 7aae93a77824061166b84d0f5d7d57d502158b4f
+          test -z "$(git -C d17-before status --porcelain)"
           test -z "$(git -C before status --porcelain)"
           test -z "$(git -C source status --porcelain)"
           test -z "$(git -C qa status --porcelain)"

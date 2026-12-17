@@ -258,18 +258,29 @@ async function d17cache(browser){
   assert.equal(expected[boot].candidate,'2b9a4ad591d723b0014a039f65be1e83009955ea3f1b079d3458ac0b874cb313');
   const bare='business-intelligence/management-overview.html#management-review-guide',guided='business-intelligence/management-overview.html?review=1#management-review-guide';
   const routes=['',bare,guided,'enterprise/executive/'];
+  const known={baseline:fs.readFileSync(path.join(before,boot)),candidate:fs.readFileSync(path.join(root,boot))};
+  async function inspectBody(response,url){
+   try{
+    const b=await response.body(),again=await response.body(),text=await response.text(),digest=sha(b),expectedBytes=known[url.search?'candidate':'baseline'];let first=-1;
+    for(let i=0;i<Math.min(expectedBytes.length,b.length);i++)if(expectedBytes[i]!==b[i]){first=i;break;}if(first===-1&&expectedBytes.length!==b.length)first=Math.min(expectedBytes.length,b.length);
+    const result={sha:digest,secondSha:sha(again),textSha:sha(Buffer.from(text)),size:b.length,expectedSize:expectedBytes.length,firstDifference:first,headers:await response.allHeaders(),utf8RoundTrip:sha(Buffer.from(b.toString('utf8'))),latin1RoundTrip:sha(Buffer.from(b.toString('latin1'))),expectedUtf8AsLatin1:sha(Buffer.from(expectedBytes.toString('utf8'),'latin1')),expectedLatin1AsUtf8:sha(Buffer.from(expectedBytes.toString('latin1'),'utf8')),expectedReplacementRoundTrip:sha(Buffer.from(expectedBytes.toString('utf8')))};
+    if(first>=0){result.observedHex=b.subarray(Math.max(0,first-12),first+32).toString('hex');result.expectedHex=expectedBytes.subarray(Math.max(0,first-12),first+32).toString('hex');result.observedEnd=b.subarray(-24).toString('hex');result.expectedEnd=expectedBytes.subarray(-24).toString('hex');}
+    return result;
+   }catch(e){return {sha:null,error:String(e)};}
+  }
+
   const ctx=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});
   async function visit(context,label,route,reload=false){
    const page=await context.newPage(),responses=[],pageErrors=[],transfers=[];let start=requests.length;const item={label,route,phase};const check=(v,msg)=>{if(!v)errors.push({label,route,msg});};
    page.on('pageerror',e=>pageErrors.push(e.message));page.on('download',()=>transfers.push('download'));page.on('filechooser',()=>transfers.push('filechooser'));
-   page.on('response',r=>{const url=new URL(r.url());if(files.some(f=>url.pathname.endsWith('/'+f)))responses.push({url:url.pathname+url.search,status:r.status(),promise:r.body().then(sha).catch(()=>null)});});
+   page.on('response',r=>{const url=new URL(r.url());if(files.some(f=>url.pathname.endsWith('/'+f)))responses.push({url:url.pathname+url.search,status:r.status(),promise:url.pathname.endsWith('/'+boot)?inspectBody(r,url):r.body().then(b=>({sha:sha(b)})).catch(e=>({sha:null,error:String(e)}))});});
    try{
     await page.goto(project+route,{waitUntil:'load',timeout:15000});
     const ready=()=>page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:15000});
     if(route)await ready();
     if(reload){responses.length=0;pageErrors.length=0;start=requests.length;await page.reload({waitUntil:'load',timeout:15000});if(route)await ready();}
     const dom=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,160),summary:document.activeElement===document.querySelector('#management-review-guide > summary'),guideOpen:document.querySelector('#management-review-guide')?.open,href:location.href,resources:performance.getEntriesByType('resource').filter(e=>/home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|factory-bootstrap\.js/.test(e.name)).map(e=>({name:e.name,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize})),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.getAttribute('href')),notice:document.querySelector('.factory-session-notice [role=status]')?.textContent,notices:document.querySelectorAll('.factory-session-notice').length,history:history.state,icon:document.querySelector('link[rel=icon]')?.href}));
-    Object.assign(item,{dom,responses:await Promise.all(responses.map(async x=>({url:x.url,status:x.status,sha:await x.promise}))),requests:requests.slice(start).filter(x=>files.some(f=>x.url.includes('/'+f))),errors:pageErrors,transfers});
+    Object.assign(item,{dom,responses:await Promise.all(responses.map(async x=>({url:x.url,status:x.status,...await x.promise}))),requests:requests.slice(start).filter(x=>files.some(f=>x.url.includes('/'+f))),errors:pageErrors,transfers});
     check(pageErrors.length===0,'page errors');check(transfers.length===0,'unexpected transfers');
     if(route){
      const bootURL=project+(phase==='candidate'?version:boot);
@@ -289,7 +300,15 @@ async function d17cache(browser){
       await page.keyboard.press('Tab');item.afterTab=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,180),first:document.activeElement===document.querySelector('#management-review-guide .management-review-stops a'),open:document.querySelector('#management-review-guide')?.open}));item.firstStop=item.afterTab.first;
       check(item.firstStop===shouldOpen,'native Tab matches open versus closed guide');
       // Closed fragment entry still supports explicit keyboard opening and first-stop traversal.
-      if(!shouldOpen){await page.keyboard.press('Shift+Tab');item.returnSummary=await page.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide > summary'));check(item.returnSummary,'reverse native Tab returns to summary');if(item.returnSummary){await page.keyboard.press('Enter');item.explicitOpen=await page.evaluate(()=>document.querySelector('#management-review-guide')?.open);check(item.explicitOpen,'native Enter opens closed guide');await page.keyboard.press('Tab');item.explicitFirst=await page.evaluate(()=>document.activeElement===document.querySelector('#management-review-guide .management-review-stops a'));check(item.explicitFirst,'native first stop after explicit open');item.firstStop=item.explicitFirst;}}
+      if(!shouldOpen){
+       await page.keyboard.press('Shift+Tab');item.reverseActive=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,220),summary:document.activeElement===document.querySelector('#management-review-guide > summary'),open:document.querySelector('#management-review-guide')?.open}));
+       item.returnSummary=item.reverseActive.summary;check(item.returnSummary,'reverse native Tab returns to summary');
+       // Independent trial: enter the closed guide again, no forced focus or scripted state change.
+       await page.reload({waitUntil:'load',timeout:15000});await ready();
+       item.explicitStart=await page.evaluate(()=>({summary:document.activeElement===document.querySelector('#management-review-guide > summary'),open:document.querySelector('#management-review-guide')?.open,active:document.activeElement?.outerHTML.slice(0,220)}));
+       check(item.explicitStart.summary&&!item.explicitStart.open,'closed guide independent native initial focus');
+       if(item.explicitStart.summary&&!item.explicitStart.open){await page.keyboard.press('Enter');item.explicitOpen=await page.evaluate(()=>document.querySelector('#management-review-guide')?.open);check(item.explicitOpen,'native Enter opens closed guide');await page.keyboard.press('Tab');item.explicitAfterTab=await page.evaluate(()=>({active:document.activeElement?.outerHTML.slice(0,220),first:document.activeElement===document.querySelector('#management-review-guide .management-review-stops a')}));item.explicitFirst=item.explicitAfterTab.first;check(item.explicitFirst,'native first stop after explicit open');item.firstStop=item.explicitFirst;}
+      }
       if(item.firstStop){await page.keyboard.press('Enter');await page.waitForURL('**/#finance-heading',{timeout:10000}).catch(()=>{});item.stopURL=page.url();check(new URL(page.url()).hash==='#finance-heading','first stop history');await page.goBack({waitUntil:'load',timeout:10000});await ready();item.back=await page.evaluate(()=>({href:location.href,summary:document.activeElement===document.querySelector('#management-review-guide > summary'),length:history.length}));check(item.back.href===project+bare&&item.back.summary&&item.back.length===historyBefore+1,'native Back summary/history');}
      }
     }else{
@@ -307,8 +326,29 @@ async function d17cache(browser){
   for(const route of routes)await visit(ctx,'candidate-after-revalidation',route);
   const cold=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});for(const route of routes)await visit(cold,'candidate-cold',route);await cold.close();
   phase='baseline';for(const route of routes)await visit(ctx,'baseline-recovery',route);await ctx.close();
-  record('D18_CACHE_EXPECTED',{expected,version,cachePolicy:'simulated local asset max-age=600; ETag; HTML no-store; no live traffic',failures:errors});assert.deepEqual(errors,[]);
+  await d18closedComparison(browser);record('D18_CACHE_EXPECTED',{expected,version,cachePolicy:'simulated local asset max-age=600; ETag; HTML no-store; no live traffic',failures:errors});assert.deepEqual(errors,[]);
  }finally{if(proxy)await new Promise(r=>proxy.close(r));oldServer.kill();}
+}
+
+async function d18closedComparison(browser){
+ const d17=path.join(process.env.GITHUB_WORKSPACE,'d17-before'),server=spawn(process.execPath,[path.join(d17,'tools/serve.mjs')],{cwd:d17,env:{...process.env,PORT:'4699',BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','pipe']});
+ try{
+  await deadline(new Promise((yes,no)=>{server.stdout.once('data',yes);server.once('error',no);server.once('exit',c=>no(Error('D17 comparison server '+c)));}),8000,'D17 comparison');
+  for(const [label,origin] of [['D17','http://127.0.0.1:4699/operations-automation-portfolio/'],['D18',base]]){
+   for(const intent of ['closed','guided']){
+    for(const action of ['reverse','open']){
+     const ctx=await browser.newContext({viewport:{width:768,height:650},colorScheme:'light',acceptDownloads:false});const p=await ctx.newPage(),row={label,intent,action,trace:[]};
+     const snap=()=>p.evaluate(()=>{const a=document.activeElement,guide=document.querySelector('#management-review-guide'),summary=guide?.querySelector('summary');return {active:a?.outerHTML.slice(0,220),open:guide?.open,summary:a===summary,first:a===guide?.querySelector('.management-review-stops a'),detailsTab:guide?.getAttribute('tabindex'),summaryTab:summary?.tabIndex,history:history.state,href:location.href};});
+     try{
+      await p.goto(origin+'business-intelligence/management-overview.html'+(intent==='guided'?'?review=1':'')+'#management-review-guide',{waitUntil:'load',timeout:12000});
+      await p.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'),null,{timeout:12000});
+      row.trace.push({key:'initial',...await snap()});
+      for(const key of action==='reverse'?['Tab','Shift+Tab','Shift+Tab','Tab']:intent==='closed'?['Enter','Tab','Shift+Tab']:['Tab','Shift+Tab']){await p.keyboard.press(key);await delay(100);row.trace.push({key,...await snap()});}
+     }catch(e){row.failure=String(e);}finally{record('D18_CLOSED_COMPARISON',row);await ctx.close();}
+    }
+   }
+  }
+ }finally{server.kill();}
 }
 
 async function d18compat(browser){
