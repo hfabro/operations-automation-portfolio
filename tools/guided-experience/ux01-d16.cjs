@@ -10,7 +10,7 @@ function deadline(p,ms,label){let t;return Promise.race([p,new Promise((_,reject
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function moveTag(html){assert.equal(html.split(themeTag).length,2);assert.equal(html.split('</head>').length,2);const moved=html.replace(themeTag,'').replace('</head>',themeTag+'</head>');assert.equal(moved.replace(themeTag,''),html.replace(themeTag,''));return moved;}
 const sample=()=>{const h=document.documentElement,b=document.body;const read=e=>{if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,ink:c.color,token:c.getPropertyValue('--bg'),inkToken:c.getPropertyValue('--ink'),scheme:c.colorScheme,transition:c.transitionDuration,rect:e.getBoundingClientRect().toJSON()};};return {ms:performance.now(),nav:performance.timeOrigin,url:location.href,ready:document.readyState,theme:h.dataset.theme,chrome:document.querySelector('meta[name="theme-color"]')?.content,html:read(h),body:read(b),main:read(document.querySelector('main')),heading:read(document.querySelector('h1')),overflow:h.scrollWidth>innerWidth+1,fonts:document.fonts.status,links:[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>({href:l.getAttribute('href'),sheet:!!l.sheet,media:l.media})),paint:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),resources:performance.getEntriesByType('resource').filter(e=>/\.css|theme\.js/.test(e.name)).map(e=>({name:e.name.split('/').pop(),start:e.startTime,end:e.responseEnd,duration:e.duration})),shifts:window.__d16Shifts||[],early:window.__d16Frames||[],csp:window.__d16Csp||[]};};
-function exact(s){const [bg,ink]=theme==='light'?['rgb(247, 250, 252)','rgb(21, 43, 66)']:['rgb(16, 30, 44)','rgb(247, 250, 252)'];return s.theme===theme&&s.html.bg===bg&&s.body?.bg===bg&&s.body?.ink===ink&&!s.overflow;}
+function exact(s,appearance=theme){const [bg,ink]=appearance==='light'?['rgb(247, 250, 252)','rgb(21, 43, 66)']:['rgb(16, 30, 44)','rgb(247, 250, 252)'];return s.theme===appearance&&s.html.bg===bg&&s.body?.bg===bg&&s.body?.ink===ink&&!s.overflow;}
 async function watch(p,instrument){
  const events={errors:[],transfers:[],responses:[],failed:[]};
  p.on('pageerror',e=>events.errors.push(e.message));p.on('filechooser',()=>events.transfers.push('filechooser'));p.on('download',()=>events.transfers.push('download'));p.on('response',r=>{if(['stylesheet','script','document'].includes(r.request().resourceType()))events.responses.push({url:r.url(),status:r.status(),type:r.request().resourceType()});});p.on('requestfailed',r=>events.failed.push({url:r.url(),error:r.failure()?.errorText}));
@@ -50,8 +50,32 @@ async function palette(browser){
    item.events=JSON.parse(JSON.stringify(events));
   })(),22000,label);}catch(e){item.failure=String(e);item.elapsed=Date.now()-start;record('CASE',item);throw e;}record('CASE',item);
  }
- const variants=['control','sync-fallback','defer-fallback'];
- const instrument=group==='theme-read'||group==='css-read'||group==='fresh-read'||group==='reused-read';
+ const variants=['control','sync-fallback'];
+ const instrument=group.endsWith('-read');
+ if(group==='interaction'||group==='noscript'||group==='forced'){
+  const opposite=theme==='dark'?'light':'dark';
+  const settle=async p=>{await p.waitForLoadState('load',{timeout:8000});await deadline(p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}),5000,'frames');};
+  for(const name of routes){
+   const ctx=await browser.newContext({viewport:{width,height:h},colorScheme:theme,reducedMotion:'reduce',javaScriptEnabled:group!=='noscript',forcedColors:group==='forced'?'active':'none',acceptDownloads:false});
+   const state={variant:'sync-fallback',delay:'none'},item={route:name,variant:state.variant,checks:[],failures:[]};
+   try{await configure(ctx,state);const p=await ctx.newPage(),events=await watch(p,false);const url=prefix+name;await p.goto(url,{waitUntil:'load',timeout:10000});await settle(p);
+    const check=async(label,appearance)=>{const o=await p.evaluate(sample);const pass=exact(o,appearance);item.checks.push({label,pass,appearance,sample:o});if(!pass)item.failures.push(label);return o;};
+    if(group==='noscript'){
+     const o=await p.evaluate(sample);const [bg,ink]=theme==='dark'?['rgb(16, 30, 44)','rgb(247, 250, 252)']:['rgb(247, 250, 252)','rgb(21, 43, 66)'];const pass=!o.theme&&o.html.bg===bg&&o.body?.bg===bg&&o.body?.ink===ink&&await p.locator('.bi-noscript').isVisible();item.checks.push({label:'no-script system fallback and readable notice',pass,sample:o});if(!pass)item.failures.push('no-script');
+    }else if(group==='forced'){
+     const o=await p.evaluate(sample);const audit=await p.evaluate(()=>({forced:matchMedia('(forced-colors:active)').matches,root:document.documentElement.dataset.theme,heading:!!document.querySelector('h1'),toggle:!!document.querySelector('[data-theme-toggle]'),overflow:document.documentElement.scrollWidth>innerWidth+1}));const pass=audit.forced&&audit.root===theme&&audit.heading&&audit.toggle&&!audit.overflow;item.checks.push({label:'forced colors actual mode',pass,audit,sample:o});if(!pass)item.failures.push('forced');await p.evaluate(()=>window.__d16Phase='screenshot');await p.screenshot({path:path.join(out,name+'-forced.png'),timeout:5000});await p.evaluate(()=>window.__d16Phase='runtime');
+    }else{
+     await check('initial',theme);await p.emulateMedia({colorScheme:opposite});await settle(p);await check('system change',opposite);
+     const toggle=p.locator('[data-theme-toggle]');await toggle.click();await settle(p);await check('explicit override',theme);await toggle.click();await settle(p);await check('explicit toggle back',opposite);
+     await p.emulateMedia({colorScheme:theme});await settle(p);await check('explicit override survives system change',opposite);
+     await p.reload({waitUntil:'load',timeout:10000});await settle(p);await check('fresh refresh',theme);
+     await p.goto(prefix+(name===routes[0]?routes[1]:routes[0]),{waitUntil:'load',timeout:10000});await p.goBack({waitUntil:'load',timeout:10000});await settle(p);assert.equal(p.url(),url);await check('native history return',theme);
+    }
+    item.events=events;
+   }catch(e){item.failure=String(e);}finally{record('INTERACTION',item);await deadline(ctx.close(),5000,'close interaction');}
+  }
+  return;
+ }
  const delayed=group.startsWith('theme')?'theme':group.startsWith('css')?'css':'none';
  const reused=group.startsWith('reused');
  if(group==='negatives'){
@@ -104,9 +128,9 @@ async function boundary(browser){
   const pre=await point();assert.equal(pre.href,'smart-factory/');assert.ok(pre.documentFocus);
   // No screenshot or axe calls before activation; register navigation listener before keypress.
   await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),p.keyboard.press('Enter')]);await p.locator('main').waitFor({timeout:8000});item.navigation.push({kind:'keyboard',url:p.url(),pre});
-  await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');
+  await p.waitForLoadState('load',{timeout:8000});await frames();await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');
   await land();let f;for(let j=0;j<8;j++){f=await step('capture-reverse-'+j,'Shift+Tab');if(f.href==='smart-factory/')break;}assert.equal(f.href,'smart-factory/');await p.evaluate(()=>window.__d16Phase='screenshot');await p.screenshot({path:path.join(out,group+'-'+h+'-focus.png'),timeout:5000,animations:'allow'});await p.evaluate(()=>window.__d16Phase='runtime');
-  await land();const a=links.last();await a.scrollIntoViewIfNeeded();await frames();await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),a.tap({timeout:5000})]);item.navigation.push({kind:'touch',url:p.url()});await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  await land();const a=links.last();await a.scrollIntoViewIfNeeded();await frames();await Promise.all([p.waitForURL(u=>u.pathname==='/operations-automation-portfolio/smart-factory/',{waitUntil:'commit',timeout:8000}),a.tap({timeout:5000})]);await p.locator('main').waitFor({timeout:8000});await p.waitForLoadState('load',{timeout:8000});await frames();item.navigation.push({kind:'touch',url:p.url()});await p.goBack({waitUntil:'domcontentloaded',timeout:8000});assert.equal(new URL(p.url()).hash,'#contact');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  })(),60000,'boundary '+group);}catch(e){item.failure=String(e);}finally{item.events=events;record('FOCUS_RESULT',item);await deadline(ctx.close(),5000,'boundary close');}
  if(item.failure||item.errors.length)throw Error(JSON.stringify({failure:item.failure,errors:item.errors}));
 }

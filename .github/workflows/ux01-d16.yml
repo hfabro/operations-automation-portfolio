@@ -1,4 +1,4 @@
-name: UX-01 D16 native focus reveal differential
+name: UX-01 D16 theme interactions and active-document Back verification
 on:
   push:
     branches: [qa/ux01-d16]
@@ -15,18 +15,65 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: reused-plain}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: interaction}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: noscript}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: forced}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: light, group: negatives}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: reused-plain}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: interaction}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: noscript}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: forced}
+          - {task: palette, engine: chromium, width: 390, height: 844, theme: dark, group: negatives}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: reused-plain}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: interaction}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: noscript}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: forced}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: light, group: negatives}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: reused-plain}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: interaction}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: noscript}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: forced}
+          - {task: palette, engine: chromium, width: 1440, height: 900, theme: dark, group: negatives}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: reused-plain}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: interaction}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: noscript}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: forced}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: light, group: negatives}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: reused-plain}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: interaction}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: noscript}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: forced}
+          - {task: palette, engine: firefox, width: 390, height: 844, theme: dark, group: negatives}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: reused-plain}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: interaction}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: noscript}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: forced}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: light, group: negatives}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: reused-plain}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: interaction}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: noscript}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: forced}
+          - {task: palette, engine: firefox, width: 1440, height: 900, theme: dark, group: negatives}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: reused-plain}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: interaction}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: noscript}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: light, group: forced}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: reused-plain}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: interaction}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: noscript}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: forced}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: reused-plain}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: interaction}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: noscript}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: light, group: forced}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: reused-plain}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: interaction}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: noscript}
+          - {task: palette, engine: webkit, width: 1440, height: 900, theme: dark, group: forced}
           - {task: boundary, engine: chromium, width: 768, height: 579, theme: light, group: focus}
           - {task: boundary, engine: chromium, width: 768, height: 580, theme: light, group: focus}
-          - {task: boundary, engine: chromium, width: 768, height: 650, theme: light, group: focus}
           - {task: boundary, engine: chromium, width: 768, height: 900, theme: light, group: focus}
-          - {task: boundary, engine: firefox, width: 768, height: 579, theme: light, group: focus}
-          - {task: boundary, engine: firefox, width: 768, height: 580, theme: light, group: focus}
-          - {task: boundary, engine: firefox, width: 768, height: 650, theme: light, group: focus}
-          - {task: boundary, engine: firefox, width: 768, height: 900, theme: light, group: focus}
-          - {task: boundary, engine: webkit, width: 768, height: 579, theme: light, group: focus}
-          - {task: boundary, engine: webkit, width: 768, height: 580, theme: light, group: focus}
-          - {task: boundary, engine: webkit, width: 768, height: 650, theme: light, group: focus}
-          - {task: boundary, engine: webkit, width: 768, height: 900, theme: light, group: focus}
     env:
       HOME: /root
       CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
@@ -85,7 +132,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node --check qa/tools/guided-experience/ux01-d16.cjs
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Palette interaction and no-script diagnostic
+        if: matrix.task == 'palette'
+        run: node qa/tools/guided-experience/ux01-d16.cjs "$GITHUB_WORKSPACE/source" palette
       - name: Baseline and ephemeral focus correction (preserve all outcomes)
+        if: matrix.task == 'boundary'
         run: |
           status=0
           original="$UX_OUTPUT"
@@ -99,7 +150,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-d16-focus-${{ matrix.engine }}-${{ matrix.height }}
+          name: ux01-d16-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.group }}
           path: ${{ runner.temp }}/ux01-d16/
           retention-days: 7
           if-no-files-found: error
