@@ -193,6 +193,82 @@ async function residual(){
  }
 }
 
+async function detail(){
+ const group=task.slice(7);
+ for(const font of ['default','sans-serif','monospace']){
+  const {page,context}=await pageFor(320,844);
+  const row={kind:'detail-font',group,font};report.rows.push(row);runtimeErrors(page,row);
+  try{
+   await loaded(page);await page.evaluate(font=>{document.documentElement.style.fontSize='200%';if(font!=='default')for(const e of document.querySelectorAll('body,body *'))if(e instanceof HTMLElement&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))e.style.fontFamily=font;},font);
+   await page.evaluate(()=>document.fonts.ready);
+   Object.assign(row,await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    const label=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().replace(/\s+/g,'.'):'');
+    const info=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {selector:label(e),box:[b.left,b.top+scrollY,b.right,b.bottom+scrollY],sw:e.scrollWidth,cw:e.clientWidth,overflowX:s.overflowX,overflowY:s.overflowY,position:s.position,display:s.display,font:s.fontFamily,whiteSpace:s.whiteSpace,wrap:s.overflowWrap,minWidth:s.minWidth,padding:s.padding};};
+    const protrusions=[],clippedText=[],verticalOnly=[];
+    for(const e of document.querySelectorAll('body *')){
+     if(!(e instanceof HTMLElement)||!e.getClientRects().length||getComputedStyle(e).visibility==='hidden'||e.closest('.sr-only,.visually-hidden,.component-radio,.bright-radio'))continue;
+     const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
+     const anc=[];for(let p=e.parentElement;p;p=p.parentElement)anc.push(info(p));
+     const clip=anc.find(a=>/^(auto|scroll|hidden|clip)$/.test(a.overflowX));
+     const boxes=[];for(const n of e.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;const r=document.createRange();r.selectNodeContents(n);for(const t of r.getClientRects())boxes.push([t.left,t.top+scrollY,t.right,t.bottom+scrollY]);}
+     const data={...info(e),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,80),boxes,ancestors:anc.slice(0,5)};
+     if(!clip&&(b.right>width+.25||boxes.some(t=>t[2]>width+.25)||e.scrollWidth>e.clientWidth+.5&&b.left+e.scrollWidth>width+.25))protrusions.push(data);
+     const self=info(e),clipAnc=[self,...anc].filter(a=>/^(auto|scroll|hidden|clip)$/.test(a.overflowX)||/^(hidden|clip)$/.test(a.overflowY));
+     const blocked=boxes.some(t=>clipAnc.some(a=>(/^(hidden|clip)$/.test(a.overflowX)&&(t[0]<a.box[0]-1||t[2]>a.box[2]+1))||(/^(hidden|clip)$/.test(a.overflowY)&&(t[1]<a.box[1]-1||t[3]>a.box[3]+1))));
+     if(blocked)clippedText.push(data);
+     else if(boxes.some(t=>t[1]<b.top+scrollY-1||t[3]>b.bottom+scrollY+1)&&boxes.every(t=>t[0]>=b.left-1&&t[2]<=b.right+1))verticalOnly.push({selector:label(e),text:data.text});
+    }
+    return {width,doc:document.documentElement.scrollWidth,protrusions:protrusions.sort((a,b)=>Math.max(b.box[2],b.box[0]+b.sw,...b.boxes.map(x=>x[2]))-Math.max(a.box[2],a.box[0]+a.sw,...a.boxes.map(x=>x[2]))).slice(0,30),clippedText:clippedText.slice(0,30),verticalOnly:verticalOnly.slice(0,30)};
+   }));
+   assert.deepEqual(row.errors,[]);
+   console.log('D30_DETAIL_FONT '+JSON.stringify({group,engine,font,width:row.width,doc:row.doc,protrusions:row.protrusions.slice(0,12).map(x=>[x.selector,x.text,x.box,x.sw,x.cw,x.boxes,x.ancestors.slice(0,2).map(a=>[a.selector,a.box,a.overflowX])]),clipped:row.clippedText.map(x=>[x.selector,x.text,x.ancestors.slice(0,3).map(a=>[a.selector,a.overflowX,a.overflowY])]),verticalOnly:row.verticalOnly}));
+  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+ }
+ for(const script of [true,false])for(const direction of ['forward','reverse']){
+  const {page,context}=await pageFor(390,844,{javaScriptEnabled:script,hasTouch:true});
+  const row={kind:'focus-detail',group,script,direction,steps:[]};report.rows.push(row);runtimeErrors(page,row);
+  try{
+   await loaded(page);
+   for(let k=0;k<55;k++){
+    await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const step=await page.evaluate(()=>{
+     const e=document.activeElement,b=e.getBoundingClientRect();
+     const name=x=>x?(x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(typeof x.className==='string'&&x.className.trim()?'.'+x.className.trim().replace(/\s+/g,'.'):'')):null;
+     let x1=Math.max(0,b.left),x2=Math.min(innerWidth,b.right),y1=Math.max(0,b.top),y2=Math.min(innerHeight,b.bottom);
+     const ancestors=[];for(let a=e.parentElement;a;a=a.parentElement){const s=getComputedStyle(a),r=a.getBoundingClientRect();if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)){x1=Math.max(x1,r.left);x2=Math.min(x2,r.right);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowY)){y1=Math.max(y1,r.top);y2=Math.min(y2,r.bottom);}if(/^(auto|scroll|hidden|clip)$/.test(s.overflowX)||/^(auto|scroll|hidden|clip)$/.test(s.overflowY))ancestors.push([name(a),s.overflowX,s.overflowY,a.scrollLeft,a.scrollTop]);}
+     const points=[];if(x2>x1&&y2>y1)for(const x of [.15,.5,.85])for(const y of [.15,.5,.85]){const hit=document.elementFromPoint(x1+(x2-x1)*x,y1+(y2-y1)*y);points.push({hit:name(hit),own:!!hit&&(e.contains(hit)||hit.contains(e))});}
+     const cs=getComputedStyle(e);return {target:name(e),text:(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,80),href:e.getAttribute('href'),focusVisible:e.matches(':focus-visible'),box:[b.left,b.top,b.right,b.bottom],intersection:[x1,y1,x2,y2],outline:[cs.outlineStyle,cs.outlineWidth,cs.outlineOffset],points,ancestors,scrollY,visible:points.some(p=>p.own)};
+    });
+    row.steps.push(step);
+   }
+   const relevant=row.steps.filter(x=>x.target!=='body'&&x.target!=='html'&&x.box[2]>x.box[0]&&x.box[3]>x.box[1]);
+   console.log('D30_DETAIL_FOCUS '+JSON.stringify({group,engine,script,direction,steps:relevant.length,anchors:relevant.filter(x=>x.target?.startsWith('a')).length,zeroVisible:relevant.filter(x=>!x.visible).map(x=>({target:x.target,text:x.text,box:x.box,intersection:x.intersection,hits:[...new Set(x.points.map(p=>p.hit))],ancestors:x.ancestors})),partial:relevant.filter(x=>x.visible&&x.points.some(p=>!p.own)).map(x=>[x.target,x.text,[...new Set(x.points.filter(p=>!p.own).map(p=>p.hit))]])}));
+   assert.deepEqual(row.errors,[]);
+  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+ }
+ // Orientation is a viewport simulation, not a physical sensor test.
+ const {page,context}=await pageFor(390,844,{hasTouch:true});
+ const row={kind:'orientation',group};report.rows.push(row);runtimeErrors(page,row);
+ try{
+  await loaded(page,base+'business-intelligence/aster-hall-service.html');
+  await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
+  const snap=()=>page.evaluate(()=>({status:document.querySelector('#hall-status').textContent,report:document.querySelector('#hall-outcome-report').textContent,url:location.href,actions:[...document.querySelectorAll('#hall-step-actions [data-action]')].map(x=>x.dataset.action)}));
+  const before=await snap();
+  await page.locator('[data-action="release"]').tap();await page.locator('#hall-preview').waitFor({state:'visible'});
+  row.sizes=[];
+  for(const [width,height] of [[844,390],[390,844]]){
+   await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.deepEqual(await snap(),before);
+   assert.ok(await page.locator('#hall-preview').isVisible());
+   row.sizes.push({width,height,doc:await page.evaluate(()=>document.documentElement.scrollWidth),cancel:await page.locator('#hall-cancel').boundingBox()});
+  }
+  await page.locator('#hall-cancel').tap();await page.locator('#hall-preview').waitFor({state:'hidden'});assert.deepEqual(await snap(),before);
+  assert.deepEqual(row.errors,[]);console.log('D30_ORIENTATION '+JSON.stringify({group,engine,sizes:row.sizes,cancelParity:true}));
+ }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+}
+
 (async()=>{try{
  await ready();browser=await pw[engine].launch({headless:true});report.browserVersion=browser.version();report.platformFontLimit='Chromium CDP reports actual platform glyph fonts for sampled selectors only; other engines expose computed family and loaded FontFace status, not actual glyph-font identity. Linux runner is not Windows; supported Windows keyboard settings remain untested.';
  if(task==='accessibility'){
@@ -243,7 +319,7 @@ async function residual(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task.startsWith('detail-'))await detail();else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
