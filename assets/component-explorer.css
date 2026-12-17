@@ -126,3 +126,7 @@
  .home-page .component-views #component-motion:focus~label[for=component-motion]{outline:3px solid Highlight;outline-offset:3px}
  .home-page .component-views>label:hover{outline:2px solid Highlight;outline-offset:2px}
 }
+
+/* D30 reflow component — candidate; At 320, component-heading scrollWidth 293/307 on a 248px content box; controls also exceed grid track. */
+.home-page .component-heading > *{min-width:0;overflow-wrap:anywhere}
+.home-page .component-views > label{min-width:0;overflow-wrap:anywhere;text-align:center}
