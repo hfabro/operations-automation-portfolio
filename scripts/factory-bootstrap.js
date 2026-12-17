@@ -30,6 +30,35 @@ const ownedStyles=new Set([...styles.keys()].filter(href=>href!==absolute('scrip
 let active=null,session=null,sessionFactory=null,nativeReady=null,serial=0,focusVersion=0,suspended=false,disposed=false;
 doc.addEventListener('focusin',()=>{focusVersion++;},{signal:events.signal});
 const initial=resolve(location.href);
+// D12: only the explicit management guide may reclaim native initial-fragment focus
+// lost when its original static node is replaced. Genuine input/focus revokes this work.
+const managementGuide=target=>target.route==='management'&&target.fragment==='management-review-guide';
+let guideLanding=null;
+function cancelGuideLanding(){guideLanding?.abort();guideLanding=null;}
+function beginGuideLanding(target,mode,focusAtStart){
+ if(!managementGuide(target))return null;
+ const controller=new AbortController(),{signal}=controller;guideLanding=controller;
+ const original=mode==='initial'?root.querySelector('#management-review-guide'):null;
+ let nativeFocus=0;
+ const interrupt=event=>{if(event.isTrusted)controller.abort();};
+ for(const name of ['pointerdown','keydown','wheel','touchstart'])doc.addEventListener(name,interrupt,{capture:true,passive:true,signal});
+ doc.addEventListener('focusin',event=>{
+  if(original&&event.target===original&&original.isConnected){nativeFocus++;return;}
+  controller.abort();
+ },{capture:true,signal});
+ if(mode==='initial'&&doc.activeElement!==doc.body&&doc.activeElement!==doc.documentElement&&doc.activeElement!==original)controller.abort();
+ const aborted=new Promise(resolve=>{if(signal.aborted)resolve();else signal.addEventListener('abort',resolve,{once:true});});
+ const wait=promise=>Promise.race([promise,aborted]);
+ return {controller,allowed:()=>!signal.aborted&&focusVersion===focusAtStart+nativeFocus,
+  async layoutReady(){
+   if(signal.aborted)return;
+   if(doc.readyState!=='complete')await wait(new Promise(resolve=>win.addEventListener('load',resolve,{once:true,signal})));
+   if(signal.aborted)return;
+   if(doc.fonts)await wait(doc.fonts.ready);
+   if(signal.aborted)return;
+   await wait(new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(resolve))));
+  }};
+}
 const admitted=target=>target.kind==='route'&&Object.hasOwn(loaders,target.route);
 const notice=doc.createElement('section');notice.className='factory-session-notice';notice.setAttribute('aria-label','Temporary demonstration session');
 const status=doc.createElement('p');status.setAttribute('role','status');notice.append(status);
@@ -117,7 +146,7 @@ function focus(target,reset=false){
  if(!el.matches('a,button,input,select,textarea,[tabindex]'))el.tabIndex=-1;
  el.focus({preventScroll:true});if(target.fragment)el.scrollIntoView({block:'start'});else if(!reset)win.scrollTo(0,0);
 }
-function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
+function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion,landing=null){
  const {view,template,mount}=prepared;
  if(target.route!=='overview'&&!session)session=sessionFactory();
  if(target.route==='purchasing'&&target.entrySearch){
@@ -148,11 +177,23 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
    assertCurrent();if(!admitted(next))throw Error('Unregistered factory handoff.');const guard=()=>{assertCurrent();verify?.();};guard();void go(next,'push',guard);
   }});
  }catch(error){unmount();throw error;}
+ const current=()=>active===context&&context.target===target&&ticket===serial&&!disposed&&!suspended;
  const finish=()=>{
-  if(active!==context||context.target!==target||ticket!==serial||disposed||suspended)return;
-  lease?.assertActive();context.pending=false;
+  if(!current())return;
+  lease?.assertActive();
+  const complete=()=>{if(!current())return;context.pending=false;retry.hidden=true;say();};
+  if(landing){
+   context.pending=true;
+   return landing.layoutReady().then(()=>{
+    if(!current())return;
+    lease?.assertActive();
+    // Resolve the actual mounted node, not the discarded native fragment target.
+    if(landing.allowed()&&root.querySelector('#management-review-guide'))focus(target);
+    complete();
+   });
+  }
   if(focusVersion===focusAtStart)focus(target,mode==='reset');
-  retry.hidden=true;say();
+  complete();
  };
  if(context.controller?.ready){
   context.pending=true;
@@ -160,21 +201,24 @@ function apply(target,prepared,mode,ticket=serial,focusAtStart=focusVersion){
    if(active!==context||context.target!==target||ticket!==serial||disposed||suspended)return;
    lease?.assertActive();context.pending=false;
    if(rendered!==true)throw Error('Initial evidence could not be rendered. '+(root.querySelector('#status')?.textContent||''));
-   finish();
+   return finish();
   });
  }
- finish();
+ return finish();
 }
 async function go(target,mode='push',guard=null){
  const ticket=++serial,focusAtStart=focusVersion;
+ cancelGuideLanding();
  if(disposed||suspended)return;
+ const landing=beginGuideLanding(target,mode,focusAtStart);
  retry.hidden=true;say('Preparing temporary fictional simulation…');
  try{
   const prepared=await prepare(target);
   if(ticket!==serial||disposed||suspended)return;
   if(guard){try{guard();}catch(error){say('Handoff held: '+String(error.message||error).slice(0,200)+'. Refresh the current evidence and try again. No records changed by navigation.');return;}}
-  await apply(target,prepared,mode,ticket,focusAtStart);
+  await apply(target,prepared,mode,ticket,focusAtStart,landing);
  }catch(error){if(ticket===serial&&!disposed&&!suspended)failed(error,target);}
+ finally{if(landing){landing.controller.abort();if(guideLanding===landing.controller)guideLanding=null;}}
 }
 function click(event){
  const link=event.target.closest?.('a[href]');
@@ -184,7 +228,7 @@ function click(event){
  if(!admitted(target))return;
  event.preventDefault();
  if(active?.target.route===target.route&&!active.pending&&!target.entrySearch){
-  serial++;
+  serial++;cancelGuideLanding();
   if(target.fragment&&!active.prepared.view.fragments.includes(target.fragment)){say('Unknown section. No records changed.');return;}
   try{history.pushState({factoryRoute:target.route},'',target.historyURL);active.target=target;focus(target);say();}
   catch(error){failed(error,target);}
@@ -204,7 +248,7 @@ if(root&&initial.kind==='invalid'&&Object.hasOwn(loaders,initial.route)){
   if(disposed||suspended)return;const target=resolve(location.href);
   if(admitted(target))void go(target,'history');else failed(Error('History destination outside factory.'),target);
  },{signal:events.signal});
- win.addEventListener('pagehide',()=>{if(disposed||suspended)return;suspended=true;serial++;try{unmount();}finally{session?.dispose();session=null;}},{signal:events.signal});
+ win.addEventListener('pagehide',()=>{if(disposed||suspended)return;suspended=true;serial++;cancelGuideLanding();try{unmount();}finally{session?.dispose();session=null;}},{signal:events.signal});
  win.addEventListener('pageshow',event=>{if(disposed||!suspended||!event.persisted)return;suspended=false;const target=resolve(location.href);if(admitted(target))void go(target,'restore');},{signal:events.signal});
  void go(initial,'initial');
 }
