@@ -1,4 +1,4 @@
-name: D30 combined homepage closure and matched visual evidence
+name: D30 residual accessibility and behavioral evidence
 on:
   push:
     branches: [qa/guided-d30]
@@ -15,10 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: combined-home, engine: chromium}
-          - {task: combined-home, engine: firefox}
-          - {task: combined-home, engine: webkit}
-          - {task: visual, engine: chromium}
+          - {task: combined-stress, engine: chromium}
+          - {task: combined-modal, engine: chromium}
+          - {task: combined-stress, engine: firefox}
+          - {task: combined-modal, engine: firefox}
+          - {task: combined-stress, engine: webkit}
+          - {task: combined-modal, engine: webkit}
+          - {task: audit-frontline, engine: chromium}
+          - {task: audit-operations, engine: chromium}
+          - {task: audit-analytics, engine: chromium}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
@@ -162,19 +167,6 @@ jobs:
       - name: Clean guide runtime parity (no capture instrumentation)
         if: startsWith(matrix.task, 'guide-')
         run: node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
-      - name: Confirm combined candidate exact reversal
-        if: always() && startsWith(matrix.task, 'combined-')
-        run: |
-          test -s "$D30_OUTPUT/combined.patch"
-          if test "$(git -C source rev-parse HEAD)" != "$BASE_SHA"; then
-            test "$(git -C source rev-parse HEAD^{tree})" = bacd03ba9472d6a6ea1c28701e711c9b36f8d78a
-            test -z "$(git -C source status --porcelain)"
-            git -C source checkout --detach "$BASE_SHA"
-          else
-            git -C source apply --reverse "$D30_OUTPUT/combined.patch"
-          fi
-          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
-          test -z "$(git -C source status --porcelain)"
       - name: Matched visual captures in separate Chromium contexts
         if: matrix.task == 'visual'
         run: |
@@ -208,6 +200,52 @@ jobs:
           done
           export D30_OUTPUT="$output"
           node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" visual-sheets
+      - name: Exact combined and baseline fallback-font stress
+        if: matrix.task == 'combined-stress'
+        run: |
+          set -eux
+          test "$(cat "$D30_OUTPUT/candidate-tree.txt")" = bacd03ba9472d6a6ea1c28701e711c9b36f8d78a
+          output="$D30_OUTPUT"
+          export D30_OUTPUT="$output/combined"
+          node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" residual-combined
+          git -C source apply --reverse "$output/combined.patch"
+          test -z "$(git -C source status --porcelain)"
+          export D30_OUTPUT="$output/control"
+          node qa/tools/guided-experience/guided-d30.cjs "$GITHUB_WORKSPACE/source" residual-control
+          git -C source apply "$output/combined.patch"
+      - name: Native modal recovery and interruption
+        if: matrix.task == 'combined-modal'
+        run: |
+          cd source
+          node tools/guided-experience/cf03-d4a-modal-browser.cjs
+      - name: Existing public native behavioral samples (unchanged independent demos)
+        if: startsWith(matrix.task, 'audit-')
+        shell: bash
+        run: |
+          cd source
+          case "${{ matrix.task }}" in
+            audit-frontline) tests=(tools/guided-experience/annex-browser.cjs tools/guided-experience/annex-mission-browser.cjs tools/guided-experience/environmental-browser.cjs tools/guided-experience/learning-browser.cjs tools/guided-experience/ladder-browser.cjs tools/guided-experience/ladder-mission-browser.cjs tools/guided-experience/kanban-browser.cjs tools/guided-experience/kanban-mission-browser.cjs tools/test-compliance-assurance-browser.mjs) ;;
+            audit-operations) tests=(tools/test-building-operations-browser.cjs tools/test-cmms-record-integrity.mjs tools/guided-experience/electrical-browser.cjs tools/guided-experience/fleet-browser.cjs tools/test-decision-cases.cjs tools/aster-enterprise/p2-browser.cjs tools/workplace-planning/browser.cjs tools/test-smart-factory-evidence.cjs) ;;
+            audit-analytics) tests=(tools/test-bi-public.mjs tools/test-bi-business-time-browser.mjs tools/test-bi-trends.mjs tools/test-bi-inbox-browser.mjs tools/test-bi-inbox-context-browser.mjs tools/test-bi-inbox-staging-browser.mjs tools/test-bi-finance-resolution-browser.mjs tools/test-bi-management-source-invoices-browser.mjs) ;;
+          esac
+          failed=0
+          for test in "${tests[@]}"; do
+            if node "$test"; then echo "D30_AUDIT_PASS $test"; else echo "D30_AUDIT_FAIL $test"; failed=1; fi
+          done
+          exit "$failed"
+      - name: Confirm combined candidate exact reversal
+        if: always() && startsWith(matrix.task, 'combined-')
+        run: |
+          test -s "$D30_OUTPUT/combined.patch"
+          if test "$(git -C source rev-parse HEAD)" != "$BASE_SHA"; then
+            test "$(git -C source rev-parse HEAD^{tree})" = bacd03ba9472d6a6ea1c28701e711c9b36f8d78a
+            test -z "$(git -C source status --porcelain)"
+            git -C source checkout --detach "$BASE_SHA"
+          else
+            git -C source apply --reverse "$D30_OUTPUT/combined.patch"
+          fi
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          test -z "$(git -C source status --porcelain)"
       - name: Evidence manifest
         if: always()
         run: |

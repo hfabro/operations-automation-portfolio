@@ -154,6 +154,45 @@ async function guidedComparison(){
  }
 }
 
+async function residual(){
+ const group=task.slice(9);
+ for(const font of ['default','sans-serif','serif','monospace'])for(const width of [320,390,720,768,1440]){
+  const {page,context}=await pageFor(width,width<500?844:900);
+  const row={kind:'fallback',group,font,width,scale:200};report.rows.push(row);runtimeErrors(page,row);
+  try{
+   await loaded(page);
+   // Deliberate broad user-font stress, not Windows font or browser zoom emulation.
+   await page.evaluate(font=>{
+    document.documentElement.style.fontSize='200%';
+    if(font!=='default')for(const e of document.querySelectorAll('body,body *')){
+     if(e instanceof HTMLElement&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))e.style.fontFamily=font;
+    }
+   },font);
+   await page.evaluate(()=>document.fonts.ready);
+   Object.assign(row,await page.evaluate(()=>{
+    const selectors=['.component-heading h2','.component-views > label','.home-background h2','.home-evidence h2','.machine-times > span','.machine-readout > *','.home-feature-top > span','.home-index a','.home-method-path li','.home-decision-actions a','.bright-product figcaption','.header-inner .brand-copy strong','.nav-toggle','.theme-toggle'];
+    const labels=[];for(const e of document.querySelectorAll(selectors.join(','))){
+     const b=e.getBoundingClientRect(),s=getComputedStyle(e);if(!b.width||!b.height||s.visibility==='hidden')continue;
+     const boxes=[];for(const n of e.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;const r=document.createRange();r.selectNodeContents(n);for(const t of r.getClientRects())boxes.push({left:t.left,right:t.right,top:t.top,bottom:t.bottom});}
+     const clipped=boxes.some(t=>t.left<b.left-1||t.right>b.right+1||t.top<b.top-1||t.bottom>b.bottom+1);
+     labels.push({tag:e.tagName,id:e.id,cls:typeof e.className==='string'?e.className:'',text:(e.innerText||'').trim().slice(0,100),font:s.fontFamily,fontSize:s.fontSize,client:e.clientWidth,scroll:e.scrollWidth,clipped,box:[b.x,b.y,b.width,b.height]});
+    }
+    return {docWidth:document.documentElement.scrollWidth,rootFont:getComputedStyle(document.documentElement).fontSize,labels};
+   }));
+   if(engine==='chromium'&&width===320){
+    const cdp=await context.newCDPSession(page);
+    try{await cdp.send('DOM.enable');await cdp.send('CSS.enable');const {root:doc}=await cdp.send('DOM.getDocument');row.actualFonts=[];for(const selector of ['h1','.component-heading h2','.home-background h2','.machine-times span']){const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.nodeId,selector});if(nodeId)row.actualFonts.push({selector,fonts:(await cdp.send('CSS.getPlatformFontsForNode',{nodeId})).fonts});}}finally{await cdp.detach();}
+   }
+   assert.deepEqual(row.errors,[]);
+   console.log('D30_STRESS '+JSON.stringify({group,engine,font,width,doc:row.docWidth,root:row.rootFont,labels:row.labels.length,clipped:row.labels.filter(x=>x.clipped).map(x=>[x.id||x.cls||x.tag,x.text,x.client,x.scroll]),actualFonts:row.actualFonts}));
+  }catch(e){row.failure=compact(e.message);}finally{await context.close();write();}
+ }
+ for(const kind of ['fixture','home'])for(const script of [true,false])for(const direction of ['forward','reverse'])await keyboard(kind,script,direction);
+ for(const row of report.rows.filter(x=>x.kind==='keyboard')){
+  console.log('D30_FINAL_KEYBOARD '+JSON.stringify({group,engine,fixture:row.fixture,script:row.scriptEnabled,direction:row.direction,anchors:row.sequence.filter(x=>x.tag==='A').length,distinct: [...new Set(row.sequence.filter(x=>x.tag==='A').map(x=>x.href))].length,covered:row.sequence.filter(x=>x.visible&&x.inView&&x.covered).map(x=>[x.tag,x.text,x.href]),touch:row.touch,failure:row.failure}));
+ }
+}
+
 (async()=>{try{
  await ready();browser=await pw[engine].launch({headless:true});report.browserVersion=browser.version();report.platformFontLimit='Chromium CDP reports actual platform glyph fonts for sampled selectors only; other engines expose computed family and loaded FontFace status, not actual glyph-font identity. Linux runner is not Windows; supported Windows keyboard settings remain untested.';
  if(task==='accessibility'){
@@ -204,7 +243,7 @@ async function guidedComparison(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
