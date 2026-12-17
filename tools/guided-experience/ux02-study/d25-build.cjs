@@ -5,7 +5,7 @@ const root=path.resolve(process.argv[2]),mode=process.argv[3];
 const base='eb42608745fb42e80089d4ffb5f35c5cb3ab0b24';
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
 assert.equal(git('rev-parse','HEAD'),base);assert.equal(git('rev-parse','HEAD^{tree}'),'6fb8dbf29d4aa736c16a759073ed4ac6f304299e');assert.equal(git('status','--porcelain'),'');
-assert.ok(['C2','C3','reflow','C2-reflow','C3-reflow','reflow2','C2-reflow2','G2','G2-context'].includes(mode));
+assert.ok(['C2','C3','reflow','C2-reflow','C3-reflow','reflow2','C2-reflow2','G2','G2-context','paired-reflow2'].includes(mode));
 const read=(f,sha)=>{const buf=fs.readFileSync(path.join(root,f));assert.equal(createHash('sha1').update('blob '+buf.length+'\0').update(buf).digest('hex'),sha,f);return buf.toString('utf8');};
 const write=(f,v)=>fs.writeFileSync(path.join(root,f),v,'utf8');
 function once(s,a,z){assert.equal(s.split(a).length,2,'exact anchor '+a.slice(0,80));return s.replace(a,z);}
@@ -37,7 +37,7 @@ if(mode.endsWith('reflow2')){
  // The intentional project rail is contained. Actual escaping descendants are in the machine evidence panel.
  write(name,css.trimEnd()+'\n/* D25 isolated machine evidence reflow: preserve natural wrapping and target size. */\n.home-page .home-machine-proof{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}\n.home-page .home-machine-proof > *{min-width:0}\n.home-page .home-machine-proof .home-feature figcaption{flex-wrap:wrap}\n.home-page .home-machine-proof .home-feature figcaption > span{min-width:0;overflow-wrap:anywhere}\n.home-page .home-machine-proof .home-feature figcaption > a{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}\n@media(max-width:700px){.home-page .home-machine-proof{grid-template-columns:minmax(0,1fr)}}\n');allowed.push(name);
 }
-if(mode==='G2'||mode==='G2-context'){
+if(mode==='G2'||mode==='G2-context'||mode==='paired-reflow2'){
  const name='tools/bi-prototype/preview/aster-hall-service.html',cssName='tools/bi-prototype/preview/aster-hall-service.css',controller='tools/bi-prototype/preview/aster-hall-controller.js';
  const html=read(name,'514a1133e1c033f350c749c4226bea1d0ada5ae8'),css=read(cssName,'ff4944a2fd4d70db42950cf6401e479e65829e5c'),js=read(controller,'806ca51633959339ca5ab808870aa0b06a619f3d');
  write(name,once(html,'<summary>Case sources, completed decisions and full reconciliation</summary>','<summary>Case sources, completed decisions and full reconciliation</summary>\n    <p id="hall-condition-help" class="hall-condition-help" hidden><strong>Choosing a response:</strong> Monitoring keeps watching readings without starting service. Releasing scope begins the governed service review; it does not approve purchasing, payment or completed work.</p>'));
@@ -45,7 +45,7 @@ if(mode==='G2'||mode==='G2-context'){
  let changed=once(js,"monitor: 'Review the two readings before choosing a response.',\n      release: 'Review the two readings before choosing a response.',","monitor: 'Watch the readings or start service review.',\n      release: 'Watch the readings or start service review.',");
  changed=once(changed,"const action = choices[0], stage = terminal ? 'outcome' : stageForAction[action] || 'outcome';","const action = choices[0], stage = terminal ? 'outcome' : stageForAction[action] || 'outcome';\n    get('hall-condition-help').hidden = !(choices.includes('monitor') && choices.includes('release'));");
  changed=once(changed,"get('hall-step-heading').textContent = 'Journal recovery required';","get('hall-condition-help').hidden = true;\n    get('hall-step-heading').textContent = 'Journal recovery required';");
- if(mode==='G2-context')changed=changed.replaceAll('Watch the readings or start service review.','Monitoring watches readings; release starts service review.');
+ if(mode==='G2-context'||mode==='paired-reflow2')changed=changed.replaceAll('Watch the readings or start service review.','Monitoring watches readings; release starts service review.');
  write(controller,changed);
  for(const cmd of [['tools/build-bi-pages.mjs'],['tools/guided-experience/cf02-generate-views.mjs'],['tools/build-bi-pages.mjs','--check'],['tools/guided-experience/cf02-generate-views.mjs','--check']])execFileSync(process.execPath,cmd,{cwd:root,stdio:'inherit'});
  allowed.push(name,cssName,controller,'business-intelligence/aster-hall-service.html','business-intelligence/aster-hall-service.css','business-intelligence/aster-hall-controller.js','tools/bi-public-manifest.json','scripts/factory-views/hall.js');
