@@ -39,6 +39,20 @@ async function header(p,i,href){
 (async()=>{fs.mkdirSync(out,{recursive:true});try{
  for(let i=0;i<80;i++){try{if((await fetch(base)).ok)break}catch{};if(i===79)throw Error('preview startup failed');await new Promise(r=>setTimeout(r,100));}
  browser=await pw[engine].launch();report.browser=browser.version();
+ if(process.env.UX_PHASE==='forced-pair'){
+  for(const width of [320,390,1440])for(const theme of ['light','dark'])await profile(width,theme,'forced-pair',async(p,i)=>{
+   await go(p,i,'');const l=p.locator('.home-intro .home-decision-entry, .home-intro .home-factory-entry').first();
+   assert.equal(await l.count(),1);await l.focus();assert.equal(await l.evaluate(e=>document.activeElement===e),true);
+   i.forced=await p.evaluate(()=>matchMedia('(forced-colors: active)').matches);assert.equal(i.forced,true);
+   i.target=await geom(l);assert.ok(i.target.opening);i.focusStyle=await l.evaluate(e=>{const s=getComputedStyle(e);return {outline:s.outlineStyle,width:s.outlineWidth,outlineColor:s.outlineColor,color:s.color,background:s.backgroundColor};});
+   i.violations=await audit(p);i.heroViolations=await p.evaluate(async()=> (await axe.run(document.querySelector('.home-intro'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await p.screenshot({path:path.join(out,'forced-'+width+'-'+theme+'.png'),animations:'disabled'});
+   console.log('UX01_FORCED '+JSON.stringify({source:report.source,width,theme,forced:i.forced,focus:i.focusStyle,target:i.target,violations:i.violations,heroViolations:i.heroViolations}));
+  },{forcedColors:'active'});
+  assert.deepEqual(report.failures,[]);return;
+ }
+
  for(const width of [320,375,390,720,768,1440])for(const theme of ['light','dark'])await profile(width,theme,'opening',async(p,i)=>{
   await p.addInitScript(()=>{window.__ux={lcp:null,cls:null};for(const [type,key] of [['largest-contentful-paint','lcp'],['layout-shift','cls']]){try{if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;if(key==='cls')window.__ux.cls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(key==='lcp')window.__ux.lcp=e.startTime;else if(!e.hadRecentInput)window.__ux.cls+=e.value}).observe({type,buffered:true})}catch{}}});
   await go(p,i,'');await p.locator('#home-assets-panel img').first().evaluate(e=>e.decode());await settle(p);

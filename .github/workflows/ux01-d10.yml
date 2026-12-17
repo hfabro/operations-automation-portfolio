@@ -14,12 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: [chromium]
     env:
       HOME: /root
       SOURCE_SHA: c3fcb78cdfefd9fc44e96abc3aef2a355954b508
       SOURCE_TREE: 4083e0a040a22ce0d5795bd74395011b0778ee1b
-      UX_PHASE: B
+      UX_PHASE: forced-pair
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Set runner-local evidence and auditor paths
@@ -49,42 +49,36 @@ jobs:
           printf 'QA=%s source=%s tree=%s engine=%s\n' "$GITHUB_SHA" "$SOURCE_SHA" "$SOURCE_TREE" "$BROWSER_ENGINE"
           npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
           node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
-      - name: Candidate route matrix and actual captures
-        run: node qa/tools/guided-experience/ux01-d10.cjs "$GITHUB_WORKSPACE/source"
-      - name: Static and generator parity
-        if: always() && matrix.engine == 'chromium'
-        working-directory: source
+      - name: Check out immutable control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Matched forced-colors control and candidate
         run: |
           set -eu
-          node tools/validate-site.mjs
-          node tools/design-system/brand.mjs --check
-          node tools/test-card-links.mjs
-          node tools/build-system-pages.mjs --check
-          node tools/build-bi-pages.mjs --check
-          node tools/aster-enterprise/build.mjs --check
-      - name: Preserve native entry and professional routes
-        if: always()
-        working-directory: source
-        run: |
-          status=0
-          for test in tools/positioning/verify.cjs tools/test-decision-cases.cjs tools/guided-experience/cf03-entry-browser.cjs tools/guided-experience/cf03-consequence-browser.cjs tools/guided-experience/cf01-route-matrix.cjs; do
-            echo "UX01_CHECK $test"
-            if [ "$test" = tools/guided-experience/cf01-route-matrix.cjs ]; then
-              GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node "$test" || status=1
-            else
-              node "$test" || status=1
-            fi
-          done
-          exit "$status"
-      - name: Existing homepage assertions and captures
-        if: always() && env.UX_PHASE != 'A-navigation-correction' && matrix.engine == 'chromium'
-        working-directory: source
-        run: GITHUB_SHA="$SOURCE_SHA" VISUAL_OUTPUT="$UX_OUTPUT/home-browser" node tools/immersive-experience/home-browser.cjs
+          test "$(git -C control rev-parse HEAD)" = "7998e06d3ac5e7817c60055e8e5ec5eebbecf274"
+          test "$(git -C control rev-parse HEAD^{tree})" = "da4f2b6e15805cc0a8cb539937ba5337662eb359"
+          test -z "$(git -C control status --porcelain)"
+          SOURCE_SHA="7998e06d3ac5e7817c60055e8e5ec5eebbecf274" SOURCE_TREE="da4f2b6e15805cc0a8cb539937ba5337662eb359" UX_OUTPUT="$UX_OUTPUT/A" node qa/tools/guided-experience/ux01-d10.cjs "$GITHUB_WORKSPACE/control"
+          UX_OUTPUT="$UX_OUTPUT/B" node qa/tools/guided-experience/ux01-d10.cjs "$GITHUB_WORKSPACE/source"
+          node - <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+          const reports=['A','B'].map(n=>JSON.parse(fs.readFileSync(path.join(process.env.UX_OUTPUT,n,'matrix.json'),'utf8')));
+          const [a,b]=reports;assert.equal(a.tasks.length,6);assert.equal(b.tasks.length,6);assert.equal(a.browser,b.browser);
+          const flatten=x=>x.flatMap(v=>v.targets.map(t=>v.id+':'+JSON.stringify(t))).sort();
+          const comparisons=a.tasks.map((x,i)=>{const y=b.tasks[i];assert.equal(x.width,y.width);assert.equal(x.theme,y.theme);assert.equal(x.forced,true);assert.equal(y.forced,true);const old=flatten(x.violations),next=flatten(y.violations),added=next.filter(k=>!old.includes(k)),removed=old.filter(k=>!next.includes(k));return {width:x.width,theme:x.theme,control:old,candidate:next,added,removed,heroA:x.heroViolations,heroB:y.heroViolations,focusA:x.focusStyle,focusB:y.focusStyle};});
+          fs.writeFileSync(path.join(process.env.UX_OUTPUT,'forced-comparison.json'),JSON.stringify(comparisons,null,2)+'\n');
+          for(const item of comparisons)console.log('UX01_FORCED_PAIR '+JSON.stringify(item));
+          assert.ok(comparisons.every(x=>!x.added.length&&!x.heroB.length),'new candidate or hero forced-color violations');
+          NODE
       - name: Retain bounded baseline evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ux01-B-${{ matrix.engine }}
+          name: ux01-forced-pair-${{ matrix.engine }}
           path: ${{ runner.temp }}/ux01/
           retention-days: 7
           if-no-files-found: error
