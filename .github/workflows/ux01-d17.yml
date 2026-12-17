@@ -1,0 +1,149 @@
+name: UX-01 D17 exact mixed WebKit reproduction
+on:
+  push:
+    branches: [qa/ux01-d17]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 1}
+          - {task: palette, engine: webkit, width: 390, height: 844, theme: dark, group: 'fresh-plain,reused-plain,theme-read,css-plain,interaction,noscript,forced', mode: normal, motion: reduce, extra: 'no', repeat: 2}
+    env:
+      HOME: /root
+      CONTROL_SHA: 7998e06d3ac5e7817c60055e8e5ec5eebbecf274
+      SOURCE_SHA: 53571bbc0705b7fa2915ff17e4204fc97f9cd564
+      BEFORE_SHA: 4b6258817859dbe34c493d3d98b351f314086283
+      BEFORE_TREE: eb99214058f70949674b4b8f2d8f7f9dfef3a3c2
+      SOURCE_TREE: 32224435ef39638e969bdb91a83217d17962c43e
+      BROWSER_ENGINE: ${{ matrix.engine }}
+      WIDTH: ${{ matrix.width }}
+      THEME: ${{ matrix.theme }}
+      HEIGHT: ${{ matrix.height }}
+      PALETTE_GROUP: ${{ matrix.group }}
+      FOCUS_MODE: ${{ matrix.mode }}
+      FOCUS_MOTION: ${{ matrix.motion }}
+      FOCUS_EXTRA: ${{ matrix.extra }}
+      D16_ACTUAL: 'yes'
+    steps:
+      - name: Set runner-local paths
+        run: |
+          set -eu
+          printf 'PLAYWRIGHT_MODULE=%s\nUX_OUTPUT=%s\nAXE_CORE_PATH=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/ux01-d17" "$RUNNER_TEMP/portfolio-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BEFORE_SHA }}
+          path: before
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact scope, ancestry and strict diff
+        id: preflight
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git -C before rev-parse HEAD)" = "$BEFORE_SHA"
+          test "$(git -C before rev-parse HEAD^{tree})" = "$BEFORE_TREE"
+          test -z "$(git -C before status --porcelain)"
+          test -z "$(git -C source status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          git -C qa merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C source merge-base --is-ancestor "$CONTROL_SHA" HEAD
+          git -C qa diff --check "$CONTROL_SHA" HEAD
+          git -C source diff --check "$CONTROL_SHA" HEAD
+          test "$(git -C qa diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ux01-d17.yml tools/guided-experience/ux01-d17.cjs)"
+          test "$(git -C source diff --name-only "$CONTROL_SHA" HEAD | sort)" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css assets/visitor-challenges.css business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html demos/index.html index.html scripts/factory-bootstrap.js scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/guided-experience/cf02-canonical-browser.cjs tools/guided-experience/cf02-lifecycle-browser.cjs tools/test-bi-page-build.mjs)"
+          test "$(git -C source diff --name-only "$BEFORE_SHA" HEAD | sort)" = "$(printf '%s\n' business-intelligence/bi-shell.css business-intelligence/business-trends.html business-intelligence/erp-controls.html business-intelligence/guided-entry.html business-intelligence/historical-analysis.html business-intelligence/invoice-intake.html business-intelligence/policy-review.html scripts/showcase-gallery.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/guided-experience/WORK-RECEIPTS.md tools/test-bi-page-build.mjs)"
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          node --check qa/tools/guided-experience/ux01-d17.cjs
+          node -e "const p=require(process.env.PLAYWRIGHT_MODULE);if(require(process.env.PLAYWRIGHT_MODULE+'/package.json').version!=='1.62.1'||!require('node:fs').existsSync(p[process.env.BROWSER_ENGINE].executablePath()))throw Error('Pinned browser unavailable')"
+      - name: Actual served source palette and native focus
+        if: matrix.task == 'palette' || matrix.task == 'boundary'
+        run: |
+          set -eu
+          D16_VARIANT=actual node qa/tools/guided-experience/ux01-d17.cjs "$GITHUB_WORKSPACE/source" "${{ matrix.task }}"
+          if [ "${{ matrix.task }}" = palette ]; then
+            node -e 'const fs=require("fs"),a=require("assert/strict"),rows=fs.readFileSync(process.env.UX_OUTPUT+"/observations.jsonl","utf8").trim().split("\n").map(JSON.parse),cases=rows.filter(x=>x.type==="CASE"),inter=rows.filter(x=>x.type==="INTERACTION");a.equal(cases.length,24);a.equal(inter.length,18);for(const x of cases){a.equal(x.variant,"actual");a.equal(x.exact,true,x.route+" "+x.group);a.equal(x.events.errors.length,0);a.equal(x.settled.csp.filter(v=>v.phase!=="screenshot").length,0);}for(const x of inter){a.equal(x.variant,"actual");a.ok(!x.failure,JSON.stringify(x));a.ok(x.checks.length>0&&x.checks.every(v=>v.pass),JSON.stringify(x));}console.log("ACTUAL_PALETTE_PASS "+JSON.stringify({cases:cases.length,interactions:inter.length,checks:inter.reduce((n,x)=>n+x.checks.length,0)}));'
+          fi
+      - name: Public BI review across all 17 routes, exact unchanged assertions
+        if: matrix.task == 'review'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --review-navigation-only
+      - name: Public BI journeys and management review
+        if: matrix.task == 'journeys'
+        working-directory: source
+        run: node tools/test-bi-public.mjs --journeys-only
+      - name: Native route and transfer guard
+        if: matrix.task == 'transfer'
+        working-directory: source
+        run: GITHUB_WORKSPACE="$PWD" GITHUB_SHA="$SOURCE_SHA" CF01_GUARD_OUTPUT="$UX_OUTPUT/transfer-guard" node tools/guided-experience/cf01-route-matrix.cjs
+      - name: Positioning, direct decisions and management guide
+        if: matrix.task == 'positioning'
+        working-directory: source
+        run: node tools/positioning/verify.cjs
+      - name: Canonical visitor regression
+        if: matrix.task == 'canonical'
+        working-directory: source
+        run: node tools/guided-experience/cf02-canonical-browser.cjs
+      - name: Connected native lifecycle regression
+        if: matrix.task == 'lifecycle'
+        working-directory: source
+        run: CF02_PROOF_OUTPUT="$UX_OUTPUT/lifecycle" node tools/guided-experience/cf02-lifecycle-browser.cjs
+      - name: Static, generator, route and card tests
+        if: matrix.task == 'static'
+        working-directory: source
+        run: |
+          status=0
+          for t in tools/validate-site.mjs tools/test-bi-page-build.mjs tools/test-card-links.mjs tools/guided-experience/cf02-routes.test.mjs; do
+            echo "::group::$t"
+            node "$t" || status=1
+            echo "::endgroup::"
+          done
+          node tools/build-bi-pages.mjs --check || status=1
+          node tools/design-system/brand.mjs --check || status=1
+          exit "$status"
+      - name: Inventory exact asset and module references on both trees
+        if: always() && matrix.repeat == 1
+        run: |
+          set -eu
+          for ref in "$CONTROL_SHA" "$SOURCE_SHA"; do
+            echo "::group::asset references $ref"
+            git -C source grep -nE '(home\.css|component-explorer\.css|showcase\.css|showcase-gallery\.js|bright-home\.css|visitor-challenges\.css|factory-bootstrap\.js)' "$ref" -- '*.html' '*.js' '*.mjs' '*.cjs' '*.css' || test "$?" = 1
+            echo "::endgroup::"
+          done
+      - name: Preserve native BI report files
+        if: always() && (matrix.task == 'review' || matrix.task == 'journeys')
+        run: mkdir -p "$UX_OUTPUT"; if [ -d source/tmp/bi-public ]; then cp -a source/tmp/bi-public "$UX_OUTPUT/"; fi
+      - name: Ensure evidence directory
+        if: always()
+        run: mkdir -p "$UX_OUTPUT"; printf 'task=%s engine=%s\n' "${{ matrix.task }}" "$BROWSER_ENGINE" > "$UX_OUTPUT/job.txt"
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ux01-d17-actual-${{ matrix.task }}-${{ matrix.engine }}-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.theme }}-${{ matrix.mode }}-${{ matrix.repeat }}
+          path: ${{ runner.temp }}/ux01-d17/
+          retention-days: 7
+          if-no-files-found: error
