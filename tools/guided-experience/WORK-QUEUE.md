@@ -60,6 +60,15 @@ CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not 
 **Next step owner: Dot.** Execute this bounded audit and record the evidence for Codex's director disposition.
 
 
+## Next development package · invoice-batch CI timing audit
+
+The [PR129 post-merge Chromium failure](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50340467262/attempts/1) read an empty batch status after choosing Current session. The targeted retry passed and PR130 post-merge CI passed 12/12 on attempt 1. The route test still reads status immediately in the missing-current-source case while the adjacent malformed-legacy-source case explicitly waits for the factory mount and preview. This is a test synchronization hypothesis.
+
+**Admitted scope:** One focused audit on a disposable checkout of production 955e0229cc7ea662b71ef7d5bb4dc273183c62f0. Compare actual factory mount, user click, and preview status timing in the missing-source case. If the test can click before mount or read before preview, prepare a test-only patch in tools/guided-experience/cf01-route-matrix.cjs on an isolated branch. Reuse the existing readiness checks, retain the exact preview text and revision, selected-state and absence of storage assertions, and show the amended case rejects a missing preview. If evidence remains inconclusive, record that and keep the current source. No product changes, new draft, hosted CI, schedules, or release action under this package.
+
+**Next step owner: Dot.** Run the bounded audit and return the exact evidence or test-only candidate for Codex review.
+
+
 ## Current production · PR #130 deployed and verified
 
 David approved exact PR #130 head fc67f7f109061cac0ad47173b7fb3be5d0c212c4 conditional on successful GitHub validation. All 12 mandatory pre-merge jobs passed. Actual merge 955e0229cc7ea662b71ef7d5bb4dc273183c62f0 has ordered parents PR129 production and the approved head, with the reviewed tree ebe1b388eff4e314b25394428f2a3e76aef69fb7. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50349919231) passed build, deploy and status reporting. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50349921058) passed all 12 required jobs on attempt 1, and all twelve checkout logs identify the actual merge.
