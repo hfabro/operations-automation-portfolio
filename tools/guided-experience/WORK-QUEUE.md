@@ -9,6 +9,15 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+### Terminal debrief label · independent technical review passed
+
+Verified exact candidate 7b8d9a7bb8777f063856052c9f9d884c23e41d0f, tree 4815eb8009c80b236b6b78b8d80b218f3c730daa, directly atop PR132 production. The existing summary is renamed in place by the same confirmed terminal condition that reveals the debrief. No extra control, focus action, disclosure state change, or model change. The wider 41-path diff includes generated assets and version propagation. Independently passed eight native/build tests and rehearsed a local revert to exact PR132 tree e6b44c307c74149e9b2d54aca1b05d0a1918fd7a.
+
+Reused [the local browser receipt](https://github.com/hfabro/operations-automation-portfolio/commit/ada71d2467a37042b7013f2bfb80e1a360dced48) for all 12 focused combinations, reset, and unchanged six-Tab path. The updated debrief test uses 390 and 1440 px, replacing its prior direct-entry 320 px case. This evidence addresses the label cue, not observed first-time visitor discovery. No PR or deployment.
+
+**Next step owner: Codex.** The candidate is accepted for separate validation staging when opened. Preserve exact production approval.
+
+
 ## Post-release validation decision · close standalone screen-reader pass
 
 Owner direction: drop the standalone Narrator / VoiceOver validation pass from the active plan. Narrator and VoiceOver were external assistive technologies for optional manual validation, not a portfolio voice feature. Keep the existing accessibility markup, keyboard behavior, automated checks, and browser accessibility-tree evidence. Actual native screen-reader announcements remain unverified. Do not schedule, retry, or hand off that pass. Physical Safari and first-time visitor evidence remain deferred as previously recorded.
