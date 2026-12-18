@@ -72,6 +72,13 @@ Production main and built Pages are now at a2076f2018e5ff5b5a55f1ee3dab452078f2a
 Materialized combined tree ebe1b388eff4e314b25394428f2a3e76aef69fb7 from live PR129 base a2076f2018e5ff5b5a55f1ee3dab452078f2a760 in a disposable checkout. Exact forward binary patch produced the expected tree. Inverse restored production tree 2aede031db77f88ecb107e5d2b15d2b46ce0e468. Site validator passed 77 HTML pages and 15 demos, including links and fragments. The 54-path base-to-combined diff is whitespace-clean. This is local preparation. No remote candidate, new draft, or hosted validation was created. Frozen alternatives and deferred release evidence remain in place.
 
 
+### Separate draft PR #130 · exact successor staged
+
+Draft [PR #130](https://github.com/hfabro/operations-automation-portfolio/pull/130) at fc67f7f109061cac0ad47173b7fb3be5d0c212c4 carries the combined tree ebe1b388eff4e314b25394428f2a3e76aef69fb7. Verified test merge 1b7152d67e16750609d2b13f77d14e109894f522, ordered parents PR129 production then the exact draft head, and identical tree. Local first-parent revert restored PR129 tree 2aede031db77f88ecb107e5d2b15d2b46ce0e468. [Mandatory validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50347869863) started from the draft. Keep the older drafts frozen, the deferred evidence open, and the production hold.
+
+**Next step owner: Codex.** Verify terminal mandatory outcomes and exact checkout logs. Keep PR #130 draft pending deferred validation and exact production approval.
+
+
 ## D36 · Current release disposition · hold; no handoff pending
 
 At exact draft PR #128 head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`, preserve [the 12/12 mandatory validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50321736722) and the independent technical review below. [The full exact-diff confidentiality review is now closed](https://github.com/hfabro/operations-automation-portfolio/commit/d937c9be62e7ff13bff16a9a1361342d67d80c98), superseding the open item in the earlier technical review. [Owner iPhone visual acceptance](https://github.com/hfabro/operations-automation-portfolio/commit/8e000df733b20ed1b9bd5ed6b70edd675380e66b) is for the owner-only preview with host-specific routing. [Four supplemental preview flow checks](https://github.com/hfabro/operations-automation-portfolio/commit/62e3ba73679f9d4070ab6b8acac2895c38013f23) passed, including Back and fresh entry. No performance, physical exact-release-host Safari, native assistive-technology, or representative uncoached first-visit acceptance is implied.
