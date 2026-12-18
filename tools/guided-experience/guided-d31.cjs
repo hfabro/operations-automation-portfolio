@@ -123,7 +123,7 @@ async function cacheRuntime(){
  const digest=b=>createHash('sha256').update(b).digest('hex');
  const paths=['assets/home.css','assets/bright-home.css','assets/showcase.css','assets/component-explorer.css','scripts/factory-bootstrap.js','scripts/factory-mounted-routes.js','scripts/factory-views/hall.js','business-intelligence/aster-hall-service.css','business-intelligence/aster-hall-controller.js'];
  const oldVersions=['20261217.ux02','20261217.ux02','20261217.ux01','20261217.ux01','aef87a48767f10a1',null,null,null,null];
- const newVersions=['20261217.d31','20261217.d31','20261217.d31','20261217.d31','66abe2f9a461c89c','55c6d05a31152a11','1c0c7dfa7ab9e00e','c66b5a0ec75540c0','707f8f0da3b357a7'];
+ const newVersions=['20261217.d31b','20261217.d31','20261217.d31','20261217.d31','66abe2f9a461c89c','55c6d05a31152a11','1c0c7dfa7ab9e00e','c66b5a0ec75540c0','707f8f0da3b357a7'];
  const graph={old:paths.map((p,i)=>({path:p,version:oldVersions[i],sha:digest(fs.readFileSync(path.join(rootOld,p)))})),new:paths.map((p,i)=>({path:p,version:newVersions[i],sha:digest(fs.readFileSync(path.join(root,p)))}))};
  for(const row of graph.new.slice(4))assert.equal(row.sha.slice(0,16),row.version);
  const identify=u=>{const url=new URL(u);if(!url.pathname.startsWith(mount))return null;const p=url.pathname.slice(mount.length);return paths.includes(p)?{path:p,version:url.searchParams.get('v'),query:url.search,legacyShared:p==='assets/showcase.css'&&url.searchParams.get('v')==='20261203.4'}:null;};

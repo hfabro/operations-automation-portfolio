@@ -1,4 +1,4 @@
-name: D31 targeted tablet focus correction
+name: D31 final tablet correction exact candidate verification
 on:
   push:
     branches: [qa/guided-d31]
@@ -15,16 +15,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: tablet-focus, engine: chromium}
-          - {task: tablet-focus, engine: firefox}
-          - {task: tablet-focus, engine: webkit}
+          - {task: cache, engine: chromium}
+          - {task: cache, engine: firefox}
+          - {task: cache, engine: webkit}
+          - {task: reflow, engine: chromium}
+          - {task: reflow, engine: firefox}
+          - {task: reflow, engine: webkit}
+          - {task: home, engine: chromium}
+          - {task: static, engine: chromium}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
       BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
       BROWSER_ENGINE: ${{ matrix.engine }}
-      CANDIDATE_SHA: 32a7d70315261a4d87d70918a7dd7bc636b79c9c
-      CANDIDATE_TREE: 6b39685e50a7d9069817cfd3183ead24f7d369f5
+      CANDIDATE_SHA: 16ee74b341a56ebfbe47061e2dbf99cd01feab08
+      CANDIDATE_TREE: 057d50e85ce39c10bdf72a3f17ee1bd116c754be
     steps:
       - name: Set bounded runner paths
         run: |
@@ -48,6 +53,8 @@ jobs:
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
           git -C source merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git -C source diff --name-only 32a7d70315261a4d87d70918a7dd7bc636b79c9c HEAD | sort)" = "$(printf '%s\n' assets/home.css index.html)"
+          test "$(git -C source hash-object assets/home.css)" = 94415383031f5ef08b350223b9e4d0321ff9926c
           git -C source diff --check "$BASE_SHA" HEAD
           git -C source diff --name-only "$BASE_SHA" HEAD | tee "$RUNNER_TEMP/d31-candidate-paths.txt"
           test "$(sort "$RUNNER_TEMP/d31-candidate-paths.txt")" = "$(printf '%s\n' assets/bright-home.css assets/component-explorer.css assets/home.css assets/showcase.css business-intelligence/aster-hall-controller.js business-intelligence/aster-hall-service.css business-intelligence/aster-hall-service.html business-intelligence/aster-hall-workspace.js business-intelligence/business-report.html business-intelligence/business-report.js business-intelligence/connected-journey.html business-intelligence/connected-journey.js business-intelligence/data-and-methods.html business-intelligence/data-and-methods.js business-intelligence/document-inbox.html business-intelligence/document-inbox.js business-intelligence/finance-resolution.html business-intelligence/finance-resolution.js business-intelligence/index.html business-intelligence/invoice-batch.html business-intelligence/invoice-batch.js business-intelligence/machine-intelligence.html business-intelligence/machine-intelligence.js business-intelligence/management-overview.html business-intelligence/management-overview.js business-intelligence/showcase.js business-intelligence/work-execution.html business-intelligence/work-execution.js enterprise/executive/executive.js enterprise/executive/index.html enterprise/index.html enterprise/ladder/index.html enterprise/ladder/ladder.js enterprise/replenishment/index.html enterprise/replenishment/stock.js index.html scripts/factory-bootstrap.js scripts/factory-mounted-routes.js scripts/factory-views/hall.js tools/bi-prototype/preview/aster-hall-controller.js tools/bi-prototype/preview/aster-hall-service.css tools/bi-prototype/preview/aster-hall-service.html tools/bi-prototype/preview/aster-hall-workspace.js tools/bi-public-manifest.json tools/build-bi-pages.mjs tools/design-system/brand.mjs tools/design-system/verify.cjs tools/factory-bootstrap-path.cjs tools/guided-experience/cf02-lifecycle-host.html tools/guided-experience/cf02-lifecycle-host.mjs tools/guided-experience/cf02-scoped-fixture.cjs tools/test-bi-page-build.mjs)"
@@ -79,92 +86,11 @@ jobs:
           set -eux
           output="$D30_OUTPUT"
           export D30_OUTPUT="$output/guide"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" combined-guide
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" visual-guide-C
           cd source
           node tools/guided-experience/cf03-d4a-modal-browser.cjs
           node tools/guided-experience/cf03-consequence-browser.cjs
           node tools/guided-experience/cf03-entry-browser.cjs
-      - name: Compare screenshot-only CSP diagnostics against PR126
-        if: matrix.task == 'capture-diagnosis'
-        run: |
-          set -eux
-          output="$D30_OUTPUT"
-          export D30_OUTPUT="$output/candidate"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" capture-diagnosis
-          git -C source checkout --detach "$BASE_SHA"
-          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
-          export D30_OUTPUT="$output/baseline"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" capture-diagnosis
-          git -C source checkout --detach "$CANDIDATE_SHA"
-          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
-      - name: Stage-specific coaching and unresolved work checks
-        if: matrix.task == 'stage-coaching'
-        run: |
-          set -eux
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" stage-guide-C
-      - name: Reversible candidate patch evidence
-        if: matrix.task == 'stage-coaching' && matrix.engine == 'chromium'
-        shell: bash
-        run: |
-          set -eux
-          cd source
-          mkdir -p "$D30_OUTPUT/patches"
-          git diff --binary "$BASE_SHA" "$CANDIDATE_SHA" > "$D30_OUTPUT/patches/combined.patch"
-          previous="$BASE_SHA"
-          for next in 1271540f86e1fdc274f791cd50c81920b2e9875c 28323184b4aea722721dd18cd41ce89c5c89644f "$CANDIDATE_SHA"; do
-            git merge-base --is-ancestor "$previous" "$next"
-            git diff --binary "$previous" "$next" > "$D30_OUTPUT/patches/$next.patch"
-            previous="$next"
-          done
-          git checkout --detach "$BASE_SHA"
-          git apply --index "$D30_OUTPUT/patches/combined.patch"
-          test "$(git write-tree)" = "$CANDIDATE_TREE"
-          git apply --index --reverse "$D30_OUTPUT/patches/combined.patch"
-          test "$(git write-tree)" = "$BASE_TREE"
-          test -z "$(git status --porcelain)"
-          git checkout --detach "$CANDIDATE_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
-      - name: Compare native tablet focus and isolate responsive correction
-        if: matrix.task == 'tablet-focus'
-        shell: bash
-        run: |
-          set -eux
-          output="$D30_OUTPUT"
-          export D30_OUTPUT="$output/candidate"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-tablet-candidate
-          git -C source checkout --detach "$BASE_SHA"
-          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
-          export D30_OUTPUT="$output/control"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-tablet-control
-          git -C source checkout --detach "$CANDIDATE_SHA"
-          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
-          cd source
-          trap 'git checkout -- assets/home.css' EXIT
-          node <<'NODE'
-          const fs=require('node:fs'),assert=require('node:assert/strict'),p='assets/home.css';
-          let s=fs.readFileSync(p,'utf8');
-          const change=(a,b)=>{assert.equal(s.split(a).length,2,a);s=s.replace(a,b);};
-          change('.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}', '.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}');
-          change('  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}\n','');
-          change('@media(max-width:700px){\n  .home-page .home-index > div','@media(max-width:700px){\n  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}\n  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}\n  .home-page .home-index > div');
-          fs.writeFileSync(p,s);
-          NODE
-          git diff --check
-          mkdir -p "$output"
-          git diff --binary > "$output/tablet-focus.patch"
-          git hash-object assets/home.css > "$output/tablet-focus-blob.txt"
-          export GIT_INDEX_FILE="$RUNNER_TEMP/d31-tablet-index"
-          git read-tree "$CANDIDATE_SHA"
-          git apply --cached "$output/tablet-focus.patch"
-          git write-tree > "$output/tablet-focus-tree.txt"
-          git apply --cached --reverse "$output/tablet-focus.patch"
-          test "$(git write-tree)" = "$CANDIDATE_TREE"
-          unset GIT_INDEX_FILE
-          export D30_OUTPUT="$output/trial"
-          node "$GITHUB_WORKSPACE/qa/tools/guided-experience/guided-d31.cjs" "$GITHUB_WORKSPACE/source" detail-tablet-trial
-          git checkout -- assets/home.css
-          trap - EXIT
-          test -z "$(git status --porcelain)"
       - name: Reflow, focus, orientation and positioning
         if: matrix.task == 'reflow'
         run: |
@@ -174,6 +100,8 @@ jobs:
           node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" reflow-final
           export D30_OUTPUT="$output/detail"
           node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-refined
+          export D30_OUTPUT="$output/tablet"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-tablet-final
           cd source
           node tools/positioning/verify.cjs
       - name: Original lifecycle and native proof
@@ -207,6 +135,27 @@ jobs:
           node tools/test-bi-page-build.mjs
           node tools/validate-site.mjs
           node --test tools/aster-enterprise/e2.test.cjs tools/guided-experience/cf02-memory.test.cjs tools/guided-experience/cf02-routes.test.mjs tools/guided-experience/demo-only-01.test.cjs tools/guided-experience/discovery-provenance.test.mjs
+      - name: Reversible exact candidate patches
+        if: matrix.task == 'static'
+        shell: bash
+        run: |
+          set -eux
+          cd source
+          mkdir -p "$D30_OUTPUT/patches"
+          git diff --binary "$BASE_SHA" "$CANDIDATE_SHA" > "$D30_OUTPUT/patches/combined.patch"
+          previous="$BASE_SHA"
+          for next in 1271540f86e1fdc274f791cd50c81920b2e9875c 28323184b4aea722721dd18cd41ce89c5c89644f 32a7d70315261a4d87d70918a7dd7bc636b79c9c "$CANDIDATE_SHA"; do
+            git merge-base --is-ancestor "$previous" "$next"
+            git diff --binary "$previous" "$next" > "$D30_OUTPUT/patches/$next.patch"
+            previous="$next"
+          done
+          git checkout --detach "$BASE_SHA"
+          git apply --index "$D30_OUTPUT/patches/combined.patch"
+          test "$(git write-tree)" = "$CANDIDATE_TREE"
+          git apply --index --reverse "$D30_OUTPUT/patches/combined.patch"
+          test "$(git write-tree)" = "$BASE_TREE"
+          test -z "$(git status --porcelain)"
+          git checkout --detach "$CANDIDATE_SHA"
       - name: Verify immutable candidate and recovery to exact base
         if: always()
         run: |
@@ -226,7 +175,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: d31-tablet-${{ matrix.task }}-${{ matrix.engine }}
+          name: d31-corrected-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/d30/
           retention-days: 7
           if-no-files-found: error
