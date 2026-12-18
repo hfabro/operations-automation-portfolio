@@ -32,6 +32,15 @@ Owner direction: drop the standalone Narrator / VoiceOver validation pass from t
 **Next step owner: Codex.** Resume on a distinct approved objective or if new visitor or device evidence becomes available. No screen-reader follow-up is queued.
 
 
+## PR #133 · debrief label deployed and verified
+
+David approved exact head 7b8d9a7bb8777f063856052c9f9d884c23e41d0f conditional on passed GitHub validation. Both [pre-merge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50400302071) and [post-merge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50402412279) passed all 12 required jobs on attempt 1. All twelve post-merge checkout logs identify actual merge 392c0e3f5f9d8c073294ccb495260339639db813, whose ordered parents and tree 4815eb8009c80b236b6b78b8d80b218f3c730daa match the approval. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50402410579) deployed that revision, and all 32 changed public resources matched served Git blobs.
+
+Live Edge at 390 px confirmed the original label before confirmation, terminal label after Monitor, collapsed disclosure state, six native Tabs from the outcome heading, and debrief expansion with its evidence. No page errors. Immediate recovery baseline remains PR132 at 87527888155152642c0ad9f6deb26a887661fb56, tree e6b44c307c74149e9b2d54aca1b05d0a1918fd7a. First-time visitor comprehension and physical Safari remain deferred.
+
+**Next step owner: Codex.** Close this release. Resume on new visitor/device evidence or a distinct development objective.
+
+
 ## UX-03 debrief discoverability · label-only follow-up · READY
 
 The [scripted live walkthrough](https://github.com/hfabro/operations-automation-portfolio/commit/8b7793c4ffd903ecf9e499cb7c27c3004ccf8e0e) found the existing case record six Tabs after confirmation at 390 and 1440 px. Its label gives no cue that it contains the debrief. Admit a terminal-only label change on an isolated branch from production 87527888155152642c0ad9f6deb26a887661fb56. Use **Challenge debrief, case sources and reconciliation** on the existing case-record summary when there is a confirmed terminal outcome. Preserve the current label before terminal state, including after reset. Derive the label from the same native terminal condition already controlling debrief visibility. Preserve disclosure state, focus order, keyboard access, case record contents, and native decisions. No additional Tab stop or homepage Back change.
