@@ -9,6 +9,17 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## Post-release UX validation · protocol ready
+
+Pin observations to public PR132 revision 87527888155152642c0ad9f6deb26a887661fb56. A fresh Windows Edge keyboard baseline found the first CA-01, résumé and contact links at Tab stops 5, 7 and 14 at 390 px, and 11, 8 and 9 at 1440 px. These are scripted discovery observations, with no participant or elapsed-time result.
+
+When first-visit testing is opened, start from the public homepage in a fresh session. Ask the visitor to find a relevant operational decision without naming its link, make and confirm a choice, explain the decision and cite what proves the outcome and what remains uncertain, then find the professional qualifications and contact. Record elapsed time, intentional navigation activations, assistance and completion separately. Compare to the proposed UX targets of 15 seconds to first meaningful interaction, 30 seconds to qualifications and two navigation activations to the relevant experience. Retain exact device/browser, build and task conditions. Keep participant notes private. No recruiting, outreach or preview sharing under this package.
+
+Use the same public revision for a physical Safari and native assistive-technology pass when available. Check homepage landmarks, links, focus and disclosure announcements, then CA-01 choice, confirmation, debrief and return navigation. Record keyboard/focus behavior separately from spoken output and comprehension. Prior private iPhone visual evidence remains scoped to that preview. No product or hosted CI change.
+
+**Next step owner: Codex.** Collect firsthand device and assistive-technology evidence when those environments are available, and start participant testing only when that stage is opened.
+
+
 ## UX-03 pilot · PR #132 deployed and verified
 
 David approved exact head 0eb3441bf88c84e0de2e230c58592e075cbd9a02 conditional on all required GitHub validation passing. [Pre-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50384700587) passed 12/12 on attempt 1, all checkout logs identifying test merge 6338cb3482e4004c2eeda7b6bfbecf46e04a88dc. Its exact tree matches the approved head, e6b44c307c74149e9b2d54aca1b05d0a1918fd7a, and a local first-parent revert restored the exact prior tree. Actual merge 87527888155152642c0ad9f6deb26a887661fb56 has that same tree and ordered parents PR131 then approved head. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50386764491) passed 12/12 on attempt 1, all exact merge checkouts.
