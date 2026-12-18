@@ -195,7 +195,7 @@ async function layouts(browser) {
         await page.keyboard.press('Enter');
         assert.equal(await coach.evaluate(node=>node.open),true,'Enter opens optional coaching');
         assert.equal(await coachCopy.isVisible(),true,'open coaching copy is visible');
-        assert.match(await coachCopy.innerText(),/\\S+\\s+\\S+/,'coaching supplies readable guidance');
+        assert.match(await coachCopy.innerText(),/Monitor records the decision without initiating purchasing or work[.].*Release opens the reviewed scope/,'coaching explains both initial choices without carrying them out');
         assert.deepEqual(await snapshot(),beforeCoaching,'opening coaching leaves decisions, status and journal unchanged');
         await page.keyboard.press('Enter');
         assert.equal(await coach.evaluate(node=>node.open),false,'Enter closes optional coaching');
