@@ -20,7 +20,7 @@ async function mountScopedFixture(page,base,url,kind,key,{raw:initial=null,denyR
   const view=(await import('./factory-views/executive.js')).default;
   for(const ref of view.scripts){const element=document.createElement('script');element.src=new URL('../'+ref,import.meta.url).href;element.async=false;await new Promise((yes,no)=>{element.onload=yes;element.onerror=no;document.head.append(element);});}
   if(kind==='stock'){({mountStock:mount}=await import('../enterprise/replenishment/stock-controller.js'));options={storage,policy:globalThis.AsterStockPolicy,purchasing:globalThis.Journey,reporting:globalThis.BusinessReport};}
-  else {({mountHall:mount}=await import('../business-intelligence/aster-hall-controller.js?v=707f8f0da3b357a7'));options={storage,service:globalThis.AsterHallService};}
+  else {({mountHall:mount}=await import('../business-intelligence/aster-hall-controller.js?v=88f67bb2d18e4f6b'));options={storage,service:globalThis.AsterHallService};}
  }
  function remount(){controller?.dispose();root.innerHTML=markup;controller=mount(root,options);}
  remount();

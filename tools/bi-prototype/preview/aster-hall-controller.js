@@ -242,7 +242,7 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
     const panel = get("hall-decision-coach");
     if (!panel) return;
     panel.hidden = false;
-    const hints = {"condition":"Inspect both readings and their source conditions. The first lacks declared operating duty; the second is at reference duty.","purchase":"Inspect request identity, mapped quantity and approval evidence; distinguish request from commitment.","receipt":"Compare accepted quantity with invoiced quantity. Use the case record to inspect the native match reason.","settlement":"Inspect posted, unpaid and paid amounts separately. Payment is not evidence that work was verified.","work":"Inspect the recorded work version and later comparable readings. Returning work preserves its evidence.","outcome":"Open the case record to inspect the disposition, reconciliation and confirmed decisions. Completion is not necessarily resolution."};
+    const hints = {"condition":"Your task as maintenance reviewer: decide whether to monitor or release the reviewed service scope. Compare the two readings. The first lacks declared operating duty; the second is at reference duty. Neither proves the cause.","purchase":"Inspect request identity, mapped quantity and approval evidence; distinguish request from commitment.","receipt":"Compare accepted quantity with invoiced quantity. Use the case record to inspect the native match reason.","settlement":"Inspect posted, unpaid and paid amounts separately. Payment is not evidence that work was verified.","work":"Inspect the recorded work version and later comparable readings. Returning work preserves its evidence.","outcome":"Open the case record for the optional challenge debrief. Explain your choice, cite a confirmed record, and name what remains open."};
     const objectives = {"condition":"Decide whether to continue monitoring or initiate the reviewed service scope; neither diagnoses the cause.","purchase":"Keep the request and purchasing approval separate.","receipt":"Reconcile received quantities with the invoice before posting.","settlement":"Separate payment authorization from recording settlement.","work":"Keep performed work distinct from independent verification.","outcome":"Explain what the recorded disposition establishes and what remains open."};
     const conditionChoices = "Monitor records the decision without initiating purchasing or work. Release opens the reviewed scope for a separate request; it does not approve a purchase or verify a repair.";
     const mode = "C";
@@ -251,6 +251,37 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
     if (mode === "B") copy = owner + " — " + objectives[stage];
     if (mode === "C") copy = hints[stage] + (stage === "condition" ? " " + conditionChoices : "");
     get("hall-decision-coach-copy").textContent = copy || "";
+  }
+  function renderChallengeDebrief(terminal, report, invoice, totals) {
+    const host = get('hall-challenge-debrief');
+    if (!host) return;
+    const evidence = get('hall-debrief-evidence');
+    host.hidden = !terminal;
+    if (!terminal) {
+      evidence.replaceChildren();
+      return;
+    }
+    const work = report.work.at(-1), review = report.disposition;
+    const readings = report.condition.filter(sample => review.evidence.includes(sample.id));
+    const selection = terminal.kind === 'monitor'
+      ? 'You chose to monitor. No request, purchase order, payment, or work was recorded.'
+      : terminal.kind === 'verified'
+        ? 'You released the reviewed scope. The latest work version was independently verified.'
+        : 'You released the reviewed scope, but both work versions were returned. No work version was verified.';
+    const settlement = `Invoice ${invoice?.id} was paid (${dollars(totals.paid)}). Payment is not service verification.`;
+    const sources = terminal.kind === 'monitor'
+      ? `Review ${review.id} records monitoring and cites ${readings.map(sample => `${sample.id} (${sample.celsius} °C, ${sample.operatingState?.toLowerCase() || 'duty not declared'})`).join(' and ')}.`
+      : terminal.kind === 'verified'
+        ? `${settlement} Separately, ${work.verification.actor} accepted work version ${work.version} using ${report.verificationSources.filter(sample => work.verification.evidence.includes(sample.id)).map(sample => `${sample.id} (${sample.celsius} °C)`).join(' and ')}.`
+        : `${settlement} The case record retains both returns: ${report.work.map(row => row.verification.id).join(' and ')}.`;
+    const open = terminal.kind === 'monitor'
+      ? 'The watch condition still needs monitoring. The readings do not diagnose the cause.'
+      : terminal.kind === 'verified'
+        ? 'The observations support this work version only. They do not establish root cause or long-term reliability.'
+        : 'The service remains unresolved. This case allows no third work version; settlement does not close the work.';
+    evidence.replaceChildren(...[
+      ['What changed', selection], ['What proves it', sources], ['What remains open', open],
+    ].flatMap(([term, value]) => [node('dt', term), node('dd', value)]));
   }
   function render() {
     const state = current?.state;
@@ -294,6 +325,7 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
 
     const p = state.purchasing, line = p.erp.lines[0];
     const report = S.evidenceReport(state);
+    renderChallengeDebrief(terminal, report, invoice, totals);
     renderEvidence(get('hall-outcome-report'), [
       ['Condition disposition', state.review?.decision === 'monitor' ? 'Monitoring selected' : state.review?.decision === 'release' ? 'Service released' : 'Awaiting review'],
       ['Request', p.requests[0]?.id || 'None'], ['Purchase order', line?.po || 'None'],

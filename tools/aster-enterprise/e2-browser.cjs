@@ -425,6 +425,91 @@ async function branchesAndFailures(browser) {
   assert.match(await page.locator('#hall-step-heading').innerText(),/Monitor or release/);
   await page.close();
 }
+async function challengeDebrief(browser) {
+  const release=['release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform'];
+  const paths=[
+    ['monitor',['monitor'],[/chose to monitor/,/CA01-WATCH-01.*94 °C.*duty not declared.*CA01-WATCH-02.*93 °C.*reference duty/,/still needs monitoring/]],
+    ['verified',[...release,'verify'],[/latest work version was independently verified/,/paid \(\$480\.00\).*Payment is not service verification.*CA01-WORK-1-OBS-1 \(85 °C\).*CA01-WORK-1-OBS-2 \(86 °C\)/,/do not establish root cause or long-term reliability/]],
+    ['unresolved',[...release,'return','perform','return'],[/both work versions were returned.*No work version was verified/,/paid \(\$480\.00\).*Payment is not service verification.*CA01-WORK-V1-REVIEW.*CA01-WORK-V2-REVIEW/,/service remains unresolved.*no third work version/]],
+  ];
+  const outcomes={};
+  for(const mounted of [false,true]) {
+    const width=mounted?1440:320;
+    for(const [label,actions,patterns] of paths) {
+      const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+      try {
+        await context.addInitScript(()=>{
+          const log=[];
+          for(const name of ['setItem','removeItem','clear']) {
+            const original=Storage.prototype[name];
+            Storage.prototype[name]=function(...args) { log.push([name,...args]);return original.apply(this,args); };
+          }
+          window.ca01AuditStorage=()=>log.slice();
+        });
+        const page=await context.newPage(),errors=[];
+        page.on('pageerror',error=>errors.push(error.message));
+        if(mounted) {
+          await page.goto(base+'enterprise/');
+          await page.waitForFunction(()=>history.state?.factoryRoute==='overview'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+          await page.evaluate(()=>{window.ca01AuditMounted=true;});
+          await page.getByRole('link',{name:'Review the CA-01 service journey',exact:true}).first().click();
+          await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
+          assert.equal(await page.evaluate(()=>window.ca01AuditMounted),true,'overview to CA-01 stays in the same document');
+        } else await enterCanonical(page);
+        const confirm=page.getByRole('button',{name:'Confirm decision',exact:true});
+        const section=page.locator('#hall-challenge-debrief'), coach=page.locator('#hall-decision-coach > summary'), record=page.locator('#hall-case-record > summary');
+        const snapshot=()=>page.evaluate(()=>({journalStatus:document.querySelector('#hall-status').textContent,commandCount:document.querySelector('#hall-command-count').textContent,storage:window.ca01AuditStorage()}));
+        const initial=await snapshot();
+        assert.equal(await section.getAttribute('hidden'),'');
+        await coach.focus(); await page.keyboard.press('Enter');
+        assert.match(await page.locator('#hall-decision-coach-copy').innerText(),/Your task as maintenance reviewer.*Compare the two readings/);
+        assert.deepEqual(await snapshot(),initial);
+        await page.keyboard.press('Enter'); await page.keyboard.press('Tab');
+        assert.ok(await record.evaluate(el=>el===document.activeElement));
+        await page.locator('[data-action="'+actions[0]+'"]').click();
+        await confirm.waitFor();
+        await page.getByRole('button',{name:'Cancel',exact:true}).click();
+        assert.deepEqual(await snapshot(),initial);
+        assert.equal(await section.getAttribute('hidden'),'');
+        for(const action of actions) await decide(page,action);
+        assert.equal(await section.isVisible(),false,'debrief stays optional');
+        const terminal=await snapshot();
+        assert.match(terminal.journalStatus,new RegExp('Journal revision '+actions.length+'\\.'));
+        assert.match(terminal.commandCount,new RegExp('^'+actions.length+' confirmed decisions'));
+        assert.deepEqual(terminal.storage,[],'native temporary case does not write to browser storage');
+        await record.focus(); await page.keyboard.press('Enter');
+        await section.waitFor({state:'visible'});
+        const debrief=await section.locator('dl').evaluate(el=>[...el.children].map(child=>child.textContent));
+        for(const [i,term] of ['What changed','What proves it','What remains open'].entries()) {
+          assert.equal(debrief[i*2],term);assert.match(debrief[i*2+1],patterns[i]);
+        }
+        if(mounted) assert.deepEqual(debrief,outcomes[label],'mounted debrief matches direct entry');
+        else outcomes[label]=debrief;
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,'open debrief fits viewport');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#condition-heading','debrief adds no tab stop');
+        await record.focus(); await page.keyboard.press('Enter');
+        assert.deepEqual(await snapshot(),terminal,'reading debrief changes neither confirmed decisions nor browser storage');
+        if(label==='monitor') {
+          await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
+          await page.getByRole('button',{name:'Cancel',exact:true}).click();
+          assert.deepEqual(await snapshot(),terminal,'cancelling reset preserves outcome');
+          await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
+          await page.getByRole('button',{name:'Restart CA-01'}).click();
+          await page.locator('[data-action="monitor"]').waitFor();
+        } else {
+          await page.reload();await page.locator('[data-action="monitor"]').waitFor();
+        }
+        assert.equal(await section.getAttribute('hidden'),'');
+        assert.equal(await section.locator('dd').count(),0);
+        const fresh={...initial,...(label==='monitor'?{journalStatus:'Only this CA-01 case was restarted.'}:{})};
+        assert.deepEqual(await snapshot(),fresh,'scoped restart or reload restores fresh case');
+        assert.deepEqual(errors,[]);
+        console.log(JSON.stringify({engine,pilot:label,entry:mounted?'mounted':'direct',width,confirmed:actions.length}));
+      } finally { await context.close(); }
+    }
+  }
+}
 async function accessibility(browser) {
   if (!axePath) return;
   const page=await browser.newPage({viewport:{width:390,height:844}}); await enter(page);
@@ -439,7 +524,7 @@ async function accessibility(browser) {
   try {
     await once(server.stdout,'data');
     browser=await pw[engine].launch(engine==='chromium'&&process.platform==='win32'?{channel:'msedge'}:{});
-    await layouts(browser); await flowCoverage(browser); await branchesAndFailures(browser); await accessibility(browser);
+    await layouts(browser); await flowCoverage(browser); await branchesAndFailures(browser); await challengeDebrief(browser); await accessibility(browser);
     console.log(engine+': guided CA-01 visitor flow, journal recovery and scoped financial isolation passed.');
   } finally { await browser?.close(); server.kill(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

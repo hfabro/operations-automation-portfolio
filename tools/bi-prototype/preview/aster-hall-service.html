@@ -19,7 +19,7 @@
   <script src="journey-rules.js" defer></script>
   <script src="report-model.js" defer></script>
   <script src="aster-hall-service.js" defer></script>
-  <link rel="modulepreload" href="aster-hall-controller.js?v=707f8f0da3b357a7">
+  <link rel="modulepreload" href="aster-hall-controller.js?v=88f67bb2d18e4f6b">
   <script type="module" src="aster-hall-workspace.js"></script>
 </head>
 <body>
@@ -58,6 +58,11 @@
   </section>
   <details id="hall-case-record" class="hall-panel hall-case-record">
     <summary>Case sources, completed decisions and full reconciliation</summary>
+    <section class="hall-record-stage" id="hall-challenge-debrief" aria-labelledby="hall-debrief-heading" hidden>
+      <h3 id="hall-debrief-heading">Challenge debrief</h3>
+      <p>In your own words, what did you choose, what proves the outcome, and what remains open?</p>
+      <dl id="hall-debrief-evidence"></dl>
+    </section>
     <nav class="hall-section-links" aria-label="CA-01 case sections">
       <a href="#condition-heading">Condition</a><a href="#purchase-heading">Request</a><a href="#receipt-heading">Invoice</a>
       <a href="#work-heading">Work</a><a href="#report-heading">Evidence</a><a href="#session-heading">Journal</a>
