@@ -27,6 +27,13 @@ Verified d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936, tree 2aede031db77f88ecb107e5d
 Preserve the isolated candidate and both existing drafts. No new PR or hosted validation under this package. **Next step owner: Codex.** Decide whether to stage the correction alone or carry it into a separately authorized consolidated successor when release scope is opened.
 
 
+### Director staging decision · standalone maintenance candidate
+
+Keep d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936 as the standalone candidate against current production 67bc2f42b4b6b3fd165ea08433821b821a89142e. The correction is independently useful and does not depend on the UX-06 runtime changes or deferred PR #128 testing. A local Git merge simulation with frozen #128 completed without conflicts. That establishes source compatibility only. If the maintenance change is later released first, preserve frozen #128 and reconcile the new production base through a separately authorized successor with exact-tree validation.
+
+The candidate is staged on its isolated branch and has an independent technical review. This package ends before creating a PR or dispatching hosted validation. Keep PR #127 and #128 frozen and production unchanged. **Next step owner: Codex.** When standalone release scope is opened, verify current main and the candidate, open a separate draft, and validate that exact candidate. David retains exact production approval.
+
+
 ## Next development package · management evidence entry audit
 
 CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not restart those milestones. On current production source 67bc2f42b4b6b3fd165ea08433821b821a89142e and frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94, the homepage still says “Review your saved journals” and opens the management guide with source=current. The management controller recognizes current and example modes. Source inspection alone does not establish which evidence is available on direct entry or whether anything persists.
