@@ -363,3 +363,8 @@
   .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}
   .home-page .home-index > div{position:static;inset:auto;box-shadow:none}
 }
+
+/* UX-06: keep the two long homepage links below the sticky header on reverse Tab. */
+@media(max-width:900px){
+  .home-page main :is(a.home-perspective.showcase-heading[href="approach/"],a[href="business-intelligence/machine-intelligence.html"]){scroll-margin-block-start:8rem}
+}
