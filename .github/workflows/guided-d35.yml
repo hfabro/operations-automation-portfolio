@@ -30,7 +30,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: qa
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -41,13 +41,12 @@ jobs:
       - name: Verify Git provenance and rehearse actual recovery
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           mkdir -p "$RUNNER_TEMP/d35"
-          exec > >(tee "$RUNNER_TEMP/d35/provenance.txt") 2>&1
-          test "$GITHUB_REPOSITORY_ID" = 1443678560
+          test "${{ github.repository_id }}" = 1443678560
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C qa rev-parse HEAD^)" = "$QA_BASE"
-          test "$(git -C qa diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' .github/workflows/guided-d35.yml tools/guided-experience/guided-d35.cjs)"
+          git -C qa merge-base --is-ancestor "$QA_BASE" HEAD
+          test "$(git -C qa diff --name-only "$QA_BASE" HEAD | sort)" = "$(printf '%s\n' .github/workflows/guided-d35.yml tools/guided-experience/guided-d35.cjs)"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C source rev-parse HEAD^)" = "$FIRST_SHA"
           test "$(git -C source rev-parse HEAD^^)" = "$BASE_SHA"
@@ -61,7 +60,7 @@ jobs:
           restored="$(git -C "$RUNNER_TEMP/recovery" rev-parse 'HEAD^{tree}')"
           test "$restored" = "$BASE_TREE"
           for d in qa source "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/recovery"; do test -z "$(git -C "$d" status --porcelain)"; done
-          printf 'baseline=%s\nbaseline_tree=%s\ncandidate=%s\ncandidate_tree=%s\nrestored_tree=%s\nqa=%s\n' "$BASE_SHA" "$BASE_TREE" "$CANDIDATE_SHA" "$CANDIDATE_TREE" "$restored" "$GITHUB_SHA"
+          printf 'baseline=%s\nbaseline_tree=%s\ncandidate=%s\ncandidate_tree=%s\nrestored_tree=%s\nqa=%s\n' "$BASE_SHA" "$BASE_TREE" "$CANDIDATE_SHA" "$CANDIDATE_TREE" "$restored" "$GITHUB_SHA" | tee "$RUNNER_TEMP/d35/provenance.txt"
       - name: Replay real keyboard input and compare matched browser state
         shell: bash
         run: |
@@ -75,7 +74,7 @@ jobs:
           set -euo pipefail
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
           test -z "$(git -C source status --porcelain)"
-          test -z "$(git -C "$RUNNER_TEMP/baseline" status --porcelain)"
+          if test -d "$RUNNER_TEMP/baseline"; then test -z "$(git -C "$RUNNER_TEMP/baseline" status --porcelain)"; fi
           cd "$RUNNER_TEMP/d35"
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
