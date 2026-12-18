@@ -1328,3 +1328,89 @@ Evidence only under control `50584cdfcbd71d44fd3878f46e484b2bf7b79903`, against 
 All 12 runs returned to the original URL with BODY active. The two auto-scroll conditions did not encounter the nearby Methods card in the first 65 forward Tabs; the original index link and CA-01 remained reachable. The CSS-only counterfactual reproduced the reduced-motion result in both script profiles, so root scroll behavior is sufficient to reproduce the pattern in this Edge setup, not proof of the browser-internal cause or of a Safari result. Do not force smooth scrolling for reduced-motion users, introduce generic focus/history interception, or treat the reduced-motion branch as a trap. Preserve D34/D35 focused disposition; this finding is about Back continuity and reorientation, not the fix introducing a regression.
 
 **Next step owner: Codex.** One independent local read-only pass, using the exact candidate and the tested viewport: reproduce one normal-motion and one reduced-motion run in a fresh browser; inspect the first actual sequential target and count to the original link and CA-01; say whether the detour is material enough for a narrowly scoped fix. A disposable CSS-response counterfactual is optional only if results differ. Do not edit Git, source, PR #127, schedules, or production and do not repeat D35. The no-script summary control and explicit in-page recovery remain operable where tested. Physical Safari/native assistive technology and first-time visitor evidence remain separate; a repeat on Windows cannot close those gates. This is a GitHub handoff record only; no Codex message or paid run was started.
+
+### UX-06 · homepage section-index fix assessment · isolated trial · 2026-12-18
+
+**Decision:** The existing keyboard detour warrants testing a narrowly gated fix, but do not integrate or release this trial before independent review. The matched baseline is `a8f7f60d0a5fdbabee62084e639df53f7d500754` / tree `4e0c9cf6acad03d104b7bddc25fd5ae05ceb1016`; [19-Tab measured recovery](https://github.com/hfabro/operations-automation-portfolio/commit/ce967798cfc98ac63cef0f872b9015922543f055) was the starting evidence. Only the homepage-only `scripts/showcase-gallery.js` and its version in `index.html` are in the trial. No changes to URL or history entries, CSS/motion, pointer activation, unrelated section links, native disclosure or no-script behavior. The trial is in this receipt for exact reproduction; the application refs were not changed.
+
+**Tried and rejected:** restoring every keyboard index jump, including normal motion, focused offscreen controls in Edge and could leave unrelated index focus when navigating Forward. Do not adopt that approach. The narrower trial arms only a plain keyboard/AT-style Methods activation with reduced motion, then checks exact old/new URL, active document, and a visible target before restoring focus. On mobile restore the closed section-index summary, not a hidden link. On immediate Forward it only redirects a focus still within the index to the Methods section; it does not intercept navigation or move focus already elsewhere. Keep native behavior when the guard declines.
+
+**Windows Playwright 1.62.1 results (390 and 720 × 844 CSS px):** Edge 159.0.4402.70 reduced-motion Back returned visibly to the native summary at 390 and Methods link at 720; immediate Forward reached the Methods section. Normal motion remained native on both widths. Windows automation WebKit 26.5 restored those same visible controls after Back (starting focus placed via the test harness because this engine/host skips links by default; actual Enter). Immediate Forward left the index, with section focus at 390 and BODY at 720. Firefox 153.0 did not restore the index control at either width; its matched baseline had the same Back focus (section at 390, BODY at 720). This is unchanged fallback, not a pass on a cross-engine restoration requirement. Edge checks retained anchors, URL query, Back/Forward, no-script behavior, mouse/direct entry, modified click, another index link, and Skip to main. In a separate paired Edge check, entering Methods from an existing evidence fragment deliberately fell back to the same native position/next target as baseline rather than focusing a hidden index link. The site validator passed (77 HTML, 15 demos), as did script syntax and whitespace checks.
+
+**Reproduce** in an isolated checkout of the exact candidate above. Save the patch below with LF and a final newline, `git apply --check` then `git apply --index`; `git write-tree` must return `2ee67f03b0bad68e96574c5595f7cb478a64567a`. The actual forward and inverse patch were checked using a disposable index; the inverse restored `4e0c9cf6acad03d104b7bddc25fd5ae05ceb1016`. Patch SHA-256 `d2c6e6d3b78b35d9ca3b9adda8e2d0297fae68cc57adfee84e00afe8e79af50d`. In a fresh session, Tab to the section-index Methods link, Enter, check the correct fragment, Back, check focus visibility and next native Tab target. Separately exercise immediate Forward, existing fragment and normal-motion/no-script controls. See the previous review brief for the remaining physical-device, AT and uncoached visitor gates.
+
+**Next step owner: Codex.** Independent local, read-only review of the paired behaviors on the exact trial tree. Check if targeted recovery is worth the extra focus state and if Firefox's unchanged fallback is acceptable; check visibility and actual native Tab destinations after Back and Forward, and no-script and foreign-fragment controls. Do not reopen D35 or change Git, PR #127, the candidate, main, Pages or schedules. Pending handoff only; there has been no Codex dispatch. Control `50584cdfcbd71d44fd3878f46e484b2bf7b79903` and PR #127 remain frozen for this work.
+
+```diff
+diff --git a/index.html b/index.html
+index c3580592c477ca790b42d36b2dab9aad5291759a..058c62ae365d436b2bb1b14a72ee0845ef220a7f 100644
+--- a/index.html
++++ b/index.html
+@@ -19,7 +19,7 @@
+ <script src="business-intelligence/machine-samples.js" defer></script>
+ <script src="business-intelligence/machine-rules.js" defer></script>
+ <script src="scripts/machine-preview.js?v=1" defer></script>
+-<script src="scripts/showcase-gallery.js?v=20261217.ux01r2" defer></script>
++<script src="scripts/showcase-gallery.js?v=20261218.ux06-index2" defer></script>
+ <script src="scripts/component-motion.js?v=20261214.1" defer></script>
+   <link rel="stylesheet" href="assets/component-explorer.css?v=20261217.d31">
+ </head>
+diff --git a/scripts/showcase-gallery.js b/scripts/showcase-gallery.js
+index 8734f7bec253e98d69c696a8c417081c93b5dc09..7b0ddd4a11b24a222473c3c94e9333ca554568e1 100644
+--- a/scripts/showcase-gallery.js
++++ b/scripts/showcase-gallery.js
+@@ -93,6 +93,41 @@
+   const summary = index.querySelector('summary');
+   const links = [...index.querySelectorAll('a')];
+   const sections = links.map(link => document.querySelector(link.hash));
++
++  // Keep a single keyboard Methods jump in memory. Do not write history or replace
++  // native navigation, and do not move focus to a control that is offscreen.
++  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
++  let methodsJump = null;
++  addEventListener('pagehide', () => { methodsJump = null; });
++  addEventListener('hashchange', event => {
++    const jump = methodsJump;
++    if (!jump) return;
++    const outbound = event.oldURL === jump.from && event.newURL === jump.to;
++    const returning = event.oldURL === jump.to && event.newURL === jump.from;
++    if (jump.phase === 'departing' && outbound) {
++      jump.phase = 'at-methods';
++      return;
++    }
++    methodsJump = null;
++    if (!reducedMotion.matches || document.hidden || !document.hasFocus() || location.href !== event.newURL) return;
++    const active = document.activeElement;
++    if (jump.phase === 'returned' && outbound && index.contains(active)) {
++      jump.section.setAttribute('tabindex', '-1');
++      jump.section.focus({preventScroll: true});
++      return;
++    }
++    if (jump.phase !== 'at-methods' || !returning || (active !== document.body && active !== jump.section)) return;
++    const target = index.open ? jump.link : summary;
++    const rect = target.getBoundingClientRect();
++    if (!rect.width || !rect.height || !target.contains(document.elementFromPoint(
++      rect.left + rect.width / 2, rect.top + rect.height / 2
++    ))) return;
++    target.focus({preventScroll: true});
++    if (document.activeElement === target) {
++      jump.phase = 'returned';
++      methodsJump = jump;
++    }
++  });
+   let sectionFrame = 0;
+   function updateSection() {
+     sectionFrame = 0;
+@@ -122,6 +157,11 @@
+   });
+   index.addEventListener('click', event => {
+     const link = event.target.closest('a');
++    if (reducedMotion.matches && link?.hash === '#operating-model' && links.includes(link) &&
++        event.detail === 0 && event.button === 0 && !event.defaultPrevented &&
++        !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && link.href !== location.href) {
++      methodsJump = {from: location.href, to: link.href, link, section: sections[links.indexOf(link)], phase: 'departing'};
++    }
+     if (!small.matches || !link) return;
+     index.open = false;
+     const target = document.querySelector(link.hash);
+```
