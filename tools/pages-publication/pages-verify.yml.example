@@ -1,0 +1,36 @@
+# INERT REVIEW EXAMPLE. Keep outside .github/workflows.
+# Verification/package upload only. No deployment, Pages write, OIDC or environment.
+name: Verify filtered Pages artifact
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact approved source or recovery commit (full SHA)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build and verify exact filtered bytes
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          node --version
+          git merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          node tools/pages-publication/build.mjs "$SOURCE_SHA" "$RUNNER_TEMP/portfolio-pages"
+          node tools/pages-publication/verify.mjs "$RUNNER_TEMP/portfolio-pages" > "$RUNNER_TEMP/portfolio-pages-http.json"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          name: portfolio-pages-verified-not-deployed
+          path: ${{ runner.temp }}/portfolio-pages/site
+          include-hidden-files: true
+          retention-days: 7
