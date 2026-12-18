@@ -60,6 +60,13 @@ CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not 
 **Next step owner: Dot.** Execute this bounded audit and record the evidence for Codex's director disposition.
 
 
+## D36 · reconciliation with released PR #129 · evidence only
+
+Production main and built Pages are now at a2076f2018e5ff5b5a55f1ee3dab452078f2a760. Independently simulated merging frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94 with that production baseline. The merge had no conflicts and produced tree ebe1b388eff4e314b25394428f2a3e76aef69fb7. Compared with frozen #128, only the homepage paragraph released by PR #129 differs. Preserve this evidence for later staging. The previous #128 run applies only to its old exact tree. No successor branch, PR, CI, or product change was made.
+
+**Next step owner: Codex.** When release testing opens, recheck production and the frozen head, verify the combined tree against this record, and use a separate successor for exact-revision validation. The deferred evidence and David's production approval remain in force. No repeat model review is needed on unchanged inputs.
+
+
 ## D36 · Current release disposition · hold; no handoff pending
 
 At exact draft PR #128 head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`, preserve [the 12/12 mandatory validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50321736722) and the independent technical review below. [The full exact-diff confidentiality review is now closed](https://github.com/hfabro/operations-automation-portfolio/commit/d937c9be62e7ff13bff16a9a1361342d67d80c98), superseding the open item in the earlier technical review. [Owner iPhone visual acceptance](https://github.com/hfabro/operations-automation-portfolio/commit/8e000df733b20ed1b9bd5ed6b70edd675380e66b) is for the owner-only preview with host-specific routing. [Four supplemental preview flow checks](https://github.com/hfabro/operations-automation-portfolio/commit/62e3ba73679f9d4070ab6b8acac2895c38013f23) passed, including Back and fresh entry. No performance, physical exact-release-host Safari, native assistive-technology, or representative uncoached first-visit acceptance is implied.
