@@ -244,14 +244,14 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
     panel.hidden = false;
     const hints = {
       condition: 'As the maintenance reviewer, choose whether to keep monitoring or release the reviewed work. Both temperature readings are above the watch level. We do not know how hard the equipment was working during the first reading. The second was taken under the standard operating conditions for this case. The readings do not tell us what caused the high temperature.',
-      purchase: 'Check the request number, how many kits it lists, and who approved it. A request is not an order. The purchasing approver must approve it separately.',
+      purchase: 'Check the purchase request number and how many kits it lists. The request does not place an order. The purchasing approver must approve the request to create the supplier purchase order.',
       receipt: 'Compare how many kits Receiving accepted with how many the supplier billed for. In the case record, check why the invoice is on hold or ready to post.',
       settlement: 'Check how much was recorded as owed, how much is still unpaid, and how much was paid. A payment approver must approve payment before Treasury records it. Paying the invoice does not prove the work was verified.',
       work: 'Check which version of the work was recorded and compare the later temperature readings taken under the same operating conditions. A separate maintenance reviewer accepts the work or sends it back. The evidence stays in the case record if the work is sent back.',
       outcome: 'Open the case record for the optional challenge debrief. Use the confirmed records to explain what happened.',
     };
     const objectives = {"condition":"Decide whether to continue monitoring or initiate the reviewed service scope; neither diagnoses the cause.","purchase":"Keep the request and purchasing approval separate.","receipt":"Reconcile received quantities with the invoice before posting.","settlement":"Separate payment authorization from recording settlement.","work":"Keep performed work distinct from independent verification.","outcome":"Explain what the recorded disposition establishes and what remains open."};
-    const conditionChoices = "Monitor records your decision without starting a purchase or repair. Release lets you start a service request for the work already reviewed. The purchase still needs approval, and someone still needs to check the work.";
+    const conditionChoices = "Monitor records your decision without starting a purchase or repair. Release records your maintenance decision and lets you request the parts needed for the job. Purchasing approves that request separately. The maintenance team records the work, and a separate reviewer checks it.";
     const mode = "C";
     let copy;
     if (mode === "A") copy = stage === "condition" ? conditionChoices : hints[stage];

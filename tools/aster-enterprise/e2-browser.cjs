@@ -195,7 +195,7 @@ async function layouts(browser) {
         await page.keyboard.press('Enter');
         assert.equal(await coach.evaluate(node=>node.open),true,'Enter opens optional coaching');
         assert.equal(await coachCopy.isVisible(),true,'open coaching copy is visible');
-        assert.match(await coachCopy.innerText(),/Monitor records your decision without starting a purchase or repair[.] Release lets you start a service request for the work already reviewed[.] The purchase still needs approval, and someone still needs to check the work[.]/,'coaching explains both initial choices without carrying them out');
+        assert.match(await coachCopy.innerText(),/Monitor records your decision without starting a purchase or repair[.] Release records your maintenance decision and lets you request the parts needed for the job[.] Purchasing approves that request separately[.] The maintenance team records the work, and a separate reviewer checks it[.]/,'coaching explains both initial choices without carrying them out');
         assert.deepEqual(await snapshot(),beforeCoaching,'opening coaching leaves decisions, status and journal unchanged');
         await page.keyboard.press('Enter');
         assert.equal(await coach.evaluate(node=>node.open),false,'Enter closes optional coaching');
@@ -434,7 +434,7 @@ async function challengeDebrief(browser) {
   ];
   const outcomes={};
   const coachChecks=[
-    ['stage',/Check the request number.*A request is not an order.*purchasing approver must approve it separately/],
+    ['stage',/Check the purchase request number and how many kits it lists[.] The request does not place an order[.] The purchasing approver must approve the request to create the supplier purchase order[.]/],
     ['receive-first',/how many kits Receiving accepted.*how many the supplier billed for.*on hold or ready to post/],
     ['authorize',/still unpaid.*A payment approver must approve payment before Treasury records it.*does not prove the work was verified/],
     ['verify',/later temperature readings taken under the same operating conditions.*separate maintenance reviewer accepts the work or sends it back.*evidence stays/],
@@ -473,7 +473,7 @@ async function challengeDebrief(browser) {
         await coach.focus(); await page.keyboard.press('Enter');
         const coachCopy=page.locator('#hall-decision-coach-copy');
         assert.match(await coachCopy.innerText(),/Both temperature readings are above the watch level[.] We do not know how hard the equipment was working during the first reading[.] The second was taken under the standard operating conditions for this case[.] The readings do not tell us what caused the high temperature[.]/);
-        assert.match(await coachCopy.innerText(),/Monitor records your decision without starting a purchase or repair[.] Release lets you start a service request for the work already reviewed[.]/);
+        assert.match(await coachCopy.innerText(),/Monitor records your decision without starting a purchase or repair[.] Release records your maintenance decision and lets you request the parts needed for the job[.] Purchasing approves that request separately[.] The maintenance team records the work, and a separate reviewer checks it[.]/);
         assert.deepEqual(await snapshot(),initial);
         await page.keyboard.press('Enter'); await page.keyboard.press('Tab');
         assert.ok(await record.evaluate(el=>el===document.activeElement));
