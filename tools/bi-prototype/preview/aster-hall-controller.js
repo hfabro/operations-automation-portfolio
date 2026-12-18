@@ -242,9 +242,16 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
     const panel = get("hall-decision-coach");
     if (!panel) return;
     panel.hidden = false;
-    const hints = {"condition":"Your task as maintenance reviewer: decide whether to monitor or release the reviewed service scope. Compare the two readings. The first lacks declared operating duty; the second is at reference duty. Neither proves the cause.","purchase":"Inspect request identity, mapped quantity and approval evidence; distinguish request from commitment.","receipt":"Compare accepted quantity with invoiced quantity. Use the case record to inspect the native match reason.","settlement":"Inspect posted, unpaid and paid amounts separately. Payment is not evidence that work was verified.","work":"Inspect the recorded work version and later comparable readings. Returning work preserves its evidence.","outcome":"Open the case record for the optional challenge debrief. Explain your choice, cite a confirmed record, and name what remains open."};
+    const hints = {
+      condition: 'As the maintenance reviewer, choose whether to keep monitoring or release the reviewed work. Both temperature readings are above the watch level. We do not know how hard the equipment was working during the first reading. The second was taken under the standard operating conditions for this case. The readings do not tell us what caused the high temperature.',
+      purchase: 'Check the request number, how many kits it lists, and who approved it. A request is not an order. The purchasing approver must approve it separately.',
+      receipt: 'Compare how many kits Receiving accepted with how many the supplier billed for. In the case record, check why the invoice is on hold or ready to post.',
+      settlement: 'Check how much was recorded as owed, how much is still unpaid, and how much was paid. A payment approver must approve payment before Treasury records it. Paying the invoice does not prove the work was verified.',
+      work: 'Check which version of the work was recorded and compare the later temperature readings taken under the same operating conditions. A separate maintenance reviewer accepts the work or sends it back. The evidence stays in the case record if the work is sent back.',
+      outcome: 'Open the case record for the optional challenge debrief. Use the confirmed records to explain what happened.',
+    };
     const objectives = {"condition":"Decide whether to continue monitoring or initiate the reviewed service scope; neither diagnoses the cause.","purchase":"Keep the request and purchasing approval separate.","receipt":"Reconcile received quantities with the invoice before posting.","settlement":"Separate payment authorization from recording settlement.","work":"Keep performed work distinct from independent verification.","outcome":"Explain what the recorded disposition establishes and what remains open."};
-    const conditionChoices = "Monitor records the decision without initiating purchasing or work. Release opens the reviewed scope for a separate request; it does not approve a purchase or verify a repair.";
+    const conditionChoices = "Monitor records your decision without starting a purchase or repair. Release lets you start a service request for the work already reviewed. The purchase still needs approval, and someone still needs to check the work.";
     const mode = "C";
     let copy;
     if (mode === "A") copy = stage === "condition" ? conditionChoices : hints[stage];

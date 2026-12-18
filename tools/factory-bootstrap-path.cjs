@@ -1,3 +1,3 @@
 'use strict';
 // Build/test authority for the published module URL. The suffix is the first 16 hex digits of its SHA-256.
-module.exports = 'scripts/factory-bootstrap.js?v=39b1eb28889813c3';
+module.exports = 'scripts/factory-bootstrap.js?v=de5146406f234984';
