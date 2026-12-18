@@ -113,6 +113,84 @@ async function inventory(){
  console.log('D30 inventory reconciliation',JSON.stringify({files:files.length,catalog:catFiles.length,bi:manifestFiles.length,anchorReachable:reachable.size,unreachable:report.inventory.notAnchorReachable,missing:report.inventory.missingFromCatalog}));
 }
 
+
+async function cacheRuntime(){
+ const http=require('node:http'),{createHash}=require('node:crypto');
+ const baseline=path.resolve(process.env.D31_BASE_ROOT),rootOld=baseline;
+ const oldPort=port+1000,proxyPort=port+2000,proxyBase='http://127.0.0.1:'+proxyPort+mount;
+ const oldServer=spawn(process.execPath,['tools/serve.mjs'],{cwd:baseline,env:{...process.env,PORT:String(oldPort),BASE_PATH:mount.slice(0,-1)},stdio:'ignore'});
+ let selected='new',serverRequests=[],proxy;
+ const digest=b=>createHash('sha256').update(b).digest('hex');
+ const paths=['assets/home.css','assets/bright-home.css','assets/showcase.css','assets/component-explorer.css','scripts/factory-bootstrap.js','scripts/factory-mounted-routes.js','scripts/factory-views/hall.js','business-intelligence/aster-hall-service.css','business-intelligence/aster-hall-controller.js'];
+ const oldVersions=['20261217.ux02','20261217.ux02','20261217.ux01','20261217.ux01','aef87a48767f10a1',null,null,null,null];
+ const newVersions=['20261217.d31','20261217.d31','20261217.d31','20261217.d31','66abe2f9a461c89c','55c6d05a31152a11','1c0c7dfa7ab9e00e','c66b5a0ec75540c0','707f8f0da3b357a7'];
+ const graph={old:paths.map((p,i)=>({path:p,version:oldVersions[i],sha:digest(fs.readFileSync(path.join(rootOld,p)))})),new:paths.map((p,i)=>({path:p,version:newVersions[i],sha:digest(fs.readFileSync(path.join(root,p)))}))};
+ for(const row of graph.new.slice(4))assert.equal(row.sha.slice(0,16),row.version);
+ const identify=u=>{const url=new URL(u);if(!url.pathname.startsWith(mount))return null;const p=url.pathname.slice(mount.length);return paths.includes(p)?{path:p,version:url.searchParams.get('v'),query:url.search}:null;};
+ const allTracked=new Set(paths);
+ try{
+  for(let i=0;i<80;i++){try{if((await fetch('http://127.0.0.1:'+oldPort+mount)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+  proxy=http.createServer(async(req,res)=>{
+   const entry=selected,upstream=entry==='old'?oldPort:port;
+   try{
+    const got=await fetch('http://127.0.0.1:'+upstream+req.url);
+    const bytes=Buffer.from(await got.arrayBuffer()),type=got.headers.get('content-type')||'text/plain',identity=identify(proxyBase+req.url.slice(mount.length));
+    // HTML always revalidated; scoped CSS/JS genuinely cacheable, all other assets remain no-store.
+    const headers={'Content-Type':type,'Cache-Control':identity&&got.ok?'public, max-age=3600':'no-store','X-Content-Type-Options':'nosniff'};
+    if(identity)serverRequests.push({entry,...identity,sha:digest(bytes),status:got.status});
+    res.writeHead(got.status,headers);res.end(bytes);
+   }catch(e){res.writeHead(502);res.end('Preview unavailable');}
+  });
+  await new Promise((resolve,reject)=>{proxy.once('error',reject);proxy.listen(proxyPort,'127.0.0.1',resolve);});
+  async function stage(context,label,version,{home=true,mounted=false,reload=false,page:existing=null}={}){
+   selected=version;const start=serverRequests.length,page=existing||await context.newPage(),row={kind:'cache',label,version,mounted,reload,observations:[],bodyUnavailable:[],errors:[],requests:[]};report.rows.push(row);
+   const pending=[],observed=new Set(),expected=graph[version],tracked=p=>expected.find(x=>x.path===p);
+   function onResponse(response){const id=identify(response.url());if(!id)return;observed.add(id.path);pending.push((async()=>{try{const body=await response.body();row.observations.push({...id,sha:digest(body),status:response.status()});}catch(e){row.bodyUnavailable.push({...id,error:compact(e.message)});}})());}
+   const onError=e=>row.errors.push(compact(e.message));const onConsole=m=>{if(m.type()==='error'&&/content security policy|violates the following/i.test(m.text()))row.errors.push('CSP '+compact(m.text()));};
+   page.on('response',onResponse);page.on('pageerror',onError);page.on('console',onConsole);
+   try{
+    if(home&&!reload){await loaded(page,proxyBase);assert.equal(await page.locator('main').count(),1);}
+    if(reload)await page.reload({waitUntil:'load'});
+    else if(mounted){await loaded(page,proxyBase+'enterprise/');await page.waitForFunction(()=>history.state?.factoryRoute==='overview');await page.locator('.enterprise-opening-actions a').first().click();}
+    else await loaded(page,proxyBase+'business-intelligence/aster-hall-service.html');
+    await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]')&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
+    assert.equal(await page.locator('.factory-session-notice').count(),1);assert.equal(await page.locator('main').count(),1);assert.equal(await page.locator('#hall-step-actions [data-action="monitor"]').count(),1);
+    assert.equal(await page.locator('#hall-decision-coach').count(),version==='new'?1:0);
+    const before=await page.locator('#hall-status').innerText();await page.locator('[data-action="monitor"]').click();await page.locator('#hall-preview').waitFor({state:'visible'});assert.equal(await page.locator('#hall-status').innerText(),before);await page.locator('#hall-cancel').click();await page.locator('#hall-preview').waitFor({state:'hidden'});assert.equal(await page.locator('#hall-status').innerText(),before);
+    await new Promise(r=>setTimeout(r,250));await Promise.all(pending);
+    row.requests=serverRequests.slice(start);row.document=await page.evaluate(()=>({url:location.href,route:history.state?.factoryRoute,notice:document.querySelector('.factory-session-notice [role=status]').textContent,styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>e.href),entries:[...document.querySelectorAll('script[type=module][src]')].map(e=>e.src),resources:performance.getEntriesByType('resource').map(e=>({url:e.name,transferSize:e.transferSize,encodedBodySize:e.encodedBodySize}))}));
+    for(const o of [...row.observations,...row.requests]){const exp=tracked(o.path);assert.equal(o.status,200,'Asset HTTP status '+o.path);assert.equal(o.version,exp.version,'Wrong cache identity '+o.path);assert.equal(o.sha,exp.sha,'Wrong served bytes '+o.path);}
+    for(const o of row.bodyUnavailable){const exp=tracked(o.path);assert.equal(o.version,exp.version,'Wrong identity with unavailable body '+o.path);}
+    const required=paths.slice(home&&!reload?0:4);
+    const coverage=new Set([...row.observations,...row.requests].map(x=>x.path));
+    row.missingByteEvidence=required.filter(p=>!coverage.has(p));
+    // A warm browser may supply cached modules without an observable response body; report, do not fabricate byte proof.
+    if(label.startsWith('fresh'))assert.deepEqual(row.missingByteEvidence,[],'Missing fresh byte evidence');
+    assert.deepEqual(row.errors,[]);
+    console.log('D31_CACHE_RUNTIME '+JSON.stringify({label,version,mounted,reload,bodyCount:row.observations.length,originCount:row.requests.length,missingByteEvidence:row.missingByteEvidence,bodyUnavailable:row.bodyUnavailable.length,route:row.document.route}));
+    return page;
+   }catch(e){row.failure=compact(e.message);row.requests=serverRequests.slice(start);console.log('D31_CACHE_RUNTIME_ERROR '+JSON.stringify({label,failure:row.failure,observations:row.observations,requests:row.requests}));throw e;}
+   finally{page.off('response',onResponse);page.off('pageerror',onError);page.off('console',onConsole);write();}
+  }
+  const fresh=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try{const p=await stage(fresh,'fresh-direct','new');await stage(fresh,'reload-new','new',{home:false,reload:true,page:p});await p.close();}finally{await fresh.close();}
+  const warm=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try{
+   await (await stage(warm,'prime-old','old')).close();
+   await (await stage(warm,'warm-upgrade-direct','new')).close();
+   await (await stage(warm,'mixed-old-cache-mounted','new',{mounted:true})).close();
+   await (await stage(warm,'reverse-to-old','old')).close();
+  }finally{await warm.close();}
+  const mixed=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  try{
+   await (await stage(mixed,'prime-old-hall-only','old',{home:false})).close();
+   await (await stage(mixed,'mixed-partial-cache-mounted','new',{mounted:true})).close();
+   await (await stage(mixed,'fresh-version-reload-direct','new',{home:false})).close();
+  }finally{await mixed.close();}
+  report.cacheGraph=graph;report.cacheOriginRequests=serverRequests;write();
+ }finally{if(proxy)await new Promise(resolve=>proxy.close(resolve));oldServer.kill();}
+}
+
 async function guidedComparison(){
  const visual=task.startsWith('visual-guide-'),variant=task==='combined-guide'?'C':visual?task.slice(13):task.slice(6),control=variant==='control';
  for(const [width,height] of [[390,844],[1440,900]])for(const outcome of ['monitor','release']){
@@ -356,7 +434,7 @@ async function detail(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task==='cache-runtime')await cacheRuntime();else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
