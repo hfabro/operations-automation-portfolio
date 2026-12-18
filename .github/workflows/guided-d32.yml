@@ -1,0 +1,78 @@
+name: D32 focused Firefox CSSOM and native activation evidence
+on:
+  push:
+    branches: [qa/guided-d32]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+      BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
+      BASE_TREE: fc188cf6f0a0ff978ec068134b93f543e44bb362
+      CANDIDATE_SHA: 16ee74b341a56ebfbe47061e2dbf99cd01feab08
+      CANDIDATE_TREE: 057d50e85ce39c10bdf72a3f17ee1bd116c754be
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: baseline
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify frozen source and bounded QA ownership
+        shell: bash
+        run: |
+          set -eux
+          test "${{ github.repository_id }}" = 1443678560
+          test "$(git -C source rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          test "$(git -C baseline rev-parse HEAD)" = "$BASE_SHA"
+          test "$(git -C baseline rev-parse HEAD^{tree})" = "$BASE_TREE"
+          git -C source merge-base --is-ancestor "$BASE_SHA" HEAD
+          git -C source diff --check "$BASE_SHA" HEAD
+          test "$(git -C source diff --name-only 32a7d70315261a4d87d70918a7dd7bc636b79c9c HEAD | sort)" = "$(printf '%s\n' assets/home.css index.html)"
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C qa merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git -C qa diff --name-only "$BASE_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/guided-d32.yml tools/guided-experience/guided-d32.cjs)"
+          for d in qa source baseline; do test -z "$(git -C "$d" status --porcelain)"; done
+          node --check qa/tools/guided-experience/guided-d32.cjs
+          npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          printf 'PLAYWRIGHT_MODULE=%s\nD32_OUTPUT=%s\n' "$RUNNER_TEMP/portfolio-qa/node_modules/playwright" "$RUNNER_TEMP/d32" >> "$GITHUB_ENV"
+      - name: CSSOM reload and worst matched native focus activation
+        run: node qa/tools/guided-experience/guided-d32.cjs "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/baseline"
+      - name: Verify immutable trees and evidence manifest
+        if: always()
+        shell: bash
+        run: |
+          set -eux
+          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          test "$(git -C baseline rev-parse HEAD^{tree})" = "$BASE_TREE"
+          for d in qa source baseline; do test -z "$(git -C "$d" status --porcelain)"; done
+          mkdir -p "$RUNNER_TEMP/d32"
+          cd "$RUNNER_TEMP/d32"
+          printf 'baseline=%s\nbaseline_tree=%s\ncandidate=%s\ncandidate_tree=%s\nqa=%s\n' "$BASE_SHA" "$BASE_TREE" "$CANDIDATE_SHA" "$CANDIDATE_TREE" "$GITHUB_SHA" > job.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: d32-firefox-focused-evidence
+          path: ${{ runner.temp }}/d32/
+          retention-days: 7
+          if-no-files-found: error
