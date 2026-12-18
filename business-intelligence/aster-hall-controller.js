@@ -256,6 +256,9 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
     const host = get('hall-challenge-debrief');
     if (!host) return;
     const evidence = get('hall-debrief-evidence');
+    const summary = get('hall-case-record')?.querySelector(':scope > summary');
+    const label = terminal ? 'Challenge debrief, case sources and reconciliation' : 'Case sources, completed decisions and full reconciliation';
+    if (summary && summary.textContent !== label) summary.textContent = label;
     host.hidden = !terminal;
     if (!terminal) {
       evidence.replaceChildren();

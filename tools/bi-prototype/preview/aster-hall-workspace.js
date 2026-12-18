@@ -1,5 +1,5 @@
 /* Direct route keeps its established CA-01 journal transport until the grouped authority switch. */
-import { mountHall } from './aster-hall-controller.js?v=88f67bb2d18e4f6b';
+import { mountHall } from './aster-hall-controller.js?v=83943d4e6ce4e049';
 mountHall(document.getElementById('main'), {
   service: globalThis.AsterHallService,
   storage: {
