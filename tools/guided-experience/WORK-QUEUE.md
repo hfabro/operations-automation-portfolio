@@ -9,6 +9,17 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## UX-03 pilot · bounded CA-01 challenge and debrief · READY
+
+Baseline main and Pages 5c5f010c4f0389f2978f00dba5d5dccaafa8ad1f. Implement on an isolated development branch, one writer. Use the [UX-03A design](https://github.com/hfabro/operations-automation-portfolio/blob/5b2d1b55bd021f2ae12e01126f68ebab6f1e57fa/tools/guided-experience/d30/challenge-debrief.md) as the starting point. Goal: a visitor can state what they chose, cite evidence of the actual consequence, and name what remains uncertain.
+
+Use only the existing CA-01 journey. In the optional coach, frame the opening task as a maintenance reviewer deciding whether to monitor or release the reviewed service scope from the two available readings. Preserve the current initial Tab order and coach behavior. At confirmed terminal outcomes, use the existing outcome and case-record presentation for a short optional debrief covering what changed, what proves it, and what remains open. Read from confirmed native evidence. Cover monitor, verified service, and unresolved rework, with financial settlement and verification separately described. Keep native actions, roles, confirmation, cancellation, recovery, and reset. No separate challenge engine, new route, scoring, data collection, persistence, or session sharing.
+
+Scope: canonical CA-01 presentation/controller, required generated outputs and asset versions, and focused acceptance checks. Preserve existing rendering and test oracles. Prove direct and mounted parity, cancellation before confirmation, all three terminal outcomes, and fresh state after scoped reset or reload. Check keyboard order, narrow and desktop layout, and the absence of extra writes from coaching/debrief. Reuse existing native model cases and run affected local checks first. Record exact commit, evidence and limitations. No outside testers, new draft, full hosted suite, merge or deployment in this package. Human comprehension remains a separate acceptance check.
+
+**Next step owner: Dot.** Build and locally validate this pilot, then return the exact commit for Codex review.
+
+
 ## Management evidence entry · audit accepted · homepage correction admitted
 
 The [paired audit](https://github.com/hfabro/operations-automation-portfolio/commit/0ce611a9091e1540aecd3d2b072f1d0e0f2f2b0b) establishes that direct entry opens an empty session and that current evidence is available only within the same mounted factory session. Admit copy and destination together.
