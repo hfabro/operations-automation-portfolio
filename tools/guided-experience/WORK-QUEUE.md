@@ -9,6 +9,13 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## Post-release validation decision · close standalone screen-reader pass
+
+Owner direction: drop the standalone Narrator / VoiceOver validation pass from the active plan. Narrator and VoiceOver were external assistive technologies for optional manual validation, not a portfolio voice feature. Keep the existing accessibility markup, keyboard behavior, automated checks, and browser accessibility-tree evidence. Actual native screen-reader announcements remain unverified. Do not schedule, retry, or hand off that pass. Physical Safari and first-time visitor evidence remain deferred as previously recorded.
+
+**Next step owner: Codex.** Resume on a distinct approved objective or if new visitor or device evidence becomes available. No screen-reader follow-up is queued.
+
+
 ## Post-release UX validation · protocol ready
 
 Pin observations to public PR132 revision 87527888155152642c0ad9f6deb26a887661fb56. A fresh Windows Edge keyboard baseline found the first CA-01, résumé and contact links at Tab stops 5, 7 and 14 at 390 px, and 11, 8 and 9 at 1440 px. These are scripted discovery observations, with no participant or elapsed-time result.
