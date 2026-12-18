@@ -62,6 +62,15 @@ Keep d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936 as the standalone candidate agains
 The candidate is staged on its isolated branch and has an independent technical review. This package ends before creating a PR or dispatching hosted validation. Keep PR #127 and #128 frozen and production unchanged. **Next step owner: Codex.** When standalone release scope is opened, verify current main and the candidate, open a separate draft, and validate that exact candidate. David retains exact production approval.
 
 
+### UX-03 pilot · independent technical review passed
+
+Reviewed exact candidate 0eb3441bf88c84e0de2e230c58592e075cbd9a02, tree e6b44c307c74149e9b2d54aca1b05d0a1918fd7a, directly atop production 5c5f010c4f0389f2978f00dba5d5dccaafa8ad1f. The canonical changes frame the native Monitor/Release choice and place a terminal debrief inside the existing case record. The debrief maps to confirmed disposition, source observations, settlement and work verification records. The 42-path scope includes required generated asset references and focused checks. No new state, command, scoring, route or storage. Exact native CA-01 and BI build checks passed independently (8/8), and a local revert restored the exact production tree c6ad703481656b3d279bec45ac2c29be39714c89.
+
+Reused [local Chromium evidence](https://github.com/hfabro/operations-automation-portfolio/commit/18cc992dfc8a0afc114a7a902570f0e425794b39) for all three outcomes in both entry paths, cancellation, keyboard order, and reset/reload. The browser suite was not independently rerun and optional axe was not run in the receipt. Visitor comprehension, physical devices and native assistive technology remain unverified. The pilot is technically accepted for separate staging, not released. No draft, hosted CI or deployment under the implementation package.
+
+**Next step owner: Codex.** Stage the exact pilot separately when validation staging is opened. Preserve exact production approval and report human validation separately.
+
+
 ## Next development package · management evidence entry audit
 
 CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not restart those milestones. On current production source 67bc2f42b4b6b3fd165ea08433821b821a89142e and frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94, the homepage still says “Review your saved journals” and opens the management guide with source=current. The management controller recognizes current and example modes. Source inspection alone does not establish which evidence is available on direct entry or whether anything persists.
