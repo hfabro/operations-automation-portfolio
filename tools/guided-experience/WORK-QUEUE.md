@@ -1,5 +1,11 @@
 # Connected factory director mailbox
 
+## Current owner direction
+
+Codex is the sole metered operator and engineering director for this portfolio. Codex owns repository edits, technical decisions, validation coordination and release preparation. David retains explicit production approval. Dot is on standby and has no active project assignment. Instant may be used for text-only discussion that stays on Instant. Keep it out of any activity that can draw on shared usage, including automatic escalation, higher reasoning, image generation and agentic execution. If the mode cannot be guaranteed, leave the task with Codex. Instant and Dot have no scheduled or automatic assignments and no mailbox or PR duties. This project instruction does not enforce product settings.
+
+Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 evidence. Codex may independently review the exact draft and the isolated focus follow-up. Preserve the release hold and recovery requirements. GitHub Actions continues deterministic validation within authorized scope. Keep schedules paused. This direction supersedes earlier role assignments and dispatch rules below. Historical entries remain evidence.
+
 ## Standing owner instructions · current assignment
 
 **Standing owner instruction: Dot is engineering director and sole developer.** Follow [the operating protocol](CODEX-DIRECTION.md#authority-and-responsibilities--owner-direction). Historical tool names below do not assign current ownership. Instant and Codex are independent reviewers only. Preserve scope, exact-head review, confidentiality, rollback and David’s explicit production approval.
