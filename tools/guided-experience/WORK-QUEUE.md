@@ -9,6 +9,14 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## D36 · Current release disposition · hold; no handoff pending
+
+At exact draft PR #128 head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`, preserve [the 12/12 mandatory validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50321736722) and the independent technical review below. [The full exact-diff confidentiality review is now closed](https://github.com/hfabro/operations-automation-portfolio/commit/d937c9be62e7ff13bff16a9a1361342d67d80c98), superseding the open item in the earlier technical review. [Owner iPhone visual acceptance](https://github.com/hfabro/operations-automation-portfolio/commit/8e000df733b20ed1b9bd5ed6b70edd675380e66b) is for the owner-only preview with host-specific routing. [Four supplemental preview flow checks](https://github.com/hfabro/operations-automation-portfolio/commit/62e3ba73679f9d4070ab6b8acac2895c38013f23) passed, including Back and fresh entry. No performance, physical exact-release-host Safari, native assistive-technology, or representative uncoached first-visit acceptance is implied.
+
+Respect owner direction: no outside testers or preview sharing at this stage. The remaining exact-release physical device, native AT, and independent first-visit gates are deferred, not passed or waived. Do not reopen fixed scope, repeat mandatory CI, or send an Instant/Codex handoff without a new technical question either can resolve. PR #128 stays draft. Preserve frozen PR #127, production, the isolated candidate and paused schedules. No merge or other publication; David retains exact production authorization.
+
+**Next step owner: Dot.** Retain the release hold and resume only with new owner-approved scope, additional first-party observations, or new exact-revision evidence.
+
 ## D36 · PR #128 independent technical review · release hold
 
 At exact draft head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, independently verified test merge `47f0cc0949c731dfdb943566d5921fe9ed59e08a`, ordered parents PR126 then PR128, and shared tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`, equal to the independently reproduced r3 tree. [Attempt 1](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50321736722/attempts/1) passed all six named gates and all six Firefox/WebKit shards. All twelve original checkout logs identify that merge. An actual local first-parent revert restored PR126 tree `fc188cf6f0a0ff978ec068134b93f543e44bb362`. Pages reported built at PR126, and all 40 changed visitor-facing HTTP resources matched PR126 Git blobs.
