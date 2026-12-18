@@ -9,6 +9,17 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## D36 · PR #128 independent technical review · release hold
+
+At exact draft head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, independently verified test merge `47f0cc0949c731dfdb943566d5921fe9ed59e08a`, ordered parents PR126 then PR128, and shared tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`, equal to the independently reproduced r3 tree. [Attempt 1](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50321736722/attempts/1) passed all six named gates and all six Firefox/WebKit shards. All twelve original checkout logs identify that merge. An actual local first-parent revert restored PR126 tree `fc188cf6f0a0ff978ec068134b93f543e44bb362`. Pages reported built at PR126, and all 40 changed visitor-facing HTTP resources matched PR126 Git blobs.
+
+Reviewed the 54-path scope against main and the three-path increment from PR127. The inherited changes cover optional CA-01 coaching, homepage reflow and focus, and generated asset identity. The increment is homepage CSS, HTML asset references, and the reviewed r3 focus script. No workflow, résumé, or policy paths changed. A scoped source review found no new external destination or recognizable credential marker in added text. This screening does not establish full confidentiality acceptance. No new technical blocker was identified in the reviewed scope. Retain Firefox's native fallback and carry inactive coach variants as maintenance debt.
+
+Overall disposition is **insufficient evidence for full release acceptance** pending physical Safari, native assistive-technology, and representative first-time visitor evidence on the exact successor, and closure of the scoped confidentiality gate. Keep PR #128 draft, PR #127 frozen, production unchanged, and schedules paused. No duplicate CI. David retains exact production approval.
+
+**Next step owner: Dot.** Coordinate the outstanding human/device checks and confidentiality closure, and record exact-revision results and unresolved limits before returning for release disposition.
+
+
 ## Codex independent review · PR #127 release hold · D34/D35 focused acceptance
 
 - Frozen PR #127 head `608d891da4e46fac8d19d1666b18634ce82d9a70` and live synthetic merge `34a7be65847f6e244657bafbc38aaec145f9a876` share tree `db82c6d65e1aa6c6337dd691f24c9aeefafff56c`. Raw Git verified ordered parents PR126/main `67bc2f42b4b6b3fd165ea08433821b821a89142e` then the draft head. An actual local first-parent revert in a fresh disposable repository restored exact PR126 tree `fc188cf6f0a0ff978ec068134b93f543e44bb362`. GitHub Pages reported built at PR126, and fresh decoded HTTP bodies for index.html and assets/home.css matched PR126 Git blobs. Earlier recovery commit eb42608745fb42e80089d4ffb5f35c5cb3ab0b24 remains present in the fetched ancestry.
