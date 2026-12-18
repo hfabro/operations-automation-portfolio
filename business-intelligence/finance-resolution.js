@@ -1,2 +1,2 @@
 // Generated compatibility entry; factory bootstrap owns the temporary session.
-import '../scripts/factory-bootstrap.js?v=66abe2f9a461c89c';
+import '../scripts/factory-bootstrap.js?v=8143910e10db9be9';
