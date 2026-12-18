@@ -109,9 +109,9 @@ async function keyboard(browser, host, width, js, key) {
     log({kind:'traversal', variant:host.label, width, js, target:key, reached:hit,
       keypresses:trail.length+1});
     assert.ok(hit, 'Native traversal did not reach ' + key);
-    // Wait two frames for native scroll layout, without injecting focus or scroll.
-    const geometry = await link.evaluate(async el => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // Allow the native scroll position to settle without page callbacks or focus injection.
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const geometry = await link.evaluate(el => {
       const s = getComputedStyle(el);
       let visible=0,total=0;
       for (const r of el.getClientRects()) {
@@ -149,8 +149,8 @@ async function fragment(browser, host, width, js) {
     const index = page.locator('.home-index a[href="#operating-model"]');
     if (!await index.isVisible()) await page.locator('.home-index summary').click();
     await Promise.all([page.waitForURL(host.home+'#operating-model'),index.click()]);
-    const screen = await page.locator('#operating-model').evaluate(async el => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const screen = await page.locator('#operating-model').evaluate(el => {
       const r=el.getBoundingClientRect();
       const atSection=document.elementFromPoint(innerWidth/2,Math.max(0,r.top)+6);
       return {unobstructed:!!atSection && el.contains(atSection),
