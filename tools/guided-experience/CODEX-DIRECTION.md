@@ -2,7 +2,7 @@
 
 ## Current owner direction · usage and handoffs
 
-Use Dot and Instant actively to stretch Codex usage. Dot leads sustained engineering, implementation, and evidence review when its tools can perform the work. Instant handles text-only analysis, synthesis, draft handoffs, and critique in Instant mode. Codex handles local execution, exact Git and browser verification, and work that needs Codex tools. Start with Dot or Instant when either can complete the step, and use the smallest necessary Codex pass. Reuse verified evidence and avoid duplicate runs. Keep a single writer on each active repository task and keep independent acceptance separate from authorship.
+Codex is the project director and technical reviewer. Codex owns scope, sequencing, evidence disposition, and handoff decisions. Use Dot for bounded implementation or evidence collection when assigned, and Instant for text-only analysis and critique in Instant mode. Reuse verified evidence, avoid duplicate reviews and runs, and keep a single writer on each active repository task. If Codex authors a product change, arrange a qualified independent review before release acceptance.
 
 End each portfolio response or handoff prompt with **Next step owner** and exactly one of **Codex**, **Dot**, or **Instant**, followed by the concrete next action or the condition for resuming. Name the assistant responsible for the actual next step even when it stays with the current assistant. Include the exact GitHub evidence or revision when it affects the handoff. Treat a handoff as pending until it is actually delivered. GitHub is the authoritative record. Keep schedules paused.
 

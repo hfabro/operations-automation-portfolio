@@ -2,7 +2,7 @@
 
 ## Current owner direction · usage and handoffs
 
-Use Dot and Instant actively to stretch Codex usage. Dot leads sustained engineering, implementation, and evidence review when its tools can perform the work. Instant handles text-only analysis, synthesis, draft handoffs, and critique in Instant mode. Codex handles local execution, exact Git and browser verification, and work that needs Codex tools. Start with Dot or Instant when either can complete the step, and use the smallest necessary Codex pass. Reuse verified evidence and avoid duplicate runs. Keep a single writer on each active repository task and keep independent acceptance separate from authorship.
+Codex is the project director and technical reviewer. Codex owns scope, sequencing, evidence disposition, and handoff decisions. Use Dot for bounded implementation or evidence collection when assigned, and Instant for text-only analysis and critique in Instant mode. Reuse verified evidence, avoid duplicate reviews and runs, and keep a single writer on each active repository task. If Codex authors a product change, arrange a qualified independent review before release acceptance.
 
 End each portfolio response or handoff prompt with **Next step owner** and exactly one of **Codex**, **Dot**, or **Instant**, followed by the concrete next action or the condition for resuming. Name the assistant responsible for the actual next step even when it stays with the current assistant. Include the exact GitHub evidence or revision when it affects the handoff. Treat a handoff as pending until it is actually delivered. GitHub is the authoritative record. Keep schedules paused.
 
@@ -15,7 +15,7 @@ At exact draft PR #128 head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, tree `8f
 
 Respect owner direction: no outside testers or preview sharing at this stage. The remaining exact-release physical device, native AT, and independent first-visit gates are deferred, not passed or waived. Do not reopen fixed scope, repeat mandatory CI, or send an Instant/Codex handoff without a new technical question either can resolve. PR #128 stays draft. Preserve frozen PR #127, production, the isolated candidate and paused schedules. No merge or other publication; David retains exact production authorization.
 
-**Next step owner: Dot.** Retain the release hold and resume only with new owner-approved scope, additional first-party observations, or new exact-revision evidence.
+Owner private testing is complete per [the latest receipt](https://github.com/hfabro/operations-automation-portfolio/commit/d09c42c8f9e608fd38aacf1df8a811b2deb0c727). Codex reviewed the current state and retained the release hold. No new implementation package is active. **Next step owner: Codex.** On new scope or qualifying evidence, make the next director decision and assign a bounded task if needed.
 
 ## D36 · PR #128 independent technical review · release hold
 
