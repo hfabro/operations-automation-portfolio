@@ -74,10 +74,14 @@ const readyHall=p=>p.waitForFunction(()=>history.state?.factoryRoute==='hall'&&d
     assert.ok(row.geometry.focus&&row.geometry.focusVisible&&row.geometry.outline!=='none');
     row.visibleSamples=row.geometry.rects.flatMap(r=>r.hit).filter(h=>h.own).length;
     row.screenshot=label+'-'+width+'-'+name+'-'+script+'.png';await pg.screenshot({path:path.join(out,row.screenshot),timeout:5000});save();
-    assert.ok(row.visibleSamples>0,'some actual clipped client-rectangle sample visible');
+    row.baselineObstruction=label==='baseline'&&row.visibleSamples===0;
+    if(label==='candidate')assert.ok(row.visibleSamples>0,'candidate must have some actual clipped client-rectangle sample visible');
+    if(row.baselineObstruction)console.log('D32_BASELINE_OBSTRUCTION '+JSON.stringify({name,width,script,visibleSamples:row.visibleSamples,screenshot:row.screenshot}));
     await pg.keyboard.press('Enter');await pg.waitForURL(href,{timeout:15000});row.activation={expected:href,actual:pg.url()};assert.equal(pg.url(),href);
     assert.deepEqual(errs,[]);console.log('D32_FOCUS '+JSON.stringify(row));
    }catch(e){row.failure=e.message;throw e;}finally{await context.close();save();}
   }
+  assert.equal(report.focus.length,12,'all matched focus cases executed');
+  for(const row of report.focus.filter(r=>r.label==='candidate')){const prior=report.focus.find(r=>r.label==='baseline'&&r.width===row.width&&r.script===row.script&&r.name===row.name);assert.ok(prior&&prior.activation&&row.activation,'both native activations required');assert.ok(row.visibleSamples>0);assert.ok(row.geometry.focus&&row.geometry.focusVisible&&row.geometry.outline!=='none');}
  }finally{save();if(browser)await browser.close();if(proxy)await new Promise(r=>proxy.close(r));for(const s of servers)s.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
