@@ -8,7 +8,7 @@ export default {
   "biPage": "aster-hall-service.html",
   "styles": [
     "styles.css?v=20261213.ac1",
-    "business-intelligence/aster-hall-service.css",
+    "business-intelligence/aster-hall-service.css?v=c66b5a0ec75540c0",
     "scripts/factory-session.css",
     "assets/bi-discovery.css?v=20261115.1",
     "business-intelligence/bi-shell.css?v=20261203.4"
