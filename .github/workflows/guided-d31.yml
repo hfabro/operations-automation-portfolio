@@ -1,4 +1,4 @@
-name: D31 exact candidate cache behavior and independent regressions
+name: D31 isolate WebKit screenshot CSP and verify original guided gates
 on:
   push:
     branches: [qa/guided-d31]
@@ -15,20 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: cache, engine: chromium}
-          - {task: cache, engine: firefox}
-          - {task: cache, engine: webkit}
-          - {task: guided, engine: chromium}
-          - {task: guided, engine: firefox}
           - {task: guided, engine: webkit}
-          - {task: reflow, engine: chromium}
-          - {task: reflow, engine: firefox}
-          - {task: reflow, engine: webkit}
-          - {task: lifecycle, engine: chromium}
-          - {task: lifecycle, engine: firefox}
-          - {task: lifecycle, engine: webkit}
-          - {task: home, engine: chromium}
-          - {task: static, engine: chromium}
+          - {task: capture-diagnosis, engine: webkit}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
@@ -90,11 +78,24 @@ jobs:
           set -eux
           output="$D30_OUTPUT"
           export D30_OUTPUT="$output/guide"
-          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" visual-guide-C
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" combined-guide
           cd source
           node tools/guided-experience/cf03-d4a-modal-browser.cjs
           node tools/guided-experience/cf03-consequence-browser.cjs
           node tools/guided-experience/cf03-entry-browser.cjs
+      - name: Compare screenshot-only CSP diagnostics against PR126
+        if: matrix.task == 'capture-diagnosis'
+        run: |
+          set -eux
+          output="$D30_OUTPUT"
+          export D30_OUTPUT="$output/candidate"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" capture-diagnosis
+          git -C source checkout --detach "$BASE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          export D30_OUTPUT="$output/baseline"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" capture-diagnosis
+          git -C source checkout --detach "$CANDIDATE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
       - name: Reflow, focus, orientation and positioning
         if: matrix.task == 'reflow'
         run: |
@@ -151,12 +152,12 @@ jobs:
         run: |
           mkdir -p "$D30_OUTPUT"
           cd "$D30_OUTPUT"
-          printf 'source=%s\ntree=%s\nqa=%s\ntask=%s\nengine=%s\n' "$BASE_SHA" "$BASE_TREE" "$GITHUB_SHA" "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
+          printf 'baseline=%s\nbaseline_tree=%s\ncandidate=%s\ncandidate_tree=%s\nqa=%s\ntask=%s\nengine=%s\n' "$BASE_SHA" "$BASE_TREE" "$CANDIDATE_SHA" "$CANDIDATE_TREE" "$GITHUB_SHA" "${{ matrix.task }}" "$BROWSER_ENGINE" > job.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: d31-final-${{ matrix.task }}-${{ matrix.engine }}
+          name: d31-webkit-followup-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/d30/
           retention-days: 7
           if-no-files-found: error

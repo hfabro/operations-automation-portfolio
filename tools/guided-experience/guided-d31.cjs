@@ -191,6 +191,32 @@ async function cacheRuntime(){
  }finally{if(proxy)await new Promise(resolve=>proxy.close(resolve));oldServer.kill();}
 }
 
+
+async function captureDiagnosis(){
+ for(const width of [390,1440]){
+  const {page,context}=await pageFor(width,width===390?844:900);
+  const row={kind:'capture-diagnosis',width,engine,source:execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),events:[],console:[],errors:[],captures:[]};report.rows.push(row);
+  let phase='load';
+  page.on('console',m=>{if(m.type()==='error')row.console.push({phase,text:m.text(),location:m.location()});});
+  page.on('pageerror',e=>row.errors.push({phase,message:e.message}));
+  await page.addInitScript(()=>{window.__d31Csp=[];document.addEventListener('securitypolicyviolation',e=>window.__d31Csp.push({directive:e.effectiveDirective,blocked:e.blockedURI,source:e.sourceFile,line:e.lineNumber,column:e.columnNumber,disposition:e.disposition}));});
+  try{
+   await loaded(page,base+'business-intelligence/aster-hall-service.html');
+   await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
+   const before=await page.evaluate(()=>({events:window.__d31Csp.slice(),heading:document.querySelector('#hall-step-heading').innerText,status:document.querySelector('#hall-status').innerText,notice:document.querySelector('.factory-session-notice').innerText}));
+   row.before=before;assert.deepEqual(row.errors,[]);assert.deepEqual(before.events,[]);assert.deepEqual(row.console.filter(e=>/content security policy|violates the following/i.test(e.text)),[]);
+   phase='screenshot';
+   const file='opening-'+width+'.png';await page.screenshot({path:path.join(out,file)});row.captures.push(file);
+   await new Promise(r=>setTimeout(r,250));
+   row.after=await page.evaluate(()=>({events:window.__d31Csp.slice(),heading:document.querySelector('#hall-step-heading').innerText,status:document.querySelector('#hall-status').innerText,notice:document.querySelector('.factory-session-notice').innerText}));
+   assert.equal(row.after.heading,before.heading);assert.equal(row.after.status,before.status);assert.equal(row.after.notice,before.notice);
+   assert.deepEqual(row.errors,[]);
+   // Deliberate diagnostic, not a clean-capture acceptance gate: record exact screenshot-phase violations without disabling CSP.
+   console.log('D31_CAPTURE_DIAG '+JSON.stringify({source:row.source,width,before:before.events,after:row.after.events,console:row.console}));
+  }catch(e){row.failure=compact(e.message);console.log('D31_CAPTURE_DIAG_ERROR '+JSON.stringify({width,source:row.source,failure:row.failure}));}finally{await context.close();write();}
+ }
+}
+
 async function guidedComparison(){
  const visual=task.startsWith('visual-guide-'),variant=task==='combined-guide'?'C':visual?task.slice(13):task.slice(6),control=variant==='control';
  for(const [width,height] of [[390,844],[1440,900]])for(const outcome of ['monitor','release']){
@@ -434,7 +460,7 @@ async function detail(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task==='cache-runtime')await cacheRuntime();else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task==='capture-diagnosis')await captureDiagnosis();else if(task==='cache-runtime')await cacheRuntime();else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
