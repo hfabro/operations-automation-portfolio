@@ -27,6 +27,13 @@ Verified d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936, tree 2aede031db77f88ecb107e5d
 Preserve the isolated candidate and both existing drafts. No new PR or hosted validation under this package. **Next step owner: Codex.** Decide whether to stage the correction alone or carry it into a separately authorized consolidated successor when release scope is opened.
 
 
+### PR #129 · production deployment verified · post-merge validation open
+
+David approved exact candidate d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936. Normal merge a2076f2018e5ff5b5a55f1ee3dab452078f2a760 has the approved tree 2aede031db77f88ecb107e5d2b15d2b46ce0e468. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50340465384) passed build, status reporting and deploy. Decoded live homepage matched the merged Git blob 1f102d7d40df6e84d72a39537f73dcbe1b44ff5c. Live Edge at 390 px passed keyboard activation of both the Lakeside workflow and the guided example. Immediate recovery baseline remains PR126 67bc2f42b4b6b3fd165ea08433821b821a89142e; no rollback executed.
+
+[Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50340467262) recorded a Chromium transfer-guard failure in the invoice-batch route: the test read an empty status after selecting Current session. The merge changed only index.html. Three fresh live Edge sessions after the native mount each showed the expected revision-zero preview and no posting or payment. The failing test reads immediately and does not await the mounted state as the adjacent malformed-input case does. Timing is a hypothesis, not a closed finding. Preserve the original logs and retry only the failed job after the initial run terminates. No production change based on this observation. PR #127 and #128 remain frozen.
+
+
 ### Standalone draft PR #129 · 12/12 mandatory checks passed
 
 Opened [draft PR #129](https://github.com/hfabro/operations-automation-portfolio/pull/129) at exact head d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936. Test merge b41c6a65dcc689949db3cbe826316e8fdaf0d1b2 has ordered parents 67bc2f42b4b6b3fd165ea08433821b821a89142e then the draft head and tree 2aede031db77f88ecb107e5d2b15d2b46ce0e468. A disposable first-parent revert restored exact PR126 tree fc188cf6f0a0ff978ec068134b93f543e44bb362. Keep [mandatory run 50337893461](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50337893461) as the single completed attempt. All six required gates and six Firefox/WebKit shards passed. All twelve checkout logs identified the exact test merge. No production approval or deployment. PR #127 and #128 remain frozen.
