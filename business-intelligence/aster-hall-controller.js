@@ -238,6 +238,20 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
       return: 'Review the work version against its evidence. A first return permits one second version; returning that second version ends the bounded case unresolved.',
     }[action] || 'The saved native case has no currently eligible command.';
   }
+  function renderDecisionCoach(stage, action, terminal, owner) {
+    const panel = get("hall-decision-coach");
+    if (!panel) return;
+    panel.hidden = false;
+    const hints = {"condition":"Inspect both readings and their source conditions. The first lacks declared operating duty; the second is at reference duty.","purchase":"Inspect request identity, mapped quantity and approval evidence; distinguish request from commitment.","receipt":"Compare accepted quantity with invoiced quantity. Use the case record to inspect the native match reason.","settlement":"Inspect posted, unpaid and paid amounts separately. Payment is not evidence that work was verified.","work":"Inspect the recorded work version and later comparable readings. Returning work preserves its evidence.","outcome":"Open the case record to inspect the disposition, reconciliation and confirmed decisions. Completion is not necessarily resolution."};
+    const objectives = {"condition":"Decide whether to continue monitoring or initiate the reviewed service scope; neither diagnoses the cause.","purchase":"Keep the request and purchasing approval separate.","receipt":"Reconcile received quantities with the invoice before posting.","settlement":"Separate payment authorization from recording settlement.","work":"Keep performed work distinct from independent verification.","outcome":"Explain what the recorded disposition establishes and what remains open."};
+    const conditionChoices = "Monitor records the decision without initiating purchasing or work. Release opens the reviewed scope for a separate request; it does not approve a purchase or verify a repair.";
+    const mode = "C";
+    let copy;
+    if (mode === "A") copy = stage === "condition" ? conditionChoices : hints[stage];
+    if (mode === "B") copy = owner + " — " + objectives[stage];
+    if (mode === "C") copy = hints[stage] + (stage === "condition" ? " " + conditionChoices : "");
+    get("hall-decision-coach-copy").textContent = copy || "";
+  }
   function render() {
     const state = current?.state;
     if (!state) return;
@@ -254,6 +268,7 @@ export function mountHall(root, { service: S, storage, resetCase } = {}) {
     get('hall-step-context').textContent = `${terminal ? 'Outcome' : `Stage ${stageNumber[stage]} of 6`} · Simulated owner: ${owner}`;
     const stepEvidence = get('hall-step-evidence'); stepEvidence.dataset.stage = stage;
     renderEvidence(stepEvidence, evidenceRows(state, action, terminal));
+    renderDecisionCoach(stage, action, terminal, owner);
     const significance = get('hall-step-significance'); significance.hidden = Boolean(terminal); significance.textContent = significanceFor(state, action, terminal);
     const actionHost = get('hall-step-actions'); actionHost.replaceChildren();
     actionHost.classList.toggle('hall-actions-choice', choices.length > 1);

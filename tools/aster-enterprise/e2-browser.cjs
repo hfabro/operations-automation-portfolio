@@ -161,18 +161,55 @@ async function layouts(browser) {
       assert.equal(await page.locator('#hall-case-record').evaluate(element=>element.open),false,'source and reconciliation disclosure starts compact');
       if(width===390&&colorScheme==='light') {
         const count=await page.locator('.hall-service a[href]:visible, .hall-service button:visible, .hall-service summary:visible, .hall-service input:visible, .hall-service select:visible').count();
+        const coach=page.locator('#hall-decision-coach');
+        const coachCopy=page.locator('#hall-decision-coach-copy');
+        const caseRecord=page.locator('#hall-case-record');
         const summary=page.locator('#hall-case-record > summary');
-        await page.locator('[data-action="release"]').focus();
-        await page.keyboard.press('Tab');
-        assert.equal(await summary.evaluate(node=>node===document.activeElement),true,'keyboard reaches outer disclosure after decisions');
-        await page.keyboard.press('Tab');
-        assert.equal(await page.evaluate(()=>document.getElementById('hall-case-record').contains(document.activeElement)),false,'collapsed descendants are skipped by Tab');
-        const exposed=await page.locator('.hall-service a[href], .hall-service button, .hall-service summary, .hall-service input, .hall-service select').evaluateAll(nodes=>nodes.filter(node=>{
+        const focusIdentity=()=>page.evaluate(()=>{
+          const node=document.activeElement;
+          return node.getAttribute('data-action') || (node.tagName==='SUMMARY' ? node.parentElement.id : null);
+        });
+        const pressAndExpect=async(keyPress,identity,message)=>{
+          await page.keyboard.press(keyPress);
+          assert.equal(await focusIdentity(),identity,message);
+        };
+        const snapshot=async()=>({
+          journal:await saved(page),
+          status:await page.locator('#hall-status').textContent(),
+          step:await page.locator('#hall-step-heading').textContent(),
+          actions:await page.locator('#hall-step-actions [data-action]').evaluateAll(nodes=>nodes.map(node=>[node.dataset.action,node.textContent,node.disabled])),
+        });
+        const exposedControls=await page.locator('.hall-service a[href], .hall-service button, .hall-service summary, .hall-service input, .hall-service select').evaluateAll(nodes=>nodes.filter(node=>{
           for(let parent=node.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS'&&!parent.open&&node!==parent.querySelector(':scope > summary')) return false;
           return node.getClientRects().length && getComputedStyle(node).visibility!=='hidden';
-        }).length);
-        assert.equal(exposed,3,'only two decisions and outer disclosure are exposed');
-        await summary.focus(); await page.keyboard.press('Enter');
+        }).map(node=>node.getAttribute('data-action') || (node.tagName==='SUMMARY' ? node.parentElement.id : null)));
+        assert.deepEqual(exposedControls,['monitor','release','hall-decision-coach','hall-case-record'],'initial controls appear in decision, coach and case-record order');
+        const exposed=exposedControls.length;
+        assert.equal(await coach.evaluate(node=>node.open),false,'optional coaching starts closed');
+        assert.equal(await coachCopy.isVisible(),false,'closed coaching copy is hidden');
+        const beforeCoaching=await snapshot();
+        await page.locator('[data-action="monitor"]').focus();
+        assert.equal(await focusIdentity(),'monitor');
+        await pressAndExpect('Tab','release','Tab reaches Release from Monitor');
+        await pressAndExpect('Tab','hall-decision-coach','Tab reaches coaching from Release');
+        await page.keyboard.press('Enter');
+        assert.equal(await coach.evaluate(node=>node.open),true,'Enter opens optional coaching');
+        assert.equal(await coachCopy.isVisible(),true,'open coaching copy is visible');
+        assert.match(await coachCopy.innerText(),/Monitor records the decision without initiating purchasing or work[.].*Release opens the reviewed scope/,'coaching explains both initial choices without carrying them out');
+        assert.deepEqual(await snapshot(),beforeCoaching,'opening coaching leaves decisions, status and journal unchanged');
+        await page.keyboard.press('Enter');
+        assert.equal(await coach.evaluate(node=>node.open),false,'Enter closes optional coaching');
+        assert.equal(await coachCopy.isVisible(),false,'closed coaching copy is hidden again');
+        assert.deepEqual(await snapshot(),beforeCoaching,'closing coaching leaves decisions, status and journal unchanged');
+        await pressAndExpect('Tab','hall-case-record','Tab skips closed coaching content and reaches case record');
+        await pressAndExpect('Shift+Tab','hall-decision-coach','reverse traversal reaches coaching from case record');
+        await pressAndExpect('Shift+Tab','release','reverse traversal reaches Release from coaching');
+        await pressAndExpect('Tab','hall-decision-coach','forward traversal returns to coaching');
+        await pressAndExpect('Tab','hall-case-record','forward traversal returns to the case record');
+        await page.keyboard.press('Tab');
+        assert.equal(await caseRecord.evaluate(node=>node.contains(document.activeElement)),false,'collapsed descendants are skipped by Tab');
+        await pressAndExpect('Shift+Tab','hall-case-record','reverse traversal returns to the collapsed case record');
+        await page.keyboard.press('Enter');
         assert.equal(await page.locator('#hall-case-record').evaluate(node=>node.open),true);
         await page.keyboard.press('Tab');
         const expandedFocus=await page.evaluate(()=>({tag:document.activeElement.tagName,text:document.activeElement.textContent?.slice(0,80)}));

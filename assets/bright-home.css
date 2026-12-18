@@ -417,3 +417,7 @@
  .home-page .home-canvas.home-entry .home-decision-links a{color:LinkText}
  .home-page .home-canvas.home-entry .home-decision-links a:focus-visible{outline-color:Highlight}
 }
+
+/* D30 reflow entry — candidate; At 720 View résumé has 72px scroll width in 46px track; illustration caption exceeds panel. */
+.home-page .home-canvas.home-entry .home-decision-actions a{min-width:0;overflow-wrap:anywhere}
+.home-page .home-canvas .bright-product figcaption{min-width:0;overflow-wrap:anywhere}

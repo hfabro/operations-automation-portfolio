@@ -2,7 +2,7 @@ import {createFactorySession} from '../../scripts/factory-session.js';
 import {mountFactoryHost} from '../../scripts/factory-host.js';
 import {mountLadder} from '../../enterprise/ladder/ladder-controller.js';
 import {mountStock} from '../../enterprise/replenishment/stock-controller.js';
-import {mountHall} from '../../business-intelligence/aster-hall-controller.js';
+import {mountHall} from '../../business-intelligence/aster-hall-controller.js?v=707f8f0da3b357a7';
 import {mountMachine} from '../../business-intelligence/machine-intelligence-controller.js';
 import {mountReport} from '../../business-intelligence/business-report-controller.js';
 import {mountWork} from '../../business-intelligence/work-execution-controller.js';

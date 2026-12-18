@@ -240,3 +240,6 @@ body.showcase-page,
  .home-page .showcase-filter button:hover,.home-page .home-contact a[data-contact-link="linkedin"]:hover{text-decoration-thickness:2px;outline:2px solid Highlight;outline-offset:2px}
  .home-page .showcase-filter button:focus-visible,.home-page .home-contact a[data-contact-link="linkedin"]:focus-visible{outline:3px solid Highlight;outline-offset:2px}
 }
+
+/* D30 reflow review — candidate; 320px forced sans-serif Chromium and monospace Firefox both protrude at h2#review-title in a column flex row, ending x=320.53125/325.5 on a 248px container. Natural wrapping within available width. */
+@media(max-width:620px){.home-page .home-review .showcase-heading-row > h2{max-width:100%;min-width:0;overflow-wrap:anywhere}}
