@@ -140,21 +140,15 @@ jobs:
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
           cd source
           trap 'git checkout -- assets/home.css' EXIT
-          python - <<'PY'
-          from pathlib import Path
-          p=Path('assets/home.css')
-          s=p.read_text()
-          a='.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}'
-          assert s.count(a)==1
-          s=s.replace(a,'.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}')
-          a='.home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}'
-          assert s.count(a)==1
-          s=s.replace(a,'')
-          a='@media(max-width:700px){\n  .home-page .home-index > div'
-          assert s.count(a)==1
-          s=s.replace(a,'@media(max-width:700px){\n  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}\n  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}\n  .home-page .home-index > div')
-          p.write_text(s)
-          PY
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),p='assets/home.css';
+          let s=fs.readFileSync(p,'utf8');
+          const change=(a,b)=>{assert.equal(s.split(a).length,2,a);s=s.replace(a,b);};
+          change('.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}', '.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}');
+          change('  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}\n','');
+          change('@media(max-width:700px){\n  .home-page .home-index > div','@media(max-width:700px){\n  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}\n  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}\n  .home-page .home-index > div');
+          fs.writeFileSync(p,s);
+          NODE
           git diff --check
           mkdir -p "$output"
           git diff --binary > "$output/tablet-focus.patch"
