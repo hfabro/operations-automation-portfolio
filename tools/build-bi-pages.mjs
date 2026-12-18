@@ -77,6 +77,11 @@ export function buildPlan(root){
  for(const page of BI_PAGES){
   const source='tools/bi-prototype/preview/'+page.source,original=text(resolve(root,source));
   for(const [,ref]of original.matchAll(/(?:href|src)="([^\"]+\.(?:js|css|csv))"/g)){if(!/^[a-z0-9-]+\.(?:js|css)$/.test(ref)&&ref!=='invoice-sample.csv')throw Error('Unexpected simulation asset: '+ref);assets.add(ref);}
+  if(page.output==='aster-hall-service.html')for(const name of ['aster-hall-service.css','aster-hall-controller.js']){
+   const ref=name+'?v='+hash(text(resolve(sourceRoot,name))).slice(0,16);
+   if(original.split('href="'+ref+'"').length!==2)throw Error('Hall asset version differs: '+name);
+   assets.add(name);
+  }
   if((original.match(/<header>/g)||[]).length!==1||(original.match(/<footer>/g)||[]).length!==1)throw Error('Unexpected simulation framing: '+page.source);
   let html=original.replace(/\b(href|src)="([^\"]+)"/g,(_,attribute,ref)=>`${attribute}="${rewriteRoute(ref)}"`);
   if(page.output==='aster-hall-service.html'){

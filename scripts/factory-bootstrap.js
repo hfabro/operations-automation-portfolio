@@ -1,14 +1,14 @@
 // D3h canonical factory host. Static views are generated from trusted source.
 import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory-routes.js';
 import {createFactorySession} from './factory-session.js';
-import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js';
+import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=55c6d05a31152a11';
 const loaders=Object.freeze({
  overview:()=>import('./factory-views/overview.js'),
  executive:()=>import('./factory-views/executive.js'),
  purchasing:()=>import('./factory-views/purchasing.js'),
  ladder:()=>import('./factory-views/ladder.js'),
  stock:()=>import('./factory-views/stock.js'),
- hall:()=>import('./factory-views/hall.js'),
+ hall:()=>import('./factory-views/hall.js?v=1c0c7dfa7ab9e00e'),
  machine:()=>import('./factory-views/machine.js'),
  report:()=>import('./factory-views/report.js'),
  work:()=>import('./factory-views/work.js'),

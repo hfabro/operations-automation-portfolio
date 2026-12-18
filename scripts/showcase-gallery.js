@@ -93,6 +93,41 @@
   const summary = index.querySelector('summary');
   const links = [...index.querySelectorAll('a')];
   const sections = links.map(link => document.querySelector(link.hash));
+
+  // Keep a single keyboard Methods jump in memory. Do not write history or replace
+  // native navigation, and do not move focus to a control that is offscreen.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let methodsJump = null;
+  addEventListener('pagehide', () => { methodsJump = null; });
+  addEventListener('hashchange', event => {
+    const jump = methodsJump;
+    if (!jump) return;
+    const outbound = event.oldURL === jump.from && event.newURL === jump.to;
+    const returning = event.oldURL === jump.to && event.newURL === jump.from;
+    if (jump.phase === 'departing' && outbound) {
+      jump.phase = 'at-methods';
+      return;
+    }
+    methodsJump = null;
+    if (!reducedMotion.matches || document.hidden || !document.hasFocus() || location.href !== event.newURL) return;
+    const active = document.activeElement;
+    if (jump.phase === 'returned' && outbound && index.contains(active)) {
+      jump.section.setAttribute('tabindex', '-1');
+      jump.section.focus({preventScroll: true});
+      return;
+    }
+    if (jump.phase !== 'at-methods' || !returning || (active !== document.body && active !== jump.section)) return;
+    const target = index.open ? jump.link : summary;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height || !target.contains(document.elementFromPoint(
+      rect.left + rect.width / 2, rect.top + rect.height / 2
+    ))) return;
+    target.focus({preventScroll: true});
+    if (document.activeElement === target) {
+      jump.phase = 'returned';
+      methodsJump = jump;
+    }
+  });
   let sectionFrame = 0;
   function updateSection() {
     sectionFrame = 0;
@@ -122,6 +157,11 @@
   });
   index.addEventListener('click', event => {
     const link = event.target.closest('a');
+    if (reducedMotion.matches && !location.hash && link?.hash === '#operating-model' && links.includes(link) &&
+        event.detail === 0 && event.button === 0 && !event.defaultPrevented &&
+        !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && link.href !== location.href) {
+      methodsJump = {from: location.href, to: link.href, link, section: sections[links.indexOf(link)], phase: 'departing'};
+    }
     if (!small.matches || !link) return;
     index.open = false;
     const target = document.querySelector(link.hash);

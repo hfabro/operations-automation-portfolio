@@ -136,3 +136,10 @@
  .hall-current-step h2{font-size:1.3rem}
 }
 @media(forced-colors:active){.hall-actions-choice button[data-action]{border-color:ButtonText}}
+
+/* D30 disposable presentation study; native commands and layout remain authoritative. */
+.hall-decision-coach{margin:.55rem 0;padding:.3rem .65rem;border-inline-start:3px solid var(--brand-accent);background:var(--brand-raised);min-width:0;overflow-wrap:anywhere}
+.hall-decision-coach[hidden]{display:none}
+.hall-decision-coach summary{min-height:44px;display:list-item;align-content:center;font-weight:700;cursor:pointer;color:var(--brand-ink)}
+.hall-decision-coach p{margin:0 0 .5rem;line-height:1.45;color:var(--brand-ink)}
+.hall-decision-coach summary:focus-visible{outline:2px solid var(--brand-accent);outline-offset:2px}
