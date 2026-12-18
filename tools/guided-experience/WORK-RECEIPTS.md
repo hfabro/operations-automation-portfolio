@@ -1414,3 +1414,87 @@ index 8734f7bec253e98d69c696a8c417081c93b5dc09..7b0ddd4a11b24a222473c3c94e9333ca
      index.open = false;
      const target = document.querySelector(link.hash);
 ```
+
+### UX-06 · existing-fragment keyboard admission check · narrower trial r3 · 2026-12-18
+
+**Do not admit r2.** [Prior trial](https://github.com/hfabro/operations-automation-portfolio/commit/3b694e5af99ebc8864fbe8d9af70b553a79d41ab) preserved the initially sampled Edge sequence, but the expanded check caught Windows WebKit taking over focus on Back from Methods to an existing `#evidence` entry at 390 and 720 px. The positive Tab probes started on the section index rather than leaving native focus alone; the first key reached the component input instead of the invoice disclosure. That is a regression for this scope. Keep both the favorable and unfavorable evidence.
+
+**R3 recomparison:** Restrict restoration eligibility to a Methods jump starting with **no fragment** (plus the r2 keyboard, reduced-motion and visibility conditions). Exact baseline `a8f7f60d0a5fdbabee62084e639df53f7d500754` / tree `4e0c9cf6acad03d104b7bddc25fd5ae05ceb1016`; exact isolated r3 tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`. Serve each on loopback. From the homepage at `?ux06=kept#evidence`, start with Methods index link focus (open native disclosure if needed); actual Enter; verify Methods fragment; wait 350 ms; actual browser Back; verify original query and fragment; wait 350 ms; record focused element and first two actual Tab or Shift+Tab destinations in separate fresh sessions. Verify actual Forward returns to Methods and compare the active element. Playwright 1.62.1 on Windows, 390 and 720 × 844, reduced motion, scripts on/off, both directions in Edge 159.0.4402.70, Firefox 153.0 and Windows automation WebKit 26.5: **24/24 matched pairs** including the previously divergent cases, exact URL/fragment, focus identity, subsequent keyboard targets and Forward focus. With scripting enabled at 720 px, Edge Back kept BODY active; Tab reached Inspect the guided management review then Trace the two posted invoices; Shift+Tab reached the camera control then Inspect the authoritative fictional facility model. Windows WebKit retained its native link-traversal preference; its forward pair was Trace the two posted invoices then All. Programmatic initial focus was used solely to isolate the post-Back sequence; these are not full keyboard-journey or physical Safari claims.
+
+**Positive control from the unfragmented homepage:** r3 still restored visible focus to the closed section-index summary at 390 and the Methods link at 720 in Edge and Windows WebKit, and immediate Forward did not retain index focus. Firefox remained on its native fallback (Methods section at 390, BODY at 720 on Back); the patch does not promise restoration there. No change to motion preferences, no-script, URLs or history entries. Site validator 77 HTML / 15 demos passed. The versioned patch below, LF and final newline, has SHA-256 `957dcccec5152c74c84a49d4df6cf80104717f6fa7188f56792aa2a08e003c26`. In a disposable index at the baseline, actual application and inversion produced the stated r3 tree and restored the exact baseline tree, respectively.
+
+**Disposition:** Existing-fragment gate is technically verified for r3 only; r2 is rejected. R3 is isolated review evidence, not admitted to a release successor yet. Keep Firefox native fallback in the candidate notes and physical Safari, native assistive-technology and first-time visitor validation open. Keep PR #127, the isolated base candidate, production, and schedules unchanged; no release CI was dispatched. Control `50584cdfcbd71d44fd3878f46e484b2bf7b79903`. **Next step owner: Codex.** Use r3 instead of r2 for the pending independent read-only review, reproduce the existing-fragment result on at least one prior divergent profile where possible, and confirm the fallback/limited scope before any successor admission. No Codex run was started.
+
+```diff
+diff --git a/index.html b/index.html
+index c3580592c477ca790b42d36b2dab9aad5291759a..04f418f016bfeaaa09dc002965307d5adf811bba 100644
+--- a/index.html
++++ b/index.html
+@@ -19,7 +19,7 @@
+ <script src="business-intelligence/machine-samples.js" defer></script>
+ <script src="business-intelligence/machine-rules.js" defer></script>
+ <script src="scripts/machine-preview.js?v=1" defer></script>
+-<script src="scripts/showcase-gallery.js?v=20261217.ux01r2" defer></script>
++<script src="scripts/showcase-gallery.js?v=20261218.ux06-index3" defer></script>
+ <script src="scripts/component-motion.js?v=20261214.1" defer></script>
+   <link rel="stylesheet" href="assets/component-explorer.css?v=20261217.d31">
+ </head>
+diff --git a/scripts/showcase-gallery.js b/scripts/showcase-gallery.js
+index 8734f7bec253e98d69c696a8c417081c93b5dc09..6b96a8987f8f52e7a7f68d7063da9bfca939d436 100644
+--- a/scripts/showcase-gallery.js
++++ b/scripts/showcase-gallery.js
+@@ -93,6 +93,41 @@
+   const summary = index.querySelector('summary');
+   const links = [...index.querySelectorAll('a')];
+   const sections = links.map(link => document.querySelector(link.hash));
++
++  // Keep a single keyboard Methods jump in memory. Do not write history or replace
++  // native navigation, and do not move focus to a control that is offscreen.
++  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
++  let methodsJump = null;
++  addEventListener('pagehide', () => { methodsJump = null; });
++  addEventListener('hashchange', event => {
++    const jump = methodsJump;
++    if (!jump) return;
++    const outbound = event.oldURL === jump.from && event.newURL === jump.to;
++    const returning = event.oldURL === jump.to && event.newURL === jump.from;
++    if (jump.phase === 'departing' && outbound) {
++      jump.phase = 'at-methods';
++      return;
++    }
++    methodsJump = null;
++    if (!reducedMotion.matches || document.hidden || !document.hasFocus() || location.href !== event.newURL) return;
++    const active = document.activeElement;
++    if (jump.phase === 'returned' && outbound && index.contains(active)) {
++      jump.section.setAttribute('tabindex', '-1');
++      jump.section.focus({preventScroll: true});
++      return;
++    }
++    if (jump.phase !== 'at-methods' || !returning || (active !== document.body && active !== jump.section)) return;
++    const target = index.open ? jump.link : summary;
++    const rect = target.getBoundingClientRect();
++    if (!rect.width || !rect.height || !target.contains(document.elementFromPoint(
++      rect.left + rect.width / 2, rect.top + rect.height / 2
++    ))) return;
++    target.focus({preventScroll: true});
++    if (document.activeElement === target) {
++      jump.phase = 'returned';
++      methodsJump = jump;
++    }
++  });
+   let sectionFrame = 0;
+   function updateSection() {
+     sectionFrame = 0;
+@@ -122,6 +157,11 @@
+   });
+   index.addEventListener('click', event => {
+     const link = event.target.closest('a');
++    if (reducedMotion.matches && !location.hash && link?.hash === '#operating-model' && links.includes(link) &&
++        event.detail === 0 && event.button === 0 && !event.defaultPrevented &&
++        !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && link.href !== location.href) {
++      methodsJump = {from: location.href, to: link.href, link, section: sections[links.indexOf(link)], phase: 'departing'};
++    }
+     if (!small.matches || !link) return;
+     index.open = false;
+     const target = document.querySelector(link.hash);
+```
