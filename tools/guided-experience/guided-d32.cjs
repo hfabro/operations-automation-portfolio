@@ -11,7 +11,7 @@ const save=()=>fs.writeFileSync(path.join(out,'observations.json'),JSON.stringif
 const servers=[],start=(dir,p)=>{const child=spawn(process.execPath,['tools/serve.mjs'],{cwd:dir,env:{...process.env,PORT:String(p),BASE_PATH:mount.slice(0,-1)},stdio:'ignore'});servers.push(child);};
 async function wait(url){for(let i=0;i<80;i++){try{if((await fetch(url)).ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error('Preview unavailable');}
 let browser,proxy;
-async function loaded(page,url){await page.goto(url,{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);page.setDefaultTimeout(10000);}
+async function loaded(page,url){page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(15000);await page.goto(url,{waitUntil:'load'});for(let i=0;i<40;i++){if(await page.evaluate(()=>document.fonts.status)==='loaded')return;await new Promise(r=>setTimeout(r,100));}throw Error('Font readiness exceeded bounded wait');}
 const errorsFor=page=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/content security policy|violates the following/i.test(m.text()))errors.push(m.text());});return errors;};
 const readyHall=p=>p.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]')&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
 (async()=>{
@@ -61,7 +61,7 @@ const readyHall=p=>p.waitForFunction(()=>history.state?.factoryRoute==='hall'&&d
    const context=await browser.newContext({viewport:{width,height:width===390?844:900},javaScriptEnabled:script,hasTouch:true,reducedMotion:'reduce'});
    const pg=await context.newPage(),errs=errorsFor(pg),row={label,width,name,script};report.focus.push(row);
    try{
-    await loaded(pg,base(p));const target=pg.locator(selector);
+    console.log('D32_FOCUS_BEGIN '+JSON.stringify(row));save();await loaded(pg,base(p));console.log('D32_FOCUS_LOADED '+JSON.stringify(row));const target=pg.locator(selector);
     // There may be multiple links to the same route: require the exact label in the tested directory.
     const chosen=name==='condition'?target.filter({hasText:'Review a condition'}):target;
     assert.equal(await chosen.count(),1);
@@ -73,7 +73,7 @@ const readyHall=p=>p.waitForFunction(()=>history.state?.factoryRoute==='hall'&&d
     row.geometry=await chosen.evaluate(e=>{const s=getComputedStyle(e),rects=[...e.getClientRects()].map(b=>({x:b.x,y:b.y,w:b.width,h:b.height,hit:[.25,.5,.75].map(f=>{const x=b.left+b.width*f,y=b.top+b.height/2;return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&e.contains(document.elementFromPoint(x,y));})}));return {focus:e===document.activeElement,focusVisible:e.matches(':focus-visible'),outline:s.outlineStyle,width:s.outlineWidth,offset:s.outlineOffset,rects,headerBottom:document.querySelector('header.site-header').getBoundingClientRect().bottom};});
     assert.ok(row.geometry.focus&&row.geometry.focusVisible&&row.geometry.outline!=='none');
     assert.ok(row.geometry.rects.some(r=>r.hit.some(Boolean)),'some actual line fragment visible');
-    row.screenshot=label+'-'+width+'-'+name+'-'+script+'.png';await pg.screenshot({path:path.join(out,row.screenshot)});
+    row.screenshot=label+'-'+width+'-'+name+'-'+script+'.png';await pg.screenshot({path:path.join(out,row.screenshot),timeout:5000});
     await pg.keyboard.press('Enter');await pg.waitForURL(href,{timeout:15000});row.activation={expected:href,actual:pg.url()};assert.equal(pg.url(),href);
     assert.deepEqual(errs,[]);console.log('D32_FOCUS '+JSON.stringify(row));
    }catch(e){row.failure=e.message;throw e;}finally{await context.close();save();}
