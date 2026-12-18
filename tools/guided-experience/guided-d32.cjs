@@ -50,8 +50,8 @@ const readyHall=p=>p.waitForFunction(()=>history.state?.factoryRoute==='hall'&&d
    return row;
   }
   await loaded(page,base(startPort+2)+'business-intelligence/aster-hall-service.html');
-  const prime=await cssom('prime',0,0);assert.equal(prime.origin.length,1);assert.ok(prime.bodyEvents.some(b=>b.sha===expected));const start=origin.length,offset=bodyEvents.length;
-  await page.reload({waitUntil:'load'});const reload=await cssom('reload',start,offset);
+  const prime=await cssom('prime',0,0);assert.equal(prime.origin.length,1);assert.ok(prime.bodyEvents.some(b=>b.sha===expected));const originStart=origin.length,offset=bodyEvents.length;
+  await page.reload({waitUntil:'load'});const reload=await cssom('reload',originStart,offset);
   assert.equal(reload.origin.length,0,'no reload origin CSS transfer');assert.ok(reload.style.resource.some(e=>e.transferSize===0&&e.encodedBodySize>0),'cache Resource Timing');assert.equal(reload.rulesHash,prime.rulesHash,'same applied CSSOM rules');assert.equal(reload.count,prime.count);
   await ctx.close();
   // Native keyboard only. Each case starts a separate fresh document. The actual
