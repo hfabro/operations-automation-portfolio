@@ -1,4 +1,4 @@
-name: D31 isolate WebKit screenshot CSP and verify original guided gates
+name: D31 stage-specific coaching and reversible review evidence
 on:
   push:
     branches: [qa/guided-d31]
@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: guided, engine: webkit}
-          - {task: capture-diagnosis, engine: webkit}
+          - {task: stage-coaching, engine: chromium}
+          - {task: stage-coaching, engine: firefox}
+          - {task: stage-coaching, engine: webkit}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
@@ -96,6 +97,33 @@ jobs:
           node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" capture-diagnosis
           git -C source checkout --detach "$CANDIDATE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+      - name: Stage-specific coaching and unresolved work checks
+        if: matrix.task == 'stage-coaching'
+        run: |
+          set -eux
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" stage-guide-C
+      - name: Reversible candidate patch evidence
+        if: matrix.task == 'stage-coaching' && matrix.engine == 'chromium'
+        shell: bash
+        run: |
+          set -eux
+          cd source
+          mkdir -p "$D30_OUTPUT/patches"
+          git diff --binary "$BASE_SHA" "$CANDIDATE_SHA" > "$D30_OUTPUT/patches/combined.patch"
+          previous="$BASE_SHA"
+          for next in 1271540f86e1fdc274f791cd50c81920b2e9875c 28323184b4aea722721dd18cd41ce89c5c89644f "$CANDIDATE_SHA"; do
+            git merge-base --is-ancestor "$previous" "$next"
+            git diff --binary "$previous" "$next" > "$D30_OUTPUT/patches/$next.patch"
+            previous="$next"
+          done
+          git checkout --detach "$BASE_SHA"
+          git apply --index "$D30_OUTPUT/patches/combined.patch"
+          test "$(git write-tree)" = "$CANDIDATE_TREE"
+          git apply --index --reverse "$D30_OUTPUT/patches/combined.patch"
+          test "$(git write-tree)" = "$BASE_TREE"
+          test -z "$(git status --porcelain)"
+          git checkout --detach "$CANDIDATE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
       - name: Reflow, focus, orientation and positioning
         if: matrix.task == 'reflow'
         run: |
@@ -157,7 +185,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: d31-webkit-followup-${{ matrix.task }}-${{ matrix.engine }}
+          name: d31-stage-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/d30/
           retention-days: 7
           if-no-files-found: error

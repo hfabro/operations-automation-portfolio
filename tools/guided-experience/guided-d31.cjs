@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {spawn,execFileSync}=require('node:child_process'),{randomInt}=require('node:crypto'),{pathToFileURL}=require('node:url');
 const root=path.resolve(process.argv[2]),task=process.argv[3],out=process.env.D30_OUTPUT,engine=process.env.BROWSER_ENGINE;
 const pw=require(process.env.PLAYWRIGHT_MODULE),port=randomInt(7400,7900),mount='/operations-automation-portfolio/',base='http://127.0.0.1:'+port+mount;
-const report={task,engine,platform:os.platform(),release:os.release(),source:process.env.BASE_SHA,scope:'Baseline diagnostic observations, not human, Windows, device or accessibility acceptance',rows:[]};
+const report={task,engine,platform:os.platform(),release:os.release(),source:execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),scope:'Baseline diagnostic observations, not human, Windows, device or accessibility acceptance',rows:[]};
 fs.mkdirSync(out,{recursive:true});
 const server=spawn(process.execPath,['tools/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount.slice(0,-1)},stdio:'ignore'});
 let browser;
@@ -218,10 +218,10 @@ async function captureDiagnosis(){
 }
 
 async function guidedComparison(){
- const visual=task.startsWith('visual-guide-'),variant=task==='combined-guide'?'C':visual?task.slice(13):task.slice(6),control=variant==='control';
- for(const [width,height] of [[390,844],[1440,900]])for(const outcome of ['monitor','release']){
+ const stageTest=task==='stage-guide-C',visual=task.startsWith('visual-guide-'),variant=task==='combined-guide'||stageTest?'C':visual?task.slice(13):task.slice(6),control=variant==='control';
+ for(const [width,height] of [[390,844],[1440,900]])for(const outcome of (stageTest?['monitor','release','unresolved']:['monitor','release'])){
   const {page,context}=await pageFor(width,height);
-  const row={kind:'guide',variant,width,height,outcome,trace:[]};report.rows.push(row);runtimeErrors(page,row);
+  const row={kind:'guide',variant,width,height,outcome,trace:[],coaching:[]};report.rows.push(row);runtimeErrors(page,row);
   try{
    await loaded(page,base+'business-intelligence/aster-hall-service.html');
    await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
@@ -230,13 +230,28 @@ async function guidedComparison(){
    const coach=page.locator('#hall-decision-coach'),summary=coach.locator('summary');
    assert.equal(await coach.count(),control?0:1);
    row.initial=await snap();row.actionGeometry=await page.locator('[data-action="monitor"]').boundingBox();await cap('opening');
+   if(stageTest)assert.equal(await coach.evaluate(e=>e.open),false,'Optional coaching starts collapsed');
+   const stageMap={monitor:'condition',release:'condition',stage:'purchase',approve:'purchase','receive-first':'receipt',invoice:'receipt','receive-second':'receipt',post:'receipt',authorize:'settlement',pay:'settlement',perform:'work',verify:'work',return:'work'};
+   const stageMeaning={condition:/both readings.*source conditions.*reference duty/i,purchase:/request identity.*quantity.*approval evidence/i,receipt:/accepted quantity.*invoiced quantity.*match reason/i,settlement:/posted, unpaid and paid.*not evidence.*verified/i,work:/work version.*comparable readings.*preserves its evidence/i,outcome:/disposition.*reconciliation.*Completion is not necessarily resolution/i};
+   const coachEvidence=async()=>{
+    const state=await snap(),expected=stageMap[state.actions[0]]||'outcome',actual=await page.locator('#hall-step-evidence').getAttribute('data-stage');
+    assert.equal(actual,expected,'Stage follows native eligible action');
+    assert.ok(await coach.isVisible(),'Optional coaching available');
+    assert.ok(await page.locator('#hall-step-evidence').isVisible(),'Operational evidence visible before commitment');
+    assert.ok(state.evidence.trim().length>0,'Native evidence not empty');
+    const copy=await page.locator('#hall-decision-coach-copy').textContent();
+    assert.match(copy,stageMeaning[expected],'Stage-specific coaching meaning');
+    if(expected==='condition'){assert.match(copy,/Monitor records.*without initiating purchasing or work.*Release opens.*does not approve a purchase or verify a repair/i);assert.match(await page.locator('#hall-step-copy').textContent(),/Review the two readings/);}
+    await toggle();assert.deepEqual(await snap(),state);
+    row.coaching.push({stage:actual,action:state.actions[0]||null,copy,evidence:state.evidence,opening:state.heading});
+   };
    async function toggle(){
     if(control)return;
     const before=await snap();const open=await coach.evaluate(e=>e.open);
     await summary.click();assert.equal(await coach.evaluate(e=>e.open),!open);assert.deepEqual(await snap(),before,'Disclosure must not change native state or location');
     await summary.click();assert.equal(await coach.evaluate(e=>e.open),open);assert.deepEqual(await snap(),before);
    }
-   await toggle();
+   if(stageTest)await coachEvidence();else await toggle();
    async function decision(action, cancel=false){
     const trigger=page.locator('[data-action="'+action+'"]'),before=await snap();
     await trigger.click();await page.locator('#hall-preview').waitFor({state:'visible'});
@@ -245,13 +260,13 @@ async function guidedComparison(){
     await page.locator('#hall-confirm').click();await page.locator('#hall-preview').waitFor({state:'hidden'});
     const after=await snap();row.trace.push({action,...after});assert.notEqual(after.status,before.status);
    }
-   await decision(outcome,true);
-   const actions=outcome==='monitor'?['monitor']:['release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform','verify'];
-   for(const action of actions){await decision(action);if(action==='invoice'){await cap('exception');await toggle();}}
+   await decision(outcome==='unresolved'?'release':outcome,true);
+   const actions=outcome==='monitor'?['monitor']:['release','stage','approve','receive-first','invoice','receive-second','post','authorize','pay','perform',...(outcome==='unresolved'?['return','perform','return']:['verify'])];
+   for(const action of actions){await decision(action);if(stageTest)await coachEvidence();if(action==='invoice'){await cap('exception');if(!stageTest)await toggle();}}
    row.final=await snap();await cap('outcome');
    assert.match(row.final.report,outcome==='monitor'?/Paid\$0\.00/:/Paid\$480\.00/);
-   assert.match(row.final.report,outcome==='monitor'?/Latest verifiedNo/:/Latest verifiedYes/);
-   await toggle();
+   assert.match(row.final.report,outcome==='release'?/Latest verifiedYes/:/Latest verifiedNo/);
+   if(stageTest){assert.deepEqual([...new Set(row.coaching.map(x=>x.stage))],outcome==='monitor'?['condition','outcome']:['condition','purchase','receipt','settlement','work','outcome']);assert.equal(row.final.actions.length,0);if(outcome==='unresolved')assert.match(row.final.heading,/Work remains unresolved/);console.log('D31_STAGE_COACH '+JSON.stringify({engine,width,outcome,stages:row.coaching.map(x=>x.stage),actions:row.trace.map(x=>x.action),final:row.final.report}));}else await toggle();
    assert.deepEqual(row.errors,[]);
    console.log('D30_GUIDE '+JSON.stringify({variant,width,outcome,initial:row.initial,actionGeometry:row.actionGeometry,trace:row.trace,final:row.final}));
   }catch(e){row.failure=compact(e.message);console.log('D30_GUIDE_ERROR '+JSON.stringify({variant,width,outcome,failure:row.failure}));}finally{await context.close();write();}
@@ -460,7 +475,7 @@ async function detail(){
   for(const width of [320,720])for(const label of ['index','component','machine','evidence','background','methods']){
    sheet('reflow-'+width+'-'+label,'200% root text · '+width+'px · '+label,['before','after'].map(v=>({label:v,file:v+'/'+width+'-'+label+'.png'})),width);
   }
- }else if(task==='capture-diagnosis')await captureDiagnosis();else if(task==='cache-runtime')await cacheRuntime();else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide')await guidedComparison();else throw Error('unknown task');
+ }else if(task==='capture-diagnosis')await captureDiagnosis();else if(task==='cache-runtime')await cacheRuntime();else if(task.startsWith('detail-')){await detail();if(['detail-combined','detail-trial','detail-refined'].includes(task))for(const row of report.rows.filter(x=>x.kind==='detail-font'))assert.equal(row.doc,row.width,'Narrow substituted-font document fit');}else if(task.startsWith('residual-'))await residual();else if(task==='inventory')await inventory();else if(task.startsWith('guide-')||task.startsWith('visual-guide-')||task==='combined-guide'||task==='stage-guide-C')await guidedComparison();else throw Error('unknown task');
  report.collectionFailures=report.rows.filter(x=>x.failure).length;
  assert.ok(report.rows.length>0);assert.equal(report.collectionFailures,0,'Incomplete baseline collection; inspect retained evidence');
  }catch(e){report.failure=compact(e.message);console.error(e);process.exitCode=1;}finally{write();if(browser)await browser.close();server.kill();}
