@@ -356,9 +356,10 @@
 /* D31 focus trial: retain main header, keep secondary navigation in flow on narrow layouts. */
 @media(max-width:900px){
   .home-page .home-contents{position:static}
-  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}
-  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}
+  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}
 }
 @media(max-width:700px){
+  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}
+  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}
   .home-page .home-index > div{position:static;inset:auto;box-shadow:none}
 }
