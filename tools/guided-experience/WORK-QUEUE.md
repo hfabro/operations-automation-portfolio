@@ -20,6 +20,11 @@ Use the same public revision for a physical Safari and native assistive-technolo
 **Next step owner: Codex.** Collect firsthand device and assistive-technology evidence when those environments are available, and start participant testing only when that stage is opened.
 
 
+### Live accessibility-tree baseline
+
+On public PR132 in Windows Edge at 390 CSS px, the browser accessibility snapshot exposed unique, descriptive links for Try the service decision, Start a temporary factory session, and four-stop management review, with the expected destinations. The live CA-01 monitoring path exposed the optional coach, accepted the native confirmation, and presented Challenge debrief as a named region with a level-three heading and three term/definition pairs. The evidence pair named both source records and the uncertainty pair retained the causality limitation. No page errors. This checks browser semantics only. Screen-reader announcement, physical Safari and first-time visitor comprehension still require firsthand observations.
+
+
 ## UX-03 pilot · PR #132 deployed and verified
 
 David approved exact head 0eb3441bf88c84e0de2e230c58592e075cbd9a02 conditional on all required GitHub validation passing. [Pre-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50384700587) passed 12/12 on attempt 1, all checkout logs identifying test merge 6338cb3482e4004c2eeda7b6bfbecf46e04a88dc. Its exact tree matches the approved head, e6b44c307c74149e9b2d54aca1b05d0a1918fd7a, and a local first-parent revert restored the exact prior tree. Actual merge 87527888155152642c0ad9f6deb26a887661fb56 has that same tree and ordered parents PR131 then approved head. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50386764491) passed 12/12 on attempt 1, all exact merge checkouts.
