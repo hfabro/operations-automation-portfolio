@@ -16,6 +16,15 @@ Owner direction: drop the standalone Narrator / VoiceOver validation pass from t
 **Next step owner: Codex.** Resume on a distinct approved objective or if new visitor or device evidence becomes available. No screen-reader follow-up is queued.
 
 
+## UX-03 debrief discoverability · label-only follow-up · READY
+
+The [scripted live walkthrough](https://github.com/hfabro/operations-automation-portfolio/commit/8b7793c4ffd903ecf9e499cb7c27c3004ccf8e0e) found the existing case record six Tabs after confirmation at 390 and 1440 px. Its label gives no cue that it contains the debrief. Admit a terminal-only label change on an isolated branch from production 87527888155152642c0ad9f6deb26a887661fb56. Use **Challenge debrief, case sources and reconciliation** on the existing case-record summary when there is a confirmed terminal outcome. Preserve the current label before terminal state, including after reset. Derive the label from the same native terminal condition already controlling debrief visibility. Preserve disclosure state, focus order, keyboard access, case record contents, and native decisions. No additional Tab stop or homepage Back change.
+
+Edit the canonical CA-01 presentation/controller as needed and regenerate required projections and asset versions. Check the terminal label and debrief on direct and mounted paths, the original label after reset and fresh entry, and unchanged keyboard order at 390 and 1440 px. Reuse existing terminal outcome tests and show the same summary is used. Record exact tree and focused evidence. This improves the cue and does not shorten the Tab path. No PR, hosted CI, deployment, or participant recruitment under this package.
+
+**Next step owner: Dot.** Implement and locally verify this bounded label change, then return the exact commit for Codex review.
+
+
 ## Post-release UX validation · protocol ready
 
 Pin observations to public PR132 revision 87527888155152642c0ad9f6deb26a887661fb56. A fresh Windows Edge keyboard baseline found the first CA-01, résumé and contact links at Tab stops 5, 7 and 14 at 390 px, and 11, 8 and 9 at 1440 px. These are scripted discovery observations, with no participant or elapsed-time result.
