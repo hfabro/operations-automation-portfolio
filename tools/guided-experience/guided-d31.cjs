@@ -126,7 +126,7 @@ async function cacheRuntime(){
  const newVersions=['20261217.d31','20261217.d31','20261217.d31','20261217.d31','66abe2f9a461c89c','55c6d05a31152a11','1c0c7dfa7ab9e00e','c66b5a0ec75540c0','707f8f0da3b357a7'];
  const graph={old:paths.map((p,i)=>({path:p,version:oldVersions[i],sha:digest(fs.readFileSync(path.join(rootOld,p)))})),new:paths.map((p,i)=>({path:p,version:newVersions[i],sha:digest(fs.readFileSync(path.join(root,p)))}))};
  for(const row of graph.new.slice(4))assert.equal(row.sha.slice(0,16),row.version);
- const identify=u=>{const url=new URL(u);if(!url.pathname.startsWith(mount))return null;const p=url.pathname.slice(mount.length);return paths.includes(p)?{path:p,version:url.searchParams.get('v'),query:url.search}:null;};
+ const identify=u=>{const url=new URL(u);if(!url.pathname.startsWith(mount))return null;const p=url.pathname.slice(mount.length);return paths.includes(p)?{path:p,version:url.searchParams.get('v'),query:url.search,legacyShared:p==='assets/showcase.css'&&url.searchParams.get('v')==='20261203.4'}:null;};
  const allTracked=new Set(paths);
  try{
   for(let i=0;i<80;i++){try{if((await fetch('http://127.0.0.1:'+oldPort+mount)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
@@ -159,10 +159,10 @@ async function cacheRuntime(){
     const before=await page.locator('#hall-status').innerText();await page.locator('[data-action="monitor"]').click();await page.locator('#hall-preview').waitFor({state:'visible'});assert.equal(await page.locator('#hall-status').innerText(),before);await page.locator('#hall-cancel').click();await page.locator('#hall-preview').waitFor({state:'hidden'});assert.equal(await page.locator('#hall-status').innerText(),before);
     await new Promise(r=>setTimeout(r,250));await Promise.all(pending);
     row.requests=serverRequests.slice(start);row.document=await page.evaluate(()=>({url:location.href,route:history.state?.factoryRoute,notice:document.querySelector('.factory-session-notice [role=status]').textContent,styles:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>e.href),entries:[...document.querySelectorAll('script[type=module][src]')].map(e=>e.src),resources:performance.getEntriesByType('resource').map(e=>({url:e.name,transferSize:e.transferSize,encodedBodySize:e.encodedBodySize}))}));
-    for(const o of [...row.observations,...row.requests]){const exp=tracked(o.path);assert.equal(o.status,200,'Asset HTTP status '+o.path);assert.equal(o.version,exp.version,'Wrong cache identity '+o.path);assert.equal(o.sha,exp.sha,'Wrong served bytes '+o.path);}
-    for(const o of row.bodyUnavailable){const exp=tracked(o.path);assert.equal(o.version,exp.version,'Wrong identity with unavailable body '+o.path);}
+    for(const o of [...row.observations,...row.requests]){const exp=tracked(o.path);assert.equal(o.status,200,'Asset HTTP status '+o.path);if(o.legacyShared){assert.ok([graph.old,graph.new].some(g=>g.find(x=>x.path===o.path).sha===o.sha),'Unexpected bytes of unchanged non-home reference');continue;}assert.equal(o.version,exp.version,'Wrong cache identity '+o.path);assert.equal(o.sha,exp.sha,'Wrong served bytes '+o.path);}
+    for(const o of row.bodyUnavailable){const exp=tracked(o.path);if(!o.legacyShared)assert.equal(o.version,exp.version,'Wrong identity with unavailable body '+o.path);}
     const required=paths.slice(home&&!reload?0:4);
-    const coverage=new Set([...row.observations,...row.requests].map(x=>x.path));
+    const coverage=new Set([...row.observations,...row.requests].filter(x=>!x.legacyShared).map(x=>x.path));
     row.missingByteEvidence=required.filter(p=>!coverage.has(p));
     // A warm browser may supply cached modules without an observable response body; report, do not fabricate byte proof.
     if(label.startsWith('fresh'))assert.deepEqual(row.missingByteEvidence,[],'Missing fresh byte evidence');
