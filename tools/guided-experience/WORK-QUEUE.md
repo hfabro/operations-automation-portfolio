@@ -9,6 +9,17 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## Management evidence entry · audit accepted · homepage correction admitted
+
+The [paired audit](https://github.com/hfabro/operations-automation-portfolio/commit/0ce611a9091e1540aecd3d2b072f1d0e0f2f2b0b) establishes that direct entry opens an empty session and that current evidence is available only within the same mounted factory session. Admit copy and destination together.
+
+On a new isolated branch from production main 67bc2f42b4b6b3fd165ea08433821b821a89142e, change only the management evidence paragraph in index.html. Keep the existing four-stop management review link and source-boundary text. Replace the saved-journals link and its explanation with “Start a temporary factory session, then use Inspect management evidence from inside the factory.” Link only “Start a temporary factory session” to the existing enterprise/#workflow entry. Preserve the mounted evidence link, management source selection, URL/history behavior, and in-memory lifecycle. Do not broaden this to reload behavior.
+
+Run the static site validator and a focused keyboard smoke under the real project subpath. Check that the example still opens the labeled example, the new link reaches the Lakeside workflow start, and the native condition-to-management handoff still observes the same temporary session. Reuse the audited lifecycle evidence and record the exact one-file diff and focused results. No draft update, new PR, full CI, deployment, or schedule change under this package.
+
+**Next step owner: Dot.** Implement and validate this isolated homepage correction, then return the exact commit for Codex review.
+
+
 ## Next development package · management evidence entry audit
 
 CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not restart those milestones. On current production source 67bc2f42b4b6b3fd165ea08433821b821a89142e and frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94, the homepage still says “Review your saved journals” and opens the management guide with source=current. The management controller recognizes current and example modes. Source inspection alone does not establish which evidence is available on direct entry or whether anything persists.
