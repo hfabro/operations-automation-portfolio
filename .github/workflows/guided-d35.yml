@@ -30,7 +30,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: qa
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -51,7 +51,7 @@ jobs:
           test "$(git -C source rev-parse HEAD^)" = "$FIRST_SHA"
           test "$(git -C source rev-parse HEAD^^)" = "$BASE_SHA"
           test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
-          test "$(git -C source rev-parse HEAD^^{tree})" = "$BASE_TREE"
+          test "$(git -C source rev-parse "$BASE_SHA^{tree}")" = "$BASE_TREE"
           git -C source diff --check "$BASE_SHA" "$CANDIDATE_SHA"
           test "$(git -C source diff --name-only "$BASE_SHA" "$CANDIDATE_SHA" | sort)" = "$(printf '%s\n' assets/home.css index.html)"
           git -C source worktree add --detach "$RUNNER_TEMP/baseline" "$BASE_SHA"
