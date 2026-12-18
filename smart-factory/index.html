@@ -23,7 +23,38 @@
 
       <section class="content-block" id="lifecycle"><p class="eyebrow">Use-case lifecycle</p><h2>Concept through sustainment.</h2><div class="control-grid"><article><span>Discover &amp; define</span><h3>Operational problem</h3><ul><li>Baseline performance and loss</li><li>User, decision, and intervention</li><li>Process and data maturity</li><li>Business case and success measures</li></ul></article><article><span>Design &amp; deliver</span><h3>Production-capable system</h3><ul><li>Reference architecture and interfaces</li><li>Cybersecurity, safety, data, and quality controls</li><li>Pilot acceptance and failure testing</li><li>Training, adoption, support, and change control</li></ul></article><article><span>Measure &amp; govern</span><h3>Value realization</h3><ul><li>KPI baseline and benefit owner</li><li>Leading adoption and data-quality measures</li><li>Realized value versus forecast</li><li>Review, stop, improve, or scale decisions</li></ul></article><article><span>Standardize &amp; reuse</span><h3>Network scaling</h3><ul><li>Reusable pattern and configuration boundary</li><li>Site-readiness prerequisites</li><li>Deployment playbook and support tiering</li><li>Architecture exceptions and technical debt</li></ul></article></div></section>
 
-      <section class="content-block" id="it-ot"><p class="eyebrow">IT/OT convergence</p><h2>Context must survive the data path.</h2><p class="lead">The objective is not simply to move data upward. It is to preserve identity, timestamp, state, lineage, units, operating context, access, and accountability so information can support a decision without compromising control-system safety or reliability.</p><div class="architecture-chain"><div><b>Equipment &amp; process</b><small>PLC, sensor, machine state, operator event</small></div><div><b>OT context</b><small>SCADA, historian, MES/MOM, edge</small></div><div><b>Integration</b><small>Broker, API, gateway, model, lineage</small></div><div><b>Enterprise context</b><small>ERP, quality, maintenance, planning, energy</small></div><div><b>Action &amp; learning</b><small>Workflow, analytics, response, feedback</small></div></div><div class="ownership-callout"><strong>Architecture boundary</strong><p>Public demos are read-only simulations. A production architecture would require segmented networks, approved protocols, asset inventory, identity and access management, secure remote access, monitoring, patch and vulnerability governance, backup/recovery, vendor controls, and site-specific safety and change management.</p></div></section>
+      <section class="content-block" id="it-ot">
+        <p class="eyebrow">IT/OT convergence</p>
+        <h2>How factory systems divide the work.</h2>
+        <p class="lead">Inspired by <a href="https://www.isa.org/standards/isa-95-series-of-standards">ISA-95</a>, this map shows what each group of systems does. It is not a vendor stack or a diagram of systems deployed by this portfolio.</p>
+        <div class="narrative-grid">
+          <article>
+            <span>Control</span>
+            <h3>Equipment and controls</h3>
+            <p>Sensors measure the process. Programmable logic controllers (PLCs) run equipment, and supervisory systems (SCADA) let operators monitor and supervise it.</p>
+          </article>
+          <article>
+            <span>Execution</span>
+            <h3>Plant operations</h3>
+            <p>Manufacturing operations management (MOM) covers production, quality, inventory and maintenance at the plant. A manufacturing execution system (MES) can dispatch production and track work in progress. A computerized maintenance management system (CMMS) tracks maintenance work orders and work history.</p>
+          </article>
+          <article>
+            <span>Business planning</span>
+            <h3>Enterprise planning and finance</h3>
+            <p>Enterprise resource planning (ERP) supports planning, purchasing and accounting. Material requirements planning (MRP) uses bills of materials, demand, inventory and lead times to plan what is needed and when. Manufacturing resource planning (MRP II) is broader, including production capacity and other resources.</p>
+          </article>
+          <article>
+            <span>Across systems</span>
+            <h3>Data, integration and analytics</h3>
+            <p>Historians keep time-stamped process data. When systems exchange records, keep equipment IDs, units, operating conditions and source records intact. Analytics can use that evidence without controlling equipment or approving transactions.</p>
+          </article>
+        </div>
+        <div class="ownership-callout">
+          <strong>Architecture boundary</strong>
+          <p>Visitors can confirm fictional decisions that update only the temporary demo session. The site does not connect to production controls or enterprise systems. A production architecture would require segmented networks, approved protocols, asset inventory, identity and access management, secure remote access, monitoring, patch and vulnerability governance, backup/recovery, vendor controls, and site-specific safety and change management.</p>
+        </div>
+        <p><a href="../business-intelligence/aster-hall-service.html">Try the CA-01 compressor service decision.</a> Release records a maintenance decision against the existing work order. A separate request starts purchasing for the supplier parts: approval creates the purchase order, then receiving, invoice matching and payment follow. The technician records the maintenance work separately, and an independent reviewer verifies it or sends it back. Paying the supplier does not verify the work.</p>
+      </section>
 
       <section class="content-block" id="governance"><p class="eyebrow">Program governance</p><h2>Technology, value, and adoption in one control loop.</h2><div class="capability-columns"><article><h3>Architecture</h3><ul><li>Enterprise and plant standards</li><li>Integration patterns</li><li>Data ownership and semantics</li><li>Security and reliability requirements</li><li>Lifecycle and technical debt</li></ul></article><article><h3>Portfolio</h3><ul><li>Use-case backlog</li><li>Value/readiness scoring</li><li>Dependencies and resource capacity</li><li>Stage gates and acceptance criteria</li><li>Benefit realization</li></ul></article><article><h3>Adoption</h3><ul><li>Plant leadership alignment</li><li>Operator and maintainer involvement</li><li>Role and workflow redesign</li><li>Training and support</li><li>Feedback and continuous improvement</li></ul></article></div></section>
 
