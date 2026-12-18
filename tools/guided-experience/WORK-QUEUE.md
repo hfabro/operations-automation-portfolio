@@ -9,6 +9,15 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## UX-03 pilot · PR #132 deployed and verified
+
+David approved exact head 0eb3441bf88c84e0de2e230c58592e075cbd9a02 conditional on all required GitHub validation passing. [Pre-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50384700587) passed 12/12 on attempt 1, all checkout logs identifying test merge 6338cb3482e4004c2eeda7b6bfbecf46e04a88dc. Its exact tree matches the approved head, e6b44c307c74149e9b2d54aca1b05d0a1918fd7a, and a local first-parent revert restored the exact prior tree. Actual merge 87527888155152642c0ad9f6deb26a887661fb56 has that same tree and ordered parents PR131 then approved head. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50386764491) passed 12/12 on attempt 1, all exact merge checkouts.
+
+[Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50386761836) built and deployed the actual merge. All 33 changed public resources matched Git blobs over HTTPS. Live Edge at 390 px confirmed opening coaching, native Monitor confirmation, and visible debrief with the source reading and uncertainty, with no page errors. Other terminal paths remain supported by local and CI evidence. Visitor comprehension, physical devices and native assistive technology remain unverified. Immediate recovery baseline is PR131 at 5c5f010c4f0389f2978f00dba5d5dccaafa8ad1f, tree c6ad703481656b3d279bec45ac2c29be39714c89.
+
+**Next step owner: Codex.** Close implementation and release verification for the bounded UX-03 pilot. Resume when there is an approved visitor validation scope or a distinct development objective.
+
+
 ## UX-03 pilot · bounded CA-01 challenge and debrief · READY
 
 Baseline main and Pages 5c5f010c4f0389f2978f00dba5d5dccaafa8ad1f. Implement on an isolated development branch, one writer. Use the [UX-03A design](https://github.com/hfabro/operations-automation-portfolio/blob/5b2d1b55bd021f2ae12e01126f68ebab6f1e57fa/tools/guided-experience/d30/challenge-debrief.md) as the starting point. Goal: a visitor can state what they chose, cite evidence of the actual consequence, and name what remains uncertain.
