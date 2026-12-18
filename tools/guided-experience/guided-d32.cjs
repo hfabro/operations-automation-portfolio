@@ -70,10 +70,11 @@ const readyHall=p=>p.waitForFunction(()=>history.state?.factoryRoute==='hall'&&d
     for(let i=0;i<85;i++){await pg.keyboard.press('Shift+Tab');if(await chosen.evaluate(e=>document.activeElement===e)){row.presses=i+1;reached=true;break;}}
     assert.equal(reached,true,'native reverse target');
     await new Promise(r=>setTimeout(r,150));
-    row.geometry=await chosen.evaluate(e=>{const s=getComputedStyle(e),rects=[...e.getClientRects()].map(b=>({x:b.x,y:b.y,w:b.width,h:b.height,hit:[.25,.5,.75].map(f=>{const x=b.left+b.width*f,y=b.top+b.height/2;return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&e.contains(document.elementFromPoint(x,y));})}));return {focus:e===document.activeElement,focusVisible:e.matches(':focus-visible'),outline:s.outlineStyle,width:s.outlineWidth,offset:s.outlineOffset,rects,headerBottom:document.querySelector('header.site-header').getBoundingClientRect().bottom};});
+    row.geometry=await chosen.evaluate(e=>{const s=getComputedStyle(e),rects=[...e.getClientRects()].map(b=>({x:b.x,y:b.y,w:b.width,h:b.height,hit:[.08,.25,.5,.75,.92].flatMap(f=>[.08,.25,.5,.75,.92].map(g=>{const x=Math.max(0,b.left)+Math.max(0,Math.min(innerWidth,b.right)-Math.max(0,b.left))*f,y=Math.max(0,b.top)+Math.max(0,Math.min(innerHeight,b.bottom)-Math.max(0,b.top))*g;const target=document.elementFromPoint(x,y);return {x,y,own:!!target&&e.contains(target),topmost:target?.tagName||null};}))}));return {focus:e===document.activeElement,focusVisible:e.matches(':focus-visible'),outline:s.outlineStyle,width:s.outlineWidth,offset:s.outlineOffset,rects,headerBottom:document.querySelector('header.site-header').getBoundingClientRect().bottom};});
     assert.ok(row.geometry.focus&&row.geometry.focusVisible&&row.geometry.outline!=='none');
-    assert.ok(row.geometry.rects.some(r=>r.hit.some(Boolean)),'some actual line fragment visible');
-    row.screenshot=label+'-'+width+'-'+name+'-'+script+'.png';await pg.screenshot({path:path.join(out,row.screenshot),timeout:5000});
+    row.visibleSamples=row.geometry.rects.flatMap(r=>r.hit).filter(h=>h.own).length;
+    row.screenshot=label+'-'+width+'-'+name+'-'+script+'.png';await pg.screenshot({path:path.join(out,row.screenshot),timeout:5000});save();
+    assert.ok(row.visibleSamples>0,'some actual clipped client-rectangle sample visible');
     await pg.keyboard.press('Enter');await pg.waitForURL(href,{timeout:15000});row.activation={expected:href,actual:pg.url()};assert.equal(pg.url(),href);
     assert.deepEqual(errs,[]);console.log('D32_FOCUS '+JSON.stringify(row));
    }catch(e){row.failure=e.message;throw e;}finally{await context.close();save();}
