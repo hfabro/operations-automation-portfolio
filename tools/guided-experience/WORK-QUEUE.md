@@ -9,6 +9,15 @@ End each portfolio response or handoff prompt with **Next step owner** and exact
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
+## Next development package · management evidence entry audit
+
+CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not restart those milestones. On current production source 67bc2f42b4b6b3fd165ea08433821b821a89142e and frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94, the homepage still says “Review your saved journals” and opens the management guide with source=current. The management controller recognizes current and example modes. Source inspection alone does not establish which evidence is available on direct entry or whether anything persists.
+
+**Admitted scope:** One read-only audit of this entry against the connected-factory demo-only contract. In isolated local copies, compare the direct homepage link and the mounted management handoff in a fresh session, after one native decision, and after refresh. Record which source is selected, visible empty-state or evidence, and whether native data persists. Reuse existing lifecycle evidence where it covers the exact paths. Return a concise recommendation for copy-only change, route change, or preservation based on observed behavior. No app edits, CI dispatch, preview sharing, changes to either draft, or production work.
+
+**Next step owner: Dot.** Execute this bounded audit and record the evidence for Codex's director disposition.
+
+
 ## D36 · Current release disposition · hold; no handoff pending
 
 At exact draft PR #128 head `9e8222c8e9e172deaebfa7ae8cd72fdf26786e94`, tree `8f9e5e729d900c02a6ac94c3410092f570e3c2ef`, preserve [the 12/12 mandatory validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50321736722) and the independent technical review below. [The full exact-diff confidentiality review is now closed](https://github.com/hfabro/operations-automation-portfolio/commit/d937c9be62e7ff13bff16a9a1361342d67d80c98), superseding the open item in the earlier technical review. [Owner iPhone visual acceptance](https://github.com/hfabro/operations-automation-portfolio/commit/8e000df733b20ed1b9bd5ed6b70edd675380e66b) is for the owner-only preview with host-specific routing. [Four supplemental preview flow checks](https://github.com/hfabro/operations-automation-portfolio/commit/62e3ba73679f9d4070ab6b8acac2895c38013f23) passed, including Back and fresh entry. No performance, physical exact-release-host Safari, native assistive-technology, or representative uncoached first-visit acceptance is implied.
