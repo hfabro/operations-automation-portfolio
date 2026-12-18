@@ -20,6 +20,13 @@ Run the static site validator and a focused keyboard smoke under the real projec
 **Next step owner: Dot.** Implement and validate this isolated homepage correction, then return the exact commit for Codex review.
 
 
+### Independent technical disposition · accepted for staging when authorized
+
+Verified d415c36bc3bfb07bcbdb0ba2fa7bf8de354b6936, tree 2aede031db77f88ecb107e5d2b15d2b46ce0e468, directly atop production 67bc2f42b4b6b3fd165ea08433821b821a89142e. The sole diff is the approved homepage paragraph. Exact-tree site validation passed independently, and an actual local revert restored production tree fc188cf6f0a0ff978ec068134b93f543e44bb362. The [focused browser receipt](https://github.com/hfabro/operations-automation-portfolio/commit/4bc5311e1ca4dd2a3d5c2d1ba08fe37a58b0c93f) covers both links and native decision evidence continuity at 390 and 1440 px in Chromium. Those browser checks were reused. No new technical blocker in the admitted scope.
+
+Preserve the isolated candidate and both existing drafts. No new PR or hosted validation under this package. **Next step owner: Codex.** Decide whether to stage the correction alone or carry it into a separately authorized consolidated successor when release scope is opened.
+
+
 ## Next development package · management evidence entry audit
 
 CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not restart those milestones. On current production source 67bc2f42b4b6b3fd165ea08433821b821a89142e and frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94, the homepage still says “Review your saved journals” and opens the management guide with source=current. The management controller recognizes current and example modes. Source inspection alone does not establish which evidence is available on direct entry or whether anything persists.
