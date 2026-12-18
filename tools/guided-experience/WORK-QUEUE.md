@@ -32,6 +32,17 @@ Owner direction: drop the standalone Narrator / VoiceOver validation pass from t
 **Next step owner: Codex.** Resume on a distinct approved objective or if new visitor or device evidence becomes available. No screen-reader follow-up is queued.
 
 
+## CA-01 plain-language guidance · READY
+
+Owner verified the live presentation and requested simpler, clearer guidance. On an isolated branch from exact PR133 production 392c0e3f5f9d8c073294ccb495260339639db813, revise the optional decision-coach guidance and the debrief reflection prompt in the canonical CA-01 source. Use short sentences and everyday words, and explain specialized terms where they preserve a necessary distinction. Keep the existing disclosure labels, action labels, decision evidence, debrief facts, and workflow. No layout or interaction changes.
+
+Start with wording such as “Both temperature readings are above the watch level. We do not know how hard the equipment was working during the first reading. The second was taken under the standard operating conditions for this case. The readings do not tell us what caused the high temperature.” Explain the actual choice: “Monitor records your decision without starting a purchase or repair. Release lets you start a service request for the work already reviewed. The purchase still needs approval, and the work still needs to be checked.” For the debrief prompt, use “What did you choose? Which record shows what happened? What do we still not know?” Apply the same plain-language treatment to the later coach steps, preserving who decides, what they check, and the difference between paying an invoice and verifying work.
+
+Regenerate required projections and asset versions. Update copy assertions without weakening native behavior checks. Verify the coach and debrief prompt in direct and mounted entry and retain the existing outcomes, keyboard order, confirmation/cancel and reset checks. Record exact scope and validation. No new PR, hosted CI, or production action under this package.
+
+**Next step owner: Dot.** Draft, implement and locally verify the copy change, then return the exact candidate and before/after wording for Codex review.
+
+
 ## PR #133 · debrief label deployed and verified
 
 David approved exact head 7b8d9a7bb8777f063856052c9f9d884c23e41d0f conditional on passed GitHub validation. Both [pre-merge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50400302071) and [post-merge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50402412279) passed all 12 required jobs on attempt 1. All twelve post-merge checkout logs identify actual merge 392c0e3f5f9d8c073294ccb495260339639db813, whose ordered parents and tree 4815eb8009c80b236b6b78b8d80b218f3c730daa match the approval. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50402410579) deployed that revision, and all 32 changed public resources matched served Git blobs.
