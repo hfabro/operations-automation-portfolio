@@ -43,6 +43,15 @@ Regenerate required projections and asset versions. Update copy assertions witho
 **Next step owner: Dot.** Draft, implement and locally verify the copy change, then return the exact candidate and before/after wording for Codex review.
 
 
+### Plain-language guidance · independent technical review passed
+
+Accepted exact a2c13016331f3b420c3b47172b67a3de71b579c3, tree 7ddad221faf9607b5f6c6e4ea39cf98006519b77, directly atop PR133. The new coach says what is known about each temperature reading and preserves uncertainty about cause. It separates monitoring, the service request, purchase approval, receipt and invoice checks, payment, and independent work verification. The debrief prompt asks for the choice, a supporting record, and what remains unknown. Native behaviors and evidence statements remain intact; generated versions and copy checks follow the canonical changes.
+
+Independently passed eight native/build checks and reverted to the exact production tree 4815eb8009c80b236b6b78b8d80b218f3c730daa. Reused [the 12 local Chromium combinations](https://github.com/hfabro/operations-automation-portfolio/commit/cb313d22375799f519bf714f36c0a16ec59a8e9c) for browser behavior. Human comprehension remains unmeasured. No PR, hosted run, or deployment.
+
+**Next step owner: Codex.** Stage this exact candidate for required validation when staging is opened. Preserve exact production approval.
+
+
 ## PR #133 · debrief label deployed and verified
 
 David approved exact head 7b8d9a7bb8777f063856052c9f9d884c23e41d0f conditional on passed GitHub validation. Both [pre-merge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50400302071) and [post-merge](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50402412279) passed all 12 required jobs on attempt 1. All twelve post-merge checkout logs identify actual merge 392c0e3f5f9d8c073294ccb495260339639db813, whose ordered parents and tree 4815eb8009c80b236b6b78b8d80b218f3c730daa match the approval. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50402410579) deployed that revision, and all 32 changed public resources matched served Git blobs.
