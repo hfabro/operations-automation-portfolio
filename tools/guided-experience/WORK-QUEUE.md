@@ -43,6 +43,13 @@ Regenerate required projections and asset versions. Update copy assertions witho
 **Next step owner: Dot.** Draft, implement and locally verify the copy change, then return the exact candidate and before/after wording for Codex review.
 
 
+### Plain-language guidance · revised successor accepted for staging
+
+Exact successor 53e4bb592c5048dfb722a6f509b3f08757d680ee, tree 9adc447ca886f071787a889afb66a90b3cfb2e91, supersedes held a2c1301 for staging. Verified Release records the maintenance decision and enables a separate parts request. Purchasing approval creates the supplier order. The maintenance team records work separately and a different reviewer checks it. The two revised strings express those native distinctions without changing controls, model, debrief, or evidence. Independently passed eight native/build checks. Reverting both copy commits in order restored exact PR133 production tree 4815eb8009c80b236b6b78b8d80b218f3c730daa. Reused [the 12 focused browser cases](https://github.com/hfabro/operations-automation-portfolio/commit/dd7ebf7ef83a66aff5a5b2118e20e437ec5d0711). No PR or deployment.
+
+**Next step owner: Codex.** Stage only the revised successor when staging opens, and require exact CI and owner production approval.
+
+
 ### Plain-language guidance · clarify purchase request versus internal work
 
 Hold a2c13016331f3b420c3b47172b67a3de71b579c3 from staging until the terminology is corrected. The CA-01 native Release action records the maintenance decision and links the existing work-order reference. Stage creates the purchase request, approval creates the supplier PO, and receipt/invoice/payment belong to procurement. Perform and independent verification belong to the separate maintenance record. The phrase “start a service request for the work” blurs these tracks.
