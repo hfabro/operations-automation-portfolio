@@ -433,8 +433,9 @@ async function challengeDebrief(browser) {
     ['unresolved',[...release,'return','perform','return'],[/both work versions were returned.*No work version was verified/,/paid \(\$480\.00\).*Payment is not service verification.*CA01-WORK-V1-REVIEW.*CA01-WORK-V2-REVIEW/,/service remains unresolved.*no third work version/]],
   ];
   const outcomes={};
-  for(const mounted of [false,true]) {
-    const width=mounted?1440:320;
+  const initialLabel='Case sources, completed decisions and full reconciliation';
+  const terminalLabel='Challenge debrief, case sources and reconciliation';
+  for(const width of [390,1440]) for(const mounted of [false,true]) {
     for(const [label,actions,patterns] of paths) {
       const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
       try {
@@ -460,6 +461,8 @@ async function challengeDebrief(browser) {
         const section=page.locator('#hall-challenge-debrief'), coach=page.locator('#hall-decision-coach > summary'), record=page.locator('#hall-case-record > summary');
         const snapshot=()=>page.evaluate(()=>({journalStatus:document.querySelector('#hall-status').textContent,commandCount:document.querySelector('#hall-command-count').textContent,storage:window.ca01AuditStorage()}));
         const initial=await snapshot();
+        const originalSummary=await record.elementHandle();
+        assert.equal(await record.textContent(),initialLabel);
         assert.equal(await section.getAttribute('hidden'),'');
         await coach.focus(); await page.keyboard.press('Enter');
         assert.match(await page.locator('#hall-decision-coach-copy').innerText(),/Your task as maintenance reviewer.*Compare the two readings/);
@@ -468,24 +471,43 @@ async function challengeDebrief(browser) {
         assert.ok(await record.evaluate(el=>el===document.activeElement));
         await page.locator('[data-action="'+actions[0]+'"]').click();
         await confirm.waitFor();
+        assert.equal(await record.textContent(),initialLabel,'a decision preview does not rename the summary');
         await page.getByRole('button',{name:'Cancel',exact:true}).click();
         assert.deepEqual(await snapshot(),initial);
         assert.equal(await section.getAttribute('hidden'),'');
-        for(const action of actions) await decide(page,action);
-        assert.equal(await section.isVisible(),false,'debrief stays optional');
+        for(const [i,action] of actions.entries()) {
+          assert.equal(await record.textContent(),initialLabel,'an in-progress service decision keeps the case label');
+          if(label==='unresolved'&&i===actions.length-1) {
+            await record.focus(); await page.keyboard.press('Enter');
+          }
+          await decide(page,action);
+        }
+        assert.equal(await record.textContent(),terminalLabel);
+        assert.ok(await record.evaluate((node,original)=>node===original,originalSummary),'same native summary after confirmation');
+        const openAtConfirmation=label==='unresolved';
+        assert.equal(await record.evaluate(el=>el.parentElement.open),openAtConfirmation,'renaming preserves disclosure state');
+        assert.equal(await section.isVisible(),openAtConfirmation,'the debrief is visible only in the open record');
         const terminal=await snapshot();
         assert.match(terminal.journalStatus,new RegExp('Journal revision '+actions.length+'\\.'));
         assert.match(terminal.commandCount,new RegExp('^'+actions.length+' confirmed decisions'));
         assert.deepEqual(terminal.storage,[],'native temporary case does not write to browser storage');
-        await record.focus(); await page.keyboard.press('Enter');
+        if(!openAtConfirmation) {
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'hall-step-heading');
+          for(let i=1;i<=6;i++) {
+            await page.keyboard.press('Tab');
+            assert.equal(await record.evaluate(el=>el===document.activeElement),i===6,'six-Tab path to the original summary');
+          }
+          await page.keyboard.press('Enter');
+        }
         await section.waitFor({state:'visible'});
         const debrief=await section.locator('dl').evaluate(el=>[...el.children].map(child=>child.textContent));
         for(const [i,term] of ['What changed','What proves it','What remains open'].entries()) {
           assert.equal(debrief[i*2],term);assert.match(debrief[i*2+1],patterns[i]);
         }
-        if(mounted) assert.deepEqual(debrief,outcomes[label],'mounted debrief matches direct entry');
-        else outcomes[label]=debrief;
+        if(mounted) assert.deepEqual(debrief,outcomes[width+':'+label],'mounted debrief matches direct entry');
+        else outcomes[width+':'+label]=debrief;
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,'open debrief fits viewport');
+        if(openAtConfirmation) await record.focus();
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#condition-heading','debrief adds no tab stop');
         await record.focus(); await page.keyboard.press('Enter');
@@ -494,6 +516,7 @@ async function challengeDebrief(browser) {
           await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
           await page.getByRole('button',{name:'Cancel',exact:true}).click();
           assert.deepEqual(await snapshot(),terminal,'cancelling reset preserves outcome');
+          assert.equal(await record.textContent(),terminalLabel);
           await page.getByRole('button',{name:'Restart this CA-01 case'}).click();
           await page.getByRole('button',{name:'Restart CA-01'}).click();
           await page.locator('[data-action="monitor"]').waitFor();
@@ -502,6 +525,7 @@ async function challengeDebrief(browser) {
         }
         assert.equal(await section.getAttribute('hidden'),'');
         assert.equal(await section.locator('dd').count(),0);
+        assert.equal(await record.textContent(),initialLabel,'reset and reload restore the original label');
         const fresh={...initial,...(label==='monitor'?{journalStatus:'Only this CA-01 case was restarted.'}:{})};
         assert.deepEqual(await snapshot(),fresh,'scoped restart or reload restores fresh case');
         assert.deepEqual(errors,[]);
