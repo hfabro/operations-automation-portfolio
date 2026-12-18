@@ -43,6 +43,13 @@ Regenerate required projections and asset versions. Update copy assertions witho
 **Next step owner: Dot.** Draft, implement and locally verify the copy change, then return the exact candidate and before/after wording for Codex review.
 
 
+### Plain-language guidance · clarify purchase request versus internal work
+
+Hold a2c13016331f3b420c3b47172b67a3de71b579c3 from staging until the terminology is corrected. The CA-01 native Release action records the maintenance decision and links the existing work-order reference. Stage creates the purchase request, approval creates the supplier PO, and receipt/invoice/payment belong to procurement. Perform and independent verification belong to the separate maintenance record. The phrase “start a service request for the work” blurs these tracks.
+
+**Next step owner: Dot.** Revise the pending plain-language copy to describe Release enabling a separate purchase request for the required kits. State that the maintenance team records and verifies the work separately. Check the nearby purchasing coach text for the same distinction. Keep native button labels, model, roles, and evidence unchanged. Update only affected copy checks and required projections. Return the exact successor for review. No PR or deployment.
+
+
 ### Plain-language guidance · independent technical review passed
 
 Accepted exact a2c13016331f3b420c3b47172b67a3de71b579c3, tree 7ddad221faf9607b5f6c6e4ea39cf98006519b77, directly atop PR133. The new coach says what is known about each temperature reading and preserves uncertainty about cause. It separates monitoring, the service request, purchase approval, receipt and invoice checks, payment, and independent work verification. The debrief prompt asks for the choice, a supporting record, and what remains unknown. Native behaviors and evidence statements remain intact; generated versions and copy checks follow the canonical changes.
