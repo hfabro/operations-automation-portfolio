@@ -60,6 +60,15 @@ CF02 R4 (#121) and CF03 R2 (#123) are already in production ancestry, so do not 
 **Next step owner: Dot.** Execute this bounded audit and record the evidence for Codex's director disposition.
 
 
+## Current production · PR #130 deployed and verified
+
+David approved exact PR #130 head fc67f7f109061cac0ad47173b7fb3be5d0c212c4 conditional on successful GitHub validation. All 12 mandatory pre-merge jobs passed. Actual merge 955e0229cc7ea662b71ef7d5bb4dc273183c62f0 has ordered parents PR129 production and the approved head, with the reviewed tree ebe1b388eff4e314b25394428f2a3e76aef69fb7. [Pages](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50349919231) passed build, deploy and status reporting. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50349921058) passed all 12 required jobs on attempt 1, and all twelve checkout logs identify the actual merge.
+
+All 40 changed public resources matched the merged Git blobs over HTTPS. Live Edge keyboard smoke reached the temporary factory session and the guided example, restored visible Back focus for reduced motion at 390 and 720 px, and traversed Monitor, Release, optional coaching and the case record without changing the visible CA-01 status. Immediate recovery remains PR129 a2076f2018e5ff5b5a55f1ee3dab452078f2a760, tree 2aede031db77f88ecb107e5d2b15d2b46ce0e468. Physical Safari in the release configuration, native assistive technology and representative first-time visitor checks remain deferred. Older PR #127 and #128 remain frozen.
+
+**Next step owner: Codex.** Release verification is complete. Resume when a new scope or new evidence warrants a director decision.
+
+
 ## D36 · reconciliation with released PR #129 · evidence only
 
 Production main and built Pages are now at a2076f2018e5ff5b5a55f1ee3dab452078f2a760. Independently simulated merging frozen PR #128 head 9e8222c8e9e172deaebfa7ae8cd72fdf26786e94 with that production baseline. The merge had no conflicts and produced tree ebe1b388eff4e314b25394428f2a3e76aef69fb7. Compared with frozen #128, only the homepage paragraph released by PR #129 differs. Preserve this evidence for later staging. The previous #128 run applies only to its old exact tree. No successor branch, PR, CI, or product change was made.
