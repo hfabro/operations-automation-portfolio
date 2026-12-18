@@ -313,8 +313,8 @@ async function residual(){
 }
 
 async function detail(){
- const group=task.slice(7);
- for(const font of ['default','sans-serif','monospace']){
+ const group=task.slice(7),tablet=group.startsWith('tablet-');
+ for(const font of (tablet?[]:['default','sans-serif','monospace'])){
   const {page,context}=await pageFor(320,844);
   const row={kind:'detail-font',group,font};report.rows.push(row);runtimeErrors(page,row);
   try{
@@ -344,13 +344,13 @@ async function detail(){
    console.log('D30_DETAIL_FONT '+JSON.stringify({group,engine,font,width:row.width,doc:row.doc,protrusions:row.protrusions.slice(0,12).map(x=>[x.selector,x.text,x.box,x.sw,x.cw,x.boxes,x.ancestors.slice(0,2).map(a=>[a.selector,a.box,a.overflowX])]),clipped:row.clippedText.map(x=>[x.selector,x.text,x.ancestors.slice(0,3).map(a=>[a.selector,a.overflowX,a.overflowY])]),verticalOnly:row.verticalOnly}));
   }catch(e){row.failure=compact(e.message);console.log('D30_DETAIL_ERROR '+JSON.stringify({group,engine,kind:row.kind,font:row.font,script:row.script,direction:row.direction,failure:row.failure}));}finally{await context.close();write();}
  }
- for(const [width,height] of [[390,844],[320,844],[720,900]])for(const script of [true,false])for(const direction of ['forward','reverse']){
+ for(const [width,height] of (tablet?[[720,900],[701,900],[768,900],[900,900]]:[[390,844],[320,844],[720,900]]))for(const script of [true,false])for(const direction of ['forward','reverse']){
   const {page,context}=await pageFor(width,height,{javaScriptEnabled:script,hasTouch:true});
   const row={kind:'focus-detail',group,width,height,script,direction,steps:[],captures:[]};report.rows.push(row);runtimeErrors(page,row);
   try{
    await loaded(page);
    for(let k=0;k<55;k++){
-    const capturePair=(engine==='chromium'&&width===390&&((!script&&((direction==='forward'&&k===20)||(direction==='reverse'&&[9,12,13,14,16,19].includes(k))))||(script&&direction==='forward'&&k===30)))||(engine==='firefox'&&width===320&&script&&direction==='reverse'&&k===22);
+    const capturePair=(tablet&&engine==='firefox'&&width===720&&script&&direction==='reverse'&&k===47)||(engine==='chromium'&&width===390&&((!script&&((direction==='forward'&&k===20)||(direction==='reverse'&&[9,12,13,14,16,19].includes(k))))||(script&&direction==='forward'&&k===30)))||(engine==='firefox'&&width===320&&script&&direction==='reverse'&&k===22);
     if(capturePair){const file='before-'+group+'-'+direction+'-'+k+'.png';try{await page.screenshot({path:path.join(out,file),timeout:3500});row.captures.push({file,step:k,phase:'before'});}catch(e){row.captures.push({step:k,phase:'before',error:compact(e.message)});}}
     await page.keyboard.press(direction==='reverse'?'Shift+Tab':'Tab');
     // Bounded synchronous geometry stabilization; no animation frame dependency in no-script contexts.
@@ -404,6 +404,7 @@ async function detail(){
    assert.deepEqual(row.errors,[]);console.log('D31_KEYBOARD_NAV '+JSON.stringify({engine,width,script,steps:row.steps,landing:row.landing}));
   }catch(e){row.failure=compact(e.message);console.log('D31_KEYBOARD_NAV_ERROR '+JSON.stringify({engine,width,script,steps:row.steps,failure:row.failure}));}finally{await context.close();write();}
  }
+ if(tablet)return;
  // Orientation is a viewport simulation, not a physical sensor test.
  const {page,context}=await pageFor(390,844,{hasTouch:true});
  const row={kind:'orientation',group};report.rows.push(row);runtimeErrors(page,row);

@@ -1,4 +1,4 @@
-name: D31 stage-specific coaching and reversible review evidence
+name: D31 targeted tablet focus correction
 on:
   push:
     branches: [qa/guided-d31]
@@ -15,9 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {task: stage-coaching, engine: chromium}
-          - {task: stage-coaching, engine: firefox}
-          - {task: stage-coaching, engine: webkit}
+          - {task: tablet-focus, engine: chromium}
+          - {task: tablet-focus, engine: firefox}
+          - {task: tablet-focus, engine: webkit}
     env:
       HOME: /root
       BASE_SHA: 67bc2f42b4b6b3fd165ea08433821b821a89142e
@@ -124,6 +124,53 @@ jobs:
           test -z "$(git status --porcelain)"
           git checkout --detach "$CANDIDATE_SHA"
           test "$(git rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+      - name: Compare native tablet focus and isolate responsive correction
+        if: matrix.task == 'tablet-focus'
+        shell: bash
+        run: |
+          set -eux
+          output="$D30_OUTPUT"
+          export D30_OUTPUT="$output/candidate"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-tablet-candidate
+          git -C source checkout --detach "$BASE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$BASE_TREE"
+          export D30_OUTPUT="$output/control"
+          node qa/tools/guided-experience/guided-d31.cjs "$GITHUB_WORKSPACE/source" detail-tablet-control
+          git -C source checkout --detach "$CANDIDATE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          cd source
+          trap 'git checkout -- assets/home.css' EXIT
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('assets/home.css')
+          s=p.read_text()
+          a='.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}'
+          assert s.count(a)==1
+          s=s.replace(a,'.home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:1rem}')
+          a='.home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}'
+          assert s.count(a)==1
+          s=s.replace(a,'')
+          a='@media(max-width:700px){\n  .home-page .home-index > div'
+          assert s.count(a)==1
+          s=s.replace(a,'@media(max-width:700px){\n  .home-page main :is(a,button,summary,input,[tabindex]){scroll-margin-block:2rem 1rem}\n  .home-page .back-to-top.hub-back-to-top{position:static;margin:0 1rem 1rem auto}\n  .home-page .home-index > div')
+          p.write_text(s)
+          PY
+          git diff --check
+          mkdir -p "$output"
+          git diff --binary > "$output/tablet-focus.patch"
+          git hash-object assets/home.css > "$output/tablet-focus-blob.txt"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/d31-tablet-index"
+          git read-tree "$CANDIDATE_SHA"
+          git apply --cached "$output/tablet-focus.patch"
+          git write-tree > "$output/tablet-focus-tree.txt"
+          git apply --cached --reverse "$output/tablet-focus.patch"
+          test "$(git write-tree)" = "$CANDIDATE_TREE"
+          unset GIT_INDEX_FILE
+          export D30_OUTPUT="$output/trial"
+          node "$GITHUB_WORKSPACE/qa/tools/guided-experience/guided-d31.cjs" "$GITHUB_WORKSPACE/source" detail-tablet-trial
+          git checkout -- assets/home.css
+          trap - EXIT
+          test -z "$(git status --porcelain)"
       - name: Reflow, focus, orientation and positioning
         if: matrix.task == 'reflow'
         run: |
@@ -185,7 +232,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: d31-stage-${{ matrix.task }}-${{ matrix.engine }}
+          name: d31-tablet-${{ matrix.task }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/d30/
           retention-days: 7
           if-no-files-found: error
