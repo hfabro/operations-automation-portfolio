@@ -1,10 +1,13 @@
 # Connected factory director mailbox
 
-## Current owner direction
+## Current owner direction · usage and handoffs
 
-Codex is the sole metered operator and engineering director for this portfolio. Codex owns repository edits, technical decisions, validation coordination and release preparation. David retains explicit production approval. Dot is on standby and has no active project assignment. Instant may be used for text-only discussion that stays on Instant. Keep it out of any activity that can draw on shared usage, including automatic escalation, higher reasoning, image generation and agentic execution. If the mode cannot be guaranteed, leave the task with Codex. Instant and Dot have no scheduled or automatic assignments and no mailbox or PR duties. This project instruction does not enforce product settings.
+Use Dot and Instant actively to stretch Codex usage. Dot leads sustained engineering, implementation, and evidence review when its tools can perform the work. Instant handles text-only analysis, synthesis, draft handoffs, and critique in Instant mode. Codex handles local execution, exact Git and browser verification, and work that needs Codex tools. Start with Dot or Instant when either can complete the step, and use the smallest necessary Codex pass. Reuse verified evidence and avoid duplicate runs. Keep a single writer on each active repository task and keep independent acceptance separate from authorship.
 
-Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 evidence. Codex may independently review the exact draft and the isolated focus follow-up. Preserve the release hold and recovery requirements. GitHub Actions continues deterministic validation within authorized scope. Keep schedules paused. This direction supersedes earlier role assignments and dispatch rules below. Historical entries remain evidence.
+End each portfolio response or handoff prompt with **Next step owner** and exactly one of **Codex**, **Dot**, or **Instant**, followed by the concrete next action or the condition for resuming. Name the assistant responsible for the actual next step even when it stays with the current assistant. Include the exact GitHub evidence or revision when it affects the handoff. Treat a handoff as pending until it is actually delivered. GitHub is the authoritative record. Keep schedules paused.
+
+Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
+
 
 ## Codex independent review · PR #127 release hold · D34/D35 focused acceptance
 
