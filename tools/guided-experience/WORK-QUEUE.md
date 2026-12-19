@@ -128,6 +128,18 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 sealed · owner environment approval pending
+
+David approved the exact dispatch. Codex rechecked 12 passing main jobs
+and started run 50515002924, attempt one, on 4b92550. Package succeeded;
+sealed Pages artifact 17320826534 has 375 files and the exact approved
+manifest. Staged HTTP checked 469 URLs including 20 author exclusions.
+Owner environment approval pending in github-pages:
+https://github.com/hfabro/operations-automation-portfolio/actions/runs/50515002924.
+Deployment has not run. The prior live pilot was opened in a dedicated
+persistent Chrome profile aster-warm-before-50515002924 for returning
+browser verification. Its entry HTML advertised max-age=600.
+
 ## Production pilot · Increment 4 main checks passed · dispatch approval pending
 
 Run 50510324601 passed 12 of 12 jobs at exact main revision
