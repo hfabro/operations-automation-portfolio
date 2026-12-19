@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 draft integration PR 139
+
+Draft PR 139 pins head 49c7c9e755d54bbe8389c89dc795b1c9593e7fcd
+and base 29fd705bcced94e1a4bb1a32e8c4e56fe2159cba. GitHub preview
+76b17869d87b8e48c807929feb62abd897062470 matches the reviewed
+cda841e77116fe51306e5ff67e2f55090e70586e tree and both exact parents.
+Validation run 50507959532 started. The hosted handoff workflow is
+outside the integration tree. No merge or deployment authorized.
+Codex verifies CI before a separate exact merge decision by David.
+
 ## Production pilot · Increment 4 hosted validation accepted
 
 Codex verified exact handoff b96145260cf5d2dd4ea854f8a571977b760af50d,
