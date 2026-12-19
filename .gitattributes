@@ -14,6 +14,9 @@
 business-intelligence/* text eol=lf
 tools/bi-public-manifest.json text eol=lf
 
+# The Pages release manifest seals the literal bytes of this allowlist.
+tools/pages-publication/allowlist.json text eol=lf
+
 # Authored business-time fixture projection has stable portable text bytes.
 tools/bi-prototype/fixtures/*.json text eol=lf
 

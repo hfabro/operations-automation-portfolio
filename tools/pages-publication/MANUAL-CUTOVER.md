@@ -34,6 +34,10 @@ The tuple seals the content source and the file/byte manifest, not the newer wor
 
 ## Local review tests
 
+Run the full archive test on **Linux with Node.js 24, Python 3 and GNU tar** (the hosted Pages packaging action uses GNU tar on its Linux runner). Windows' built-in `tar.exe` is not a supported substitute; use Linux CI, a Linux container, or WSL with GNU tar, rather than dropping the archive flags. Fetch both exact source commits from the table into the test clone before running; a shallow checkout of the review candidate alone is insufficient.
+
+The allowlist is byte-sealed in the accepted manifests. Git pins `tools/pages-publication/allowlist.json` to LF, even with `core.autocrlf=true`. Use a fresh checkout for that test; do not reformat the file, normalize it in the builder, or regenerate the approved digests to compensate for a checkout conversion.
+
 ```sh
 node --test tools/pages-publication/manual-cutover.test.mjs
 ```
