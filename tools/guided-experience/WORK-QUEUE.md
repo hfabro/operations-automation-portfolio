@@ -128,6 +128,15 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Visitor copy draft PR #136 · exact corrected validation passed
+
+Reviewed and advanced the draft through test-only bdae0a98c891e3fb08c9ae06872a08f055ebfcbd. It preserved snapshot hash, byte size, reconciliation, drift and no-transfer checks and independently rebuilt the unchanged visitor payload. [That run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50427202178) passed the original mismatch but exposed a no-script Inbox touch test still waiting for “original file”. Replaced only that accessible name with the approved wording “source”. The local full Inbox suite passed 10 layouts and 14 check groups in Headless Edge. No visitor or profile files changed in the test corrections.
+
+[Draft PR #136](https://github.com/hfabro/operations-automation-portfolio/pull/136) now at ff9997ef799376ec3591625c517633f83c404551 passed all 12 [mandatory jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50427794292) in attempt 1. All 12 exact checkout logs identify merge b7b0a1556afd7923a0ebaabc2a7d3c4866201750 with ordered parents 3708ac8ac24bf1abb071ec22b4aa520e95c7bbc1 and the exact draft head, shared tree 23d8039bfb7f891e7d317c2420651d78d569ece1. Local first-parent revert restored exact current repository tree 69b4cad05deab789bb5899a94c490d35b9cfef33. Sealed visitor source remains 5ba08d9dfbb856a8ee13cb2f3aeb50ff734e7685 and payload 30483107fc1cd3acba9db064a8f97d84307a7e5e8e12b4b03e406e346e06a15a. Prior failures are retained. Draft, no merge or deploy.
+
+**Next step owner: Codex.** With exact approval, recheck the draft and owner-only gate, merge, and stage the manual profile for David's personal GitHub approval.
+
+
 ## Visitor claims release · PR #136 held after CI mismatch
 
 [Draft PR #136](https://github.com/hfabro/operations-automation-portfolio/pull/136) at bbcce6d8314b0425c2d2b7b0288543a017992b9a stages exact content source 5ba08d9dfbb856a8ee13cb2f3aeb50ff734e7685 via visitor-copy-release and payload 30483107fc1cd3acba9db064a8f97d84307a7e5e8e12b4b03e406e346e06a15a. Test merge b9fafc0d2559353726bddab4863b4853c4077b54 matches tree a8eb6f93ec1207cc45787444b6c13f794b974632. Local revert restored base tree 69b4cad05deab789bb5899a94c490d35b9cfef33. Local positive profile and negative manifest checks passed.
