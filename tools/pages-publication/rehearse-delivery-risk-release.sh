@@ -6,8 +6,8 @@ out=$(realpath -m -- "$1")
 mkdir "$out"
 mkdir "$out/evidence"
 p=tools/pages-publication
-readonly release=06e8e69a98027682144c246f5db05d54464fcd6c
-readonly release_payload=1c59419fa3a3300a4b5a927ab06fb810301c6f2efffd955bda85ac7ae5e04d07
+readonly release=5df0027f4c9fc3e797f916a15e85ef9b25677d0c
+readonly release_payload=fa06d018071a8cda2fe039f8ef50a8891f4475e2a1cc9aca8fb08767b80af6db
 readonly rollback=ed74b4beaf72b98aaa88894f3804b5e0839d6e26
 readonly rollback_payload=d76f86af918adf4bddb12260d5fc00d4295b115f752fcc55d1d74f28f163d01e
 for source in "$release" "$rollback"; do git merge-base --is-ancestor "$source" HEAD; done
@@ -15,6 +15,22 @@ printf 'runner revision: %s\nrunner tree: %s\n' "$(git rev-parse HEAD)" "$(git r
 node "$p/release-package.mjs" aster-production-delivery-risk-release "$release" "$release_payload" "$out/release" "$out/evidence/release-http.json"
 node "$p/release-package.mjs" aster-production-disruption-release "$rollback" "$rollback_payload" "$out/rollback" "$out/evidence/rollback-http.json"
 node "$p/delivery-risk-staging/verify-delta.mjs" "$out/release" "$out/rollback" > "$out/evidence/delta.json"
+# Check the exact manifest documents, not just their visitor payload digests.
+(
+  cd "$out"
+  sha256sum --check <<'HASHES'
+f64a49d14e6be67dfed7c71a865aec6acfe4b907a2913a98d97543fa2a1168c6  release/manifest.json
+a1a8ba6bbeb14f7c4c8241aa80c19615f4a231e58255b8e4e788abeb67c5309f  rollback/manifest.json
+HASHES
+) > "$out/evidence/manifest-checks.txt"
+# The previous one-shot receipt is historical; its digest cannot seal new bytes.
+if node "$p/manual-gate.mjs" aster-production-delivery-risk-release "$release" \
+  1c59419fa3a3300a4b5a927ab06fb810301c6f2efffd955bda85ac7ae5e04d07 > "$out/evidence/superseded-digest.txt" 2>&1; then
+  echo "Superseded delivery-risk digest was unexpectedly accepted" >&2
+  exit 1
+fi
+grep -q 'Payload digest does not match the approved profile' "$out/evidence/superseded-digest.txt"
+
 for kind in release rollback; do
   cp "$out/$kind/manifest.json" "$out/evidence/$kind-manifest.json"
   mkdir "$out/$kind/download"

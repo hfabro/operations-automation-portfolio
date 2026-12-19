@@ -23,6 +23,11 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   const pilot=profiles[pilotProfile], strategy=profiles['strategy-clarity-release'];
   const delivery=profiles[deliveryProfile], disruption=profiles[disruptionProfile];
   assert.equal(select(deliveryProfile,delivery.revision,delivery.payloadSha256),delivery);
+  const supersededDeliverySource='06e8e69a98027682144c246f5db05d54464fcd6c';
+  const supersededDeliveryDigest='1c59419fa3a3300a4b5a927ab06fb810301c6f2efffd955bda85ac7ae5e04d07';
+  assert.throws(()=>select(deliveryProfile,supersededDeliverySource,supersededDeliveryDigest),/Source commit/);
+  assert.throws(()=>select(deliveryProfile,delivery.revision,supersededDeliveryDigest),/Payload digest/);
+  assert.throws(()=>select(deliveryProfile,supersededDeliverySource,delivery.payloadSha256),/Source commit/);
   assert.throws(()=>select('--pilot-delivery-risk-staging',delivery.revision,delivery.payloadSha256),/Unreviewed release profile/);
   assert.equal(select(disruptionProfile,disruption.revision,disruption.payloadSha256),disruption);
   assert.throws(()=>select('--pilot-disruption-staging',disruption.revision,disruption.payloadSha256),/Unreviewed release profile/);
