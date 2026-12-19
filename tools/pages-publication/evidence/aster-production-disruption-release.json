@@ -1,0 +1,14 @@
+{
+  "revision": "ed74b4beaf72b98aaa88894f3804b5e0839d6e26",
+  "tree": "79e46992b4a695d11b33a02a05bc0671eb136b6b",
+  "allowlistSha256": "2bd013ecadddc9113634743741e9c5197e23e3ad86271ab4677345e209bb491e",
+  "payloadSha256": "d76f86af918adf4bddb12260d5fc00d4295b115f752fcc55d1d74f28f163d01e",
+  "fileCount": 375,
+  "htmlPages": 60,
+  "addedPaths": [
+    "enterprise/production-pilot/disruption/index.html",
+    "enterprise/production-pilot/disruption/model.mjs",
+    "enterprise/production-pilot/disruption/preview.css",
+    "enterprise/production-pilot/disruption/view.mjs"
+  ]
+}

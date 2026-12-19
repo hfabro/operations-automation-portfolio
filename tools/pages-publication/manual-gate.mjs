@@ -8,12 +8,14 @@ import { pathToFileURL } from 'node:url';
 const evidence = name => JSON.parse(readFileSync(new URL('evidence/'+name+'.json',import.meta.url),'utf8'));
 const current = evidence('pr134-manifest'), recovery = evidence('pr133-recovery');
 export const pilotProfile = 'aster-production-pilot-release';
-const pilot = evidence(pilotProfile);
+export const disruptionProfile = 'aster-production-disruption-release';
+const pilot = evidence(pilotProfile), disruption = evidence(disruptionProfile);
 const tuple = x => Object.freeze({
   revision:x.revision, tree:x.tree, allowlistSha256:x.allowlistSha256, payloadSha256:x.payloadSha256,
 });
 export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [pilotProfile]:tuple(pilot),
+  [disruptionProfile]:tuple(disruption),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
 export const requiredHidden = Object.freeze(['.nojekyll','.well-known/security.txt']);
@@ -22,7 +24,11 @@ const legacy = Object.freeze({paths:Object.freeze(current.files.map(f=>f.path)),
 const expanded = Object.freeze({paths:Object.freeze([...legacy.paths,...pilot.addedPaths].sort()),
   omitted:Object.freeze([...legacy.omitted,pilot.addedExclusion].sort()),
   htmlPages:pilot.htmlPages,fileCount:pilot.fileCount,exclusionCount:20});
-function inventory(profile) { return profile === pilotProfile ? expanded : legacy; }
+const disrupted = Object.freeze({paths:Object.freeze([...expanded.paths,...disruption.addedPaths].sort()),
+  omitted:expanded.omitted, htmlPages:disruption.htmlPages,fileCount:disruption.fileCount,exclusionCount:expanded.exclusionCount});
+function inventory(profile) {
+  return profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
+}
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 export function select(profile, source, digest) {

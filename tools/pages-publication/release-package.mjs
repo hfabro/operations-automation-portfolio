@@ -4,13 +4,13 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pilotProfile, select, verifyManifest } from './manual-gate.mjs';
+import { disruptionProfile, pilotProfile, select, verifyManifest } from './manual-gate.mjs';
 
 const [profile, source, payload, out, httpReceipt, ...extra] = process.argv.slice(2);
 assert.ok(out && !extra.length,
   'usage: node tools/pages-publication/release-package.mjs PROFILE SOURCE SHA256 FRESH_OUTPUT_DIR [NEW_HTTP_RECEIPT]');
 select(profile, source, payload);
-const flags = profile === pilotProfile ? ['--pilot-staging'] : [];
+const flags = profile === disruptionProfile ? ['--pilot-disruption-staging'] : profile === pilotProfile ? ['--pilot-staging'] : [];
 const here = fileURLToPath(new URL('.', import.meta.url));
 function run(script, args) {
   const result = spawnSync(process.execPath, [join(here, script), ...args],
