@@ -7,13 +7,15 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { deliveryProfile,disruptionProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { customerProfile,deliveryProfile,disruptionProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
 import { probe } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
 const known=JSON.parse(readFileSync(join(here,'evidence/pr134-manifest.json'),'utf8'));
 const bogus='0'.repeat(64);
 const disruptionRoot='enterprise/production-pilot/disruption/';
+const customerRoot='enterprise/production-pilot/customer-delivery/';
+const customerModules=[customerRoot+'model.mjs',customerRoot+'view.mjs'];
 const deliveryRoot='enterprise/production-pilot/delivery-risk/';
 const deliveryModules=[deliveryRoot+'model.mjs',deliveryRoot+'view.mjs'];
 const disruptionModules=[disruptionRoot+'model.mjs',disruptionRoot+'view.mjs'];
@@ -23,6 +25,9 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   const pilot=profiles[pilotProfile], strategy=profiles['strategy-clarity-release'];
   const delivery=profiles[deliveryProfile], disruption=profiles[disruptionProfile];
   assert.equal(select(deliveryProfile,delivery.revision,delivery.payloadSha256),delivery);
+  const customer=profiles[customerProfile];
+  assert.equal(select(customerProfile,customer.revision,customer.payloadSha256),customer);
+  assert.throws(()=>select('--pilot-customer-delivery-staging',customer.revision,customer.payloadSha256),/Unreviewed release profile/);
   const supersededDeliverySource='06e8e69a98027682144c246f5db05d54464fcd6c';
   const supersededDeliveryDigest='1c59419fa3a3300a4b5a927ab06fb810301c6f2efffd955bda85ac7ae5e04d07';
   assert.throws(()=>select(deliveryProfile,supersededDeliverySource,supersededDeliveryDigest),/Source commit/);
@@ -39,7 +44,7 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
     '5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b'),/Payload digest/);
   for (const [profile, cross] of [[pilotProfile,strategy],['strategy-clarity-release',pilot],
     [disruptionProfile,pilot],[pilotProfile,disruption],[disruptionProfile,strategy],
-    [deliveryProfile,disruption],[disruptionProfile,delivery],[deliveryProfile,pilot]]) {
+    [deliveryProfile,disruption],[disruptionProfile,delivery],[deliveryProfile,pilot],[customerProfile,delivery],[deliveryProfile,customer]]) {
     assert.throws(()=>select(profile,cross.revision,cross.payloadSha256),/Source commit/);
     assert.throws(()=>select(profile,profiles[profile].revision,cross.payloadSha256),/Payload digest/);
   }
@@ -104,7 +109,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const pilot=profile===pilotProfile;
       const disruption=profile===disruptionProfile;
       const delivery=profile===deliveryProfile;
-      const counts=delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
+      const customer=profile===customerProfile;
+      const counts=customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
       const file=join(out,'manifest.json');
       const manifest=verifyManifest(profile,p.revision,p.payloadSha256,JSON.parse(readFileSync(file,'utf8')));
       if(pilot){
@@ -129,14 +135,14 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         const raw=command(process.execPath,[join(here,'build.mjs'),p.revision,join(out,'default-should-fail')]);
         assert.notEqual(raw.status,0);assert.match(raw.stderr,/unreviewed file in publication scope/);
       }
-      if(disruption||delivery){
-        const exercise=delivery?deliveryRoot:disruptionRoot;
+      if(disruption||delivery||customer){
+        const exercise=customer?customerRoot:delivery?deliveryRoot:disruptionRoot;
         const gate=m=>verifyManifest(profile,p.revision,p.payloadSha256,m);
         for(const field of ['revision','tree','allowlistSha256','payloadSha256'])
           assert.throws(()=>gate({...manifest,[field]:bogus}),new RegExp('Manifest mismatch: '+field));
         assert.throws(()=>gate({...manifest,files:manifest.files.slice(0,-1)}),/file row count/);
         assert.throws(()=>gate({...manifest,omittedToolHtml:manifest.omittedToolHtml.slice(0,-1)}),/20 tool URL probes/);
-        const rollbackProfile=delivery?disruptionProfile:pilotProfile;
+        const rollbackProfile=customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
         const rollback=profiles[rollbackProfile];
         assert.throws(()=>verifyManifest(rollbackProfile,rollback.revision,rollback.payloadSha256,manifest),/revision/);
         const catalog=JSON.parse(readFileSync(join(out,'site','enterprise/catalog-v1.json'),'utf8'));
@@ -151,8 +157,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const r=JSON.parse(run('python3',[join(here,'manual-verify-tar.py'),file,download]));
       assert.equal(r.regularFiles,counts.files);assert.equal(r.authorTestPagesExcluded,counts.omits);
       assert.deepEqual(r.hiddenFilesVerified,['.nojekyll','.well-known/security.txt']);assert.equal(r.result,'pass');
-      if(pilot||disruption||delivery){
-        const modulePath=delivery?deliveryModules[0]:disruption?disruptionModules[0]:'enterprise/production-pilot/model.mjs';
+      if(pilot||disruption||delivery||customer){
+        const modulePath=customer?customerModules[0]:delivery?deliveryModules[0]:disruption?disruptionModules[0]:'enterprise/production-pilot/model.mjs';
         const module=join(out,'site',modulePath);
         const bytes=readFileSync(module);
         const corrupt=Buffer.from(bytes);corrupt[0]^=1;
@@ -163,8 +169,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         writeFileSync(module,bytes);
         run('tar',['--dereference','--hard-dereference','--directory',join(out,'site'),'-cf',tar,'.']);
       }
-      if(pilot||disruption||delivery||profile==='strategy-clarity-release'){
-        const removed=delivery?'./'+deliveryModules[1]:disruption?'./'+disruptionModules[1]:
+      if(pilot||disruption||delivery||customer||profile==='strategy-clarity-release'){
+        const removed=customer?'./'+customerModules[1]:delivery?'./'+deliveryModules[1]:disruption?'./'+disruptionModules[1]:
           pilot?'./enterprise/production-pilot/model.mjs':'./.well-known/security.txt';
         run('tar',['--delete','-f',tar,removed]);
         const missing=command('python3',[join(here,'manual-verify-tar.py'),file,download]);
@@ -177,21 +183,24 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         const base=line.toString().trim();
         const good=await probe(base,manifest);
         assert.equal(good.failures,0);assert.equal(good.files,counts.files);assert.equal(good.aliases,counts.aliases);
-        assert.equal(good.exclusions,counts.omits);assert.equal(good.retiredRoutes,delivery?0:(disruption||pilot)?2:1);
-        assert.equal(good.javascriptMimeChecks,delivery?8:disruption?6:pilot?4:0);
-        assert.equal(good.results.find(e=>e.path==='enterprise/production-pilot/').status,pilot||disruption||delivery?200:404);
-        if(pilot||disruption||delivery) for(const path of [disruptionRoot,disruptionRoot+'index.html'])
-          assert.equal(good.results.find(row=>row.path===path).status,disruption||delivery?200:404);
-        if(disruption||delivery) for(const path of [deliveryRoot,deliveryRoot+'index.html'])
-          assert.equal(good.results.find(row=>row.path===path).status,delivery?200:404);
-        if(disruption||delivery) await wrongModuleMime(base,manifest,delivery?deliveryModules:disruptionModules);
+        assert.equal(good.exclusions,counts.omits);assert.equal(good.retiredRoutes,customer?0:(delivery||disruption||pilot)?2:1);
+        assert.equal(good.javascriptMimeChecks,customer?10:delivery?8:disruption?6:pilot?4:0);
+        assert.equal(good.results.find(e=>e.path==='enterprise/production-pilot/').status,pilot||disruption||delivery||customer?200:404);
+        if(pilot||disruption||delivery||customer) for(const path of [disruptionRoot,disruptionRoot+'index.html'])
+          assert.equal(good.results.find(row=>row.path===path).status,disruption||delivery||customer?200:404);
+        if(disruption||delivery||customer) for(const path of [deliveryRoot,deliveryRoot+'index.html'])
+          assert.equal(good.results.find(row=>row.path===path).status,delivery||customer?200:404);
+        if(delivery||customer) for(const path of [customerRoot,customerRoot+'index.html'])
+          assert.equal(good.results.find(row=>row.path===path).status,customer?200:404);
+        if(disruption||delivery||customer) await wrongModuleMime(base,manifest,
+          customer?customerModules:delivery?deliveryModules:disruptionModules);
         if(profile==='pr134-cutover'){
           writeFileSync(join(out,'site','styles.css'),'unapproved bytes\n');
           const bad=await probe(base,manifest);
           assert.deepEqual(bad.results.filter(e=>!e.ok).map(e=>e.path),['styles.css']);
         }
       }finally{server.kill();}
-      if(pilot||disruption||delivery||profile==='pr134-cutover'){
+      if(pilot||disruption||delivery||customer||profile==='pr134-cutover'){
         writeFileSync(join(out,'extra'),'not allowed');
         run('tar',['-rf',tar,'-C',out,'extra']);
         const bad=command('python3',[join(here,'manual-verify-tar.py'),file,download]);
@@ -201,7 +210,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
     }
     for(const [manifestProfile,archiveProfile] of [[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
       [disruptionProfile,pilotProfile],[pilotProfile,disruptionProfile],
-      [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile]]){
+      [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile],[customerProfile,deliveryProfile],[deliveryProfile,customerProfile]]){
       const clean=join(scratch,'cross-'+manifestProfile+'-'+archiveProfile);
       mkdirSync(clean);
       run('tar',['--dereference','--hard-dereference','--directory',join(scratch,archiveProfile,'site'),'-cf',join(clean,'artifact.tar'),'.']);
