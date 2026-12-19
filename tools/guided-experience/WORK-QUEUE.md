@@ -128,6 +128,22 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 deployed and verified
+
+David approved the github-pages environment. Run 50543197744 deployed
+sealed artifact 17331658871 as deployment 8694307946 from main bf869d0.
+Live audit artifact 17332291336 verified payload fa06d018 and zero
+failures on attempt two across 378 files, 43 aliases, 20 exclusions and
+eight JavaScript MIME probes. Attempt one saw a 503 on
+business-intelligence/aster-hall-service.js, which passed on retry.
+Fresh Chromium verified wait (18 available by cutoff), alternate (24,
+Batch 4 inspected before Batch 3), and no-script entry and return.
+The returning profile primed at 21:41:03 still had the old page at
+21:44:47; normal navigation at 21:51:37 showed one working new link
+and return after max-age=600 expired. No cache clearing or forced reload.
+Immediate 375-file filtered Increment 4 rollback remains available and
+was not dispatched. Frozen PR 127 unchanged. Release closed.
+
 ## Production pilot · Increment 5 sealed · owner environment approval pending
 
 David approved exact dispatch. Run 50543197744 attempt one at main
