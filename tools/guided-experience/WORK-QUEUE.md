@@ -128,6 +128,23 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · deployed and live bytes verified
+
+David approved the github-pages environment on run 50501449532, attempt
+one, at main 29fd705bcced94e1a4bb1a32e8c4e56fe2159cba. Deployment
+8688920283 succeeded from sealed Pages artifact 17315161982. The live
+audit artifact 17315266640 reports zero failures across all 371 files,
+41 directory aliases, 20 exclusions, and four JavaScript MIME probes.
+Content source e0b24eb and payload 94d93934 match the authorized tuple.
+
+Live Chromium verified fresh and repeated same-session access from the
+mounted overview, one pilot link, baseline schedule and return. The
+no-script fallback and return also passed. A live browser retaining the
+prior release was not carried through this cutover; the cross-release
+warm-cache proof remains the earlier loopback test. The filtered
+strategy-clarity-release rollback is available and was not dispatched.
+Frozen PR 127 remains unchanged. No further release work was initiated.
+
 ## Production pilot · release sealed · Pages environment approval pending
 
 David approved dispatch conditioned on passing validations. Codex rechecked
