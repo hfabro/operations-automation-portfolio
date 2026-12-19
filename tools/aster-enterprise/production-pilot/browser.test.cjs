@@ -89,7 +89,65 @@ test(engine + ': pilot interaction, keyboard, layout, isolation and no-script', 
       for (let step = 0; step < count; step++) await page.locator('#advance-button').click();
       assert.match(await text('output-summary'), result);
     }
-    assert.equal(await widthFits(), true);
+    const click = id => page.locator('#' + id).click();
+    const blocked = id => page.locator('#' + id).getAttribute('aria-disabled');
+    for (const [scenario, outlook, firstEvent, minutes] of [
+      ['maintenance', /315 without maintenance, minute 375/, /120: record technician/, ['135','255','315','375']],
+      ['delayed', /60–120.*90–150.*375.*405/, /135: advance to the next batch/, ['135','285','345','405']],
+    ]) {
+      await page.locator('#scenario').selectOption(scenario);
+      await page.getByRole('button', { name: 'Start over with selected scenario' }).click();
+      assert.match(await text('work-record'), /not approved, not completed, not verified/);
+      await page.locator('#plan-button').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await blocked('release-button'), 'true');
+      if (scenario === 'delayed') {
+        assert.match(await text('maintenance-status'), /Release blocked.*minute 90.*60–120/);
+        assert.equal(await blocked('approve-button'), 'true');
+        await page.locator('#release-button').dispatchEvent('click');
+        assert.match(await text('inventory'), /48 left/);
+        const original = await page.locator('#plan-rows').innerText();
+        await page.keyboard.press('Tab');
+        assert.equal(await current(page), 'revise-button');
+        await page.keyboard.press('Enter');
+        assert.equal(await current(page), 'revise-button');
+        assert.equal(await blocked('release-button'), 'true');
+        await page.locator('#original-record summary').click();
+        assert.equal(await page.locator('#original-rows').innerText(), original);
+        assert.equal(await widthFits(), true);
+      }
+      assert.match(await text('maintenance-status'), outlook);
+      assert.match(await text('plan-summary'), /All 24 units fit/);
+      assert.match(await text('inventory'), /0 issued, 48 left/);
+      await page.locator('#approve-button').focus();
+      await page.keyboard.press('Enter');
+      assert.match(await text('work-record'), /approved.*not recorded as complete.*Not verified/);
+      // The next Tab follows the approval action to explicit production release.
+      await page.keyboard.press('Tab');
+      assert.equal(await current(page), 'release-button');
+      await page.keyboard.press('Enter');
+      assert.match(await text('next-event'), firstEvent);
+      assert.match(await text('inventory'), /48 issued, 0 left/);
+      assert.equal(await blocked('revise-button'), 'true');
+      if (scenario === 'delayed') {
+        assert.equal(await blocked('complete-button'), 'true');
+        await click('advance-button');
+        assert.match(await text('next-event'), /150: record technician/);
+        assert.match(await text('work-record'), /not recorded as complete/);
+      }
+      assert.equal(await blocked('verify-button'), 'true');
+      assert.equal(await blocked('advance-button'), 'true');
+      await click('complete-button');
+      assert.match(await text('work-record'), /Work completed at minute .*Not verified/);
+      assert.equal(await blocked('advance-button'), 'true');
+      await click('verify-button');
+      assert.match(await text('work-record'), /Verified separately/);
+      for (let step = 0; step < (scenario === 'delayed' ? 3 : 4); step++) await click('advance-button');
+      assert.deepEqual(await page.locator('#result-rows tr td:first-of-type').allTextContents(), minutes);
+      assert.match(await text('output-summary'), /24 accepted, 0 held, 0 scrap.*24 units/);
+      assert.equal(await widthFits(), true);
+      await audit(page);
+    }
     assert.deepEqual(await page.evaluate(() => window.pilotStorageCalls), []);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
     assert.deepEqual(await context.cookies(), []);
@@ -97,6 +155,8 @@ test(engine + ': pilot interaction, keyboard, layout, isolation and no-script', 
     await page.locator('#pilot').waitFor();
     assert.match(await text('active'), /Baseline/);
     assert.match(await text('open-summary'), /Open: 24 units/);
+    assert.equal(await page.locator('#original-record').isVisible(), false);
+    assert.equal(await page.locator('#work-record').isVisible(), false);
     assert.equal(await page.locator('input[type=file], a[download]').count(), 0);
     assert.ok(requests.every(url => [base+'/', base+'/pilot.css', base+'/pilot.mjs', base+'/model.mjs'].includes(url)));
     assert.deepEqual(errors, []);

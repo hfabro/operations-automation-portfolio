@@ -1,6 +1,6 @@
-# Aster Works production pilot · Increment 1
+# Aster Works production pilot · Increments 1 and 2
 
-**Worker receipt:** [admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/7aa50db1542db407ae3e4a6ae3941dfb5e325fcb) · [ownership](https://github.com/hfabro/operations-automation-portfolio/commit/db6d5f3f1d97dc98637daa41be0dd7447a4580ff) · base `9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04`. This directory is the entire candidate scope. It is reviewable in Git, not a hosted preview or a Pages route.
+**Increment 1 receipt:** [admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/7aa50db1542db407ae3e4a6ae3941dfb5e325fcb) · [ownership](https://github.com/hfabro/operations-automation-portfolio/commit/db6d5f3f1d97dc98637daa41be0dd7447a4580ff) · base `9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04`. This directory is the entire scope of both candidates. It is reviewable in Git, not a hosted preview or a Pages route.
 
 From this directory run `node serve.cjs` and open http://127.0.0.1:4175/. The loopback preview serves only the four runtime files. Choose a preset, build the schedule, explicitly release the scheduled batches, and advance to inspections. Changing the preset does not alter the active session until you select **Start over with selected scenario**. Reload begins a fresh baseline.
 
@@ -22,12 +22,33 @@ Each unit needs one housing and two elements. The normal seed is 24 housings and
 - `node --test model.test.mjs`: independent expected values and intervals, work-center non-overlap and operation precedence, release/advance guards, repeated actions, stock and output balances at each step.
 - `node --test browser.test.cjs` with Playwright 1.62.1 and axe-core 4.14.0 available through Node module resolution (or `PLAYWRIGHT_MODULE` and `AXE_CORE_PATH`). Run with `BROWSER_ENGINE=chromium`, `firefox` and `webkit` in turn, using matching installed browsers, or `BROWSER_BINARY` for an explicit executable. Checks include skip link, keyboard plan/release/advance, 320/390/1440 px, light/dark, reduced-motion preference, all four presets, shift/stock shortfalls, reset, no-script, asset/network allowlist and zero visitor storage access across the scripted flow. Automated checks are not a physical-device, assistive-technology or first-time visitor study.
 - The model is the sole rule source; the DOM renders its results. Data is independently fictional from the admitted package and generated arithmetic. No real plant or personnel data, imported assets, dependencies in the runtime, remote endpoints, transfers, or shared CA-01 session. No changes to the published routes, allowlist, workflow, or release.
-- This is a single-order scheduling and output demonstration, not MRP, a full MES, timekeeping, or equipment control. It assumes fixed operation times, full batches, known materials and uninterrupted staffing for the stated shift. No setup/changeovers, competing orders, labour pooling, maintenance scheduling, disruption recovery, energy comparison or Industry 5.0 debrief.
+- This is a single-order scheduling and output demonstration, not MRP, a full MES, timekeeping, or equipment control. The Increment 1 fixtures assume fixed operation times, full batches, known materials and uninterrupted staffing. There are no setup/changeovers, competing orders or labour pooling.
 
-## Observed worker results
+## Increment 1 worker results
 
 - Five model tests passed on Node 24.24.0. Site validation passed for 78 source HTML pages and 15 demo pages. An initial static run caught missing description metadata and skip navigation on the pilot; both were added and rechecked.
 - Browser suite passed in headless Chromium 158.0.8127.0, Firefox 153.0 and WebKit 26.5. Chromium renders at 390 and 1440 px were inspected during development. The final keyboard test verified skip-to-main, then the scenario controls, plan, release and advance in order.
 - Local filtered build produced the same 367-file/58-page payload as live PR #137: `e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6`. No pilot file appears in the output. This is local candidate evidence, not a hosted workflow or deployment.
 
-**Next step owner: Codex.** Independently review the exact candidate's source, evidence and boundaries. Do not infer publication or Increment 2 approval from this receipt.
+## Increment 2 · Planned maintenance and kit delay
+
+**Worker receipt:** [admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/717727dcc96747b7e69eaaea9cd5fc98ccc93cb6), based on [accepted Increment 1](https://github.com/hfabro/operations-automation-portfolio/commit/efd0fa679b6795b7769191318b4a8fc4a092d6c9). One internally owned Fabrication work order, one technician and one service kit. The technician can cover either 60–120 or 90–150, not both; the service kit is a readiness constraint, not part of the production BOM. The kit is ready at minute 0 in the first fixture and minute 90 in the delay fixture. No purchasing or parts receipt transaction is simulated.
+
+| Case | Fabrication minutes by batch | Inspection endpoints (min) | Last inspection / slack to minute 480 | Release |
+|---|---|---|---|---|
+| Baseline without maintenance | 0–60, 60–120, 120–180, 180–240 | 135, 195, 255, 315 | 315 / 165 min | Normal explicit release |
+| Kit on time, original slot 60–120 | 0–60, 120–180, 180–240, 240–300 | 135, 255, 315, 375 | 375 / 105 min | Explicit schedule approval and release |
+| Kit late, original slot 60–120 | Same tentative forecast as kit on time | 135, 255, 315, 375 (invalid) | 375 is not a feasible forecast | Blocked; no units or parts released |
+| Kit late, revised slot 90–150 | 0–60, 150–210, 210–270, 270–330 | 135, 285, 345, 405 | 405 / 75 min | Explicit revision, then approval and release |
+
+The first fabrication batch ends before either outage starts. It can continue downstream because only Fabrication is blocked. No subsequent Fabrication operation may overlap the outage. The next fabrication starts at the end of the blocked window and finishes 60 minutes later; adding assembly and inspection adds 75 minutes. The last three batches complete at 60-minute intervals. Both feasible maintenance plans finish all 24 by minute 480; the original material and capacity presets still show their 6- and 12-unit shortfalls.
+
+The revised plan keeps the original table and states why it changed. It neither approves the outage nor issues material; the visitor must perform those actions separately. Approval is tied to the selected revision. Scenario changes do not alter released work; only explicit restart starts another fictional session. After release, the event order distinguishes the scheduled outage, work completion and separate verification. With the kit on time, the next event is completion at minute 120 before inspection at 135. With the late kit, the first inspection at 135 precedes completion at 150. Verification is an explicit simulated event at the same minute as work completion; no verification duration or real identity is modeled. Kit arrival never marks work completed or verified.
+
+This increment supports pre-release replanning only. Batch execution still records results at inspection, not individual operations in flight. It does not implement tech assignment across jobs, service-kit inventory consumption, external purchasing, rescheduling released work, maintenance record sign-in, or later energy/scrap and operator debrief.
+
+**Observed:** All 7 model tests passed on Node 24.24.0, including all 5 original tests. Site validation passed for 78 source HTML pages and 15 demo pages. The six scenarios passed in headless Chromium 158.0.8127.0, Firefox 153.0 and WebKit 26.5 at 320, 390 and 1440 px. Test coverage included keyboard approval and release, a blocked forced release event, immutable original table, revision/approval/completion/verification guards, reload, no-script, network and storage isolation, and selected axe screens. The revised and original tables were visually checked in Chromium at 390 and 1440 px. No physical device or native assistive technology was tested.
+
+The local filtered build remains identical to live PR #137: 367 files, 58 visitor pages, payload `e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6`. No pilot files entered the build. No new PR, hosted run, workflow change or deployment.
+
+**Next step owner: Codex.** Independently review the isolated candidate and evidence before admitting publication or Increment 3.

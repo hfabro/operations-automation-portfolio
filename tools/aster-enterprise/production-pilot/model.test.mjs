@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { order, createPlan, startSession, transition, reconcile } from './model.mjs';
+import { order, createPlan, startSession, transition, reconcile, nextExecution } from './model.mjs';
 
 const expectations = [
   // Independent oracle: inspection completions; scheduled units; accepted/held/scrap;
@@ -69,3 +69,78 @@ test('exact baseline operation windows, bottleneck explanation and input guard',
   assert.throws(() => createPlan('unknown'), RangeError);
   assert.throws(() => startSession('toString'), RangeError);
 });
+
+const plannedMaintenance = [
+  ['maintenance', [[0, 60], [120, 180], [180, 240], [240, 300]], [135, 255, 315, 375], [60, 120]],
+  ['delayed', [[0, 60], [150, 210], [210, 270], [270, 330]], [135, 285, 345, 405], [90, 150]],
+];
+for (const [scenario, windows, inspections, [start, end]] of plannedMaintenance) {
+  test(scenario + ': staffed outage, explicit release, chronological work and inspected output', () => {
+    let state = transition(startSession(scenario), 'plan');
+    assert.equal(transition(state, 'release'), state, 'no maintenance approval, no release');
+    assert.equal(transition(state, 'complete'), state);
+    assert.equal(transition(state, 'verify'), state);
+    const original = state.plan;
+    if (scenario === 'delayed') {
+      assert.equal(original.feasible, false);
+      assert.deepEqual(original.window, { start: 60, end: 120 });
+      assert.deepEqual(original.batches.map(batch => batch.end), [135, 255, 315, 375]);
+      assert.equal(transition(state, 'approve'), state);
+      assert.equal(reconcile(state).inventory.housings.issued, 0);
+      assert.equal(reconcile(state).inventory.elements.issued, 0);
+      state = transition(state, 'revise');
+      assert.equal(state.originalPlan, original);
+      assert.equal(state.originalPlan.feasible, false);
+      assert.equal(transition(state, 'release'), state, 'replanning does not approve or release');
+    } else {
+      assert.equal(transition(state, 'revise'), state, 'no revision on a feasible original');
+    }
+    assert.equal(state.plan.feasible, true);
+    assert.deepEqual(state.plan.window, { start, end });
+    assert.equal(state.plan.shortfall, 0);
+    assert.deepEqual(state.plan.batches.map(batch => [batch.operations[0].start, batch.operations[0].end]), windows);
+    assert.deepEqual(state.plan.batches.map(batch => batch.end), inspections);
+    for (const [index, batch] of state.plan.batches.entries()) {
+      assert.ok(batch.operations[0].end <= start || batch.operations[0].start >= end);
+      for (const [i, op] of batch.operations.entries()) {
+        assert.ok(op.start >= (batch.operations[i-1]?.end ?? 0));
+        assert.ok(op.start >= (state.plan.batches[index-1]?.operations[i].end ?? 0));
+        assert.ok(op.end <= order.due);
+      }
+    }
+    state = transition(state, 'approve');
+    assert.deepEqual(state.work, { approvedRevision: scenario === 'delayed' ? 2 : 1,
+      completedAt: null, verifiedAt: null });
+    assert.equal(reconcile(state).inventory.elements.issued, 0);
+    state = transition(state, 'release');
+    assert.equal(reconcile(state).inventory.elements.issued, 48);
+    assert.deepEqual(Object.keys(reconcile(state).inventory), ['housings', 'elements']);
+    for (const invalid of ['plan', 'revise', 'release', 'approve', 'verify']) {
+      assert.equal(transition(state, invalid), state);
+    }
+    if (scenario === 'delayed') {
+      assert.deepEqual(nextExecution(state), { action: 'advance', minute: 135 });
+      assert.equal(transition(state, 'complete'), state, 'first inspection precedes window end');
+      state = transition(state, 'advance');
+      assert.equal(state.work.completedAt, null);
+      assert.equal(reconcile(state).inspected, 6);
+    }
+    assert.deepEqual(nextExecution(state), { action: 'complete', minute: end });
+    assert.equal(transition(state, 'advance'), state);
+    state = transition(state, 'complete');
+    assert.equal(state.work.completedAt, end);
+    assert.equal(state.work.verifiedAt, null);
+    assert.equal(transition(state, 'complete'), state);
+    assert.equal(transition(state, 'advance'), state, 'verification remains a separate gate');
+    assert.deepEqual(nextExecution(state), { action: 'verify', minute: end });
+    state = transition(state, 'verify');
+    assert.equal(state.work.verifiedAt, end);
+    assert.equal(transition(state, 'verify'), state);
+    while (nextExecution(state)) state = transition(state, 'advance');
+    assert.deepEqual(state.results.map(({ minute }) => minute), inspections);
+    assert.equal(reconcile(state).availableToShip, 24);
+    assert.equal(reconcile(state).open, 0);
+    if (scenario === 'delayed') assert.equal(state.originalPlan, original);
+    assert.equal(startSession(scenario).work, null);
+  });
+}

@@ -2,16 +2,38 @@ export const order = Object.freeze({ id: 'AW-PILOT-001', units: 24, batch: 6, du
 export const recipe = Object.freeze({ housings: 1, elements: 2 });
 const standard = Object.freeze([60, 45, 30]);
 export const stages = Object.freeze(['Fabrication', 'Assembly', 'Final inspection']);
+export const maintenanceOrder = Object.freeze({
+  id: 'AW-PILOT-MWO-001', workCenter: stages[0], technician: 'Maintenance technician',
+  kit: 'Fabrication service kit', minutes: 60,
+});
+const technicianSlots = Object.freeze([
+  Object.freeze({ start: 60, end: 120 }),
+  Object.freeze({ start: 90, end: 150 }),
+]);
 export const fixtures = Object.freeze({
   baseline: Object.freeze({ label: 'Baseline', housings: 24, elements: 48, minutes: standard }),
   quality: Object.freeze({ label: 'Quality hold and scrap', housings: 24, elements: 48, minutes: standard }),
   material: Object.freeze({ label: 'Short on filter elements', housings: 24, elements: 36, minutes: standard }),
+  maintenance: Object.freeze({ label: 'Maintenance · kit on time', housings: 24, elements: 48,
+    minutes: standard, kitReadyAt: 0 }),
+  delayed: Object.freeze({ label: 'Maintenance · kit delayed', housings: 24, elements: 48,
+    minutes: standard, kitReadyAt: 90 }),
   capacity: Object.freeze({ label: 'Slower fabrication', housings: 24, elements: 48, minutes: Object.freeze([150, 45, 30]) }),
 });
 
-export function createPlan(scenario) {
+export function createPlan(scenario, revision = 1) {
   if (!Object.hasOwn(fixtures, scenario)) throw new RangeError('Unknown production scenario');
   const input = fixtures[scenario];
+  const originalSlot = technicianSlots[0];
+  const needsMaintenance = input.kitReadyAt !== undefined;
+  if (revision !== 1 && (revision !== 2 || !needsMaintenance || input.kitReadyAt <= originalSlot.start)) {
+    throw new RangeError('No maintenance revision is admitted for this scenario');
+  }
+  // The two staffed slots are alternatives for the same technician, not two workers.
+  const window = !needsMaintenance ? null : revision === 1 ? originalSlot
+    : technicianSlots.find(slot => slot.start >= input.kitReadyAt &&
+      slot.end - slot.start === maintenanceOrder.minutes && slot.end <= order.due) ?? null;
+  const feasible = !needsMaintenance || (window !== null && input.kitReadyAt <= window.start);
   const available = [0, 0, 0];
   const batches = [];
   const materialLimit = Math.min(...Object.keys(recipe).map(part =>
@@ -22,7 +44,8 @@ export function createPlan(scenario) {
   for (let id = 1; id <= demandBatches; id++) {
     let previousEnd = 0;
     const operations = input.minutes.map((duration, i) => {
-      const start = Math.max(previousEnd, available[i]);
+      let start = Math.max(previousEnd, available[i]);
+      if (i === 0 && window && start < window.end && start + duration > window.start) start = window.end;
       previousEnd = start + duration;
       available[i] = previousEnd;
       return Object.freeze({ start, end: previousEnd });
@@ -36,23 +59,60 @@ export function createPlan(scenario) {
     }
   }
   const units = batches.length * order.batch;
-  return Object.freeze({ scenario, batches: Object.freeze(batches), units,
+  return Object.freeze({ scenario, revision, window, feasible, batches: Object.freeze(batches), units,
     shortfall: order.units - units, materialLimit, capacityLimit, firstLate });
 }
 
 export function startSession(scenario = 'baseline') {
   if (!Object.hasOwn(fixtures, scenario)) throw new RangeError('Unknown production scenario');
-  return Object.freeze({ scenario, plan: null, released: false, results: Object.freeze([]) });
+  return Object.freeze({ scenario, plan: null, originalPlan: null, released: false,
+    work: null, results: Object.freeze([]) });
+}
+
+export function nextExecution(state) {
+  if (!state.released) return null;
+  const batch = state.plan.batches[state.results.length];
+  const window = state.plan.window;
+  if (state.work && state.work.completedAt !== null && state.work.verifiedAt === null) {
+    return { action: 'verify', minute: state.work.completedAt };
+  }
+  if (window && state.work.completedAt === null && (!batch || window.end <= batch.end)) {
+    return { action: 'complete', minute: window.end };
+  }
+  return batch ? { action: 'advance', minute: batch.end } : null;
+}
+
+export function availability(state) {
+  const { plan, released, work } = state;
+  const maintenance = fixtures[state.scenario].kitReadyAt !== undefined;
+  const next = nextExecution(state);
+  return {
+    plan: !plan,
+    revise: Boolean(plan && !plan.feasible && !released && !state.originalPlan),
+    approve: Boolean(maintenance && plan?.feasible && !released && !work),
+    release: Boolean(!released && plan?.feasible && plan.units > 0 && (!maintenance || work)),
+    complete: next?.action === 'complete',
+    verify: next?.action === 'verify',
+    advance: next?.action === 'advance',
+  };
 }
 
 export function transition(state, action) {
-  if (action === 'plan' && !state.plan) {
-    return Object.freeze({ ...state, plan: createPlan(state.scenario) });
+  const allowed = availability(state);
+  if (!Object.hasOwn(allowed, action) || !allowed[action]) return state;
+  if (action === 'plan') return Object.freeze({ ...state, plan: createPlan(state.scenario) });
+  if (action === 'revise') {
+    const plan = createPlan(state.scenario, 2);
+    return Object.freeze({ ...state, originalPlan: state.plan, plan });
   }
-  if (action === 'release' && state.plan?.units > 0 && !state.released) {
-    return Object.freeze({ ...state, released: true });
-  }
-  if (action === 'advance' && state.released && state.results.length < state.plan.batches.length) {
+  if (action === 'approve') return Object.freeze({ ...state,
+    work: Object.freeze({ approvedRevision: state.plan.revision, completedAt: null, verifiedAt: null }) });
+  if (action === 'release') return Object.freeze({ ...state, released: true });
+  if (action === 'complete') return Object.freeze({ ...state,
+    work: Object.freeze({ ...state.work, completedAt: state.plan.window.end }) });
+  if (action === 'verify') return Object.freeze({ ...state,
+    work: Object.freeze({ ...state.work, verifiedAt: state.work.completedAt }) });
+  if (action === 'advance') {
     const batch = state.plan.batches[state.results.length];
     // The preset assigns inspection outcomes only at the final batch's inspection.
     const exception = state.scenario === 'quality' && batch.id === order.units / order.batch;

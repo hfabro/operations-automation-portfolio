@@ -19,7 +19,7 @@
       <p>Plan and run a fictional order for 24 filtration assemblies. Compare what you schedule with what passes final inspection.</p>
       <p class="note">Nothing is saved. This demo does not control equipment, place orders, or share records with CA-01.</p>
     </header>
-    <noscript><p>JavaScript is required to run the simulation. The example uses four batches of six and a 480-minute shift. In the baseline, the first batch finishes at minute 135 and the last at minute 315.</p></noscript>
+    <noscript><p>JavaScript is required to run the simulation. The example uses four batches of six and a 480-minute shift. In the baseline, the first batch finishes at minute 135 and the last at minute 315. A planned Fabrication outage can move these completion times.</p></noscript>
     <section id="pilot" aria-label="Production simulation" hidden>
       <section aria-labelledby="inputs-heading">
         <h2 id="inputs-heading">1. Review the order</h2>
@@ -35,24 +35,42 @@
       <section aria-labelledby="plan-heading">
         <h2 id="plan-heading">2. Plan and release</h2>
         <p class="note">Planning does not issue parts or start work. Releasing issues parts for full scheduled batches only.</p>
+        <p id="maintenance-input" hidden></p>
         <div class="actions">
           <button type="button" id="plan-button">Build schedule</button>
+          <button type="button" id="revise-button" aria-disabled="true" hidden>Revise around kit delay</button>
+          <button type="button" id="approve-button" aria-disabled="true" hidden>Approve maintenance window</button>
           <button type="button" id="release-button" aria-disabled="true">Release scheduled batches</button>
         </div>
+        <p id="maintenance-status" hidden></p>
         <p id="plan-summary">No schedule yet.</p>
         <div id="plan-record" hidden>
           <table>
-            <caption>Planning record · minutes after shift start</caption>
+            <caption id="plan-caption">Planning record · minutes after shift start</caption>
             <thead><tr><th scope="col">Batch</th><th scope="col">Fabrication</th><th scope="col">Assembly</th><th scope="col">Inspection</th></tr></thead>
             <tbody id="plan-rows"></tbody>
           </table>
         </div>
+        <details id="original-record" hidden>
+          <summary>Review the original schedule (not released)</summary>
+          <table>
+            <caption>Original planning record · minutes after shift start</caption>
+            <thead><tr><th scope="col">Batch</th><th scope="col">Fabrication</th><th scope="col">Assembly</th><th scope="col">Inspection</th></tr></thead>
+            <tbody id="original-rows"></tbody>
+          </table>
+        </details>
         <p id="inventory"></p>
       </section>
       <section aria-labelledby="execution-heading">
         <h2 id="execution-heading">3. Run and reconcile</h2>
         <p class="note">Each advance jumps to the next released batch’s final inspection. Held units await disposition and are not available to ship.</p>
-        <button type="button" id="advance-button" aria-disabled="true">Advance to next inspection</button>
+        <p id="next-event" hidden></p>
+        <div class="actions">
+          <button type="button" id="complete-button" aria-disabled="true" hidden>Record maintenance work completed</button>
+          <button type="button" id="verify-button" aria-disabled="true" hidden>Record separate maintenance verification</button>
+          <button type="button" id="advance-button" aria-disabled="true">Advance to next inspection</button>
+        </div>
+        <p id="work-record" hidden></p>
         <p id="output-summary"></p>
         <p id="open-summary"></p>
         <div id="execution-record" hidden>
