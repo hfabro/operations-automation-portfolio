@@ -76,6 +76,15 @@ Keep cutover on hold and the workflow inactive. David must designate a willing i
 **Next step owner: Codex.** Verify the independent reviewer once David identifies their GitHub account.
 
 
+### Pages cutover · owner-only testing and approval design
+
+David directed that testing stay between him and Codex. Do not recruit, invite, contact, or assign an outside reviewer or tester. The currently proposed independent GitHub reviewer gate cannot be satisfied with the single identified account. Do not present separate sessions, tokens, or agents using the same account as independent human approval. The current live source and cutover hold remain intact.
+
+Codex will prepare a single-owner approval design for review: retain a non-deploying exact artifact validation phase, record approved workflow revision/source/digest, and use a separate explicit owner decision to release that verified package. Evaluate a required owner environment reviewer with self-review explicitly allowed, no admin bypass and main-only restrictions, with role and timing described accurately. This would replace the independent human deployment gate only if David explicitly accepts the revised release control. Retain exact approval, artifact binding, filtered recovery and live verification. Do not change settings or activate workflows under this planning entry.
+
+**Next step owner: Codex.** Present the owner-only gate for approval prior to any activation. No outside tester or reviewer is needed for preparation.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
