@@ -128,6 +128,24 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 corrected payload admitted
+
+Codex reviewed 5df0027f4c9fc3e797f916a15e85ef9b25677d0c, tree
+88d65d7f461d2550f718fd5f4f81465836d27da0. Full site validation and catalog projection passed.
+Rebuilt 378 files and 61 pages; only delivery-risk/index.html changed
+versus hosted proof, with identical policy and exclusions. Verified
+375-file rollback manifest byte for byte against hosted evidence.
+Replacement payload:
+fa06d018071a8cda2fe039f8ef50a8891f4475e2a1cc9aca8fb08767b80af6db.
+PR 140 prior run ended with 11 passes and the known metadata failure.
+
+Dot owns a packaging-only successor pinning the corrected source, tree,
+and digest. Update rehearsal assertions and verify exact candidate and
+rollback archives plus strict rejection of the old tuple. Preserve prior
+hosted evidence for the unchanged runtime and rollback. Return the exact
+successor and validation receipts before Codex updates PR 140.
+No PR change, hosted rerun, merge, or deployment here.
+
 ## Production pilot · Increment 5 integration blocked on route metadata
 
 PR 140 required Links, policies, metadata, and scripts failed on
