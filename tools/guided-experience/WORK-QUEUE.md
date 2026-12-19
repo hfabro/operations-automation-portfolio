@@ -128,6 +128,41 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · isolated release-profile implementation READY
+
+Dot owns an isolated release engineering candidate based on 6dbc1ca.
+Add the proposed aster-production-pilot-release profile to pin the reviewed
+source 6dbc1ca188ca6f7aeadf026631db7e330f7f496f, tree
+8f96c6deb623297c296241588ee59284e3e57555, exact overlay policy digest,
+payload 5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b,
+ordered 371-file inventory, 59 visitor pages, and exact 20 author/test exclusions.
+Keep the four-file overlay bounded to this reviewed source and profile. The
+stage flag alone must confer no release eligibility. All current profiles
+retain their policy, exact inventories, required hidden files and exclusions.
+The existing strategy-clarity-release profile remains the filtered rollback
+from source 7056c01fb1036b9292b6124e77016e40ba4b3f17 and payload
+e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6.
+
+The active manual gate and tar verifier hard-code the old inventory. Prepare
+candidate-only changes so the gate validates the selected profile and the
+archive verifier checks every entry against that already verified manifest.
+Cover both package and post-deploy rebuild paths in the workflow proposal.
+Preserve main-only owner dispatch, first-attempt checks, existing Pages
+environment approval, artifact identity and byte validation. Rehearse both
+exact packages on the same policy and reject counterexamples including wrong
+source, tree, policy or digest, missing or extra archive paths, and crossed
+candidate/rollback profiles. Verify the rollback probe also checks pilot 404.
+
+Return an exact candidate and validation-only hosted plan that exercises both
+profile and archive gates on Linux and replays the cache transition. Reuse the
+unchanged pilot evidence from run 50445919147. Include a post-deploy check for
+live module Content-Type, normal warm and fresh entry, and public exclusions,
+plus the existing owner-gated rollback procedure. Loopback evidence remains
+separate from live Pages observations. A profile only defines eligible bytes.
+No hosted run, PR, merge, workflow activation, Pages settings change, deploy
+or rollback dispatch in this handoff. Codex reviews before hosted validation
+and David retains exact production approval.
+
 ## Production pilot · cache correction independently accepted
 
 Codex rebuilt 6dbc1ca188ca6f7aeadf026631db7e330f7f496f (tree
