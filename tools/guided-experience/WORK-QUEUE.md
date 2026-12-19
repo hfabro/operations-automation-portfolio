@@ -128,6 +128,20 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · corrected Increment 5 profile on draft PR 140
+
+Codex reviewed packaging-only successor 89be7f34b227b463eb4140173736f288de0d1b98.
+Both exact packages and HTTP checks passed under the strict profile wrapper.
+The old digest was rejected and the rollback manifest matched hosted proof.
+Reuse Dot's local GNU tar and seven-profile evidence. The earlier hosted
+proof covered the superseded candidate and unchanged rollback.
+
+Draft PR 140 fast-forwarded to 89be7f3. GitHub preview
+73aa887748ec3006806d7b0675ab9a7c676662b4 has the expected parents
+4b92550 and 89be7f3 and reviewed tree 096d3e91181975c3936503178ddc5c3bb01d20ab.
+Required CI run 50540675523 queued. Codex owns exact-tree CI review before
+David's merge decision. No separate hosted packaging rerun, merge or deploy.
+
 ## Production pilot · Increment 5 corrected payload admitted
 
 Codex reviewed 5df0027f4c9fc3e797f916a15e85ef9b25677d0c, tree
