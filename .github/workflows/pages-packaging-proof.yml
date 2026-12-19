@@ -1,0 +1,140 @@
+name: Isolated Pages archive proof
+on:
+  push:
+    branches: [qa/pages-packaging-proof-r2]
+    paths: [.github/workflows/pages-packaging-proof.yml]
+permissions:
+  contents: read
+jobs:
+  package:
+    name: Package and re-download PR134 and PR133
+    if: github.repository_id == '1443678560' && github.ref == 'refs/heads/qa/pages-packaging-proof-r2' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact proof revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the exact baseline and build both filtered packages
+        run: |
+          set -euo pipefail
+          umask 022
+          PROOF_ROOT="$RUNNER_TEMP/portfolio-pages-proof"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 965d66f9a0a9b1f4d8e526ffed05750d543cf30e
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/pages-packaging-proof.yml
+          install -d -m 0755 "$PROOF_ROOT/evidence"
+          node tools/pages-publication/build.mjs 41d6456bdb909f46a2d78455bfaf19b8a31bd206 "$PROOF_ROOT/pr134"
+          node tools/pages-publication/build.mjs 392c0e3f5f9d8c073294ccb495260339639db813 "$PROOF_ROOT/pr133"
+          cmp "$PROOF_ROOT/pr134/manifest.json" tools/pages-publication/evidence/pr134-manifest.json
+          for label in pr134 pr133; do
+            cp "$PROOF_ROOT/$label/manifest.json" "$PROOF_ROOT/evidence/$label-manifest.json"
+            node tools/pages-publication/verify.mjs "$PROOF_ROOT/$label" > "$PROOF_ROOT/evidence/$label-http.json"
+          done
+      - name: Upload only the PR134 Pages payload
+        id: pr134
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          name: pr134-filtered-pages-proof
+          path: ${{ runner.temp }}/portfolio-pages-proof/pr134/site
+          include-hidden-files: true
+          retention-days: 14
+      - name: Upload only the PR133 recovery Pages payload
+        id: pr133
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          name: pr133-filtered-pages-proof
+          path: ${{ runner.temp }}/portfolio-pages-proof/pr133/site
+          include-hidden-files: true
+          retention-days: 14
+      - name: Download the hosted PR134 archive by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.pr134.outputs.artifact_id }}
+          path: ${{ runner.temp }}/portfolio-pages-proof/downloaded-pr134
+      - name: Download the hosted PR133 archive by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.pr133.outputs.artifact_id }}
+          path: ${{ runner.temp }}/portfolio-pages-proof/downloaded-pr133
+      - name: Compare downloaded hosted tar entries, bytes and modes
+        env:
+          PR134_ID: ${{ steps.pr134.outputs.artifact_id }}
+          PR133_ID: ${{ steps.pr133.outputs.artifact_id }}
+        run: |
+          export PROOF_ROOT="$RUNNER_TEMP/portfolio-pages-proof"
+          python3 - <<'PY'
+          import hashlib, json, os, tarfile
+          from pathlib import Path, PurePosixPath
+
+          root = Path(os.environ['PROOF_ROOT'])
+          expected = {
+              'pr134': ('41d6456bdb909f46a2d78455bfaf19b8a31bd206',
+                        '53756e5712ebbb97ceb3aafbb8acac64c84291b21e02b68ff0fa7a57578bd34e',
+                        os.environ['PR134_ID']),
+              'pr133': ('392c0e3f5f9d8c073294ccb495260339639db813',
+                        'e61825ac8b0c2e4b4a3f3d5f4c2f81e1e205e72fe80f9ebfc9bf55bfbbab03e3',
+                        os.environ['PR133_ID']),
+          }
+          required = {'.well-known/security.txt', '.nojekyll'}
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+
+          for label, (revision, digest, artifact_id) in expected.items():
+              assert artifact_id.isdigit(), artifact_id
+              files = root / 'evidence'
+              manifest = json.loads((files / f'{label}-manifest.json').read_text())
+              http = json.loads((files / f'{label}-http.json').read_text())
+              assert manifest['revision'] == http['revision'] == revision
+              assert manifest['payloadSha256'] == http['payloadSha256'] == digest
+              assert manifest['htmlPages'] == 58 and manifest['fileCount'] == 367
+              omitted = set(manifest['omittedToolHtml'])
+              assert len(omitted) == 19 and http['toolPages404'] == 19
+              by_uri = {r['path']: r['status'] for r in http['results']}
+              assert all(by_uri['/' + name] == 404 for name in omitted)
+
+              inventory = {r['path']: r for r in manifest['files']}
+              assert len(inventory) == 367 and required <= inventory.keys()
+              assert not any(p.startswith(('tools/', '.git/', '.github/')) or p == 'manifest.json' for p in inventory)
+              directories = {str(parent) for name in inventory for parent in PurePosixPath(name).parents}
+              downloaded = root / f'downloaded-{label}'
+              matches = list(downloaded.rglob('artifact.tar'))
+              assert len(matches) == 1 and matches[0].is_file(), matches
+              assert [p for p in downloaded.rglob('*') if p.is_file()] == matches
+              archive = matches[0]
+              observed_files, observed_dirs = set(), set()
+              with tarfile.open(archive, 'r:') as tf:
+                  for member in tf:
+                      name = member.name.removeprefix('./')
+                      assert name and not name.startswith('/') and '\\' not in name, member.name
+                      assert name == '.' or all(part not in ('.', '..', '') for part in name.split('/')), member.name
+                      if member.isdir():
+                          assert name in directories and name not in observed_dirs and member.mode == 0o755, (name, oct(member.mode))
+                          observed_dirs.add(name)
+                          continue
+                      assert member.isfile() and name in inventory and name not in observed_files and member.mode == 0o644, (name, oct(member.mode), member.type)
+                      entry = inventory[name]
+                      assert member.size == entry['bytes'] and sha(tf.extractfile(member).read()) == entry['sha256'], name
+                      observed_files.add(name)
+              assert observed_files == inventory.keys()
+              assert observed_dirs == directories
+              assert required <= observed_files and not omitted & observed_files
+              result = {
+                  'label': label, 'revision': revision, 'artifactId': int(artifact_id),
+                  'payloadSha256': digest, 'archiveTarSha256': sha(archive.read_bytes()),
+                  'regularFiles': len(observed_files), 'directories': len(observed_dirs), 'visitorHtml': 58,
+                  'fileMode': '0644', 'directoryMode': '0755', 'hiddenFilesVerified': sorted(required),
+                  'authorTestPagesExcluded': len(omitted), 'result': 'pass',
+              }
+              (files / f'{label}-hosted-archive.json').write_text(json.dumps(result, indent=2) + '\n')
+              print('HOSTED_ARCHIVE_PROOF ' + json.dumps(result, sort_keys=True), flush=True)
+          PY
+      - name: Upload manifests, HTTP results and archive evidence separately
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pages-proof-evidence-not-site
+          path: ${{ runner.temp }}/portfolio-pages-proof/evidence/
+          if-no-files-found: error
+          retention-days: 14
