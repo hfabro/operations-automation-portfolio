@@ -85,6 +85,17 @@ Codex will prepare a single-owner approval design for review: retain a non-deplo
 **Next step owner: Codex.** Present the owner-only gate for approval prior to any activation. No outside tester or reviewer is needed for preparation.
 
 
+### Owner-only Pages gate · exact proposal ready for decision
+
+Replace only the independent-human gate in the prior cutover proposal. Set the github-pages environment required reviewer to hfabro, permit self-review because dispatch and owner review use that same GitHub identity, disable administrator bypass, and restrict deployment branches to main only. Codex may start an authorized run under hfabro but must never click the environment approval for this workflow. David reviews and releases the waiting job himself. This is an owner approval gate with independent technical verification, not two distinct GitHub identities.
+
+Stage a separately reviewed workflow activation candidate and validate it without deployment. Confirm a successful exact-revision GitHub result and existing source, artifact and rollback checks. Do not switch Pages settings until exact activation/source/profile and the owner-only protection settings are approved. For first cutover use profile pr134-cutover, source 41d6456bdb909f46a2d78455bfaf19b8a31bd206 and payload 53756e5712ebbb97ceb3aafbb8acac64c84291b21e02b68ff0fa7a57578bd34e. The existing manual workflow remains restricted to main and verifies the same-run artifact. Stop if the deployment does not wait for approval. Verify all 367 files and 19 live exclusions after release. Keep PR133 as the filtered previous-content fallback.
+
+Verified today: current account hfabro, main still PR134, github-pages allows main and gh-pages with bypass and has no required reviewer, and exact inactive candidate 9ace79ee514357644046573ef0597f2ebde41cb5 has no check runs. No settings, workflow activation or publication changes were made.
+
+**Next step owner: Codex.** After David accepts the owner-only gate, prepare the exact validation/activation candidate. Keep the source switch and production dispatch gated on verified GitHub results and exact release approval.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
