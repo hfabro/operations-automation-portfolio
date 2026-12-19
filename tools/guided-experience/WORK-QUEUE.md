@@ -128,6 +128,21 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 deployed and verified
+
+David approved the github-pages environment. Run 50550009982 deployed
+sealed artifact 17334369233 as deployment 8695148576 from main 725d05a.
+Live audit artifact 17335945237 verified payload 17505132 and zero failures
+on attempt one across 381 files, 44 aliases, 20 exclusions and 10 JavaScript
+MIME probes. Live Chromium verified confirmation ships zero, partial
+dispatch ships 18 once with six backordered, hold reserves 18 with zero
+shipped and 24 still open, and the customer preview leaves the unfinished
+balance unpromised. No-script entry and return passed. A browser profile
+primed on Increment 5 at 22:49:39 UTC saw one working link on normal
+navigation at 23:10:53 UTC after the old page's cache had expired,
+without forced reload. The 378-file Increment 5 filtered rollback remains
+available and was not dispatched. Frozen PR 127 unchanged. Release closed.
+
 ## Production pilot · Increment 6 sealed · owner environment approval pending
 
 David approved exact dispatch. Run 50550009982 attempt one at main
