@@ -128,6 +128,35 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit contrast correction and Back diagnostic READY
+
+Selector successor 5820a4c retains the reviewed 381 public files. Keep
+integration held. The Workflows canvas assigns ordinary shortcut link
+foreground to the filled production button, causing roughly 1.1:1 contrast.
+Codex independently reproduced the no-script BI timeout at 390px on both
+5820a4c via the repository server and the existing live portfolio. After
+clicking Try a business challenge and going Back, the exact BI link and its
+original href were present, but Chromium Playwright reported it unstable.
+This establishes a baseline reproduction, not a diagnosis or a UX pass.
+
+Dot owns a narrow successor of 5820a4c. In assets/bright-home.css, scope the
+filled shortcut to the existing canvas button foreground/background pair
+rather than the ordinary link accent. Keep ordinary links, focus, hover,
+destinations and layout behavior. Update the Home stylesheet cache key and
+any exact reference checks. Require a measured ratio of at least 4.5:1 and
+the strict Home axe audit in all perspectives at the existing five widths
+and both themes. Rebuild the package and return exact delta (expected only
+Home HTML and bright-home.css beyond 5820a4c) and replacement digest.
+
+For positioning, independently compare ordinary mouse/keyboard activation
+with JavaScript disabled after Back on baseline and successor. Record
+viewport, scroll position, link bounds and hit target if unstable. Identify
+the cause before changing the test or visitor behavior. Preserve Back,
+destination and native activation assertions; no forced click, blanket
+delay or skipped case. Diagnose separately and flag any needed public
+change outside the contrast scope. Codex reviews the successor and evidence
+before integration. No PR, hosted run or deployment.
+
 ## Portfolio · first-visit UX review · regression compatibility correction READY
 
 Codex reviewed 21aaf14e65be90bb7143258bffe75dafdfa408bc, tree a72f893.
