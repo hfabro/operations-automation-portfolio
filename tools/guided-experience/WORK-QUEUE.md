@@ -128,6 +128,27 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 isolated prototype accepted
+
+Codex reviewed 7d798e1330d9890a8b74238abc089986843fd9fc, tree
+d4d9ce3c3614403e267078cd15c8cb3c48d5ff61. Independently passed 14 model
+tests, catalog projection and Chromium keyboard at 1440 and touch at
+320/390 including no-script, reset and loopback route boundaries. The
+371-file staging payload matched production digest 94d93934.
+
+Batch 3 pauses after 30 of 60 fabrication minutes at 150. Batch 2 can
+reach inspection at 195 before the operator report is entered. Batch 3
+can resume only after separate report, center restoration, planner
+approval and resumption, with the exercise clock held at 210. The first
+inspection and sole material issue are preserved, all 24 units are
+accepted, and final inspection shifts from 315 to 375. This fixture
+assumes the interrupted operation can resume and does not model delayed
+restoration past 210. Browser checks are automated, not visitor acceptance.
+
+Next owner Codex: decide how to stage this within the existing pilot visitor
+journey and preserve rollback to the current published pilot. No public
+file change, new PR, hosted run, release profile or deployment was made.
+
 ## Production pilot · Increment 4 post-release disruption READY
 
 Codex privately walked the live delayed kit and both operator recovery paths
