@@ -42,7 +42,7 @@ for (const kind of ['release','rollback']) {
     assert.equal(result.failures,0);
     const release=kind==='release';
     assert.deepEqual([result.files,result.aliases,result.exclusions,result.javascriptMimeChecks,result.retiredRoutes],
-      release?[375,42,20,6,0]:[371,41,20,4,2]);
+      release?[375,42,20,6,2]:[371,41,20,4,2]);
     for (const path of [route,route+'index.html']) assert.equal(result.results.find(x=>x.path===path).status,release?200:404);
   } finally { server.kill(); }
 }

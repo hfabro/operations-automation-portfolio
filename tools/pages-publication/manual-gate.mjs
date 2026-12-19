@@ -9,13 +9,15 @@ const evidence = name => JSON.parse(readFileSync(new URL('evidence/'+name+'.json
 const current = evidence('pr134-manifest'), recovery = evidence('pr133-recovery');
 export const pilotProfile = 'aster-production-pilot-release';
 export const disruptionProfile = 'aster-production-disruption-release';
-const pilot = evidence(pilotProfile), disruption = evidence(disruptionProfile);
+export const deliveryProfile = 'aster-production-delivery-risk-release';
+const pilot = evidence(pilotProfile), disruption = evidence(disruptionProfile), delivery = evidence(deliveryProfile);
 const tuple = x => Object.freeze({
   revision:x.revision, tree:x.tree, allowlistSha256:x.allowlistSha256, payloadSha256:x.payloadSha256,
 });
 export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [pilotProfile]:tuple(pilot),
   [disruptionProfile]:tuple(disruption),
+  [deliveryProfile]:tuple(delivery),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
 export const requiredHidden = Object.freeze(['.nojekyll','.well-known/security.txt']);
@@ -26,8 +28,10 @@ const expanded = Object.freeze({paths:Object.freeze([...legacy.paths,...pilot.ad
   htmlPages:pilot.htmlPages,fileCount:pilot.fileCount,exclusionCount:20});
 const disrupted = Object.freeze({paths:Object.freeze([...expanded.paths,...disruption.addedPaths].sort()),
   omitted:expanded.omitted, htmlPages:disruption.htmlPages,fileCount:disruption.fileCount,exclusionCount:expanded.exclusionCount});
+const deliveryRisk = Object.freeze({paths:Object.freeze([...disrupted.paths,...delivery.addedPaths].sort()),
+  omitted:disrupted.omitted, htmlPages:delivery.htmlPages,fileCount:delivery.fileCount,exclusionCount:disrupted.exclusionCount});
 function inventory(profile) {
-  return profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
+  return profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
 }
 const hash = value => createHash('sha256').update(value).digest('hex');
 

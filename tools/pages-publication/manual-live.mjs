@@ -8,8 +8,10 @@ export const liveBase='https://hfabro.github.io/operations-automation-portfolio/
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const pilotRoot='enterprise/production-pilot/';
 const disruptionRoot=pilotRoot+'disruption/';
+const deliveryRoot=pilotRoot+'delivery-risk/';
 const pilotMime=new Set([pilotRoot+'model.mjs',pilotRoot+'pilot.mjs']);
 const disruptionMime=new Set([disruptionRoot+'model.mjs',disruptionRoot+'view.mjs']);
+const deliveryMime=new Set([deliveryRoot+'model.mjs',deliveryRoot+'view.mjs']);
 const pilotSupport=['scripts/factory-bootstrap.js','scripts/factory-views/overview.js'];
 
 export async function probe(base, manifest) {
@@ -19,15 +21,18 @@ export async function probe(base, manifest) {
   const exclusions=manifest.omittedToolHtml.map(path=>({path,status:404}));
   const includesPilot=files.some(file=>file.path===pilotRoot+'index.html');
   const includesDisruption=files.some(file=>file.path===disruptionRoot+'index.html');
-  const retirement=!includesPilot?[{path:pilotRoot,status:404}]:includesDisruption?[]:
-    [disruptionRoot,disruptionRoot+'index.html'].map(path=>({path,status:404}));
+  const includesDelivery=files.some(file=>file.path===deliveryRoot+'index.html');
+  // On a rollback, prove the next newer exercise has disappeared from both URL forms.
+  const retiredRoot=!includesPilot?pilotRoot:!includesDisruption?disruptionRoot:!includesDelivery?deliveryRoot:null;
+  const retirement=retiredRoot?(includesPilot?[retiredRoot,retiredRoot+'index.html']:[retiredRoot])
+    .map(path=>({path,status:404})):[];
   const versioned=includesPilot?pilotSupport.map(path=>{
     const file=files.find(row=>row.path===path);
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
   const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
-      || includesDisruption&&disruptionMime.has(file.path)})),
+      || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)})),
     ...aliases,...exclusions,...retirement,...versioned];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);

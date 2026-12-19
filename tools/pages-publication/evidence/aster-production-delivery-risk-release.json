@@ -1,0 +1,13 @@
+{
+  "revision": "06e8e69a98027682144c246f5db05d54464fcd6c",
+  "tree": "3a402b377b433c68fb19eb5f97909d6ace8828be",
+  "allowlistSha256": "022a29cba5482495386ff0f68a515b235c0dcf0d754d4a1d54265c61992556fe",
+  "payloadSha256": "1c59419fa3a3300a4b5a927ab06fb810301c6f2efffd955bda85ac7ae5e04d07",
+  "htmlPages": 61,
+  "fileCount": 378,
+  "addedPaths": [
+    "enterprise/production-pilot/delivery-risk/index.html",
+    "enterprise/production-pilot/delivery-risk/model.mjs",
+    "enterprise/production-pilot/delivery-risk/view.mjs"
+  ]
+}
