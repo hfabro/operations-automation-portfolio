@@ -128,6 +128,25 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 hosted validation accepted
+
+Codex verified exact handoff b96145260cf5d2dd4ea854f8a571977b760af50d,
+created the one-shot tag and reviewed successful attempt one:
+https://github.com/hfabro/operations-automation-portfolio/actions/runs/50507756092.
+Artifact 17317578045 identifies reviewed runner 49c7c9e and tree cda841e.
+Both downloaded manifest hashes matched independent builds. GNU tar proof
+and full gate regressions passed across six profiles. Loopback audit:
+375 release files, 42 aliases and six JavaScript MIME checks; 371 rollback
+files, 41 aliases and four MIME checks. Both packages had 20 author URL
+exclusions and no audit failures. Disruption directory and index returned
+200 in release, 404 in rollback. Evidence is validation-only.
+
+Next owner Codex: prepare draft integration of 49c7c9e without the
+validation handoff commit, verify exact preview tree and required checks.
+Current published pilot, main and frozen PR 127 stay protected. No PR,
+merge, production workflow activation or deployment was performed here.
+David retains exact merge and production approval.
+
 ## Production pilot · Increment 4 release profile accepted · hosted handoff READY
 
 Codex reviewed exact 49c7c9e755d54bbe8389c89dc795b1c9593e7fcd, sole
