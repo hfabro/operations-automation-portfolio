@@ -128,6 +128,15 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## PR #136 merged · exact Pages package waiting for David
+
+David approved exact draft head ff9997ef799376ec3591625c517633f83c404551. Verified 12 passing required checks, preflight refs, Pages workflow source and sole required reviewer hfabro with bypass disabled and main-only deployment. Normal merge e14456af4f49a132b56e5c588ccccf41ace4c48f has ordered parents 3708ac8ac24bf1abb071ec22b4aa520e95c7bbc1 then approved head and exact reviewed tree 23d8039bfb7f891e7d317c2420651d78d569ece1.
+
+[Manual run 50429160981](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50429160981) at the actual merge passed the package job for visitor-copy-release, exact content source 5ba08d9dfbb856a8ee13cb2f3aeb50ff734e7685 and payload 30483107fc1cd3acba9db064a8f97d84307a7e5e8e12b4b03e406e346e06a15a. GitHub reports deploy waiting for hfabro. Codex did not approve deployment. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50429142652) is running. Current filtered PR134 remains live and is the immediate recovery profile.
+
+**Next step owner: Codex.** After David personally approves the waiting job in GitHub, verify deployment, all live files/exclusions, representative changed copy and mandatory post-merge outcomes.
+
+
 ## Visitor copy draft PR #136 · exact corrected validation passed
 
 Reviewed and advanced the draft through test-only bdae0a98c891e3fb08c9ae06872a08f055ebfcbd. It preserved snapshot hash, byte size, reconciliation, drift and no-transfer checks and independently rebuilt the unchanged visitor payload. [That run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50427202178) passed the original mismatch but exposed a no-script Inbox touch test still waiting for “original file”. Replaced only that accessible name with the approved wording “source”. The local full Inbox suite passed 10 layouts and 14 check groups in Headless Edge. No visitor or profile files changed in the test corrections.
