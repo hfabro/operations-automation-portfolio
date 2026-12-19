@@ -188,7 +188,7 @@ try {
     await page.evaluate(()=>{for(const type of ['pagehide','pageshow','popstate'])window.addEventListener(type,e=>window.recordTrendLifecycle({type,persisted:e.persisted??null,trusted:e.isTrusted,url:location.href,state:history.state}).catch(()=>{}));});
     const before=await page.evaluate(()=>({url:location.href,state:history.state,ready:document.getElementById('trend-status')?.textContent}));
     try{
-      await page.getByRole('link', {name: 'Management snapshot and saved journals →', exact: true}).click();
+      await page.getByRole('link', {name: 'Management snapshot and session records →', exact: true}).click();
       await page.waitForURL('**/business-intelligence/management-overview.html');
       await page.waitForFunction(()=>history.state?.factoryRoute==='management'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
       await page.goBack();await page.waitForURL(u=>u.pathname===new URL(before.url).pathname);await ready(page);
@@ -231,7 +231,7 @@ try {
   await page.waitForURL('**/business-intelligence/business-trends.html');
   assert.match(await page.locator('.bi-noscript').innerText(), /JavaScript is needed/);
   assert.equal(await page.locator('#trend-results').isVisible(), false);
-  await page.getByRole('link', {name: 'Management snapshot and saved journals →', exact: true}).focus(); await page.keyboard.press('Enter');
+  await page.getByRole('link', {name: 'Management snapshot and session records →', exact: true}).focus(); await page.keyboard.press('Enter');
   await page.waitForURL('**/business-intelligence/management-overview.html');
   await noTransfer(page);
   await nojs.close(); checked('no-JavaScript native touch discovery, keyboard return and readable boundaries');

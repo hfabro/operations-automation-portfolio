@@ -29,7 +29,7 @@ async function samplePreview(page,content=null,name='original.txt'){
 const evidence=readEvidence;
 async function stage(page) {
  await page.locator('#inbox-stage-button').click();
- await page.waitForFunction(() => /original invoices saved|Existing imports verified/.test(document.getElementById('inbox-stage-summary').textContent)||!document.getElementById('inbox-error').hidden);
+ await page.waitForFunction(() => /fictional invoices staged in current purchasing|Existing imports verified/.test(document.getElementById('inbox-stage-summary').textContent)||!document.getElementById('inbox-error').hidden);
  assert.equal(await page.locator('#inbox-error').isVisible(),false,await page.locator('#inbox-error').textContent());
 }
 async function pauseHash(page) {
@@ -53,9 +53,9 @@ try {
   await page.locator('#inbox-stage-role').selectOption('Treasury'); assert.equal(await page.locator('#inbox-stage-button').isDisabled(), true);
   await page.locator('#inbox-stage-role').selectOption('AP');
   await page.locator('#inbox-stage-button').focus(); await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.getElementById('inbox-stage-summary').textContent.includes('original invoices saved'));
+  await page.waitForFunction(() => document.getElementById('inbox-stage-summary').textContent.includes('fictional invoices staged in current purchasing'));
   const first = await saved(page), state = J.restore(first); assert.equal(state.documents.length, 1); assert.equal(state.documents[0].status, 'Ready');
-  assert.match(await page.locator('#inbox-existing-boundary').innerText(), /explicit AP stage saved/);
+  assert.match(await page.locator('#inbox-existing-boundary').innerText(), /Accounts Payable confirmation staged the fictional invoices/);
   assert.deepEqual(state.erp, J.restore(raw).erp); assert.deepEqual(await page.evaluate(() => window.testWrites), [key]);
   const exported=await evidence(page),stageResult=await page.evaluate(()=>window.__cf01NativeStage);assert.equal(stageResult.newDocuments,1);assert.equal(exported.sourceItems[0].content,sample.content);await inspectSource(page,exported.sourceItems[0]);
   assert.equal(stageResult.receipts[0].sourceSha256,exported.sourceItems[0].sha256);
@@ -76,7 +76,7 @@ try {
   const oracle=await require('./bi-prototype/preview/inbox-rules.js').stage(repeat,first,'AP');assert.equal(oracle.alreadyStaged,true);assert.equal(oracle.checkpoint,first);
   await stage(page); assert.equal(await saved(page), first); assert.deepEqual(await page.evaluate(() => window.testWrites), []);
   checked(theme + ': journal reload and reattachment verify existing import without a duplicate or write');
-  await page.getByRole('link', {name: 'Review saved invoices in purchasing →', exact: true}).click(); await page.waitForURL('**/business-intelligence/connected-journey.html');
+  await page.getByRole('link', {name: 'Review staged invoices in purchasing →', exact: true}).click(); await page.waitForURL('**/business-intelligence/connected-journey.html');
   await page.locator('#journey-role').selectOption('AP'); await page.locator('#journey-document-select').selectOption(state.documents[0].id); await page.locator('#journey-post').click();
   assert.equal(J.restore(await saved(page)).documents[0].status, 'Posted');
   await page.locator('#journey-role').selectOption('Payment approver'); await page.locator('#journey-authorize').click();

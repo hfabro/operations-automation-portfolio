@@ -136,7 +136,7 @@ try {
   await failed.close(); checked('unavailable source stays unavailable without substitute zero figures');
   const nojs = await browser.newContext({javaScriptEnabled: false, viewport: {width: 375, height: 900}, isMobile: selection.name === 'chromium', hasTouch: true});
   const page = await nojs.newPage(); await page.goto(prefix);
-  const card = page.getByRole('link', {name: /Can you trace an invoice back to its original file/}); await card.scrollIntoViewIfNeeded();
+  const card = page.getByRole('link', {name: /Can you trace an invoice back to its source/}); await card.scrollIntoViewIfNeeded();
   const box = await card.boundingBox(); await page.touchscreen.tap(box.x + 15, box.y + box.height - 15); await page.waitForURL('**/business-intelligence/document-inbox.html');
   assert.match(await page.locator('.bi-noscript').innerText(), /JavaScript is needed/); assert.equal(await page.locator('#inbox-results').isVisible(), false);
   await page.getByRole('link', {name: 'Multi-line purchasing controls →', exact: true}).focus(); await page.keyboard.press('Enter'); await page.waitForURL('**/business-intelligence/invoice-batch.html');
