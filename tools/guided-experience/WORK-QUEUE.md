@@ -128,6 +128,29 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · corrected catalog and replacement payload admitted
+
+Codex independently reviewed e0b24eb5ea7538263a11a30d35787b94c0b8d46c,
+tree 2a3324607c9598bc78ff1d3e8b7994a3e194afd5. All 19 focused tests and
+the catalog projection check passed. The route audit remains exhaustive
+and the pilot remains noindex and outside the sitemap. Rebuild confirmed
+371 files, 59 pages and the same exclusions, with only
+enterprise/catalog-v1.json changed versus the earlier pilot. The approved
+engineering payload for the replacement profile is
+94d939346e97a1148779b5b794b3ff6f2dec167f2e0139b5adc175e5839f5e43.
+The 367-file rollback tuple is unchanged. Earlier hosted proof applies
+to the prior payload and can support unchanged behavior only.
+
+Dot owns a packaging-only successor of e0b24eb. Pin the Aster profile to
+e0b24eb, its exact tree and new digest; retain the previous hosted receipts
+as history. Reconcile release rehearsal and receipt assertions so the exact
+new source is verified, and package both approved tuples with the strict
+gate and GNU tar. Preserve owner controls and keep PR 138 on its old head
+until Codex reviews the successor. Return a focused validation plan for
+the changed catalog bytes and exact integration tree, reusing verified
+browser evidence where appropriate. No hosted rerun, PR update, merge
+or deployment from this handoff. David retains production approval.
+
 ## Production pilot · integration blocked on missing route audit
 
 PR 138 exact preview tree failed required Links, policies, metadata, and
