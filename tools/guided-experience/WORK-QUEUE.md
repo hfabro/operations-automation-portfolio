@@ -128,6 +128,15 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## PR #137 merged · Strategy package waiting for David
+
+David approved exact head 48bb052aa04a0ead6114123573a5a43d44dab20e. Verified 12 passing required checks, release refs, Pages workflow source, and the hfabro owner-only, main-only, no-bypass gate. Actual merge 9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04 has exact reviewed tree d68e561f8893433025a9e30f31430c8a49c7a82b.
+
+[Manual run 50437547181](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50437547181) passed packaging for strategy-clarity-release, source 7056c01fb1036b9292b6124e77016e40ba4b3f17, payload e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6. Deploy is waiting for David as hfabro. [Post-merge checks](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50437526078) started. The prior visitor-copy package remains live and is the filtered recovery target.
+
+**Next step owner: Codex.** After David approves in GitHub, verify the live file manifest, all exclusions, the Strategy page and CA-01 route, and terminal post-merge checks.
+
+
 ## Strategy clarification · draft PR #137 validated
 
 [Draft PR #137](https://github.com/hfabro/operations-automation-portfolio/pull/137) exact head 48bb052aa04a0ead6114123573a5a43d44dab20e, tree d68e561f8893433025a9e30f31430c8a49c7a82b. Reapplied the reviewed one-page Strategy clarification on current repository main e14456af4f49a132b56e5c588ccccf41ace4c48f. Equipment/controls, plant operations, enterprise planning/finance and cross-system analytics have distinct roles, with CA-01 as the worked example. Only public path changed is smart-factory/index.html. Edge at 390 and 1440 px verified no horizontal overflow and native keyboard activation of the CA-01 link.
