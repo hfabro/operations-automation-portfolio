@@ -128,6 +128,28 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 integration blocked on route metadata
+
+PR 140 required Links, policies, metadata, and scripts failed on
+50521253525 job 155886900042. The new page lacks description metadata.
+It was registered in the route catalog with noindex as intended, but the
+sitemap validator exclusion set lacks the delivery-risk route, so CI treats
+it as indexable and asks for a canonical and sitemap entry. The focused
+tests did not exercise this new URL and the prior validation-only workflow
+ran package checks rather than the complete repository site validator.
+
+Dot owns an isolated correction on 19ea6da. Add a factual description
+through the existing authoring/generator path. Add the exact new route to
+the intentional noindex exclusion set and cover it in the existing focused
+sitemap tests. Do not add it to sitemap.xml or relax route validation.
+Run the full tools/validate-site.mjs command and projection and sitemap
+checks. Rebuild the corrected 378-file staged payload and exact 375-file
+rollback. Expect only the new exercise HTML bytes to differ from the
+reviewed stage. Report the exact new source, tree, policy, payload and
+manifest delta for Codex to admit a replacement tuple before editing
+the release profile. Preserve prior hosted receipts as history.
+No PR update, hosted rerun, merge or deployment from this handoff.
+
 ## Production pilot · Increment 5 draft integration PR 140
 
 Draft PR 140 head 19ea6da4e012d9a4efbed0fd92a5a2acb1629785 and base
