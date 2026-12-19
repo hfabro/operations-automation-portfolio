@@ -1098,6 +1098,10 @@
       "url": "enterprise/production-pilot/disruption/"
     },
     {
+      "family": "enterprise",
+      "url": "enterprise/production-pilot/delivery-risk/"
+    },
+    {
       "family": "facility-model",
       "url": "work/industrial-facility/"
     },
