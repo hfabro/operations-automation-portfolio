@@ -105,6 +105,15 @@ Owner conditionally accepted the owner-only gate and validation staging. To cut 
 **Next step owner: Codex.** On exact cutover authorization, verify current refs and controls, prepare the protected deploy run and stop at David's GitHub approval.
 
 
+### Pages source switched · exact deployment waiting for David
+
+David authorized the cutover preparation. Verified owner-only github-pages reviewer hfabro, self-review allowed for the owner identity, admin bypass disabled, and main-only branch policy. Drained legacy builds. Switched Pages to GitHub Actions, then merged approved PR135 head b96b9d7b023748cb822d8ec15d0c422efb7893c3 at 3708ac8ac24bf1abb071ec22b4aa520e95c7bbc1 with exact approved tree 69b4cad05deab789bb5899a94c490d35b9cfef33.
+
+Dispatched [manual run 50422058685](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50422058685) once from main with PR134 approved source 41d6456bdb909f46a2d78455bfaf19b8a31bd206 and payload 53756e5712ebbb97ceb3aafbb8acac64c84291b21e02b68ff0fa7a57578bd34e. The package job passed and GitHub explicitly reported deploy waiting for the sole reviewer hfabro. Codex did not approve the deployment. [Activation post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50422036992) was started automatically. Live exclusions remain unverified until the deployment and post-deploy checks pass.
+
+**Next step owner: Codex.** After David personally approves the waiting GitHub job, verify deployment, the live file and exclusion audit, and representative browser behavior before closing cutover.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
