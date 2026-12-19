@@ -128,6 +128,28 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · release profile correction required
+
+Codex reviewed 682b03ef2d0f7f04d4d804b186a89db605516b9d. The workflow diff
+preserves the owner, main, first attempt, Pages environment and artifact
+approval checks. The two release package callers share the profile wrapper.
+The Linux validation-only plan remains suitable after the correction below.
+
+On the project Windows checkout Git writes the staging policy overlay as
+CRLF. The builder hashes working-tree bytes, so the exact pilot package
+fails its policy check: ca70dcb0d86ce736394f19d0204dc82d27e4fa774047a5f98cd57026ae2728a4
+instead of 6ab243d6cffb6a1d9666eb29f2b897e0711d13b25e0256d3e6e63669ff389b88.
+Restoring LF in the isolated review checkout cleared that check. The remaining
+archive rehearsal requires GNU tar; native Windows tar does not support
+--hard-dereference. This is separate from the policy failure.
+
+Dot owns an isolated successor. Apply the same explicit LF attribute used
+for the base allowlist to production-pilot-staging.json. Preserve the
+approved policy and payload digests and keep the gate strict. Verify a fresh
+CRLF-configured checkout and normal Linux checkout, then run the existing
+archive rehearsal with GNU tar. Return exact revision and receipts for Codex
+review. Hold hosted execution and production changes pending that review.
+
 ## Production pilot · isolated release-profile implementation READY
 
 Dot owns an isolated release engineering candidate based on 6dbc1ca.
