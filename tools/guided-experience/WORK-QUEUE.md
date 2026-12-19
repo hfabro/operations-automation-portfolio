@@ -128,6 +128,27 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · draft integration PR 138
+
+Draft: https://github.com/hfabro/operations-automation-portfolio/pull/138.
+Base 9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04, head
+06a0b47b59a752fd4afa4180750127c2d5915ee5. GitHub preview merge
+84c4e31bb1f2705d44d3ea4425047aa18aa1e13a matches reviewed tree
+af451f7793d9286a3155b718f16130c20561c54c and has both expected parents.
+The preview merge is not a production revision. After explicit merge
+approval, verify actual main merge parentage, tree and normal checks before
+seeking exact workflow dispatch approval. Retain PR 127 and current Pages.
+
+Release profile aster-production-pilot-release, content source
+6dbc1ca188ca6f7aeadf026631db7e330f7f496f, payload
+5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b.
+Rollback remains strategy-clarity-release, source
+7056c01fb1036b9292b6124e77016e40ba4b3f17, payload
+e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6.
+Live Pages uses Actions, environment permits only main with hfabro the
+required reviewer. Neither the hosted profile validation nor draft PR
+starts a deployment. Codex reviews CI and reports the merge decision.
+
 ## Production pilot · hosted release-profile validation accepted
 
 Codex verified corrected handoff 1f9f7defa9de268cc3ebae86d38177f416034e44,
