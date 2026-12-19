@@ -128,6 +128,25 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit PR 142 blocked on enterprise browser selector
+
+Run 50556352723 Firefox and WebKit enterprise shards (jobs 155996512431
+and 155996512494) both failed Verify enterprise navigation and accessibility
+on tools/aster-enterprise/browser.mjs:44. Both waited for the prior
+Aster Works enterprise link name instead of the reviewed Read the Aster
+Works overview. The preview tree identity matched. Other jobs may still
+be running. Bright homepage proof skipped under its existing trigger rules.
+
+Dot owns a test-only successor of b314f34. Update the enterprise browser
+selector to the exact current accessible name and preserve tap, exact
+destination and accessibility assertions. Audit other active current-Home
+checkers for the same stale name, including the two CF03 capture scripts,
+without changing deliberate historical fixtures. Verify actual current
+routing and applicable tests locally; report any later CI failures
+separately. Both approved public manifests must remain identical.
+Return exact successor for Codex review before updating PR 142.
+No rerun of the unchanged failing tree, merge or deployment.
+
 ## Portfolio · first-visit draft integration PR 142
 
 Draft PR 142 head b314f3494f92a7f518613557d4612d7c17395396, base
