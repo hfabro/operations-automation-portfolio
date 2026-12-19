@@ -67,6 +67,15 @@ Independent Windows tests rejected the wrong tuple and false manifest. The full 
 **Next step owner: Dot.** Make the allowlist checkout deterministic and document/retest the supported archive test environment. Report the eligible environment-reviewer requirement to Codex without changing settings or activating the workflow.
 
 
+### Pages cutover hold · independent reviewer unidentified
+
+Reviewed the [LF portability evidence](https://github.com/hfabro/operations-automation-portfolio/commit/18de2cc2c2aa9ce11435a746d809c0e92439ab7c). The exact successor preserves both approved package digests and passed on Linux/GNU tar under normal and CRLF checkout policies. GitHub documents required reviewers for public repositories and requires at least read access. Repository 1443678560 is public and personally owned; the authenticated collaborator listing shows only hfabro, the owner/admin. No separate consenting reviewer account has been identified. The actual github-pages environment still has only a branch rule, allows main and gh-pages, and permits admin bypass. No required reviewer is configured.
+
+Keep cutover on hold and the workflow inactive. David must designate a willing independent GitHub reviewer who will not dispatch the run. Verify the account and repo eligibility, then obtain authorization to configure the main-only rule, required reviewer, prevention of self-review and disabled bypass. Verify settings and the pending deployment gate before any publication. No invitation, configuration or Pages change was made.
+
+**Next step owner: Codex.** Verify the independent reviewer once David identifies their GitHub account.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
