@@ -128,6 +128,26 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 profile accepted · hosted handoff READY
+
+Codex reviewed 68f665cd8c3507a267e20ae2e22b5c9b0ab8745b, sole parent
+161e46a. The manual workflow only adds a profile option. Rebuilt both
+pinned packages in a CRLF-configured checkout with the LF policy intact.
+The strict wrapper, exact tuple and false manifest tests passed; the
+378-file rollback manifest matched the live release receipt byte for byte.
+Independent loopback audit found zero failures: 381 files, 44 aliases and
+10 JS MIME checks for release; 378 files, 43 aliases, eight MIME checks
+and both customer-delivery URLs 404 for rollback. Both had 20 author/test
+HTML exclusions. Reuse Dot's GNU tar and eight-profile rehearsal evidence.
+
+Clear one non-deploying Linux validation. Dot prepares the non-triggering
+handoff pinned to 68f665c and both exact content tuples. Run the GNU tar
+rehearsal and eight-profile regression, retain manifests, delta, archive
+proof and loopback receipts as ordinary evidence. Require contents read,
+no persisted checkout credentials, no Pages environment or deploy
+permissions. Codex reviews committed expressions and the unused trigger
+before starting once. No tag, PR, merge, activation, or deployment here.
+
 ## Production pilot · Increment 6 staging accepted · profile proposal READY
 
 Codex independently reviewed 161e46a7c2e691ffc1db6d555b0dbce649345424,
