@@ -9,6 +9,8 @@ const hash=data=>createHash('sha256').update(data).digest('hex');
 const pilotRoot='enterprise/production-pilot/';
 const disruptionRoot=pilotRoot+'disruption/';
 const deliveryRoot=pilotRoot+'delivery-risk/';
+const customerRoot=pilotRoot+'customer-delivery/';
+const customerMime=new Set([customerRoot+'model.mjs',customerRoot+'view.mjs']);
 const pilotMime=new Set([pilotRoot+'model.mjs',pilotRoot+'pilot.mjs']);
 const disruptionMime=new Set([disruptionRoot+'model.mjs',disruptionRoot+'view.mjs']);
 const deliveryMime=new Set([deliveryRoot+'model.mjs',deliveryRoot+'view.mjs']);
@@ -22,8 +24,9 @@ export async function probe(base, manifest) {
   const includesPilot=files.some(file=>file.path===pilotRoot+'index.html');
   const includesDisruption=files.some(file=>file.path===disruptionRoot+'index.html');
   const includesDelivery=files.some(file=>file.path===deliveryRoot+'index.html');
+  const includesCustomer=files.some(file=>file.path===customerRoot+'index.html');
   // On a rollback, prove the next newer exercise has disappeared from both URL forms.
-  const retiredRoot=!includesPilot?pilotRoot:!includesDisruption?disruptionRoot:!includesDelivery?deliveryRoot:null;
+  const retiredRoot=!includesPilot?pilotRoot:!includesDisruption?disruptionRoot:!includesDelivery?deliveryRoot:!includesCustomer?customerRoot:null;
   const retirement=retiredRoot?(includesPilot?[retiredRoot,retiredRoot+'index.html']:[retiredRoot])
     .map(path=>({path,status:404})):[];
   const versioned=includesPilot?pilotSupport.map(path=>{
@@ -32,7 +35,8 @@ export async function probe(base, manifest) {
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
   const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
-      || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)})),
+      || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
+      || includesCustomer&&customerMime.has(file.path)})),
     ...aliases,...exclusions,...retirement,...versioned];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);

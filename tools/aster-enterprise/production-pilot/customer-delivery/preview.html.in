@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Compare two customer delivery plans for a fictional order with six units still in production.">
+  <title>Decide how to fulfill the order | Aster Works prototype</title>
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="./customer-delivery/view.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#exercise">Skip to the exercise</a>
+  <header class="masthead"><p>ASTER WORKS <span>AUTHORING PROTOTYPE</span></p></header>
+  <main id="exercise" tabindex="-1">
+    <p class="eyebrow">ORDER FULFILLMENT / CUSTOMER DELIVERY</p>
+    <h1>Decide how to fulfill the order</h1>
+    <p class="intro">Compare sending a partial shipment with holding for one complete shipment. A confirmed plan is not a shipment.</p>
+    <p class="scope">Fictional, temporary exercise. No messages are sent and no real shipments are created. Reloading starts a new exercise.</p>
+    <noscript><p class="notice">JavaScript is needed to record a simulated decision. No shipment has been recorded.</p></noscript>
+    <div id="session" hidden>
+      <section class="workbench" aria-labelledby="step-title">
+        <h2 id="step-title" tabindex="-1">Delivery decision</h2>
+        <p id="order"></p>
+        <p id="status" class="notice" role="status" aria-atomic="true"></p>
+        <div class="controls" role="group" aria-label="Delivery actions">
+          <button type="button" data-action="partial" aria-pressed="false">Send a partial shipment</button>
+          <button type="button" data-action="hold" aria-pressed="false">Hold for one complete shipment</button>
+          <button type="button" data-action="confirm">Confirm delivery plan</button>
+          <button type="button" data-action="dispatch">Record simulated dispatch</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="balance-title">
+        <h2 id="balance-title" tabindex="-1">Order reconciliation</h2>
+        <ul id="balance" class="schedule"></ul>
+        <p id="shipment"></p>
+      </section>
+      <section class="panel" id="customer" aria-labelledby="customer-title" hidden>
+        <h2 id="customer-title">Customer update preview</h2>
+        <p>No message is sent.</p>
+        <p id="preview"></p>
+      </section>
+      <section class="panel" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Production handoff at the deadline</h2>
+        <p id="issue"></p>
+        <ul id="inspections"></ul>
+        <button id="reset" type="button">Reset this exercise</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

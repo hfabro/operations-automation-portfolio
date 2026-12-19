@@ -1102,6 +1102,10 @@
       "url": "enterprise/production-pilot/delivery-risk/"
     },
     {
+      "family": "enterprise",
+      "url": "enterprise/production-pilot/customer-delivery/"
+    },
+    {
       "family": "facility-model",
       "url": "work/industrial-facility/"
     },

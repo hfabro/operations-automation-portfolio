@@ -1,7 +1,7 @@
 const project = new URL("https://hfabro.github.io/operations-automation-portfolio/");
 // These pilot routes are discoverable through Aster Works but stay noindex.
 const excluded = new Set(["resume/", "404.html", "leadership/", "enterprise/production-pilot/",
-  "enterprise/production-pilot/disruption/", "enterprise/production-pilot/delivery-risk/"]);
+  "enterprise/production-pilot/disruption/", "enterprise/production-pilot/delivery-risk/", "enterprise/production-pilot/customer-delivery/"]);
 
 function attributes(tag) {
   return Object.fromEntries(Array.from(
