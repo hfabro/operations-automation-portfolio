@@ -128,6 +128,31 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 2 locally accepted · Increment 3 READY
+
+Codex reviewed exact source e71cbb4329941ef43f081b3a56e57e15950d0503 (tree
+fc2e3472f1109c9530fd5f1d77b9c9b7734be435). Seven independent model tests passed.
+Rebuilt filtered payload matched production: 58 pages, 367 files, SHA-256
+e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6.
+Browser coverage is reused from the candidate receipt. The on-time and revised
+schedules yield 24 accepted units by minutes 375 and 405 respectively. The
+original delayed-kit plan cannot release, and the revision requires distinct
+approval and batch release. Maintenance completion and verification are separate
+actions at the same simulated minute. The pilot does not authenticate roles.
+
+Dot owns Increment 3 on an isolated successor of that exact commit. Add a
+human decision to one explicit pre-release disruption scenario. Show the
+operator's concern and keep the planner's approval and batch release explicit.
+Preserve the earlier plan and explain the chosen recovery and its consequences
+for output, due time, energy and scrap. Label energy as a fictional estimate,
+state the model assumptions and units, and give accepted output alongside each
+comparison. Show per-accepted-unit energy only when the denominator is nonzero.
+Keep scrap distinct from held units and forecast values distinct from recorded
+inspection outcomes. Preserve the existing baseline and both maintenance cases.
+Return exact model and focused keyboard/mobile evidence and confirm the filtered
+payload is unchanged. Codex owns the independent review after Dot's handoff.
+No PR, publication, workflow, allowlist, or outside testing changes.
+
 ## Production pilot · Increment 1 locally accepted · Increment 2 READY
 
 Independently reviewed exact isolated efd0fa679b6795b7769191318b4a8fc4a092d6c9. All five model tests passed. Reviewed the finite-capacity, precedence, explicit release, material accounting and inspection outcome rules. Independently rebuilt the filter: all 367 public files and 58 visitor pages retain the live PR137 payload digest e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6. Reuse the [worker browser evidence](https://github.com/hfabro/operations-automation-portfolio/blob/efd0fa679b6795b7769191318b4a8fc4a092d6c9/tools/aster-enterprise/production-pilot/README.md); it was not repeated. Accept Increment 1 locally. Defer publication until scheduling and replanning are coherent together.
