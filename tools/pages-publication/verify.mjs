@@ -6,8 +6,11 @@ import { once } from 'node:events';
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const [out]=process.argv.slice(2);
-assert.ok(out,'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR');
+const [out, mode, ...extra]=process.argv.slice(2);
+const pilotStaging = mode === '--pilot-staging';
+assert.ok(out && (mode === undefined || pilotStaging) && !extra.length,
+ 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging]');
+const overlay = pilotStaging ? JSON.parse(await readFile(new URL('production-pilot-staging.json', import.meta.url),'utf8')) : null;
 const manifest=JSON.parse(await readFile(resolve(out,'manifest.json'),'utf8'));
 const root=resolve(out,'site');
 const sha=data=>createHash('sha256').update(data).digest('hex');
@@ -22,8 +25,16 @@ async function walk(dir) {
 assert.deepEqual((await walk(root)).sort(),manifest.files.map(f=>f.path));
 assert.equal(sha(JSON.stringify(manifest.files)),manifest.payloadSha256);
 const html=manifest.files.filter(f=>f.path.endsWith('.html'));
-assert.equal(html.length,58);
-assert.equal(manifest.omittedToolHtml.length,19);
+assert.equal(html.length,pilotStaging ? 59 : 58);
+assert.equal(manifest.files.length,pilotStaging ? 371 : 367);
+assert.equal(manifest.fileCount,manifest.files.length);
+assert.equal(manifest.htmlPages,html.length);
+assert.equal(manifest.omittedToolHtml.length,pilotStaging ? 20 : 19);
+if (pilotStaging) {
+ const accepted = JSON.parse(await readFile(new URL('evidence/pr134-manifest.json', import.meta.url),'utf8'));
+ assert.deepEqual(manifest.files.map(f=>f.path),[...accepted.files.map(f=>f.path),...overlay.files].sort());
+ assert.deepEqual(manifest.omittedToolHtml,[...accepted.omittedToolHtml,overlay.omitToolHtml].sort());
+}
 const server=spawn(process.execPath,[fileURLToPath(new URL('serve.mjs',import.meta.url)),out],{stdio:['ignore','pipe','inherit']});
 try {
  const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(([code])=>{throw Error('preview failed: '+code);})]);
@@ -32,6 +43,11 @@ try {
   ...manifest.files.map(e=>({path:e.path,status:200,sha256:e.sha256})),
   ...html.filter(f=>f.path==='index.html'||f.path.endsWith('/index.html')).map(e=>({path:e.path.replace(/index\.html$/,''),status:200,sha256:e.sha256})),
   ...manifest.omittedToolHtml.map(path=>({path,status:404})),
+  ...(pilotStaging ? [
+   ...['README.md','browser.test.cjs','model.test.mjs','serve.cjs','model.mjs','pilot.css','pilot.mjs'].map(name=>'tools/aster-enterprise/production-pilot/'+name),
+   'enterprise/production-pilot/browser.test.cjs','enterprise/production-pilot/README.md',
+   'tools/pages-publication/production-pilot-staging.json','tools/pages-publication/evidence/production-pilot-staging-delta.json',
+  ].map(path=>({path,status:404})) : ['enterprise/production-pilot/'].map(path=>({path,status:404}))),
   ...['tools/pages-publication/build.mjs','tools/bi-prototype/preview/aster-hall-workspace.js','.github/workflows/validate.yml','README.md','resume/david-h-fabro-resume.pdf','manifest.json','a-missing-page'].map(path=>({path,status:404})),
  ];
  let index=0;
@@ -40,6 +56,9 @@ try {
   while(index<planned.length) {
    const i=index++, test=planned[i], r=await fetch(base+test.path);
    assert.equal(r.status,test.status,test.path);
+   if (pilotStaging && overlay.files.includes(test.path) && test.path.endsWith('.mjs')) {
+    assert.match(r.headers.get('content-type') ?? '', /^(?:text|application)\/javascript\b/);
+   }
    const data=Buffer.from(await r.arrayBuffer());
    if(test.sha256)assert.equal(sha(data),test.sha256,test.path);
    results[i]={path:'/'+test.path,status:r.status};

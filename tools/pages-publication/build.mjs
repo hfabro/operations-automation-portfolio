@@ -8,18 +8,33 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
-const allow = JSON.parse(readFileSync(allowPath, 'utf8'));
-const policyDigest = sha(readFileSync(allowPath));
-const [revision, target, ...extra] = process.argv.slice(2);
+const basePolicy = readFileSync(allowPath);
+const allow = JSON.parse(basePolicy);
+const [revision, target, mode, ...extra] = process.argv.slice(2);
+const pilotStaging = mode === '--pilot-staging';
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
-assert.ok(target && !extra.length, 'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR');
+assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging]');
+const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
+assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
+assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
+let policyDigest = sha(basePolicy);
+let inventory = allow.files;
+if (pilotStaging) {
+  const overlayBytes = readFileSync(new URL('production-pilot-staging.json', import.meta.url));
+  const overlay = JSON.parse(overlayBytes);
+  assert.equal(overlay.version, 1);
+  assert.deepEqual(overlay.files, ['index.html','model.mjs','pilot.css','pilot.mjs']
+    .map(name => 'enterprise/production-pilot/' + name));
+  inventory = [...allow.files, ...overlay.files].sort();
+  policyDigest = sha(Buffer.concat([basePolicy, overlayBytes]));
+}
 const out = resolve(target);
 assert.ok(!existsSync(out), 'output directory must not exist');
 assert.ok(!inside(root, out), 'place output outside the checkout');
 const site = resolve(out, 'site');
-const fileSet = new Set(allow.files);
-assert.deepEqual([...fileSet].sort(), allow.files, 'allowlist must be unique and sorted');
-assert.ok(allow.version === 1 && allow.files.filter(p => p.endsWith('.html')).length === 58);
+const fileSet = new Set(inventory);
+assert.deepEqual([...fileSet].sort(), inventory, 'allowlist must be unique and sorted');
 const roots = new Set(allow.roots), rootFiles = new Set(allow.rootFiles);
 const omissions = new Set(Object.keys(allow.reviewedOmissions));
 assert.ok(git(['cat-file', '-t', revision]).toString().trim() === 'commit', 'revision must identify a commit');
@@ -41,11 +56,11 @@ for(const path of [...fileSet,...omissions]) {
 }
 for(const path of rootFiles) assert.ok(fileSet.has(path),'required root file missing: '+path);
 
-const ids = allow.files.map(path=>records.get(path).id);
+const ids = inventory.map(path=>records.get(path).id);
 const bytes = git(['cat-file','--batch'], Buffer.from(ids.join('\n')+'\n'));
 const payload = new Map(), manifest = [];
 let pos = 0;
-for(const [i,path] of allow.files.entries()) {
+for(const [i,path] of inventory.entries()) {
   const eol=bytes.indexOf(10,pos);
   assert.ok(eol>=pos,'invalid Git blob header');
   const [id,type,length]=bytes.toString('ascii',pos,eol).split(' ');
@@ -68,9 +83,9 @@ for(const [path,data] of payload) {
   mkdirSync(dirname(dest),{recursive:true});
   writeFileSync(dest,data,{flag:'wx',mode:0o644});
 }
-assert.deepEqual(walk(site).sort(),allow.files,'unexpected output in site artifact');
+assert.deepEqual(walk(site).sort(),inventory,'unexpected output in site artifact');
 for(const entry of manifest) assert.equal(sha(readFileSync(resolve(site,entry.path))),entry.sha256,entry.path);
-const audit={version:1,revision,tree,allowlistSha256:policyDigest,htmlPages:58,fileCount:manifest.length,
+const audit={version:1,revision,tree,allowlistSha256:policyDigest,htmlPages:countHtml(inventory),fileCount:manifest.length,
   totalBytes:manifest.reduce((sum,e)=>sum+e.bytes,0),payloadSha256:sha(JSON.stringify(manifest)),
   omittedToolHtml:[...records.keys()].filter(p=>p.startsWith('tools/')&&p.endsWith('.html')).sort(),files:manifest};
 writeFileSync(resolve(out,'manifest.json'),JSON.stringify(audit,null,2)+'\n',{flag:'wx'});

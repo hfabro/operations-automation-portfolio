@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "files": [
+    "enterprise/production-pilot/index.html",
+    "enterprise/production-pilot/model.mjs",
+    "enterprise/production-pilot/pilot.css",
+    "enterprise/production-pilot/pilot.mjs"
+  ],
+  "omitToolHtml": "tools/aster-enterprise/production-pilot/index.html"
+}
