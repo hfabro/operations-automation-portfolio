@@ -11,13 +11,15 @@ const root=fileURLToPath(new URL('../',import.meta.url)),expected=buildPlan(root
 assert.deepEqual(checkPlan(root,expected),[],'Checked-in BI artifacts must match canonical source.');
 assert.equal(BI_PAGES.length,17);assert.equal(BI_STORY.length,4);
 const digest=createHash('sha256').update(readFileSync(join(root,'scripts/factory-bootstrap.js'))).digest('hex');
-assert.equal(digest,'be86bfd58869eacab17448939884fee1fbdb985284544ea8d12dcd001e5e66b7');
+assert.equal(digest,'3c14ea00b361821a805d9ed3b1d7640259d148d56d150f896977a5877f307799');
 assert.equal(factoryBootstrapPath,'scripts/factory-bootstrap.js?v='+digest.slice(0,16));
 const managementView=readFileSync(join(root,'scripts/factory-views/management.js'),'utf8'),managementDigest=createHash('sha256').update(managementView).digest('hex');
 assert.equal(managementDigest,'11b5fa9b678ebab28a3ad7320e6cb26a2e8803e56e15ab25e854ca214e4bb75d');
 const bootSource=readFileSync(join(root,'scripts/factory-bootstrap.js'),'utf8'),viewRefs=[...bootSource.matchAll(/import\('\.\/factory-views\/management\.js([^']*)'\)/g)].map(m=>m[1]);
 const assetVersion=path=>createHash('sha256').update(readFileSync(join(root,path))).digest('hex').slice(0,16);
 const hallView=assetVersion('scripts/factory-views/hall.js'),mounts=assetVersion('scripts/factory-mounted-routes.js');
+const overviewRefs=[...bootSource.matchAll(/import\('\.\/factory-views\/overview\.js([^']*)'\)/g)].map(m=>m[1]);
+assert.deepEqual(overviewRefs,['?v='+assetVersion('scripts/factory-views/overview.js')]);
 const hallController=assetVersion('tools/bi-prototype/preview/aster-hall-controller.js');
 assert.ok(bootSource.includes("import('./factory-views/hall.js?v="+hallView+"')"));
 assert.ok(bootSource.includes("from './factory-mounted-routes.js?v="+mounts+"'"));
