@@ -6,10 +6,10 @@ out=${1:?Provide a fresh absolute output directory outside the checkout}
 mkdir "$out"
 mkdir "$out/evidence"
 p=tools/pages-publication
-readonly review=6dbc1ca188ca6f7aeadf026631db7e330f7f496f
+readonly review=e0b24eb5ea7538263a11a30d35787b94c0b8d46c
 readonly original=e3c3feead90960846f91510f415391242d85e748
 readonly rollback=7056c01fb1036b9292b6124e77016e40ba4b3f17
-readonly reviewed_sha256=5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b
+readonly reviewed_sha256=94d939346e97a1148779b5b794b3ff6f2dec167f2e0139b5adc175e5839f5e43
 readonly rollback_sha256=e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6
 for source in "$review" "$original" "$rollback"; do git merge-base --is-ancestor "$source" HEAD; done
 printf 'runner revision: %s\nrunner tree: %s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" > "$out/evidence/runner.txt"
