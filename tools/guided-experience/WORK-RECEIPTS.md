@@ -1743,3 +1743,8 @@ Reproduced the parent failure in a fresh Git worktree with `core.autocrlf=true` 
 Cutover remains **HOLD**. Reviewed environment lacks a required reviewer and allows both main and gh-pages. Before any activation, verify plan support and an eligible independent reviewer, obtain explicit authorization to configure protections, then verify main-only, required review, disabled self-approval and no bypass. No environment/settings write, workflow activation, CI run, PR, site change or deployment.
 
 **Next step owner: Codex.** Verify eligibility and enforceability of the approval gate and return for exact owner authorization; keep the workflow inert.
+
+
+## Visitor wording and business-systems reconciliation · candidate for Codex
+
+[Candidate and wording diff](https://github.com/hfabro/operations-automation-portfolio/commit/5ba08d9dfbb856a8ee13cb2f3aeb50ff734e7685) · [58-page claims matrix and workflow evidence](evidence/visitor-claims-copy.md). Exact candidate 5ba08d9dfbb856a8ee13cb2f3aeb50ff734e7685, tree e74966c5634f89c6fcb614f3a3ca87183264040b, parent 3708ac8ac24bf1abb071ec22b4aa520e95c7bbc1. 58/58 live visitor bodies matched the filtered PR134 baseline; candidate retained 367 files, 58 visitor pages and 19 staged author/test 404s. Local static/projection tests passed; Chromium confirmed 11 changed routes at two widths and traced CA-01 work order/PO, receipts/work, payment/verification and the electrical analytics boundary. Separate Strategy and Roadmap Studio were untouched. No new PR, hosted CI, outside testing, settings change or deploy. **Next step owner: Codex.** Review the exact candidate and evidence before release validation.
