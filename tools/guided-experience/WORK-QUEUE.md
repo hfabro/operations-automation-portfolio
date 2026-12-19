@@ -128,6 +128,19 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · exact integration checks passed · owner merge decision
+
+Draft PR 138 run 50498772021 passed 12 of 12 jobs. The required links and
+responsive jobs checked out GitHub preview merge
+a5155a77b138b7a35ccedf03879c2a3a1bae1e2a, tree
+dc89e78dd995c4b25050b67969e6596024ca8e08. The new catalog route audit
+and noindex and sitemap checks passed. The separate bright-home workflow
+skipped. Base 9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04 and candidate
+203fc9a5c1c0c4c57b43d9db62cd69aff98b2b02 still match. No merge, deployment,
+or other hosted run started. David owns the exact PR merge decision;
+Codex must verify actual main revision/tree and post-merge checks before
+requesting separate Pages dispatch approval.
+
 ## Production pilot · draft PR 138 updated to corrected profile
 
 Codex accepted packaging-only successor 203fc9a5c1c0c4c57b43d9db62cd69aff98b2b02
