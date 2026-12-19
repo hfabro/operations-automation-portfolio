@@ -7,7 +7,7 @@ on:
         description: Match the separately approved release or recovery tuple
         required: true
         type: choice
-        options: [visitor-copy-release, pr134-cutover, pr133-recovery]
+        options: [strategy-clarity-release, visitor-copy-release, pr134-cutover, pr133-recovery]
       approved_source:
         description: Full source commit SHA explicitly authorized by the owner
         required: true
