@@ -23,7 +23,7 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
   function options(id, values, first) {const prior = $(id).value; $(id).replaceChildren(new Option(first, 'all')); for (const value of values) $(id).add(new Option(value, value)); if (values.includes(prior)) $(id).value = prior;}
   function assertOwned(context = captured) {
     const expected = context === captured ? ownedRaw : context?.savedRaw;
-    if (mode === 'current' && (!context || storage.getItem(purchasingKey) !== expected)) throw Error('Saved purchasing changed, was removed or is unavailable. Capture it again before previewing or staging.');
+    if (mode === 'current' && (!context || storage.getItem(purchasingKey) !== expected)) throw Error('Current purchasing changed, was removed or is unavailable. Read it again before previewing or staging.');
   }
   function clearTemporary() {
     epoch++; busy = false; model = null; sources = []; reviews = []; selected = null; ownedRaw = null; committed = null; capturedReceipts = [];
@@ -34,7 +34,7 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
   }
   function invalidateCurrent(message) {
     clearTemporary(); captured = null; $('inbox-captured').hidden = true;
-    $('inbox-context-status').textContent = message; $('inbox-status').textContent = 'Capture saved purchasing again to continue.';
+    $('inbox-context-status').textContent = message; $('inbox-status').textContent = 'Read current purchasing again to continue.';
 
   }
   function checkCurrent() {
@@ -43,21 +43,21 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
   }
   function guided(load, message) {
     clearTemporary(); mode = 'guided'; captured = null; $('inbox-captured').hidden = true;
-    $('inbox-context-status').textContent = 'Using the independent guided inbox. No saved purchasing source has been selected.';
-    $('inbox-mode-boundary').textContent = 'Independent fictional inbox · SYN-DOC-INBOX-1 / SYN-CO-01. Explicit correction decisions remain separate from posting and payment. No saved-journal changes.';
+    $('inbox-context-status').textContent = 'Using the independent guided inbox. No current purchasing records have been selected.';
+    $('inbox-mode-boundary').textContent = 'Independent fictional inbox · SYN-DOC-INBOX-1 / SYN-CO-01. Explicit correction decisions remain separate from posting and payment. No changes to the current purchasing journal.';
     calculate(load, [], message);
   }
   async function capturePurchasing() {
     clearTemporary(); mode = 'current'; captured = null; $('inbox-captured').hidden = true;
     $('inbox-error').hidden = true; const ticket = epoch;
-    $('inbox-context-status').textContent = 'Validating and fingerprinting saved purchasing…';
+    $('inbox-context-status').textContent = 'Validating and fingerprinting current purchasing…';
     $('inbox-mode-boundary').textContent = 'Captured purchasing · extraction is read-only. AP can explicitly stage validated originals into the same still-owned journal. Posting and payment remain separate. Switching contexts clears temporary source documents and review decisions.';
     try {
       const raw = storage.getItem(purchasingKey), context = await native.InboxContext.capture(raw), receipts = await Inbox.receipts(raw);
       if (ticket !== epoch) return;
       assertOwned(context); captured = context; ownedRaw = raw; capturedReceipts = receipts; renderReceipts();
       const list = node('dl');
-      for (const [label, value] of [['Revision', context.revision], ['Exact saved-value SHA-256', context.savedValueSha256], ['Canonical checkpoint SHA-256', context.checkpointSha256], ['Policy snapshot SHA-256', context.policySnapshotSha256], ['Existing invoice documents', context.existingDocumentIds.join(', ') || 'None'], ['Company identity', 'Not established; SYN-CO-01 is a fictional extraction-profile label.']]) pair(list, label, String(value));
+      for (const [label, value] of [['Revision', context.revision], ['Exact session-record SHA-256', context.savedValueSha256], ['Canonical checkpoint SHA-256', context.checkpointSha256], ['Policy snapshot SHA-256', context.policySnapshotSha256], ['Existing invoice documents', context.existingDocumentIds.join(', ') || 'None'], ['Company identity', 'Not established; SYN-CO-01 is a fictional extraction-profile label.']]) pair(list, label, String(value));
       $('inbox-context-meta').replaceChildren(list);
       rows($('inbox-context-pos'), context.approvedPOLines, line => [lines(line.poLineId, line.sourceRequestId), lines(line.supplierId, line.workOrder + ' · ' + line.description), lines(line.account, line.allocations.map(row => row.costCenter + ' ' + row.basisPoints + ' bp').join(', ')), line.quantity + ' / ' + line.received], 4);
       $('inbox-context-po').replaceChildren(...context.approvedPOLines.map(line => new Option(line.poLineId + ' · ' + line.description, line.poLineId)));
@@ -84,7 +84,7 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
         selected = null; $('inbox-disposition').value = 'all'; $('inbox-owner').value = 'all'; $('inbox-document-state').value = 'all';
       }
       sources = nextSources; reviews = nextReviews; model = result; render();
-      $('inbox-status').textContent = message + ' ' + model.counts.sourceItems + ' source items; ' + model.counts.documents + (sourceMode === 'current' ? ' new hypothetical invoice documents.' : ' distinct staged invoice documents.') + ' No financial posting or saved-journal change.';
+      $('inbox-status').textContent = message + ' ' + model.counts.sourceItems + ' source items; ' + model.counts.documents + (sourceMode === 'current' ? ' new hypothetical invoice documents.' : ' distinct staged invoice documents.') + ' No financial posting or change to the current journal.';
     } catch (failure) {
       if (ticket !== epoch) return;
       if (sourceMode === 'current') {try {assertOwned(context);} catch (ownership) {invalidateCurrent(ownership.message); error(ownership.message); return;}}
@@ -107,10 +107,10 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
   function updateStage() {
     $('inbox-stage').hidden = mode !== 'current' || !model;
     $('inbox-existing-heading').textContent = committed ? 'Retained preview before staging.' : 'Separate the baseline from the preview.';
-    $('inbox-existing-boundary').textContent = committed ? 'This section retains the pre-stage replay. The explicit AP stage saved its original invoices; capture purchasing again for a refreshed view. Counts below describe the original preview, excluding its existing baseline documents.' : 'These effects exist only in this page’s replay. The saved journal is unchanged. Counts below cover new hypothetical documents; existing documents are excluded.';
+    $('inbox-existing-boundary').textContent = committed ? 'This section retains the pre-stage replay. The Accounts Payable confirmation staged the fictional invoices; read current purchasing again for a refreshed view. Counts below describe the original preview, excluding its existing baseline documents.' : 'These effects exist only in this page’s replay. The current purchasing journal is unchanged. Counts below cover new hypothetical documents; existing documents are excluded.';
     const blocked = !model || model.sourceItems.some(row => !['Ready for AP review', 'Invoice held', 'Exact copy', 'Already staged'].includes(row.disposition));
     $('inbox-stage-button').disabled = busy || !!committed || blocked || $('inbox-stage-role').value !== 'AP' || !(model?.documents.length || model?.counts.alreadyStagedSources);
-    $('inbox-stage-summary').textContent = committed ? (committed.alreadyStaged ? 'Existing imports verified; no new write was needed.' : committed.newDocuments + ' original invoices saved into purchasing.') + ' The pre-stage preview remains below. Capture again for another selection.'
+    $('inbox-stage-summary').textContent = committed ? (committed.alreadyStaged ? 'Existing imports verified; no new write was needed.' : committed.newDocuments + ' fictional invoices staged in current purchasing.') + ' The pre-stage preview remains below. Capture again for another selection.'
       : model ? model.counts.documents + ' new originals: ' + model.counts.readyDocuments + ' ready for AP review; ' + model.counts.heldDocuments + ' held. ' + (model.counts.alreadyStagedSources || 0) + ' source items already staged.' + (blocked ? ' Extraction or revision-review items block this selection.' : ' Staging preserves these outcomes and does not post or pay.') : '';
     const handoffs = $('inbox-invoice-handoffs'); handoffs.replaceChildren(); handoffs.hidden = !committed;
     if (committed) for (const receipt of committed.receipts) {
@@ -147,11 +147,11 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
         if(batch)batch({[purchasingKey]:ownedRaw},{[purchasingKey]:result.checkpoint});else storage.setItem(purchasingKey,result.checkpoint);
         wrote = true;
       }
-      if (storage.getItem(purchasingKey) !== result.checkpoint) throw Error('Saved purchasing could not be verified after staging. Inspect purchasing before retrying.');
+      if (storage.getItem(purchasingKey) !== result.checkpoint) throw Error('Current purchasing could not be verified after staging. Inspect purchasing before retrying.');
       ownedRaw = result.checkpoint; committed = result; capturedReceipts = result.journalReceipts; renderReceipts();
       $('inbox-context-example').disabled = true;
-      $('inbox-context-status').textContent = 'Saved purchasing verified at revision ' + native.Journey.restore(result.checkpoint).revision + '. Captured pre-stage evidence remains inspectable; capture again to refresh.';
-      $('inbox-status').textContent = result.alreadyStaged ? 'Fingerprint receipts verified. No duplicate import or journal write.' : result.newDocuments + ' original invoices staged and saved. Review holds and post eligible documents separately in connected purchasing. No payment was made.';
+      $('inbox-context-status').textContent = 'Current purchasing verified at revision ' + native.Journey.restore(result.checkpoint).revision + '. Captured pre-stage evidence remains inspectable; capture again to refresh.';
+      $('inbox-status').textContent = result.alreadyStaged ? 'Fingerprint receipts verified. No duplicate import or journal write.' : result.newDocuments + ' fictional invoices staged in current purchasing. Review holds and post eligible documents separately in connected purchasing. No payment was made.';
     } catch (failure) {
       if (ticket !== epoch) return;
       if (wrote) invalidateCurrent('Save verification is incomplete. Inspect purchasing before retrying.');
