@@ -128,6 +128,31 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 staging accepted · profile proposal READY
+
+Codex independently reviewed exact 06e8e69a98027682144c246f5db05d54464fcd6c,
+tree 3a402b377b433c68fb19eb5f97909d6ace8828be. Stage: 378 files, 61 pages,
+20 author HTML exclusions, payload
+1c59419fa3a3300a4b5a927ab06fb810301c6f2efffd955bda85ac7ae5e04d07,
+policy 022a29cba5482495386ff0f68a515b235c0dcf0d754d4a1d54265c61992556fe.
+Projection, 20 catalog and sitemap checks, HTTP verification and exact
+delta passed. Three new assets, two changed public files, 373 identical.
+Seven Chromium checks passed, including keyboard on both servers, touch
+at 320/390, no-script, and ordinary navigation across promotion and
+rollback after the simulated four-second HTML cache expiry. Rollback
+retained exact 375-file Increment 4 and both new URL forms were 404.
+
+Dot owns an isolated profile proposal pinning the accepted exact stage.
+Immediate rollback is aster-production-disruption-release, source ed74b4b
+and payload d76f86af. Preserve all existing tuples, owner/main/first-attempt
+environment controls, same-run artifact identity and existing workflow
+verification. Cover both package and live-audit rebuilds, GNU tar and
+rejection cases, release JavaScript MIME for both new modules, and 404
+for both new exercise URL forms after rollback. Record browser evidence
+as loopback and keep policy bytes LF. Return exact proposal and focused
+Linux validation plan reusing accepted browser results. No PR, hosted
+run, activation, production settings change, deployment or outside testing.
+
 ## Production pilot · Increment 5 visitor staging READY
 
 Dot owns an isolated staging candidate on 2bc5d90, based on accepted main
