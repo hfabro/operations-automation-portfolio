@@ -128,6 +128,40 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 customer delivery decision prototype READY
+
+Dot owns an isolated authoring-only successor of live main bf869d0.
+Model one fictional ERP-side delivery decision from the reviewed Increment 5
+wait outcome at minute 480. Derive the handoff from the existing model:
+24 ordered, 18 accepted and available, six open in Assembly, zero shipped.
+Retain the source inspection and issue records. Use the same order identity
+and keep the temporary prototype outside the public allowlist and runtime.
+
+The fictional order permits partial shipments. Present two feasible options:
+send up to 18 now with six backordered, or hold the 18 accepted units for
+one complete shipment. A proposed option does not create a commitment.
+Explicitly confirm the delivery plan, then require a separate simulated
+dispatch action for the partial path. Before dispatch, shipped is zero.
+After dispatch, record exactly one 18-unit shipment, zero accepted units
+remaining to ship, and six open order units. On the hold path, shipped stays
+zero, 18 accepted units stay held for this order (distinct from a quality
+hold), six remain in production, and 24 remain open to fulfill. Repeated or
+out-of-sequence actions must not duplicate or increase shipped quantity.
+
+Expose a plain-language customer update preview after the plan is confirmed.
+Distinguish the committed decision and the six-unit production shortfall
+from what actually shipped. Continue to label minute 525 conditional on
+continued staffing, with no promised date for the balance until capacity
+is confirmed. Do not simulate outbound messages, shipment tracking,
+invoicing, payments, new shifts, additional inspections, or a live ERP
+connection. Leave earlier scenarios and current production untouched.
+
+Return exact isolated revision, deterministic order and shipment
+reconciliation tests for both choices and invalid action order, keyboard
+and narrow touch evidence, and proof that the live 378-file package still
+matches fa06d018. Codex reviews independently. No external testing, PR,
+hosted run, profile or workflow change, or deployment.
+
 ## Production pilot · Increment 5 deployed and verified
 
 David approved the github-pages environment. Run 50543197744 deployed
