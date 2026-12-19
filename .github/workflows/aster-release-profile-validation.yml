@@ -1,0 +1,123 @@
+name: Aster release profile validation
+run-name: Aster release profile proof (no deployment)
+on:
+  push:
+    tags: [validate-aster-release-profile-06a0b47-once]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aster-release-profile-06a0b47-once
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: >-
+      github.repository_id == '1443678560' &&
+      github.actor == 'hfabro' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/tags/validate-aster-release-profile-06a0b47-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      REVIEWED: 06a0b47b59a752fd4afa4180750127c2d5915ee5
+      REVIEWED_TREE: af451f7793d9286a3155b718f16130c20561c54c
+    steps:
+      - name: Check out the tagged handoff without retaining credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${ github.sha }
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify handoff ancestry and select the exact reviewed checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $REVIEWED"
+          diff -u <(printf '%s\n' \
+            .github/workflows/aster-release-profile-validation.yml \
+            tools/pages-publication/ASTER-HOSTED-VALIDATION.md) \
+            <(git diff --name-only "$REVIEWED" HEAD)
+          git switch --detach "$REVIEWED"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$REVIEWED_TREE"
+          test -z "$(git status --porcelain)"
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Install pinned Playwright Chromium
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/aster-qa" --no-save --package-lock=false \
+            --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/aster-qa/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Rehearse exact packages, archive gates and warm-cache rollback
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/aster-toolchain.txt"
+          { node --version; tar --version; python3 --version; } | tee "$report"
+          grep -q '^tar (GNU tar)' "$report"
+          export NODE_PATH="$RUNNER_TEMP/aster-qa/node_modules"
+          out="$RUNNER_TEMP/aster-release-proof"
+          bash tools/pages-publication/rehearse-aster-release.sh "$out"
+          cp "$report" "$out/evidence/toolchain.txt"
+          printf 'handoff revision: %s\nrun ID: %s\nrun attempt: %s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/evidence/handoff.txt"
+      - name: Verify evidence against both approved tuples
+        run: |
+          set -euo pipefail
+          node --input-type=module - "$RUNNER_TEMP/aster-release-proof/evidence" <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const dir = process.argv[2], read = name => readFileSync(join(dir, name), 'utf8');
+          const json = name => JSON.parse(read(name));
+          const tuples = [
+            ['pilot','6dbc1ca188ca6f7aeadf026631db7e330f7f496f','8f96c6deb623297c296241588ee59284e3e57555',
+              '6ab243d6cffb6a1d9666eb29f2b897e0711d13b25e0256d3e6e63669ff389b88',
+              '5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b',371,59,20,450],
+            ['rollback','7056c01fb1036b9292b6124e77016e40ba4b3f17','c2e633116d3756d9f579dc3e77964b5db56bd269',
+              'fe7dbe6d0a39b9ec86ad8d47318ce0a5e5c2efb539f8a3efa6408ccb4ff821b5',
+              'e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6',367,58,19,434],
+          ];
+          assert.equal(read('runner.txt'),
+            'runner revision: '+process.env.REVIEWED+'\nrunner tree: '+process.env.REVIEWED_TREE+'\n');
+          for (const [kind,revision,tree,policy,payload,files,pages,excluded,probes] of tuples) {
+            const m=json(kind+'-manifest.json'), h=json(kind+'-http.json'), a=json(kind+'-archive.json');
+            assert.deepEqual([m.revision,m.tree,m.allowlistSha256,m.payloadSha256,m.fileCount,m.htmlPages,m.omittedToolHtml.length],
+              [revision,tree,policy,payload,files,pages,excluded]);
+            assert.deepEqual([h.revision,h.payloadSha256,h.files,h.visitorHtml,h.toolPages404,h.results.length],
+              [revision,payload,files,pages,excluded,probes]);
+            const statuses = new Map(h.results.map(row => [row.path,row.status]));
+            for(const p of m.omittedToolHtml) assert.equal(statuses.get('/'+p),404);
+            assert.equal(statuses.get('/enterprise/production-pilot/'),kind==='pilot'?200:404);
+            assert.deepEqual([a.result,a.revision,a.payloadSha256,a.regularFiles,a.authorTestPagesExcluded],
+              ['pass',revision,payload,files,excluded]);
+            assert.deepEqual(a.hiddenFilesVerified,['.nojekyll','.well-known/security.txt']);
+            assert.match(a.archiveTarSha256,/^[a-f0-9]{64}$/);
+          }
+          const cache=json('cache-transition.json');
+          for(const k of ['freshMounted','warmSameRelease','adjacentMountedEntry','noScriptEntryAndReturn'])
+            assert.equal(cache[k],'pass');
+          assert.match(cache.originalStageFailureControl,/link absent/);
+          assert.match(cache.warmPromotion,/^pass;.*one functional entry/);
+          assert.match(cache.warmRollback,/^pass;.*pilot 404/);
+          assert.match(read('release-gates.txt'),/pass 3\b/);
+          assert.match(read('release-gates.txt'),/fail 0\b/);
+          console.log('Both approved tuples and the loopback cache receipts match.');
+          JS
+      - name: Retain ordinary validation evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: aster-release-profile-proof-${ github.run_id }
+          path: ${ runner.temp }/aster-release-proof/evidence/
+          if-no-files-found: error
+          retention-days: 7
