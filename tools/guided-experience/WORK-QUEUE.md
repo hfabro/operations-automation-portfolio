@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 exact integration passed · merge approval pending
+
+Draft PR 141 run 50547364518 passed all 12 jobs on exact head
+68f665cd8c3507a267e20ae2e22b5c9b0ab8745b. Required static and responsive
+jobs checked out preview a35ddb36a65164e3a87277c4e04a7b1c71eb3135,
+tree 9de3c13d52fdf70db405c8ad47abdcf2acc8572d, base bf869d0.
+David owns the exact merge decision. Codex verifies main and post-merge CI
+before requesting separate Pages dispatch approval. Production still
+serves Increment 5. No merge or deployment was performed.
+
 ## Production pilot · Increment 6 draft integration PR 141
 
 Draft PR 141 head 68f665cd8c3507a267e20ae2e22b5c9b0ab8745b and base
