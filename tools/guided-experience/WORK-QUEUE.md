@@ -128,6 +128,18 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · release sealed · Pages environment approval pending
+
+David approved dispatch conditioned on passing validations. Codex rechecked
+12/12 main jobs and dispatched exact profile and tuple at revision 29fd705.
+Run 50501449532 attempt one passed packaging, staged HTTP, and the same-run
+Pages artifact upload, download and every archived entry verification.
+The deploy job is waiting at github-pages for hfabro. No deployment has run.
+Owner approval link:
+https://github.com/hfabro/operations-automation-portfolio/actions/runs/50501449532.
+After owner environment approval, Codex verifies the deploy job, decoded live
+bytes, MIME, exclusions, pilot entry and return, and rollback availability.
+
 ## Production pilot · main validation passed · owner Pages approval pending
 
 Post-merge run 50500235779 passed all 12 jobs for exact workflow revision
