@@ -128,6 +128,25 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 isolated customer delivery prototype accepted
+
+Codex independently reviewed fbfa62ac094fc0d20ed02517ecfa03b9c48473b3,
+tree ce14c5575cbac0c125ea1bfaf2be1544f294432e, direct successor of
+live main bf869d0. All 23 model tests and Chromium checks passed for
+both choices by keyboard and touch at 320 and 390px. The 378-file
+public package rebuilt with live payload fa06d018.
+
+The fixture derives 18 accepted units and six still in Assembly from
+the reviewed minute-480 wait path and preserves inspections and issue.
+Confirmation alone leaves zero shipped. Separate guarded simulated
+dispatch records a single 18-unit shipment, leaving six backordered.
+Hold reserves 18 outside quality hold, leaves 24 open, and cannot
+dispatch. The customer preview distinguishes commitments and shipments,
+assigns no delivery date and makes minute 525 conditional on staffing.
+
+Next owner Codex: scope separate visitor staging and preserve exact
+live Increment 5 rollback. No public changes, PR, hosted run, or release.
+
 ## Production pilot · Increment 6 customer delivery decision prototype READY
 
 Dot owns an isolated authoring-only successor of live main bf869d0.
