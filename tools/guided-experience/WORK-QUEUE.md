@@ -128,6 +128,28 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 profile accepted · hosted handoff READY
+
+Codex reviewed 19ea6da4e012d9a4efbed0fd92a5a2acb1629785, sole parent
+06e8e69. The manual workflow change adds only the new profile choice.
+Both exact packages passed the strict wrapper and manifest comparison in
+a fresh CRLF-configured checkout with LF policies. Independent audit using
+the production probe on loopback had zero failures: release 378 files,
+43 aliases, 20 exclusions and eight JavaScript MIME checks; rollback
+375 files, 42 aliases, 20 exclusions, six MIME checks and both delivery-risk
+URL forms returning 404. Exact tuple and invalid manifest tests passed.
+Reuse Dot's local GNU tar proof and full seven-profile regression evidence
+until hosted Linux validation.
+
+Clear one validation-only Ubuntu job. Dot owns a non-triggering handoff
+that pins exact runner parent 19ea6da and both approved tuples. Run the
+GNU tar rehearsal and full gate regressions, retain manifests, delta,
+archive and loopback receipts in one ordinary artifact. Contents read,
+no persisted credentials, Pages environment, Pages artifact or deploy
+permission. Reuse accepted browser evidence. Codex verifies committed
+expressions and the unused trigger before initiating once. No tag, PR,
+merge, activation, deployment or outside testing at this stage.
+
 ## Production pilot · Increment 5 staging accepted · profile proposal READY
 
 Codex independently reviewed exact 06e8e69a98027682144c246f5db05d54464fcd6c,
