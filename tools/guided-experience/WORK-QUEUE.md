@@ -128,6 +128,26 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 isolated delivery-risk prototype accepted
+
+Codex independently reviewed 2bc5d9045974768c3f0d2367e1062fa645d48b94,
+tree 9c7b2889152de831a4c0dc9035dd9a02d90af585. All 18 model tests and
+both Chromium browser tests passed, including keyboard wait path,
+narrow touch alternate path, and cutoff reconciliation. The rebuilt
+375-file public payload still matches d76f86af.
+
+Waiting records 18 accepted at cutoff with Batch 4 still in Assembly;
+the conditional minute-525 forecast is not recorded execution. Alternate
+setup at 210–240 permits Batch 4 inspection at 375, before Batch 3 at
+465. At cutoff all 24 are accepted. Shared work-center capacity and
+precedence hold, earlier inspection records remain intact, and materials
+are issued once. Neither scenario records shipment or post-shift work.
+This is an automated prototype check, not visitor comprehension evidence.
+
+Next owner Codex: scope a separate staging decision for the delivery-risk
+exercise and preserve rollback to the live 375-file Increment 4 package.
+No PR, workflow, publication or deployed change was made.
+
 ## Production pilot · Increment 5 delivery-risk recovery prototype READY
 
 Dot owns an isolated authoring-only successor of accepted main
