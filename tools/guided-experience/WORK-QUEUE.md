@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 draft integration PR 140
+
+Draft PR 140 head 19ea6da4e012d9a4efbed0fd92a5a2acb1629785 and base
+4b92550d945e88654cef3e39872173f8eb5ce38c. GitHub preview merge
+2aab1a81b7e1f590b8364e702a047958457fc220 has both exact parents and
+matches reviewed tree 2e60553225d7a5d2aad18a017a7c799ddae46452.
+Run 50521253525 queued for integration checks. The validation handoff
+workflow stays outside integration. Live Increment 4 remains the
+375-file immediate rollback. No merge or deployment authorized.
+
 ## Production pilot · Increment 5 hosted validation accepted
 
 Codex verified exact handoff 6309870, created the unused validation tag once,
