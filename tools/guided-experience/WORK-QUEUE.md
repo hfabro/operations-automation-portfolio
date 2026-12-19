@@ -128,6 +128,51 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 visitor staging READY
+
+Dot owns an isolated staging candidate on reviewed prototype 7d798e1, whose
+parent is accepted main 29fd705. Add one ordinary link from the existing Aster
+production-pilot page to a focused post-release exercise at
+enterprise/production-pilot/disruption/. Suggested link: Try a disruption
+after batch release. Give this exercise a normal return link to the pilot.
+It starts a separate temporary exercise, with no transfer of state. Preserve
+the existing pilot controls, direct entry and all six scenario behaviors.
+Keep the overview, mounted overview, shared bootstrap, and existing public
+pilot JS and CSS at their current bytes.
+
+Generate visitor HTML from the reviewed authoring preview and reuse exact
+disruption model/view behavior. Serve only the new HTML, stylesheet and
+two modules under the new route, reusing the existing pilot baseline model
+by relative import. Keep the new page in the authoritative route audit with
+noindex and outside the sitemap. Update the catalog projection and focused
+sitemap test together. With no script, show a brief setup, what the scenario
+demonstrates and a working return link, with exercise controls hidden.
+
+Use a separate explicit staging mode limited to the new route and exact
+visitor files. The expected delta is four new files and two changed files
+(existing pilot entry HTML and generated enterprise catalog), 375 files
+and 60 pages, subject to exact independent comparison. Keep the current
+allowlist, overlay behavior, current release profile and historical
+rollback available. Keep authoring previews, servers, tests and receipts
+out of the package. Do not give the staging mode release eligibility.
+
+Rebuild the existing published pilot as the immediate rollback using
+aster-production-pilot-release, source e0b24eb5ea7538263a11a30d35787b94c0b8d46c,
+payload 94d939346e97a1148779b5b794b3ff6f2dec167f2e0139b5adc175e5839f5e43,
+371 files and 59 pages. Confirm its original pilot route still works and
+the disruption path returns 404. Verify full manifests, byte delta, exclusions,
+correct module MIME and catalog and sitemap checks. In the same browser
+context test fresh entry, an old pilot page cached before promotion, normal
+navigation into the revised pilot and scenario after fresh HTML arrives,
+and rollback without clearing cache. Record the simulated cache policy and
+any period where cached HTML can legitimately still show the old entry.
+Verify keyboard, narrow touch layout, separate session and no-script return
+on the packaged route. Reuse accepted model evidence where bytes match.
+
+Return exact commit, manifest delta, stage and rollback evidence in GitHub
+for Codex independent review. No PR, hosted run, release profile change,
+merge, deployment, Pages settings change or outside testing.
+
 ## Production pilot · Increment 4 isolated prototype accepted
 
 Codex reviewed 7d798e1330d9890a8b74238abc089986843fd9fc, tree
