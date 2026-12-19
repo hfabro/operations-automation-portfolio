@@ -2,14 +2,21 @@
 
 ## Current owner direction · usage and handoffs
 
-Codex is the project director and technical reviewer. Codex owns scope, sequencing, evidence disposition, and handoff decisions. Use Dot for bounded implementation or evidence collection when assigned, and Instant for text-only analysis and critique in Instant mode. Reuse verified evidence, avoid duplicate reviews and runs, and keep a single writer on each active repository task. If Codex authors a product change, arrange a qualified independent review before release acceptance.
+Codex is the project director and technical reviewer. Codex owns scope, sequencing, evidence disposition, and handoff decisions. Dot is the sole implementation writer for each bounded package when assigned. Standard GPT and Instant may provide text-only analysis and critique when assigned. Use Instant mode for Instant work. Codex makes scope and acceptance decisions and keeps technical review independent of authorship. Reuse verified evidence, avoid duplicate reviews and runs, and keep a single writer on each active repository task. If Codex authors a product change, arrange a qualified independent review before release acceptance.
 
 End each portfolio response or handoff prompt with **Next step owner** and exactly one of **Codex**, **Dot**, or **Instant**, followed by the concrete next action or the condition for resuming. Name the assistant responsible for the actual next step even when it stays with the current assistant. Include the exact GitHub evidence or revision when it affects the handoff. Treat a handoff as pending until it is actually delivered. GitHub is the authoritative record. Keep schedules paused.
 
 Keep draft PR #127 frozen at 608d891da4e46fac8d19d1666b18634ce82d9a70 and preserve D34/D35 and recovery evidence. David retains exact production approval. This assignment supersedes older role, standby, fallback and dispatch language in project records. Historical review and release controls continue to apply.
 
 
-## Authority and responsibilities · owner direction
+## Active production and Industry 5.0 pilot
+
+Follow the [active work package](WORK-QUEUE.md#aster-works-production-and-industry-50--increment-1--ready). Increment 1 covers production planning, scheduling and output reconciliation. Maintenance scheduling and disruption recovery belong to increment 2. Operator input, resource tradeoffs and the Industry 5.0 debrief belong to increment 3. Make planning, production execution, purchasing, maintenance and quality ownership explicit. Use fictional, temporary scenario state and labeled assumptions. Keep the pilot isolated from CA-01, shipped content and live equipment. Scope and test later increments separately.
+
+Testing stays between David and the project assistants. Preserve the filtered Pages boundary and owner-only deployment gate. Do not change the live site, deployment workflow or publication allowlist under the local pilot package. Use GitHub for receipts and identify one next-step owner. Text-only helpers may challenge the scenario or draft acceptance criteria; they do not substitute for native or browser validation.
+
+
+## Historical authority and responsibilities
 
 Dot is the portfolio's standing engineering director and sole developer. This is the normal project assignment, not a usage-limit fallback. It stays in effect until David explicitly changes it; a model quota reset or an old package naming Codex or ChatGPT does not transfer ownership. David retains control of priorities, materially new scope, security exceptions, irreversible actions and exact-candidate production authorization. AGENTS.md, RELEASE.md, SECURITY.md, native contracts and CONNECTED-FACTORY-DEMO-ONLY.md remain binding.
 
