@@ -128,6 +128,27 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit profile accepted · hosted handoff READY
+
+Codex reviewed b314f3494f92a7f518613557d4612d7c17395396, tree
+84b4fbf80e497923a67a0c1f8b4a1d92e3ddf2af. Manual workflow adds only a
+profile choice. Both 381-file exact packages rebuilt in a CRLF-configured
+checkout; exact tuple and false manifest regressions passed. Manifest
+hashes are fcc186db02a9e30699a6327113643adcf023bb379fa1a4b301f303805b7ccbf3
+and ce6dbd3a15cf73d2ee2d31e393ecc95b3e784ab63aa9791f3dbce06b0f989fd1.
+Loopback replay passed exact delta, 450 release and 447 rollback audit
+probes plus the separate old versioned CSS probe. Reuse Dot's Linux
+GNU tar and nine-profile regression evidence until hosted validation.
+
+Dot owns a non-triggering handoff for one non-deploying Ubuntu run pinned
+to exact runner b314f34 and both reviewed release tuples. Run the GNU tar
+rehearsal and nine-profile regression suite. Retain both exact manifests,
+archive and delta receipts, versioned MIME and rollback checks as ordinary
+evidence. Contents read only, no persisted checkout credentials, Pages
+environment, Pages artifact or deploy permission. Codex checks actual
+committed expressions and unused trigger before starting once. No tag,
+PR, merge, workflow activation or deployment in this handoff.
+
 ## Portfolio · first-visit UX correction accepted · release profile proposal READY
 
 Codex reviewed e18040b0e13cd9b3f5963d5a05b53e1f501bebf1, tree
