@@ -128,6 +128,46 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 visitor staging READY
+
+Dot owns an isolated staging successor of reviewed prototype fbfa62a on
+live main bf869d0. Add one ordinary link from the delivery-risk exercise:
+Decide what to ship when the order is short. It opens
+enterprise/production-pilot/customer-delivery/ as a separate temporary
+session using the fixed wait outcome, independent of the visitor's prior
+choice. Include an ordinary return link to the delivery-risk exercise.
+Entry, scenario explanation and return work without JavaScript.
+
+Generate visitor HTML from the reviewed authoring template. Include a
+description and keep the route audited in the authoritative catalog,
+intentionally noindex and outside the sitemap. Update the existing exact
+sitemap exclusion test. Run the full tools/validate-site.mjs command,
+catalog and sitemap tests, and projection checks before handoff. Admit
+only the two exact new JavaScript module paths on the repository loopback
+server and verify unknown and author-only modules remain 404.
+
+Use a separate LF-pinned staging mode with three additions: the visitor
+index.html, model.mjs and view.mjs. Reuse the disruption stylesheet and
+existing public model dependencies by relative URL. New runtime modules
+should match reviewed authoring bytes. Expected existing changes are the
+delivery-risk HTML and generated catalog only. Expected totals are 381
+files, 62 visitor pages, 376 prior files unchanged, and the same 20 tool
+HTML exclusions. Keep authoring, evidence, server and tests out of the
+package. Existing release profiles and policy bytes stay intact.
+
+Verify both decisions from the actual link through the filtered and CI
+servers, JavaScript MIME, keyboard, 320/390 touch and no-script return.
+Confirmation ships zero; one explicit partial dispatch ships 18 with six
+backordered; hold reserves 18 and keeps 24 open. Verify simulation reset
+and no state transfer. Rehearse ordinary same-browser navigation after
+cached entry HTML expires in both directions. Immediate rollback is live
+aster-production-delivery-risk-release from 5df0027, 378 files and payload
+fa06d018071a8cda2fe039f8ef50a8891f4475e2a1cc9aca8fb08767b80af6db.
+Verify exact rollback manifest, both new URL forms 404, and the existing
+delivery-risk exercise still works. Return exact commit, delta and
+receipts for independent Codex review. No PR, hosted run, profile change,
+deployment, settings change or outside testing.
+
 ## Production pilot · Increment 6 isolated customer delivery prototype accepted
 
 Codex independently reviewed fbfa62ac094fc0d20ed02517ecfa03b9c48473b3,
