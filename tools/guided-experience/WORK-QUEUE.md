@@ -96,6 +96,15 @@ Verified today: current account hfabro, main still PR134, github-pages allows ma
 **Next step owner: Codex.** After David accepts the owner-only gate, prepare the exact validation/activation candidate. Keep the source switch and production dispatch gated on verified GitHub results and exact release approval.
 
 
+### Owner-only activation candidate · PR #135 validated · no cutover yet
+
+[Draft PR #135](https://github.com/hfabro/operations-automation-portfolio/pull/135) at b96b9d7b023748cb822d8ec15d0c422efb7893c3 and tree 69b4cad05deab789bb5899a94c490d35b9cfef33 passed [all 12 mandatory jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50420489584) in attempt 1. All 12 checkout logs identify test merge ba498b0dd9e6a31d7e960284ed97a8c09c560fa9 with ordered parents PR134 and the exact head, and identical candidate tree. Local first-parent revert restored production tree 9adc447ca886f071787a889afb66a90b3cfb2e91. Rebuilt and passed the exact PR134 payload gate under the activation candidate. The workflow requires manual dispatch on main by hfabro. Existing hosted package evidence remains valid. No deployment run was started.
+
+Owner conditionally accepted the owner-only gate and validation staging. To cut over, obtain approval of this exact activation revision and live settings change. Configure and verify owner review, no bypass and main-only policy first. Retain legacy main / until the approved window, then follow source-switch and activation ordering in the runbook. The live deploy job must wait and David must release it himself. No outside reviewers or testers. Settings and production remain unchanged.
+
+**Next step owner: Codex.** On exact cutover authorization, verify current refs and controls, prepare the protected deploy run and stop at David's GitHub approval.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
