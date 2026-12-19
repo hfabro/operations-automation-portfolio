@@ -128,6 +128,57 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit navigation pass READY
+
+Codex reviewed all 62 live pages at 390 and 1440 CSS px. All loaded without
+page-level horizontal overflow. Selected Chromium walkthroughs confirmed
+the homepage split between the 3D model and enterprise overview, the long
+path to the next production exercise, and the customer-delivery status
+before and after dispatch. This was structured review, not visitor acceptance.
+
+Dot owns one isolated candidate from live main 725d05a366faddd967b112860711ba9bd3a54897.
+Use existing card, heading and link patterns. First-pass source scope:
+
+- index.html: rename the hero link to Explore the 3D facility and retain
+  work/industrial-facility/#workbench. Give the Aster Works discovery group
+  a primary Try the production demo link to enterprise/production-pilot/
+  and a secondary Read the Aster Works overview link to enterprise/.
+  Preserve the 3D model destination and existing service, resume and contact
+  shortcuts. Do not nest links inside an existing clickable card.
+- work/index.html and demos/index.html: provide the same direct production
+  launch and distinct overview link in the existing entry area. Rename the
+  Demos challenge-library jump Browse challenges; keep its anchor. Preserve
+  existing project and case/demonstration pairs and ordering.
+- enterprise/index.html: use Try the production demo for the existing direct
+  link. Update the authoritative mounted projection through its generator.
+  Preserve CA-01, the evidence review and the connected factory workflow.
+- enterprise/production-pilot/: add a concise linked journey near the intro
+  with Plan a shift targeting the existing controls, then Recover from a
+  disruption, Protect the deadline, and Decide what ships linking to their
+  existing routes. Place the customer-delivery link beside the delivery-risk
+  result when complete; retain an ordinary route with JavaScript disabled.
+  Make the fixed 18 accepted / six in assembly / zero shipped starting state
+  explicit in customer delivery regardless of the previous choice. Give the
+  existing balance a clear leading result after confirmation and dispatch
+  (18 ready to dispatch / zero shipped, then 18 shipped / six backordered).
+  Keep detailed reconciliation and the hold outcome. Use authoritative
+  sources and regenerate visitor projections where applicable.
+
+Preserve existing business rules, session isolation, routes, noindex policy
+and the live 381-file package as rollback. No BI or Approach edits in pass 1.
+If a changed mounted asset needs versioning, use existing content-version
+authority, enumerate all affected public files, and verify warm navigation.
+Return exact candidate, public path and byte delta, and focused evidence.
+Run full site validation, card/navigation checks and projections. Verify
+fresh homepage to production in one activation, homepage service/resume
+and facility links, keyboard order at desktop, mobile at 320/390, all four
+journey links, both delivery-risk outcomes reaching the same fixed fixture,
+confirmation still shipping zero, repeat dispatch blocked, and no-script
+entry/return. Include one private cold walkthrough script from the public
+homepage; label automated coverage separately from actual visitor evidence.
+Codex independently reviews before integration. No PR, hosted run, release
+profile, settings change, deployment, or outside testing.
+
 ## Production pilot · Increment 6 deployed and verified
 
 David approved the github-pages environment. Run 50550009982 deployed
