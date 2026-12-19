@@ -128,6 +128,24 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · hosted release-profile validation accepted
+
+Codex verified corrected handoff 1f9f7defa9de268cc3ebae86d38177f416034e44,
+pushed the single validation tag, and reviewed successful attempt one:
+https://github.com/hfabro/operations-automation-portfolio/actions/runs/50496079981.
+The runner verified exact release engineering source 06a0b47 and tree
+af451f7793d9286a3155b718f16130c20561c54c. Codex downloaded artifact
+17313415315 and independently gated both manifests. Hosted GNU tar checks
+passed for the 371-file pilot and 367-file rollback, including both hidden
+files. Three gate tests, HTTP exclusions, cache failure control, warm
+promotion and rollback, adjacent mounted entry and no-script passed.
+The artifact contains archive proofs, not the tar files.
+
+Production main and frozen PR 127 are unchanged. Live Pages MIME, CDN
+behavior and actual Pages deployment artifact transport are still open.
+Next owner Codex: prepare the integration review and exact owner approval
+tuple. This validation provides no merge or deployment authorization.
+
 ## Production pilot · hosted trigger held for expression correction
 
 Codex reviewed exact handoff 6740fa1f3f0578bff1c39a1b781a313ca7be3f2c.
