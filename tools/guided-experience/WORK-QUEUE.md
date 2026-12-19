@@ -128,6 +128,18 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · owner-approved merge verified · main checks running
+
+David approved PR 138 if Git validations passed. Codex rechecked all 12
+integration jobs, exact head and base, then merged with a head-SHA guard.
+Actual main 29fd705bcced94e1a4bb1a32e8c4e56fe2159cba has expected parents
+9b8e7b1 and 203fc9a and expected tree dc89e78dd995c4b25050b67969e6596024ca8e08.
+Main validation: https://github.com/hfabro/operations-automation-portfolio/actions/runs/50500235779.
+The approval covered the merge. The last Pages deployment is still on
+9b8e7b1. The release tuple is e0b24eb / 94d93934 under
+aster-production-pilot-release. Codex owns main check verification and
+David retains separate approval to dispatch from the exact main revision.
+
 ## Production pilot · exact integration checks passed · owner merge decision
 
 Draft PR 138 run 50498772021 passed 12 of 12 jobs. The required links and
