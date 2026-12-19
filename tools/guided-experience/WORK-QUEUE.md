@@ -128,6 +128,47 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 delivery-risk recovery prototype READY
+
+Dot owns an isolated authoring-only successor of accepted main
+4b92550d945e88654cef3e39872173f8eb5ce38c. Add one late-restoration fixture
+for the existing post-release interruption. Keep Increment 4 intact.
+Reuse the reviewed 24-unit, four-batch baseline, material issue, interruption
+at 150 and recorded unaffected inspections at 135 and 195. At minute 210
+the planner learns the primary Fabrication center can be restored at 360.
+Batch 3's partly fabricated work must remain on the primary fixture in
+this exercise. Batch 4 has not started and can use a separately staffed,
+qualified alternate center. State the eligibility and capacity assumptions
+explicitly. The same Assembly and Inspection stations serve both paths.
+
+Compare two plans before approval. Waiting keeps Batch 3 on the primary at
+360–390 and Batch 4 at 390–450 in Fabrication. Batch 3 inspects at 465.
+At the 480-minute cutoff, 18 units are accepted and six are still open in
+Assembly. Minute 525 is a conditional finish forecast if staffing continues,
+not a recorded event or authorized overtime. The alternate choice uses one
+30-minute setup from 210–240 and Fabrication from 240–300 for Batch 4.
+Batch 4 assembles 300–345 and inspects at 375; Batch 3 still resumes on
+the primary at 360–390 and inspects at 465. All 24 are accepted before 480.
+Do not mistake the out-of-order inspections for changed batch identities.
+
+Let the visitor compare shippable units by the deadline, work still open,
+and the added setup commitment. Separate reporting, planner approval,
+alternate readiness where applicable, primary restoration and execution
+records. Keep forecasts conditional until prerequisites are recorded.
+Reconcile material issued once, preserved upstream work and inspection
+results, held/scrap where applicable, and accepted versus open units.
+Availability to ship is distinct from an actual shipment. Stop actual
+recording at 480. No invented overtime, procurement, live machine control,
+or simulated role authentication.
+
+Return exact authoring source and both deterministic schedules. Verify
+chronology across work-center boundaries, explicit approval guards, no
+overlap on shared stations, preserved history and no duplicate materials.
+Check the cutoff and wording at keyboard and narrow touch widths. Rebuild
+the 375-file public package and confirm payload d76f86af is unchanged.
+No public assets or settings changes, PR, hosted run, release profile,
+deployment, or outside testing. Codex independently reviews the prototype.
+
 ## Production pilot · Increment 4 deployed and verified
 
 David approved the github-pages environment. Run 50515002924 deployed
