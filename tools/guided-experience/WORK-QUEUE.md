@@ -128,6 +128,20 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 server fix on draft PR 139
+
+Codex accepted d680303102512d20d993c448c834034c0c5cf532, sole parent
+49c7c9e. Independently confirmed both exact disruption modules return
+200 with JavaScript MIME and unknown or author-only modules return 404.
+Both package manifest hashes match hosted evidence. Reuse Dot's full
+local browser pass. The filtered package and rollback tuples are unchanged.
+
+Draft PR 139 advanced from 49c7c9e to d680303. GitHub preview
+58e2d59bb56d530ef81dba4d98029eb9299f8d64 has base 29fd705, exact head
+d680303 and the reviewed tree 4b7fccbf4e864ab8f22f4b966c143be5f8909995.
+Required integration run 50508964562 queued. Codex reviews its exact-tree
+results before David's merge decision. No merge or deployment.
+
 ## Production pilot · Increment 4 integration blocked on CI server module routing
 
 PR 139 exact preview tree failed Responsive behavior and accessibility
