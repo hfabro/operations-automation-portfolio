@@ -1,0 +1,88 @@
+name: Aster production pilot hosted validation
+run-name: Aster pilot package proof (no deployment)
+on:
+  push:
+    tags: [validate-aster-production-pilot-e3c3fee-once]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aster-production-pilot-e3c3fee-once
+  cancel-in-progress: false
+
+jobs:
+  validate-packages:
+    if: >-
+      github.repository_id == '1443678560' &&
+      github.actor == 'hfabro' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/tags/validate-aster-production-pilot-e3c3fee-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the exact tagged handoff
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert reviewed parent and verify exact manifests, archives and local HTTP
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = e3c3feead90960846f91510f415391242d85e748
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 2
+          diff -u <(printf '%s\n' \
+            .github/workflows/aster-production-pilot-validation.yml \
+            tools/pages-publication/hosted-pilot/README.md \
+            tools/pages-publication/hosted-pilot/cache-check.cjs \
+            tools/pages-publication/hosted-pilot/prepare.sh \
+            tools/pages-publication/hosted-pilot/verify-archive.py) \
+            <(git diff --name-only HEAD^ HEAD)
+          bash tools/pages-publication/hosted-pilot/prepare.sh "$RUNNER_TEMP/aster-proof"
+      - name: Install pinned Chromium browser test tooling
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/aster-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1 axe-core@4.14.0
+          "$RUNNER_TEMP/aster-qa/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Exercise packaged entry, cached overview and recovery
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/aster-proof"
+          export NODE_PATH="$RUNNER_TEMP/aster-qa/node_modules"
+          node tools/pages-publication/hosted-pilot/cache-check.cjs "$out/staged" "$out/rollback" | tee "$out/receipts/loopback-browser-cache.json"
+          node tools/pages-publication/serve.mjs "$out/staged" > "$RUNNER_TEMP/aster-origin.txt" &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..50}; do [[ ! -s "$RUNNER_TEMP/aster-origin.txt" ]] || break; sleep .1; done
+          origin=$(cat "$RUNNER_TEMP/aster-origin.txt")
+          test -n "$origin"
+          PILOT_STAGE_URL="${origin}enterprise/production-pilot/" node --test \
+            tools/aster-enterprise/production-pilot/browser.test.cjs | tee "$out/receipts/packaged-pilot-browser.txt"
+      - name: Retain two exact manifests, archives and validation receipts
+        id: evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: aster-production-pilot-validation-${{ github.run_id }}
+          path: ${{ runner.temp }}/aster-proof/receipts/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Re-download the same-run validation artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.evidence.outputs.artifact-id }}
+          path: ${{ runner.temp }}/aster-proof-download
+          digest-mismatch: error
+      - name: Verify uploaded manifests and recheck every archive member
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/aster-proof"
+          downloaded="$RUNNER_TEMP/aster-proof-download"
+          diff -qr "$out/receipts" "$downloaded"
+          for kind in staged rollback; do
+            python3 tools/pages-publication/hosted-pilot/verify-archive.py \
+              "$downloaded/$kind-manifest.json" "$downloaded/$kind.tar" "$kind"
+          done
