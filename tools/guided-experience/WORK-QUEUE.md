@@ -128,6 +128,44 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 post-release disruption READY
+
+Codex privately walked the live delayed kit and both operator recovery paths
+in Chromium at 390 and 1440 px. All three behaved as published. The check
+used a scripted path; first-time visitor comprehension remains open.
+
+Dot owns one isolated authoring-only prototype based on accepted main
+29fd705bcced94e1a4bb1a32e8c4e56fe2159cba. Add one explicit post-release
+disruption to the authoring pilot under tools/aster-enterprise/production-pilot/.
+The current model records inspections after group release and cannot infer
+in-flight operation state from inspection counts. For this fixture, model
+operation progress and the event clock explicitly. Display the released
+original schedule alongside the revised forecast and retain completed records.
+
+Use the reference 24-unit schedule. At minute 150 a scripted Fabrication
+interruption pauses Batch 3 after 30 of 60 minutes. Batch 1 was inspected at
+135, Batch 2 is already in Assembly, and Batch 4 Fabrication has not started.
+Let unaffected work proceed. Keep an operator report, restoration of the
+center, planner approval of the revised schedule, and resumption of
+affected work as distinguishable events. Use a declared fixture assumption
+that Batch 3 can resume with its remaining 30 minutes at minute 210 after
+restoration and approval. For that path expect Batch 3 Fabrication 210–240
+and Batch 4 Fabrication 240–300, with inspections at 135, 195, 315 and 375.
+Show the original minute 315 finish and revised minute 375 finish against
+the 480-minute shift. Preserve the original Batch 1 inspection, protect all
+completed operation history, and account for all 24 issued units without
+issuing materials again. If an action prerequisite is missing, affected
+work stays blocked and the forecast is clearly conditional.
+
+Use plain language for the interruption, what stays underway, what needs
+approval, and what has actually been recorded. This is a fictional single
+facility simulation; no real-time machine control or role authentication.
+Keep existing scenarios and public runtime files at their reviewed bytes.
+Return exact source, deterministic history and reconciliation model checks,
+keyboard and mobile browser evidence, and unchanged 371-file filtered
+payload. No outside testing, PR, hosted run, workflow, settings or release
+changes. Codex independently reviews before any publication scope.
+
 ## Production pilot · deployed and live bytes verified
 
 David approved the github-pages environment on run 50501449532, attempt
