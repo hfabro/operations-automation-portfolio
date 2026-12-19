@@ -128,6 +128,13 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Current filtered production · PR #136 visitor copy verified
+
+David approved the owner-only GitHub deployment. [Manual deployment 50429160981](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50429160981) passed packaging, deployment and live verification. Repository main e14456af4f49a132b56e5c588ccccf41ace4c48f deployed sealed source 5ba08d9dfbb856a8ee13cb2f3aeb50ff734e7685, payload 30483107fc1cd3acba9db064a8f97d84307a7e5e8e12b4b03e406e346e06a15a. Hosted verification covered 367 exact files, 40 aliases and 19 exclusion 404s. Independent live HTTPS verified all 367 files and 19 exclusion URLs without mismatches. Live Edge at 390 and 1440 px checked updated Approach copy, the BI Inbox link and keyboard activation, built-in invoice guidance and absence of upload/download controls in that view. No errors. [Post-merge run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50429142652) passed all 12 required jobs on attempt 1 and all checkouts identify the exact merge.
+
+The reviewed [58-page matrix](https://github.com/hfabro/operations-automation-portfolio/blob/b159e53f43ea200d6f7a6782999f4a676b01689e/tools/guided-experience/evidence/visitor-claims-copy.md) and representative workflow evidence close the scoped reconciliation. Strategy and Roadmap Studio were excluded. Immediate recovery is exact filtered PR134 through pr134-cutover. No outside testing. **Next step owner: Codex.** Review the separate Strategy candidate against the now-current content before any further staging.
+
+
 ## PR #136 merged · exact Pages package waiting for David
 
 David approved exact draft head ff9997ef799376ec3591625c517633f83c404551. Verified 12 passing required checks, preflight refs, Pages workflow source and sole required reviewer hfabro with bypass disabled and main-only deployment. Normal merge e14456af4f49a132b56e5c588ccccf41ace4c48f has ordered parents 3708ac8ac24bf1abb071ec22b4aa520e95c7bbc1 then approved head and exact reviewed tree 23d8039bfb7f891e7d317c2420651d78d569ece1.
