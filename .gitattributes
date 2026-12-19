@@ -27,6 +27,11 @@ tools/aster-enterprise/production-pilot/delivery-risk/preview.html.in text eol=l
 tools/aster-enterprise/production-pilot/delivery-risk/*.mjs text eol=lf
 enterprise/production-pilot/delivery-risk/*.mjs text eol=lf
 
+tools/pages-publication/production-pilot-customer-delivery-staging.json text eol=lf
+tools/aster-enterprise/production-pilot/customer-delivery/preview.html.in text eol=lf
+tools/aster-enterprise/production-pilot/customer-delivery/*.mjs text eol=lf
+enterprise/production-pilot/customer-delivery/*.mjs text eol=lf
+
 # Authored business-time fixture projection has stable portable text bytes.
 tools/bi-prototype/fixtures/*.json text eol=lf
 

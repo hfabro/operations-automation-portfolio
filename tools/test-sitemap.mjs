@@ -29,7 +29,7 @@ function issues({ routes, pages, entries }) {
   return messages;
 }
 
-for (const url of ["enterprise/production-pilot/", "enterprise/production-pilot/disruption/", "enterprise/production-pilot/delivery-risk/"]) test("the audited route stays noindex and out of the sitemap: " + url, () => {
+for (const url of ["enterprise/production-pilot/", "enterprise/production-pilot/disruption/", "enterprise/production-pilot/delivery-risk/", "enterprise/production-pilot/customer-delivery/"]) test("the audited route stays noindex and out of the sitemap: " + url, () => {
   const input = fixture();
   const file = url + "index.html";
   input.routes.push({ url });

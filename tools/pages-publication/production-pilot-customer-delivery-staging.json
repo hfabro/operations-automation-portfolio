@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "files": [
+    "enterprise/production-pilot/customer-delivery/index.html",
+    "enterprise/production-pilot/customer-delivery/model.mjs",
+    "enterprise/production-pilot/customer-delivery/view.mjs"
+  ]
+}
