@@ -49,6 +49,15 @@ Admit one non-deploying hosted proof on an isolated QA successor of the prototyp
 **Next step owner: Dot.** Run the one hosted packaging proof and return the exact archive inspection results to Codex.
 
 
+### Hosted packaging proof · independent review passed
+
+[Hosted run 50417662051](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417662051) passed on QA fbcad1c6143d4f63d8bc292f9c21ec2a04320de6. Independently downloaded both actual artifacts and checked all regular file bodies against separately rebuilt manifests. PR134 and PR133 each contained 367 exact files including 58 HTML pages, security.txt and .nojekyll, with no tools paths. Retain the rejected first workflow in the record. Live Pages remains legacy main /.
+
+Approve preparing a review-only manually dispatched deploy workflow and runbook. Use only reviewed immutable source and expected manifest digest, a same-run verified Pages artifact, pinned actions and a protected github-pages environment. Isolate deploy permissions from packaging, prevent competing publication runs, and prove that mismatched source or digest blocks deployment. Prepare preflight, cutover and exact post-deploy checks for all public resources and all 19 exclusion URLs. Recovery stays within the filtered path: reproduce current PR134 filtered payload first, with independently verified PR133 as the previous-content fallback if authorized. Record artifact expiration and rebuild steps. Keep the workflow inert for review and hold Pages settings, live publication, and visitor copy until the separate decisions.
+
+**Next step owner: Dot.** Return the proposed manual workflow and runbook for Codex review. No deploy or configuration change.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
