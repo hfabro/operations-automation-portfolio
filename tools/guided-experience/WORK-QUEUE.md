@@ -128,6 +128,22 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · draft PR 138 updated to corrected profile
+
+Codex accepted packaging-only successor 203fc9a5c1c0c4c57b43d9db62cd69aff98b2b02
+after rebuilding both strict-gated packages and HTTP receipts, rejecting the
+old pilot tuple, and matching the rollback manifest byte for byte to hosted
+artifact 17313415315. Dot's GNU tar and cache rehearsal evidence is reused.
+The exact source remains e0b24eb and the corrected digest remains 94d93934.
+
+Fast-forwarded draft PR 138 from 06a0b47 to 203fc9a. Verified GitHub preview
+a5155a77b138b7a35ccedf03879c2a3a1bae1e2a with base 9b8e7b1, head 203fc9a,
+and expected integration tree dc89e78dd995c4b25050b67969e6596024ca8e08.
+Required PR checks are queued. Reuse unchanged prior hosted evidence;
+the corrected payload has local archive proof. No separate hosted
+packaging run or deployment was started. Codex owns exact-tree CI
+review. David retains explicit merge and production approval.
+
 ## Production pilot · corrected catalog and replacement payload admitted
 
 Codex independently reviewed e0b24eb5ea7538263a11a30d35787b94c0b8d46c,
