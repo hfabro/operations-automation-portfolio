@@ -1,0 +1,978 @@
+{
+  "baseRevision": "e3c3feead90960846f91510f415391242d85e748",
+  "rollbackRevision": "7056c01fb1036b9292b6124e77016e40ba4b3f17",
+  "prior": {
+    "payloadSha256": "6110660af02c9b65f9d1dcaf7da2f7a8217af74e95fb2ca7d5b6d9525caaed15",
+    "policySha256": "6ab243d6cffb6a1d9666eb29f2b897e0711d13b25e0256d3e6e63669ff389b88",
+    "files": 371,
+    "pages": 59,
+    "omittedToolHtml": 20
+  },
+  "rollback": {
+    "payloadSha256": "e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6",
+    "policySha256": "fe7dbe6d0a39b9ec86ad8d47318ce0a5e5c2efb539f8a3efa6408ccb4ff821b5",
+    "files": 367,
+    "pages": 58,
+    "omittedToolHtml": 19
+  },
+  "successor": {
+    "payloadSha256": "5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b",
+    "policySha256": "6ab243d6cffb6a1d9666eb29f2b897e0711d13b25e0256d3e6e63669ff389b88",
+    "files": 371,
+    "pages": 59,
+    "omittedToolHtml": 20
+  },
+  "correction": {
+    "removed": [],
+    "added": [],
+    "modified": [
+      {
+        "before": {
+          "path": "business-intelligence/aster-hall-service.html",
+          "bytes": 12345,
+          "sha256": "4609f7a24d68f38964d9719e2d5969778a956ce0469704aaf7da81bd081968ab",
+          "blob": "e777057bf69db771bbcb2aaf813fb6fc8c6bb3f5"
+        },
+        "after": {
+          "path": "business-intelligence/aster-hall-service.html",
+          "bytes": 12345,
+          "sha256": "bf3fdad3b6f787c7e39cc88a2d9983f83eb1fa3858831ca933ec53c13881b00f",
+          "blob": "b1422e14f5b07cb0c7bc57a8eab1475fee3e841e"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/aster-hall-workspace.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/aster-hall-workspace.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/business-report.html",
+          "bytes": 13763,
+          "sha256": "6b2547465dbcd74ad4ec6e0816cb323c6866b245cc7684e56f0c5a788713fcde",
+          "blob": "45fddbc46d7eb323d976e240a2325a57c327f41f"
+        },
+        "after": {
+          "path": "business-intelligence/business-report.html",
+          "bytes": 13763,
+          "sha256": "1aae8aa18b8ce991cada21d3a3073832815a3c1c532d8c0c212f1a8c9aab576b",
+          "blob": "8cd69bc1540f85b8a3b377014fc057ccb60d93b8"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/business-report.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/business-report.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/connected-journey.html",
+          "bytes": 19589,
+          "sha256": "c4ca485f6e8b5c0b101628597cd51af6453abeaddfad28409dac93ebd0ed81e9",
+          "blob": "b14ae3d8703f3c0bc0f8db9f960595b22207a11e"
+        },
+        "after": {
+          "path": "business-intelligence/connected-journey.html",
+          "bytes": 19589,
+          "sha256": "44e805fe25762de1a3b09eb54368e6883da37cb34fc44799de032d2f5fb4585a",
+          "blob": "cd54c6a1fb1096fd307479e383c81a7ba564d0ac"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/connected-journey.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/connected-journey.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/data-and-methods.html",
+          "bytes": 14098,
+          "sha256": "b772fdb36d28793ae493811b8f25a82967c073ef87bacb4ed23339b60ed4e801",
+          "blob": "f58beef2dbf63ee3ff889c771e78179f04ce653f"
+        },
+        "after": {
+          "path": "business-intelligence/data-and-methods.html",
+          "bytes": 14098,
+          "sha256": "b001809c8242a7abc0e5603b195eb6362f3dcc132918ce3299fa7ee53d77f450",
+          "blob": "db02c6f1a98f8d304e0f96248b75ad06bf02512b"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/data-and-methods.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/data-and-methods.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/document-inbox.html",
+          "bytes": 23514,
+          "sha256": "4c623be8afc506a421e48188f79b9ab62c764628640a38f6eda922d4498846b9",
+          "blob": "2ec572f4b4a5a4a92f634d06783bd7f3cdfa1f10"
+        },
+        "after": {
+          "path": "business-intelligence/document-inbox.html",
+          "bytes": 23514,
+          "sha256": "d49f23603bb1fc9ba27c6049afbdb75ffb6143840ea7d26d2207e47a8e2fc772",
+          "blob": "838e476ec495605d1dab3aae8d5e37d278667b11"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/document-inbox.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/document-inbox.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/finance-resolution.html",
+          "bytes": 13931,
+          "sha256": "510c36716748f8eba1bc08c80c57621a64a4cd04b32e5cfc7eb1d408099529ed",
+          "blob": "de6fc5e68ad2d5e43884098e98c8e6e5affb16b8"
+        },
+        "after": {
+          "path": "business-intelligence/finance-resolution.html",
+          "bytes": 13931,
+          "sha256": "37320596d26cd65a2919faedde450a08c3258f2f40622cae17f8d5763c656d76",
+          "blob": "0fb19f33a1b960d8885cd766d218e644b58628c1"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/finance-resolution.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/finance-resolution.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/index.html",
+          "bytes": 21273,
+          "sha256": "3f973a492e4d30f62c8f1c80f418c83810c0ca83299d690512def8a404cf2219",
+          "blob": "ec00c87a5050d932b6a62989e8acd6f463bf6d88"
+        },
+        "after": {
+          "path": "business-intelligence/index.html",
+          "bytes": 21273,
+          "sha256": "0fe177296d6958b8f57b985d9aa295b9b3d0d3ba2835d4bb286aa86e1a4c0db3",
+          "blob": "69b462a0640e051a7e9f07de91f64ae38cb48690"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/invoice-batch.html",
+          "bytes": 10364,
+          "sha256": "e28d7e537de80edf435b3a0a3fb9f8624b8a2a447b74b2cfffd2846a06ca7dba",
+          "blob": "e1d3cb6e8c99c9b98600e4a59154bc3ac57570a2"
+        },
+        "after": {
+          "path": "business-intelligence/invoice-batch.html",
+          "bytes": 10364,
+          "sha256": "3c44c5bfd316840c633800a5b7b31b9a3ea738f937bfc807dda117173e6ea303",
+          "blob": "c806f12ead849fdd04e9cf4f5ae815add28a2bfa"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/invoice-batch.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/invoice-batch.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/machine-intelligence.html",
+          "bytes": 15027,
+          "sha256": "6f1092b684be11650aa845626757d319577677103e5eed42518f6e1eb396ac7c",
+          "blob": "7a50965ab61cd0cc94906b75f46200cde2e91e46"
+        },
+        "after": {
+          "path": "business-intelligence/machine-intelligence.html",
+          "bytes": 15027,
+          "sha256": "4c1040c525a0ccc3d1203d3f4e1660160b916e100d1188fdb801b28d4fec3b9f",
+          "blob": "4a837022ee83a1710a3da029597f0e429751e63b"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/machine-intelligence.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/machine-intelligence.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/management-overview.html",
+          "bytes": 17668,
+          "sha256": "2be59602596a80e3d433097c2dbb22be7b5aae5d94cee5af20984795531b2008",
+          "blob": "3f6ebbc3c4f7b70b9ff8f4aa718707b8b604a9f3"
+        },
+        "after": {
+          "path": "business-intelligence/management-overview.html",
+          "bytes": 17668,
+          "sha256": "ebff98eab0d8a6daa4862e668e4e5f8d34f0671d77d44b7083554d361446d892",
+          "blob": "4e81b226cc6e1e0790dfc3d6a19b0c16c1e2e8ca"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/management-overview.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/management-overview.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/showcase.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/showcase.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/work-execution.html",
+          "bytes": 13513,
+          "sha256": "850b77f8e186cb7d084b0a2459c0938f36f481010de58b50e56f031648cbb786",
+          "blob": "0593f8a748306138e9e6edc0257eb1b2b8aea994"
+        },
+        "after": {
+          "path": "business-intelligence/work-execution.html",
+          "bytes": 13513,
+          "sha256": "b31878ea788aa192b3f7be4622a664b74b626ea117d63a182863e628d3384a59",
+          "blob": "13161c7b9f8999a06d7cc887fbaba76e54d419ac"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/work-execution.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/work-execution.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/executive/executive.js",
+          "bytes": 148,
+          "sha256": "46187d8e2527d31081bfc24fb50c7a3a0b80d22f79c6882f36927305f5d6ead9",
+          "blob": "30f9355aff671608462df0abc247e16cd1684f16"
+        },
+        "after": {
+          "path": "enterprise/executive/executive.js",
+          "bytes": 148,
+          "sha256": "5e8d7fba19ee97aaacfa5d479ba069ed505302d9b3913b1ce4bf38822a17c901",
+          "blob": "5bc0244f712596a926325b4bd6e68abd13923c41"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/executive/index.html",
+          "bytes": 11560,
+          "sha256": "991eedd9364a674e95f556d40b084f5b8606e35c1cb0400798c8aa8a2b7162bc",
+          "blob": "39a9016dcdded6bd948525c6a4ca720bb2f6f6e6"
+        },
+        "after": {
+          "path": "enterprise/executive/index.html",
+          "bytes": 11560,
+          "sha256": "519626a93f0ded8b42e10f9702e3704422b4c23ea00c0b3ab5f0a683e8cef0a0",
+          "blob": "e294cb08de40e2c3d4f634a5a07046211031790e"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/index.html",
+          "bytes": 16406,
+          "sha256": "3c94a1f74411db67141cae1f7861bc70820630307f8cfccc13a41042fab3faca",
+          "blob": "881d409e52b8d7374fd667a2352cd22b44fcfb7d"
+        },
+        "after": {
+          "path": "enterprise/index.html",
+          "bytes": 16406,
+          "sha256": "e2d6f58489a78eff1d73fc2ef97cefd472e9341ce8df92e7be660a372a3ca15c",
+          "blob": "e279a3ff5379dde2608138863ebe5ef5fb4b9487"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/ladder/index.html",
+          "bytes": 7739,
+          "sha256": "9c665510d4400600165e7e77834af11cb4dbe2b3478cf3b607f1fe5ef0be9a41",
+          "blob": "f4d3de8c853657339259e0edbbb321db94e11d45"
+        },
+        "after": {
+          "path": "enterprise/ladder/index.html",
+          "bytes": 7739,
+          "sha256": "738175dcb324edb0354897014babbe1ec0fccdec1b028e308d18d9e06fd3389f",
+          "blob": "1c6d17e210fc96e7203e5889b6a15ba4a6db0ae1"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/ladder/ladder.js",
+          "bytes": 148,
+          "sha256": "46187d8e2527d31081bfc24fb50c7a3a0b80d22f79c6882f36927305f5d6ead9",
+          "blob": "30f9355aff671608462df0abc247e16cd1684f16"
+        },
+        "after": {
+          "path": "enterprise/ladder/ladder.js",
+          "bytes": 148,
+          "sha256": "5e8d7fba19ee97aaacfa5d479ba069ed505302d9b3913b1ce4bf38822a17c901",
+          "blob": "5bc0244f712596a926325b4bd6e68abd13923c41"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/replenishment/index.html",
+          "bytes": 9766,
+          "sha256": "d844faae3e88bbe6dbcb85e5d5cf00bc5640a974d25cedbb1a28926c441a561e",
+          "blob": "dd8ab15fdca858dd872968a45e40e2bc2698106b"
+        },
+        "after": {
+          "path": "enterprise/replenishment/index.html",
+          "bytes": 9766,
+          "sha256": "76afd77fa9616182b34268d2c4051b4e5e38f4487ca25b53c59e8639e2624022",
+          "blob": "e5d0153192f6a95d5c6cf9bdb6f917fdcfee1e03"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/replenishment/stock.js",
+          "bytes": 148,
+          "sha256": "46187d8e2527d31081bfc24fb50c7a3a0b80d22f79c6882f36927305f5d6ead9",
+          "blob": "30f9355aff671608462df0abc247e16cd1684f16"
+        },
+        "after": {
+          "path": "enterprise/replenishment/stock.js",
+          "bytes": 148,
+          "sha256": "5e8d7fba19ee97aaacfa5d479ba069ed505302d9b3913b1ce4bf38822a17c901",
+          "blob": "5bc0244f712596a926325b4bd6e68abd13923c41"
+        }
+      },
+      {
+        "before": {
+          "path": "scripts/factory-bootstrap.js",
+          "bytes": 17950,
+          "sha256": "be86bfd58869eacab17448939884fee1fbdb985284544ea8d12dcd001e5e66b7",
+          "blob": "b3c4003c746b5dd489f83c7ec20f162fb4cefa8f"
+        },
+        "after": {
+          "path": "scripts/factory-bootstrap.js",
+          "bytes": 17969,
+          "sha256": "3c14ea00b361821a805d9ed3b1d7640259d148d56d150f896977a5877f307799",
+          "blob": "a941ef390cec456e959a0d758044037572aa83c6"
+        }
+      }
+    ]
+  },
+  "fullFromRollback": {
+    "removed": [],
+    "added": [
+      {
+        "path": "enterprise/production-pilot/index.html",
+        "bytes": 6629,
+        "sha256": "d4c0e06e430ccf50b8c848b47df91ab45c8591961975d23c703557f4b8593a59",
+        "blob": "a50f81fd287ad1f47762c7a1d23419594b7fdd29"
+      },
+      {
+        "path": "enterprise/production-pilot/model.mjs",
+        "bytes": 10813,
+        "sha256": "a3f4ddfd7c7d49b3780d0becef850026aad8c464001ef66ed4a3717d4b8b818e",
+        "blob": "98427da279f84d4e92d7ec9f830a5e03570a22d6"
+      },
+      {
+        "path": "enterprise/production-pilot/pilot.css",
+        "bytes": 2645,
+        "sha256": "702b3ce97651362dfda498c3144112fd506010eafe556fcb526ca2de9afa5fae",
+        "blob": "0ec27cf7bd585b3e64e76bb29e9abcc559d0f572"
+      },
+      {
+        "path": "enterprise/production-pilot/pilot.mjs",
+        "bytes": 13213,
+        "sha256": "a484651beeb300c1759ea9c116a70a7eaf5ffa05f356c47935785efa6221613d",
+        "blob": "55981c1141cc8f28d857ceed406f36fd7aabe18b"
+      }
+    ],
+    "modified": [
+      {
+        "before": {
+          "path": "business-intelligence/aster-hall-service.html",
+          "bytes": 12345,
+          "sha256": "4609f7a24d68f38964d9719e2d5969778a956ce0469704aaf7da81bd081968ab",
+          "blob": "e777057bf69db771bbcb2aaf813fb6fc8c6bb3f5"
+        },
+        "after": {
+          "path": "business-intelligence/aster-hall-service.html",
+          "bytes": 12345,
+          "sha256": "bf3fdad3b6f787c7e39cc88a2d9983f83eb1fa3858831ca933ec53c13881b00f",
+          "blob": "b1422e14f5b07cb0c7bc57a8eab1475fee3e841e"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/aster-hall-workspace.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/aster-hall-workspace.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/business-report.html",
+          "bytes": 13763,
+          "sha256": "6b2547465dbcd74ad4ec6e0816cb323c6866b245cc7684e56f0c5a788713fcde",
+          "blob": "45fddbc46d7eb323d976e240a2325a57c327f41f"
+        },
+        "after": {
+          "path": "business-intelligence/business-report.html",
+          "bytes": 13763,
+          "sha256": "1aae8aa18b8ce991cada21d3a3073832815a3c1c532d8c0c212f1a8c9aab576b",
+          "blob": "8cd69bc1540f85b8a3b377014fc057ccb60d93b8"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/business-report.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/business-report.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/connected-journey.html",
+          "bytes": 19589,
+          "sha256": "c4ca485f6e8b5c0b101628597cd51af6453abeaddfad28409dac93ebd0ed81e9",
+          "blob": "b14ae3d8703f3c0bc0f8db9f960595b22207a11e"
+        },
+        "after": {
+          "path": "business-intelligence/connected-journey.html",
+          "bytes": 19589,
+          "sha256": "44e805fe25762de1a3b09eb54368e6883da37cb34fc44799de032d2f5fb4585a",
+          "blob": "cd54c6a1fb1096fd307479e383c81a7ba564d0ac"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/connected-journey.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/connected-journey.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/data-and-methods.html",
+          "bytes": 14098,
+          "sha256": "b772fdb36d28793ae493811b8f25a82967c073ef87bacb4ed23339b60ed4e801",
+          "blob": "f58beef2dbf63ee3ff889c771e78179f04ce653f"
+        },
+        "after": {
+          "path": "business-intelligence/data-and-methods.html",
+          "bytes": 14098,
+          "sha256": "b001809c8242a7abc0e5603b195eb6362f3dcc132918ce3299fa7ee53d77f450",
+          "blob": "db02c6f1a98f8d304e0f96248b75ad06bf02512b"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/data-and-methods.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/data-and-methods.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/document-inbox.html",
+          "bytes": 23514,
+          "sha256": "4c623be8afc506a421e48188f79b9ab62c764628640a38f6eda922d4498846b9",
+          "blob": "2ec572f4b4a5a4a92f634d06783bd7f3cdfa1f10"
+        },
+        "after": {
+          "path": "business-intelligence/document-inbox.html",
+          "bytes": 23514,
+          "sha256": "d49f23603bb1fc9ba27c6049afbdb75ffb6143840ea7d26d2207e47a8e2fc772",
+          "blob": "838e476ec495605d1dab3aae8d5e37d278667b11"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/document-inbox.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/document-inbox.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/finance-resolution.html",
+          "bytes": 13931,
+          "sha256": "510c36716748f8eba1bc08c80c57621a64a4cd04b32e5cfc7eb1d408099529ed",
+          "blob": "de6fc5e68ad2d5e43884098e98c8e6e5affb16b8"
+        },
+        "after": {
+          "path": "business-intelligence/finance-resolution.html",
+          "bytes": 13931,
+          "sha256": "37320596d26cd65a2919faedde450a08c3258f2f40622cae17f8d5763c656d76",
+          "blob": "0fb19f33a1b960d8885cd766d218e644b58628c1"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/finance-resolution.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/finance-resolution.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/index.html",
+          "bytes": 21273,
+          "sha256": "3f973a492e4d30f62c8f1c80f418c83810c0ca83299d690512def8a404cf2219",
+          "blob": "ec00c87a5050d932b6a62989e8acd6f463bf6d88"
+        },
+        "after": {
+          "path": "business-intelligence/index.html",
+          "bytes": 21273,
+          "sha256": "0fe177296d6958b8f57b985d9aa295b9b3d0d3ba2835d4bb286aa86e1a4c0db3",
+          "blob": "69b462a0640e051a7e9f07de91f64ae38cb48690"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/invoice-batch.html",
+          "bytes": 10364,
+          "sha256": "e28d7e537de80edf435b3a0a3fb9f8624b8a2a447b74b2cfffd2846a06ca7dba",
+          "blob": "e1d3cb6e8c99c9b98600e4a59154bc3ac57570a2"
+        },
+        "after": {
+          "path": "business-intelligence/invoice-batch.html",
+          "bytes": 10364,
+          "sha256": "3c44c5bfd316840c633800a5b7b31b9a3ea738f937bfc807dda117173e6ea303",
+          "blob": "c806f12ead849fdd04e9cf4f5ae815add28a2bfa"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/invoice-batch.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/invoice-batch.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/machine-intelligence.html",
+          "bytes": 15027,
+          "sha256": "6f1092b684be11650aa845626757d319577677103e5eed42518f6e1eb396ac7c",
+          "blob": "7a50965ab61cd0cc94906b75f46200cde2e91e46"
+        },
+        "after": {
+          "path": "business-intelligence/machine-intelligence.html",
+          "bytes": 15027,
+          "sha256": "4c1040c525a0ccc3d1203d3f4e1660160b916e100d1188fdb801b28d4fec3b9f",
+          "blob": "4a837022ee83a1710a3da029597f0e429751e63b"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/machine-intelligence.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/machine-intelligence.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/management-overview.html",
+          "bytes": 17668,
+          "sha256": "2be59602596a80e3d433097c2dbb22be7b5aae5d94cee5af20984795531b2008",
+          "blob": "3f6ebbc3c4f7b70b9ff8f4aa718707b8b604a9f3"
+        },
+        "after": {
+          "path": "business-intelligence/management-overview.html",
+          "bytes": 17668,
+          "sha256": "ebff98eab0d8a6daa4862e668e4e5f8d34f0671d77d44b7083554d361446d892",
+          "blob": "4e81b226cc6e1e0790dfc3d6a19b0c16c1e2e8ca"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/management-overview.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/management-overview.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/showcase.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/showcase.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/work-execution.html",
+          "bytes": 13513,
+          "sha256": "850b77f8e186cb7d084b0a2459c0938f36f481010de58b50e56f031648cbb786",
+          "blob": "0593f8a748306138e9e6edc0257eb1b2b8aea994"
+        },
+        "after": {
+          "path": "business-intelligence/work-execution.html",
+          "bytes": 13513,
+          "sha256": "b31878ea788aa192b3f7be4622a664b74b626ea117d63a182863e628d3384a59",
+          "blob": "13161c7b9f8999a06d7cc887fbaba76e54d419ac"
+        }
+      },
+      {
+        "before": {
+          "path": "business-intelligence/work-execution.js",
+          "bytes": 141,
+          "sha256": "49649dbf1224e1f758d492d7ddda5f815bb1858d02f3184aa041d24ea51385a1",
+          "blob": "10ba32cb709d3e3972040314ac191680a4aaab22"
+        },
+        "after": {
+          "path": "business-intelligence/work-execution.js",
+          "bytes": 141,
+          "sha256": "7165f747e32a38b67a978009461126259ba26d25c0748a9ee3a019df1420f93f",
+          "blob": "a1aefa779104ee46462c508540f34b392d8ca74c"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/executive/executive.js",
+          "bytes": 148,
+          "sha256": "46187d8e2527d31081bfc24fb50c7a3a0b80d22f79c6882f36927305f5d6ead9",
+          "blob": "30f9355aff671608462df0abc247e16cd1684f16"
+        },
+        "after": {
+          "path": "enterprise/executive/executive.js",
+          "bytes": 148,
+          "sha256": "5e8d7fba19ee97aaacfa5d479ba069ed505302d9b3913b1ce4bf38822a17c901",
+          "blob": "5bc0244f712596a926325b4bd6e68abd13923c41"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/executive/index.html",
+          "bytes": 11560,
+          "sha256": "991eedd9364a674e95f556d40b084f5b8606e35c1cb0400798c8aa8a2b7162bc",
+          "blob": "39a9016dcdded6bd948525c6a4ca720bb2f6f6e6"
+        },
+        "after": {
+          "path": "enterprise/executive/index.html",
+          "bytes": 11560,
+          "sha256": "519626a93f0ded8b42e10f9702e3704422b4c23ea00c0b3ab5f0a683e8cef0a0",
+          "blob": "e294cb08de40e2c3d4f634a5a07046211031790e"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/index.html",
+          "bytes": 16131,
+          "sha256": "29a0a1721bffceefbb43c5377ee52a9d905a1d91a2f00349b5803ddc04562ba4",
+          "blob": "2eb18ceaabba5847daa458e4636a7ce4ac753562"
+        },
+        "after": {
+          "path": "enterprise/index.html",
+          "bytes": 16406,
+          "sha256": "e2d6f58489a78eff1d73fc2ef97cefd472e9341ce8df92e7be660a372a3ca15c",
+          "blob": "e279a3ff5379dde2608138863ebe5ef5fb4b9487"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/ladder/index.html",
+          "bytes": 7739,
+          "sha256": "9c665510d4400600165e7e77834af11cb4dbe2b3478cf3b607f1fe5ef0be9a41",
+          "blob": "f4d3de8c853657339259e0edbbb321db94e11d45"
+        },
+        "after": {
+          "path": "enterprise/ladder/index.html",
+          "bytes": 7739,
+          "sha256": "738175dcb324edb0354897014babbe1ec0fccdec1b028e308d18d9e06fd3389f",
+          "blob": "1c6d17e210fc96e7203e5889b6a15ba4a6db0ae1"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/ladder/ladder.js",
+          "bytes": 148,
+          "sha256": "46187d8e2527d31081bfc24fb50c7a3a0b80d22f79c6882f36927305f5d6ead9",
+          "blob": "30f9355aff671608462df0abc247e16cd1684f16"
+        },
+        "after": {
+          "path": "enterprise/ladder/ladder.js",
+          "bytes": 148,
+          "sha256": "5e8d7fba19ee97aaacfa5d479ba069ed505302d9b3913b1ce4bf38822a17c901",
+          "blob": "5bc0244f712596a926325b4bd6e68abd13923c41"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/replenishment/index.html",
+          "bytes": 9766,
+          "sha256": "d844faae3e88bbe6dbcb85e5d5cf00bc5640a974d25cedbb1a28926c441a561e",
+          "blob": "dd8ab15fdca858dd872968a45e40e2bc2698106b"
+        },
+        "after": {
+          "path": "enterprise/replenishment/index.html",
+          "bytes": 9766,
+          "sha256": "76afd77fa9616182b34268d2c4051b4e5e38f4487ca25b53c59e8639e2624022",
+          "blob": "e5d0153192f6a95d5c6cf9bdb6f917fdcfee1e03"
+        }
+      },
+      {
+        "before": {
+          "path": "enterprise/replenishment/stock.js",
+          "bytes": 148,
+          "sha256": "46187d8e2527d31081bfc24fb50c7a3a0b80d22f79c6882f36927305f5d6ead9",
+          "blob": "30f9355aff671608462df0abc247e16cd1684f16"
+        },
+        "after": {
+          "path": "enterprise/replenishment/stock.js",
+          "bytes": 148,
+          "sha256": "5e8d7fba19ee97aaacfa5d479ba069ed505302d9b3913b1ce4bf38822a17c901",
+          "blob": "5bc0244f712596a926325b4bd6e68abd13923c41"
+        }
+      },
+      {
+        "before": {
+          "path": "scripts/factory-bootstrap.js",
+          "bytes": 17950,
+          "sha256": "be86bfd58869eacab17448939884fee1fbdb985284544ea8d12dcd001e5e66b7",
+          "blob": "b3c4003c746b5dd489f83c7ec20f162fb4cefa8f"
+        },
+        "after": {
+          "path": "scripts/factory-bootstrap.js",
+          "bytes": 17969,
+          "sha256": "3c14ea00b361821a805d9ed3b1d7640259d148d56d150f896977a5877f307799",
+          "blob": "a941ef390cec456e959a0d758044037572aa83c6"
+        }
+      },
+      {
+        "before": {
+          "path": "scripts/factory-views/overview.js",
+          "bytes": 13327,
+          "sha256": "a3b34320797f4ee8c419037a104def890b8cfceda44f603a4b6baf0448a56d94",
+          "blob": "2e42131c39875b6bb863e55a1de60fe572b6baaf"
+        },
+        "after": {
+          "path": "scripts/factory-views/overview.js",
+          "bytes": 13609,
+          "sha256": "589025bc4ef1895a18dec1d352dbc4f2ae1f53f303905c16cce120d5fae9d6dc",
+          "blob": "789c24ba71f52a81b682c2eefe66ae2a829eab1b"
+        }
+      }
+    ]
+  },
+  "cacheProof": {
+    "origin": "loopback only; not live Pages",
+    "engine": "158.0.8127.0",
+    "assumptions": "HTML no-store; both bootstrap and overview private max-age=600, full query in cache key",
+    "oldURLs": [
+      "/operations-automation-portfolio/scripts/factory-bootstrap.js?v=be86bfd58869eaca",
+      "/operations-automation-portfolio/scripts/factory-views/overview.js"
+    ],
+    "fixedURLs": [
+      "/operations-automation-portfolio/scripts/factory-bootstrap.js?v=3c14ea00b361821a",
+      "/operations-automation-portfolio/scripts/factory-views/overview.js?v=589025bc4ef1895a"
+    ],
+    "moduleRequests": [
+      {
+        "package": "successor",
+        "path": "/operations-automation-portfolio/scripts/factory-bootstrap.js?v=3c14ea00b361821a",
+        "status": 200
+      },
+      {
+        "package": "successor",
+        "path": "/operations-automation-portfolio/scripts/factory-views/overview.js?v=589025bc4ef1895a",
+        "status": 200
+      },
+      {
+        "package": "rollback",
+        "path": "/operations-automation-portfolio/scripts/factory-bootstrap.js?v=be86bfd58869eaca",
+        "status": 200
+      },
+      {
+        "package": "rollback",
+        "path": "/operations-automation-portfolio/scripts/factory-views/overview.js",
+        "status": 200
+      },
+      {
+        "package": "rollback",
+        "path": "/operations-automation-portfolio/scripts/factory-bootstrap.js?v=be86bfd58869eaca",
+        "status": 200
+      },
+      {
+        "package": "rollback",
+        "path": "/operations-automation-portfolio/scripts/factory-views/overview.js",
+        "status": 200
+      },
+      {
+        "package": "successor",
+        "path": "/operations-automation-portfolio/scripts/factory-bootstrap.js?v=3c14ea00b361821a",
+        "status": 200
+      },
+      {
+        "package": "successor",
+        "path": "/operations-automation-portfolio/scripts/factory-views/overview.js?v=589025bc4ef1895a",
+        "status": 200
+      }
+    ],
+    "freshMounted": "pass",
+    "warmSameRelease": "pass",
+    "originalStageFailureControl": "link absent after mounting with both old modules cached",
+    "warmPromotion": "pass; new URLs fetched, one functional entry",
+    "adjacentMountedEntry": "pass",
+    "warmRollback": "pass; old modules reused, entry absent and pilot 404",
+    "noScriptEntryAndReturn": "pass"
+  }
+}

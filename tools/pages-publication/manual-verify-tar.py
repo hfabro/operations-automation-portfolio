@@ -20,7 +20,11 @@ def verify(manifest_path, download_dir):
     entries = {entry["path"]: entry for entry in manifest["files"]}
     expected_dirs = {str(parent) for name in entries for parent in PurePosixPath(name).parents}
     hidden = {".nojekyll", ".well-known/security.txt"}
-    require(len(entries) == 367 and hidden <= entries.keys(), "Unexpected manifest inventory")
+    # The Node release gate validates the exact profile before invoking this verifier.
+    rows = manifest["files"]
+    require(manifest["version"] == 1 and len(rows) == len(entries) == manifest["fileCount"]
+            and sum(name.endswith(".html") for name in entries) == manifest["htmlPages"]
+            and hidden <= entries.keys(), "Unexpected manifest inventory")
     download = Path(download_dir)
     files = [p for p in download.rglob("*") if p.is_file()]
     require(len(files) == 1 and files[0].name == "artifact.tar" and not files[0].is_symlink(),
@@ -45,7 +49,9 @@ def verify(manifest_path, download_dir):
             seen.add(path)
     require(seen == entries.keys() and dirs == expected_dirs, "Archive inventory incomplete")
     excluded = set(manifest["omittedToolHtml"])
-    require(len(excluded) == 19 and not (seen & excluded), "Author/test exclusions not satisfied")
+    require(len(excluded) == len(manifest["omittedToolHtml"])
+            and all(path.startswith("tools/") and path.endswith(".html") for path in excluded)
+            and not (seen & excluded), "Author/test exclusions not satisfied")
     require(not any(p.startswith(("tools/", ".git/", ".github/")) or p == "manifest.json" for p in seen),
             "Non-visitor material in Pages payload")
     return {"result": "pass", "archiveTarSha256": sha(archive.read_bytes()),

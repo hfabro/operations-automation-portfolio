@@ -1,0 +1,25 @@
+// Package only a known release/rollback profile; no deploy or repository writes.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pilotProfile, select, verifyManifest } from './manual-gate.mjs';
+
+const [profile, source, payload, out, httpReceipt, ...extra] = process.argv.slice(2);
+assert.ok(out && !extra.length,
+  'usage: node tools/pages-publication/release-package.mjs PROFILE SOURCE SHA256 FRESH_OUTPUT_DIR [NEW_HTTP_RECEIPT]');
+select(profile, source, payload);
+const flags = profile === pilotProfile ? ['--pilot-staging'] : [];
+const here = fileURLToPath(new URL('.', import.meta.url));
+function run(script, args) {
+  const result = spawnSync(process.execPath, [join(here, script), ...args],
+    {encoding:'utf8', maxBuffer:8*1024*1024});
+  if (result.error) throw result.error;
+  assert.equal(result.status,0,result.stderr);
+  return result.stdout;
+}
+const build = run('build.mjs', [source, out, ...flags]);
+verifyManifest(profile, source, payload, JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8')));
+if (httpReceipt) writeFileSync(httpReceipt, run('verify.mjs', [out, ...flags]), {flag:'wx'});
+process.stdout.write(build);

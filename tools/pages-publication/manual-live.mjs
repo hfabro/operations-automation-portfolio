@@ -6,13 +6,24 @@ import { verifyManifest } from './manual-gate.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
+const pilotRoot='enterprise/production-pilot/';
+const pilotMime=new Set([pilotRoot+'model.mjs',pilotRoot+'pilot.mjs']);
+const pilotSupport=['scripts/factory-bootstrap.js','scripts/factory-views/overview.js'];
 
 export async function probe(base, manifest) {
   const files=manifest.files.map(e=>({path:e.path,status:200,expected:e.sha256}));
   const aliases=files.filter(f=>f.path==='index.html'||f.path.endsWith('/index.html'))
     .map(e=>({...e,path:e.path.replace(/index\.html$/,'')}));
   const exclusions=manifest.omittedToolHtml.map(path=>({path,status:404}));
-  const planned=[...files,...aliases,...exclusions];
+  const includesPilot=files.some(file=>file.path===pilotRoot+'index.html');
+  const retirement=includesPilot?[]:[{path:pilotRoot,status:404}];
+  const versioned=includesPilot?pilotSupport.map(path=>{
+    const file=files.find(row=>row.path===path);
+    assert.ok(file,'Pilot bootstrap dependency missing: '+path);
+    return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
+  }):[];
+  const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)})),
+    ...aliases,...exclusions,...retirement,...versioned];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);
   let i=0;
@@ -24,8 +35,10 @@ export async function probe(base, manifest) {
           headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
         const data=Buffer.from(await r.arrayBuffer());
         const actual=s.expected?hash(data):undefined;
+        const contentType=s.javascript?r.headers.get('content-type'):undefined;
         results[j]={path:s.path,status:r.status,expectedStatus:s.status,actualSha256:actual,
-          expectedSha256:s.expected,ok:r.status===s.status&&(!s.expected||actual===s.expected)};
+          expectedSha256:s.expected,contentType,ok:r.status===s.status&&(!s.expected||actual===s.expected)&&
+          (!s.javascript||/^(?:text|application)\/javascript(?:\s*;|$)/i.test(contentType??''))};
       }catch(e){
         results[j]={path:s.path,status:null,expectedStatus:s.status,ok:false,error:e.message};
       }
@@ -33,6 +46,7 @@ export async function probe(base, manifest) {
   }));
   return {revision:manifest.revision,payloadSha256:manifest.payloadSha256,base,
     files:files.length,aliases:aliases.length,exclusions:exclusions.length,
+    retiredRoutes:retirement.length,javascriptMimeChecks:planned.filter(row=>row.javascript).length,
     failures:results.filter(r=>!r.ok).length,results};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {

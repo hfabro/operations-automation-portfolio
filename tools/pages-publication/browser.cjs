@@ -5,8 +5,10 @@ const { once }=require('node:events');
 const { readFileSync }=require('node:fs');
 const { resolve,join }=require('node:path');
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const [out]=process.argv.slice(2);
-assert.ok(out,'usage: node tools/pages-publication/browser.cjs OUTPUT_DIR');
+const [out, mode, ...extra]=process.argv.slice(2);
+const pilotStaging = mode === '--pilot-staging';
+assert.ok(out && (mode === undefined || pilotStaging) && !extra.length,
+ 'usage: node tools/pages-publication/browser.cjs OUTPUT_DIR [--pilot-staging]');
 const manifest=JSON.parse(readFileSync(resolve(out,'manifest.json'),'utf8'));
 const hall='business-intelligence/aster-hall-service.html';
 
@@ -52,7 +54,32 @@ const hall='business-intelligence/aster-hall-service.html';
     });
    }
   }));
-  assert.equal(coverage.length,58);
+  assert.equal(coverage.length,pilotStaging ? 59 : 58);
+  if (pilotStaging) {
+   const pilotLink = 'Try production planning at Aster Works';
+   await scenario({viewport:{width:390,height:844}},async page=>{
+    await page.goto(base+'enterprise/');
+    await page.waitForFunction(()=>history.state?.factoryRoute==='overview');
+    const link=page.getByRole('link',{name:pilotLink,exact:true});
+    assert.equal(await link.count(),1);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(base+'enterprise/production-pilot/');
+    await page.locator('#pilot').waitFor();
+    assert.equal(await page.evaluate(()=>history.state?.factoryRoute),undefined);
+    await page.getByRole('link',{name:'Back to Aster Works',exact:true}).click();
+    await page.waitForURL(base+'enterprise/');
+   });
+   await scenario({javaScriptEnabled:false},async page=>{
+    await page.goto(base+'enterprise/');
+    await page.getByRole('link',{name:pilotLink,exact:true}).click();
+    await page.getByRole('heading',{name:'Can this order finish in one shift?',exact:true}).waitFor();
+    assert.match(await page.locator('noscript').innerText(),/minute 135.*minute 315/);
+    assert.equal(await page.locator('#pilot').isVisible(),false);
+    await page.getByRole('link',{name:'Back to Aster Works',exact:true}).click();
+    await page.waitForURL(base+'enterprise/');
+   });
+  }
   const decide=async(page,act)=>{
    await page.locator('[data-action="'+act+'"]').click();
    await page.getByRole('button',{name:'Confirm decision',exact:true}).click();
@@ -90,6 +117,6 @@ const hall='business-intelligence/aster-hall-service.html';
    assert.equal(await page.locator('[data-action]').count(),0);
   });
   console.log(JSON.stringify({revision:manifest.revision,payloadSha256:manifest.payloadSha256,engine:browser.version(),
-   directRoutes:coverage.sort(),mobileMonitorReload:'pass',mountedEndToEnd:'pass',resumeHomeHallNoScript:'pass',expectedNoScriptPreloads},null,2));
+   directRoutes:coverage.sort(),mobileMonitorReload:'pass',mountedEndToEnd:'pass',resumeHomeHallNoScript:'pass',...(pilotStaging ? {pilotEntry:'pass',pilotEntryNoScript:'pass'} : {}),expectedNoScriptPreloads},null,2));
  }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

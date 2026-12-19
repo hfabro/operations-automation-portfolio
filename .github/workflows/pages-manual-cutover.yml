@@ -7,7 +7,7 @@ on:
         description: Match the separately approved release or recovery tuple
         required: true
         type: choice
-        options: [strategy-clarity-release, visitor-copy-release, pr134-cutover, pr133-recovery]
+        options: [aster-production-pilot-release, strategy-clarity-release, visitor-copy-release, pr134-cutover, pr133-recovery]
       approved_source:
         description: Full source commit SHA explicitly authorized by the owner
         required: true
@@ -50,11 +50,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA"
           git merge-base --is-ancestor "$SOURCE_SHA" HEAD
-          node tools/pages-publication/build.mjs "$SOURCE_SHA" "$RUNNER_TEMP/cutover-pages"
-          node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$RUNNER_TEMP/cutover-pages/manifest.json"
           install -d -m 0755 "$RUNNER_TEMP/cutover-evidence"
+          node tools/pages-publication/release-package.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$RUNNER_TEMP/cutover-pages" "$RUNNER_TEMP/cutover-evidence/staged-http.json"
           cp "$RUNNER_TEMP/cutover-pages/manifest.json" "$RUNNER_TEMP/cutover-evidence/"
-          node tools/pages-publication/verify.mjs "$RUNNER_TEMP/cutover-pages" > "$RUNNER_TEMP/cutover-evidence/staged-http.json"
       - name: Upload only the verified Pages payload
         id: pages
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
@@ -147,7 +145,8 @@ jobs:
           set -euo pipefail
           root="$RUNNER_TEMP/live-pages-audit"
           node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA"
-          node tools/pages-publication/build.mjs "$SOURCE_SHA" "$root"
+          git merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          node tools/pages-publication/release-package.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$root"
           mkdir "$root/reports"
           for attempt in 1 2 3; do
             if node tools/pages-publication/manual-live.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$root/manifest.json" "$PAGE_URL" > "$root/reports/attempt-$attempt.json"; then

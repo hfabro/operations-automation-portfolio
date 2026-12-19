@@ -29,6 +29,20 @@ function issues({ routes, pages, entries }) {
   return messages;
 }
 
+test("the audited production pilot stays noindex and out of the sitemap", () => {
+  const input = fixture();
+  const url = "enterprise/production-pilot/";
+  const file = url + "index.html";
+  input.routes.push({ url });
+  input.pages.set(file, excluded);
+  assert.deepEqual(issues(input), []);
+  input.entries.push(entry(base + url));
+  assert.deepEqual(issues(input), [`sitemap.xml: unexpected sitemap URL (outside the admitted canonical catalog): ${base}${url}`]);
+  input.entries.pop();
+  input.pages.set(file, canonical(base + url));
+  assert.deepEqual(issues(input), [file + ": intentionally excluded catalog page must remain noindex"]);
+});
+
 test("catalog membership tracks new routes and resolves directory and file pages", () => {
   const input = fixture();
   assert.deepEqual(issues(input), []);

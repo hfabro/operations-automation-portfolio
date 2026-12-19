@@ -1,0 +1,15 @@
+{
+  "revision": "e0b24eb5ea7538263a11a30d35787b94c0b8d46c",
+  "tree": "2a3324607c9598bc78ff1d3e8b7994a3e194afd5",
+  "allowlistSha256": "6ab243d6cffb6a1d9666eb29f2b897e0711d13b25e0256d3e6e63669ff389b88",
+  "payloadSha256": "94d939346e97a1148779b5b794b3ff6f2dec167f2e0139b5adc175e5839f5e43",
+  "fileCount": 371,
+  "htmlPages": 59,
+  "addedPaths": [
+    "enterprise/production-pilot/index.html",
+    "enterprise/production-pilot/model.mjs",
+    "enterprise/production-pilot/pilot.css",
+    "enterprise/production-pilot/pilot.mjs"
+  ],
+  "addedExclusion": "tools/aster-enterprise/production-pilot/index.html"
+}

@@ -1090,6 +1090,10 @@
       "url": "enterprise/"
     },
     {
+      "family": "enterprise",
+      "url": "enterprise/production-pilot/"
+    },
+    {
       "family": "facility-model",
       "url": "work/industrial-facility/"
     },
