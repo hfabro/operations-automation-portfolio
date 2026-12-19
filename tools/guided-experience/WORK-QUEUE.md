@@ -128,6 +128,50 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 visitor staging READY
+
+Dot owns an isolated staging candidate on 2bc5d90, based on accepted main
+4b92550. Place one ordinary link on the current disruption exercise page:
+Compare options when delivery is at risk. It opens a fresh exercise at
+enterprise/production-pilot/delivery-risk/ and returns to the disruption
+exercise through an ordinary link. Explain that it starts a separate
+temporary exercise and carries no record from the prior session. Keep the
+existing overview, pilot entry, and Increment 4 runtime and controls intact.
+
+Generate the visitor HTML from the reviewed authoring template. Publish
+exactly three new files under the new route: index.html, model.mjs and
+view.mjs. Reuse the existing disruption stylesheet and baseline modules
+through relative references. Keep the reviewed new modules byte-identical
+where the relative layout permits. Update the authoritative route catalog
+and generated catalog. Keep the audited new page noindex and out of the
+sitemap, with focused checks. The two expected existing public file changes
+are the disruption entry HTML and catalog JSON. Expected inventory is
+378 files and 61 visitor pages, with the same 20 author/test HTML exclusions.
+
+Use a separate opt-in staging policy with LF checkout, no release eligibility
+and no changes to existing profiles. In the repository loopback browser
+server specifically admit only the two new module URLs with JavaScript
+MIME, and verify the bundled workflow entry from that server as well as
+the filtered staging server. This addresses the prior integration failure
+without broadly exposing tools. Test an unknown and an authoring module
+as 404. No authoring, receipt, test, or server source enters the packaging.
+
+Immediate rollback is the exact live aster-production-disruption-release,
+source ed74b4beaf72b98aaa88894f3804b5e0839d6e26, payload
+d76f86af918adf4bddb12260d5fc00d4295b115f752fcc55d1d74f28f163d01e,
+375 files and 60 pages. Verify both new URL forms return 404 on rollback,
+the Increment 4 exercise still works, and the other acceptance checks and
+existing profile identities carry forward. Test normal returning-browser
+navigation after the old disruption entry HTML expires in a same-origin
+promotion and rollback harness. Record simulated cache headers separately
+from production. Keep no-script explanation and return link, and test both
+paths through the packaged entry and deadline reconciliation at keyboard
+and narrow touch widths. Reuse prior exact-byte model evidence.
+
+Return exact commit, public manifest diff, loopback and browser receipts,
+and verified immediate rollback for Codex review. No PR, hosted run,
+production profile, Pages settings, deployment or outside testing.
+
 ## Production pilot · Increment 5 isolated delivery-risk prototype accepted
 
 Codex independently reviewed 2bc5d9045974768c3f0d2367e1062fa645d48b94,
