@@ -128,6 +128,25 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · cache correction independently accepted
+
+Codex rebuilt 6dbc1ca188ca6f7aeadf026631db7e330f7f496f (tree
+8f96c6deb623297c296241588ee59284e3e57555), 371 files and 59 pages, payload
+5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b.
+Verified exactly 30 single URL substitutions, 341 byte-identical files and
+identical exclusions compared with the prior stage. The overview and bootstrap
+versions match their content; Aster and BI generator checks passed.
+Independent Chromium 159 loopback reproduced the original failure control
+and passed same-context promotion without cache clearing, adjacent mounted
+entry, fresh and same-release warm entry, no-script, and warm rollback with
+pilot 404. Simulated both module caches at 600 seconds with HTML no-store.
+
+Next owner Codex: scope a separate release profile and final validation plan.
+Preserve exact candidate bytes and the existing filtered rollback. Hosted
+run 50445919147 applies to the prior stage only; reuse its unchanged evidence.
+Real Pages module MIME and CDN behavior remain open. No new workflow or
+production change, hosted run, PR, merge or deployment started here.
+
 ## Production pilot · cache-transition correction READY
 
 Dot owns one isolated successor of staged source
