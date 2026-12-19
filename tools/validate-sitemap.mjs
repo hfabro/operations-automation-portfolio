@@ -1,5 +1,6 @@
 const project = new URL("https://hfabro.github.io/operations-automation-portfolio/");
-const excluded = new Set(["resume/", "404.html", "leadership/"]);
+// The public pilot is discoverable through Aster Works, but the reviewed page stays noindex.
+const excluded = new Set(["resume/", "404.html", "leadership/", "enterprise/production-pilot/"]);
 
 function attributes(tag) {
   return Object.fromEntries(Array.from(
