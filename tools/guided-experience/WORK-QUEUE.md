@@ -128,6 +128,24 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 deployed and verified
+
+David approved the github-pages environment. Run 50515002924 deployed
+sealed artifact 17320826534 as deployment 8690689036 at main 4b92550.
+Live audit artifact 17320123693 verified payload d76f86af and reported
+zero failures on attempt two for all 375 files, 42 aliases, 20 exclusions
+and six JavaScript MIME probes. Attempt one had a 503 on
+scripts/environmental-controls.mjs; the same URL passed on retry.
+
+Fresh live Chromium completed the new exercise at minute 375 with 24
+accepted and returned to the baseline pilot. No-script entry and return
+passed. A live Chrome profile primed on the prior release at 17:06:24 UTC
+still saw the old entry at 17:10:39, within max-age=600. At 17:16:35,
+normal navigation in that profile fetched new HTML, displayed one link,
+opened the exercise and returned normally. No cache clearing or forced
+reload. The 371-file aster-production-pilot-release rollback remains
+available and was not dispatched. PR 127 remains frozen. Release closed.
+
 ## Production pilot · Increment 4 sealed · owner environment approval pending
 
 David approved the exact dispatch. Codex rechecked 12 passing main jobs
