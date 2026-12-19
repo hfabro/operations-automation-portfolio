@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light dark;
+  --ink: #152b42;
+  --muted: #486074;
+  --canvas: #f7fafc;
+  --surface: #e4eef5;
+  --rule: #a9b9c9;
+  --accent: #2256d8;
+  --action: #fff;
+  font: 100%/1.55 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #f7fafc; --muted: #c4d5e4; --canvas: #152b42; --surface: #243e59;
+    --rule: #a9b9c9; --accent: #b4c9ff; --action: #152b42; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+main { max-width: 54rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { border-block-start: .45rem solid var(--accent); padding-block: 1rem; }
+h1 { font-size: clamp(2rem, 7vw, 3.7rem); line-height: 1.05; max-width: 17ch; margin: .4rem 0 1rem; }
+h2 { margin-block: 0 .65rem; }
+p, ul { margin-block: .55rem; }
+.eyebrow { color: var(--accent); font-weight: 700; }
+.note, caption { color: var(--muted); }
+#pilot > section { border-block-start: 1px solid var(--rule); padding-block: 1.15rem; }
+label { display: block; font-weight: 700; }
+button, select { font: inherit; min-height: 44px; max-width: 100%; }
+select { padding-inline: .5rem; margin: .25rem .35rem .25rem 0; }
+button { border: 2px solid var(--accent); background: var(--accent); color: var(--action); border-radius: .3rem; padding: .35rem .7rem; cursor: pointer; }
+button.secondary { background: var(--canvas); color: var(--accent); }
+button[aria-disabled="true"] { background: var(--surface); border-color: var(--rule); color: var(--muted); cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: .7rem; }
+caption { text-align: start; font-weight: 650; }
+th, td { text-align: start; padding: .35rem clamp(.15rem, 1vw, .6rem); border-block-end: 1px solid var(--rule); }
+thead { background: var(--surface); overflow-wrap: anywhere; }
+.sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: 1rem; top: 1rem; z-index: 1; padding: .5rem .8rem; background: var(--canvas); color: var(--accent); }
+.skip-link:not(:focus) { clip-path: inset(50%); }
