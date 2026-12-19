@@ -1708,3 +1708,18 @@ Admission `778862bf57ffdf73bd47e52992af31fa5b75f6e9`. Isolated QA commit [`c47ab
 Prepared but did not push the correction: remove job-level runner context and compute the proof directory from `$RUNNER_TEMP` within the two shell steps. Keep a uniquely scoped QA branch, exact prototype parent, first-attempt guard, pinned upload/download actions and read-only permissions; validate same-run downloads before accepting either archive. No second run was triggered under the one-run approval. Main, control, prototype, live Pages, visitor files and settings unchanged. No PR or deployment; packaging evidence remains open.
 
 **Next step owner: Dot.** Run one corrected packaging-only attempt if explicitly authorized, then return the hosted archive results. Cutover and visitor-copy decisions remain separate.
+
+## Hosted Pages packaging proof · corrected attempt passed · no deployment
+
+Owner approved one corrected packaging-only attempt after the [first workflow was rejected before a runner](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417401568). Exact QA commit [`fbcad1c6143d4f63d8bc292f9c21ec2a04320de6`](https://github.com/hfabro/operations-automation-portfolio/commit/fbcad1c6143d4f63d8bc292f9c21ec2a04320de6) on `qa/pages-packaging-proof-r2` adds only the scoped workflow atop `965d66f9a0a9b1f4d8e526ffed05750d543cf30e`. [Run 50417662051](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417662051), [job 155559728924](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417662051/job/155559728924), completed successfully after both uploads, same-run downloads, verification, and separate evidence upload. No deployment job, no Pages or OIDC writes, and no deployment environment.
+
+I then downloaded both actual hosted ZIPs separately from the workflow and compared their contents to manifests rebuilt locally from the exact source SHAs. ZIP SHA-256 agreed with GitHub metadata, and inner tar SHA-256 agreed with the hosted verification step, for both. Exactly 367 regular files and 46 directories in each, including all 58 byte-matched visitor HTML pages. File/directory modes 0644/0755, no links, other special entries, extra manifests, or author/test paths. Both retained byte-matched `.well-known/security.txt` and `.nojekyll`. All 19 author/test paths were absent from both archives; the staged HTTP monitor in the hosted run also verified all 19 return 404. These are not live production 404s.
+
+| Proof | Exact source | GitHub artifact | Payload SHA-256 | Hosted tar SHA-256 |
+| --- | --- | --- | --- | --- |
+| PR134 current | `41d6456bdb909f46a2d78455bfaf19b8a31bd206` | [17278484851](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417662051/artifacts/17278484851) | `53756e5712ebbb97ceb3aafbb8acac64c84291b21e02b68ff0fa7a57578bd34e` | `11d03e3475322ea4db11d8501c0392da220d144b347cf887c09d5917f6f57389` |
+| PR133 recovery | `392c0e3f5f9d8c073294ccb495260339639db813` | [17278694429](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417662051/artifacts/17278694429) | `e61825ac8b0c2e4b4a3f3d5f4c2f81e1e205e72fe80f9ebfc9bf55bfbbab03e3` | `910f50f51d6966b026409a8b5c5a8cb8f21f451c4f040fefe8e6b757bcd00000` |
+
+[Separate manifests, staged HTTP results and archive evidence](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50417662051/artifacts/17280355677). Live Pages settings and production refs were not changed. No PR, public preview, deployment, or visitor copy edit. Copy/business-systems acceptance remains queued.
+
+**Next step owner: Codex.** Review the hosted evidence and filtered rollback plan. Any live cutover requires separate owner authorization and post-deploy verification.
