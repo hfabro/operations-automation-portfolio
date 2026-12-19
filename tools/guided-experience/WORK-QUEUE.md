@@ -128,6 +128,29 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 release profile accepted · hosted handoff READY
+
+Codex reviewed exact 49c7c9e755d54bbe8389c89dc795b1c9593e7fcd, sole
+parent ed74b4b. The only manual workflow change adds the profile choice.
+Both exact packages passed the strict wrapper and manifest delta in a
+fresh CRLF-configured checkout with LF policy files. Independent loopback
+live audit found zero failures: release 375 files, 42 aliases, 20
+exclusions and six MIME checks; rollback 371 files, 41 aliases, 20
+exclusions, four MIME checks and both disruption URL forms returning 404.
+Exact tuple and invalid manifest tests passed. GNU tar evidence is reused
+from Dot's local rehearsal pending Linux hosted validation.
+
+Clear one focused validation-only hosted job at the exact reviewed
+release-engineering revision. Dot prepares a non-triggering handoff,
+preserving all current controls. Pin both profile tuples, run the
+GNU tar rehearsal and full gate regression suite, and retain exact
+manifests, delta, archive and loopback audit receipts in an ordinary
+evidence artifact. Use contents read only, no persisted credentials,
+no Pages environment, Pages artifact or deployment permission.
+Reuse the accepted browser checks. Codex reviews the exact committed
+workflow expressions and trigger before starting one run. No tag,
+PR, workflow activation, production change or deployment here.
+
 ## Production pilot · Increment 4 staging accepted · profile proposal READY
 
 Codex reviewed exact ed74b4beaf72b98aaa88894f3804b5e0839d6e26, tree
