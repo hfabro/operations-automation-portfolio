@@ -1,0 +1,160 @@
+name: Portfolio first-visit release-profile validation
+run-name: First-visit package and Increment 6 rollback proof (no deployment)
+on:
+  push:
+    tags: [validate-portfolio-first-visit-release-b314f34-once]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-first-visit-release-b314f34-once
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: >-
+      github.repository_id == '1443678560' &&
+      github.actor == 'hfabro' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/tags/validate-portfolio-first-visit-release-b314f34-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      REVIEWED: b314f3494f92a7f518613557d4612d7c17395396
+      REVIEWED_TREE: 84b4fbf80e497923a67a0c1f8b4a1d92e3ddf2af
+    steps:
+      - name: Check out the tagged handoff without retaining credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify handoff ancestry and select the exact reviewed checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $REVIEWED"
+          diff -u <(printf '%s\n' \
+            .github/workflows/portfolio-first-visit-release-validation.yml \
+            tools/pages-publication/FIRST-VISIT-HOSTED-VALIDATION.md) \
+            <(git diff --name-only "$REVIEWED" HEAD)
+          git switch --detach "$REVIEWED"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$REVIEWED_TREE"
+          test -z "$(git status --porcelain)"
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Rehearse both exact packages and run all gate regressions
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/portfolio-first-visit-toolchain.txt"
+          { node --version; tar --version; python3 --version;
+            git check-attr eol -- tools/pages-publication/allowlist.json tools/pages-publication/production-pilot*-staging.json; } | tee "$report"
+          grep -q '^tar (GNU tar)' "$report"
+          out="$RUNNER_TEMP/portfolio-first-visit-proof"
+          bash tools/pages-publication/rehearse-first-visit-release.sh "$out"
+          node --test tools/pages-publication/manual-cutover.test.mjs | tee "$out/evidence/release-gates.txt"
+          cp "$report" "$out/evidence/toolchain.txt"
+          printf 'handoff revision: %s\nrun ID: %s\nrun attempt: %s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/evidence/handoff.txt"
+      - name: Verify evidence from both approved tuples
+        run: |
+          set -euo pipefail
+          node --input-type=module - "$RUNNER_TEMP/portfolio-first-visit-proof/evidence" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync,readdirSync} from 'node:fs';
+          import {join} from 'node:path';
+          const dir=process.argv[2], read=name=>readFileSync(join(dir,name),'utf8');
+          const json=name=>JSON.parse(read(name));
+          const sha=value=>createHash('sha256').update(value).digest('hex');
+          const route='enterprise/production-pilot/';
+          const policy='68921ab1a2c230605c35e6e95fcdae8b700e9f0904f92725aa1efb1745af2fa1';
+          const tuples=[
+            ['release','e18040b0e13cd9b3f5963d5a05b53e1f501bebf1','9c26d46f519f66020704509dff0de099fe423c23',
+              '40750e62ba314311675a7099131c08fef5e180518bb303f49bf5305985cc1d96',
+              'fcc186db02a9e30699a6327113643adcf023bb379fa1a4b301f303805b7ccbf3',12,450,'20261219.cta1'],
+            ['rollback','161e46a7c2e691ffc1db6d555b0dbce649345424','fdb678f12c80009b39541f6695bb31f92d97f796',
+              '1750513297d214808b2705e238e47cc7de6df449275148a02e3755c1c974d339',
+              'ce6dbd3a15cf73d2ee2d31e393ecc95b3e784ab63aa9791f3dbce06b0f989fd1',10,447,'20261217.d31'],
+          ];
+          assert.equal(read('runner.txt'),
+            'runner revision: '+process.env.REVIEWED+'\nrunner tree: '+process.env.REVIEWED_TREE+'\n');
+          assert.equal(read('handoff.txt'),'handoff revision: '+process.env.GITHUB_SHA+'\nrun ID: '+
+            process.env.GITHUB_RUN_ID+'\nrun attempt: 1\n');
+          const manifests=[];
+          for(const [kind,source,tree,payload,manifestHash,jsCount,auditCount,cssVersion] of tuples){
+            const raw=read(kind+'-manifest.json'), m=JSON.parse(raw), h=json(kind+'-http.json');
+            const a=json(kind+'-archive.json'), live=json(kind+'-live-audit-loopback.json');
+            manifests.push(m);
+            assert.equal(sha(raw),manifestHash);
+            assert.deepEqual([m.revision,m.tree,m.allowlistSha256,m.payloadSha256,m.fileCount,m.htmlPages,m.omittedToolHtml.length],
+              [source,tree,policy,payload,381,62,20]);
+            assert.deepEqual([h.revision,h.payloadSha256,h.files,h.visitorHtml,h.toolPages404,h.results.length],
+              [source,payload,381,62,20,497]);
+            assert.deepEqual([a.result,a.revision,a.payloadSha256,a.regularFiles,a.authorTestPagesExcluded],
+              ['pass',source,payload,381,20]);
+            assert.deepEqual(a.hiddenFilesVerified,['.nojekyll','.well-known/security.txt']);
+            assert.match(a.archiveTarSha256,/^[a-f0-9]{64}$/);
+            assert.equal(new URL(live.base).hostname,'127.0.0.1');
+            assert.deepEqual([live.revision,live.payloadSha256,live.files,live.aliases,live.exclusions,
+              live.javascriptMimeChecks,live.retiredRoutes,live.failures,live.results.length],
+              [source,payload,381,44,20,jsCount,0,0,auditCount]);
+            assert.ok(live.results.every(row=>row.ok));
+            for(const form of ['customer-delivery/','customer-delivery/index.html'])
+              assert.equal(live.results.find(row=>row.path===route+form).status,200);
+            const css=live.explicitVersionedHomeCss, cssPath='assets/bright-home.css';
+            assert.deepEqual([css.path,css.status,css.sha256],
+              [cssPath+'?v='+cssVersion,200,m.files.find(row=>row.path===cssPath).sha256]);
+            assert.match(css.contentType,/^text\/css(?:\s*;|$)/i);
+            if(kind==='release'){
+              assert.equal(live.cssMimeChecks,1);
+              const versionRow=live.results.find(row=>row.path===css.path);
+              assert.equal(versionRow.actualSha256,css.sha256);
+              assert.match(versionRow.contentType,/^text\/css(?:\s*;|$)/i);
+              for(const suffix of ['delivery-risk/view.mjs','customer-delivery/view.mjs']){
+                const file=m.files.find(row=>row.path===route+suffix);
+                const row=live.results.find(row=>row.path===file.path+'?v='+file.sha256.slice(0,16));
+                assert.deepEqual([row.status,row.actualSha256],[200,file.sha256]);
+                assert.match(row.contentType,/^(?:text|application)\/javascript(?:\s*;|$)/i);
+              }
+            }
+          }
+          const [release,rollback]=manifests;
+          const files=m=>m.files.map(row=>row.path);
+          assert.deepEqual(files(release),files(rollback));
+          assert.deepEqual(release.omittedToolHtml,rollback.omittedToolHtml);
+          const changed=release.files.flatMap((after,i)=>{
+            const before=rollback.files[i];
+            return after.sha256===before.sha256?[]:[{path:after.path,before:before.sha256,
+              after:after.sha256,bytesDelta:after.bytes-before.bytes}];
+          });
+          assert.equal(changed.length,40);
+          assert.equal(changed.reduce((n,row)=>n+row.bytesDelta,0),2000);
+          assert.deepEqual(json('delta.json'),{release:release.revision,rollback:rollback.revision,
+            changed,unchanged:341,added:0,removed:0,netBytes:2000});
+          assert.match(read('release-gates.txt'),/pass 3\b/);
+          assert.match(read('release-gates.txt'),/fail 0\b/);
+          const expected=['delta.json','handoff.txt','release-gates.txt','runner.txt','toolchain.txt',
+            ...['release','rollback'].flatMap(kind=>['manifest','archive','http','live-audit-loopback'].map(file=>kind+'-'+file+'.json'))];
+          const actual=readdirSync(dir,{withFileTypes:true});
+          assert.ok(actual.every(entry=>entry.isFile()));
+          assert.deepEqual(actual.map(entry=>entry.name).sort(),expected.sort());
+          console.log('Exact release, rollback, versioned resources, delta and evidence inventory confirmed.');
+          JS
+      - name: Retain ordinary validation evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: portfolio-first-visit-release-proof-${{ github.run_id }}
+          path: ${{ runner.temp }}/portfolio-first-visit-proof/evidence/
+          if-no-files-found: error
+          retention-days: 7
