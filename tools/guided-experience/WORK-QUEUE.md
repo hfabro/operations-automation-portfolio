@@ -114,6 +114,13 @@ Dispatched [manual run 50422058685](https://github.com/hfabro/operations-automat
 **Next step owner: Codex.** After David personally approves the waiting GitHub job, verify deployment, the live file and exclusion audit, and representative browser behavior before closing cutover.
 
 
+### Pages cutover complete · live exclusions verified
+
+David approved the waiting owner-only deployment in GitHub. [Manual run 50422058685](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50422058685) passed package, deploy and live verification. Workflow revision 3708ac8ac24bf1abb071ec22b4aa520e95c7bbc1 deployed the exact PR134 content source and payload 53756e5712ebbb97ceb3aafbb8acac64c84291b21e02b68ff0fa7a57578bd34e from artifact 17281353244. Hosted live checks passed 367 exact files, 40 directory aliases and 19 author/test HTTP 404s. Independent live HTTPS verification matched 367/367 files and 19/19 exclusions on retry. Retain first-probe workstation fetch failures, one initial work-library.js mismatch that matched on immediate retest, and a transient 503 on the first concurrent browser smoke. Root causes unconfirmed. Sequential live Windows Edge 159.0.4402.70 passed all 58 routes, CA-01 Monitor reload with no Web Storage state, mounted CA-01 through separate payment and work verification, and résumé to Home to CA-01 with JavaScript off. [Activation post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50422036992) passed 12/12. Recovery remains the approved filtered PR134 exact rebuild or PR133 previous-content fallback if authorized. Raw GitHub source remains public. No outside testing.
+
+**Next step owner: Dot.** The publishing boundary is closed. Prepare a bounded visitor copy and business-systems reconciliation proposal from the existing audit against the filtered production site, preserving the separate Strategy candidate, for Codex admission before source edits.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
