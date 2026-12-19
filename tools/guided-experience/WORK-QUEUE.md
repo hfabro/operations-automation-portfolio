@@ -128,6 +128,22 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 5 hosted validation accepted
+
+Codex verified exact handoff 6309870, created the unused validation tag once,
+and reviewed successful run 50521031693, attempt one. Downloaded artifact
+17322498365 identifies runner 19ea6da and tree 2e605532. Both manifest
+hashes match the independent builds. GNU tar verified the exact 378-file
+release and 375-file rollback, including hidden files. Gate regressions across
+all seven profiles passed. Loopback audits had zero failures, with eight
+release and six rollback JavaScript MIME checks and both new URLs 404 on
+rollback. No production deployment was involved.
+
+Next owner Codex: prepare draft integration from 19ea6da, excluding the
+hosted handoff commit, verify the exact preview tree and required checks.
+No PR, merge, active workflow change or production deployment in this
+validation. David retains exact merge and deployment approval.
+
 ## Production pilot · Increment 5 profile accepted · hosted handoff READY
 
 Codex reviewed 19ea6da4e012d9a4efbed0fd92a5a2acb1629785, sole parent
