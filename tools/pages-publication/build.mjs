@@ -11,10 +11,11 @@ const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
 const basePolicy = readFileSync(allowPath);
 const allow = JSON.parse(basePolicy);
 const [revision, target, mode, ...extra] = process.argv.slice(2);
-const pilotStaging = mode === '--pilot-staging';
+const disruptionStaging = mode === '--pilot-disruption-staging';
+const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
 assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
-  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging]');
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging]');
 const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
 assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
 assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
@@ -27,7 +28,17 @@ if (pilotStaging) {
   assert.deepEqual(overlay.files, ['index.html','model.mjs','pilot.css','pilot.mjs']
     .map(name => 'enterprise/production-pilot/' + name));
   inventory = [...allow.files, ...overlay.files].sort();
-  policyDigest = sha(Buffer.concat([basePolicy, overlayBytes]));
+  const policy = [basePolicy, overlayBytes];
+  if (disruptionStaging) {
+    const bytes = readFileSync(new URL('production-pilot-disruption-staging.json', import.meta.url));
+    const admitted = JSON.parse(bytes);
+    assert.equal(admitted.version, 1);
+    assert.deepEqual(admitted.files, ['index.html','model.mjs','preview.css','view.mjs']
+      .map(name => 'enterprise/production-pilot/disruption/' + name));
+    inventory = [...inventory, ...admitted.files].sort();
+    policy.push(bytes);
+  }
+  policyDigest = sha(Buffer.concat(policy));
 }
 const out = resolve(target);
 assert.ok(!existsSync(out), 'output directory must not exist');

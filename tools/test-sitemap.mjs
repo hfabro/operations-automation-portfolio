@@ -29,9 +29,8 @@ function issues({ routes, pages, entries }) {
   return messages;
 }
 
-test("the audited production pilot stays noindex and out of the sitemap", () => {
+for (const url of ["enterprise/production-pilot/", "enterprise/production-pilot/disruption/"]) test("the audited route stays noindex and out of the sitemap: " + url, () => {
   const input = fixture();
-  const url = "enterprise/production-pilot/";
   const file = url + "index.html";
   input.routes.push({ url });
   input.pages.set(file, excluded);

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "files": [
+    "enterprise/production-pilot/disruption/index.html",
+    "enterprise/production-pilot/disruption/model.mjs",
+    "enterprise/production-pilot/disruption/preview.css",
+    "enterprise/production-pilot/disruption/view.mjs"
+  ]
+}
