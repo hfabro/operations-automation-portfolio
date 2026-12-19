@@ -128,6 +128,35 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · staged package accepted · hosted validation READY
+
+Codex reviewed e3c3feead90960846f91510f415391242d85e748 (tree
+799b209ef51f85f309f388324d6928e31c1c1aff), directly based on current main
+9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04. Both projection checks passed.
+Independent staging and rollback builds matched the declared manifests and
+passed HTTP verification. Staging has 371 files and 59 pages, payload
+6110660af02c9b65f9d1dcaf7da2f7a8217af74e95fb2ca7d5b6d9525caaed15.
+Four visitor files added, two Aster Works entry files changed, 365 files
+identical, no removals. All 20 author/test HTML exclusions returned 404.
+The three runtime assets match reviewed Increment 3. Reuse Dot's local
+browser matrix. Rollback source 7056c01fb1036b9292b6124e77016e40ba4b3f17
+restores 367 files and 58 pages with payload
+e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6,
+including a 404 for the pilot. Rollback was rehearsed locally only.
+
+Admit one validation-only hosted pass. Dot owns preparing the reproducible
+hosted handoff. Codex owns verifying and initiating the exact hosted run.
+Use a read-only, non-deploying Actions job. Pin the exact staging and rollback
+sources, assert tree and manifest digests, verify archive members and HTTP
+exclusions, and retain the two manifest receipts. Exercise the pilot through
+the packaged entry with JavaScript MIME, fresh and cached mounted overview
+behavior, and a script-disabled entry and return. Record which observations
+are from the hosted test server. Real Pages MIME and CDN behavior remain for
+a separately authorized release. The stage flag is deliberately rejected
+by the default release path. Do not activate or alter the production
+deployment workflow, Pages settings, production profiles, or main.
+No outsider testing and no release or rollback dispatch.
+
 ## Production pilot · Increment 3 locally accepted · publication candidate READY
 
 Codex independently reviewed 9d36334d69d1c88be72f2f756aeb890321b3a1fa
