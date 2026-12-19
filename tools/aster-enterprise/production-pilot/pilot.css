@@ -38,3 +38,8 @@ thead { background: var(--surface); overflow-wrap: anywhere; }
 .sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link { position: absolute; left: 1rem; top: 1rem; z-index: 1; padding: .5rem .8rem; background: var(--canvas); color: var(--accent); }
 .skip-link:not(:focus) { clip-path: inset(50%); }
+#operator-recovery, #recovery-debrief { border-inline-start: .25rem solid var(--accent); margin-block: .8rem; padding: .6rem 1rem; }
+#operator-recovery h3, #recovery-debrief h3 { margin-block: 0 .5rem; }
+#recovery-forecasts dt { font-weight: 700; }
+#recovery-forecasts dd { margin: 0 0 .75rem; }
+#operator-recovery { flex: 0 0 100%; }

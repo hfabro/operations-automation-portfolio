@@ -148,6 +148,59 @@ test(engine + ': pilot interaction, keyboard, layout, isolation and no-script', 
       assert.equal(await widthFits(), true);
       await audit(page);
     }
+    for (const [choice, last, result, energy] of [
+      ['align', '375', /24 accepted, 0 held, 0 scrap/, /86.0 kWh.*3.58 kWh/],
+      ['spare', '330', /22 accepted, 1 held, 1 scrap/, /80.5 kWh.*3.66 kWh/],
+    ]) {
+      await page.locator('#scenario').selectOption('operator');
+      await page.getByRole('button', {name:'Start over with selected scenario'}).click();
+      assert.equal(await page.locator('#recovery-comparison').isVisible(), false);
+      assert.equal(await page.locator('#recovery-debrief').isVisible(), false);
+      await page.locator('#plan-button').focus();
+      await page.keyboard.press('Enter');
+      const original = await page.locator('#plan-rows').innerText();
+      assert.equal(await blocked('release-button'), 'true');
+      assert.equal(await blocked('approve-button'), 'true');
+      await page.keyboard.press('Tab');
+      assert.equal(await current(page), 'flag-button');
+      await page.keyboard.press('Enter');
+      assert.match(await text('operator-concern'), /Operator flagged.*drifting out of alignment/);
+      assert.equal(await blocked('release-button'), 'true');
+      assert.match(await text('energy-assumptions'), /Fictional estimates.*12 kW.*8 kW.*4 kW/);
+      assert.match(await text('recovery-forecasts'), /24 accepted.*minute 375.*86.0 kWh.*22 accepted.*minute 330.*80.5 kWh/s);
+      assert.match(await text('output-summary'), /Inspected: 0 units/);
+      await page.keyboard.press('Tab');
+      assert.equal(await current(page), 'align-button');
+      if (choice === 'spare') await page.keyboard.press('Tab');
+      assert.equal(await current(page), choice + '-button');
+      await page.keyboard.press('Enter');
+      assert.match(await text('planner-status'), /approval is still required/i);
+      assert.equal(await blocked('release-button'), 'true');
+      await page.locator('#release-button').dispatchEvent('click');
+      assert.match(await text('inventory'), /0 issued, 48 left/);
+      await page.locator('#original-record summary').click();
+      assert.equal(await page.locator('#original-rows').innerText(), original);
+      await page.locator('#approve-button').focus();
+      await page.keyboard.press('Enter');
+      assert.match(await text('planner-status'), /Planner approved this choice/);
+      await page.locator('#' + (choice === 'align' ? 'spare' : 'align') + '-button').dispatchEvent('click');
+      assert.match(await text('planner-status'), choice === 'align' ? /Realign/ : /spare/);
+      assert.match(await text('inventory'), /0 issued, 48 left/);
+      await page.keyboard.press('Tab');
+      assert.equal(await current(page), 'release-button');
+      await page.keyboard.press('Enter');
+      assert.match(await text('inventory'), /48 issued, 0 left/);
+      assert.equal(await page.locator('#recovery-debrief').isVisible(), false);
+      for (let step=0; step<4; step++) await click('advance-button');
+      assert.match(await text('debrief-actual'), result);
+      assert.match(await text('debrief-actual'), new RegExp('minute ' + last));
+      assert.match(await text('debrief-estimate'), energy);
+      assert.match(await text('debrief-estimate'), choice === 'align'
+        ? /unchosen plan forecast 22 accepted, 1 held, 1 scrap.*minute 330/
+        : /unchosen plan forecast 24 accepted, 0 held, 0 scrap.*minute 375/);
+      assert.equal(await widthFits(), true);
+      await audit(page);
+    }
     assert.deepEqual(await page.evaluate(() => window.pilotStorageCalls), []);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
     assert.deepEqual(await context.cookies(), []);
@@ -157,6 +210,8 @@ test(engine + ': pilot interaction, keyboard, layout, isolation and no-script', 
     assert.match(await text('open-summary'), /Open: 24 units/);
     assert.equal(await page.locator('#original-record').isVisible(), false);
     assert.equal(await page.locator('#work-record').isVisible(), false);
+    assert.equal(await page.locator('#operator-recovery').isVisible(), false);
+    assert.equal(await page.locator('#recovery-debrief').isVisible(), false);
     assert.equal(await page.locator('input[type=file], a[download]').count(), 0);
     assert.ok(requests.every(url => [base+'/', base+'/pilot.css', base+'/pilot.mjs', base+'/model.mjs'].includes(url)));
     assert.deepEqual(errors, []);

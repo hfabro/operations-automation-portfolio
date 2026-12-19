@@ -1,6 +1,6 @@
-# Aster Works production pilot · Increments 1 and 2
+# Aster Works production pilot · Increments 1–3
 
-**Increment 1 receipt:** [admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/7aa50db1542db407ae3e4a6ae3941dfb5e325fcb) · [ownership](https://github.com/hfabro/operations-automation-portfolio/commit/db6d5f3f1d97dc98637daa41be0dd7447a4580ff) · base `9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04`. This directory is the entire scope of both candidates. It is reviewable in Git, not a hosted preview or a Pages route.
+**Increment 1 receipt:** [admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/7aa50db1542db407ae3e4a6ae3941dfb5e325fcb) · [ownership](https://github.com/hfabro/operations-automation-portfolio/commit/db6d5f3f1d97dc98637daa41be0dd7447a4580ff) · base `9b8e7b1e3abef21b532a4dcfdb2e9b3ff5ab2d04`. This directory is the entire scope of all three candidates. It is reviewable in Git, not a hosted preview or a Pages route.
 
 From this directory run `node serve.cjs` and open http://127.0.0.1:4175/. The loopback preview serves only the four runtime files. Choose a preset, build the schedule, explicitly release the scheduled batches, and advance to inspections. Changing the preset does not alter the active session until you select **Start over with selected scenario**. Reload begins a fresh baseline.
 
@@ -51,4 +51,20 @@ This increment supports pre-release replanning only. Batch execution still recor
 
 The local filtered build remains identical to live PR #137: 367 files, 58 visitor pages, payload `e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6`. No pilot files entered the build. No new PR, hosted run, workflow change or deployment.
 
-**Next step owner: Codex.** Independently review the isolated candidate and evidence before admitting publication or Increment 3.
+## Increment 3 · Operator concern and recovery debrief
+
+**Worker receipt:** [admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/b6766fa0bcf6c113d0bfe382970d314e03df9e9a), based on [accepted Increment 2](https://github.com/hfabro/operations-automation-portfolio/commit/e71cbb4329941ef43f081b3a56e57e15950d0503). Select **Operator concern · fixture alignment**, build the original schedule, and record the predefined operator concern. Compare and choose a recovery, explicitly approve that choice as planner, then release. The operator entry is not approval, and approval does not issue materials. The selected plan cannot change after approval or release. The original schedule stays inspectable. Complete the inspections for the debrief, or explicitly restart to compare the other option.
+
+| Forecast under stated assumptions | Setup | Final inspection minutes | Accepted / held / scrap | Accepted units short of 24 | Total estimated kWh | Estimated kWh per accepted unit |
+|---|---|---|---|---:|---:|---:|
+| Original, reference only | None assumed | 135, 195, 255, 315 | 24 / 0 / 0 | 0 | 80 | 3.33 |
+| Realign and check primary fixture | 60 min at 6 kW | 195, 255, 315, 375 | 24 / 0 / 0 | 0 | 86 | 3.58 |
+| Fit qualified spare fixture | 15 min at 2 kW | 150, 210, 270, 330 | 22 / 1 / 1 | 2 | 80.5 | 3.66 |
+
+Independent calculation: per batch active energy = 12 kW × 1 h Fabrication + 8 kW × 0.75 h Assembly + 4 kW × 0.5 h Inspection = 20 kWh. Four batches = 80 kWh; realignment adds 6 kWh and the spare adds 0.5 kWh. These are fictional engineering estimates, not measurements. Count active equipment and fixture setup only, not idle, building loads or embodied energy. Energy intensity uses accepted units, with no value presented at zero. The primary fixture is not assumed ready after the concern. For the fictional spare, fixture qualification permits its use but the final batch's preset inspection classifies 4 accepted, 1 held and 1 scrap. This is a declared deterministic case, not measured reliability or a probability estimate.
+
+Both recoveries finish inspections before the 480-minute due time (105 minutes or 150 minutes remaining). Finishing inspection is not the same as filling the order. The spare is 45 minutes faster and uses 5.5 fewer estimated kWh in total, but its energy per forecast accepted unit is higher and only 22 units are available to ship. Held, scrap and accepted units remain distinct. The screen labels forecasts before release and presents recorded inspection outcomes separately in the final debrief; energy remains forecast even there. No actual shipment, authentication, free-form input, physical intervention or mid-run replanning is modeled.
+
+**Observed:** All 10 model tests passed on Node 24.24.0, including all seven original tests. Focused browser coverage passed in headless Chromium 158.0.8127.0, Firefox 153.0 and WebKit 26.5 at 320, 390 and 1440 px, including keyboard operator-to-planner handoff, explicit release, both decisions, original plan preservation, debrief, reload, no-script, no new storage or network requests outside the pilot assets, and automated axe screens. Chromium layouts were checked visually in mobile and desktop widths during development. No physical device, assistive technology or external tester was used. Site validation passed for 78 source HTML pages and 15 demo pages. The local filtered build remained identical to live PR #137, with 58 public pages, 367 files, and payload `e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6`. No PR, publication, workflow or allowlist change.
+
+**Next step owner: Codex.** Independently review the exact isolated candidate and decide whether to admit a separate publication package.

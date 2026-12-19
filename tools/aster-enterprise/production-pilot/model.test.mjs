@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { order, createPlan, startSession, transition, reconcile, nextExecution } from './model.mjs';
+import { order, createPlan, startSession, transition, reconcile, nextExecution, forecast, energyPerAccepted } from './model.mjs';
 
 const expectations = [
   // Independent oracle: inspection completions; scheduled units; accepted/held/scrap;
@@ -144,3 +144,66 @@ for (const [scenario, windows, inspections, [start, end]] of plannedMaintenance)
     assert.equal(startSession(scenario).work, null);
   });
 }
+
+const recoveryCases = [
+  ['align', [195,255,315,375], 24, 0, 0, 86, 105],
+  ['spare', [150,210,270,330], 22, 1, 1, 80.5, 150],
+];
+for (const [choice, minutes, accepted, held, scrap, kWh, slack] of recoveryCases) {
+  test('operator recovery: ' + choice, () => {
+    let state = startSession('operator');
+    assert.equal(transition(state, 'flag'), state);
+    assert.equal(transition(state, choice), state);
+    state = transition(state, 'plan');
+    const original = state.plan;
+    assert.equal(transition(state, 'approve'), state);
+    assert.equal(transition(state, 'release'), state, 'cannot ignore operator input');
+    assert.deepEqual(forecast(original), {
+      accepted: 24, held: 0, scrap: 0, finish: 315, slack: 165, short: 0,
+      kWh: 80, perAccepted: 80 / 24,
+    });
+    state = transition(state, 'flag');
+    assert.match(state.concern, /fixture.*alignment/i);
+    assert.equal(state.originalPlan, original);
+    assert.equal(transition(state, 'flag'), state);
+    assert.equal(transition(state, 'approve'), state, 'flag is not approval');
+    assert.equal(transition(state, 'release'), state);
+    state = transition(state, choice === 'align' ? 'spare' : 'align');
+    state = transition(state, choice);
+    assert.equal(state.originalPlan, original);
+    assert.equal(state.plan.revision, 2);
+    assert.equal(state.work, null, 'operator input is distinct from maintenance');
+    assert.equal(state.plan.batches[0].operations[0].start, choice === 'align' ? 60 : 15);
+    assert.deepEqual(state.plan.batches.map(({ end }) => end), minutes);
+    assert.deepEqual(forecast(state.plan), {
+      accepted, held, scrap, finish: minutes.at(-1), slack, short: 24 - accepted,
+      kWh, perAccepted: kWh / accepted,
+    });
+    assert.equal(reconcile(state).inspected, 0, 'forecast is not actual output');
+    assert.equal(reconcile(state).inventory.elements.issued, 0);
+    assert.equal(transition(state, 'release'), state);
+    state = transition(state, 'approve');
+    assert.equal(state.plannerApproved, choice);
+    assert.equal(transition(state, choice === 'align' ? 'spare' : 'align'), state);
+    assert.equal(reconcile(state).inventory.elements.issued, 0);
+    state = transition(state, 'release');
+    assert.equal(reconcile(state).inventory.elements.issued, 48);
+    assert.equal(transition(state, 'release'), state);
+    assert.equal(transition(state, 'revise'), state);
+    assert.equal(transition(state, 'flag'), state);
+    assert.equal(transition(state, 'approve'), state);
+    while (nextExecution(state)) state = transition(state, 'advance');
+    const actual = reconcile(state);
+    assert.deepEqual(state.results.map(row => row.minute), minutes);
+    assert.equal(actual.availableToShip, accepted);
+    assert.deepEqual([actual.accepted, actual.held, actual.scrap, actual.open], [accepted, held, scrap, 0]);
+    assert.equal(state.originalPlan, original);
+    assert.equal(startSession('operator').concern, null);
+  });
+}
+
+test('fictional energy intensity has no value for zero accepted output', () => {
+  assert.equal(energyPerAccepted(6, 0), null);
+  assert.throws(() => createPlan('operator', 1, 'unknown'), RangeError);
+  assert.throws(() => createPlan('baseline', 1, 'align'), RangeError);
+});

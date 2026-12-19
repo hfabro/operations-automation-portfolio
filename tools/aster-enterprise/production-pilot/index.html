@@ -38,6 +38,22 @@
         <p id="maintenance-input" hidden></p>
         <div class="actions">
           <button type="button" id="plan-button">Build schedule</button>
+          <section id="operator-recovery" aria-labelledby="operator-heading" hidden>
+            <h3 id="operator-heading">Operator input and planner decision</h3>
+            <p class="note">These are simulated roles, not sign-ins. The operator can flag a concern but cannot approve or release a plan.</p>
+            <button type="button" id="flag-button" aria-disabled="true">Flag fixture alignment concern</button>
+            <p id="operator-concern"></p>
+            <div id="recovery-comparison" hidden>
+              <h4>Compare the recovery forecasts</h4>
+              <p id="energy-assumptions" class="note"></p>
+              <dl id="recovery-forecasts"></dl>
+              <div class="actions">
+                <button type="button" id="align-button" aria-disabled="true">Choose primary fixture realignment</button>
+                <button type="button" id="spare-button" aria-disabled="true">Choose qualified spare fixture</button>
+              </div>
+            </div>
+            <p id="planner-status"></p>
+          </section>
           <button type="button" id="revise-button" aria-disabled="true" hidden>Revise around kit delay</button>
           <button type="button" id="approve-button" aria-disabled="true" hidden>Approve maintenance window</button>
           <button type="button" id="release-button" aria-disabled="true">Release scheduled batches</button>
@@ -80,6 +96,11 @@
             <tbody id="result-rows"></tbody>
           </table>
         </div>
+        <section id="recovery-debrief" aria-labelledby="debrief-heading" hidden>
+          <h3 id="debrief-heading">Recovery debrief</h3>
+          <p id="debrief-actual"></p>
+          <p id="debrief-estimate"></p>
+        </section>
       </section>
       <p id="status" role="status" class="sr-only"></p>
     </section>
