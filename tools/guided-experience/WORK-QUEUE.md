@@ -128,6 +128,28 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · release profile reviewed · validation handoff READY
+
+Codex accepted 06a0b47b59a752fd4afa4180750127c2d5915ee5, tree
+af451f7793d9286a3155b718f16130c20561c54c. Its only delta from 682b03e
+is the explicit LF checkout rule for the overlay. In a fresh CRLF-configured
+Windows checkout, both policies were LF and both exact profile packages
+passed the gate, with 450 pilot and 434 rollback HTTP probes. Policy and
+payload digests were unchanged. Reuse Dot's Linux GNU tar and Chromium
+rehearsal as supporting local evidence.
+
+Clear one validation-only hosted run. Dot prepares a non-triggering handoff
+pinning this exact release-engineering revision and both content sources.
+Use a single read-only Ubuntu job without Pages environment, Pages artifact
+or deploy permission. Run rehearse-aster-release.sh and retain manifests,
+HTTP and archive checks, gate regressions and the same-browser cache proof
+as an ordinary evidence artifact. Compare evidence against the pinned
+tuples. Codex independently reviews the trigger, starts it once and
+reviews the receipts. No tag or run from this handoff, no PR or merge,
+and no activation or dispatch of the production workflow. Live Pages
+MIME/cache and actual deployment artifact transport remain unverified.
+David retains approval of any exact production release.
+
 ## Production pilot · release profile correction required
 
 Codex reviewed 682b03ef2d0f7f04d4d804b186a89db605516b9d. The workflow diff
