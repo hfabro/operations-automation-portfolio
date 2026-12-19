@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { verifyManifest } from './manual-gate.mjs';
+import { firstVisitHomeCss, firstVisitProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -34,10 +34,21 @@ export async function probe(base, manifest) {
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
+  const firstVisit=manifest.revision===profiles[firstVisitProfile].revision;
+  const pinnedQuery=(path,kind,query)=>{
+    const file=files.find(row=>row.path===path);
+    assert.ok(file,'Versioned release resource missing: '+path);
+    return {...file,path:path+(query??'?v='+file.expected.slice(0,16)),[kind]:true};
+  };
+  const [homePath,homeVersion]=firstVisitHomeCss.split('?');
+  const newVersions=firstVisit?[
+    pinnedQuery(deliveryRoot+'view.mjs','javascript'),pinnedQuery(customerRoot+'view.mjs','javascript'),
+    pinnedQuery(homePath,'css','?'+homeVersion),
+  ]:[];
   const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
       || includesCustomer&&customerMime.has(file.path)})),
-    ...aliases,...exclusions,...retirement,...versioned];
+    ...aliases,...exclusions,...retirement,...versioned,...newVersions];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);
   let i=0;
@@ -49,10 +60,11 @@ export async function probe(base, manifest) {
           headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
         const data=Buffer.from(await r.arrayBuffer());
         const actual=s.expected?hash(data):undefined;
-        const contentType=s.javascript?r.headers.get('content-type'):undefined;
+        const contentType=s.javascript||s.css?r.headers.get('content-type'):undefined;
         results[j]={path:s.path,status:r.status,expectedStatus:s.status,actualSha256:actual,
           expectedSha256:s.expected,contentType,ok:r.status===s.status&&(!s.expected||actual===s.expected)&&
-          (!s.javascript||/^(?:text|application)\/javascript(?:\s*;|$)/i.test(contentType??''))};
+          (!s.javascript||/^(?:text|application)\/javascript(?:\s*;|$)/i.test(contentType??''))&&
+          (!s.css||/^text\/css(?:\s*;|$)/i.test(contentType??''))};
       }catch(e){
         results[j]={path:s.path,status:null,expectedStatus:s.status,ok:false,error:e.message};
       }
@@ -61,6 +73,7 @@ export async function probe(base, manifest) {
   return {revision:manifest.revision,payloadSha256:manifest.payloadSha256,base,
     files:files.length,aliases:aliases.length,exclusions:exclusions.length,
     retiredRoutes:retirement.length,javascriptMimeChecks:planned.filter(row=>row.javascript).length,
+    ...(firstVisit?{cssMimeChecks:planned.filter(row=>row.css).length}:{}),
     failures:results.filter(r=>!r.ok).length,results};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
