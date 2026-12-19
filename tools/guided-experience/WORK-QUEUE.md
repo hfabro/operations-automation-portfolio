@@ -128,6 +128,31 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 staging accepted · profile proposal READY
+
+Codex reviewed exact ed74b4beaf72b98aaa88894f3804b5e0839d6e26, tree
+79e46992b4a695d11b33a02a05bc0671eb136b6b. Rebuilt 375 files, 60 pages,
+20 author HTML exclusions and payload
+d76f86af918adf4bddb12260d5fc00d4295b115f752fcc55d1d74f28f163d01e.
+20 catalog/sitemap tests, projection, staged HTTP and exact delta passed.
+Four public assets added and only the pilot link and catalog changed
+among prior files. Independently replayed desktop keyboard, 320/390 touch,
+no-script, same-context promotion and rollback. Simulated entry HTML
+expiry was four seconds; actual Pages TTL was not tested. The same
+context saw correct links after normal navigation when HTML expired.
+
+Dot owns an isolated profile proposal on that exact stage. Pin its
+reviewed manifest and policy, preserve all existing profiles and
+verify both packaging and live-audit call paths. Immediate rollback
+remains aster-production-pilot-release, source e0b24eb, payload 94d93934,
+371 files, 59 pages, disruption route 404. Keep exact policy bytes LF.
+Cover GNU tar archive checks, crossed profile and stale digest rejection,
+and the new route and JavaScript MIME checks on deploy, with a disruption
+404 check for rollback. Include required integration checks and a
+targeted packaging validation plan that reuses browser evidence.
+Return exact source and local receipts for independent Codex review.
+No PR, hosted run, active workflow change, deployment or outside testing.
+
 ## Production pilot · Increment 4 visitor staging READY
 
 Dot owns an isolated staging candidate on reviewed prototype 7d798e1, whose
