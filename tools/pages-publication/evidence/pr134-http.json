@@ -1,0 +1,1741 @@
+{
+  "revision": "41d6456bdb909f46a2d78455bfaf19b8a31bd206",
+  "payloadSha256": "53756e5712ebbb97ceb3aafbb8acac64c84291b21e02b68ff0fa7a57578bd34e",
+  "files": 367,
+  "visitorHtml": 58,
+  "toolPages404": 19,
+  "results": [
+    {
+      "path": "/.nojekyll",
+      "status": 200
+    },
+    {
+      "path": "/.well-known/security.txt",
+      "status": 200
+    },
+    {
+      "path": "/404.html",
+      "status": 200
+    },
+    {
+      "path": "/SECURITY.md",
+      "status": 200
+    },
+    {
+      "path": "/about/index.html",
+      "status": 200
+    },
+    {
+      "path": "/approach/index.html",
+      "status": 200
+    },
+    {
+      "path": "/assets/annex-guide.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/annex-mission.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/bi-discovery.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/bright-home.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/canvas-sim.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/component-explorer.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/decision-cases.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/demo-guide.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/demo-polish.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/demo-series.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/demo-workspace.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/device-preview.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/device-shell.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/electrical-guide.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/favicon.svg",
+      "status": 200
+    },
+    {
+      "path": "/assets/fleet-guide.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/gallery.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/home.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/hubs.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/kanban-guide.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/kanban-mission.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/ladder-guide.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/ladder-mission.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/microsoft-surfaces.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/mission-outcome.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/og.png",
+      "status": 200
+    },
+    {
+      "path": "/assets/operations-systems.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/platform-fidelity.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/polish.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/resume-readonly.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/aster-hall-r2.jpg",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/aster-works.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-assembled.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-exploded.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-00.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-01.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-02.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-03.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-04.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-05.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-06.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-07.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/component-motion/motion-08.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/decision-directory.svg",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/electrical-assurance.svg",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/energy.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/facilities.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/industrial-gallery-alt.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/industrial-gallery.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/kanban-assurance.svg",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/kanban.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/ladder-assurance.svg",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/ladder.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/machine.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/maintenance.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/skid-studio.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/skid-vessel-perspective.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/showcase/telemetry.webp",
+      "status": 200
+    },
+    {
+      "path": "/assets/systems.css",
+      "status": 200
+    },
+    {
+      "path": "/assets/visitor-challenges.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-hall-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-hall-policy.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-hall-service.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-hall-service.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-hall-service.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-hall-workspace.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/aster-stock-policy.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/batch-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/batch-scenarios.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/bi-shell.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-report-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-report.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-report.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-report.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-time-data.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-time-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-trends-worker.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-trends.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-trends.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/business-trends.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/coding-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/connected-documents.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/connected-journey-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/connected-journey.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/connected-journey.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/connected-journey.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-and-methods-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-and-methods.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-and-methods.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-and-methods.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-attribution.txt",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-methods-export.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/data-methods-model.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/document-inbox-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/document-inbox.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/document-inbox.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/document-inbox.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/document-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/erp-controls.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/erp-controls.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/erp-controls.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/erp-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/evidence-review-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/evidence-review.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/finance-resolution-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/finance-resolution-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/finance-resolution.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/finance-resolution.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/finance-resolution.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/guided-entry.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/guided-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/historical-analysis.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/inbox-context.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/inbox-receipts.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/inbox-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/inbox-samples.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/index.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-batch-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-batch.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-batch.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-batch.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-intake.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-intake.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-intake.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-trail-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-trail.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/invoice-trail.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/journey-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/machine-intelligence-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/machine-intelligence.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/machine-intelligence.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/machine-intelligence.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/machine-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/machine-samples.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-model.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-overview-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-overview.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-overview.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-overview.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-scenarios.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-source-invoices-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/management-source-invoices.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/p2p-data.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/policy-review-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/policy-review.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/policy-review.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/policy-review.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/report-model.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/report-scenarios.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/showcase-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/showcase.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/showcase.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/simulation-examples.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/ubl-invoice-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/ubl-invoice-samples.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-context.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-execution-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-execution.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-execution.html",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-execution.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-samples.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/work-scenarios.js",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/workspace.css",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/workspace.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/building-operations/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/building-operations/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/building-operations/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/building-operations/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/building-operations/model.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/cmms-lifecycle/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/cmms-lifecycle/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/cmms-lifecycle/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/cmms-lifecycle/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/cmms-lifecycle/model.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/independent-fixture.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/model.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/connected-operations/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/connected-operations/demo-rules.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/connected-operations/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/connected-operations/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/connected-operations/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/digital-kanban/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/digital-kanban/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/digital-kanban/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/digital-kanban/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/ehs-control/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/electrical-analytics/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/facility-leaks/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/forklift-fleet/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/ladder-inspection/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/ladder-inspection/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/ladder-inspection/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/ladder-inspection/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/plant-operations-hub/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/service-intake/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/smart-factory-roadmap/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/smart-factory-roadmap/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/smart-factory-roadmap/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/smart-factory-roadmap/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/telemetry-explorer/demo-data.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/telemetry-explorer/demo.css",
+      "status": 200
+    },
+    {
+      "path": "/demos/telemetry-explorer/demo.js",
+      "status": 200
+    },
+    {
+      "path": "/demos/telemetry-explorer/index.html",
+      "status": 200
+    },
+    {
+      "path": "/demos/toolbox-talks/index.html",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/catalog-v1.json",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/enterprise.css",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/evidence.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/executive-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/executive.css",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/executive.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/index.html",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/planning.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/semantics.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/view.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/index.html",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/ladder/index.html",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/ladder/ladder-case.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/ladder/ladder-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/ladder/ladder.css",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/ladder/ladder.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/replenishment/index.html",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/replenishment/stock-case.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/replenishment/stock-controller.js",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/replenishment/stock.css",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/replenishment/stock.js",
+      "status": 200
+    },
+    {
+      "path": "/index.html",
+      "status": 200
+    },
+    {
+      "path": "/leadership/index.html",
+      "status": 200
+    },
+    {
+      "path": "/leadership/leadership.css",
+      "status": 200
+    },
+    {
+      "path": "/resume/index.html",
+      "status": 200
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200
+    },
+    {
+      "path": "/scripts/annex-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/annex-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/annex-mission.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/annex-workflows.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/app.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/canvas-sim.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/component-motion.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/demo-guide.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/demo-series.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/demo-workspace.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/device-preview.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/device-shell.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/electrical-assurance.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/electrical-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/electrical-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/environmental-controls.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/environmental-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/environmental-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-bootstrap.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-host.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-mounted-routes.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-routes.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-session.css",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-session.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/batch.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/executive.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/finance.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/hall.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/inbox.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/ladder.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/machine.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/management.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/methods.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/overview.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/purchasing.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/report.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/showcase.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/stock.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/factory-views/work.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/fleet-assurance.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/fleet-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/fleet-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/kanban-assurance.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/kanban-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/kanban-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/kanban-mission.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/ladder-assurance.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/ladder-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/ladder-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/ladder-mission.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/learning-assurance.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/learning-entry.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/learning-guide.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/machine-preview.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/mission-outcome.mjs",
+      "status": 200
+    },
+    {
+      "path": "/scripts/scoped-case-journal.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/showcase-gallery.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/site-config.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/spatial-default.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/theme.js",
+      "status": 200
+    },
+    {
+      "path": "/scripts/work-library.js",
+      "status": 200
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200
+    },
+    {
+      "path": "/smart-factory/evidence.css",
+      "status": 200
+    },
+    {
+      "path": "/smart-factory/evidence.js",
+      "status": 200
+    },
+    {
+      "path": "/smart-factory/index.html",
+      "status": 200
+    },
+    {
+      "path": "/styles.css",
+      "status": 200
+    },
+    {
+      "path": "/work/compliance-automation/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/digital-kanban/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/facilities-decision-support/decision-lab.js",
+      "status": 200
+    },
+    {
+      "path": "/work/facilities-decision-support/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/facilities-digital-operations/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/facility-utility-tracing/facility-model.js",
+      "status": 200
+    },
+    {
+      "path": "/work/facility-utility-tracing/facility.css",
+      "status": 200
+    },
+    {
+      "path": "/work/facility-utility-tracing/facility.js",
+      "status": 200
+    },
+    {
+      "path": "/work/facility-utility-tracing/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/facility-utility-tracing/utility-editorial.css",
+      "status": 200
+    },
+    {
+      "path": "/work/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/THREE-LICENSE.txt",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/evidence.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/model.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/plan.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/plant.css",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/plant.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/scene.bundle.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/services.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/allocation.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/capacity.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/constraints.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/economics.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/fixture.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/plan-source.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/studio.js",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/study.css",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/study.js",
+      "status": 200
+    },
+    {
+      "path": "/work/ladder-inspection/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/repair-or-replace/capital-editorial.css",
+      "status": 200
+    },
+    {
+      "path": "/work/repair-or-replace/capital-model.js",
+      "status": 200
+    },
+    {
+      "path": "/work/repair-or-replace/capital.js",
+      "status": 200
+    },
+    {
+      "path": "/work/repair-or-replace/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/telemetry-energy/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/toolbox-talks/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/THREE-LICENSE.txt",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/architecture-report.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/architecture-ui.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/capacity.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/editor.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/exchange.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/fixture.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/index.html",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/model.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/renovation-ui.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/renovation.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/scene.bundle.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/spatial.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/studio.css",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/studio.html",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/studio.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/topology.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/walkthrough-ui.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/walkthrough.js",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/wall-geometry.js",
+      "status": 200
+    },
+    {
+      "path": "/about/",
+      "status": 200
+    },
+    {
+      "path": "/approach/",
+      "status": 200
+    },
+    {
+      "path": "/business-intelligence/",
+      "status": 200
+    },
+    {
+      "path": "/demos/building-operations/",
+      "status": 200
+    },
+    {
+      "path": "/demos/cmms-lifecycle/",
+      "status": 200
+    },
+    {
+      "path": "/demos/compliance-workflow/",
+      "status": 200
+    },
+    {
+      "path": "/demos/connected-operations/",
+      "status": 200
+    },
+    {
+      "path": "/demos/digital-kanban/",
+      "status": 200
+    },
+    {
+      "path": "/demos/ehs-control/",
+      "status": 200
+    },
+    {
+      "path": "/demos/electrical-analytics/",
+      "status": 200
+    },
+    {
+      "path": "/demos/facility-leaks/",
+      "status": 200
+    },
+    {
+      "path": "/demos/forklift-fleet/",
+      "status": 200
+    },
+    {
+      "path": "/demos/",
+      "status": 200
+    },
+    {
+      "path": "/demos/ladder-inspection/",
+      "status": 200
+    },
+    {
+      "path": "/demos/plant-operations-hub/",
+      "status": 200
+    },
+    {
+      "path": "/demos/service-intake/",
+      "status": 200
+    },
+    {
+      "path": "/demos/smart-factory-roadmap/",
+      "status": 200
+    },
+    {
+      "path": "/demos/telemetry-explorer/",
+      "status": 200
+    },
+    {
+      "path": "/demos/toolbox-talks/",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/executive/",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/ladder/",
+      "status": 200
+    },
+    {
+      "path": "/enterprise/replenishment/",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/leadership/",
+      "status": 200
+    },
+    {
+      "path": "/resume/",
+      "status": 200
+    },
+    {
+      "path": "/smart-factory/",
+      "status": 200
+    },
+    {
+      "path": "/work/compliance-automation/",
+      "status": 200
+    },
+    {
+      "path": "/work/digital-kanban/",
+      "status": 200
+    },
+    {
+      "path": "/work/facilities-decision-support/",
+      "status": 200
+    },
+    {
+      "path": "/work/facilities-digital-operations/",
+      "status": 200
+    },
+    {
+      "path": "/work/facility-utility-tracing/",
+      "status": 200
+    },
+    {
+      "path": "/work/",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-facility/",
+      "status": 200
+    },
+    {
+      "path": "/work/industrial-planning/",
+      "status": 200
+    },
+    {
+      "path": "/work/ladder-inspection/",
+      "status": 200
+    },
+    {
+      "path": "/work/repair-or-replace/",
+      "status": 200
+    },
+    {
+      "path": "/work/telemetry-energy/",
+      "status": 200
+    },
+    {
+      "path": "/work/toolbox-talks/",
+      "status": 200
+    },
+    {
+      "path": "/work/workplace-planning/",
+      "status": 200
+    },
+    {
+      "path": "/tools/bi-prototype/preview/aster-hall-service.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/business-report.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/business-trends.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/connected-journey.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/data-and-methods.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/document-inbox.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/erp-controls.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/finance-resolution.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/guided-entry.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/index.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/invoice-batch.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/invoice-intake.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/machine-intelligence.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/management-overview.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/policy-review.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/showcase.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/work-execution.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/guided-experience/cf02-lifecycle-host.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/guided-experience/cf02-proof-host.html",
+      "status": 404
+    },
+    {
+      "path": "/tools/pages-publication/build.mjs",
+      "status": 404
+    },
+    {
+      "path": "/tools/bi-prototype/preview/aster-hall-workspace.js",
+      "status": 404
+    },
+    {
+      "path": "/.github/workflows/validate.yml",
+      "status": 404
+    },
+    {
+      "path": "/README.md",
+      "status": 404
+    },
+    {
+      "path": "/resume/david-h-fabro-resume.pdf",
+      "status": 404
+    },
+    {
+      "path": "/manifest.json",
+      "status": 404
+    },
+    {
+      "path": "/a-missing-page",
+      "status": 404
+    }
+  ]
+}

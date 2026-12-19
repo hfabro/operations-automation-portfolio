@@ -1,0 +1,168 @@
+# REVIEW COPY ONLY. Outside .github/workflows; has no active trigger.
+name: Portfolio Pages manual cutover or filtered recovery
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Match the separately approved release or recovery tuple
+        required: true
+        type: choice
+        options: [pr134-cutover, pr133-recovery]
+      approved_source:
+        description: Full source commit SHA explicitly authorized by the owner
+        required: true
+        type: string
+      approved_payload:
+        description: Full Pages payload SHA-256 explicitly authorized by the owner
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: portfolio-pages-production
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository_id == '1443678560' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    outputs:
+      profile: ${{ steps.seal.outputs.profile }}
+      source: ${{ steps.seal.outputs.source }}
+      payload: ${{ steps.seal.outputs.payload }}
+      artifact_name: ${{ steps.seal.outputs.artifact_name }}
+      artifact_id: ${{ steps.seal.outputs.artifact_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reject unapproved inputs, rebuild and verify
+        env:
+          PROFILE: ${{ inputs.profile }}
+          SOURCE_SHA: ${{ inputs.approved_source }}
+          PAYLOAD_SHA: ${{ inputs.approved_payload }}
+        run: |
+          set -euo pipefail
+          umask 022
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA"
+          git merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          node tools/pages-publication/build.mjs "$SOURCE_SHA" "$RUNNER_TEMP/cutover-pages"
+          node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$RUNNER_TEMP/cutover-pages/manifest.json"
+          install -d -m 0755 "$RUNNER_TEMP/cutover-evidence"
+          cp "$RUNNER_TEMP/cutover-pages/manifest.json" "$RUNNER_TEMP/cutover-evidence/"
+          node tools/pages-publication/verify.mjs "$RUNNER_TEMP/cutover-pages" > "$RUNNER_TEMP/cutover-evidence/staged-http.json"
+      - name: Upload only the verified Pages payload
+        id: pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          name: portfolio-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cutover-pages/site
+          include-hidden-files: true
+          retention-days: 14
+      - name: Download the same-run archive by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.pages.outputs.artifact_id }}
+          path: ${{ runner.temp }}/cutover-download
+          digest-mismatch: error
+      - name: Verify every archived entry before sealing the release
+        id: seal
+        env:
+          PROFILE: ${{ inputs.profile }}
+          SOURCE_SHA: ${{ inputs.approved_source }}
+          PAYLOAD_SHA: ${{ inputs.approved_payload }}
+          ARTIFACT_ID: ${{ steps.pages.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          manifest="$RUNNER_TEMP/cutover-evidence/manifest.json"
+          node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$manifest"
+          python3 tools/pages-publication/manual-verify-tar.py "$manifest" "$RUNNER_TEMP/cutover-download" > "$RUNNER_TEMP/cutover-evidence/archive-proof.json"
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          name="portfolio-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          {
+            printf 'profile=%s\nsource=%s\npayload=%s\nartifact_name=%s\nartifact_id=%s\n' "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$name" "$ARTIFACT_ID"
+          } >> "$GITHUB_OUTPUT"
+          {
+            printf '### Verified Pages candidate\n\nProfile: %s\n\nSource: %s\n\nPayload: %s\n\nArtifact: %s (ID %s)\n\n' "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$name" "$ARTIFACT_ID"
+            cat "$RUNNER_TEMP/cutover-evidence/archive-proof.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep verification evidence out of the site artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cutover-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cutover-evidence/
+          if-no-files-found: error
+          retention-days: 14
+  deploy:
+    needs: package
+    if: >-
+      success() &&
+      github.repository_id == '1443678560' && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      needs.package.outputs.profile == inputs.profile &&
+      needs.package.outputs.source == inputs.approved_source &&
+      needs.package.outputs.payload == inputs.approved_payload &&
+      needs.package.outputs.artifact_id != '' &&
+      needs.package.outputs.artifact_name == format('portfolio-pages-{0}-{1}', github.run_id, github.run_attempt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    outputs:
+      page_url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish only the verified, uniquely named artifact of this run
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.package.outputs.artifact_name }}
+  verify_live:
+    needs: [package, deploy]
+    if: success() && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check live files, directory URLs and every exclusion
+        env:
+          PROFILE: ${{ needs.package.outputs.profile }}
+          SOURCE_SHA: ${{ needs.package.outputs.source }}
+          PAYLOAD_SHA: ${{ needs.package.outputs.payload }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/live-pages-audit"
+          node tools/pages-publication/manual-gate.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA"
+          node tools/pages-publication/build.mjs "$SOURCE_SHA" "$root"
+          mkdir "$root/reports"
+          for attempt in 1 2 3; do
+            if node tools/pages-publication/manual-live.mjs "$PROFILE" "$SOURCE_SHA" "$PAYLOAD_SHA" "$root/manifest.json" "$PAGE_URL" > "$root/reports/attempt-$attempt.json"; then
+              echo "Live bytes and exclusions passed on probe $attempt." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 20; fi
+          done
+          echo 'Live verification failed; do not close cutover. Follow the filtered recovery runbook.' >&2
+          exit 1
+      - name: Retain live probe evidence even if a URL failed
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: live-pages-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/live-pages-audit/reports/
+          if-no-files-found: error
+          retention-days: 14
