@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="In a fictional Aster Works exercise, compare waiting for a fabrication center with moving an unstarted batch to protect a delivery deadline.">
   <title>Protect the delivery deadline | Aster Works prototype</title>
   <link rel="stylesheet" href="./preview.css">
   <script type="module" src="./delivery-risk/view.mjs"></script>
