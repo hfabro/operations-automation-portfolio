@@ -128,6 +128,19 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 main checks passed · dispatch approval pending
+
+Run 50510324601 passed 12 of 12 jobs at exact main revision
+4b92550d945e88654cef3e39872173f8eb5ce38c, tree 4b7fccbf.
+The merged wrapper rebuilt the exact 375-file manifest, byte-identical
+to hosted validation. Request David approval for manual Pages dispatch
+from that main revision with aster-production-disruption-release, source
+ed74b4beaf72b98aaa88894f3804b5e0839d6e26, payload
+d76f86af918adf4bddb12260d5fc00d4295b115f752fcc55d1d74f28f163d01e.
+Immediate rollback is the current 371-file aster-production-pilot-release
+from e0b24eb, payload 94d93934. No dispatch yet; environment approval
+remains with David after artifact verification.
+
 ## Production pilot · Increment 4 merged with owner approval
 
 Codex rechecked all 12 PR validations and exact authorized head, then
