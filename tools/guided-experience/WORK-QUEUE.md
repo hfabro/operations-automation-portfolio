@@ -128,6 +128,27 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit UX review · regression compatibility correction READY
+
+Codex reviewed 21aaf14e65be90bb7143258bffe75dafdfa408bc, tree a72f893.
+Independently rebuilt candidate 7c66fbd79ab5932482ff8d337e7f2938b8724b59170bf3271a29103c7a8354aa
+and live rollback 17505132. Confirmed 381 public files, 39 modified, 342
+unchanged, identical paths and exclusions. Chromium replay passed direct
+entries, both deadline and shipment paths, 320/390 touch, no-script and
+loopback retained cache transition.
+
+Hold integration: tools/positioning/verify.cjs still requests the exact
+old Explore the factory link at mobile widths. Both the responsive and
+compatibility workflows run it. The bright-home browser checker has the
+same stale selector. Dot owns a test-and-evidence-only successor. Update
+current-surface selectors to the reviewed 3D label while keeping the
+destinations and visibility assertions strict. Inspect the generic package
+browser checker for the stale production-entry label; preserve historical
+fixtures that deliberately exercise the old text. Run the applicable
+placement/browser checks and return exact evidence. Include the requested
+private cold walkthrough task script separately from automated receipts.
+Confirm the reviewed public manifest is unchanged. No PR or deployment.
+
 ## Portfolio · first-visit navigation pass READY
 
 Codex reviewed all 62 live pages at 390 and 1440 CSS px. All loaded without
