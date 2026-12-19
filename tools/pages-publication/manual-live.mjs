@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { verifyManifest } from './manual-gate.mjs';
+
+export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
+const hash=data=>createHash('sha256').update(data).digest('hex');
+
+export async function probe(base, manifest) {
+  const files=manifest.files.map(e=>({path:e.path,status:200,expected:e.sha256}));
+  const aliases=files.filter(f=>f.path==='index.html'||f.path.endsWith('/index.html'))
+    .map(e=>({...e,path:e.path.replace(/index\.html$/,'')}));
+  const exclusions=manifest.omittedToolHtml.map(path=>({path,status:404}));
+  const planned=[...files,...aliases,...exclusions];
+  const results=new Array(planned.length);
+  const deadline=AbortSignal.timeout(90000);
+  let i=0;
+  await Promise.all(Array.from({length:8},async()=>{
+    while(i<planned.length){
+      const j=i++, s=planned[j], url=new URL(s.path,base);
+      try{
+        const r=await fetch(url,{redirect:'manual',signal:AbortSignal.any([deadline,AbortSignal.timeout(8000)]),
+          headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
+        const data=Buffer.from(await r.arrayBuffer());
+        const actual=s.expected?hash(data):undefined;
+        results[j]={path:s.path,status:r.status,expectedStatus:s.status,actualSha256:actual,
+          expectedSha256:s.expected,ok:r.status===s.status&&(!s.expected||actual===s.expected)};
+      }catch(e){
+        results[j]={path:s.path,status:null,expectedStatus:s.status,ok:false,error:e.message};
+      }
+    }
+  }));
+  return {revision:manifest.revision,payloadSha256:manifest.payloadSha256,base,
+    files:files.length,aliases:aliases.length,exclusions:exclusions.length,
+    failures:results.filter(r=>!r.ok).length,results};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
+  assert.equal(extra.length,0,'Unexpected arguments');
+  assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
+  const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
+  const result=await probe(liveBase,manifest);
+  console.log(JSON.stringify(result,null,2));
+  process.exitCode=result.failures?1:0;
+}
