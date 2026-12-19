@@ -128,6 +128,23 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · main validation passed · owner Pages approval pending
+
+Post-merge run 50500235779 passed all 12 jobs for exact workflow revision
+29fd705bcced94e1a4bb1a32e8c4e56fe2159cba, reviewed tree
+dc89e78dd995c4b25050b67969e6596024ca8e08. The merged wrapper rebuilt the
+same 371-file package. The GitHub Pages environment allows only main
+and requires hfabro approval. No dispatch yet.
+
+Owner approval requested for .github/workflows/pages-manual-cutover.yml
+at that main revision with profile aster-production-pilot-release,
+approved_source e0b24eb5ea7538263a11a30d35787b94c0b8d46c, and
+approved_payload 94d939346e97a1148779b5b794b3ff6f2dec167f2e0139b5adc175e5839f5e43.
+Codex verifies main and capacity immediately before dispatch. Require the
+same-run sealed artifact and owner environment review, then verify the
+live byte audit, MIME, 20 exclusions and browser entry. Preserve filtered
+strategy-clarity-release rollback and seek separate authorization if needed.
+
 ## Production pilot · owner-approved merge verified · main checks running
 
 David approved PR 138 if Git validations passed. Codex rechecked all 12
