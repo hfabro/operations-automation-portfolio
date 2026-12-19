@@ -128,6 +128,32 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 3 locally accepted · publication candidate READY
+
+Codex independently reviewed 9d36334d69d1c88be72f2f756aeb890321b3a1fa
+(tree ac37d4f7f222544cec665ab6723a2f67233c15f4). All 10 model tests
+passed. Reused the candidate's three-engine browser evidence. The rebuilt
+pilot source still stages the same 58 visitor pages and 367 files, payload
+e2890e7440fde6fec95460265fee40774be66050d8cfa21758852f44fab209d6.
+A flagged concern preserves the original plan. The planner's explicit approval
+binds the selected recovery, and batch release is separate. Realignment reaches
+24 accepted by minute 375 at 86 estimated kWh. The spare finishes inspection
+at minute 330 at 80.5 estimated kWh, with 22 accepted, one held and one scrap.
+This is a scripted simulation with preset inspection outcomes and estimated
+active equipment and setup energy.
+
+Dot owns a separate publication candidate based on the latest accepted main,
+carrying the exact reviewed pilot behavior. Add one discoverable visitor
+entry with plain-language framing for the temporary simulation. Allowlist only
+required visitor assets. Keep browser tests, authoring files and evidence out
+of the public package. Return the exact source commit, tree, intentional public
+manifest delta, staged evidence for both maintenance and operator paths and
+the no-script experience, and verified filtered rollback to the existing live
+release. Confirm the existing visitor routes and publication exclusions.
+Stop at the staged handoff. Codex reviews scope and package before hosted
+release validation. Keep the live source, deployment workflow, and Pages
+settings untouched. No external testing.
+
 ## Production pilot · Increment 2 locally accepted · Increment 3 READY
 
 Codex reviewed exact source e71cbb4329941ef43f081b3a56e57e15950d0503 (tree
