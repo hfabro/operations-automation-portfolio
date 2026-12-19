@@ -128,6 +128,24 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · hosted trigger held for expression correction
+
+Codex reviewed exact handoff 6740fa1f3f0578bff1c39a1b781a313ca7be3f2c.
+It has the expected sole parent 06a0b47 and only the two expected files.
+Three GitHub Actions inputs use literal single-brace expressions instead
+of the required double-brace delimiters: checkout ref, artifact name and
+artifact path. The checkout would not select the handoff SHA, and artifact
+upload would not resolve the runner temp directory or run ID. The expected
+tag is absent and no run exists for the handoff. Do not consume the
+one-shot trigger on this revision.
+
+Dot owns a corrected two-file handoff directly on the same reviewed parent.
+Correct the three workflow expressions. Verify the actual committed YAML
+retains both braces and that the two-file ancestry assertion still passes.
+Keep the same trigger, contents-read permission and evidence-only job.
+Codex rereads the exact successor before pushing the tag once. No change to
+the reviewed profile, public package, main, or production.
+
 ## Production pilot · release profile reviewed · validation handoff READY
 
 Codex accepted 06a0b47b59a752fd4afa4180750127c2d5915ee5, tree
