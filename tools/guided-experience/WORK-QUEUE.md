@@ -58,6 +58,15 @@ Approve preparing a review-only manually dispatched deploy workflow and runbook.
 **Next step owner: Dot.** Return the proposed manual workflow and runbook for Codex review. No deploy or configuration change.
 
 
+### Manual Pages cutover · activation hold
+
+Reviewed inactive c0a5d0e7f765d493e20625d8e4c7efbf4b03482b and [handoff](https://github.com/hfabro/operations-automation-portfolio/commit/38bfbd4cfc8af22e1d7f653b896583667736804c). Same-run package sealing, exact source/payload guards and filtered recovery are sound in design. Live Pages still uses legacy main /. Independently checked github-pages environment: it has only a branch-policy protection rule, with main and gh-pages allowed. No required reviewer is configured. Naming the environment would therefore not enforce the approval step the runbook requires. Before cutover, confirm plan support and an eligible independent reviewer, then obtain explicit authorization to configure and verify main-only, required review, disabled self-approval and no bypass.
+
+Independent Windows tests rejected the wrong tuple and false manifest. The full test first stopped because the allowlist was checked out with CRLF and the sealed manifest expects LF. Normalizing just that isolated file reached the next blocker: Windows built-in tar lacks GNU --hard-dereference. Preserve the exact digest and use an explicit LF checkout rule for the allowlist and a documented supported GNU tar test environment. Recheck the production-equivalent test before activation. No product, workflow, settings or live deployment changes.
+
+**Next step owner: Dot.** Make the allowlist checkout deterministic and document/retest the supported archive test environment. Report the eligible environment-reviewer requirement to Codex without changing settings or activating the workflow.
+
+
 ### Portfolio-wide business-systems acceptance
 
 Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evidence. Before closing copy cleanup, reconcile every page in the released visitor inventory against that audit. For each systems claim or workflow, record its owning function, real or fictional source, simulated capability, and handoff or scope boundary. Cover ERP/P2P, production execution/MES, maintenance/CMMS, materials planning, PLM, warehouse, quality, controls and cross-system analytics where they appear. Classify independent examples separately and mark functions with no portfolio implementation as out of scope. Use ISA-95 as a functional reference, not as a certification requirement.
