@@ -128,6 +128,25 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 integration blocked on CI server module routing
+
+PR 139 exact preview tree failed Responsive behavior and accessibility
+in run 50507959532, job 155845638659. The browser traversed the new
+disruption page, but the repository test server on 4174 returned 404
+for enterprise/production-pilot/disruption/view.mjs. tools/serve.mjs
+explicitly serves only pilot.mjs and model.mjs under the parent pilot
+path. The package rehearsal used the separate filtered server and passed.
+
+Dot owns a focused successor of 49c7c9e. Extend the repository test
+server's narrow JavaScript MIME rule to the two exact disruption modules
+view.mjs and model.mjs. Preserve the authoring boundary and leave the
+filtered Pages policy and runtime files unchanged. Prove both module
+responses have JavaScript MIME and the disruption exercise initializes
+through tools/serve.mjs. Rerun the failing browser command locally if
+available and rebuild both exact release manifests to show no drift.
+Return the exact successor for Codex review before updating PR 139.
+Do not rerun the unchanged failing tree, merge, or deploy.
+
 ## Production pilot · Increment 4 draft integration PR 139
 
 Draft PR 139 pins head 49c7c9e755d54bbe8389c89dc795b1c9593e7fcd
