@@ -128,6 +128,29 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit UX correction accepted · release profile proposal READY
+
+Codex reviewed e18040b0e13cd9b3f5963d5a05b53e1f501bebf1, tree
+9c26d46f519f66020704509dff0de099fe423c23. Independently rebuilt 381 files,
+62 pages, payload 40750e62ba314311675a7099131c08fef5e180518bb303f49bf5305985cc1d96.
+Only index.html and assets/bright-home.css differ from the prior reviewed
+candidate. Chrome 159 full Home checker passed all 12 cases with axe;
+full positioning passed five widths, two fresh-context repeats and the
+no-script Back and exact destination sequence. Reviewed the test's normal
+wheel/pointer and hit-target safeguards. Reuse Dot's cache and contrast
+matrix details. No independent cross-engine or cold visitor pass claimed.
+
+Dot owns isolated packaging-only successor pinning the exact accepted
+candidate. Keep live Increment 6 source 161e46a, payload 17505132, as
+the immediate rollback. Both use the existing customer-delivery inventory
+and policy. Do not modify current profile pins. Plan exact archive and
+HTTP validation, including MIME and bytes for versioned exercise module
+URLs and the versioned Home CSS, and strict crossed-tuple rejection.
+Reuse accepted browser evidence and include full exact-tree CI in the
+integration plan. Preserve owner and same-run artifact controls.
+Return exact proposal and evidence for Codex before any PR or hosted run.
+No deployment, settings change or outside testing.
+
 ## Portfolio · first-visit contrast correction and Back diagnostic READY
 
 Selector successor 5820a4c retains the reviewed 381 public files. Keep
