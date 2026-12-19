@@ -1,0 +1,130 @@
+name: Aster disruption release-profile validation
+run-name: Increment 4 package and rollback proof (no deployment)
+on:
+  push:
+    tags: [validate-aster-disruption-release-49c7c9e-once]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aster-disruption-release-49c7c9e-once
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: >-
+      github.repository_id == '1443678560' &&
+      github.actor == 'hfabro' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/tags/validate-aster-disruption-release-49c7c9e-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      REVIEWED: 49c7c9e755d54bbe8389c89dc795b1c9593e7fcd
+      REVIEWED_TREE: cda841e77116fe51306e5ff67e2f55090e70586e
+    steps:
+      - name: Check out the tagged handoff without retaining credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify handoff ancestry and select the exact reviewed checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $REVIEWED"
+          diff -u <(printf '%s\n' \
+            .github/workflows/aster-disruption-release-validation.yml \
+            tools/pages-publication/ASTER-DISRUPTION-HOSTED-VALIDATION.md) \
+            <(git diff --name-only "$REVIEWED" HEAD)
+          git switch --detach "$REVIEWED"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$REVIEWED_TREE"
+          test -z "$(git status --porcelain)"
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Rehearse both exact packages and run all gate regressions
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/aster-disruption-toolchain.txt"
+          { node --version; tar --version; python3 --version; } | tee "$report"
+          grep -q '^tar (GNU tar)' "$report"
+          out="$RUNNER_TEMP/aster-disruption-proof"
+          bash tools/pages-publication/rehearse-disruption-release.sh "$out"
+          node --test tools/pages-publication/manual-cutover.test.mjs | tee "$out/evidence/release-gates.txt"
+          cp "$report" "$out/evidence/toolchain.txt"
+          printf 'handoff revision: %s\nrun ID: %s\nrun attempt: %s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/evidence/handoff.txt"
+      - name: Verify evidence from both approved tuples
+        run: |
+          set -euo pipefail
+          node --input-type=module - "$RUNNER_TEMP/aster-disruption-proof/evidence" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const dir=process.argv[2], read=name=>readFileSync(join(dir,name),'utf8');
+          const json=name=>JSON.parse(read(name));
+          const route='enterprise/production-pilot/disruption/';
+          const tuples=[
+            ['release','ed74b4beaf72b98aaa88894f3804b5e0839d6e26','79e46992b4a695d11b33a02a05bc0671eb136b6b',
+              '2bd013ecadddc9113634743741e9c5197e23e3ad86271ab4677345e209bb491e',
+              'd76f86af918adf4bddb12260d5fc00d4295b115f752fcc55d1d74f28f163d01e',
+              'a1a8ba6bbeb14f7c4c8241aa80c19615f4a231e58255b8e4e788abeb67c5309f',375,60,42,6,0,469,439],
+            ['rollback','e0b24eb5ea7538263a11a30d35787b94c0b8d46c','2a3324607c9598bc78ff1d3e8b7994a3e194afd5',
+              '6ab243d6cffb6a1d9666eb29f2b897e0711d13b25e0256d3e6e63669ff389b88',
+              '94d939346e97a1148779b5b794b3ff6f2dec167f2e0139b5adc175e5839f5e43',
+              'd4260a523febe1aca4a2b6db048a5d7968aa56c03577d761e5c7b68e605ffcba',371,59,41,4,2,450,436],
+          ];
+          assert.equal(read('runner.txt'),
+            'runner revision: '+process.env.REVIEWED+'\nrunner tree: '+process.env.REVIEWED_TREE+'\n');
+          assert.equal(read('handoff.txt'),'handoff revision: '+process.env.GITHUB_SHA+'\nrun ID: '+
+            process.env.GITHUB_RUN_ID+'\nrun attempt: 1\n');
+          for(const [kind,source,tree,policy,payload,manifestHash,files,pages,aliases,mime,retired,httpCount,auditCount] of tuples){
+            const raw=read(kind+'-manifest.json'), m=JSON.parse(raw), h=json(kind+'-http.json');
+            const a=json(kind+'-archive.json'), live=json(kind+'-live-audit-loopback.json');
+            assert.equal(createHash('sha256').update(raw).digest('hex'),manifestHash);
+            assert.deepEqual([m.revision,m.tree,m.allowlistSha256,m.payloadSha256,m.fileCount,m.htmlPages,m.omittedToolHtml.length],
+              [source,tree,policy,payload,files,pages,20]);
+            assert.deepEqual([h.revision,h.payloadSha256,h.files,h.visitorHtml,h.toolPages404,h.results.length],
+              [source,payload,files,pages,20,httpCount]);
+            assert.deepEqual([a.result,a.revision,a.payloadSha256,a.regularFiles,a.authorTestPagesExcluded],
+              ['pass',source,payload,files,20]);
+            assert.deepEqual(a.hiddenFilesVerified,['.nojekyll','.well-known/security.txt']);
+            assert.match(a.archiveTarSha256,/^[a-f0-9]{64}$/);
+            assert.equal(new URL(live.base).hostname,'127.0.0.1');
+            assert.deepEqual([live.revision,live.payloadSha256,live.files,live.aliases,live.exclusions,
+              live.javascriptMimeChecks,live.retiredRoutes,live.failures,live.results.length],
+              [source,payload,files,aliases,20,mime,retired,0,auditCount]);
+            assert.ok(live.results.every(r=>r.ok));
+            for(const path of [route,route+'index.html']) assert.equal(live.results.find(r=>r.path===path).status,kind==='release'?200:404);
+            if(kind==='release') for(const name of ['model.mjs','view.mjs'])
+              assert.match(live.results.find(r=>r.path===route+name).contentType,/^(?:text|application)\/javascript/);
+          }
+          const delta=json('delta.json');
+          assert.deepEqual(delta.added.map(r=>r.path),['index.html','model.mjs','preview.css','view.mjs'].map(f=>route+f));
+          assert.deepEqual(delta.changed.map(r=>r.after.path),['enterprise/catalog-v1.json','enterprise/production-pilot/index.html']);
+          assert.deepEqual(delta.removed,[]);
+          assert.equal(delta.unchanged,369);
+          assert.equal(delta.reviewedExerciseAssetsByteIdentical,true);
+          assert.match(read('release-gates.txt'),/pass 3\b/);
+          assert.match(read('release-gates.txt'),/fail 0\b/);
+          console.log('Exact release, immediate rollback, package delta and loopback receipts confirmed.');
+          JS
+      - name: Retain ordinary validation evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: aster-disruption-release-proof-${{ github.run_id }}
+          path: ${{ runner.temp }}/aster-disruption-proof/evidence/
+          if-no-files-found: error
+          retention-days: 7
