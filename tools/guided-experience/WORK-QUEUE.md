@@ -128,6 +128,19 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 4 exact integration passed · approval pending
+
+Draft PR 139 run 50508964562 passed all 12 jobs on head
+d680303102512d20d993c448c834034c0c5cf532. Required links and responsive
+jobs checked out preview 58e2d59bb56d530ef81dba4d98029eb9299f8d64,
+tree 4b7fccbf4e864ab8f22f4b966c143be5f8909995, with base
+29fd705bcced94e1a4bb1a32e8c4e56fe2159cba. The browser step that previously
+reported a module 404 now passes. Production remains on the 371-file pilot.
+
+David owns the exact PR merge decision. After explicit approval Codex
+verifies the actual main merge ref, tree and 12 post-merge jobs before
+requesting separate deployment approval. No merge or dispatch performed.
+
 ## Production pilot · Increment 4 server fix on draft PR 139
 
 Codex accepted d680303102512d20d993c448c834034c0c5cf532, sole parent
