@@ -128,6 +128,39 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · cache-transition correction READY
+
+Dot owns one isolated successor of staged source
+e3c3feead90960846f91510f415391242d85e748. The hosted handoff and tag remain
+as historical evidence. Attempt 50445919147 reproduced an older cached
+overview removing the new launch link after mounting. The overview import
+uses an unchanged URL even though the generated module changed.
+
+Version the generated overview module import by its content. Propagate the
+resulting bootstrap digest through the existing single source of truth
+(tools/factory-bootstrap-path.cjs), generators and published HTML and
+compatibility entry points. Preserve the one shared bootstrap URL across
+entry paths and the exact reviewed pilot assets. Reuse existing generator
+and route checks. Record all intentional public byte changes, including any
+BI or enterprise entries whose bootstrap reference changes, and explain each
+change outside the prior staged manifest delta.
+
+Extend the local same-origin package transition test. Warm both the bootstrap
+and overview module caches on the exact rollback package. Switch to successor
+HTML while the earlier entries remain fresh, in the same context, with no
+reload workaround or cache clearing. Assert the successor requests the new
+module URLs, the mounted overview presents one working pilot link, and a
+mounted visit from an adjacent factory entry works. Keep the original staged
+transition as the failure control. Check fresh and warm same-release visits,
+no-script entry and return, and switch back to the exact rollback package
+without clearing cache. Check payload and exclusions for both packages.
+Record which cache assumptions were simulated. Physical Pages cache and MIME
+observations remain separate.
+
+Return the exact commit, manifest delta and focused results in GitHub.
+Codex owns independent review. No new hosted run, PR, release profile,
+workflow or Pages change, deployment, rollback dispatch, or outside testing.
+
 ## Production pilot · hosted proof accepted · release held
 
 Codex initiated one validation-only tag run against exact handoff
