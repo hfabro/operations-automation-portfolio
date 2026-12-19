@@ -11,7 +11,7 @@ const tuple = x => Object.freeze({
   revision:x.revision, tree:x.tree, allowlistSha256:x.allowlistSha256, payloadSha256:x.payloadSha256,
 });
 export const profiles = Object.freeze(Object.assign(Object.create(null),{
-  'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
+  'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
 export const requiredHidden = Object.freeze(['.nojekyll','.well-known/security.txt']);
 const paths = current.files.map(f=>f.path);

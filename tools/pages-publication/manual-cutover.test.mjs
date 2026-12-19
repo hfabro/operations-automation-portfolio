@@ -14,6 +14,10 @@ const known=JSON.parse(readFileSync(join(here,'evidence/pr134-manifest.json'),'u
 const bogus='0'.repeat(64);
 
 test('the owner must supply the exact profile/source/digest tuple',()=>{
+  const copy=profiles['visitor-copy-release'];
+  assert.equal(select('visitor-copy-release',copy.revision,copy.payloadSha256),copy);
+  assert.throws(()=>select('visitor-copy-release',current.revision,copy.payloadSha256),/Source commit/);
+  assert.throws(()=>select('visitor-copy-release',copy.revision,current.payloadSha256),/Payload digest/);
   assert.equal(select('pr134-cutover',current.revision,current.payloadSha256),current);
   assert.equal(select('pr133-recovery',recovery.revision,recovery.payloadSha256),recovery);
   assert.throws(()=>select('unknown',current.revision,current.payloadSha256),/Unreviewed release profile/);
@@ -41,7 +45,7 @@ function run(tool,args) {
   assert.equal(r.status,0,r.stderr);
   return r.stdout;
 }
-test('both exact filtered payloads pass; bad bytes and an unexpected archive member fail', async()=>{
+test('all exact filtered payloads pass; bad bytes and an unexpected archive member fail', async()=>{
   const scratch=mkdtempSync(join(tmpdir(),'cutover-tests-'));
   try{
     for(const [profile,p] of Object.entries(profiles)){
