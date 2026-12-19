@@ -45,9 +45,9 @@ async function run(){
 
     const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
     assert.equal(await quick.count(),1);
-    assert.equal(await quick.getByRole('link').count(),3);
+    assert.equal(await quick.getByRole('link').count(),4);
     item.secondaryPaths=[];
-    for(const [name,href] of [['Explore the Aster Works enterprise','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
+    for(const [name,href] of [['Try the production demo','enterprise/production-pilot/'],['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
      const link=quick.getByRole('link',{name,exact:true});
      assert.equal(await link.count(),1);
      assert.equal(await link.getAttribute('href'),href);
@@ -71,7 +71,7 @@ async function run(){
      item.movedEntries.push({name,box});
      if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*height,'secondary entry exceeds one additional viewport: '+name);
     }
-    const openingEntries=[...(width>600?moved.map(([name,label])=>[name,decisions.getByRole('link',{name:label,exact:true})]):[]),['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')],...(width<=600?[['service decision',page.locator('.home-position').getByRole('link',{name:'Try the service decision',exact:true})],['direct factory',page.locator('.home-position').getByRole('link',{name:'Explore the factory',exact:true})]]:[])];
+    const openingEntries=[...(width>600?moved.map(([name,label])=>[name,decisions.getByRole('link',{name:label,exact:true})]):[]),['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')],...(width<=600?[['service decision',page.locator('.home-position').getByRole('link',{name:'Try the service decision',exact:true})],['direct factory',page.locator('.home-position').getByRole('link',{name:'Explore the 3D facility',exact:true})]]:[])];
     item.openingEntries=[];
     for(const [name,locator] of openingEntries){
      const box=await locator.boundingBox();

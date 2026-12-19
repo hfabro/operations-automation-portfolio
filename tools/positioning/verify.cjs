@@ -106,7 +106,15 @@ async function verifyWidth(browser,width) {
   const home=page.locator('.home-position');
   const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
   assert.equal(await quick.count(),1);
-  assert.equal(await quick.getByRole('link').count(),3);
+  assert.equal(await quick.getByRole('link').count(),4);
+  for(const [name,href] of [['Try the production demo','enterprise/production-pilot/'],['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
+    const link=quick.getByRole('link',{name,exact:true});
+    assert.equal(await link.count(),1);
+    assert.equal(await link.getAttribute('href'),href);
+    assert.ok(await link.isVisible());
+  }
+  const facility=home.getByRole('link',{name:'Explore the 3D facility',exact:true});
+  assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
   const aster=page.locator('.home-aster');
   assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
   await verifyCareerProof(page,width);
@@ -124,7 +132,7 @@ async function verifyWidth(browser,width) {
     if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*844,'secondary entry exceeds one additional viewport');
     moved.push(link);
   }
-  for(const item of [...(width>600?moved:[]),home.getByRole('link',{name:'View résumé'}),aster.locator('h2'),...(width<=600?[home.getByRole('link',{name:'Try the service decision',exact:true}),home.getByRole('link',{name:'Explore the factory',exact:true})]:[])]) {
+  for(const item of [...(width>600?moved:[]),home.getByRole('link',{name:'View résumé'}),aster.locator('h2'),...(width<=600?[home.getByRole('link',{name:'Try the service decision',exact:true}),facility]:[])]) {
     assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
   }
   assert.equal(await fits(page),true);
