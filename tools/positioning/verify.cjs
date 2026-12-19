@@ -220,17 +220,57 @@ async function verifyWidth(browser,width) {
   console.log(width+' CSS px positioning checks passed');
 }
 
+// After Back, smooth scrolling can briefly move an off-screen link while the
+// headless no-script click helper waits for animation-frame stability. Use
+// ordinary wheel and mouse input. Click only a visible, stable hit target.
+async function clickRestoredLink(page,link,href) {
+  assert.equal(await link.count(),1);
+  assert.equal(await link.getAttribute('href'),href);
+  assert.ok(await link.isVisible());
+  const sample=()=>link.evaluate(node=>{
+    const b=node.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+    return {x,y,width:innerWidth,height:innerHeight,hit:node.contains(document.elementFromPoint(x,y))};
+  });
+  const first=await sample();
+  let last=first, unchanged=0, wheelInputs=0;
+  for(let i=0;i<100;i++){
+    const now=await sample();
+    unchanged=Math.abs(now.x-last.x)<.5 && Math.abs(now.y-last.y)<.5 && now.hit===last.hit ? unchanged+1 : 0;
+    if(unchanged>=2){
+      if(now.hit){
+        await page.mouse.click(now.x,now.y);
+        return;
+      }
+      // The browser can restore history scroll asynchronously after Back
+      // returns. Realign only once the link has stopped moving.
+      if(wheelInputs<3){
+        await page.mouse.move(now.width/2,now.height/2);
+        await page.mouse.wheel(0,now.y-now.height/2);
+        wheelInputs++;
+        unchanged=0;
+      }
+    }
+    last=now;
+    // Condition polling, not a blanket delay before activation.
+    await new Promise(resolve=>setTimeout(resolve,25));
+  }
+  assert.fail('No stable, unobscured Back-restored link: '+JSON.stringify({href,first,last}));
+}
+
 async function withoutScript(browser) {
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   await page.goto(base);
   await verifyCareerProof(page,390);
   assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
   await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
-  await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);await page.goBack();
-  await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Review business performance',exact:true}).click();
+  await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);
+  await page.goBack();
+  await page.waitForURL(base);
+  await clickRestoredLink(page,page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Review business performance',exact:true}),review);
   await page.waitForURL(base+review);
   await page.goBack();
-  await page.locator('.home-position').getByRole('link',{name:'View résumé'}).click();
+  await page.waitForURL(base);
+  await clickRestoredLink(page,page.locator('.home-position').getByRole('link',{name:'View résumé'}),'resume/');
   await page.waitForURL(base+'resume/');
   await page.close();
 }
