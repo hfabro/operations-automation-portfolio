@@ -128,6 +128,22 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · integration blocked on missing route audit
+
+PR 138 exact preview tree failed required Links, policies, metadata, and
+scripts in run 50496385393, job 155809930414. The tracked public pilot
+enterprise/production-pilot/index.html is missing from the enterprise
+catalog route audit; catalog.test.mjs:102 compares all tracked visitor HTML
+with the route catalog. Keep the full inventory assertion.
+
+Dot owns an isolated successor of 06a0b47. Add the pilot to the authoritative
+catalog audit and regenerate only projections required by that catalog.
+Verify the focused catalog and projection tests and prove the exact pinned
+371-file release and 367-file rollback manifests remain identical. If any
+published bytes would change, flag the delta before integration. Return
+the exact successor and evidence for Codex review before updating PR 138.
+Reuse current CI findings and inspect remaining jobs. No merge or deploy.
+
 ## Production pilot · draft integration PR 138
 
 Draft: https://github.com/hfabro/operations-automation-portfolio/pull/138.
