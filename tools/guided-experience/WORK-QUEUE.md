@@ -128,6 +128,27 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · hosted proof accepted · release held
+
+Codex initiated one validation-only tag run against exact handoff
+069483f6759b09a8ce531239499988b2babcbab8. Attempt one succeeded:
+https://github.com/hfabro/operations-automation-portfolio/actions/runs/50445919147.
+Downloaded artifact 17292293394 and independently verified every member of
+the staged and rollback archives against their manifests. Staging contained
+371 files and 59 pages, with 450 HTTP checks and 20 excluded author HTML pages.
+Rollback contained 367 files and 58 pages, with 434 HTTP checks and 19 excluded
+author HTML pages. Hosted Chromium passed the packaged pilot, fresh and warm
+same-release entry, JavaScript MIME and no-script entry and return on loopback.
+
+A browser retaining the previous overview module hid the mounted pilot link
+until the cache was cleared under the deliberate 600-second loopback cache.
+No live Pages cache lifetime or MIME behavior was measured by this run.
+Before a release candidate can proceed, Codex must admit a separate
+cache-transition fix and verify the rollback-to-successor browser path without
+asking visitors to clear cache. Keep release profile and approved obligations
+separate from validation. No production settings changed or deployment ran.
+No further run or release work is authorized by this receipt.
+
 ## Production pilot · staged package accepted · hosted validation READY
 
 Codex reviewed e3c3feead90960846f91510f415391242d85e748 (tree
