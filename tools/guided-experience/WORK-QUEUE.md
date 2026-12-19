@@ -128,6 +128,28 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Production pilot · Increment 6 staging accepted · profile proposal READY
+
+Codex independently reviewed 161e46a7c2e691ffc1db6d555b0dbce649345424,
+tree fdb678f12c80009b39541f6695bb31f92d97f796. Full site validator,
+projection check, 22 catalog/sitemap tests and staged HTTP passed.
+Stage has 381 files, 62 pages, 20 author HTML exclusions, payload
+1750513297d214808b2705e238e47cc7de6df449275148a02e3755c1c974d339
+and policy 68921ab1a2c230605c35e6e95fcdae8b700e9f0904f92725aa1efb1745af2fa1.
+Delta is three additions, two expected changes and 376 unchanged.
+Seven Chromium checks passed across both servers, narrow touch,
+no-script and same-context promotion and rollback after simulated expiry.
+Both customer-delivery URL forms returned 404 on the exact 378-file rollback.
+
+Dot owns an isolated profile proposal pinning the accepted stage.
+Preserve all existing profiles, owner-only controls and same-run artifact
+identity. Verify both package and live-audit rebuilds, GNU tar, rejection
+of crossed tuples and wrong MIME, and both customer-delivery URL forms
+on rollback. Immediate rollback remains aster-production-delivery-risk-release
+from 5df0027 with payload fa06d018. Return exact proposal and focused Linux
+validation plan reusing accepted browser evidence. No PR, hosted run,
+activation, settings change, deployment or outside testing.
+
 ## Production pilot · Increment 6 visitor staging READY
 
 Dot owns an isolated staging successor of reviewed prototype fbfa62a on
