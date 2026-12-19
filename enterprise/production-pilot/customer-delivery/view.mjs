@@ -14,11 +14,15 @@ function draw() {
     button.hidden=!allowed.includes(key);
     if (Object.hasOwn(options,key)) button.setAttribute('aria-pressed',String(state.proposed===key));
   }
-  get('status').textContent=state.shipments.length?'Simulated shipment recorded: '+b.shipped+' units.'
-    :state.confirmed?'Confirmed: '+options[state.confirmed]+'. No units have shipped.'
+  get('status').textContent=state.shipments.length?b.shipped+' shipped · '+b.backordered+' backordered. Simulated dispatch recorded.'
+    :state.confirmed==='partial'?b.pendingDispatch+' ready to dispatch · '+b.shipped+' shipped. Partial shipment plan confirmed.'
+    :state.confirmed?b.shipped+' shipped · '+b.reserved+' reserved. Complete shipment plan confirmed.'
     :state.proposed?'Proposed, not confirmed: '+options[state.proposed]+'. No units have shipped.'
     :'Choose what to do with the '+b.accepted+' accepted units. '+b.inAssembly+' remain in assembly.';
   get('balance').replaceChildren(...[
+    ...(state.shipments.length?[b.shipped+' shipped · '+b.backordered+' backordered']
+      :state.confirmed==='partial'?[b.pendingDispatch+' ready to dispatch · '+b.shipped+' shipped']
+      :state.confirmed==='hold'?[b.shipped+' shipped · '+b.reserved+' reserved for this order']:[]),
     b.ordered+' ordered · '+b.accepted+' accepted · '+b.inAssembly+' still in assembly',
     b.availableToShip+' available to ship · '+b.shipped+' shipped · '+b.open+' open to fulfill',
     b.reserved+' reserved for this order · '+b.qualityHeld+' on quality hold · '+b.scrap+' scrap',

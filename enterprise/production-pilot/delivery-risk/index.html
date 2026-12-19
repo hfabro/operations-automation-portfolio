@@ -9,7 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'">
   <title>Protect the delivery deadline | Aster Works</title>
   <link rel="stylesheet" href="../disruption/preview.css">
-  <script type="module" src="./view.mjs"></script>
+  <script type="module" src="./view.mjs?v=cec1bda597252741"></script>
 </head>
 <body>
   <a class="skip-link" href="#exercise">Skip to the exercise</a>
@@ -20,8 +20,7 @@
     <p class="intro">A fabrication interruption puts a 24-unit order at risk. As planner, compare two responses before committing to a schedule.</p>
     <p class="scope">Fictional fixture. Nothing is shipped, no equipment is controlled, and roles are not authenticated. Reloading starts a new exercise.</p>
     <p><a href="../disruption/">Back to the disruption exercise</a>. This is a separate temporary session. No prior exercise records are carried over.</p>
-    <p><a href="../customer-delivery/">Decide what to ship when the order is short</a>. This starts a separate temporary exercise with 18 accepted units and six still in assembly, regardless of your earlier choice.</p>
-    <noscript><p class="notice">This exercise compares waiting for the primary work center with moving a batch to an alternate. JavaScript is needed to record a decision. No actions have been recorded.</p></noscript>
+    <noscript><p class="notice">This exercise compares waiting for the primary work center with moving a batch to an alternate. JavaScript is needed to record a decision. No actions have been recorded.</p><p><a href="../customer-delivery/">Decide what to ship when the order is short</a>. This separate exercise starts with 18 accepted units, six still in assembly and zero shipped, whichever recovery you chose.</p></noscript>
     <div id="session" hidden>
       <section class="workbench" aria-labelledby="step-title">
         <header class="section-head"><h2 id="step-title" tabindex="-1">Run the exercise</h2><p class="chip" id="clock"></p></header>
@@ -49,6 +48,7 @@
       <section class="panel" aria-labelledby="record-title">
         <h2 id="record-title">Recorded inspections and material balance</h2>
         <p id="balance"></p>
+        <p id="shipment-exercise" hidden><a href="../customer-delivery/">Decide what to ship when the order is short</a>. This separate exercise starts with 18 accepted units, six still in assembly and zero shipped, whichever recovery you chose.</p>
         <p id="issue"></p>
         <ul id="inspections"></ul>
         <h3>Operations at the latest recorded minute</h3>

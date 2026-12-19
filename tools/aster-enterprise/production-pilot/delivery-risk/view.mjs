@@ -61,6 +61,8 @@ function render() {
   const actions=available(state);
   for (const button of buttons) button.hidden=!actions.includes(button.dataset.action);
   byId('comparison').hidden=!state.lateKnown;
+  const shipmentExercise=byId('shipment-exercise');
+  if (shipmentExercise) shipmentExercise.hidden=state.minute!==cutoff;
   byId('clock').textContent='Minute '+state.minute+' / '+cutoff;
   byId('status').textContent=status(state);
   const {issued,accepted,held,scrap,awaitingInspection,notIssued}=reconcile(state);
