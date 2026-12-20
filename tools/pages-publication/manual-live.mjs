@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, livingPlant, livingPlantProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
@@ -36,7 +36,8 @@ export async function probe(base, manifest) {
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
-  const journeyCards=manifest.revision===profiles[journeyCardsProfile].revision;
+  const isLiving=manifest.revision===profiles[livingPlantProfile].revision;
+  const journeyCards=isLiving||manifest.revision===profiles[journeyCardsProfile].revision;
   const entryPlacement=journeyCards||manifest.revision===profiles[entryPlacementProfile].revision;
   const biFirstVisit=entryPlacement||manifest.revision===profiles[biFirstVisitProfile].revision;
   const firstVisit=biFirstVisit||manifest.revision===profiles[firstVisitProfile].revision;
@@ -56,7 +57,8 @@ export async function probe(base, manifest) {
   if(journeyCards)newVersions.push(pinnedQuery(pilotRoot+'pilot.css','css'));
   const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
-      || includesCustomer&&customerMime.has(file.path)})),
+      || includesCustomer&&customerMime.has(file.path)||isLiving&&livingPlant.addedPaths.includes(file.path)&&file.path.endsWith('.js'),
+    css:isLiving&&file.path===livingPlant.entryStylesheet})),
     ...aliases,...exclusions,...retirement,...versioned,...newVersions,...biVersions];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);
@@ -85,15 +87,59 @@ export async function probe(base, manifest) {
     ...(firstVisit?{cssMimeChecks:planned.filter(row=>row.css).length}:{}),
     failures:results.filter(r=>!r.ok).length,results};
 }
+export async function probeLivingPlant(base,manifest) {
+  const prefix='enterprise/living-plant/', pilot='enterprise/production-pilot/';
+  const active=manifest.revision===profiles[livingPlantProfile].revision;
+  assert.ok(active||manifest.revision===profiles[journeyCardsProfile].revision,'Expected Living Plant or Cards manifest');
+  const get=path=>fetch(new URL(path,base),{redirect:'manual',signal:AbortSignal.timeout(12000)});
+  const expected=path=>manifest.files.find(file=>file.path===path);
+  async function exact(path,entry=expected(path)) {
+    const res=await get(path);
+    assert.equal(res.status,200,path);
+    const body=Buffer.from(await res.arrayBuffer());
+    const mime=res.headers.get('content-type')??'';
+    assert.equal(hash(body),entry?.sha256,path);
+    return {body,mime};
+  }
+  const html=(await exact(pilot,expected(pilot+'index.html'))).body.toString('utf8');
+  const links=html.match(/href="\.\.\/living-plant\/"/g)??[];
+  assert.equal(links.length,active?1:0);
+  const cardsStylesheet=await verifyPilotStylesheet(manifest,base);
+  const routes=[prefix,prefix.slice(0,-1),...livingPlant.addedPaths];
+  if(!active){
+    for(const route of routes){
+      const r=await get(route);
+      assert.equal(r.status,404,route);
+      await r.arrayBuffer();
+    }
+    return {active,routeAndAsset404:routes.length,cardsStylesheet};
+  }
+  const entry=await exact(prefix,expected(prefix+'index.html'));
+  const app=entry.body.toString('utf8');
+  assert.match(entry.mime,/^text\/html\b/);
+  assert.ok(app.includes('src="./'+livingPlant.entryScript.slice(prefix.length)+'"'));
+  assert.ok(app.includes('href="./'+livingPlant.entryStylesheet.slice(prefix.length)+'"'));
+  assert.match(app,/<noscript>[\s\S]*href="\.\.\/production-pilot\/"/);
+  const assets=[];
+  for(const path of livingPlant.addedPaths.filter(path=>path.startsWith(prefix+'assets/'))){
+    const {mime}=await exact(path);
+    assert.match(mime,path.endsWith('.css')?/^text\/css\b/:/^(?:text|application)\/javascript\b/,path);
+    assets.push({path,mime});
+  }
+  return {active,entry:prefix,assets,cardsStylesheet};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
   assert.equal(extra.length,0,'Unexpected arguments');
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if(profile===journeyCardsProfile&&!result.failures){
-    try{result.pilotStylesheet=await verifyPilotStylesheet(manifest,liveBase);}
-    catch(error){result.pilotStylesheet={ok:false,error:error.message};result.failures++;}
+  if((profile===journeyCardsProfile||profile===livingPlantProfile)&&!result.failures){
+    try{
+      result.livingPlant=await probeLivingPlant(liveBase,manifest);
+      result.pilotStylesheet=result.livingPlant.cardsStylesheet;
+    }
+    catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }
   console.log(JSON.stringify(result,null,2));
   process.exitCode=result.failures?1:0;

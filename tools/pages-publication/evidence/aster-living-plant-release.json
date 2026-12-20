@@ -1,0 +1,26 @@
+{
+  "revision": "a7a96190cc5af0152a76fcbff900ff36c2c14b0f",
+  "tree": "6f8cfeff20fe344b9220c7925203a355b781db59",
+  "allowlistSha256": "db2a193df0827802046c13a8bc95621207730dcf66f7a8e9f0c32174b7c638cc",
+  "payloadSha256": "3d7781ce564f0bcf43980825a7e7e92ee6a41bb59fa0ad12f3ce3d162805521a",
+  "fileCount": 393,
+  "htmlPages": 63,
+  "addedPaths": [
+    "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js",
+    "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js",
+    "enterprise/living-plant/assets/index-C4jCt8w0.css",
+    "enterprise/living-plant/assets/index-CM2mJVmQ.js",
+    "enterprise/living-plant/assets/scene-Btl6fha2.js",
+    "enterprise/living-plant/assets/scene-CYfqCtEz.js",
+    "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js",
+    "enterprise/living-plant/index.html",
+    "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt",
+    "enterprise/living-plant/notices/REACT-LICENSE.txt",
+    "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt",
+    "enterprise/living-plant/notices/THREE-LICENSE.txt"
+  ],
+  "entryScript": "enterprise/living-plant/assets/index-CM2mJVmQ.js",
+  "entryStylesheet": "enterprise/living-plant/assets/index-C4jCt8w0.css",
+  "manifestSha256": "de5e0c34c3da5e2f6a81a5c2173bc3ed7bdde34016b4e7af8305f726a8c7136c",
+  "rollbackManifestSha256": "6cdb5ec6ad175d90682811631894bfb666076784911850afcd78f7d575b62fa4"
+}
