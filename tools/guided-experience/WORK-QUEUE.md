@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · visitor-only hosted package validation passed
+
+David delegated venue selection and approved proceeding. Codex selected the public GitHub validation-only route and constructed a fresh commit directly on the current public main with the fourteen exact visitor paths (twelve additions and two updates) plus narrowly scoped verification files. No private Git ancestry, private source, previews, captures or private identifiers were included. Generated shader whitespace was preserved to retain the reviewed bytes. The one-shot validation tag is public.
+
+[Linux validation run 50652291429](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50652291429) passed on the public validation commit 16bdfbcb189a746106230a3716b715cfc7c72834. Codex retrieved the four receipts and verified the 393-file candidate and 381-file Cards rollback payloads, GNU tar member checks, both sets of 20 exclusions, simulator module/CSS MIME and rollback route absence. The job had read-only repository permissions and no deploy step. This was package verification; prior private browser results remain the interaction evidence. Main and live deployment 8699646228 are unchanged. No PR, merge, deployment or changes to CA-01 or PR #127.
+
+**Next step owner: Codex.** Scope the draft integration against current main, including generator and sitemap compatibility and required CI. Reuse the exact visitor payload. Merge and Pages deployment remain separate owner decisions.
+
 ## Aster Works Living Plant · private validation accepted with rollback limit
 
 Codex matched both sealed archive hashes and all three private receipt hashes. Firefox and Windows Playwright WebKit passed five cases each. The review covered automatic 3D where WebGL was available, native Plan and decision access, exact keyboard focus, journal records, reload reset and no-script navigation. Chromium ordinary warm navigation picked up the simulator after the prior HTML expired and restored the exact four-card pilot after rollback and expiry. All 14 retired simulator origin URLs returned 404.
