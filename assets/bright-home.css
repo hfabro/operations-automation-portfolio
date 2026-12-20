@@ -374,11 +374,11 @@
 }
 @media(forced-colors:active){
  .home-page .home-canvas .home-decision-actions .home-factory-entry{border-color:LinkText}
- .home-page .home-canvas .home-position .home-decision-entry,
- [data-theme=dark] .home-page .home-canvas .home-position .home-decision-entry{
+ .home-page .home-canvas .home-position :is(.home-decision-entry,.home-production-entry),
+ [data-theme=dark] .home-page .home-canvas .home-position :is(.home-decision-entry,.home-production-entry){
   forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:CanvasText
  }
- .home-page .home-canvas .home-position .home-decision-entry:is(:focus-visible,:hover){outline:3px solid Highlight;outline-offset:2px}
+ .home-page .home-canvas .home-position :is(.home-decision-entry,.home-production-entry):is(:focus-visible,:hover){outline:3px solid Highlight;outline-offset:2px}
  .home-page .home-canvas .bright-exhibit>label{forced-color-adjust:none;background:Canvas;color:CanvasText;border:1px solid CanvasText;text-decoration:none}
  .home-page .home-canvas #home-assets:checked~label[for=home-assets],
  .home-page .home-canvas #home-workflows:checked~label[for=home-workflows],
@@ -410,7 +410,7 @@
  .home-page .home-canvas.home-entry .home-intro-grid{grid-template-areas:"position" "exhibit" "proof" "decisions" "links";grid-template-columns:minmax(0,1fr)}
  .home-page .home-canvas.home-entry .home-decision-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .35rem;max-width:none}
  .home-page .home-canvas.home-entry .home-decision-actions a{grid-column:auto;overflow-wrap:anywhere}
- .home-page .home-canvas.home-entry .home-decision-actions .home-decision-entry{grid-column:1/-1;width:100%}
+ .home-page .home-canvas.home-entry .home-decision-actions :is(.home-decision-entry,.home-production-entry){width:100%;justify-content:center;text-align:center;padding:.2rem .25rem}
  .home-page .home-canvas.home-entry .home-decision-actions .home-factory-entry{grid-column:1;min-height:45px;border:0;border-radius:0;text-decoration:underline}
  .home-page .home-canvas.home-entry .home-decision-actions a[href="resume/"]{grid-column:2;min-height:45px}
 }

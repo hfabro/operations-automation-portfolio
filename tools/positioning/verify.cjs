@@ -106,13 +106,16 @@ async function verifyWidth(browser,width) {
   const home=page.locator('.home-position');
   const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
   assert.equal(await quick.count(),1);
-  assert.equal(await quick.getByRole('link').count(),4);
-  for(const [name,href] of [['Try the production demo','enterprise/production-pilot/'],['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
+  assert.equal(await quick.getByRole('link').count(),3);
+  for(const [name,href] of [['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
     const link=quick.getByRole('link',{name,exact:true});
     assert.equal(await link.count(),1);
     assert.equal(await link.getAttribute('href'),href);
     assert.ok(await link.isVisible());
   }
+  const production=home.getByRole('link',{name:'Try the production demo',exact:true});
+  assert.equal(await production.getAttribute('href'),'enterprise/production-pilot/');
+  assert.equal(await page.getByRole('link',{name:'Try the production demo',exact:true}).count(),1);
   const facility=home.getByRole('link',{name:'Explore the 3D facility',exact:true});
   assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
   const aster=page.locator('.home-aster');

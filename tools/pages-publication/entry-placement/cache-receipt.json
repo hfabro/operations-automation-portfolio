@@ -1,0 +1,111 @@
+{
+  "browser": "158.0.8127.0",
+  "htmlMaxAgeSeconds": 6,
+  "cssMaxAgeSeconds": 600,
+  "stages": [
+    {
+      "stage": "warm live BI rollback baseline",
+      "expected": "rollback",
+      "count": 1,
+      "href": "enterprise/production-pilot/",
+      "hero": false,
+      "fits": false,
+      "stylesheet": "assets/bright-home.css?v=20261219.cta1",
+      "rules": 177,
+      "originRequests": [
+        {
+          "package": "rollback",
+          "path": "/operations-automation-portfolio/",
+          "sha256": "60a2e6c0bf393fcfa59e5a92eb83d1fb728b731926a4b936ddc511677346e09a",
+          "contentType": "text/html",
+          "maxAge": 6
+        },
+        {
+          "package": "rollback",
+          "path": "/operations-automation-portfolio/assets/bright-home.css?v=20261219.cta1",
+          "sha256": "af40510f0cfcdaf2bf0957f99b61cfab897621647a4779ee5dc007f3e2766a10",
+          "contentType": "text/css",
+          "maxAge": 600
+        }
+      ]
+    },
+    {
+      "stage": "old HTML and CSS remain fresh after a package switch",
+      "expected": "rollback",
+      "count": 1,
+      "href": "enterprise/production-pilot/",
+      "hero": false,
+      "fits": false,
+      "stylesheet": "assets/bright-home.css?v=20261219.cta1",
+      "rules": 177,
+      "originRequests": []
+    },
+    {
+      "stage": "normal navigation loads the candidate with a new CSS key",
+      "expected": "release",
+      "count": 1,
+      "href": "enterprise/production-pilot/",
+      "hero": true,
+      "fits": true,
+      "stylesheet": "assets/bright-home.css?v=20261219.placement1",
+      "rules": 177,
+      "originRequests": [
+        {
+          "package": "release",
+          "path": "/operations-automation-portfolio/",
+          "sha256": "7165d63cd888f16b805cda317a61181458d14e0c98b6f097506b5a8eadccc1da",
+          "contentType": "text/html",
+          "maxAge": 6
+        },
+        {
+          "package": "release",
+          "path": "/operations-automation-portfolio/assets/bright-home.css?v=20261219.placement1",
+          "sha256": "3a3d3fc927b889b2dbf2aaafea3c84bb8aafb7e94a4edead52301b7eb6e86895",
+          "contentType": "text/css",
+          "maxAge": 600
+        }
+      ]
+    },
+    {
+      "stage": "candidate CSS stays cached on normal navigation",
+      "expected": "release",
+      "count": 1,
+      "href": "enterprise/production-pilot/",
+      "hero": true,
+      "fits": true,
+      "stylesheet": "assets/bright-home.css?v=20261219.placement1",
+      "rules": 177,
+      "originRequests": []
+    },
+    {
+      "stage": "candidate HTML remains fresh immediately after rollback",
+      "expected": "release",
+      "count": 1,
+      "href": "enterprise/production-pilot/",
+      "hero": true,
+      "fits": true,
+      "stylesheet": "assets/bright-home.css?v=20261219.placement1",
+      "rules": 177,
+      "originRequests": []
+    },
+    {
+      "stage": "normal navigation restores the prior HTML and cached CSS",
+      "expected": "rollback",
+      "count": 1,
+      "href": "enterprise/production-pilot/",
+      "hero": false,
+      "fits": false,
+      "stylesheet": "assets/bright-home.css?v=20261219.cta1",
+      "rules": 177,
+      "originRequests": [
+        {
+          "package": "rollback",
+          "path": "/operations-automation-portfolio/",
+          "sha256": "60a2e6c0bf393fcfa59e5a92eb83d1fb728b731926a4b936ddc511677346e09a",
+          "contentType": "text/html",
+          "maxAge": 6
+        }
+      ]
+    }
+  ]
+}
