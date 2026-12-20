@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Visual guidance · cards sealed, owner Pages review pending
+
+David approved deploying the exact cards package once post-merge checks passed. [Post-merge run 50585837163](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50585837163) passed all 12 jobs, and all twelve checkout logs identify main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2. Codex dispatched [manual run 50586758362](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50586758362) once. Packaging passed and sealed Pages artifact 17349957530. Downloaded manifest SHA-256 matches the pinned 381-file cards package. Deployment waits for David's personal approval in the github-pages environment. The entry-placement release remains live and is the immediate rollback. CA-01 remains private.
+
+**Next step owner: Codex.** After David approves the waiting GitHub deployment, verify the live audit, exact pilot HTML and stylesheet, and all four native destinations.
+
 ## Visual guidance · cards merged, production decision pending
 
 David approved merging PR #145 at exact head 68a610abb8eb036b226b91b52e59bfe435230536. Both required checks passed and the exact-head guarded merge produced main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2 with reviewed tree 9f5fc9a3277d09e5dc0d59802cff531356921434. [Post-merge run 50585837163](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50585837163) started automatically. Live deployment stays 8698965323 and the public pilot still references the prior stylesheet URL, pilot.css. No production dispatch. The CA-01 prototype remains private.
