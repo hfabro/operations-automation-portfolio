@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · hosted validation preparation admitted
+
+Codex reviewed exact profile e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a, directly above d1b2458c6dd9a6995773b12cff180f2b7b864447. Both pinned manifest SHA-256 values independently match the prior rebuilt candidate and the retained hosted BI receipt. The production workflow diff only adds the profile option. The live audit adds the new CSS key and retains BI probes. Reused local archive, eleven-profile, and six-stage warm Chromium receipts. Main remains 4e741e701cf3d9a3904af0d883f973a30b66951e.
+
+**Next step owner: Dot.** Prepare an isolated validation-only Linux workflow pinned to e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a. Verify the two exact archives and manifests, eleven profiles, and both loopback audits including versioned CSS and BI assets. Retain the receipts with read-only permissions and no deploy step. Leave its unique trigger unused, open no PR, and return the exact workflow commit and proof to Codex for a single hosted run after review. Production approval remains separate.
+
 ## Portfolio entry placement · independent review passed
 
 Accepted exact candidate d1b2458c6dd9a6995773b12cff180f2b7b864447 for release-profile preparation. The 381-file candidate payload bbf26cc36ef67530a36db855cbbcdcf6e145f62a31ff1e2dfca6a27ce4943350 differs from the live BI manifest only at index.html, approach/index.html and assets/bright-home.css (378 records unchanged). Focused Chromium replay passed at 320, 390 and 1440 px with and without JavaScript, including keyboard and emulated narrow touch. Approach contrast passed in light and dark at five widths. The full site validator passed. Reused the candidate receipt for the strict Home contrast and positioning results. No new live browser or cross-engine result is implied.
