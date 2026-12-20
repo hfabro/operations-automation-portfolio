@@ -5,6 +5,7 @@ const {join}=require('node:path');
 const {readFile}=require('node:fs/promises');
 const {once}=require('node:events');
 const playwright=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {verifyOpening,openModelGallery}=require('../immersive-experience/home-focus-contract.cjs');
 const mount='/operations-automation-portfolio';
 const port=randomInt(7300,7600);
 const base='http://127.0.0.1:'+port+mount+'/';
@@ -113,30 +114,13 @@ async function verifyWidth(browser,width) {
     assert.equal(await link.getAttribute('href'),href);
     assert.ok(await link.isVisible());
   }
-  const production=home.getByRole('link',{name:'Try the production demo',exact:true});
-  assert.equal(await production.getAttribute('href'),'enterprise/production-pilot/');
-  assert.equal(await page.getByRole('link',{name:'Try the production demo',exact:true}).count(),1);
-  assert.equal(await home.getByRole('link',{name:'Try a service decision',exact:true}).getAttribute('href'),'business-intelligence/aster-hall-service.html');
-  assert.equal(await home.locator('.home-simulation').count(),0);
-  const preview=page.getByRole('region',{name:'Aster Works gameplay preview',exact:true});
-  const shift=preview.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
-  assert.equal(await shift.getAttribute('href'),'enterprise/living-plant/');
-  assert.equal(await shift.getAttribute('target'),null);
-  assert.equal(await page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true}).count(),1);
-  const proximity=await shift.evaluate(el=>{
-    const a=el.getBoundingClientRect(),v=el.closest('section').querySelector('.teaser-screen').getBoundingClientRect();
-    return {height:a.height,gap:v.left-a.right,distance:Math.abs(a.top-v.top),previewBottom:v.bottom};
-  });
-  assert.ok(proximity.height>=44 && proximity.gap>=0 && proximity.gap<=32 && proximity.distance<=90 && proximity.previewBottom<=(width<500?844:900),JSON.stringify({width,proximity}));
-  const facility=home.getByRole('link',{name:'Explore the 3D facility',exact:true});
-  assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
+  await verifyOpening(page,width,width<500?844:900);
   const aster=page.locator('.home-aster');
   assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
   await verifyCareerProof(page,width);
   const decisions=page.getByRole('navigation',{name:'More decisions and evidence',exact:true});
   assert.equal(await decisions.count(),1);
   assert.equal(await decisions.getByRole('link').count(),2);
-  const moved=[];
   for(const [name,href] of [['Try a business challenge','demos/#demo-library'],['Review business performance',review]]){
     const link=decisions.getByRole('link',{name,exact:true});
     assert.equal(await page.getByRole('link',{name,exact:true}).count(),1);
@@ -145,10 +129,6 @@ async function verifyWidth(browser,width) {
     const box=await link.boundingBox();
     assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1);
     if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*844,'secondary entry exceeds one additional viewport');
-    moved.push(link);
-  }
-  for(const item of [...(width>600?moved:[]),home.getByRole('link',{name:'View résumé'}),aster.locator('h2'),...(width<=600?[home.getByRole('link',{name:'Try a service decision',exact:true}),facility]:[])]) {
-    assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
   }
   assert.equal(await fits(page),true);
   await screen(page);
@@ -166,6 +146,7 @@ async function verifyWidth(browser,width) {
     await verifyReviewEntry(page,width);
     assert.ok(requests.every(url=>!/scene\.bundle|\/vendor\/|three\.(module|core)/.test(url)), 'No scene on home or BI');
     inSpatialVisit=true;
+    await openModelGallery(page);
     await aster.click();
     await page.waitForURL(base+'work/industrial-facility/#workbench');
     await page.locator('#plant-app:not([inert])').waitFor();
@@ -194,6 +175,11 @@ async function verifyWidth(browser,width) {
     const before=await snapshots(page);
     await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
     await page.waitForURL(base+'demos/#demo-library');
+    const production=page.getByRole('link',{name:'Plan a production order',exact:true});
+    assert.equal(await production.getAttribute('href'),'../enterprise/production-pilot/');
+    const pilot=await page.request.get(base+'enterprise/production-pilot/');
+    assert.equal(pilot.status(),200);
+    assert.match(await pilot.text(),/id="pilot"/);
     const cards=page.locator('.showcase-demo-featured article');
     assert.equal(await cards.count(),5);
     assert.equal(await cards.first().locator('a').getAttribute('href'),'cmms-lifecycle/');
@@ -276,6 +262,10 @@ async function withoutScript(browser) {
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   await page.goto(base);
   await verifyCareerProof(page,390);
+  await verifyOpening(page,390,844);
+  await page.goto(base+'#explore-perspectives');
+  assert.ok(await page.locator('#explore-perspectives').isVisible(),'legacy gallery fragment opens without scripts');
+  await page.goto(base);
   assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
   await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
   await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);
@@ -287,6 +277,11 @@ async function withoutScript(browser) {
   await page.waitForURL(base);
   await clickRestoredLink(page,page.locator('.home-position').getByRole('link',{name:'View résumé'}),'resume/');
   await page.waitForURL(base+'resume/');
+  await page.goBack();
+  await page.waitForURL(base);
+  await openModelGallery(page);
+  await page.locator('a.home-aster').press('Enter');
+  await page.waitForURL(base+'work/industrial-facility/#workbench');
   await page.close();
 }
 

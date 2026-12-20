@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {once}=require('node:events');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {verifyOpening,openModelGallery}=require('./home-focus-contract.cjs');
 const root=path.resolve(__dirname,'../..');
 const out=process.env.VISUAL_OUTPUT||path.join(root,'tmp','bright-home');
 const port=randomInt(7600,7900);
@@ -26,7 +27,7 @@ async function run(){
  fs.mkdirSync(out,{recursive:true});
  try{
   if(process.env.GITHUB_ACTIONS==='true')assert.equal(fs.readFileSync(path.join(root,'.git','HEAD'),'utf8').trim(),report.revision);
-  await start();browser=await pw.chromium.launch({timeout:30000});report.browser=browser.version();
+  await start();browser=await pw.chromium.launch({timeout:30000,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});report.browser=browser.version();
   for(const [width,height] of [[320,844],[390,844],[720,900],[768,900],[1440,900]])for(const theme of ['light','dark']){
    const page=await browser.newPage({viewport:{width,height},colorScheme:theme,reducedMotion:'reduce',deviceScaleFactor:1,hasTouch:width<500});
    const item={width,height,theme,issues:[],states:[],camera:[]};report.cases.push(item);
@@ -35,7 +36,6 @@ async function run(){
     await page.addInitScript(()=>{window.__brightLab={lcp:0,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__brightLab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__brightLab.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
     await page.goto(url,{waitUntil:'load',timeout:20000});
     await page.evaluate(()=>document.fonts.ready);
-    await page.locator('#home-assets-panel .bright-product img').evaluate(i=>i.decode());
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,scrollWidth:document.documentElement.scrollWidth,lab:window.__brightLab,resources:performance.getEntriesByType('resource').filter(x=>/skid-(?:studio|vessel-perspective)|industrial-gallery/.test(x.name)).map(x=>({name:x.name,encoded:x.encodedBodySize,transfer:x.transferSize}))}));
     item.initial=initial;
@@ -46,12 +46,8 @@ async function run(){
     const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
     assert.equal(await quick.count(),1);
     assert.equal(await quick.getByRole('link').count(),3);
-    const production=page.getByRole('link',{name:'Try the production demo',exact:true});
-    assert.equal(await production.count(),1);
-    assert.equal(await production.getAttribute('href'),'enterprise/production-pilot/');
-    assert.equal(await page.locator('.home-actions').getByRole('link',{name:'Try the production demo',exact:true}).count(),1);
-    item.productionEntry=await production.boundingBox();
-    assert.ok(item.productionEntry&&item.productionEntry.y>=0&&item.productionEntry.y+item.productionEntry.height<=Math.min(height,844),'production entry must be fully visible on arrival');
+    item.openingEntries=await verifyOpening(page,width,height);
+    await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-opening.png'),animations:'disabled'});
     item.secondaryPaths=[];
     for(const [name,href] of [['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
      const link=quick.getByRole('link',{name,exact:true});
@@ -77,32 +73,17 @@ async function run(){
      item.movedEntries.push({name,box});
      if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*height,'secondary entry exceeds one additional viewport: '+name);
     }
-    const openingEntries=[...(width>600?moved.map(([name,label])=>[name,decisions.getByRole('link',{name:label,exact:true})]):[]),['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')],...(width<=600?[['service decision',page.locator('.home-position').getByRole('link',{name:'Try the service decision',exact:true})],['direct factory',page.locator('.home-position').getByRole('link',{name:'Explore the 3D facility',exact:true})]]:[])];
-    item.openingEntries=[];
-    for(const [name,locator] of openingEntries){
-     const box=await locator.boundingBox();
-     item.openingEntries.push({name,box});
-     if(!box||box.y<0||box.y+box.height>height+1)item.issues.push('opening entry not fully visible: '+name);
-    }
+    assert.equal(await page.locator('.home-focus-gallery details').getAttribute('open'),null);
+    await openModelGallery(page);
+    await page.locator('#home-assets-panel .bright-product img').evaluate(i=>i.decode());
     const artwork=await page.locator('#home-assets-panel .bright-product img').boundingBox();
-    const visibleHeight=artwork?Math.max(0,Math.min(height,artwork.y+artwork.height)-Math.max(0,artwork.y)):0;
-    const artworkLayout=await page.locator('#home-assets-panel .bright-product img').evaluate(i=>{
-     const r=i.getBoundingClientRect(),scale=Math.min(r.width/i.naturalWidth,r.height/i.naturalHeight);
-     return {objectFit:getComputedStyle(i).objectFit,fitWidth:i.naturalWidth*scale,fitHeight:i.naturalHeight*scale,sourceWidth:i.naturalWidth,sourceHeight:i.naturalHeight};
-    });
-    item.openingArtwork={box:artwork,visibleHeight,visibleFraction:artwork?visibleHeight/artwork.height:0,...artworkLayout};
-    if(width===1440&&artworkLayout.fitWidth<680)item.issues.push('C6 unified desktop asset canvas below 680px target');
-    if(width===390&&artworkLayout.fitWidth<315)item.issues.push('C6 unified mobile asset canvas below 315px target');
-    if(width===390&&artwork&&artwork.y>445)item.issues.push('C6 unified mobile artwork begins too late: '+artwork.y);
-    if(width===320&&artworkLayout.fitWidth<210)item.issues.push('C6 unified narrow asset canvas below 210px target');
-    if(width===320&&item.openingArtwork.visibleFraction<.999)item.issues.push('C6 narrow original image not fully visible');
+    assert.ok(artwork&&artwork.width>0&&artwork.height>0,'moved facility artwork renders');
     const proofRail=page.locator('.home-intro-grid>.home-experience');
     assert.equal(await proofRail.count(),1);
     assert.equal(await proofRail.textContent(),'20 years in manufacturing and operations, including 15 years in direct production operations.');
     assert.ok(await proofRail.isVisible());
     item.proofRail=await proofRail.boundingBox();
-    if(width===1440||width===390){if(item.openingArtwork.visibleFraction<.999)item.issues.push('C6 original image not fully visible in matched opening viewport');}
-    if(width<=390&&(!artwork||visibleHeight<100||visibleHeight/artwork.height<.6))item.issues.push('mobile opening procedural image framing');
+    await page.locator('#home-assets-panel').scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-assets.png'),animations:'disabled'});
     for(const [choice,href] of [['workflows','demos/#demo-library'],['evidence','enterprise/executive/'],['assets','work/industrial-facility/#workbench']]){
      await page.locator('label[for=home-'+choice+']').click();
@@ -112,14 +93,15 @@ async function run(){
      await panel.locator('.bright-product img').evaluate(i=>i.decode());
      assert.equal(await panel.locator('a').first().getAttribute('href'),href);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-     await page.evaluate(()=>window.scrollTo(0,0));
-     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-     const action=choice==='assets'?panel.locator('.home-aster-action'):panel.locator('.bright-copy a');
+     const control=page.locator('label[for=home-'+choice+']');
+     await control.scrollIntoViewIfNeeded();
+     const controlBox=await control.boundingBox();
+     const action=choice==='assets'?panel.locator('a.home-aster'):panel.locator('.bright-copy a');
+     await action.scrollIntoViewIfNeeded();
      const actionBox=await action.boundingBox();
-     const controlBox=await page.locator('label[for=home-'+choice+']').boundingBox();
      const actionVisible=!!actionBox&&actionBox.y>=0&&actionBox.y+actionBox.height<=height+1;
      const controlVisible=!!controlBox&&controlBox.y>=0&&controlBox.y+controlBox.height<=height+1;
-     const canvas=await page.locator('.home-canvas').evaluate(el=>({palette:getComputedStyle(el).getPropertyValue('--canvas').trim(),background:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,adaptive:CSS.supports('selector(:has(*))')}));
+     const canvas=await page.locator('.home-focus-gallery').evaluate(el=>({palette:getComputedStyle(el).getPropertyValue('--canvas').trim(),background:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,adaptive:CSS.supports('selector(:has(*))')}));
      item.states.push({choice,href,decoded:true,actionBox,controlBox,actionVisible,controlVisible,canvas});
      if(canvas.adaptive){
       const expected=theme==='dark'?{assets:'#244461',workflows:'#17423E',evidence:'#20354A'}:{assets:'#E4EEF5',workflows:'#E1F4ED',evidence:'#E4EEF5'};
@@ -134,7 +116,8 @@ async function run(){
      if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
      if(!controlBox||controlBox.width<44||controlBox.height<44)item.issues.push('selected perspective target below 44px: '+choice);
      if(actionVisible&&actionBox){const reachable=await action.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit)||hit.contains(el));});if(!reachable)item.issues.push('selected perspective action obscured: '+choice);}
-     const measured=await production.evaluate(button=>{
+     for(const label of ['Play Aster Works Living Plant','Try a service decision']){
+     const measured=await page.getByRole('link',{name:label,exact:true}).evaluate(button=>{
       const rgb=value=>{
        const m=value.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
        if(!m)throw Error('Expected an opaque button color: '+value);
@@ -146,14 +129,15 @@ async function run(){
       const sorted=[luminance(foreground),luminance(background)].sort((a,b)=>b-a);
       return {foreground,background,ratio:(sorted[0]+.05)/(sorted[1]+.05)};
      });
-     (item.productionContrast??=[]).push({perspective:choice,...measured});
+     (item.heroContrast??=[]).push({perspective:choice,label,...measured});
      assert.ok(measured.ratio>=4.5,JSON.stringify({width,theme,choice,...measured,minimum:4.5}));
+     }
      if(process.env.AXE_CORE_PATH){
       if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
       const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(x=>({id:x.id,targets:x.nodes.map(n=>n.target)})));
       if(violations.length)item.issues.push({choice,violations});
      }
-     if((width===320||width===390||width===1440)&&choice!=='assets'){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-'+choice+'.png'),animations:'disabled'})}
+     if((width===320||width===390||width===1440)&&choice!=='assets'){await panel.screenshot({path:path.join(out,'home-'+width+'-'+theme+'-'+choice+'.png'),animations:'disabled'})}
     }
     await page.locator('#home-assets').focus();await page.keyboard.press('ArrowRight');assert.ok(await page.locator('#home-workflows').isChecked());await page.keyboard.press('ArrowLeft');assert.ok(await page.locator('#home-assets').isChecked());
     for(const choice of ['second','first']){
@@ -179,7 +163,7 @@ async function run(){
   for(const width of [390,1440]){
    const page=await browser.newPage({viewport:{width,height:844},javaScriptEnabled:false,colorScheme:'light',reducedMotion:'reduce'});
    const item={width,mode:'no-script',issues:[]};report.cases.push(item);
-   try{await page.goto(url,{waitUntil:'load'});await page.locator('label[for=home-workflows]').click();assert.ok(await page.locator('#home-workflows-panel').isVisible());await page.locator('label[for=home-camera-second]').click();assert.ok(await page.locator('#home-gallery-second').isVisible());await page.locator('label[for=home-assets]').click();await page.locator('a.home-aster').click();await page.waitForURL(url+'work/industrial-facility/#workbench');}catch(e){item.issues.push(String(e))}finally{await page.close()}
+   try{await page.goto(url,{waitUntil:'load'});await verifyOpening(page,width,844);await openModelGallery(page);await page.locator('label[for=home-workflows]').click();assert.ok(await page.locator('#home-workflows-panel').isVisible());await page.locator('label[for=home-camera-second]').click();assert.ok(await page.locator('#home-gallery-second').isVisible());await page.locator('label[for=home-assets]').click();await page.locator('a.home-aster').click();await page.waitForURL(url+'work/industrial-facility/#workbench');}catch(e){item.issues.push(String(e))}finally{await page.close()}
   }
  }catch(e){report.fatal=String(e);throw e}
  finally{try{if(browser)await browser.close()}finally{if(server.exitCode===null){server.kill();await Promise.race([once(server,'exit'),new Promise(r=>setTimeout(r,1000))])}fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n')}}
