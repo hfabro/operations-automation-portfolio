@@ -12,7 +12,7 @@ const manifest=JSON.parse(await readFile(resolve(target,'manifest.json'),'utf8')
 assert.ok((await stat(root)).isDirectory());
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
  '.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8',
- '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg',
+ '.mp4':'video/mp4','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg',
  '.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8',
  '.xml':'application/xml','.json':'application/json','.csv':'text/csv'};
 const served=new Set(manifest.files.map(f=>f.path));

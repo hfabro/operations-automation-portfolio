@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Jd9MnulLsg65k17PTqdDuIAJLgRf4fCivWch4EUVSm4='; connect-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Jd9MnulLsg65k17PTqdDuIAJLgRf4fCivWch4EUVSm4='; connect-src 'none'; media-src 'self'; worker-src 'none'">
   <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
   <title>David H. Fabro | Manufacturing, Facilities &amp; Digital Operations</title>
   <meta name="description" content="Facilities and reliability leadership grounded in manufacturing. Explore David H. Fabro’s operational workflows, business intelligence and clearly labeled decision models.">
@@ -22,6 +22,8 @@
 <script src="scripts/showcase-gallery.js?v=20261218.ux06-index3" defer></script>
 <script src="scripts/component-motion.js?v=20261214.1" defer></script>
   <link rel="stylesheet" href="assets/component-explorer.css?v=20261217.d31">
+  <link rel="stylesheet" href="assets/living-plant-preview.css">
+  <script src="assets/living-plant-preview.js" defer></script>
 </head>
 <body class="hub-page home-page showcase-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -90,6 +92,26 @@
             <a href="about/#credentials">Education and credentials</a>
             <a href="#contact">Contact</a>
           </nav>
+      </div>
+    </section>
+
+    <section class="living-preview-band" aria-labelledby="living-preview-title">
+      <div class="container living-preview-grid">
+        <div>
+          <p class="showcase-label">Aster Works Living Plant</p>
+          <h2 id="living-preview-title">See the shift in motion</h2>
+          <p>Follow the crew on the floor, then zoom out to see which sites need attention.</p>
+        </div>
+          <figure class="living-teaser" aria-label="Recorded gameplay preview">
+            <div class="teaser-screen">
+              <img src="assets/showcase/living-plant-preview.webp" width="800" height="450" alt="Aster Hall’s 3D floor with workers, batch carts and fabrication equipment" loading="lazy" decoding="async">
+              <video muted loop playsinline preload="none" aria-hidden="true" data-source="assets/showcase/living-plant-preview.mp4"></video>
+            </div>
+            <figcaption>
+              <div><strong><span class="teaser-tag">Preview</span> · Aster Works in motion</strong><small>Recorded gameplay from Aster Hall, Lakeside, and Larkspur.</small></div>
+              <button type="button" hidden>Play preview</button>
+            </figcaption>
+          </figure>
       </div>
     </section>
 

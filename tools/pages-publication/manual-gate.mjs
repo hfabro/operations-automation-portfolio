@@ -15,6 +15,8 @@ export const firstVisitProfile = 'portfolio-first-visit-release';
 export const biFirstVisitProfile = 'portfolio-bi-first-visit-release';
 export const livingPlantProfile = 'aster-living-plant-release';
 export const livingPlant = Object.freeze(evidence(livingPlantProfile));
+export const livingPreviewProfile = 'aster-living-plant-preview-release';
+export const livingPreview = Object.freeze(evidence(livingPreviewProfile));
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
@@ -35,6 +37,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [biFirstVisitProfile]:tuple(biFirstVisit),
   [entryPlacementProfile]:tuple(entryPlacement),
   [livingPlantProfile]:tuple(livingPlant),
+  [livingPreviewProfile]:tuple(livingPreview),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -52,7 +55,10 @@ const customerDelivery = Object.freeze({paths:Object.freeze([...deliveryRisk.pat
   omitted:deliveryRisk.omitted, htmlPages:customer.htmlPages,fileCount:customer.fileCount,exclusionCount:deliveryRisk.exclusionCount});
 const livingInventory=Object.freeze({paths:Object.freeze([...customerDelivery.paths,...livingPlant.addedPaths].sort()),
   omitted:customerDelivery.omitted,htmlPages:livingPlant.htmlPages,fileCount:livingPlant.fileCount,exclusionCount:customerDelivery.exclusionCount});
+const previewInventory=Object.freeze({paths:Object.freeze([...livingInventory.paths,...livingPreview.addedPaths].sort()),
+  omitted:livingInventory.omitted,htmlPages:livingPreview.htmlPages,fileCount:livingPreview.fileCount,exclusionCount:livingInventory.exclusionCount});
 function inventory(profile) {
+  if(profile===livingPreviewProfile)return previewInventory;
   if(profile===livingPlantProfile)return livingInventory;
   return profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
 }

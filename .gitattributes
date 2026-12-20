@@ -46,3 +46,9 @@ work/workplace-planning/layout-*.json text eol=lf
 enterprise/catalog-v1.json text eol=lf
 enterprise/living-plant/** text eol=lf
 tools/pages-publication/living-plant-staging.json text eol=lf
+
+# Homepage preview policy and assets keep their reviewed bytes.
+tools/pages-publication/living-plant-preview-staging.json text eol=lf
+assets/living-plant-preview.css text eol=lf
+assets/living-plant-preview.js text eol=lf
+assets/showcase/living-plant-preview.mp4 binary
