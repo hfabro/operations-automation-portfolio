@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · draft integration passed
+
+[Draft PR #144](https://github.com/hfabro/operations-automation-portfolio/pull/144) at e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a passed all 12 [integration jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50578817239) on attempt 1, including both required branch-protection checks and the Firefox and WebKit aggregates. Codex verified all ten checkout logs identify synthetic merge 6680bf752714f3b5f3b84ab61555e0ab66b3e43b, reviewed tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. Live main remains 4e741e701cf3d9a3904af0d883f973a30b66951e. Draft is ready for the exact merge decision. No merge or deployment. Retain the separate production approval and live BI rollback.
+
+**Next step owner: Codex.** On David's explicit merge approval for #144 at this exact head, recheck refs and required checks before merging. Production approval remains separate.
+
 ## Portfolio entry placement · draft integration in validation
 
 [Draft PR #144](https://github.com/hfabro/operations-automation-portfolio/pull/144) is open at e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a against main 4e741e701cf3d9a3904af0d883f973a30b66951e. GitHub's synthetic merge 6680bf752714f3b5f3b84ab61555e0ab66b3e43b has those ordered parents and the exact reviewed tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. The isolated one-shot workflow is outside the PR. [Integration checks](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50578817239) started automatically.
