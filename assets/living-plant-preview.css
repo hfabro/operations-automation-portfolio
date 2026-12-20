@@ -50,3 +50,12 @@
  .home-focus .living-preview-action{align-self:flex-start}
  .home-focus .home-focus-work{grid-area:work}
 }
+@media(min-width:760px){
+ .home-page .home-canvas.home-focus .home-decision-actions{display:flex;flex-wrap:wrap;gap:.35rem .8rem;max-width:none}
+ .home-page .home-canvas.home-focus .home-decision-actions a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.6rem}
+}
+@media(max-width:600px){
+ .home-page .home-canvas.home-focus .home-decision-actions .home-decision-entry{grid-column:1/-1;width:auto;justify-self:start;padding-inline:.7rem}
+ .home-page .home-canvas.home-focus .home-decision-actions .home-work-entry{grid-column:1;justify-content:flex-start;padding-inline:0}
+ .home-page .home-canvas.home-focus .home-decision-actions a[href="resume/"]{justify-content:flex-start;padding-inline:0}
+}
