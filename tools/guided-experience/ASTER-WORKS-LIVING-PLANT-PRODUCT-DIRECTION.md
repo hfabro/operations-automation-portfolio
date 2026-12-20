@@ -2,6 +2,14 @@
 
 **Purpose:** David requested this as the product brief for review and sequencing. It restates the intended experience, separates the full product from the first portfolio release, and does not authorize implementation, deployment, a PR update, or a change to the current hold.
 
+## Owner-selected reference: the published private v15
+
+David identified the published owner-only Living Plant **version 15** as the version to integrate. That playable Site is the reference for look, feel and behavior, not just inspiration for a new demo. Reuse the already verified v15 review packet on the established private review computer. The private URL, exact Site revision and archive remain private. The portfolio candidate descends from this snapshot; it is not a byte-for-byte copy.
+
+Before the next implementation or release decision, compare the exact draft build with v15 across the executive district, all three locations, both themes, the clock and crew behavior, plant Plans, business views and decision records. Record each visible difference as preserved, required for safe portfolio integration, or a product choice needing David's decision. Preserve the playable simulation and existing working features; a guided smoke test is not a license to narrow the product. Do not substitute a link to the access-restricted Site for a visitor-safe portfolio build.
+
+One difference is already confirmed in source: v15 opens in Aster Hall at the start of the shift; the current portfolio draft opens in the executive district with Aster Hall staged at 09:30. It also opens the journal after approval where v15 opens the branch comparison. The portfolio return and accessible fallbacks are integration additions. Keep prior approvals and the implementation pause intact. Return any unresolved visitor-facing choice explicitly before changing the draft; do not quietly assume the two versions are identical or silently revert the scoped executive path.
+
 ## What we are building
 
 Living Plant is a playable, fictional industrial operations simulation. The reference is a city-builder and management sim: the enterprise has activity of its own, visitors can see people and processes moving, and the visitor acts as the executive or plant manager rather than operating every station. The exterior district should have the clarity of a rotatable game city map, using original industrial buildings and artwork. It is an Aster Works digital twin in the sense that locations, workflows, and evidence match the portfolio's fictional world. It is not a live factory connection, surveyed model, or another static dashboard.
