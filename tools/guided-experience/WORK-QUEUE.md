@@ -128,6 +128,26 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit package accepted · profile proposal READY
+
+Codex reviewed 6f316b65467f1854a03ff878e09ed6b6771e544a, tree cbae21c.
+Independently rebuilt 381 files and 62 pages, payload
+b0c34c8fa7a01e29590bf17f8ed1af2eb03d41bae0253fbf8b7255b137a16523.
+33 changes, 348 unchanged, identical paths and exclusions versus live.
+Full source validator and Chromium empty/populated, completed-example
+record preservation, reload, 320/390/1440, no-script and loopback warm
+transition passed. Reuse Dot's integrated BI checks and accessibility
+evidence. Cross-engine CI and private visitor comprehension remain open.
+
+Dot owns an isolated packaging-only successor pinning this candidate.
+Keep portfolio-first-visit-release source e18040b, payload 40750e62,
+as immediate rollback. Preserve existing profile pins and approvals.
+Include swapped-package rejection despite identical paths, exact bytes
+and JavaScript MIME on the new versioned BI asset chain, GNU tar proof
+and a focused hosted verification plan reusing browser evidence.
+Keep prior versioned asset audit coverage on rollback. Return exact
+profile proposal before PR, hosted trigger or production changes.
+
 ## Portfolio · BI first-visit entry prototype READY
 
 Dot owns an isolated candidate from deployed main 8a75c1e9c66fc6c920d14ca494dbab0a0cef8223.
