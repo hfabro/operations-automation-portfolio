@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · post-merge validation passed
+
+[Post-merge run 50580027352](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50580027352) passed all 12 jobs on attempt 1. All ten checkout logs identify main bfd583ceaf9f6935de800eed84e66219584d5c08, tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. GitHub Pages remains on deployment 8698362656. Live Home, Approach, and the BI-versioned Home stylesheet matched the pinned BI rollback manifest byte for byte.
+
+**Next step owner: Codex.** Await David's explicit production approval for portfolio-entry-placement-release, source d1b2458c6dd9a6995773b12cff180f2b7b864447, payload bbf26cc36ef67530a36db855cbbcdcf6e145f62a31ff1e2dfca6a27ce4943350. Then recheck main, dispatch once, and verify the deployed bytes and navigation. Keep the live BI package as immediate rollback.
+
 ## Portfolio entry placement · merged, production decision pending
 
 David explicitly approved merge of PR #144 at e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a. Both required checks were green at the exact head. GitHub merged with an exact-head guard to main bfd583ceaf9f6935de800eed84e66219584d5c08, tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366, parents previous main 4e741e701cf3d9a3904af0d883f973a30b66951e then approved profile. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50580027352) started automatically. No Pages workflow dispatch. Latest Pages deployment remains 8698362656 and live Home still serves the BI stylesheet key 20261219.cta1.
