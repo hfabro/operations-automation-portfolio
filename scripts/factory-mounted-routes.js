@@ -16,7 +16,7 @@ const definitions=Object.freeze({
  management:{load:()=>import('../business-intelligence/management-overview-controller.js'),mount:'mountManagement'},
  finance:{load:()=>import('../business-intelligence/finance-resolution-controller.js'),mount:'mountFinance'},
  methods:{load:()=>import('../business-intelligence/data-and-methods-controller.js'),mount:'mountMethods'},
- showcase:{load:()=>import('../business-intelligence/showcase-controller.js'),mount:'mountShowcase'}
+ showcase:{load:()=>import('../business-intelligence/showcase-controller.js?v=6e8144d0ee9dd34c'),mount:'mountShowcase'}
 });
 export const remainingFactoryRoutes=Object.freeze(Object.keys(definitions));
 export function factoryResetContract(route){
