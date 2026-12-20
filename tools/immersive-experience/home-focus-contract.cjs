@@ -28,6 +28,11 @@ async function verifyOpening(page,width,height,{waitForFonts=true}={}){
   const picture=await preview.locator('.teaser-screen').boundingBox();
   assert.ok(inView(picture,width,height),JSON.stringify({width,height,picture}));
   const button=geometry[0].rect;
+  if(width<760){
+    const region=await preview.boundingBox();
+    assert.ok(picture.width>=region.width-4,JSON.stringify({width,picture,region}));
+    assert.ok(picture.y>=button.y+button.height-1,'The enlarged phone preview follows the Play link');
+  }
   const gapX=Math.max(picture.x-button.x-button.width,button.x-picture.x-picture.width,0);
   const gapY=Math.max(picture.y-button.y-button.height,button.y-picture.y-picture.height,0);
   assert.ok(gapX<=32&&gapY<=32&&(gapX===0||gapY===0),JSON.stringify({width,gapX,gapY}));

@@ -59,3 +59,9 @@
  .home-page .home-canvas.home-focus .home-decision-actions .home-work-entry{grid-column:1;justify-content:flex-start;padding-inline:0}
  .home-page .home-canvas.home-focus .home-decision-actions a[href="resume/"]{justify-content:flex-start;padding-inline:0}
 }
+
+/* Enlarge the phone preview without cropping it or separating it from Play. */
+@media(max-width:759px){
+ .home-page .home-canvas.home-focus .living-preview-band{grid-template-columns:minmax(0,1fr);max-width:none;gap:.35rem}
+ .home-focus .living-preview-action .home-living-plant{margin:0}
+}
