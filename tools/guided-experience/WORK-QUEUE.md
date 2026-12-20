@@ -128,6 +128,18 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit main checks passed · dispatch approval pending
+
+Post-merge run 50575006823 passed all 12 jobs on exact main
+4e741e701cf3d9a3904af0d883f973a30b66951e, reviewed tree b535571.
+Both 381-file manifests rebuilt byte for byte against the hosted proof.
+Request David approval to dispatch pages-manual-cutover.yml at that main
+with portfolio-bi-first-visit-release, source 6f316b65467f1854a03ff878e09ed6b6771e544a,
+payload b0c34c8fa7a01e29590bf17f8ed1af2eb03d41bae0253fbf8b7255b137a16523.
+Immediate rollback remains portfolio-first-visit-release, source e18040b,
+payload 40750e62. No dispatch. Owner environment approval remains
+required after same-run Pages archive verification.
+
 ## Portfolio · BI first-visit owner-approved merge verified
 
 Codex rechecked all 12 integration jobs and merged PR 143 with the
