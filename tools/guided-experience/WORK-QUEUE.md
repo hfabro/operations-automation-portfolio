@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Visual guidance · cards-only draft integration passed
+
+[Draft PR #145](https://github.com/hfabro/operations-automation-portfolio/pull/145) at 68a610abb8eb036b226b91b52e59bfe435230536 passed all 12 [integration jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50584782213) on attempt 1, including both branch-protection checks and Firefox and WebKit compatibility. Verified the checkout logs against synthetic merge 8491b5928c5cdedf8eb3a5549a077706c85c51ab, exact reviewed tree 9f5fc9a3277d09e5dc0d59802cff531356921434. Draft is ready for exact owner merge decision. Production stays on the entry-placement release, and CA-01 remains private and outside this PR.
+
+**Next step owner: Codex.** On David's explicit approval to merge exact PR #145 head 68a610abb8eb036b226b91b52e59bfe435230536, recheck refs and required checks and merge with the head guard. Deployment requires separate approval.
+
 ## Visual guidance · cards-only draft integration in validation
 
 [Draft PR #145](https://github.com/hfabro/operations-automation-portfolio/pull/145) is open at 68a610abb8eb036b226b91b52e59bfe435230536 against main bfd583ceaf9f6935de800eed84e66219584d5c08. GitHub's synthetic merge 8491b5928c5cdedf8eb3a5549a077706c85c51ab has those ordered parents and exact hosted-reviewed profile tree 9f5fc9a3277d09e5dc0d59802cff531356921434. The one-shot validation workflow and private CA-01 material are outside the PR. [Integration run 50584782213](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50584782213) started automatically. Production and rollback remain unchanged.
