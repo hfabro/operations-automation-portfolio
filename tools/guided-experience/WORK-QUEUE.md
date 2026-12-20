@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · CI monitoring handed to Dot
+
+The 12:32 p.m. Central usage check left 1% in the Codex five-hour window, resetting at 2:46 p.m. Central. On the exact brand-only successor, the previously failing links/policies/brand job now passed. The responsive and browser jobs were still running at the checkpoint. Reuse the active run only. No rerun, draft edit, merge or deployment is authorized by this handoff.
+
+**Next step owner: Dot.** Observe run 50663381846 through completion, verify job results and the tested merge tree against draft PR #146, and record the receipt in GitHub. Return any failures or the exact completed result to Codex for disposition. Do not update the draft, merge or deploy.
+
 ## Aster Works Living Plant · brand-only successor in integration CI
 
 The original run passed ten jobs and the public transfer guard in all three browser engines. Both failures were stale Home stylesheet expectations. Codex verified that the correction updates only the brand generator and its oracle, independently passes the projection check and preserves all 393 visitor blob identities and both pinned package manifests. Reused local browser evidence. A supplementary Windows WebKit computed-token symptom on unchanged pages was also reproduced on the prior verifier and is not a new hosted finding.
