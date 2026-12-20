@@ -116,6 +116,18 @@ async function verifyWidth(browser,width) {
   const production=home.getByRole('link',{name:'Try the production demo',exact:true});
   assert.equal(await production.getAttribute('href'),'enterprise/production-pilot/');
   assert.equal(await page.getByRole('link',{name:'Try the production demo',exact:true}).count(),1);
+  assert.equal(await home.getByRole('link',{name:'Try a service decision',exact:true}).getAttribute('href'),'business-intelligence/aster-hall-service.html');
+  assert.equal(await home.locator('.home-simulation').count(),0);
+  const preview=page.getByRole('region',{name:'Aster Works gameplay preview',exact:true});
+  const shift=preview.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
+  assert.equal(await shift.getAttribute('href'),'enterprise/living-plant/');
+  assert.equal(await shift.getAttribute('target'),null);
+  assert.equal(await page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true}).count(),1);
+  const proximity=await shift.evaluate(el=>{
+    const a=el.getBoundingClientRect(),v=el.closest('section').querySelector('.teaser-screen').getBoundingClientRect();
+    return {height:a.height,gap:v.left-a.right,distance:Math.abs(a.top-v.top),previewBottom:v.bottom};
+  });
+  assert.ok(proximity.height>=44 && proximity.gap>=0 && proximity.gap<=32 && proximity.distance<=90 && proximity.previewBottom<=(width<500?844:900),JSON.stringify({width,proximity}));
   const facility=home.getByRole('link',{name:'Explore the 3D facility',exact:true});
   assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
   const aster=page.locator('.home-aster');
@@ -135,7 +147,7 @@ async function verifyWidth(browser,width) {
     if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*844,'secondary entry exceeds one additional viewport');
     moved.push(link);
   }
-  for(const item of [...(width>600?moved:[]),home.getByRole('link',{name:'View résumé'}),aster.locator('h2'),...(width<=600?[home.getByRole('link',{name:'Try the service decision',exact:true}),facility]:[])]) {
+  for(const item of [...(width>600?moved:[]),home.getByRole('link',{name:'View résumé'}),aster.locator('h2'),...(width<=600?[home.getByRole('link',{name:'Try a service decision',exact:true}),facility]:[])]) {
     assert.ok(await top(item)<(width<500?844:900),width+' opening entry below view');
   }
   assert.equal(await fits(page),true);

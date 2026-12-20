@@ -17,6 +17,8 @@ export const livingPlantProfile = 'aster-living-plant-release';
 export const livingPlant = Object.freeze(evidence(livingPlantProfile));
 export const livingPreviewProfile = 'aster-living-plant-preview-release';
 export const livingPreview = Object.freeze(evidence(livingPreviewProfile));
+export const livingPreviewCtaProfile = 'aster-living-plant-preview-cta-release';
+const livingPreviewCta = evidence(livingPreviewCtaProfile);
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
@@ -38,6 +40,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [entryPlacementProfile]:tuple(entryPlacement),
   [livingPlantProfile]:tuple(livingPlant),
   [livingPreviewProfile]:tuple(livingPreview),
+  [livingPreviewCtaProfile]:tuple(livingPreviewCta),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -58,7 +61,7 @@ const livingInventory=Object.freeze({paths:Object.freeze([...customerDelivery.pa
 const previewInventory=Object.freeze({paths:Object.freeze([...livingInventory.paths,...livingPreview.addedPaths].sort()),
   omitted:livingInventory.omitted,htmlPages:livingPreview.htmlPages,fileCount:livingPreview.fileCount,exclusionCount:livingInventory.exclusionCount});
 function inventory(profile) {
-  if(profile===livingPreviewProfile)return previewInventory;
+  if(profile===livingPreviewProfile||profile===livingPreviewCtaProfile)return previewInventory;
   if(profile===livingPlantProfile)return livingInventory;
   return profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
 }

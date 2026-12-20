@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
-const isLivingRelease=m=>[profiles[livingPlantProfile].revision,profiles[livingPreviewProfile].revision].includes(m.revision);
+const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
+const hasPreview=m=>isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
+const isLivingRelease=m=>hasPreview(m)||m.revision===profiles[livingPlantProfile].revision;
 const pilotRoot='enterprise/production-pilot/';
 const disruptionRoot=pilotRoot+'disruption/';
 const deliveryRoot=pilotRoot+'delivery-risk/';
@@ -111,6 +113,11 @@ export async function probeLivingPlant(base,manifest) {
   assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
   assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
   if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
+  if(isPreviewCta(manifest)){
+    assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play Aster Works Living Plant<\/a>[\s\S]*?<figure class="living-teaser"/);
+    assert.match(home,/href="business-intelligence\/aster-hall-service.html">Try a service decision<\/a>/);
+    assert.ok(!home.includes('class="home-simulation"'));
+  }
   const homeCss=await exact(homeStyle,expected(homeStyle.split('?')[0]));
   assert.match(homeCss.mime,/^text\/css(?:\s*;|$)/i);
   const homeStylesheet={path:homeStyle,mime:homeCss.mime,sha256:hash(homeCss.body)};
@@ -145,7 +152,7 @@ export async function probeLivingPlant(base,manifest) {
   return {active,entry:prefix,routesVerified,assets,homeStylesheet,cardsStylesheet};
 }
 export async function probeLivingPreview(base,manifest) {
-  const active=manifest.revision===profiles[livingPreviewProfile].revision;
+  const active=hasPreview(manifest);
   assert.ok(isLivingRelease(manifest),'Expected preview or its immediate Living Plant rollback');
   const get=path=>fetch(new URL(path,base),{redirect:'manual',signal:AbortSignal.timeout(10000)});
   const homeResponse=await get('');
@@ -175,7 +182,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
