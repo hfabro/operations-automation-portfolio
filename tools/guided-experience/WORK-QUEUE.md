@@ -128,6 +128,24 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit navigation deployed and verified
+
+Owner approved the github-pages environment. Run 50559587819 deployed
+sealed artifact 17338756505 as deployment 8696322036 at main 8a75c1e.
+Live audit artifact 17338886250 confirms exact payload 40750e62 and
+zero failures on attempt one across 381 files, 44 aliases, 20 exclusions,
+12 JavaScript MIME checks and one versioned CSS MIME check.
+
+Live Chromium passed direct entry from Home, Work, Demos and Enterprise;
+both deadline outcomes opened the fixed shipment fixture. Confirmation
+left zero shipped; partial dispatch showed 18 shipped and six backordered;
+hold showed 18 reserved. No-script handoff and return passed. The retained
+browser saw old homepage HTML within max-age=600 and the new production
+link on normal navigation at 00:41 UTC after expiry. No forced reload.
+Immediate Increment 6 rollback remains available. Release closed.
+Private uncoached visitor comprehension and the separate BI first-visit
+scope remain open; no further work is queued by this receipt.
+
 ## Portfolio · first-visit sealed · owner environment approval pending
 
 David approved exact dispatch. Run 50559587819 attempt one at main
