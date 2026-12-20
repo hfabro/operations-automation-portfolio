@@ -7,7 +7,7 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
 import { probe, probeLivingPlant, probeLivingPreview } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
@@ -126,7 +126,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const disruption=profile===disruptionProfile;
       const delivery=profile===deliveryProfile;
       const cta=profile===livingPreviewCtaProfile;
-      const preview=cta||profile===livingPreviewProfile;
+      const focus=profile===homeFocusProfile;
+      const preview=focus||cta||profile===livingPreviewProfile;
       const living=preview||profile===livingPlantProfile;
       const cards=living||profile===journeyCardsProfile;
       const entry=cards||profile===entryPlacementProfile;
@@ -179,7 +180,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           assert.throws(()=>gate({...manifest,[field]:bogus}),new RegExp('Manifest mismatch: '+field));
         assert.throws(()=>gate({...manifest,files:manifest.files.slice(0,-1)}),/file row count/);
         assert.throws(()=>gate({...manifest,omittedToolHtml:manifest.omittedToolHtml.slice(0,-1)}),/20 tool URL probes/);
-        const rollbackProfile=cta?livingPreviewProfile:preview?livingPlantProfile:cards?entryPlacementProfile:entry?biFirstVisitProfile:bi?firstVisitProfile:firstVisit?customerProfile:customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
+        const rollbackProfile=(focus||cta)?livingPreviewProfile:preview?livingPlantProfile:cards?entryPlacementProfile:entry?biFirstVisitProfile:bi?firstVisitProfile:firstVisit?customerProfile:customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
         const rollback=profiles[rollbackProfile];
         assert.throws(()=>verifyManifest(rollbackProfile,rollback.revision,rollback.payloadSha256,manifest),/revision/);
         const catalog=JSON.parse(readFileSync(join(out,'site','enterprise/catalog-v1.json'),'utf8'));
@@ -280,6 +281,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
                 const clip=await probeLivingPreview(base,manifest);
                 assert.equal(clip.active,preview);
                 assert.equal(clip.proof.length,4);
+                  assert.deepEqual(clip.factoryModules.map(x=>x.url),focus?[homeFocus.factoryBootstrap,homeFocus.factoryOverview]:[]);
+                  if(focus)assert.ok(clip.proof.some(x=>x.path===homeFocus.previewStylesheet));
                 assert.ok(clip.proof.every(row=>row.status===(preview?200:404)));
               await wrongModuleMime(base,manifest,[livingPlant.entryStylesheet,livingPlant.entryScript].sort());
             }else assert.equal(proof.routeAndAsset404,17);
@@ -302,7 +305,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
     for(const [want,other] of [[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
       [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
-      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile]]){
+      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile]]){
       const p=profiles[want], manifest=JSON.parse(readFileSync(join(scratch,other,'manifest.json'),'utf8'));
       const own=JSON.parse(readFileSync(join(scratch,want,'manifest.json'),'utf8'));
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,manifest),/Manifest mismatch: revision/);
@@ -315,7 +318,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       [firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
       [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
-      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile]]){
+      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile]]){
       const clean=join(scratch,'cross-'+manifestProfile+'-'+archiveProfile);
       mkdirSync(clean);
       run('tar',['--dereference','--hard-dereference','--directory',join(scratch,archiveProfile,'site'),'-cf',join(clean,'artifact.tar'),'.']);
