@@ -11,14 +11,15 @@ const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
 const basePolicy = readFileSync(allowPath);
 const allow = JSON.parse(basePolicy);
 const [revision, target, mode, ...extra] = process.argv.slice(2);
-const livingStaging = mode === '--living-plant-staging';
+const previewStaging = mode === '--living-plant-preview-staging';
+const livingStaging = previewStaging || mode === '--living-plant-staging';
 const customerStaging = mode === '--pilot-customer-delivery-staging' || livingStaging;
 const deliveryStaging = mode === '--pilot-delivery-risk-staging' || customerStaging;
 const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStaging;
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
 assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
-  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging]');
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging]');
 const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
 assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
 assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
@@ -72,6 +73,13 @@ if (pilotStaging) {
     assert.equal(assets.filter(name=>/^[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/.test(name)).length,6);
     assert.equal(assets.filter(name=>/^index-[A-Za-z0-9_-]{8}\.css$/.test(name)).length,1);
     inventory=[...inventory,...files].sort();
+    policy.push(bytes);
+  }
+  if (previewStaging) {
+    const bytes=readFileSync(new URL('living-plant-preview-staging.json',import.meta.url));
+    const admitted=JSON.parse(bytes);
+    assert.deepEqual(admitted,{version:1,files:["assets/living-plant-preview.css","assets/living-plant-preview.js","assets/showcase/living-plant-preview.mp4","assets/showcase/living-plant-preview.webp"]});
+    inventory=[...inventory,...admitted.files].sort();
     policy.push(bytes);
   }
   policyDigest = sha(Buffer.concat(policy));
@@ -166,6 +174,9 @@ function verifyReferences(files) {
     if(path.endsWith('.html')) {
       refs=[...text.matchAll(/\b(?:href|src|poster)\s*=\s*["']([^"']+)["']/gi)].map(m=>m[1]);
       refs.push(...[...text.matchAll(/<meta\b[^>]*\b(?:property="og:(?:url|image)"|name="factory-native-script")[^>]*\bcontent="([^"]+)"/g)].map(m=>m[1]));
+      if (path==='index.html' && previewStaging) {
+        refs.push(...[...text.matchAll(/<video\b[^>]*\bdata-source="([^"]+)"/g)].map(m=>m[1]));
+      }
     } else if (path.endsWith('.css')) {
       refs=[...text.matchAll(/(?:url\(\s*|@import\s+)["']?([^"'\s)]+)/gi)].map(m=>m[1]);
     } else if (/\.m?js$/.test(path)&&!path.endsWith('.bundle.js')) {

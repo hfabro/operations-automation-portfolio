@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, livingPlant, livingPlantProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
+const isLivingRelease=m=>[profiles[livingPlantProfile].revision,profiles[livingPreviewProfile].revision].includes(m.revision);
 const pilotRoot='enterprise/production-pilot/';
 const disruptionRoot=pilotRoot+'disruption/';
 const deliveryRoot=pilotRoot+'delivery-risk/';
@@ -36,7 +37,7 @@ export async function probe(base, manifest) {
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
-  const isLiving=manifest.revision===profiles[livingPlantProfile].revision;
+  const isLiving=isLivingRelease(manifest);
   const journeyCards=isLiving||manifest.revision===profiles[journeyCardsProfile].revision;
   const entryPlacement=journeyCards||manifest.revision===profiles[entryPlacementProfile].revision;
   const biFirstVisit=entryPlacement||manifest.revision===profiles[biFirstVisitProfile].revision;
@@ -89,7 +90,7 @@ export async function probe(base, manifest) {
 }
 export async function probeLivingPlant(base,manifest) {
   const prefix='enterprise/living-plant/', pilot='enterprise/production-pilot/';
-  const active=manifest.revision===profiles[livingPlantProfile].revision;
+  const active=isLivingRelease(manifest);
   assert.ok(active||manifest.revision===profiles[journeyCardsProfile].revision,'Expected Living Plant or Cards manifest');
   const get=path=>fetch(new URL(path,base),{redirect:'manual',signal:AbortSignal.timeout(12000)});
   const expected=path=>manifest.files.find(file=>file.path===path);
@@ -143,16 +144,42 @@ export async function probeLivingPlant(base,manifest) {
   }
   return {active,entry:prefix,routesVerified,assets,homeStylesheet,cardsStylesheet};
 }
+export async function probeLivingPreview(base,manifest) {
+  const active=manifest.revision===profiles[livingPreviewProfile].revision;
+  assert.ok(isLivingRelease(manifest),'Expected preview or its immediate Living Plant rollback');
+  const get=path=>fetch(new URL(path,base),{redirect:'manual',signal:AbortSignal.timeout(10000)});
+  const homeResponse=await get('');
+  assert.equal(homeResponse.status,200);
+  const home=await homeResponse.text();
+  assert.equal(hash(home),manifest.files.find(file=>file.path==='index.html').sha256);
+  const proof=[];
+  for(const path of livingPreview.addedPaths){
+    assert.equal(home.includes('"'+path+'"'),active,'Home preview reference: '+path);
+    const r=await get(path);
+    assert.equal(r.status,active?200:404,path);
+    const bytes=Buffer.from(await r.arrayBuffer());
+    const mime=r.headers.get('content-type')?.split(';')[0].toLowerCase();
+    if(active){
+      const expected=manifest.files.find(file=>file.path===path);
+      assert.equal(hash(bytes),expected?.sha256,path);
+      const mimes={css:['text/css'],js:['text/javascript','application/javascript'],mp4:['video/mp4'],webp:['image/webp']};
+      assert.ok(mimes[path.split('.').at(-1)].includes(mime),'Preview MIME: '+path+' '+mime);
+    }
+    proof.push({path,status:r.status,mime});
+  }
+  return {active,proof};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
   assert.equal(extra.length,0,'Unexpected arguments');
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
+      if(isLivingRelease(manifest))result.preview=await probeLivingPreview(liveBase,manifest);
     }
     catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }

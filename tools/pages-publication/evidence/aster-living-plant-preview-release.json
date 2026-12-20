@@ -1,0 +1,16 @@
+{
+  "revision": "0ecd71df837cf8694fec9bc467bfbf8a6e1e1672",
+  "tree": "75d365adc29b994f128a08ca1af339c65eaefb97",
+  "allowlistSha256": "1ce72861e95aa26a0c3aebf5b96f63c669e9858d1b6931ba319e99e98481ded1",
+  "payloadSha256": "1569bcce2f6178e15eb9d22fdaf4dedf88986e3dbe2f921d3eb977498adf8a56",
+  "fileCount": 397,
+  "htmlPages": 63,
+  "addedPaths": [
+    "assets/living-plant-preview.css",
+    "assets/living-plant-preview.js",
+    "assets/showcase/living-plant-preview.mp4",
+    "assets/showcase/living-plant-preview.webp"
+  ],
+  "manifestSha256": "17dc24bd38c7bc1abe6d677f00288c4aa144f9ebe7466197c058e4b3522ab357",
+  "rollbackManifestSha256": "c7c7b851c46bfed53a3476ea55512ec0838b281f0adb54f6b48c719d17b68ff9"
+}
