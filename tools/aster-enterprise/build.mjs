@@ -82,12 +82,12 @@ const html = `<!doctype html>
           <div>
             <p class="showcase-label">Fictional industrial equipment manufacturer</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
-            <p class="enterprise-lead">${text(company.industry.name)}. Trace one fictional compressor condition to a governed decision and its verified consequences.</p>
+            <p class="enterprise-lead">${text(company.industry.name)}. See what each site does, where its work is recorded, and how those records support decisions across the business.</p>
             <div class="enterprise-actions enterprise-opening-actions">${link(hallService, 'showcase-button')} ${link(executive, 'showcase-link')}</div>
-            <p class="enterprise-note">Start with the hall or review the service case directly. Opening the spatial explorer leaves the temporary factory session; return to begin a fresh case.</p>
+            <p class="enterprise-note">The service case lets you make a decision. Executive evidence is a read-only review of the records. Opening the facility explorer leaves the temporary factory session; return to begin a fresh case.</p>
             <p>Illustrative product families: ${text(company.industry.products.join("; "))}.</p>
             <div class="enterprise-actions enterprise-secondary-actions">${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
-            <p class="enterprise-note"><a class="showcase-link" href="production-pilot/">Try the production demo</a>. Schedule a fictional order, respond to a maintenance delay, and compare what is ready to ship. This separate simulation resets on reload.</p>
+            <p class="enterprise-note"><a class="showcase-link" href="production-pilot/">Browse the production exercises</a>. Pick a short exercise on planning, disruption, delivery, or shipment. Each starts a separate temporary session.</p>
           </div>
           <a class="enterprise-visual" href="${href(hall.link.url)}">
             <img src="../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" fetchpriority="high" decoding="async">

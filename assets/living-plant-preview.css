@@ -27,3 +27,35 @@
 /* Keep the existing facility shortcut in the opening mobile view. */
 @media(min-width:366px) and (max-width:600px){.home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(164px,47vw,205px)}}
 @media(min-width:1100px){.home-canvas .living-preview-band{grid-template-columns:minmax(0,1fr) minmax(0,13rem)}}
+/* Private editorial prototype: lead with the simulator, then distinguish work from demos. */
+.home-page .home-canvas.home-focus .home-intro-grid{grid-template:"position" auto "proof" auto "work" auto "decisions" auto "links" auto / minmax(0,1fr);align-items:start;row-gap:.75rem}
+.home-focus .home-focus-work{grid-area:work;min-width:0;border-top:1px solid var(--canvas-border);padding-top:.8rem;margin-top:.2rem}
+.home-focus-work h2{margin:.2rem 0 .35rem;line-height:1.15;color:var(--canvas-ink)}
+.home-focus-work ul{margin:0;padding:0;list-style:none;display:grid;gap:.45rem}
+.home-focus-work li{padding:.5rem 0;border-bottom:1px solid var(--canvas-border)}
+.home-focus-work li a{display:inline-flex;align-items:center;min-height:44px;color:var(--canvas-accent);font-weight:760}
+.home-focus-work li span{display:block;color:var(--canvas-muted);font-size:.9rem}
+.home-focus-gallery summary{font-weight:750;cursor:pointer;padding-block:.75rem;min-height:44px}
+.home-focus-gallery fieldset.bright-exhibit{max-width:55rem;margin-block:.65rem}
+.home-page .home-focus .home-decision-actions .home-work-entry{justify-content:center;align-items:center;text-align:center;min-height:44px}
+@media(min-width:760px){
+ .home-page .home-canvas.home-focus .home-intro-grid{grid-template:"position position" auto "proof work" auto "decisions work" auto "links links" auto / minmax(0,1fr) minmax(0,1fr);column-gap:clamp(1.5rem,4vw,4.2rem)}
+ .home-focus .home-position{display:grid;grid-template:"tag preview" auto "title preview" auto "lead preview" auto "actions preview" auto / minmax(0,1fr) minmax(0,1fr);column-gap:clamp(1.5rem,4vw,4.2rem);align-items:start}
+ .home-focus .home-position>.showcase-label{grid-area:tag}
+ .home-focus .home-position h1{grid-area:title}
+ .home-focus .home-position .home-intro-lead{grid-area:lead}
+ .home-focus .home-position .home-decision-actions{grid-area:actions}
+ .home-page .home-focus .living-preview-band{grid-area:preview;display:flex;flex-direction:column;align-items:stretch;margin:0;max-width:none;gap:.4rem}
+ .home-focus .living-preview-band .living-teaser{display:block}
+ .home-focus .living-preview-action{align-self:flex-start}
+ .home-focus .home-focus-work{grid-area:work}
+}
+@media(min-width:760px){
+ .home-page .home-canvas.home-focus .home-decision-actions{display:flex;flex-wrap:wrap;gap:.35rem .8rem;max-width:none}
+ .home-page .home-canvas.home-focus .home-decision-actions a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.6rem}
+}
+@media(max-width:600px){
+ .home-page .home-canvas.home-focus .home-decision-actions .home-decision-entry{grid-column:1/-1;width:auto;justify-self:start;padding-inline:.7rem}
+ .home-page .home-canvas.home-focus .home-decision-actions .home-work-entry{grid-column:1;justify-content:flex-start;padding-inline:0}
+ .home-page .home-canvas.home-focus .home-decision-actions a[href="resume/"]{justify-content:flex-start;padding-inline:0}
+}
