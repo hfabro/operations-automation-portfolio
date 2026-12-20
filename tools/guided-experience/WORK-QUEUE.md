@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · Home and full shift in draft CI
+
+David authorized updating [draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146). Codex verified the outgoing paths and fast-forwarded it once to 5ff35951c3b3cd8bc61d6541e30d04001f74cefb. The synthetic merge c2369c54686485bdbaea95ca2981453ee72dcefa has ordered parents main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2 and the exact approved head, tree d5861750eb09fec0bd924c41a7309b19d096c324. [Mandatory integration run 50661964253](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50661964253) started automatically. Private app source, maps and receipts remain local. Cards deployment 8699646228 remains live and pinned for rollback. No merge, deploy, PR #127 or CA-01 change.
+
+**Next step owner: Codex.** Verify exact-tree integration results and the transfer guard for both simulator modes and URL forms. Hold the draft if a check fails. Merge and production remain separate owner decisions.
+
 ## Aster Works Living Plant · updated private profile reviewed
 
 Codex matched all six release evidence hashes and both manifests byte for byte against the reviewed 393-file full-shift stage and exact 381-file Cards rollback. The profile-only successor changes no visitor files. It pins the new Home CSS, verifies both simulator starts in directory and index forms, and checks all 17 retired URLs on Cards rollback while retaining pilot and BI probes. Reused the verified archive and thirteen-profile regression results. The production workflow is unchanged relative to the current draft, including its existing owner controls.
