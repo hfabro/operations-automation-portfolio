@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · transfer attribution reviewed
+
+Codex reviewed the [exact-draft transfer evidence](https://github.com/hfabro/operations-automation-portfolio/commit/191594e1367ff687b23c10c256bfab437955771f). Both staged and tracked entry JavaScript match the private source-map build byte for byte. Codex independently resolved the two observed listener registration sites to the pinned React DOM production module's capture and bubble addEventListener calls. All three engine receipt hashes match. The receipts cover both URL forms, four views, synthetic file/text events and positive native same-root detection. This supports attribution for this exact build and does not establish a general runtime exception.
+
+Admit one isolated validation-only correction. Retain every raw registration, both routes, active transfer API detections and all existing positive controls. Attribute only evidence-backed framework startup registrations for the exact reviewed executable. Fail closed on changed bytes, unexpected listener site, phase, type or count, missing behavior evidence or actual transfer. Add a real framework-delegated application handler positive fixture as well as the native same-root fixture; both must be caught without depending on a new application listener registration. Verify false-negative protections with stale attribution and functional handler controls and repeat Chromium, Firefox and WebKit with both URL forms. Keep private source maps and app source local. No route-only, root-only or framework-wide exemption. The homepage and full-shift rebuild will require fresh attribution and behavior evidence for the new bytes.
+
+PR #146 and production remain unchanged. No product edit, candidate push, hosted run, merge or deploy. This review does not clear the required transfer gate. CA-01 and PR #127 remain separate.
+
+**Next step owner: Dot.** Prepare the isolated validation correction and its negative/positive control receipts for Codex review before staging the homepage and full-shift experience.
+
 ## Aster Works Living Plant · primary portfolio experience
 
 David wants the playable v15 Living Plant experience front and center in the portfolio, either linked or embedded. Director direction: feature a direct, same-tab “Play Aster Works Living Plant” action in the public Home hero, visible without scrolling at tested phone and desktop sizes, targeting the separately packaged visitor build on the portfolio origin. Retain the pilot entry and four live exercise cards. The direct link gives the simulator the full viewport and keeps 3D off the Home loading path.
