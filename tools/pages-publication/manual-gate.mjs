@@ -13,6 +13,8 @@ export const deliveryProfile = 'aster-production-delivery-risk-release';
 export const customerProfile = 'aster-production-customer-delivery-release';
 export const firstVisitProfile = 'portfolio-first-visit-release';
 export const biFirstVisitProfile = 'portfolio-bi-first-visit-release';
+export const livingPlantProfile = 'aster-living-plant-release';
+export const livingPlant = Object.freeze(evidence(livingPlantProfile));
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
@@ -32,6 +34,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [firstVisitProfile]:tuple(firstVisit),
   [biFirstVisitProfile]:tuple(biFirstVisit),
   [entryPlacementProfile]:tuple(entryPlacement),
+  [livingPlantProfile]:tuple(livingPlant),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -47,7 +50,10 @@ const deliveryRisk = Object.freeze({paths:Object.freeze([...disrupted.paths,...d
   omitted:disrupted.omitted, htmlPages:delivery.htmlPages,fileCount:delivery.fileCount,exclusionCount:disrupted.exclusionCount});
 const customerDelivery = Object.freeze({paths:Object.freeze([...deliveryRisk.paths,...customer.addedPaths].sort()),
   omitted:deliveryRisk.omitted, htmlPages:customer.htmlPages,fileCount:customer.fileCount,exclusionCount:deliveryRisk.exclusionCount});
+const livingInventory=Object.freeze({paths:Object.freeze([...customerDelivery.paths,...livingPlant.addedPaths].sort()),
+  omitted:customerDelivery.omitted,htmlPages:livingPlant.htmlPages,fileCount:livingPlant.fileCount,exclusionCount:customerDelivery.exclusionCount});
 function inventory(profile) {
+  if(profile===livingPlantProfile)return livingInventory;
   return profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
 }
 const hash = value => createHash('sha256').update(value).digest('hex');

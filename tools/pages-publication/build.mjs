@@ -11,13 +11,14 @@ const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
 const basePolicy = readFileSync(allowPath);
 const allow = JSON.parse(basePolicy);
 const [revision, target, mode, ...extra] = process.argv.slice(2);
-const customerStaging = mode === '--pilot-customer-delivery-staging';
+const livingStaging = mode === '--living-plant-staging';
+const customerStaging = mode === '--pilot-customer-delivery-staging' || livingStaging;
 const deliveryStaging = mode === '--pilot-delivery-risk-staging' || customerStaging;
 const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStaging;
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
 assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
-  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging]');
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging]');
 const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
 assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
 assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
@@ -56,6 +57,21 @@ if (pilotStaging) {
     assert.deepEqual(admitted.files,['index.html','model.mjs','view.mjs']
       .map(name=>'enterprise/production-pilot/customer-delivery/'+name));
     inventory=[...inventory,...admitted.files].sort();
+    policy.push(bytes);
+  }
+  if (livingStaging) {
+    const bytes=readFileSync(new URL('living-plant-staging.json', import.meta.url));
+    const admitted=JSON.parse(bytes);
+    assert.equal(admitted.version,1);
+    const prefix='enterprise/living-plant/';
+    const files=admitted.files;
+    assert.equal(files.length,12);
+    assert.deepEqual([...new Set(files)].sort(),files);
+    assert.deepEqual(files.filter(path=>!path.startsWith(prefix+'assets/')),['index.html','notices/REACT-DOM-LICENSE.txt','notices/REACT-LICENSE.txt','notices/SCHEDULER-LICENSE.txt','notices/THREE-LICENSE.txt'].map(name=>prefix+name));
+    const assets=files.filter(path=>path.startsWith(prefix+'assets/')).map(path=>path.slice((prefix+'assets/').length));
+    assert.equal(assets.filter(name=>/^[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/.test(name)).length,6);
+    assert.equal(assets.filter(name=>/^index-[A-Za-z0-9_-]{8}\.css$/.test(name)).length,1);
+    inventory=[...inventory,...files].sort();
     policy.push(bytes);
   }
   policyDigest = sha(Buffer.concat(policy));

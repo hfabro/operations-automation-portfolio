@@ -44,3 +44,5 @@ work/workplace-planning/layout-*.json text eol=lf
 
 # Aster Works E1 reference projection has stable portable bytes.
 enterprise/catalog-v1.json text eol=lf
+enterprise/living-plant/** text eol=lf
+tools/pages-publication/living-plant-staging.json text eol=lf

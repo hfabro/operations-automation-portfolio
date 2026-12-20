@@ -423,3 +423,15 @@
 /* D30 reflow entry — candidate; At 720 View résumé has 72px scroll width in 46px track; illustration caption exceeds panel. */
 .home-page .home-canvas.home-entry .home-decision-actions a{min-width:0;overflow-wrap:anywhere}
 .home-page .home-canvas .bright-product figcaption{min-width:0;overflow-wrap:anywhere}
+
+/* The full-shift simulator is the primary Home action; existing demos remain secondary. */
+.home-page .home-canvas .home-living-plant{margin:.55rem 0 .35rem}
+.home-page .home-canvas .home-position .home-living-entry{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:.5rem .85rem;font-weight:800;text-align:center;justify-content:center}
+@media(max-width:600px){
+ .home-page .home-canvas .home-living-plant{margin:.3rem 0 .24rem}
+ .home-page .home-canvas .home-position .home-living-entry{width:100%;font-size:.89rem}
+}
+@media(forced-colors:active){
+ .home-page .home-canvas .home-position .home-living-entry,
+ [data-theme=dark] .home-page .home-canvas .home-position .home-living-entry{forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:CanvasText;border-width:2px}
+}
