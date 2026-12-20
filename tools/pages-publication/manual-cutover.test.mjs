@@ -294,7 +294,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const p=profiles[want], manifest=JSON.parse(readFileSync(join(scratch,other,'manifest.json'),'utf8'));
       const own=JSON.parse(readFileSync(join(scratch,want,'manifest.json'),'utf8'));
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,manifest),/Manifest mismatch: revision/);
-      assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,{...own,files:manifest.files}),/Manifest total byte count|do not hash/);
+      const mismatch=own.files.length===manifest.files.length?/Manifest total byte count|do not hash/:/Manifest file row count differs/;
+      assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,{...own,files:manifest.files}),mismatch);
     }
     for(const [manifestProfile,archiveProfile] of [[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
       [disruptionProfile,pilotProfile],[pilotProfile,disruptionProfile],
