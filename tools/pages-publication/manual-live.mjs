@@ -111,7 +111,7 @@ export async function probeLivingPlant(base,manifest) {
   const homeStyle=active?livingPlant.homeStylesheet:entryPlacementHomeCss;
   const home=(await exact('',expected('index.html'))).body.toString('utf8');
   assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
-  assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,isPreviewCta(manifest)?2:active?1:0,'Home simulator launch must match the package');
+  assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
   if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
   if(isPreviewCta(manifest)){
     assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play Aster Works Living Plant<\/a>[\s\S]*?<figure class="living-teaser"/);

@@ -118,16 +118,16 @@ async function verifyWidth(browser,width) {
   assert.equal(await page.getByRole('link',{name:'Try the production demo',exact:true}).count(),1);
   assert.equal(await home.getByRole('link',{name:'Try a service decision',exact:true}).getAttribute('href'),'business-intelligence/aster-hall-service.html');
   assert.equal(await home.locator('.home-simulation').count(),0);
-  const preview=page.getByRole('region',{name:'See the shift in motion',exact:true});
+  const preview=page.getByRole('region',{name:'Aster Works gameplay preview',exact:true});
   const shift=preview.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
   assert.equal(await shift.getAttribute('href'),'enterprise/living-plant/');
   assert.equal(await shift.getAttribute('target'),null);
+  assert.equal(await page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true}).count(),1);
   const proximity=await shift.evaluate(el=>{
-    const region=el.closest('section');
-    const a=el.getBoundingClientRect(),v=region.querySelector('.teaser-screen').getBoundingClientRect();
-    return {height:a.height,gap:Math.max(0,v.top-a.bottom)};
+    const a=el.getBoundingClientRect(),v=el.closest('section').querySelector('.teaser-screen').getBoundingClientRect();
+    return {height:a.height,gap:v.left-a.right,distance:Math.abs(a.top-v.top),previewBottom:v.bottom};
   });
-  assert.ok(proximity.height>=44 && (width>760||proximity.gap<=32),JSON.stringify({width,proximity}));
+  assert.ok(proximity.height>=44 && proximity.gap>=0 && proximity.gap<=32 && proximity.distance<=90 && proximity.previewBottom<=(width<500?844:900),JSON.stringify({width,proximity}));
   const facility=home.getByRole('link',{name:'Explore the 3D facility',exact:true});
   assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
   const aster=page.locator('.home-aster');
