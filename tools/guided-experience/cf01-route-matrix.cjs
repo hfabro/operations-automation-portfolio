@@ -22,18 +22,18 @@ const route=p=>p==='index.html'?'':p.replace(/\/index\.html$/,'/');
 const livingPage='enterprise/living-plant/index.html';
 const report={engine,livingPlantControls:null,scope:'Public tracked HTML direct entry, generated aliases, dynamic example checkpoints and no-script. Does not establish full journey or physical-device acceptance.',positive:null,routes:[],staticStorage:[],faults:[]};
 const record=(where,error)=>report.faults.push({where,error:String(error.message||error).slice(0,400)});
-async function inspectRoute(browser,p,alias,nojs){
+async function inspectRoute(browser,p,alias,nojs,search=''){
  const context=await browser.newContext({javaScriptEnabled:!nojs,acceptDownloads:false,viewport:{width:390,height:900},reducedMotion:'reduce'});
  const monitor=await attach(context),page=await context.newPage(),requests=new Set(),errors=[];
  page.on('request',q=>{const u=new URL(q.url());if(u.origin===new URL(base).origin&&/\.(m?js)$/.test(u.pathname))requests.add(u.pathname.slice(mount.length+1));});
  page.on('pageerror',e=>errors.push(e.message));
- const target=alias?p:route(p);
+ const target=(alias?p:route(p))+search;
  const activity=!nojs&&living.recognizedTarget(target)?living.beforeScripts(page,base):null;
  try{
   const response=await page.goto(base+target,{waitUntil:'domcontentloaded',timeout:15000});assert.equal(response.status(),200,target);
   if(!nojs)await page.waitForLoadState('load',{timeout:15000});
   const result=await monitor.inspect(page),controls=await page.evaluate(()=>[...document.querySelectorAll('input,select,textarea,button,[contenteditable]')].map(n=>({id:n.id||null,kind:n.tagName.toLowerCase(),type:n.getAttribute('type'),readOnly:!!n.readOnly})).filter(n=>n.id||n.kind==='textarea'));
-  const row={route:target||'/',page:p,owner:owner(p),family:family.get(route(p))||null,authorities:families.get(family.get(route(p)))?.authority||[],variant:nojs?'no-script':alias?'direct-index':'normal',loadedScripts:[...requests].sort().map(s=>({path:s,owner:owner(s)})),controls,storage:result.storage,findings:result.findings,registrations:result.registrations,capabilities:result.capabilities,instrumented:result.instrumented,errors};
+  const row={route:target||'/',page:p,owner:owner(p),family:family.get(route(p))||null,authorities:families.get(family.get(route(p)))?.authority||[],variant:nojs?'no-script':search?'guided':alias?'direct-index':'normal',loadedScripts:[...requests].sort().map(s=>({path:s,owner:owner(s)})),controls,storage:result.storage,findings:result.findings,registrations:result.registrations,capabilities:result.capabilities,instrumented:result.instrumented,errors};
   report.routes.push(row);
   if(activity){
    // Never discard the raw findings. Attribute only a fully checked, exact build.
@@ -67,7 +67,8 @@ const ready=p=>p.waitForFunction(()=>!document.getElementById('inbox-results').h
   report.livingPlantControls=await living.positiveControls(browser,base,exactLivingFiles,engine);
   for(const p of pages){await inspectRoute(browser,p,false,false);await inspectRoute(browser,p,false,true);}
   for(const p of pages.filter(p=>p.endsWith('/index.html')||p==='index.html'))await inspectRoute(browser,p,true,false);
-  for(const target of ['enterprise/living-plant/',livingPage])
+  for(const alias of [false,true])await inspectRoute(browser,livingPage,alias,false,'?start=guided');
+  for(const target of ['enterprise/living-plant/',livingPage,'enterprise/living-plant/?start=guided',livingPage+'?start=guided'])
     assert.equal(report.routes.filter(row=>row.route===target&&row.attribution?.route===target).length,1,
       'Missing successful exact Living Plant behavior proof: '+target);
   await dynamic(browser,'business-intelligence/document-inbox.html',[

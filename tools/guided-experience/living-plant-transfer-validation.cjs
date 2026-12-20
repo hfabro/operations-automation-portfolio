@@ -11,7 +11,7 @@ const types=['dragenter','dragover','drop','paste'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const handler=(page,name)=>page.getByRole('button',{name,exact:true});
 const sleepFrames=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-const recognizedTarget=target=>target===simulator||target===simulator+'index.html';
+const recognizedTarget=target=>[simulator,simulator+'index.html'].some(route=>target===route||target===route+'?start=guided');
 function verifyBytes(root){
  assert.equal(pin.version,1);
  const expected=Object.keys(pin.files).sort();
@@ -88,7 +88,7 @@ function beforeScripts(page,base){
    const file=rel===simulator?simulator+'index.html':rel;
    assert.equal(response.status(),200,file+' HTTP status');
    assert.ok(Object.hasOwn(pin.files,file),'Unreviewed served file: '+file);
-   assert.ok(!u.search&&!u.hash,'Unexpected executable or document URL variant');
+   assert.ok(!u.hash&&(!u.search||type==='document'&&u.search==='?start=guided'),'Unexpected executable or document URL variant');
    const body=await response.body();
    assert.equal(sha(body),pin.files[file],'Stale served bytes: '+file);
    return file;
@@ -103,7 +103,8 @@ async function exercise(page,monitor,activity,base,target,engine){
  assert.ok(recognizedTarget(target),'No Living Plant behavior check for '+target);
  assert.equal(page.url(),new URL(target,base).href,'Wrong Living Plant document');
  const entryURL=new URL(pin.entry,base).href;
- await page.locator('#enterprise-heading').waitFor({timeout:15000});
+ const guided=target.endsWith('?start=guided');
+ await page.locator(guided?'#enterprise-heading':'#title').waitFor({timeout:15000});
  const raw=await monitor.inspect(page);
  assert.ok(raw.instrumented,'Missing guard instrumentation');
  assert.equal(frameworkRegistrations(raw.registrations,entryURL,engine),8);
@@ -128,7 +129,15 @@ async function exercise(page,monitor,activity,base,target,engine){
  const focus=id=>page.waitForFunction(id=>document.activeElement?.id===id,id,{timeout:3000});
  const nav=page.getByRole('navigation',{name:'Aster Works locations'});
  const ready=()=>page.locator('.campus-model[data-map-ready=true] canvas,.campus-fallback').waitFor({state:'visible',timeout:12000});
- await page.locator('#enterprise-heading').waitFor();
+ const tick=()=>page.locator('.clock-card strong').innerText();
+ if(!guided){
+   assert.equal(await tick(),'06:00','Full mode must start in Aster Hall at 06:00');
+   await handler(page,'Plan').press('Enter');await page.locator('.twin-map-svg').waitFor();
+   await check('.twin-map-svg','Full Hall at 06:00');
+   for(let i=0;i<7;i++)await handler(page,'+30 min').press('Enter');
+   assert.equal(await tick(),'09:30','Full mode must play to the actual decision gate');
+   await handler(nav,'Enterprise Map').press('Enter');await focus('enterprise-heading');
+ }else await page.locator('#enterprise-heading').waitFor();
  await ready();
  await check('#enterprise-heading','Executive overview');
  for(const [label,id] of [['Lakeside','lakeside-heading'],['Larkspur','larkspur-heading']]){
@@ -144,6 +153,8 @@ async function exercise(page,monitor,activity,base,target,engine){
  await handler(page,'Business systems').press('Enter');await check('#business-heading','Aster Hall business systems');
  await handler(page,'Factory & manager desk').press('Enter');
  await page.getByRole('button',{name:/^Move Batch 4/}).press('Enter');await focus('journal-heading');
+ assert.equal(await page.locator('#journal-heading').innerText(),guided?'Shift journal':'Compare recovery paths');
+ if(!guided)await handler(page,'Journal').press('Enter');
  const journal=page.getByRole('region',{name:'Shift journal',exact:true});
  const approved='You approved Batch 4 for the alternate, after setup and qualification.';
  assert.equal(await journal.getByText(approved,{exact:true}).count(),1);
@@ -151,7 +162,7 @@ async function exercise(page,monitor,activity,base,target,engine){
  await handler(journal,'Return to executive overview').press('Enter');await focus('enterprise-heading');await ready();
  await attention.getByText('Alternate recovery is underway',{exact:true}).waitFor();
  await check('#enterprise-heading','Executive Watch after approval');
- assert.equal(behavior.length,7,'Missing mandatory behavioral checkpoint');
+ assert.equal(behavior.length,guided?7:8,'Missing mandatory behavioral checkpoint');
  const report=await monitor.inspect(page);
  const served=await Promise.all(activity.received);
  assert.deepEqual(served.filter(r=>r.error),[],'Served bytes did not match the reviewed bundle');
@@ -163,7 +174,7 @@ async function exercise(page,monitor,activity,base,target,engine){
  assertNoActiveTransfer(report,'Living Plant');
  // Caller retains raw registrations/findings in its route report. An attribution is
  // emitted only after the exact bytes, registration chain and behavior all pass.
- return {raw,report,behavior,attribution:{pin:pin.provenance,registrations:8,route:target,served:[...new Set(served.map(r=>r.file))].sort()}};
+ return {raw,report,behavior,attribution:{pin:pin.provenance,registrations:8,mode:guided?'guided':'full',route:target,served:[...new Set(served.map(r=>r.file))].sort()}};
 }
 function rejectionChecks(raw,url,engine){
  const changed=(i,delta)=>raw.map((row,j)=>i===j?{...row,...delta}:row);
@@ -179,9 +190,12 @@ async function positiveControls(browser,base,files,engine){
  const pinned=files[pin.entry], original=pinned.toString('utf8');
  // Test-only: mount a real app handler through the exact bundled React runtime,
  // on the very same root. Preserve the createRoot callsite and everything before it.
- const render='.render(u.jsx(db,{}));';
- assert.equal(original.split(render).length,2,'Review React fixture entry after a rebuild');
- const fixture=original.replace(render,'.render(u.jsx("main",{id:"react-transfer-fixture",onDrop(ev){ev.currentTarget.dataset.drop=ev.dataTransfer.getData("text/plain");ev.currentTarget.dataset.files=String(ev.dataTransfer.files.length)},onPaste(ev){ev.currentTarget.dataset.paste=ev.clipboardData.getData("text/plain")},children:"Isolated functional transfer fixture"}));');
+ const terminal=/\.createRoot\(document\.getElementById\("root"\)\)\.render\(([\w$]+)\.jsx\([\w$]+,\{\}\)\);(?=export\{)/g;
+ const launches=[...original.matchAll(terminal)];
+ assert.equal(launches.length,1,'Review React fixture entry after a rebuild');
+ const {0:launch,1:jsx}=launches[0];
+ const fixture=original.replace(launch,launch.slice(0,launch.indexOf('.render('))+
+  '.render('+jsx+'.jsx("main",{id:"react-transfer-fixture",onDrop(ev){ev.currentTarget.dataset.drop=ev.dataTransfer.getData("text/plain");ev.currentTarget.dataset.files=String(ev.dataTransfer.files.length)},onPaste(ev){ev.currentTarget.dataset.paste=ev.clipboardData.getData("text/plain")},children:"Isolated functional transfer fixture"}));');
  assert.notEqual(sha(Buffer.from(fixture)),pin.files[pin.entry]);
  const controls={};
  for(const kind of ['delegated','native','stale']){
@@ -208,14 +222,14 @@ async function positiveControls(browser,base,files,engine){
     assert.ok(result.findings.some(f=>f.kind==='drag-drop-api'&&f.detail==='files'));
     controls.delegated={realReactHandler:true,noNewRegistration:true,activeApiCaught:true};
    }else if(kind==='native'){
-    await page.locator('#enterprise-heading').waitFor();
+    await page.locator('#title').waitFor();
     const before=await monitor.inspect(page);
     rejectionChecks(before.registrations,entryURL,engine);
     await page.evaluate(()=>{
      const root=document.getElementById('root');
      root.addEventListener('drop',e=>{root.dataset.fixture=e.dataTransfer.getData('text/plain');});
     });
-    assert.ok((await dispatch(page,'#enterprise-heading')).every(x=>x.delivered));
+    assert.ok((await dispatch(page,'#title')).every(x=>x.delivered));
     const result=await monitor.inspect(page);
     assert.equal(await page.locator('#root').getAttribute('data-fixture'),'Living Plant synthetic transfer sentinel');
     assert.throws(()=>frameworkRegistrations(result.registrations,entryURL,engine),/count/);
@@ -223,7 +237,7 @@ async function positiveControls(browser,base,files,engine){
     assert.ok(result.findings.some(f=>f.kind==='drag-drop-api'&&f.detail==='getData'));
     controls.native={sameRoot:true,unrecognizedRegistrationCaught:true,activeApiCaught:true};
    }else{
-    await page.locator('#enterprise-heading').waitFor();
+    await page.locator('#title').waitFor();
     assert.ok((await Promise.all(activity.received)).some(row=>row.error?.includes('Stale served bytes: '+pin.entry)));
     controls.stale={alteredServedBytesRejected:true};
    }
