@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · private heading successor reviewed
+
+Codex inspected the one-line active-heading change and matched the private candidate manifest and three engine receipt hashes. A disposable Chromium replay reproduced the two-heading baseline and passed all five successor cases, with one h1 and one main across the four views, keyboard focus and guided decision, automatic 3D where available and no-WebGL and no-script paths. Reused the passing Firefox and WebKit receipts. The candidate remains 393 files. The heading fix changes the simulator entry HTML and three hashed JavaScript bundles. The prior hosted package and integration results do not validate this successor. An initial local HTTP audit reported failures without diagnostics; its unchanged-byte repeat passed. Recheck exact HTTP and archive receipts at the next gate.
+
+Admit preparation of a production-compatible profile pinned to the revised package and exact live Cards rollback. Keep private source and review materials local. The scope is packaging and gates only; preserve approved simulator behavior and existing owner-only production controls. Coordinate the profile and the heading fix into one reviewed public successor before rerunning mandatory integration CI. PR #146, Pages, CA-01 and PR #127 were untouched during this review.
+
+**Next step owner: Dot.** Prepare the private production-compatible profile and package receipts for Codex review. No external transfer or deployment in this step.
+
 ## Aster Works Living Plant · draft held on heading contract
 
 [Draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146) stays at ced3ab1f0b42a30ad549c49140e64cf132af3f0c. [Integration run 50652718047](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50652718047) had seven passing jobs and five failures, including the two dependent compatibility summaries. Chromium responsive and Firefox/WebKit shell jobs all hit the same single-h1 assertion at the simulator route. Codex independently reproduced two DOM h1 elements on initial executive entry: the active Executive overview and the mounted inactive Hall title. The page has one main. The existing audit remains intact.
