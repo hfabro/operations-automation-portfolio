@@ -41,7 +41,7 @@ async function verifyReadOnlyEntry(browser) {
   const page = await context.newPage();
   for (const path of ['', 'work/', 'demos/']) {
     await page.goto(base + path);
-    await page.getByRole('link', { name:/Aster Works enterprise/i }).tap();
+    await page.getByRole('link', { name:'Read the Aster Works overview', exact:true }).tap();
     await page.waitForURL(enterprise);
     assert.deepEqual(await ledger(page), [null, null, null]);
   }
