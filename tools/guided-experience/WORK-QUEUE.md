@@ -128,6 +128,23 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit profile accepted · hosted handoff READY
+
+Codex reviewed exact runner proposal 72012b327f0270c700fb3671adf8ec4f68329300.
+Manual workflow adds one profile choice and leaves approval controls intact.
+Rebuilt both pinned 381-file packages in a CRLF-configured checkout; both
+manifest digests matched the reviewed pins. Exact input and invalid manifest
+regressions passed. Production probe on loopback passed 453 release and 450
+rollback probes, with 15 and 12 JavaScript MIME checks. Reuse Dot's GNU tar
+and full ten-profile regression evidence pending Linux hosted validation.
+
+Dot owns a non-triggering handoff for one read-only Ubuntu run pinned to
+72012b3 and both exact tuples. Run GNU tar rehearsal and all gate regressions;
+retain only ordinary manifest, archive-proof, delta and versioned HTTP
+evidence. No persisted checkout credentials, Pages environment, Pages
+artifact or deploy permission. Codex checks committed expressions and
+unused trigger before starting once. No tag, PR, merge or deployment here.
+
 ## Portfolio · BI first-visit package accepted · profile proposal READY
 
 Codex reviewed 6f316b65467f1854a03ff878e09ed6b6771e544a, tree cbae21c.
