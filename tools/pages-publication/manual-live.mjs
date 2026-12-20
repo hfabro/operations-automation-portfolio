@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, firstVisitHomeCss, firstVisitProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -34,14 +34,15 @@ export async function probe(base, manifest) {
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
-  const biFirstVisit=manifest.revision===profiles[biFirstVisitProfile].revision;
+  const entryPlacement=manifest.revision===profiles[entryPlacementProfile].revision;
+  const biFirstVisit=entryPlacement||manifest.revision===profiles[biFirstVisitProfile].revision;
   const firstVisit=biFirstVisit||manifest.revision===profiles[firstVisitProfile].revision;
   const pinnedQuery=(path,kind,query)=>{
     const file=files.find(row=>row.path===path);
     assert.ok(file,'Versioned release resource missing: '+path);
     return {...file,path:path+(query??'?v='+file.expected.slice(0,16)),[kind]:true};
   };
-  const [homePath,homeVersion]=firstVisitHomeCss.split('?');
+  const [homePath,homeVersion]=(entryPlacement?entryPlacementHomeCss:firstVisitHomeCss).split('?');
   const newVersions=firstVisit?[
     pinnedQuery(deliveryRoot+'view.mjs','javascript'),pinnedQuery(customerRoot+'view.mjs','javascript'),
     pinnedQuery(homePath,'css','?'+homeVersion),
