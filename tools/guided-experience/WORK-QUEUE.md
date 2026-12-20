@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · hosted validation passed
+
+The single [validation-only run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50578656519) passed on attempt 1 from exact tag commit cda43336bbda42412abca9844b4ec828ce8ca6c4, using reviewed profile e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a and tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. Codex downloaded all 13 receipts and independently matched both manifest hashes and the runner and handoff provenance. Hosted checks verified both 381-file archives, all eleven profiles, both versioned CSS responses, the BI asset chain and 20 exclusions. Main remains 4e741e701cf3d9a3904af0d883f973a30b66951e. No PR, merge or deployment. Preserve the trigger and reuse the receipts.
+
+**Next step owner: Codex.** Prepare the exact draft integration against live main for required PR checks. Exclude the isolated validation trigger workflow and preserve the reviewed release and rollback manifests. Keep merge and production approval separate.
+
 ## Portfolio entry placement · hosted validation preparation admitted
 
 Codex reviewed exact profile e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a, directly above d1b2458c6dd9a6995773b12cff180f2b7b864447. Both pinned manifest SHA-256 values independently match the prior rebuilt candidate and the retained hosted BI receipt. The production workflow diff only adds the profile option. The live audit adds the new CSS key and retains BI probes. Reused local archive, eleven-profile, and six-stage warm Chromium receipts. Main remains 4e741e701cf3d9a3904af0d883f973a30b66951e.
