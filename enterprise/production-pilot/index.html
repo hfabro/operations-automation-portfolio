@@ -20,6 +20,17 @@
       <p>Plan and run a fictional order for 24 filtration assemblies. Compare what you schedule with what passes final inspection.</p>
       <p class="note">Nothing is saved. This demo does not control equipment, place orders, or share records with CA-01.</p>
     </header>
+    <nav aria-labelledby="production-journey-title">
+      <h2 id="production-journey-title">From shift plan to shipment</h2>
+      <p>Start anywhere. Each exercise uses a separate temporary session.</p>
+      <ol>
+        <li><a href="#plan-a-shift">Plan a shift</a></li>
+        <li><a href="disruption/">Recover from a disruption</a></li>
+        <li><a href="delivery-risk/">Protect the deadline</a></li>
+        <li><a href="customer-delivery/">Decide what ships</a></li>
+      </ol>
+    </nav>
+    <div id="plan-a-shift" tabindex="-1">
     <noscript><p>JavaScript is required to run the simulation. The example uses four batches of six and a 480-minute shift. In the baseline, the first batch finishes at minute 135 and the last at minute 315. A planned Fabrication outage can move these completion times.</p></noscript>
     <section id="pilot" aria-label="Production simulation" hidden>
       <section aria-labelledby="inputs-heading">
@@ -105,6 +116,7 @@
       </section>
       <p id="status" role="status" class="sr-only"></p>
     </section>
+    </div>
     <p><a href="disruption/">Try a disruption after batch release</a></p>
     <footer><p><a href="../">Back to Aster Works</a></p></footer>
   </main>

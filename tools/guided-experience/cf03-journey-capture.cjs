@@ -40,7 +40,7 @@ async function runCase(width,height,theme,outcome,oracle,model,sources){
  try{
   await page.goto(base,{waitUntil:'load'});await capture('home');
   const keyboard=[];for(let i=0;i<6;i++){await page.keyboard.press('Tab');keyboard.push(await page.evaluate(()=>({id:document.activeElement?.id,text:document.activeElement?.textContent?.trim().slice(0,100),tag:document.activeElement?.tagName})));}item.homeKeyboard=keyboard;
-  await link('Explore the Aster Works enterprise').click();await ready(page,'overview');await capture('enterprise');
+  await link('Read the Aster Works overview').click();await page.waitForURL(base+'enterprise/');await ready(page,'overview');await capture('enterprise');
   assert.equal(await $('.enterprise-visual').evaluate(e=>new URL(e.href).pathname),mount+'/work/industrial-facility/');
   await $('.enterprise-visual').click();await page.waitForURL(base+'work/industrial-facility/#workbench');await $('#plant-app:not([inert])').waitFor();await capture('facility-opening');
   await $('#plant-viewport').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('#plant-scene canvas')||/3D is unavailable|3D could not start/.test(document.querySelector('#plant-message')?.textContent||''));

@@ -7,7 +7,7 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { customerProfile,deliveryProfile,disruptionProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { customerProfile,deliveryProfile,disruptionProfile,firstVisitHomeCss,firstVisitProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
 import { probe } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
@@ -25,7 +25,8 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   const pilot=profiles[pilotProfile], strategy=profiles['strategy-clarity-release'];
   const delivery=profiles[deliveryProfile], disruption=profiles[disruptionProfile];
   assert.equal(select(deliveryProfile,delivery.revision,delivery.payloadSha256),delivery);
-  const customer=profiles[customerProfile];
+  const customer=profiles[customerProfile], firstVisit=profiles[firstVisitProfile];
+  assert.equal(select(firstVisitProfile,firstVisit.revision,firstVisit.payloadSha256),firstVisit);
   assert.equal(select(customerProfile,customer.revision,customer.payloadSha256),customer);
   assert.throws(()=>select('--pilot-customer-delivery-staging',customer.revision,customer.payloadSha256),/Unreviewed release profile/);
   const supersededDeliverySource='06e8e69a98027682144c246f5db05d54464fcd6c';
@@ -44,7 +45,8 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
     '5efadb4ecf2c9b9d5b1c0c5d5d1c71e2ebe89311749a216ee8a280e753c13e1b'),/Payload digest/);
   for (const [profile, cross] of [[pilotProfile,strategy],['strategy-clarity-release',pilot],
     [disruptionProfile,pilot],[pilotProfile,disruption],[disruptionProfile,strategy],
-    [deliveryProfile,disruption],[disruptionProfile,delivery],[deliveryProfile,pilot],[customerProfile,delivery],[deliveryProfile,customer]]) {
+    [deliveryProfile,disruption],[disruptionProfile,delivery],[deliveryProfile,pilot],[customerProfile,delivery],[deliveryProfile,customer],
+    [firstVisitProfile,customer],[customerProfile,firstVisit]]) {
     assert.throws(()=>select(profile,cross.revision,cross.payloadSha256),/Source commit/);
     assert.throws(()=>select(profile,profiles[profile].revision,cross.payloadSha256),/Payload digest/);
   }
@@ -109,7 +111,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const pilot=profile===pilotProfile;
       const disruption=profile===disruptionProfile;
       const delivery=profile===deliveryProfile;
-      const customer=profile===customerProfile;
+      const firstVisit=profile===firstVisitProfile;
+      const customer=firstVisit||profile===customerProfile;
       const counts=customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
       const file=join(out,'manifest.json');
       const manifest=verifyManifest(profile,p.revision,p.payloadSha256,JSON.parse(readFileSync(file,'utf8')));
@@ -142,7 +145,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           assert.throws(()=>gate({...manifest,[field]:bogus}),new RegExp('Manifest mismatch: '+field));
         assert.throws(()=>gate({...manifest,files:manifest.files.slice(0,-1)}),/file row count/);
         assert.throws(()=>gate({...manifest,omittedToolHtml:manifest.omittedToolHtml.slice(0,-1)}),/20 tool URL probes/);
-        const rollbackProfile=customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
+        const rollbackProfile=firstVisit?customerProfile:customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
         const rollback=profiles[rollbackProfile];
         assert.throws(()=>verifyManifest(rollbackProfile,rollback.revision,rollback.payloadSha256,manifest),/revision/);
         const catalog=JSON.parse(readFileSync(join(out,'site','enterprise/catalog-v1.json'),'utf8'));
@@ -184,7 +187,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         const good=await probe(base,manifest);
         assert.equal(good.failures,0);assert.equal(good.files,counts.files);assert.equal(good.aliases,counts.aliases);
         assert.equal(good.exclusions,counts.omits);assert.equal(good.retiredRoutes,customer?0:(delivery||disruption||pilot)?2:1);
-        assert.equal(good.javascriptMimeChecks,customer?10:delivery?8:disruption?6:pilot?4:0);
+        assert.equal(good.javascriptMimeChecks,firstVisit?12:customer?10:delivery?8:disruption?6:pilot?4:0);
         assert.equal(good.results.find(e=>e.path==='enterprise/production-pilot/').status,pilot||disruption||delivery||customer?200:404);
         if(pilot||disruption||delivery||customer) for(const path of [disruptionRoot,disruptionRoot+'index.html'])
           assert.equal(good.results.find(row=>row.path===path).status,disruption||delivery||customer?200:404);
@@ -194,6 +197,18 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           assert.equal(good.results.find(row=>row.path===path).status,customer?200:404);
         if(disruption||delivery||customer) await wrongModuleMime(base,manifest,
           customer?customerModules:delivery?deliveryModules:disruptionModules);
+        if(firstVisit){
+          assert.equal(good.cssMimeChecks,1);
+          const versions=[deliveryModules[1],customerModules[1]].map(path=>{
+            const {sha256}=manifest.files.find(f=>f.path===path);
+            const url=path+'?v='+sha256.slice(0,16);
+            assert.ok(readFileSync(join(out,'site',path.replace('view.mjs','index.html')),'utf8')
+              .includes('src="./'+url.split('/').at(-1)+'"'));
+            return url;
+          });
+          assert.ok(readFileSync(join(out,'site/index.html'),'utf8').includes('href="'+firstVisitHomeCss+'"'));
+          await wrongModuleMime(base,manifest,[...versions,firstVisitHomeCss]);
+        }
         if(profile==='pr134-cutover'){
           writeFileSync(join(out,'site','styles.css'),'unapproved bytes\n');
           const bad=await probe(base,manifest);
@@ -208,9 +223,16 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         assert.match(bad.stderr,/Unexpected, duplicate, or nonregular payload entry: extra/);
       }
     }
+    for(const [want,other] of [[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile]]){
+      const p=profiles[want], manifest=JSON.parse(readFileSync(join(scratch,other,'manifest.json'),'utf8'));
+      const own=JSON.parse(readFileSync(join(scratch,want,'manifest.json'),'utf8'));
+      assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,manifest),/Manifest mismatch: revision/);
+      assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,{...own,files:manifest.files}),/Manifest total byte count|do not hash/);
+    }
     for(const [manifestProfile,archiveProfile] of [[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
       [disruptionProfile,pilotProfile],[pilotProfile,disruptionProfile],
-      [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile],[customerProfile,deliveryProfile],[deliveryProfile,customerProfile]]){
+      [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile],[customerProfile,deliveryProfile],[deliveryProfile,customerProfile],
+      [firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile]]){
       const clean=join(scratch,'cross-'+manifestProfile+'-'+archiveProfile);
       mkdirSync(clean);
       run('tar',['--dereference','--hard-dereference','--directory',join(scratch,archiveProfile,'site'),'-cf',join(clean,'artifact.tar'),'.']);

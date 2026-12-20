@@ -45,9 +45,9 @@ async function run(){
 
     const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
     assert.equal(await quick.count(),1);
-    assert.equal(await quick.getByRole('link').count(),3);
+    assert.equal(await quick.getByRole('link').count(),4);
     item.secondaryPaths=[];
-    for(const [name,href] of [['Explore the Aster Works enterprise','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
+    for(const [name,href] of [['Try the production demo','enterprise/production-pilot/'],['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
      const link=quick.getByRole('link',{name,exact:true});
      assert.equal(await link.count(),1);
      assert.equal(await link.getAttribute('href'),href);
@@ -71,7 +71,7 @@ async function run(){
      item.movedEntries.push({name,box});
      if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*height,'secondary entry exceeds one additional viewport: '+name);
     }
-    const openingEntries=[...(width>600?moved.map(([name,label])=>[name,decisions.getByRole('link',{name:label,exact:true})]):[]),['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')],...(width<=600?[['service decision',page.locator('.home-position').getByRole('link',{name:'Try the service decision',exact:true})],['direct factory',page.locator('.home-position').getByRole('link',{name:'Explore the factory',exact:true})]]:[])];
+    const openingEntries=[...(width>600?moved.map(([name,label])=>[name,decisions.getByRole('link',{name:label,exact:true})]):[]),['résumé',page.locator('.home-position').getByRole('link',{name:'View résumé'})],['native facility',aster.locator('h2')],...(width<=600?[['service decision',page.locator('.home-position').getByRole('link',{name:'Try the service decision',exact:true})],['direct factory',page.locator('.home-position').getByRole('link',{name:'Explore the 3D facility',exact:true})]]:[])];
     item.openingEntries=[];
     for(const [name,locator] of openingEntries){
      const box=await locator.boundingBox();
@@ -128,6 +128,21 @@ async function run(){
      if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
      if(!controlBox||controlBox.width<44||controlBox.height<44)item.issues.push('selected perspective target below 44px: '+choice);
      if(actionVisible&&actionBox){const reachable=await action.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit)||hit.contains(el));});if(!reachable)item.issues.push('selected perspective action obscured: '+choice);}
+     const production=quick.getByRole('link',{name:'Try the production demo',exact:true});
+     const measured=await production.evaluate(button=>{
+      const rgb=value=>{
+       const m=value.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+       if(!m)throw Error('Expected an opaque button color: '+value);
+       return m.slice(1).map(v=>Number(v)/255);
+      };
+      const luminance=value=>rgb(value).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+       .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+      const {color:foreground,backgroundColor:background}=getComputedStyle(button);
+      const sorted=[luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+      return {foreground,background,ratio:(sorted[0]+.05)/(sorted[1]+.05)};
+     });
+     (item.productionContrast??=[]).push({perspective:choice,...measured});
+     assert.ok(measured.ratio>=4.5,JSON.stringify({width,theme,choice,...measured,minimum:4.5}));
      if(process.env.AXE_CORE_PATH){
       if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(fs.readFileSync(process.env.AXE_CORE_PATH,'utf8'));
       const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(x=>({id:x.id,targets:x.nodes.map(n=>n.target)})));

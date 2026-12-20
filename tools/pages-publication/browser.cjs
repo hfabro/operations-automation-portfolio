@@ -6,9 +6,10 @@ const { readFileSync }=require('node:fs');
 const { resolve,join }=require('node:path');
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const [out, mode, ...extra]=process.argv.slice(2);
-const pilotStaging = mode === '--pilot-staging';
+const firstVisit = mode === '--first-visit-staging';
+const pilotStaging = mode === '--pilot-staging' || firstVisit;
 assert.ok(out && (mode === undefined || pilotStaging) && !extra.length,
- 'usage: node tools/pages-publication/browser.cjs OUTPUT_DIR [--pilot-staging]');
+ 'usage: node tools/pages-publication/browser.cjs OUTPUT_DIR [--pilot-staging|--first-visit-staging]');
 const manifest=JSON.parse(readFileSync(resolve(out,'manifest.json'),'utf8'));
 const hall='business-intelligence/aster-hall-service.html';
 
@@ -54,9 +55,9 @@ const hall='business-intelligence/aster-hall-service.html';
     });
    }
   }));
-  assert.equal(coverage.length,pilotStaging ? 59 : 58);
+  assert.equal(coverage.length,firstVisit ? 62 : pilotStaging ? 59 : 58);
   if (pilotStaging) {
-   const pilotLink = 'Try production planning at Aster Works';
+   const pilotLink = firstVisit ? 'Try the production demo' : 'Try production planning at Aster Works';
    await scenario({viewport:{width:390,height:844}},async page=>{
     await page.goto(base+'enterprise/');
     await page.waitForFunction(()=>history.state?.factoryRoute==='overview');

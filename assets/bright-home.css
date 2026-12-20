@@ -143,6 +143,8 @@
 .home-page .home-canvas .home-position .showcase-button{background:var(--canvas-button);color:var(--canvas-button-text);border-color:var(--canvas-button);border-radius:999px}
 .home-page .home-canvas .home-position .showcase-button:hover{outline:2px solid var(--canvas-accent);outline-offset:2px}
 .home-page .home-canvas :is(.home-position .showcase-link,.home-quick-links a){color:var(--canvas-accent);font-weight:690}
+.home-page .home-canvas .home-quick-links a.showcase-button{background:var(--canvas-button);color:var(--canvas-button-text);border-color:var(--canvas-button)}
+.home-page .home-canvas .home-quick-links a.showcase-button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .home-page .home-canvas :is(a,input):focus-visible{outline:3px solid var(--canvas-accent);outline-offset:3px}
 .home-page .home-canvas .bright-exhibit{gap:.35rem}
 .home-page .home-canvas .bright-exhibit>label{border-radius:999px;background:transparent;color:var(--canvas-ink);border-color:var(--canvas-border)}
