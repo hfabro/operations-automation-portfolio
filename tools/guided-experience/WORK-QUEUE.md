@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · combined draft held on Home brand projection
+
+[Integration run 50661964253](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50661964253) reported a required failure on the exact draft. Links, policies, metadata and scripts failed at Verify shared brand projections. The pinned Home HTML correctly references the reviewed new bright-home.css digest, but tools/design-system/brand.mjs and tools/design-system/verify.cjs still expect the previous Cards key. The full-shift package and rollback pins remain untouched. Other integration results, including both-mode transfer checks, must still be collected before selecting the final successor scope.
+
+Scope a validation/generator-only correction to make the canonical Home stylesheet expectation agree with the exact published candidate reference and preserve stale-key rejection. Prove projection checks pass with every one of the 393 pinned visitor files byte-identical. Do not regenerate or change Home HTML/CSS, old Cards rollback, simulator behavior, or published controls. No rerun, draft update, merge or deployment was initiated by this disposition.
+
+**Next step owner: Dot.** Prepare the isolated brand projection correction and exact byte-parity proof. Reuse the original run's completed evidence and report any further failures before Codex considers a single successor run.
+
 ## Aster Works Living Plant · Home and full shift in draft CI
 
 David authorized updating [draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146). Codex verified the outgoing paths and fast-forwarded it once to 5ff35951c3b3cd8bc61d6541e30d04001f74cefb. The synthetic merge c2369c54686485bdbaea95ca2981453ee72dcefa has ordered parents main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2 and the exact approved head, tree d5861750eb09fec0bd924c41a7309b19d096c324. [Mandatory integration run 50661964253](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50661964253) started automatically. Private app source, maps and receipts remain local. Cards deployment 8699646228 remains live and pinned for rollback. No merge, deploy, PR #127 or CA-01 change.
