@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · merged, production decision pending
+
+David explicitly approved merge of PR #144 at e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a. Both required checks were green at the exact head. GitHub merged with an exact-head guard to main bfd583ceaf9f6935de800eed84e66219584d5c08, tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366, parents previous main 4e741e701cf3d9a3904af0d883f973a30b66951e then approved profile. [Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50580027352) started automatically. No Pages workflow dispatch. Latest Pages deployment remains 8698362656 and live Home still serves the BI stylesheet key 20261219.cta1.
+
+**Next step owner: Codex.** Verify post-merge validation. On separate exact production approval and green checks, dispatch profile portfolio-entry-placement-release from verified main, source d1b2458c6dd9a6995773b12cff180f2b7b864447, payload bbf26cc36ef67530a36db855cbbcdcf6e145f62a31ff1e2dfca6a27ce4943350. Preserve the approved BI rollback and verify the deployed response and navigation.
+
 ## Portfolio entry placement · draft integration passed
 
 [Draft PR #144](https://github.com/hfabro/operations-automation-portfolio/pull/144) at e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a passed all 12 [integration jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50578817239) on attempt 1, including both required branch-protection checks and the Firefox and WebKit aggregates. Codex verified all ten checkout logs identify synthetic merge 6680bf752714f3b5f3b84ab61555e0ab66b3e43b, reviewed tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. Live main remains 4e741e701cf3d9a3904af0d883f973a30b66951e. Draft is ready for the exact merge decision. No merge or deployment. Retain the separate production approval and live BI rollback.
