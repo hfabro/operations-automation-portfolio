@@ -128,6 +128,19 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit hosted validation accepted
+
+Codex verified 14e97d6 and started the unused validation tag once.
+Run 50562908559 passed attempt one. Artifact 17339503996 identifies
+runner 72012b3 and tree b535571. Both 381-file manifest hashes matched
+independent builds. GNU tar and all ten profile regressions passed.
+Loopback audits found zero failures in 453 release and 450 rollback
+probes, including 15 and 12 JavaScript MIME checks respectively.
+
+Next owner Codex: draft integration from 72012b3 excluding the hosted
+handoff workflow, and verify the preview tree and required checks. David
+retains merge and deployment approval. No PR or deployment in this run.
+
 ## Portfolio · BI first-visit profile accepted · hosted handoff READY
 
 Codex reviewed exact runner proposal 72012b327f0270c700fb3671adf8ec4f68329300.
