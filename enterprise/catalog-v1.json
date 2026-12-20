@@ -1106,6 +1106,10 @@
       "url": "enterprise/production-pilot/customer-delivery/"
     },
     {
+      "family": "enterprise",
+      "url": "enterprise/living-plant/"
+    },
+    {
       "family": "facility-model",
       "url": "work/industrial-facility/"
     },

@@ -1,0 +1,76 @@
+{
+  "files": [
+    {
+      "path": "enterprise/catalog-v1.json",
+      "bytes": 49912,
+      "sha256": "7a2494ef5d090bbb05383bd17191ee6b1e4fd9afe38452f41c0d62224455bd83"
+    },
+    {
+      "path": "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js",
+      "bytes": 20151,
+      "sha256": "1f96a159e804b2d849fc1ad113e29b23f7c762e6499572418189f185d3040e38"
+    },
+    {
+      "path": "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js",
+      "bytes": 8393,
+      "sha256": "bedf6314a884f82c4d7b6c3bd4232a96072d668daa731d6221aa998f3f5253dd"
+    },
+    {
+      "path": "enterprise/living-plant/assets/index-C4jCt8w0.css",
+      "bytes": 45320,
+      "sha256": "33fbbb7936d88f8054a3702151f638d0f1b8677ea9eb3094976f3f7cf15237a8"
+    },
+    {
+      "path": "enterprise/living-plant/assets/index-NHPBMSng.js",
+      "bytes": 344165,
+      "sha256": "32671f79ef122500ee142a900edfb550896b9b6bf56e4ce0124b54ad2f00aa73"
+    },
+    {
+      "path": "enterprise/living-plant/assets/scene-CDbgTdmg.js",
+      "bytes": 10351,
+      "sha256": "8c4adae5e2ab49201ef21113f2b02f434a2fc409802110b95c26c7742c5a1951"
+    },
+    {
+      "path": "enterprise/living-plant/assets/scene-DE4OddjC.js",
+      "bytes": 19403,
+      "sha256": "e19091c4b44392625382cf92473b6d06b7ba5364b197aa3e1037a1187796c945"
+    },
+    {
+      "path": "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js",
+      "bytes": 535113,
+      "sha256": "b29976c7ebf0144a3c827a80c10c13dafefc51e699ab7e8e87f75f7f221ac486"
+    },
+    {
+      "path": "enterprise/living-plant/index.html",
+      "bytes": 1132,
+      "sha256": "9f309f0d3839f6bf0204a57e5e8d31508893ab549dcd2f3ff6d755c32f8e44dd"
+    },
+    {
+      "path": "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt",
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "path": "enterprise/living-plant/notices/REACT-LICENSE.txt",
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "path": "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt",
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "path": "enterprise/living-plant/notices/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "enterprise/production-pilot/index.html",
+      "bytes": 8473,
+      "sha256": "74ead93f05b9306a4beb749c0964c53282706644f9bd8ee2f4f17af459850346"
+    }
+  ],
+  "candidatePayload": "177145c43e2bb82baea5758bba8973bdbe7ccbbc8c5f3df16cc3b3301c45126a",
+  "rollbackPayload": "d6475e98c07628c26bbae61b82065b0204980e7f9c6a8385b0a06270a6cc72f0"
+}

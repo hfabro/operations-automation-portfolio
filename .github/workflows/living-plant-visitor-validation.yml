@@ -1,0 +1,38 @@
+name: Living Plant visitor package validation
+on:
+  push:
+    tags: [validate-living-plant-visitor-once]
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.repository_id == '1443678560' && github.actor == 'hfabro' && github.event.created && !github.event.deleted && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify exact visitor packages and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/proof"
+          node tools/pages-publication/release-package.mjs aster-production-journey-cards-release 12e2e237bbd0b1575f6f2715695a444b7044c15b d6475e98c07628c26bbae61b82065b0204980e7f9c6a8385b0a06270a6cc72f0 "$RUNNER_TEMP/cards" "$RUNNER_TEMP/proof/cards-http.json"
+          node tools/pages-publication/verify-living-plant-visitor.mjs "$RUNNER_TEMP/cards" "$RUNNER_TEMP/visitor" "$RUNNER_TEMP/proof"
+          for kind in cards visitor; do
+            mkdir "$RUNNER_TEMP/$kind/archive"
+            tar --dereference --hard-dereference -C "$RUNNER_TEMP/$kind/site" -cf "$RUNNER_TEMP/$kind/archive/artifact.tar" .
+            python3 tools/pages-publication/manual-verify-tar.py "$RUNNER_TEMP/$kind/manifest.json" "$RUNNER_TEMP/$kind/archive" > "$RUNNER_TEMP/proof/$kind-archive.json"
+          done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: living-plant-visitor-validation
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
+          retention-days: 7
