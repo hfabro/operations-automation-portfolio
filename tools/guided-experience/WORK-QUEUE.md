@@ -128,6 +128,18 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit main checks passed · dispatch approval pending
+
+Post-merge run 50558443568 passed all 12 jobs at exact main
+8a75c1e9c66fc6c920d14ca494dbab0a0cef8223 on reviewed tree 70cd085.
+Both 381-file manifests rebuilt byte for byte against hosted proof.
+Request David approval to dispatch pages-manual-cutover.yml on that main
+with portfolio-first-visit-release, source e18040b0e13cd9b3f5963d5a05b53e1f501bebf1,
+payload 40750e62ba314311675a7099131c08fef5e180518bb303f49bf5305985cc1d96.
+Immediate rollback remains aster-production-customer-delivery-release
+from 161e46a, payload 17505132. No dispatch. Owner environment approval
+remains required after same-run Pages artifact verification.
+
 ## Portfolio · first-visit owner-approved merge verified
 
 Codex rechecked all 12 integration jobs and merged PR 142 with the
