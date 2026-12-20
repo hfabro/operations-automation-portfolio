@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · 3D is the primary experience
+
+David clarified that 3D is crucial. On WebGL-capable devices, the rotatable executive district is the primary view and loads automatically on simulator entry. Preserve site selection in the 3D scene and keep all three plant plans. Keep the executive alert, scorecards and plant controls available while the scene initializes. Avoid delaying the scene behind a timer or a separate visitor action. The no-WebGL path still supports the complete decision journey and should avoid downloading scene code where WebGL unavailability can be determined first. Keep the existing executive presentation and do not add an executive 2D plan.
+
+Acceptance for the private successor includes visible, usable 3D and site selection on supported desktop and narrow viewports, usable semantic controls during initialization and renderer failure, and measured resource requests with and without WebGL. The text reproducibility fix remains in scope. No product or production changes were made in this direction update.
+
+**Next step owner: Dot.** Apply this direction in the private successor and provide supported 3D and no-WebGL browser evidence to Codex.
+
 ## Aster Works Living Plant · private staging reviewed, release profile held
 
 Codex independently checked the two sealed manifests and every candidate and rollback file hash. The candidate adds twelve visitor files and changes only the existing pilot entry and catalog. Replayed 420 candidate and 408 rollback HTTP checks and the private Chromium suite, including the guided decision, no-WebGL keyboard and narrow touch, native no-script return, and rollback. The private source typechecked and passed all 41 model tests.
