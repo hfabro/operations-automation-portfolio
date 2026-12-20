@@ -128,6 +128,18 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · private cross-engine and warm-cache checks admitted
+
+Codex reviewed the test-only focus correction and matched the private receipt hash. The test waits at most two seconds for the exact journal heading to receive focus, then keeps the original equality assertion. The negative control timed out when only that focus transfer was suppressed. The receipt records seven passing Chromium cases and 828 HTTP checks on the exact unchanged seals. Reuse Chromium coverage and archive verification.
+
+Run Firefox and WebKit locally against the exact sealed candidate and cards rollback at the Pages project subpath. Verify native entry/return, 09:30 alert to Batch 4 approval to journal and Watch, exact keyboard focus, state retained on re-entry and reset on reload. Verify automatic primary 3D, navigation into a plant and its Plan when WebGL is available. Check the no-WebGL semantic path without scene downloads and distinguish engine limitations from failures of supported 3D. Cover a narrow viewport and desktop; label browser emulation and physical Safari separately.
+
+Run one local Chromium warm-cache switch at a single origin with finite HTML freshness and longer freshness for hashed assets. Prime the cards, promote to the candidate, revisit normally before and after HTML expiry, and verify the new link and automatic campus at their exact URLs. Roll back, check the stale-pilot and already-open simulator states until HTML expiry, then verify ordinary navigation restores the exact four-card pilot and that both simulator HTML forms and its assets return 404 at the rollback origin. Exercise a previously uncached plant scene during the rollback window and report any resulting degradation or loss of semantic controls. Do not force reload, clear cache, or intercept the cache path. Log request source, timing, hashes and content types. Local evidence is not a live CDN result.
+
+Cards remain live. Keep both seals and all private material local. No candidate upload, hosted validation, product writes, merge or deployment. PR #127 and CA-01 are outside this work.
+
+**Next step owner: Dot.** Execute the scoped private checks and return local receipts to Codex. Report any cache or engine mismatch with its exact reproduction.
+
 ## Aster Works Living Plant · sealed private profile reviewed
 
 Codex reproduced both deterministic archives and matched their pinned hashes. The 393-file candidate and 381-file cards rollback passed exact member bytes, modes, required hidden files and all 20 publishing exclusions. All six negative archive/pin cases were rejected. Loopback verified module bytes and JavaScript content types and restored the cards at the same origin; the simulator route and assets returned 404 after rollback. This switch used no-store responses and does not verify CDN or warm browser cache behavior.
