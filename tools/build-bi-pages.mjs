@@ -110,6 +110,12 @@ export function buildPlan(root){
    html=html.replace(/<script src="([a-z0-9-]+\.js)" defer><\/script>/g,'<meta name="factory-native-script" content="$1">').replace(entry,'<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../'+factoryBootstrapPath+'"></script>');
   }
   if(/(?:href|src)="[^\"]*tools\//.test(html))throw Error('Development route leaked into public page: '+page.source);
+  if(page.output==='index.html'){
+   const controller=text(resolve(sourceRoot,'showcase-controller.js'));
+   const reference='href="showcase-controller.js"';
+   if(html.split(reference).length!==2)throw Error('Unexpected showcase controller preload.');
+   html=html.replace(reference,'href="showcase-controller.js?v='+hash(controller.trimEnd()+'\n').slice(0,16)+'"');
+  }
   const mounted=html.includes('src="../'+factoryBootstrapPath+'"');
   if(staticBIThemePages.has(page.output)===mounted)throw Error("Unexpected static/mounted BI theme classification: "+page.output);
   if(!mounted){

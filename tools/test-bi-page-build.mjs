@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../',import.meta.url)),expected=buildPlan(root
 assert.deepEqual(checkPlan(root,expected),[],'Checked-in BI artifacts must match canonical source.');
 assert.equal(BI_PAGES.length,17);assert.equal(BI_STORY.length,4);
 const digest=createHash('sha256').update(readFileSync(join(root,'scripts/factory-bootstrap.js'))).digest('hex');
-assert.equal(digest,'881705098b8619548242a072457146db22ace3cb62a341d433ce31ef51ee0ade');
+assert.equal(digest,'6a1a50b5664525f9090d2eb577f65d1057e2b6011ed3d51c48ea944def21eead');
 assert.equal(factoryBootstrapPath,'scripts/factory-bootstrap.js?v='+digest.slice(0,16));
 const managementView=readFileSync(join(root,'scripts/factory-views/management.js'),'utf8'),managementDigest=createHash('sha256').update(managementView).digest('hex');
 assert.equal(managementDigest,'11b5fa9b678ebab28a3ad7320e6cb26a2e8803e56e15ab25e854ca214e4bb75d');
@@ -24,6 +24,11 @@ const hallController=assetVersion('tools/bi-prototype/preview/aster-hall-control
 assert.ok(bootSource.includes("import('./factory-views/hall.js?v="+hallView+"')"));
 assert.ok(bootSource.includes("from './factory-mounted-routes.js?v="+mounts+"'"));
 assert.ok(readFileSync(join(root,'scripts/factory-mounted-routes.js'),'utf8').includes("import('../business-intelligence/aster-hall-controller.js?v="+hallController+"')"));
+const showcaseView=assetVersion('scripts/factory-views/showcase.js');
+const showcaseController=assetVersion('business-intelligence/showcase-controller.js');
+assert.ok(bootSource.includes("import('./factory-views/showcase.js?v="+showcaseView+"')"));
+assert.ok(readFileSync(join(root,'scripts/factory-mounted-routes.js'),'utf8').includes("import('../business-intelligence/showcase-controller.js?v="+showcaseController+"')"));
+assert.ok(expected.get('business-intelligence/index.html').includes('href="showcase-controller.js?v='+showcaseController+'"'));
 const verifyManagementRef=refs=>assert.deepEqual(refs,['?v='+managementDigest.slice(0,16)]);
 verifyManagementRef(viewRefs);assert.throws(()=>verifyManagementRef(['']));assert.throws(()=>verifyManagementRef(['?v=wrong']));assert.throws(()=>verifyManagementRef([...viewRefs,...viewRefs]));
 assert.match(managementView,/id=\\"management-review-guide\\"[>]/);

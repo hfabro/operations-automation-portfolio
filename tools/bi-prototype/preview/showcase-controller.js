@@ -12,6 +12,11 @@ export function mountShowcase(root,{native,read,assertSnapshot,resolveLink=href=
   const model=purchasing?R.compile(purchasing):null,total=model?R.select(model).totals:null;
   const cards=[['Governed requisitions',purchasing?String(purchasing.requests.length):'Unavailable','connected-journey.html','Inspect request and approval history','purchasing'],['Approved PO lines',purchasing?String(purchasing.erp.lines.length):'Unavailable','connected-journey.html','Inspect inherited coding and receipts','purchasing'],['Reviewed conditions',maintenance?String(new Set(maintenance.reviews.map(r=>r.caseId)).size):'Unavailable','machine-intelligence.html','Inspect maintenance disposition','maintenance'],['Cash paid',total?money(total.paid):'Unavailable','business-report.html?source=current&measure=paid','Inspect the current paid allocation evidence','purchasing']];
   $('#showcase-progress').replaceChildren(...cards.map(([label,value,href,hint,name])=>{const a=node('a');a.href=resolveLink(href);a.append(node('small',label),node('strong',value),sourceLabel(name,{purchasing,maintenance}[name]),node('small',hint+' →'));return a;}));
+  const entryStatus=$('#showcase-entry-status');
+  if(entryStatus){
+   entryStatus.textContent=errors.length?'Some session records are unavailable.':purchasing.revision||maintenance.revision||work.revision?'This session has records.':'No records yet.';
+   entryStatus.hidden=false;
+  }
   const status=$('#showcase-status');status.classList.toggle('showcase-error',errors.length>0);status.textContent=errors.length?errors.join(' ')+' Current session records are preserved. Refresh readable sources in the relevant demonstration.':purchasing.revision||maintenance.revision||work.revision?'Recorded '+purchasing.revision+' purchasing actions and '+maintenance.revision+' maintenance actions, plus '+work.revision+' work actions. These figures describe this factory session.':'Your simulation is empty. Open a journey to begin; guided examples remain separate from these figures.';
   if(!errors.length)status.textContent+=' Session journals: '+Object.keys(presence).filter(name=>presence[name]).join(', ')+ (Object.values(presence).some(Boolean)?'.':'none.');
   $('#evidence-review-start').disabled=errors.length>0;
