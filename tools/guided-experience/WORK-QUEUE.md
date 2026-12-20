@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · live verification complete
+
+David approved the GitHub Pages environment. [Deployment workflow 50581180739](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50581180739) passed package, deploy, and live audit. Deployment 8698965323 tracks main bfd583ceaf9f6935de800eed84e66219584d5c08, content source d1b2458c6dd9a6995773b12cff180f2b7b864447 and payload bbf26cc36ef67530a36db855cbbcdcf6e145f62a31ff1e2dfca6a27ce4943350. The successful live audit receipt covered 381 exact files, 44 aliases, 20 exclusions, 15 JavaScript MIME checks and one Home stylesheet MIME check. The first live audit pass had one mismatch and the built-in second pass had zero. Codex independently matched all three changed files by SHA-256 and verified the two moved links were visible without scrolling and keyboard-activated to their intended destinations in live Chromium at 390 and 1440 px. The 381-file BI release remains the immediate rollback. Uncoached visitor discovery remains unverified.
+
+**Next step owner: Codex.** This release is complete. Resume on a new approved scope or a production issue.
+
 ## Portfolio entry placement · sealed, owner Pages review pending
 
 David approved the exact production package in chat. Codex dispatched [manual run 50581180739](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50581180739) once from main bfd583ceaf9f6935de800eed84e66219584d5c08. The packaging job succeeded and sealed Pages artifact 17348090460. The downloaded manifest matches the approved entry placement package. Deployment is waiting for David's personal review in the GitHub Pages environment. No new deployment has been confirmed. Keep the BI package as immediate rollback.
