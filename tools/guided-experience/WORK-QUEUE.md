@@ -128,6 +128,15 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit draft integration PR 143
+
+Draft PR 143 head 72012b327f0270c700fb3671adf8ec4f68329300, base
+8a75c1e9c66fc6c920d14ca494dbab0a0cef8223. GitHub preview
+eac8b3949a48f7fbfaea7d10801494e123160846 has exact parents and matches
+reviewed tree b5355715c414cf71312458ef409806464a66048b. Integration run
+50573174074 and separate Bright Home run 50573174053 started automatically.
+The one-off hosted handoff is outside integration. No merge or dispatch.
+
 ## Portfolio · BI first-visit hosted validation accepted
 
 Codex verified 14e97d6 and started the unused validation tag once.
