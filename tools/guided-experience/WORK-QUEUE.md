@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · private staging reviewed, release profile held
+
+Codex independently checked the two sealed manifests and every candidate and rollback file hash. The candidate adds twelve visitor files and changes only the existing pilot entry and catalog. Replayed 420 candidate and 408 rollback HTTP checks and the private Chromium suite, including the guided decision, no-WebGL keyboard and narrow touch, native no-script return, and rollback. The private source typechecked and passed all 41 model tests.
+
+Hold release-profile admission for two focused fixes. First, defer 3D imports until the executive action and scorecards are usable, and check WebGL capability before importing the scene. Keep the rotatable district for supported devices and the same semantic decision path and all three plant plans. The replay found 954,053 initial raw bytes even without WebGL (262,827 estimated gzip); about 564 kB raw is avoidable on that path. Demonstrate no 3D requests on the no-WebGL path, and report first usable decision, separately fetched 3D transfer, and a throttled narrow viewport result. The largest chunk warning alone is not a release gate. Second, normalize the HTML entry and Three.js notice through a documented deterministic source or build step. A clean independent source archive build produced matching module/CSS bytes but differing line endings on those two files; both matched the staged text after LF normalization. Require exact clean-build output agreement before sealing a subsequent candidate.
+
+Keep private revisions and materials off public Git. Main and Pages still serve the cards release. No product edits, PR changes, hosted validation, merge or deployment. Keep PR #127 and CA-01 separate.
+
+**Next step owner: Dot.** Prepare a private successor limited to capability-aware 3D loading and deterministic text output, and return exact local receipts to Codex.
+
 ## Aster Works Living Plant · private first increment admitted
 
 Codex verified the private v15 packet checksum and all 63 declared source file hashes, ran 40 passing model tests, and rebuilt all nine visitor files byte for byte. The Chromium replay at the portfolio project subpath used no WebGL. At 09:30 the executive Action due alert opened the Hall; Move Batch 4 recorded one manager approval; returning surfaced Alternate recovery is underway as Watch. The approval remained on re-entry and cleared on reload. No external requests or uncaught page errors were observed in the replay. The build emitted a chunk-size warning above 500 kB. Read-only evidence supports the scope, not production acceptance.
