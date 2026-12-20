@@ -1,0 +1,10 @@
+# Living Plant — private staging receipt
+
+Admitted by [director decision](https://github.com/hfabro/operations-automation-portfolio/commit/e9e2c244f9d0893fcc215955a16c5bf8d3e00fe9). Dot built one local candidate at `enterprise/living-plant/` with a same-tab link after the four existing journey cards, executive-first entry at the replayed 09:30 alert, an accessible skip link and native return, including without scripts. The simulator route is audited in the canonical catalog and remains noindex outside the sitemap. The candidate, commits, source, preview and receipts are private on the review computer.
+
+- Two local builds and two filtered manifests matched. 393 files, 63 pages, 12 additions, two changed files (pilot and catalog), 379 unchanged, zero removals. Exact 381-file cards rollback rebuilt and retained all four exercises; both simulator URL forms return 404 on rollback.
+- 41 simulator tests, 23 catalog and sitemap tests, canonical generator check and full local site validator passed. The local audit compared exact bytes and tested payload MIME and exclusions. Chromium 159 passed the guided approval → journal → Watch path at the real project subpath by keyboard and narrow touch emulation, with and without WebGL across the run set, and native entry/return without scripts. The approval survives re-entry and clears on reload. No observed remote calls or candidate CSP violations in the tested path.
+- Cold simulator entry with the visible map was about 263 kB estimated gzip, including a 535 kB uncompressed 3D chunk. The pilot itself loads no simulator assets. The fallback still downloads that 3D chunk before WebGL initialization fails. Treat the cost as an open review item, not a field result.
+- Physical iPhone Safari, other browser engines, full hosted CI and live Pages performance remain unverified. No product changes were pushed. Main, control, PR #127, CA-01 and both deployed sites remain unchanged.
+
+**Next step owner: Codex.** Independently verify the exact private revision and receipts, then decide the load budget and whether to scope release preparation. No publication is authorized.
