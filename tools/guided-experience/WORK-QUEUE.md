@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · brand-only successor in integration CI
+
+The original run passed ten jobs and the public transfer guard in all three browser engines. Both failures were stale Home stylesheet expectations. Codex verified that the correction updates only the brand generator and its oracle, independently passes the projection check and preserves all 393 visitor blob identities and both pinned package manifests. Reused local browser evidence. A supplementary Windows WebKit computed-token symptom on unchanged pages was also reproduced on the prior verifier and is not a new hosted finding.
+
+[Draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146) fast-forwarded once to ea5f51884e1472bd90a6baa883672993e1c3fb34 against unchanged main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2. Synthetic merge 97b239e2fbf74b8af1ee48a667672cfab4c34711 has the exact reviewed tree 688cc374a2866a6b2bd510774a73c9c5d86121b9. [Successor run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50663381846) is the single rerun. Cards remains the live release and rollback. No merge, deployment or CA-01/PR #127 changes.
+
+**Next step owner: Codex.** Verify terminal jobs and exact checkouts before seeking an exact merge decision.
+
 ## Aster Works Living Plant · combined draft held on Home brand projection
 
 [Integration run 50661964253](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50661964253) reported a required failure on the exact draft. Links, policies, metadata and scripts failed at Verify shared brand projections. The pinned Home HTML correctly references the reviewed new bright-home.css digest, but tools/design-system/brand.mjs and tools/design-system/verify.cjs still expect the previous Cards key. The full-shift package and rollback pins remain untouched. Other integration results, including both-mode transfer checks, must still be collected before selecting the final successor scope.
