@@ -39,3 +39,7 @@ The standard positioning and bright-home suites now verify one visible Play acti
 Local positioning passed at 320/390/720/768/1440 in Chromium, Firefox and WebKit, with a fresh BI repeat and no-script traversal in each. The Chromium bright-home suite passed 12 light/dark/no-script cases with axe; all 60 hero-button samples were at least 6.19:1. Firefox returned a 43.999992 CSS px measured height for a 44 px target, and no-script Firefox did not settle the font promise; the tests account only for floating-point rounding and skip the font promise in the disabled-script context while still testing geometry, exact links and Back. The full site validator and six packaged navigation cases passed. The filtered package at 8fdb8f8d272efd19d61d964ee30ff32ea84e5b6e contains 397 files / 63 visitor pages with unchanged paths and 20 exclusions (SHA-256 e5904040f6b09b8f96a6a6277a2453f883157b7eecd2cf26d92163935e1851ef). Subsequent test-only and documentation changes do not change these bytes.
 
 No draft PR, hosted run, merge or deployment. The next decision is whether to admit this separate redesign for GitHub review.
+
+## Draft review scope
+
+Admitted for a separate draft pull request and normal validation only. This does not activate a Pages profile or authorize a merge or deployment. Compare the exact review tree against merged PR #148. Treat the currently published site separately from the merged base; confirm its exact release again before any later release planning.
