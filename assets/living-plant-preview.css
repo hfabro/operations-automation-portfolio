@@ -26,3 +26,4 @@
 @media(max-width:600px){.home-canvas .living-preview-band{margin:.32rem 0 .4rem}.home-canvas .living-preview-action .home-living-entry{font-size:.86rem}}
 /* Keep the existing facility shortcut in the opening mobile view. */
 @media(min-width:366px) and (max-width:600px){.home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(164px,47vw,205px)}}
+@media(min-width:1100px){.home-canvas .living-preview-band{grid-template-columns:minmax(0,1fr) minmax(0,13rem)}}
