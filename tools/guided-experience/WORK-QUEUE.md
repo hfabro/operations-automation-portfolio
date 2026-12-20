@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · updated private profile reviewed
+
+Codex matched all six release evidence hashes and both manifests byte for byte against the reviewed 393-file full-shift stage and exact 381-file Cards rollback. The profile-only successor changes no visitor files. It pins the new Home CSS, verifies both simulator starts in directory and index forms, and checks all 17 retired URLs on Cards rollback while retaining pilot and BI probes. Reused the verified archive and thirteen-profile regression results. The production workflow is unchanged relative to the current draft, including its existing owner controls.
+
+Accept the single-run plan. On David's authorization, fast-forward the existing draft to the exact reviewed combined successor after scanning outgoing commits for private source and materials. Let that single update trigger mandatory CI; confirm exact checkout, both-mode guard coverage and all required results. The current draft and production remain unchanged. No hosted run, merge or deployment took place during review. PR #127 and CA-01 remain separate.
+
+**Next step owner: Codex.** With approval to update the public draft, advance PR #146 once and verify the required integration run. Merge and production approvals remain separate.
+
 ## Aster Works Living Plant · Home and full-shift stage reviewed
 
 Codex verified all twelve declared evidence hashes and every file hash in the 393-file stage and exact 381-file Cards rollback. The stage adds twelve simulator files and changes only Home HTML/CSS, pilot entry and catalog relative to Cards. Reused Dot's exact three-engine receipts for the primary above-fold Home link, 06:00 and 09:30 starts, Compare and Journal defaults, automatic 3D, narrow fallback, native return and refreshed transfer attribution and controls. Local warm-cache and rollback receipts passed. Earlier broad matrices were on superseded builds and do not satisfy mandatory CI for this candidate.
