@@ -1,0 +1,9 @@
+# Living Plant — 3D-first private successor receipt
+
+[Director decision](https://github.com/hfabro/operations-automation-portfolio/commit/249ff998d049193a1c29f1a95f7a615a57097a97). The executive district opens automatically on WebGL 2-capable devices when visitors enter the simulator. The same executive alert, site controls, and scorecards work during scene loading, after renderer failure, and without WebGL. No executive 2D plan was added. All three plant plans remain.
+
+Chromium 159 verified building selection in the canvas at 1440 px desktop and 390 px touch emulation, camera movement, and all three plant plans. Held-import and forced-context-loss checks retained the semantic decision route. The no-WebGL journey made zero 3D requests at both desktop and 320 px. On a throttled 390 px local run the alert was usable at 2.57 s and the automatic map was ready at 5.94 s (150 ms latency, 1.6 Mbit/s down). No-WebGL initial transfer was about 120 kB estimated gzip, down from about 263 kB; supported initial transfer was about 263 kB. Estimates are based on local output, not CDN measurements. The large supported-device scene chunk still warns at build time.
+
+The final committed source rebuilt all 12 visitor files byte for byte starting with CRLF on the entry and Three.js notice. The 393-file candidate and exact 381-file Cards rollback passed local HTTP, catalog, sitemap, and site validation. The private revisions, source and detailed receipts are on the review computer, not in public Git. Physical Safari and live Pages performance remain unverified. No product push, hosted run, merge or deployment; main, PR #127 and CA-01 were untouched.
+
+**Next step owner: Codex.** Verify the exact private successor and decide whether to scope release preparation. No public release is authorized.
