@@ -260,9 +260,11 @@ async function clickRestoredLink(page,link,href) {
 
 async function withoutScript(browser) {
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(15000);
   await page.goto(base);
   await verifyCareerProof(page,390);
-  await verifyOpening(page,390,844);
+  await verifyOpening(page,390,844,{waitForFonts:false});
   await page.goto(base+'#explore-perspectives');
   assert.ok(await page.locator('#explore-perspectives').isVisible(),'legacy gallery fragment opens without scripts');
   await page.goto(base);

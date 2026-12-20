@@ -163,7 +163,7 @@ async function run(){
   for(const width of [390,1440]){
    const page=await browser.newPage({viewport:{width,height:844},javaScriptEnabled:false,colorScheme:'light',reducedMotion:'reduce'});
    const item={width,mode:'no-script',issues:[]};report.cases.push(item);
-   try{await page.goto(url,{waitUntil:'load'});await verifyOpening(page,width,844);await openModelGallery(page);await page.locator('label[for=home-workflows]').click();assert.ok(await page.locator('#home-workflows-panel').isVisible());await page.locator('label[for=home-camera-second]').click();assert.ok(await page.locator('#home-gallery-second').isVisible());await page.locator('label[for=home-assets]').click();await page.locator('a.home-aster').click();await page.waitForURL(url+'work/industrial-facility/#workbench');}catch(e){item.issues.push(String(e))}finally{await page.close()}
+   try{await page.goto(url,{waitUntil:'load'});await verifyOpening(page,width,844,{waitForFonts:false});await openModelGallery(page);await page.locator('label[for=home-workflows]').click();assert.ok(await page.locator('#home-workflows-panel').isVisible());await page.locator('label[for=home-camera-second]').click();assert.ok(await page.locator('#home-gallery-second').isVisible());await page.locator('label[for=home-assets]').click();await page.locator('a.home-aster').click();await page.waitForURL(url+'work/industrial-facility/#workbench');}catch(e){item.issues.push(String(e))}finally{await page.close()}
   }
  }catch(e){report.fatal=String(e);throw e}
  finally{try{if(browser)await browser.close()}finally{if(server.exitCode===null){server.kill();await Promise.race([once(server,'exit'),new Promise(r=>setTimeout(r,1000))])}fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n')}}

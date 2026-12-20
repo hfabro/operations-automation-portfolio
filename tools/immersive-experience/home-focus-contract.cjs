@@ -7,9 +7,9 @@ const entries=[
   ['View r\u00e9sum\u00e9','resume/'],
 ];
 const inView=(rect,width,height)=>rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1;
-async function verifyOpening(page,width,height){
+async function verifyOpening(page,width,height,{waitForFonts=true}={}){
   const hero=page.locator('.home-intro');
-  await page.evaluate(()=>document.fonts.ready);
+  if(waitForFonts)await page.evaluate(()=>document.fonts.ready);
   assert.equal(await hero.locator('a[href="enterprise/production-pilot/"],a[href="work/industrial-facility/#workbench"]').count(),0,'former duplicate hero promotions moved');
   assert.equal(await page.getByRole('link',{name:entries[0][0],exact:true}).count(),1,'one flagship link');
   const geometry=[];
