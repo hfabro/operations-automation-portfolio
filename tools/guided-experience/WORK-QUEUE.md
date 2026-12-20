@@ -128,6 +128,30 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit walkthrough complete · entry placement correction READY
+
+Codex used clean live Chromium contexts at 390x844 and 1440x844. Home
+production entry, shipment confirmation (zero shipped), separate dispatch
+(18 shipped / six backordered), Home completed BI example (guided
+snapshot), and hero resume all passed. This scripted check is not
+uncoached first-time visitor evidence. On initial render the Home
+production link began at y=1047 mobile and y=859 desktop. The first
+Approach-to-Work CTA began at y=5868 and y=4112.
+
+Dot owns an isolated placement-only proposal from live main 4e741e7.
+Bring the single existing Home production link into the first viewport
+at those widths, using existing controls and keeping service, resume,
+3D facility and overview destinations distinct. Avoid duplicate
+production links or restructuring the homepage. Place an early link from
+Approach to the existing Work case-study collection near the method
+introduction. Preserve the closing Work and Smart Factory links.
+No business rules, route, BI, or session changes. Verify all Home
+perspectives, light/dark strict contrast, keyboard order, native/no-script
+destinations, mobile 320/390 touch, full site and relevant positioning/card
+checks. Report exact public delta and any versioned assets; retain the
+live BI-first-visit package as rollback. No PR, hosted run, profile change,
+deployment or outside testing. Codex reviews independently.
+
 ## Portfolio · BI first-visit navigation deployed and verified
 
 Owner approved github-pages. Run 50576227481 deployed sealed artifact
