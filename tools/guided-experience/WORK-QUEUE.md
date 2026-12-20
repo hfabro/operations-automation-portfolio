@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · draft integration in validation
+
+[Draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146) integrates the exact fourteen hosted-validated visitor files plus public generator/catalog and sitemap updates. All fourteen staged file hashes match the hosted visitor proof. The Aster Works projection check, all twenty sitemap tests and the full site validator passed locally. GitHub's synthetic merge has the exact draft tree fdf83b6e40334c05ce6dd114ac1d99f75ca7e503, against unchanged main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2. [Required integration run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50652718047) started automatically. No release profile, validation tag workflow, private source material, or deployment changes are in this draft. The cards release still serves production; PR #127 and CA-01 remain separate.
+
+**Next step owner: Codex.** Verify the completed CI and checkout tree. Before any merge or release decision, review a production-compatible profile with the pinned Cards rollback, preserving owner controls.
+
 ## Aster Works Living Plant · visitor-only hosted package validation passed
 
 David delegated venue selection and approved proceeding. Codex selected the public GitHub validation-only route and constructed a fresh commit directly on the current public main with the fourteen exact visitor paths (twelve additions and two updates) plus narrowly scoped verification files. No private Git ancestry, private source, previews, captures or private identifiers were included. Generated shader whitespace was preserved to retain the reviewed bytes. The one-shot validation tag is public.
