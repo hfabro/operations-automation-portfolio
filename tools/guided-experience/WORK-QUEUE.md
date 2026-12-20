@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · sealed, owner Pages review pending
+
+David approved the exact production package in chat. Codex dispatched [manual run 50581180739](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50581180739) once from main bfd583ceaf9f6935de800eed84e66219584d5c08. The packaging job succeeded and sealed Pages artifact 17348090460. The downloaded manifest matches the approved entry placement package. Deployment is waiting for David's personal review in the GitHub Pages environment. No new deployment has been confirmed. Keep the BI package as immediate rollback.
+
+**Next step owner: Codex.** After David personally approves the waiting deployment in GitHub, verify the live audit, exact affected bytes, and the Home and Approach navigation.
+
 ## Portfolio entry placement · post-merge validation passed
 
 [Post-merge run 50580027352](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50580027352) passed all 12 jobs on attempt 1. All ten checkout logs identify main bfd583ceaf9f6935de800eed84e66219584d5c08, tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. GitHub Pages remains on deployment 8698362656. Live Home, Approach, and the BI-versioned Home stylesheet matched the pinned BI rollback manifest byte for byte.
