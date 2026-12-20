@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit owner-approved merge verified
+
+Codex rechecked all 12 integration jobs and merged PR 143 with the
+approved head guard. Main 4e741e701cf3d9a3904af0d883f973a30b66951e has
+expected parents 8a75c1e and 72012b3 and matches reviewed tree
+b5355715c414cf71312458ef409806464a66048b. Pages still serves the
+portfolio first-visit release from 8a75c1e, deployment 8696322036.
+Approval covered merge. Codex verifies post-merge CI before requesting
+separate Pages dispatch approval.
+
 ## Portfolio · BI first-visit integration passed · owner merge decision
 
 PR 143 exact head 72012b327f0270c700fb3671adf8ec4f68329300 passed
