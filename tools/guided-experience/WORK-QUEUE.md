@@ -128,6 +128,23 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · BI first-visit navigation deployed and verified
+
+Owner approved github-pages. Run 50576227481 deployed sealed artifact
+17345443117 as deployment 8698362656 from main 4e741e7. Live artifact
+17346260273 verified exact payload b0c34c8f with zero failures on attempt
+one across 381 files, 44 aliases, 20 exclusions, 15 JavaScript MIME
+checks and one versioned CSS MIME check.
+
+Live Chromium verified all three entries at 320/390/1440, fresh empty
+state, populated revision-one maintenance journal, completed example
+preserving its exact displayed evidence, reload reset, and native
+no-script URLs. The returning profile retained old HTML dated 03:33:49
+UTC while fresh. Normal navigation at 03:44:12 UTC loaded the new entry
+after max-age=600 expired, without forced reload, and opened the guided
+example. Prior 381-file first-visit rollback remains available. Release
+closed. Private uncoached visitor comprehension remains unverified.
+
 ## Portfolio · BI first-visit sealed · owner environment approval pending
 
 David approved exact dispatch. All 12 main checks were reverified.
