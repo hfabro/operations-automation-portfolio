@@ -128,6 +128,19 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio · first-visit selector correction on draft PR 142
+
+Codex verified test-only 300bc5df898f15596525fd73cbd4ed0cdc0abe2f.
+Existing tap, exact enterprise destination and accessibility checks
+remain. Both 381-file manifests independently matched hosted evidence
+byte for byte. Reuse Dot's Chromium suites.
+
+Draft PR 142 fast-forwarded to 300bc5d. Preview merge ce4ef0635dcd0254bb0d03f83ad3be6c0a112bf5
+matches tree 70cd085c0aab895e6997eb749b0aaa7e8b25f759 and expected parents
+725d05a and 300bc5d. Runs 50557104330 and 50557104419 started.
+Codex owns exact-tree CI review before David's merge decision.
+No merge or deployment.
+
 ## Portfolio · first-visit PR 142 blocked on enterprise browser selector
 
 Run 50556352723 Firefox and WebKit enterprise shards (jobs 155996512431
