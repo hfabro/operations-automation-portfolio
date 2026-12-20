@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Visual guidance · cards merged, production decision pending
+
+David approved merging PR #145 at exact head 68a610abb8eb036b226b91b52e59bfe435230536. Both required checks passed and the exact-head guarded merge produced main 01aaf68dc0680a45cd19ff88ad8c8595c67d42a2 with reviewed tree 9f5fc9a3277d09e5dc0d59802cff531356921434. [Post-merge run 50585837163](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50585837163) started automatically. Live deployment stays 8698965323 and the public pilot still references the prior stylesheet URL, pilot.css. No production dispatch. The CA-01 prototype remains private.
+
+**Next step owner: Codex.** Verify post-merge validation, then await separate exact production approval for aster-production-journey-cards-release, source 12e2e237bbd0b1575f6f2715695a444b7044c15b, payload d6475e98c07628c26bbae61b82065b0204980e7f9c6a8385b0a06270a6cc72f0. Keep the current entry-placement release as immediate rollback.
+
 ## Visual guidance · cards-only draft integration passed
 
 [Draft PR #145](https://github.com/hfabro/operations-automation-portfolio/pull/145) at 68a610abb8eb036b226b91b52e59bfe435230536 passed all 12 [integration jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50584782213) on attempt 1, including both branch-protection checks and Firefox and WebKit compatibility. Verified the checkout logs against synthetic merge 8491b5928c5cdedf8eb3a5549a077706c85c51ab, exact reviewed tree 9f5fc9a3277d09e5dc0d59802cff531356921434. Draft is ready for exact owner merge decision. Production stays on the entry-placement release, and CA-01 remains private and outside this PR.
