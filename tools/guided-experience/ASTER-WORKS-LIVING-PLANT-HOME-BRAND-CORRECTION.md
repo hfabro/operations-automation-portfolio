@@ -1,0 +1,9 @@
+# Living Plant: Home stylesheet projection correction
+
+[Scoped finding](https://github.com/hfabro/operations-automation-portfolio/commit/610cfd45a262320901b882602d3c4388fabba07b) · [Completed original integration run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50661964253). Ten of twelve jobs passed. The two failures were the shared brand generator and the responsive design-system oracle. Both expected the Cards Home stylesheet key instead of the current draft's reviewed Home key. Chromium, Firefox, and WebKit transfer-guard steps passed. No further hosted failure appeared.
+
+The local correction changes only the brand generator and its verification script. Both now expect the reviewed cache key, and the independent oracle checks it against the stylesheet bytes and still rejects the old key. Projection and stale-key rejection passed. Local Chromium and Firefox shared-brand suites passed. A supplementary local Windows WebKit suite reproduced a missing computed-token symptom on unchanged BI/ladder surfaces; the BI symptom already occurs with the prior verifier in a disposable parent diagnostic. This is not a hosted failure in the linked run or a reason to change visitor code in this correction.
+
+All 393 visitor files, including their Git blob identities, match the reviewed package. The pinned release and Cards rollback manifests are byte-identical to the prior reviewed manifests. The exact correction and full receipts remain on the private review computer. No draft update, CI run, merge, deployment or live change.
+
+**Next step owner: Codex.** Review the narrow correction and reuse the completed original-run evidence, then decide whether to authorize one successor integration run. The two original failures do not clear until the corrected revision passes.
