@@ -1,6 +1,6 @@
 
 /* Aster Works gameplay preview. Separate from both the app and the hero action. */
-.home-canvas .living-teaser{position:relative;margin:1rem 0 0;max-width:36rem;border:1px solid #526471;border-radius:14px;overflow:hidden;background:#152532;color:#f4fbff;box-shadow:0 9px 28px #12263426}
+.living-teaser{position:relative;margin:0;min-width:0;border:1px solid #526471;border-radius:14px;overflow:hidden;background:#152532;color:#f4fbff;box-shadow:0 9px 28px #12263426}
 .living-teaser .teaser-screen{position:relative;aspect-ratio:16/9;overflow:hidden;background:#172838}
 .living-teaser .teaser-screen img,.living-teaser .teaser-screen video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .living-teaser .teaser-screen img{z-index:1}
@@ -13,5 +13,10 @@
 .living-teaser button{position:absolute;top:.55rem;right:.55rem;z-index:3;min-height:44px;min-width:44px;padding:.2rem .58rem;border:1px solid #668693;border-radius:8px;background:#203f4c;color:#fff;font:inherit;font-size:.75rem;cursor:pointer}
 .living-teaser button:hover{background:#2f5968}
 .living-teaser button:focus-visible{outline:2px solid #9ae9de;outline-offset:2px}
-@media(max-width:420px){.home-canvas .living-teaser{margin-top:.7rem}.living-teaser figcaption{padding:.48rem;gap:.35rem}.living-teaser figcaption small{font-size:.69rem}}
+@media(max-width:420px){.living-teaser figcaption{padding:.48rem;gap:.35rem}.living-teaser figcaption small{font-size:.69rem}}
 @media(forced-colors:active){.living-teaser button:focus-visible{outline-color:Highlight}}
+.living-preview-band{border-block:1px solid var(--line);padding-block:clamp(1rem,3vw,2.25rem)}
+.living-preview-band .living-preview-grid{display:grid;min-width:0;gap:clamp(.75rem,2.5vw,2rem);align-items:center}
+.living-preview-band h2{margin:.2rem 0 .45rem}
+.living-preview-band p{margin:.25rem 0;max-width:36ch}
+@media(min-width:761px){.living-preview-band .living-preview-grid{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}}
