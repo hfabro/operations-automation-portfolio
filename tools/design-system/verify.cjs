@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
-const { randomInt } = require('node:crypto');
+const { createHash, randomInt } = require('node:crypto');
 const { join } = require('node:path');
 const fs = require('node:fs');
 const { once } = require('node:events');
@@ -28,6 +28,7 @@ const pages = [
   'enterprise/replenishment/',
   'work/workplace-planning/studio.html'
 ];
+const brightHomeVersion = '117cb73d405df785';
 const light = '#f7fafc';
 const dark = '#101e2c';
 
@@ -74,13 +75,16 @@ async function captureBrand(page, route, width, theme) {
 function assertBrandRef(href,route) {
   const url=new URL(href,base);
   const file=url.pathname.split('/').at(-1);
-  const expected={'styles.css':'20261213.ac1','demo-workspace.css':'20261213.ac1','bright-home.css':'20261219.placement1'}[file];
+  const expected={'styles.css':'20261213.ac1','demo-workspace.css':'20261213.ac1','bright-home.css':brightHomeVersion}[file];
   assert.ok(expected,route+' recognized shared CSS family');
   assert.equal(url.search,'?v='+expected,route+' '+file+' exact shared CSS cache version');
 }
 async function verifyBrandVersions() {
   const {brandStyleRefs}=await import('./brand.mjs');
-  const cases=[['styles.css','20261213.ac1','20261216.cf03'],['assets/demo-workspace.css','20261213.ac1','20261216.cf03'],['assets/bright-home.css','20261219.placement1','20261217.d31'],['assets/bright-home.css','20261219.placement1','20261219.cta1']];
+  // Compare the approved key independently with canonical LF stylesheet bytes.
+  const css=fs.readFileSync(join(__dirname,'../../assets/bright-home.css'),'utf8').replace(/\r\n/g, '\n');
+  assert.equal(createHash('sha256').update(css).digest('hex').slice(0,16),brightHomeVersion,'Home stylesheet content digest');
+  const cases=[['styles.css','20261213.ac1','20261216.cf03'],['assets/demo-workspace.css','20261213.ac1','20261216.cf03'],['assets/bright-home.css',brightHomeVersion,'20261217.d31'],['assets/bright-home.css',brightHomeVersion,'20261219.cta1'],['assets/bright-home.css',brightHomeVersion,'20261219.placement1']];
   for(const [file,expected,wrong] of cases) for(const prefix of ['', '../','../../']) {
     const correct=prefix+file+'?v='+expected,incorrect=prefix+file+'?v='+wrong,unversioned=prefix+file;
     assertBrandRef(correct,'version oracle');
