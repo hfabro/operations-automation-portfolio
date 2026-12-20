@@ -28,6 +28,8 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   const simulator=profiles[livingPlantProfile], cardsRollback=profiles[journeyCardsProfile];
   assert.equal(select(livingPlantProfile,simulator.revision,simulator.payloadSha256),simulator);
   assert.throws(()=>select(livingPlantProfile,'ced3ab1f0b42a30ad549c49140e64cf132af3f0c',simulator.payloadSha256),/Source commit/);
+  assert.throws(()=>select(livingPlantProfile,'a7a96190cc5af0152a76fcbff900ff36c2c14b0f',simulator.payloadSha256),/Source commit/);
+  assert.throws(()=>select(livingPlantProfile,simulator.revision,'3d7781ce564f0bcf43980825a7e7e92ee6a41bb59fa0ad12f3ce3d162805521a'),/Payload digest/);
   assert.throws(()=>select(livingPlantProfile,simulator.revision,cardsRollback.payloadSha256),/Payload digest/);
   assert.throws(()=>select(journeyCardsProfile,cardsRollback.revision,simulator.payloadSha256),/Payload digest/);
   const customer=profiles[customerProfile], firstVisit=profiles[firstVisitProfile];
@@ -236,7 +238,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
               .includes('src="./'+url.split('/').at(-1)+'"'));
             return url;
           });
-          const homeCss=entry?entryPlacementHomeCss:firstVisitHomeCss;
+          const homeCss=living?livingPlant.homeStylesheet:entry?entryPlacementHomeCss:firstVisitHomeCss;
           assert.ok(readFileSync(join(out,'site/index.html'),'utf8').includes('href="'+homeCss+'"'));
           const versionedBi=[];
           if(bi){
@@ -267,10 +269,14 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           if(cards){
             const proof=await probeLivingPlant(base,manifest);
             assert.equal(proof.active,living);
+            assert.equal(proof.homeStylesheet.path,homeCss);
+            assert.equal(proof.homeStylesheet.sha256,manifest.files.find(x=>x.path===homeCss.split('?')[0]).sha256);
             if(living){
+              assert.equal(proof.routesVerified.length,4);
+              assert.ok(proof.routesVerified.every(row=>row.sha256===manifest.files.find(x=>x.path==='enterprise/living-plant/index.html').sha256));
               assert.equal(proof.assets.length,7);
               await wrongModuleMime(base,manifest,[livingPlant.entryStylesheet,livingPlant.entryScript].sort());
-            }else assert.equal(proof.routeAndAsset404,14);
+            }else assert.equal(proof.routeAndAsset404,17);
           }
         }
         if(profile==='pr134-cutover'){

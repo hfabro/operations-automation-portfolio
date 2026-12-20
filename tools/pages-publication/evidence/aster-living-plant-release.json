@@ -1,17 +1,17 @@
 {
-  "revision": "a7a96190cc5af0152a76fcbff900ff36c2c14b0f",
-  "tree": "6f8cfeff20fe344b9220c7925203a355b781db59",
-  "allowlistSha256": "db2a193df0827802046c13a8bc95621207730dcf66f7a8e9f0c32174b7c638cc",
-  "payloadSha256": "3d7781ce564f0bcf43980825a7e7e92ee6a41bb59fa0ad12f3ce3d162805521a",
+  "revision": "be9c95b9b1d08e1ab577bceed491c99f75556a06",
+  "tree": "3e1446d5100020a246cfc3461cd2b25550516316",
+  "allowlistSha256": "c57759794bab2bdfb3259b5f9ec0a61edb8fa2020e8b65cc9bfb4dd07e264b1c",
+  "payloadSha256": "149776253860855c012da369b08fc11273c712f61d5e498db0078cb5ac2c7024",
   "fileCount": 393,
   "htmlPages": 63,
   "addedPaths": [
     "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js",
     "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js",
-    "enterprise/living-plant/assets/index-C4jCt8w0.css",
-    "enterprise/living-plant/assets/index-CM2mJVmQ.js",
-    "enterprise/living-plant/assets/scene-Btl6fha2.js",
-    "enterprise/living-plant/assets/scene-CYfqCtEz.js",
+    "enterprise/living-plant/assets/index-H_ZESlT-.js",
+    "enterprise/living-plant/assets/index-oRwM6Zxf.css",
+    "enterprise/living-plant/assets/scene-Bc3hv-Pv.js",
+    "enterprise/living-plant/assets/scene-DVUe5llM.js",
     "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js",
     "enterprise/living-plant/index.html",
     "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt",
@@ -19,8 +19,9 @@
     "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt",
     "enterprise/living-plant/notices/THREE-LICENSE.txt"
   ],
-  "entryScript": "enterprise/living-plant/assets/index-CM2mJVmQ.js",
-  "entryStylesheet": "enterprise/living-plant/assets/index-C4jCt8w0.css",
-  "manifestSha256": "de5e0c34c3da5e2f6a81a5c2173bc3ed7bdde34016b4e7af8305f726a8c7136c",
+  "entryScript": "enterprise/living-plant/assets/index-H_ZESlT-.js",
+  "entryStylesheet": "enterprise/living-plant/assets/index-oRwM6Zxf.css",
+  "homeStylesheet": "assets/bright-home.css?v=117cb73d405df785",
+  "manifestSha256": "c7c7b851c46bfed53a3476ea55512ec0838b281f0adb54f6b48c719d17b68ff9",
   "rollbackManifestSha256": "6cdb5ec6ad175d90682811631894bfb666076784911850afcd78f7d575b62fa4"
 }

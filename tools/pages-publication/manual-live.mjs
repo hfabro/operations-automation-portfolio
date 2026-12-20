@@ -46,7 +46,7 @@ export async function probe(base, manifest) {
     assert.ok(file,'Versioned release resource missing: '+path);
     return {...file,path:path+(query??'?v='+file.expected.slice(0,16)),[kind]:true};
   };
-  const [homePath,homeVersion]=(entryPlacement?entryPlacementHomeCss:firstVisitHomeCss).split('?');
+  const [homePath,homeVersion]=(isLiving?livingPlant.homeStylesheet:entryPlacement?entryPlacementHomeCss:firstVisitHomeCss).split('?');
   const newVersions=firstVisit?[
     pinnedQuery(deliveryRoot+'view.mjs','javascript'),pinnedQuery(customerRoot+'view.mjs','javascript'),
     pinnedQuery(homePath,'css','?'+homeVersion),
@@ -105,18 +105,33 @@ export async function probeLivingPlant(base,manifest) {
   const links=html.match(/href="\.\.\/living-plant\/"/g)??[];
   assert.equal(links.length,active?1:0);
   const cardsStylesheet=await verifyPilotStylesheet(manifest,base);
-  const routes=[prefix,prefix.slice(0,-1),...livingPlant.addedPaths];
+  const homeStyle=active?livingPlant.homeStylesheet:entryPlacementHomeCss;
+  const home=(await exact('',expected('index.html'))).body.toString('utf8');
+  assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
+  assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
+  if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
+  const homeCss=await exact(homeStyle,expected(homeStyle.split('?')[0]));
+  assert.match(homeCss.mime,/^text\/css(?:\s*;|$)/i);
+  const homeStylesheet={path:homeStyle,mime:homeCss.mime,sha256:hash(homeCss.body)};
+  const guided='?start=guided';
+  const simulatorRoutes=[prefix,prefix+'index.html',prefix+guided,prefix+'index.html'+guided];
+  const routes=[prefix,prefix.slice(0,-1),...livingPlant.addedPaths,...simulatorRoutes.slice(2),prefix.slice(0,-1)+guided];
   if(!active){
     for(const route of routes){
       const r=await get(route);
       assert.equal(r.status,404,route);
       await r.arrayBuffer();
     }
-    return {active,routeAndAsset404:routes.length,cardsStylesheet};
+    return {active,routeAndAsset404:routes.length,homeStylesheet,cardsStylesheet};
   }
-  const entry=await exact(prefix,expected(prefix+'index.html'));
-  const app=entry.body.toString('utf8');
-  assert.match(entry.mime,/^text\/html\b/);
+  const routesVerified=[];
+  let app;
+  for(const route of simulatorRoutes){
+    const entry=await exact(route,expected(prefix+'index.html'));
+    assert.match(entry.mime,/^text\/html(?:\s*;|$)/i);
+    app=entry.body.toString('utf8');
+    routesVerified.push({path:route,mime:entry.mime,sha256:hash(entry.body)});
+  }
   assert.ok(app.includes('src="./'+livingPlant.entryScript.slice(prefix.length)+'"'));
   assert.ok(app.includes('href="./'+livingPlant.entryStylesheet.slice(prefix.length)+'"'));
   assert.match(app,/<noscript>[\s\S]*href="\.\.\/production-pilot\/"/);
@@ -126,7 +141,7 @@ export async function probeLivingPlant(base,manifest) {
     assert.match(mime,path.endsWith('.css')?/^text\/css\b/:/^(?:text|application)\/javascript\b/,path);
     assets.push({path,mime});
   }
-  return {active,entry:prefix,assets,cardsStylesheet};
+  return {active,entry:prefix,routesVerified,assets,homeStylesheet,cardsStylesheet};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
