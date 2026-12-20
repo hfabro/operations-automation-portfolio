@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · draft integration in validation
+
+[Draft PR #144](https://github.com/hfabro/operations-automation-portfolio/pull/144) is open at e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a against main 4e741e701cf3d9a3904af0d883f973a30b66951e. GitHub's synthetic merge 6680bf752714f3b5f3b84ab61555e0ab66b3e43b has those ordered parents and the exact reviewed tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. The isolated one-shot workflow is outside the PR. [Integration checks](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50578817239) started automatically.
+
+**Next step owner: Codex.** Verify required jobs and their exact checkout before recording the disposition. Merge and deployment remain separate owner decisions.
+
 ## Portfolio entry placement · hosted validation passed
 
 The single [validation-only run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50578656519) passed on attempt 1 from exact tag commit cda43336bbda42412abca9844b4ec828ce8ca6c4, using reviewed profile e150ececa01ba6ac54c0f7ccb3b81c2a9112ea5a and tree c3d94fc9239c8c5a9193f2c6ffc6deabd5401366. Codex downloaded all 13 receipts and independently matched both manifest hashes and the runner and handoff provenance. Hosted checks verified both 381-file archives, all eleven profiles, both versioned CSS responses, the BI asset chain and 20 exclusions. Main remains 4e741e701cf3d9a3904af0d883f973a30b66951e. No PR, merge or deployment. Preserve the trigger and reuse the receipts.
