@@ -1,0 +1,15 @@
+# Living Plant: exact-draft transfer-guard investigation
+
+[Admitted scope](https://github.com/hfabro/operations-automation-portfolio/commit/1b08e5efbfcd312f73961737d8c1618214efdef3) · [Draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146) · [Original integration run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50655969439). Tested draft head `08ae33109aa73a5de81249243f971e46650e18d4`; matched the simulator, pilot entry and route catalog to its tracked bytes. The gate remains unchanged and still reports the four registration types.
+
+The registrations were traced from an identical executable bundle through a private source map to the pinned React DOM 19.3.1 `createRoot` delegated event initialization. Each of dragenter, dragover, drop and paste registered one capture and one bubble listener. This identifies where the listeners came from; it is not a blanket exception for React or the simulator root.
+
+Chromium, Firefox and Playwright WebKit passed 12 targeted script-enabled cases and six no-JavaScript entry/return checks across the directory and literal index URL forms. The scripted cases covered 108 checkpoints (432 benign synthetic text/file events) in the executive view, Hall 3D/Plan, business systems and journal, and the Lakeside and Larkspur plans. Desktop WebGL and 320px no-WebGL paths passed. No tested transfer read or imported content, altered the simulated state or journal, persisted data, navigated, or issued requests. The normal Batch 4 path still recorded one approval and returned to Watch. This is local synthetic testing, not OS clipboard/drag interaction or physical Safari.
+
+All existing positive-control categories passed. An actual test-only listener on the same simulator root consumed the synthetic input and changed its isolated marker, and the original guard detected its transfer reads. Full test receipts and the pinned source-map trace remain on the private review computer.
+
+**Proposal for independent review:** keep both URL forms, every raw finding and existing positive control. Separate verifiably attributed framework bootstrap registration from actual transfer behavior only when exact reviewed bytes/provenance and required behavioral checks agree. Fail on unrecognized registrations, stale attribution, any functional transfer, missing route evidence or failed positive control. Require a framework-delegated app-handler fixture as well as the native same-root control, so registering no new listener cannot hide application transfer behavior. Do not use a root-ID, script-name, framework-wide or route exception. No gate change was made here.
+
+The draft, Pages, Cards rollback, CA-01 and PR #127 are untouched. This is not release clearance and does not implement the newly scoped homepage or full-shift start.
+
+**Next step owner: Codex.** Independently review the exact-byte attribution, behavior receipts and proposed test-only approach before admitting a bounded correction or staging homepage/full-shift integration.
