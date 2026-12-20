@@ -114,7 +114,7 @@ export async function probeLivingPlant(base,manifest) {
   assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,isPreviewCta(manifest)?2:active?1:0,'Home simulator launch must match the package');
   if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
   if(isPreviewCta(manifest)){
-    assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play the full shift<\/a>[\s\S]*?<figure class="living-teaser"/);
+    assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play Aster Works Living Plant<\/a>[\s\S]*?<figure class="living-teaser"/);
     assert.match(home,/href="business-intelligence\/aster-hall-service.html">Try a service decision<\/a>/);
     assert.ok(!home.includes('class="home-simulation"'));
   }

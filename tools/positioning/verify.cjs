@@ -119,7 +119,7 @@ async function verifyWidth(browser,width) {
   assert.equal(await home.getByRole('link',{name:'Try a service decision',exact:true}).getAttribute('href'),'business-intelligence/aster-hall-service.html');
   assert.equal(await home.locator('.home-simulation').count(),0);
   const preview=page.getByRole('region',{name:'See the shift in motion',exact:true});
-  const shift=preview.getByRole('link',{name:'Play the full shift',exact:true});
+  const shift=preview.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
   assert.equal(await shift.getAttribute('href'),'enterprise/living-plant/');
   assert.equal(await shift.getAttribute('target'),null);
   const proximity=await shift.evaluate(el=>{
