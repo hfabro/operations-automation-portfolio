@@ -45,9 +45,15 @@ async function run(){
 
     const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
     assert.equal(await quick.count(),1);
-    assert.equal(await quick.getByRole('link').count(),4);
+    assert.equal(await quick.getByRole('link').count(),3);
+    const production=page.getByRole('link',{name:'Try the production demo',exact:true});
+    assert.equal(await production.count(),1);
+    assert.equal(await production.getAttribute('href'),'enterprise/production-pilot/');
+    assert.equal(await page.locator('.home-actions').getByRole('link',{name:'Try the production demo',exact:true}).count(),1);
+    item.productionEntry=await production.boundingBox();
+    assert.ok(item.productionEntry&&item.productionEntry.y>=0&&item.productionEntry.y+item.productionEntry.height<=Math.min(height,844),'production entry must be fully visible on arrival');
     item.secondaryPaths=[];
-    for(const [name,href] of [['Try the production demo','enterprise/production-pilot/'],['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
+    for(const [name,href] of [['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
      const link=quick.getByRole('link',{name,exact:true});
      assert.equal(await link.count(),1);
      assert.equal(await link.getAttribute('href'),href);
@@ -128,7 +134,6 @@ async function run(){
      if(!actionVisible||!controlVisible)item.issues.push('selected perspective action/control not fully visible: '+choice);
      if(!controlBox||controlBox.width<44||controlBox.height<44)item.issues.push('selected perspective target below 44px: '+choice);
      if(actionVisible&&actionBox){const reachable=await action.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit)||hit.contains(el));});if(!reachable)item.issues.push('selected perspective action obscured: '+choice);}
-     const production=quick.getByRole('link',{name:'Try the production demo',exact:true});
      const measured=await production.evaluate(button=>{
       const rgb=value=>{
        const m=value.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
