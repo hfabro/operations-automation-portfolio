@@ -17,7 +17,7 @@ function scanDocument(){
  return found;
 }
 function install(scanSource){
- const state={events:[],storage:[],capabilities:[]};Object.defineProperty(window,'__cf01TransferAudit',{value:state,configurable:false});
+ const state={events:[],storage:[],capabilities:[],registrations:[]};Object.defineProperty(window,'__cf01TransferAudit',{value:state,configurable:false});
  const add=(kind,detail)=>{const item={kind,detail};if(!state.events.some(x=>x.kind===kind&&x.detail===detail))state.events.push(item)};
  const track=(op,target,key)=>{const item={op,target,key:typeof key==='string'?key:'(non-string or all keys)'};if(!state.storage.some(x=>JSON.stringify(x)===JSON.stringify(item)))state.storage.push(item)};
  function wrap(obj,name,kind,qualify=()=>true){
@@ -31,8 +31,19 @@ function install(scanSource){
  for(const name of ['read','readText','write','writeText'])wrap(window.Clipboard?.prototype,name,'clipboard-api');
  wrap(Document.prototype,'execCommand','clipboard-api',args=>/^(copy|cut|paste)$/i.test(String(args[0])));
  wrap(window.DataTransfer?.prototype,'getData','drag-drop-api');
+ for(const name of ['getAsFile','getAsString','webkitGetAsEntry','getAsFileSystemHandle'])wrap(window.DataTransferItem?.prototype,name,'drag-drop-api');
  const listen=EventTarget.prototype.addEventListener;
- EventTarget.prototype.addEventListener=function(type,...args){if(/^(drop|dragenter|dragover|paste)$/i.test(String(type)))add('transfer-listener',String(type));return listen.call(this,type,...args)};
+ EventTarget.prototype.addEventListener=function(type,...args){
+  if(/^(drop|dragenter|dragover|paste)$/i.test(String(type))){
+   add('transfer-listener',String(type));
+   // Capture the raw registration separately, including repeated types/phases.
+   const [callback,options]=args;
+   state.registrations.push({type:String(type),target:this.id||this.nodeName||null,
+    capture:typeof options==='boolean'?options:!!options?.capture,callbackType:typeof callback,
+    stack:new Error().stack??''});
+  }
+  return listen.call(this,type,...args);
+ };
  for(const [obj,name,kind] of [[window.HTMLInputElement?.prototype,'files','file-input-api'],[window.DataTransfer?.prototype,'files','drag-drop-api']]){
   const d=obj&&Object.getOwnPropertyDescriptor(obj,name);if(d?.get&&d.configurable){Object.defineProperty(obj,name,{...d,get(){add(kind,name);return d.get.call(this)}});state.capabilities.push(name+': getter instrumented')}
  }
@@ -50,7 +61,7 @@ async function attach(context){
  context.on('page',page);for(const p of context.pages())page(p);
  await context.addInitScript(install);
  return {async inspect(p){const controls=await p.evaluate(scanDocument),runtime=await p.evaluate(()=>window.__cf01TransferAudit||null);
-   return {findings:[...events,...controls,...(runtime?.events||[])],storage:runtime?.storage||[],capabilities:runtime?.capabilities||[],instrumented:!!runtime};},events};
+   return {findings:[...events,...controls,...(runtime?.events||[])],registrations:runtime?.registrations||[],storage:runtime?.storage||[],capabilities:runtime?.capabilities||[],instrumented:!!runtime};},events};
 }
 async function sensitivity(browser,url){
  const context=await browser.newContext({acceptDownloads:false});const monitor=await attach(context);const p=await context.newPage();

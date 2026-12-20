@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "provenance": "https://github.com/hfabro/operations-automation-portfolio/commit/191594e1367ff687b23c10c256bfab437955771f",
+  "entry": "enterprise/living-plant/assets/index-CM2mJVmQ.js",
+  "files": {
+    "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js": "1f96a159e804b2d849fc1ad113e29b23f7c762e6499572418189f185d3040e38",
+    "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js": "bedf6314a884f82c4d7b6c3bd4232a96072d668daa731d6221aa998f3f5253dd",
+    "enterprise/living-plant/assets/index-C4jCt8w0.css": "33fbbb7936d88f8054a3702151f638d0f1b8677ea9eb3094976f3f7cf15237a8",
+    "enterprise/living-plant/assets/index-CM2mJVmQ.js": "32101f9f4b6d1e9cf7dab633546da77e9011a7be5642e8a020c5ee3ad97f39a4",
+    "enterprise/living-plant/assets/scene-Btl6fha2.js": "3418697c12c50f89402c128a1d36bb9be9e4b5e1bf7c00e85a625754bd7a0067",
+    "enterprise/living-plant/assets/scene-CYfqCtEz.js": "70b8218db16efcf9f25ef315deea49a8e9a7b2c85c3a9e919a91f661fde1371e",
+    "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js": "b29976c7ebf0144a3c827a80c10c13dafefc51e699ab7e8e87f75f7f221ac486",
+    "enterprise/living-plant/index.html": "f2e3e9cf409bcf3309dd36bd987398e92c8408be5b03fc6c5d3551ab5871f5c5",
+    "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+    "enterprise/living-plant/notices/REACT-LICENSE.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+    "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+    "enterprise/living-plant/notices/THREE-LICENSE.txt": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+  },
+  "frames": {
+    "chromium": {
+      "bubble": [
+        "9:141154",
+        "9:140554",
+        "9:140720",
+        "9:140665",
+        "10:50515",
+        "10:172372"
+      ],
+      "capture": [
+        "9:141080",
+        "9:140554",
+        "9:140731",
+        "9:140665",
+        "10:50515",
+        "10:172372"
+      ]
+    },
+    "firefox": {
+      "bubble": [
+        "9:141154",
+        "9:140554",
+        "9:140720",
+        "9:140665",
+        "10:50515",
+        "10:172372"
+      ],
+      "capture": [
+        "9:141080",
+        "9:140554",
+        "9:140731",
+        "9:140665",
+        "10:50515",
+        "10:172372"
+      ]
+    },
+    "webkit": {
+      "bubble": [
+        "9:141170",
+        "9:140556",
+        "9:140722",
+        "9:140672",
+        "10:50517",
+        "10:172382"
+      ],
+      "capture": [
+        "9:141096",
+        "9:140556",
+        "9:140733",
+        "9:140672",
+        "10:50517",
+        "10:172382"
+      ]
+    }
+  }
+}

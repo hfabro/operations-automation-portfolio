@@ -2,6 +2,7 @@
 const factoryBootstrapPath=require('../factory-bootstrap-path.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn,execFileSync}=require('node:child_process'),{once}=require('node:events');
 const {attach,sensitivity,scanDocument}=require('./cf01-transfer-guard.cjs');
+const living=require('./living-plant-transfer-validation.cjs');
 const root=path.resolve(__dirname,'../..'),out=path.resolve(process.env.CF01_GUARD_OUTPUT||path.join(root,'tmp/cf01-guard')),port=Number(process.env.TEST_PORT||4781),mount='/operations-automation-portfolio',base='http://127.0.0.1:'+port+mount+'/',engine=process.env.BROWSER_ENGINE||'chromium';
 const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),catalog=JSON.parse(fs.readFileSync(path.join(root,'enterprise/catalog-v1.json'))),manifest=JSON.parse(fs.readFileSync(path.join(root,'tools/bi-public-manifest.json')));
 const mapped=new Map(manifest.files.map(f=>[f.output,f.source])),family=new Map(catalog.routes.map(r=>[r.url,r.family])),families=new Map(catalog.families.map(f=>[f.id,f]));
@@ -18,19 +19,31 @@ const pages=publicFiles.filter(p=>p.endsWith('.html')).sort();
 const generatedSystems=new Set([...fs.readFileSync(path.join(root,'tools/build-system-pages.mjs'),'utf8').matchAll(/^\s*\['([a-z0-9-]+)',/gm)].map(m=>'demos/'+m[1]+'/index.html'));
 const owner=p=>mapped.get(p)||(p==='enterprise/index.html'?'tools/aster-enterprise/build.mjs':generatedSystems.has(p)?'tools/build-system-pages.mjs':p);
 const route=p=>p==='index.html'?'':p.replace(/\/index\.html$/,'/');
-const report={engine,scope:'Public tracked HTML direct entry, generated aliases, dynamic example checkpoints and no-script. Does not establish full journey or physical-device acceptance.',positive:null,routes:[],staticStorage:[],faults:[]};
+const livingPage='enterprise/living-plant/index.html';
+const report={engine,livingPlantControls:null,scope:'Public tracked HTML direct entry, generated aliases, dynamic example checkpoints and no-script. Does not establish full journey or physical-device acceptance.',positive:null,routes:[],staticStorage:[],faults:[]};
 const record=(where,error)=>report.faults.push({where,error:String(error.message||error).slice(0,400)});
 async function inspectRoute(browser,p,alias,nojs){
  const context=await browser.newContext({javaScriptEnabled:!nojs,acceptDownloads:false,viewport:{width:390,height:900},reducedMotion:'reduce'});
  const monitor=await attach(context),page=await context.newPage(),requests=new Set(),errors=[];
  page.on('request',q=>{const u=new URL(q.url());if(u.origin===new URL(base).origin&&/\.(m?js)$/.test(u.pathname))requests.add(u.pathname.slice(mount.length+1));});
  page.on('pageerror',e=>errors.push(e.message));
+ const target=alias?p:route(p);
+ const activity=!nojs&&living.recognizedTarget(target)?living.beforeScripts(page,base):null;
  try{
-  const target=alias?p:route(p),response=await page.goto(base+target,{waitUntil:'domcontentloaded',timeout:15000});assert.equal(response.status(),200,target);
+  const response=await page.goto(base+target,{waitUntil:'domcontentloaded',timeout:15000});assert.equal(response.status(),200,target);
   if(!nojs)await page.waitForLoadState('load',{timeout:15000});
   const result=await monitor.inspect(page),controls=await page.evaluate(()=>[...document.querySelectorAll('input,select,textarea,button,[contenteditable]')].map(n=>({id:n.id||null,kind:n.tagName.toLowerCase(),type:n.getAttribute('type'),readOnly:!!n.readOnly})).filter(n=>n.id||n.kind==='textarea'));
-  const row={route:target||'/',page:p,owner:owner(p),family:family.get(route(p))||null,authorities:families.get(family.get(route(p)))?.authority||[],variant:nojs?'no-script':alias?'direct-index':'normal',loadedScripts:[...requests].sort().map(s=>({path:s,owner:owner(s)})),controls,storage:result.storage,findings:result.findings,capabilities:result.capabilities,instrumented:result.instrumented,errors};
-  report.routes.push(row);if(row.findings.length)record(target||'/',JSON.stringify(row.findings));if(errors.length)record(target||'/',errors.join('; '));if(!nojs&&!result.instrumented)record(target||'/', 'Missing init instrumentation');
+  const row={route:target||'/',page:p,owner:owner(p),family:family.get(route(p))||null,authorities:families.get(family.get(route(p)))?.authority||[],variant:nojs?'no-script':alias?'direct-index':'normal',loadedScripts:[...requests].sort().map(s=>({path:s,owner:owner(s)})),controls,storage:result.storage,findings:result.findings,registrations:result.registrations,capabilities:result.capabilities,instrumented:result.instrumented,errors};
+  report.routes.push(row);
+  if(activity){
+   // Never discard the raw findings. Attribute only a fully checked, exact build.
+   const verified=await living.exercise(page,monitor,activity,base,target,engine);
+   row.findings=verified.report.findings;
+   row.registrations=verified.report.registrations;
+   row.attribution=verified.attribution;
+   row.transferBehavior=verified.behavior;
+  }else if(row.findings.length)record(target||'/',JSON.stringify(row.findings));
+  if(errors.length)record(target||'/',errors.join('; '));if(!nojs&&!result.instrumented)record(target||'/', 'Missing init instrumentation');
  }catch(e){record(p,e)}finally{await context.close()}
 }
 async function dynamic(browser,file,steps){
@@ -43,10 +56,20 @@ const ready=p=>p.waitForFunction(()=>!document.getElementById('inbox-results').h
 (async()=>{
  fs.mkdirSync(out,{recursive:true});const server=spawn(process.execPath,[path.join(root,'tools/serve.mjs')],{cwd:root,env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});let browser;
  try{
-  await once(server.stdout,'data');browser=await playwright[engine].launch({headless:true});
+  await once(server.stdout,'data');
+  const options={headless:true};
+  if(engine==='chromium'&&process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE)
+    options.executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  browser=await playwright[engine].launch(options);
   report.positive=await sensitivity(browser,base+'__cf01_guard_fixture');
+  assert.ok(pages.includes(livingPage),'Missing admitted Living Plant route from tracked inventory');
+  const exactLivingFiles=living.verifyBytes(root);
+  report.livingPlantControls=await living.positiveControls(browser,base,exactLivingFiles,engine);
   for(const p of pages){await inspectRoute(browser,p,false,false);await inspectRoute(browser,p,false,true);}
   for(const p of pages.filter(p=>p.endsWith('/index.html')||p==='index.html'))await inspectRoute(browser,p,true,false);
+  for(const target of ['enterprise/living-plant/',livingPage])
+    assert.equal(report.routes.filter(row=>row.route===target&&row.attribution?.route===target).length,1,
+      'Missing successful exact Living Plant behavior proof: '+target);
   await dynamic(browser,'business-intelligence/document-inbox.html',[
    ['guided text',async p=>{await ready(p);await p.getByRole('button',{name:'fictional-multi-line-invoice.txt',exact:true}).click()}],
    ['UBL source',async p=>{await p.locator('#inbox-ubl-example').click();await ready(p);await p.getByRole('button',{name:'ubl-ready.xml',exact:true}).click()}],
