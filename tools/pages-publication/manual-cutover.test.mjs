@@ -7,7 +7,7 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,journeyCardsProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
 import { probe } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
@@ -27,7 +27,8 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   assert.equal(select(deliveryProfile,delivery.revision,delivery.payloadSha256),delivery);
   const customer=profiles[customerProfile], firstVisit=profiles[firstVisitProfile];
   assert.equal(select(firstVisitProfile,firstVisit.revision,firstVisit.payloadSha256),firstVisit);
-  const bi=profiles[biFirstVisitProfile], entry=profiles[entryPlacementProfile];
+  const bi=profiles[biFirstVisitProfile], entry=profiles[entryPlacementProfile], cards=profiles[journeyCardsProfile];
+  assert.equal(select(journeyCardsProfile,cards.revision,cards.payloadSha256),cards);
   assert.equal(select(entryPlacementProfile,entry.revision,entry.payloadSha256),entry);
   assert.equal(select(biFirstVisitProfile,bi.revision,bi.payloadSha256),bi);
   assert.equal(select(customerProfile,customer.revision,customer.payloadSha256),customer);
@@ -49,7 +50,7 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   for (const [profile, cross] of [[pilotProfile,strategy],['strategy-clarity-release',pilot],
     [disruptionProfile,pilot],[pilotProfile,disruption],[disruptionProfile,strategy],
     [deliveryProfile,disruption],[disruptionProfile,delivery],[deliveryProfile,pilot],[customerProfile,delivery],[deliveryProfile,customer],
-    [firstVisitProfile,customer],[customerProfile,firstVisit],[biFirstVisitProfile,firstVisit],[firstVisitProfile,bi],[entryPlacementProfile,bi],[biFirstVisitProfile,entry]]) {
+    [firstVisitProfile,customer],[customerProfile,firstVisit],[biFirstVisitProfile,firstVisit],[firstVisitProfile,bi],[entryPlacementProfile,bi],[biFirstVisitProfile,entry],[journeyCardsProfile,entry],[entryPlacementProfile,cards]]) {
     assert.throws(()=>select(profile,cross.revision,cross.payloadSha256),/Source commit/);
     assert.throws(()=>select(profile,profiles[profile].revision,cross.payloadSha256),/Payload digest/);
   }
@@ -114,7 +115,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const pilot=profile===pilotProfile;
       const disruption=profile===disruptionProfile;
       const delivery=profile===deliveryProfile;
-      const entry=profile===entryPlacementProfile;
+      const cards=profile===journeyCardsProfile;
+      const entry=cards||profile===entryPlacementProfile;
       const bi=entry||profile===biFirstVisitProfile;
       const firstVisit=bi||profile===firstVisitProfile;
       const customer=firstVisit||profile===customerProfile;
@@ -150,7 +152,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           assert.throws(()=>gate({...manifest,[field]:bogus}),new RegExp('Manifest mismatch: '+field));
         assert.throws(()=>gate({...manifest,files:manifest.files.slice(0,-1)}),/file row count/);
         assert.throws(()=>gate({...manifest,omittedToolHtml:manifest.omittedToolHtml.slice(0,-1)}),/20 tool URL probes/);
-        const rollbackProfile=entry?biFirstVisitProfile:bi?firstVisitProfile:firstVisit?customerProfile:customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
+        const rollbackProfile=cards?entryPlacementProfile:entry?biFirstVisitProfile:bi?firstVisitProfile:firstVisit?customerProfile:customer?deliveryProfile:delivery?disruptionProfile:pilotProfile;
         const rollback=profiles[rollbackProfile];
         assert.throws(()=>verifyManifest(rollbackProfile,rollback.revision,rollback.payloadSha256,manifest),/revision/);
         const catalog=JSON.parse(readFileSync(join(out,'site','enterprise/catalog-v1.json'),'utf8'));
@@ -203,7 +205,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         if(disruption||delivery||customer) await wrongModuleMime(base,manifest,
           customer?customerModules:delivery?deliveryModules:disruptionModules);
         if(firstVisit){
-          assert.equal(good.cssMimeChecks,1);
+          assert.equal(good.cssMimeChecks,cards?2:1);
           const versions=[deliveryModules[1],customerModules[1]].map(path=>{
             const {sha256}=manifest.files.find(f=>f.path===path);
             const url=path+'?v='+sha256.slice(0,16);
@@ -229,7 +231,16 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
             contains('scripts/factory-mounted-routes.js',"'../"+controller+"'");
             versionedBi.push(mount,view,controller);
           }
-          await wrongModuleMime(base,manifest,[...versions,homeCss,...versionedBi]);
+          const cardCss=[];
+          if(cards){
+            const cssPath='enterprise/production-pilot/pilot.css';
+            const key=manifest.files.find(row=>row.path===cssPath).sha256.slice(0,16);
+            cardCss.push(cssPath+'?v='+key);
+            const receipt=JSON.parse(run(process.execPath,[join(here,'verify-pilot-stylesheet.mjs'),file,base]));
+            assert.equal(receipt.path,cardCss[0]);
+            assert.match(receipt.contentType,/^text\/css/);
+          }
+          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...versionedBi]);
         }
         if(profile==='pr134-cutover'){
           writeFileSync(join(out,'site','styles.css'),'unapproved bytes\n');
@@ -247,7 +258,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
     }
     for(const [want,other] of [[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
-      [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile]]){
+      [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
+      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile]]){
       const p=profiles[want], manifest=JSON.parse(readFileSync(join(scratch,other,'manifest.json'),'utf8'));
       const own=JSON.parse(readFileSync(join(scratch,want,'manifest.json'),'utf8'));
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,manifest),/Manifest mismatch: revision/);
@@ -258,7 +270,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile],[customerProfile,deliveryProfile],[deliveryProfile,customerProfile],
       [firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
-      [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile]]){
+      [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
+      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile]]){
       const clean=join(scratch,'cross-'+manifestProfile+'-'+archiveProfile);
       mkdirSync(clean);
       run('tar',['--dereference','--hard-dereference','--directory',join(scratch,archiveProfile,'site'),'-cf',join(clean,'artifact.tar'),'.']);

@@ -4,13 +4,13 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { biFirstVisitProfile, customerProfile, deliveryProfile, disruptionProfile, entryPlacementProfile, firstVisitProfile, pilotProfile, select, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, customerProfile, deliveryProfile, disruptionProfile, entryPlacementProfile, firstVisitProfile, journeyCardsProfile, pilotProfile, select, verifyManifest } from './manual-gate.mjs';
 
 const [profile, source, payload, out, httpReceipt, ...extra] = process.argv.slice(2);
 assert.ok(out && !extra.length,
   'usage: node tools/pages-publication/release-package.mjs PROFILE SOURCE SHA256 FRESH_OUTPUT_DIR [NEW_HTTP_RECEIPT]');
 select(profile, source, payload);
-const flags = profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? ['--pilot-customer-delivery-staging']
+const flags = profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? ['--pilot-customer-delivery-staging']
   : profile === deliveryProfile ? ['--pilot-delivery-risk-staging']
   : profile === disruptionProfile ? ['--pilot-disruption-staging'] : profile === pilotProfile ? ['--pilot-staging'] : [];
 const here = fileURLToPath(new URL('.', import.meta.url));
