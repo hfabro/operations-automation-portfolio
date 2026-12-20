@@ -13,6 +13,7 @@ export const deliveryProfile = 'aster-production-delivery-risk-release';
 export const customerProfile = 'aster-production-customer-delivery-release';
 export const firstVisitProfile = 'portfolio-first-visit-release';
 export const biFirstVisitProfile = 'portfolio-bi-first-visit-release';
+export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
 export const entryPlacementHomeCss = entryPlacement.homeCss;
@@ -31,6 +32,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [firstVisitProfile]:tuple(firstVisit),
   [biFirstVisitProfile]:tuple(biFirstVisit),
   [entryPlacementProfile]:tuple(entryPlacement),
+  [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
 export const requiredHidden = Object.freeze(['.nojekyll','.well-known/security.txt']);
@@ -46,7 +48,7 @@ const deliveryRisk = Object.freeze({paths:Object.freeze([...disrupted.paths,...d
 const customerDelivery = Object.freeze({paths:Object.freeze([...deliveryRisk.paths,...customer.addedPaths].sort()),
   omitted:deliveryRisk.omitted, htmlPages:customer.htmlPages,fileCount:customer.fileCount,exclusionCount:deliveryRisk.exclusionCount});
 function inventory(profile) {
-  return profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
+  return profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
 }
 const hash = value => createHash('sha256').update(value).digest('hex');
 

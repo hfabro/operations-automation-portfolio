@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, journeyCardsProfile, profiles, verifyManifest } from './manual-gate.mjs';
+
+import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -34,7 +36,8 @@ export async function probe(base, manifest) {
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
-  const entryPlacement=manifest.revision===profiles[entryPlacementProfile].revision;
+  const journeyCards=manifest.revision===profiles[journeyCardsProfile].revision;
+  const entryPlacement=journeyCards||manifest.revision===profiles[entryPlacementProfile].revision;
   const biFirstVisit=entryPlacement||manifest.revision===profiles[biFirstVisitProfile].revision;
   const firstVisit=biFirstVisit||manifest.revision===profiles[firstVisitProfile].revision;
   const pinnedQuery=(path,kind,query)=>{
@@ -50,6 +53,7 @@ export async function probe(base, manifest) {
   const biVersions=biFirstVisit?[
     'scripts/factory-mounted-routes.js','scripts/factory-views/showcase.js','business-intelligence/showcase-controller.js',
   ].map(path=>pinnedQuery(path,'javascript')):[];
+  if(journeyCards)newVersions.push(pinnedQuery(pilotRoot+'pilot.css','css'));
   const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
       || includesCustomer&&customerMime.has(file.path)})),
@@ -87,6 +91,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
+  if(profile===journeyCardsProfile&&!result.failures){
+    try{result.pilotStylesheet=await verifyPilotStylesheet(manifest,liveBase);}
+    catch(error){result.pilotStylesheet={ok:false,error:error.message};result.failures++;}
+  }
   console.log(JSON.stringify(result,null,2));
   process.exitCode=result.failures?1:0;
 }

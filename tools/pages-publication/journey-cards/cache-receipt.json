@@ -1,0 +1,207 @@
+{
+  "browser": "158.0.8127.0",
+  "htmlMaxAgeSeconds": 6,
+  "cssMaxAgeSeconds": 600,
+  "stages": [
+    {
+      "stage": "warm live entry-placement rollback baseline",
+      "expected": "rollback",
+      "choices": [
+        {
+          "name": "Plan a shift",
+          "href": "#plan-a-shift"
+        },
+        {
+          "name": "Recover from a disruption",
+          "href": "disruption/"
+        },
+        {
+          "name": "Protect the deadline",
+          "href": "delivery-risk/"
+        },
+        {
+          "name": "Decide what ships",
+          "href": "customer-delivery/"
+        }
+      ],
+      "startAnywhere": true,
+      "cardGrid": false,
+      "stylesheet": "enterprise/production-pilot/pilot.css",
+      "rules": 32,
+      "originRequests": [
+        {
+          "package": "rollback",
+          "path": "/operations-automation-portfolio/enterprise/production-pilot/",
+          "sha256": "dec4c5600f2e8f5757d5e67507ed164234bd6f2f44b2c46e7a04f3aeb493b8bb",
+          "contentType": "text/html",
+          "maxAge": 6
+        },
+        {
+          "package": "rollback",
+          "path": "/operations-automation-portfolio/enterprise/production-pilot/pilot.css",
+          "sha256": "702b3ce97651362dfda498c3144112fd506010eafe556fcb526ca2de9afa5fae",
+          "contentType": "text/css",
+          "maxAge": 600
+        }
+      ]
+    },
+    {
+      "stage": "old HTML and CSS remain fresh after a package switch",
+      "expected": "rollback",
+      "choices": [
+        {
+          "name": "Plan a shift",
+          "href": "#plan-a-shift"
+        },
+        {
+          "name": "Recover from a disruption",
+          "href": "disruption/"
+        },
+        {
+          "name": "Protect the deadline",
+          "href": "delivery-risk/"
+        },
+        {
+          "name": "Decide what ships",
+          "href": "customer-delivery/"
+        }
+      ],
+      "startAnywhere": true,
+      "cardGrid": false,
+      "stylesheet": "enterprise/production-pilot/pilot.css",
+      "rules": 32,
+      "originRequests": []
+    },
+    {
+      "stage": "normal navigation loads the candidate with a new CSS key",
+      "expected": "release",
+      "choices": [
+        {
+          "name": "Plan a shift",
+          "href": "#plan-a-shift"
+        },
+        {
+          "name": "Recover from a disruption",
+          "href": "disruption/"
+        },
+        {
+          "name": "Protect the deadline",
+          "href": "delivery-risk/"
+        },
+        {
+          "name": "Decide what ships",
+          "href": "customer-delivery/"
+        }
+      ],
+      "startAnywhere": true,
+      "cardGrid": true,
+      "stylesheet": "enterprise/production-pilot/pilot.css?v=364fbf00c01a3b74",
+      "rules": 48,
+      "originRequests": [
+        {
+          "package": "release",
+          "path": "/operations-automation-portfolio/enterprise/production-pilot/",
+          "sha256": "390fb83682a7cec024a4c67edb7c12a11be99dd9fb0011ca71aad2c2864bd345",
+          "contentType": "text/html",
+          "maxAge": 6
+        },
+        {
+          "package": "release",
+          "path": "/operations-automation-portfolio/enterprise/production-pilot/pilot.css?v=364fbf00c01a3b74",
+          "sha256": "364fbf00c01a3b74d5b39fa6d0873e937624e5250bd2db7efdcaba1f19558049",
+          "contentType": "text/css",
+          "maxAge": 600
+        }
+      ]
+    },
+    {
+      "stage": "candidate CSS stays cached on normal navigation",
+      "expected": "release",
+      "choices": [
+        {
+          "name": "Plan a shift",
+          "href": "#plan-a-shift"
+        },
+        {
+          "name": "Recover from a disruption",
+          "href": "disruption/"
+        },
+        {
+          "name": "Protect the deadline",
+          "href": "delivery-risk/"
+        },
+        {
+          "name": "Decide what ships",
+          "href": "customer-delivery/"
+        }
+      ],
+      "startAnywhere": true,
+      "cardGrid": true,
+      "stylesheet": "enterprise/production-pilot/pilot.css?v=364fbf00c01a3b74",
+      "rules": 48,
+      "originRequests": []
+    },
+    {
+      "stage": "candidate HTML remains fresh immediately after rollback",
+      "expected": "release",
+      "choices": [
+        {
+          "name": "Plan a shift",
+          "href": "#plan-a-shift"
+        },
+        {
+          "name": "Recover from a disruption",
+          "href": "disruption/"
+        },
+        {
+          "name": "Protect the deadline",
+          "href": "delivery-risk/"
+        },
+        {
+          "name": "Decide what ships",
+          "href": "customer-delivery/"
+        }
+      ],
+      "startAnywhere": true,
+      "cardGrid": true,
+      "stylesheet": "enterprise/production-pilot/pilot.css?v=364fbf00c01a3b74",
+      "rules": 48,
+      "originRequests": []
+    },
+    {
+      "stage": "normal navigation restores the prior HTML and cached CSS",
+      "expected": "rollback",
+      "choices": [
+        {
+          "name": "Plan a shift",
+          "href": "#plan-a-shift"
+        },
+        {
+          "name": "Recover from a disruption",
+          "href": "disruption/"
+        },
+        {
+          "name": "Protect the deadline",
+          "href": "delivery-risk/"
+        },
+        {
+          "name": "Decide what ships",
+          "href": "customer-delivery/"
+        }
+      ],
+      "startAnywhere": true,
+      "cardGrid": false,
+      "stylesheet": "enterprise/production-pilot/pilot.css",
+      "rules": 32,
+      "originRequests": [
+        {
+          "package": "rollback",
+          "path": "/operations-automation-portfolio/enterprise/production-pilot/",
+          "sha256": "dec4c5600f2e8f5757d5e67507ed164234bd6f2f44b2c46e7a04f3aeb493b8bb",
+          "contentType": "text/html",
+          "maxAge": 6
+        }
+      ]
+    }
+  ]
+}
