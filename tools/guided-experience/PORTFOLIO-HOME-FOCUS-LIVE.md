@@ -1,0 +1,8 @@
+# Home Focus release closeout
+
+The updated homepage was published only after the owner approved the protected GitHub Pages job. Deployment 8713366445 is live, from workflow revision 07b03d8d2cf4de2e5f7ce7aefe622c114a2606f6. Profile: portfolio-home-focus-release. Content source: 049b2333324a6f9681326aa2d7aae73738d3607e. Payload SHA-256: e5904040f6b09b8f96a6a6277a2453f883157b7eecd2cf26d92163935e1851ef.
+
+- [Production run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50695113936): package, deploy, and live audit passed on attempt 1. The audit verified 397 files, 45 route aliases, and 20 publishing exclusions, with zero failures. Versioned preview CSS, preview media, and both versioned factory modules matched the manifest and served the expected content types.
+- Fresh Chromium sessions at 390 and 1440 px checked the early Play button, the looping preview, the 06:00 full shift, the optional 09:30 guided start, and return to Home. The mobile run checked reduced-motion opt-in and pause. The mounted Aster Works overview led to the existing production exercises. These were browser checks, not physical-device or uncoached visitor evidence.
+- Immediate rollback remains the previously live aster-living-plant-preview-release, source 72a8d0be553a4c2e5cd7637335452f83d2d2a62e, payload SHA-256 96ff732e6a900303c25f72dc66feb7c2ebb384e15217dc6d6db46dcaa5a29a16. [Hosted rehearsal](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50691714491) covers both exact packages. No rollback was started.
+- PR #127, the private CA-01 work, and the separate Sites version were outside this release. No further production action is queued.
