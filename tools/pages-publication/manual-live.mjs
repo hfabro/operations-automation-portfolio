@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { firstVisitHomeCss, firstVisitProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, firstVisitHomeCss, firstVisitProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -34,7 +34,8 @@ export async function probe(base, manifest) {
     assert.ok(file,'Pilot bootstrap dependency missing: '+path);
     return {...file,path:path+'?v='+file.expected.slice(0,16),javascript:true};
   }):[];
-  const firstVisit=manifest.revision===profiles[firstVisitProfile].revision;
+  const biFirstVisit=manifest.revision===profiles[biFirstVisitProfile].revision;
+  const firstVisit=biFirstVisit||manifest.revision===profiles[firstVisitProfile].revision;
   const pinnedQuery=(path,kind,query)=>{
     const file=files.find(row=>row.path===path);
     assert.ok(file,'Versioned release resource missing: '+path);
@@ -45,10 +46,13 @@ export async function probe(base, manifest) {
     pinnedQuery(deliveryRoot+'view.mjs','javascript'),pinnedQuery(customerRoot+'view.mjs','javascript'),
     pinnedQuery(homePath,'css','?'+homeVersion),
   ]:[];
+  const biVersions=biFirstVisit?[
+    'scripts/factory-mounted-routes.js','scripts/factory-views/showcase.js','business-intelligence/showcase-controller.js',
+  ].map(path=>pinnedQuery(path,'javascript')):[];
   const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
       || includesCustomer&&customerMime.has(file.path)})),
-    ...aliases,...exclusions,...retirement,...versioned,...newVersions];
+    ...aliases,...exclusions,...retirement,...versioned,...newVersions,...biVersions];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);
   let i=0;
