@@ -36,7 +36,7 @@
 
 
   <main id="main">
-    <section class="home-intro home-canvas home-entry" id="top" aria-labelledby="home-title">
+    <section class="home-intro home-canvas home-entry home-focus" id="top" aria-labelledby="home-title">
       <div class="container home-intro-grid">
         <div class="home-position">
           <p class="showcase-label">Manufacturing · Facilities · Reliability</p>
@@ -59,43 +59,21 @@
           </section>
           <div class="hero-actions home-actions home-decision-actions">
             <a class="showcase-button home-decision-entry" href="business-intelligence/aster-hall-service.html">Try a service decision</a>
-            <a class="showcase-button home-production-entry" href="enterprise/production-pilot/">Try the production demo</a>
-            <a class="showcase-link home-factory-entry" href="work/industrial-facility/#workbench">Explore the 3D facility</a>
+            <a class="showcase-link home-work-entry" href="work/">See Selected Work</a>
             <a class="showcase-link" href="resume/">View résumé</a>
           </div>
           
         </div>
-        <fieldset class="bright-exhibit" id="explore-perspectives">
-          <legend>Explore the portfolio</legend>
-          <input class="bright-radio" type="radio" name="home-perspective" id="home-assets" checked aria-controls="home-assets-panel">
-          <input class="bright-radio" type="radio" name="home-perspective" id="home-workflows" aria-controls="home-workflows-panel">
-          <input class="bright-radio" type="radio" name="home-perspective" id="home-evidence" aria-controls="home-evidence-panel">
-          <label for="home-assets">01 Assets</label><label for="home-workflows">02 Workflows</label><label for="home-evidence">03 Evidence</label>
-          <div class="bright-stage">
-            <article class="bright-panel" id="home-assets-panel">
-              <figure class="bright-product"><img src="assets/showcase/skid-vessel-perspective.webp" width="1000" height="760" alt="Original conceptual filtration skid with stainless vessels and instrumentation" fetchpriority="high" decoding="async"><figcaption>Original C++ illustration · Fictional geometry</figcaption></figure>
-              <a class="home-aster" href="work/industrial-facility/#workbench">
-          <img src="assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" loading="lazy" decoding="async">
-          <div>
-            <p class="showcase-label">Fictional facility model</p>
-            <h2>Aster Works</h2>
-            <p>Trace the material path and utility dependencies.</p>
-            <span class="home-aster-action">Open the facility explorer</span>
-          </div>
-        </a>
-            </article>
-            <article class="bright-panel" id="home-workflows-panel">
-              <div class="bright-copy"><p class="showcase-label">Governed work</p><h2>Make a decision.</h2><p>Explore inspections, maintenance and corrective actions.</p><a href="demos/#demo-library">Open working demos →</a></div>
-              <figure class="bright-product"><img src="assets/showcase/maintenance.webp?v=20261201.2" width="856" height="428" alt="Existing fictional CMMS lifecycle preview, showing corrective work and a recorded disposition" loading="lazy" decoding="async"><figcaption>Existing fictional application preview</figcaption></figure>
-            </article>
-            <article class="bright-panel" id="home-evidence-panel">
-              <div class="bright-copy"><p class="showcase-label">Decision intelligence</p><h2>Trace the outcome.</h2><p>Inspect fictional measures, decisions and supporting evidence.</p><a href="enterprise/executive/">Review executive evidence →</a></div>
-              <figure class="bright-product"><img src="assets/showcase/machine.webp" width="1024" height="560" alt="Existing fictional machine-intelligence preview with operating states, vibration observations and a maintenance decision" loading="lazy" decoding="async"><figcaption>Existing fictional analytical preview</figcaption></figure>
-            </article>
-          </div>
-          <p class="bright-boundary">Independent fictional experiences. The illustrations do not represent live equipment or controls.</p>
-        </fieldset>
         <p class="home-experience"><strong>20 years in manufacturing and operations</strong>, including <strong>15 years in direct production operations</strong>.</p>
+        <section class="home-focus-work" aria-labelledby="focus-work-title">
+          <p class="showcase-label">Selected Work</p>
+          <h2 id="focus-work-title">What I build for operations</h2>
+          <ul>
+            <li><a href="work/facilities-digital-operations/">Facilities digital operations</a><span>From a reported issue to work ownership and closure.</span></li>
+            <li><a href="work/facilities-decision-support/">Energy and capital decisions</a><span>Compare operating cost, risk, and investment options.</span></li>
+            <li><a href="work/compliance-automation/">Facilities and compliance automation</a><span>Make requirements, follow-up, and evidence traceable.</span></li>
+          </ul>
+        </section>
         <nav class="home-decision-links" aria-label="More decisions and evidence">
             <a class="showcase-link" href="demos/#demo-library">Try a business challenge</a>
             <a class="showcase-link" href="business-intelligence/management-overview.html?review=1#management-review-guide">Review business performance</a>
@@ -359,6 +337,45 @@
           </article>
         </div>
         <p class="home-library-link"><a class="showcase-link" href="work/">Browse the complete Work library</a></p>
+      </div>
+    </section>
+
+    <section class="showcase-section home-focus-gallery" aria-labelledby="focus-gallery-title">
+      <div class="container">
+        <details>
+          <summary id="focus-gallery-title">Explore the original models and examples</summary>
+          <p>Go deeper into equipment, workflows, and the records that support decisions.</p>
+        <fieldset class="bright-exhibit" id="explore-perspectives">
+          <legend>Explore the portfolio</legend>
+          <input class="bright-radio" type="radio" name="home-perspective" id="home-assets" checked aria-controls="home-assets-panel">
+          <input class="bright-radio" type="radio" name="home-perspective" id="home-workflows" aria-controls="home-workflows-panel">
+          <input class="bright-radio" type="radio" name="home-perspective" id="home-evidence" aria-controls="home-evidence-panel">
+          <label for="home-assets">01 Assets</label><label for="home-workflows">02 Workflows</label><label for="home-evidence">03 Evidence</label>
+          <div class="bright-stage">
+            <article class="bright-panel" id="home-assets-panel">
+              <figure class="bright-product"><img src="assets/showcase/skid-vessel-perspective.webp" width="1000" height="760" alt="Original conceptual filtration skid with stainless vessels and instrumentation" loading="lazy" decoding="async"><figcaption>Original C++ illustration · Fictional geometry</figcaption></figure>
+              <a class="home-aster" href="work/industrial-facility/#workbench">
+          <img src="assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" loading="lazy" decoding="async">
+          <div>
+            <p class="showcase-label">Fictional facility model</p>
+            <h2>Aster Works</h2>
+            <p>Trace the material path and utility dependencies.</p>
+            <span class="home-aster-action">Open the facility explorer</span>
+          </div>
+        </a>
+            </article>
+            <article class="bright-panel" id="home-workflows-panel">
+              <div class="bright-copy"><p class="showcase-label">Governed work</p><h2>Make a decision.</h2><p>Explore inspections, maintenance and corrective actions.</p><a href="demos/#demo-library">Open working demos →</a></div>
+              <figure class="bright-product"><img src="assets/showcase/maintenance.webp?v=20261201.2" width="856" height="428" alt="Existing fictional CMMS lifecycle preview, showing corrective work and a recorded disposition" loading="lazy" decoding="async"><figcaption>Existing fictional application preview</figcaption></figure>
+            </article>
+            <article class="bright-panel" id="home-evidence-panel">
+              <div class="bright-copy"><p class="showcase-label">Decision intelligence</p><h2>Trace the outcome.</h2><p>Inspect fictional measures, decisions and supporting evidence.</p><a href="enterprise/executive/">Review executive evidence →</a></div>
+              <figure class="bright-product"><img src="assets/showcase/machine.webp" width="1024" height="560" alt="Existing fictional machine-intelligence preview with operating states, vibration observations and a maintenance decision" loading="lazy" decoding="async"><figcaption>Existing fictional analytical preview</figcaption></figure>
+            </article>
+          </div>
+          <p class="bright-boundary">Independent fictional experiences. The illustrations do not represent live equipment or controls.</p>
+        </fieldset>
+        </details>
       </div>
     </section>
 
