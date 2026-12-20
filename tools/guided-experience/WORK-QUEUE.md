@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Visual guidance · cards-only hosted validation passed
+
+The single [validation-only run](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50584606594) passed on attempt 1 from exact tag commit 0ff2265d4b7163be6e369aa70a64ba92fdfe458d and reviewed profile 68a610abb8eb036b226b91b52e59bfe435230536. Codex downloaded all 14 receipts and matched both manifest hashes, the two-file +3,415 byte delta and the pinned pilot stylesheet receipt. Both 381-file archives, all twelve profile regressions, staged and loopback checks passed. The receipt summary correction did not change package bytes. No PR or deployment. CA-01 remains private and outside this release.
+
+**Next step owner: Codex.** Prepare exact cards-only draft integration against main, without the one-time validation workflow or any private CA-01 files. Preserve the current entry-placement rollback.
+
 ## Visual guidance · cards hosted validation preparation admitted
 
 Codex reviewed cards-only profile 68a610abb8eb036b226b91b52e59bfe435230536, directly atop the reviewed 12e2e237 candidate. Both manifest hashes independently match the prior staged candidate and deployed entry-placement package. The production workflow adds only the new profile choice. The candidate audit retains Home and BI probes and checks the pinned pilot CSS URL, bytes, and text/css; the production path also verifies the pilot HTML points to that URL. Reuse the twelve-profile GNU tar and loopback receipts and six-stage local warm-cache result. Live main remains bfd583ceaf9f6935de800eed84e66219584d5c08.
