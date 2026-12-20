@@ -128,6 +128,12 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Portfolio entry placement · independent review passed
+
+Accepted exact candidate d1b2458c6dd9a6995773b12cff180f2b7b864447 for release-profile preparation. The 381-file candidate payload bbf26cc36ef67530a36db855cbbcdcf6e145f62a31ff1e2dfca6a27ce4943350 differs from the live BI manifest only at index.html, approach/index.html and assets/bright-home.css (378 records unchanged). Focused Chromium replay passed at 320, 390 and 1440 px with and without JavaScript, including keyboard and emulated narrow touch. Approach contrast passed in light and dark at five widths. The full site validator passed. Reused the candidate receipt for the strict Home contrast and positioning results. No new live browser or cross-engine result is implied.
+
+**Next step owner: Dot.** Prepare an isolated packaging-only release profile pinning the exact candidate and live BI rollback (source 6f316b65467f1854a03ff878e09ed6b6771e544a, payload b0c34c8fa7a01e29590bf17f8ed1af2eb03d41bae0253fbf8b7255b137a16523). Verify the new versioned Home stylesheet bytes and CSS type, retain BI asset and exclusion checks, and reject swapped candidate and rollback packages. Rehearse normal warm-cache navigation and rollback on loopback. Return the exact commit and receipts to Codex. No PR, hosted run, or deployment in this step.
+
 ## Portfolio · first-visit walkthrough complete · entry placement correction READY
 
 Codex used clean live Chromium contexts at 390x844 and 1440x844. Home
