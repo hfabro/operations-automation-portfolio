@@ -1,0 +1,11 @@
+# Living Plant: isolated transfer-guard correction ready for review
+
+[Admitted correction](https://github.com/hfabro/operations-automation-portfolio/commit/ce3728a958475cd884df827c379187adbaed1203) · [prior exact-draft attribution](https://github.com/hfabro/operations-automation-portfolio/commit/191594e1367ff687b23c10c256bfab437955771f). The correction and full receipts are on the established private review computer. [Draft PR #146](https://github.com/hfabro/operations-automation-portfolio/pull/146) retains its prior head; no candidate changes were pushed.
+
+The route guard retains all raw findings, counts, phases and registration stacks. It attributes only the exact reviewed executable and bootstrap frames, after checking the complete pinned simulator file set, actual served bytes, and mandatory live event checks for both simulator URL forms. Changed bytes, unexpected site/type/phase/count, missing route or behavior evidence and active transfer all fail. No product change, route skip, target-ID exception, framework-wide exception or change to production workflow.
+
+All three full local route matrices passed: 181 checked route states per engine, zero faults, all 14 existing positive-control categories retained. A separate focused matrix passed 12 script-enabled cases across Chromium, Firefox and Playwright WebKit (both URLs, default and blocked WebGL), plus six native no-script entry/return checks. The targeted tests verify 84 checkpoints. A real React onDrop/onPaste fixture exercised the existing delegated listeners and failed the same active-transfer check without registering another native listener. The native same-root, changed served bytes and changed checkout inventory negative controls also rejected as expected. Local synthetic evidence only, not a hosted CI pass or physical Safari test.
+
+This pin will deliberately reject changed executable or public simulator bytes. The homepage/full 06:00 work must supply fresh exact-build attribution, behavioral receipts, and normal integration gates rather than reuse stale provenance. The draft, production, Cards rollback, CA-01 and PR #127 remain unchanged.
+
+**Next step owner: Codex.** Independently review the validation-only local candidate and receipts before authorizing any draft update or staging the homepage/full-shift successor.
