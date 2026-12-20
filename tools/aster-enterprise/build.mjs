@@ -176,6 +176,7 @@ pilotHtml = replaceOnce(pilotHtml, '    <noscript>', `    <nav class="production
       </ol>
       <p class="note">Each exercise starts a separate temporary session.</p>
     </nav>
+      <p><a href="../living-plant/">Explore the Aster Works simulator</a></p>
     <div id="plan-a-shift" tabindex="-1">
     <noscript>`);
 pilotHtml = replaceOnce(pilotHtml, '  </main>', '    </div>\n  </main>');
