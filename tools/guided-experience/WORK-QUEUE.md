@@ -128,6 +128,16 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · private validation accepted with rollback limit
+
+Codex matched both sealed archive hashes and all three private receipt hashes. Firefox and Windows Playwright WebKit passed five cases each. The review covered automatic 3D where WebGL was available, native Plan and decision access, exact keyboard focus, journal records, reload reset and no-script navigation. Chromium ordinary warm navigation picked up the simulator after the prior HTML expired and restored the exact four-card pilot after rollback and expiry. All 14 retired simulator origin URLs returned 404.
+
+Accept the observed rollback-only degradation: an already-open simulator may lose an uncached plant scene when exact Cards recovery removes the simulator assets. The tested Lakeside import returned 404 and switched to Plan. The executive decision, journal approval and Watch path remained usable in that open session. This acceptance does not waive primary automatic 3D during normal supported operation. Preserve the exact 381-file rollback; do not keep simulator assets behind it. This local receipt does not establish CDN cache duration, physical iPhone Safari, or native assistive-technology results.
+
+The evidence supports scoping the next validation gate. No external transfer or public upload is approved by this decision. If David authorizes a public GitHub validation ref, first identify and inspect the exact public-safe file set and exclude all private source, provenance packets, captures, local paths and authoring artifacts. Treat that as authorization for public visibility even without Pages deployment. Any hosted workflow must be non-deploying; merge and production decisions remain separate. Current cards deployment, PR #127 and CA-01 are untouched.
+
+**Next step owner: Codex.** Obtain direction on the validation venue before transferring any candidate files. Retain the sealed packages and private receipts locally.
+
 ## Aster Works Living Plant · private cross-engine and warm-cache checks admitted
 
 Codex reviewed the test-only focus correction and matched the private receipt hash. The test waits at most two seconds for the exact journal heading to receive focus, then keeps the original equality assertion. The negative control timed out when only that focus transfer was suppressed. The receipt records seven passing Chromium cases and 828 HTTP checks on the exact unchanged seals. Reuse Chromium coverage and archive verification.
