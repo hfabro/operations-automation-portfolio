@@ -128,6 +128,14 @@ Reuse the audit of all 58 visitor pages and 19 author/test pages as coverage evi
 Check meaningful handoffs against native source and representative runtime: maintenance work order vs supplier purchase order; materials receipt vs work performed; payment vs independent verification; and production analytics vs live control. Recheck every changed claim against the actual shipped behavior, including temporary session, data provenance and retired transfers. Preserve untested paths explicitly. Do not rerun unaffected evidence wholesale. Close by exact revision with a route/claim matrix and open exceptions. Sequence remains publication prototype first, then wording and final coverage reconciliation.
 
 
+## Aster Works Living Plant · Home and full-shift stage reviewed
+
+Codex verified all twelve declared evidence hashes and every file hash in the 393-file stage and exact 381-file Cards rollback. The stage adds twelve simulator files and changes only Home HTML/CSS, pilot entry and catalog relative to Cards. Reused Dot's exact three-engine receipts for the primary above-fold Home link, 06:00 and 09:30 starts, Compare and Journal defaults, automatic 3D, narrow fallback, native return and refreshed transfer attribution and controls. Local warm-cache and rollback receipts passed. Earlier broad matrices were on superseded builds and do not satisfy mandatory CI for this candidate.
+
+Admit private release-profile preparation. Pin the exact new public package and the unchanged Cards rollback, update the expected Home CSS version while preserving existing BI and pilot probes, cover both simulator modes and URL forms, and keep the owner-only approval and same-run archive controls. Return exact package proofs plus a single-run integration validation plan. The old production profile is superseded for these bytes. No public draft update, hosted run, merge or deployment in this step. PR #146, current Cards production, CA-01 and PR #127 remain untouched.
+
+**Next step owner: Dot.** Prepare and rehearse the updated private profile and return the exact receipts to Codex for review.
+
 ## Aster Works Living Plant · local guard correction accepted and staging admitted
 
 Codex reviewed the four-file test-only correction and its exact draft ancestry. It retains raw registrations, both aliases, existing positive controls and active transfer detection. It gates framework attribution on the complete executable file set and served bytes, exact registration stack/phase/count, and all required behavior checkpoints. The React application-handler fixture exercises the same delegated browser registrations and still fails the active transfer check. Reuse Dot's three 181-route local matrices and focused positive/negative receipts. This is acceptance to carry the correction into local staging. The corrected required hosted gate has not run.
