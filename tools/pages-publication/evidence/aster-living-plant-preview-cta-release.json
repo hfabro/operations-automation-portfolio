@@ -1,8 +1,8 @@
 {
-  "revision": "c4337b6b776c46871373fd1d8c5a87e151b82f31",
-  "tree": "fe40031e537fa24b58bc39ccaa2ab4d0b899227b",
+  "revision": "d16c4ba72c7ab4580da0569f2ffad7b22b46b7cd",
+  "tree": "a49020306ce1443aa234fae3e1ec0c72b8d43304",
   "allowlistSha256": "1ce72861e95aa26a0c3aebf5b96f63c669e9858d1b6931ba319e99e98481ded1",
-  "payloadSha256": "3944a24fc9b5447e4691c56f9a2123451b49146710df154cdba7a51798905e7d",
+  "payloadSha256": "1dcb2055138d167ffc0f7b66492f9afc1e8f70e1ea78a6dda13bccb1dc0aae17",
   "fileCount": 397,
   "htmlPages": 63,
   "addedPaths": [
@@ -11,6 +11,6 @@
     "assets/showcase/living-plant-preview.mp4",
     "assets/showcase/living-plant-preview.webp"
   ],
-  "manifestSha256": "32c7dc4b2dbdfa53986904f5664c417ba4ab9d41331871980d300758fcbeb35c",
+  "manifestSha256": "3d8eb1f0983aa6ee5a0cd6f9a2866f154c9d2205009801a7157817e2017010ed",
   "rollbackManifestSha256": "f34fd3c1d1845194d4504ba9455d79704420dd1e2736d8a72fa1b3d890b562db"
 }
