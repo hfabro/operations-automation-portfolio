@@ -24,3 +24,5 @@
 .living-preview-band .living-teaser button{position:static;width:100%;min-height:44px;border:0;border-top:1px solid #668693;border-radius:0;padding:.18rem .35rem}
 .living-preview-band .living-teaser button:focus-visible{outline-offset:-3px}
 @media(max-width:600px){.home-canvas .living-preview-band{margin:.32rem 0 .4rem}.home-canvas .living-preview-action .home-living-entry{font-size:.86rem}}
+/* Keep the existing facility shortcut in the opening mobile view. */
+@media(min-width:366px) and (max-width:600px){.home-page .home-canvas #home-assets-panel .bright-product img{height:clamp(164px,47vw,205px)}}
