@@ -7,7 +7,7 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { editorialProfile,editorialRelease,asterOverviewProfile,asterOverviewRelease,biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { filmProfile,filmRelease,editorialProfile,editorialRelease,asterOverviewProfile,asterOverviewRelease,biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
 import { probe, probeAsterOverview, probeLivingPlant, probeLivingPreview } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
@@ -21,6 +21,9 @@ const deliveryModules=[deliveryRoot+'model.mjs',deliveryRoot+'view.mjs'];
 const disruptionModules=[disruptionRoot+'model.mjs',disruptionRoot+'view.mjs'];
 
 test('the owner must supply the exact profile/source/digest tuple',()=>{
+  assert.equal(select(filmProfile,filmRelease.revision,filmRelease.payloadSha256),profiles[filmProfile]);
+  assert.throws(()=>select(filmProfile,editorialRelease.revision,filmRelease.payloadSha256),/Source commit/);
+  assert.throws(()=>select(filmProfile,filmRelease.revision,editorialRelease.payloadSha256),/Payload digest/);
   const aster=profiles[asterOverviewProfile];
   assert.equal(select(asterOverviewProfile,aster.revision,aster.payloadSha256),aster);
   assert.throws(()=>select(asterOverviewProfile,navigationRelease.revision,aster.payloadSha256),/Source commit/);
@@ -134,7 +137,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const cta=profile===livingPreviewCtaProfile;
       const larger=profile===mobilePreviewProfile;
       const navigation=profile===navigationProfile;
-      const editorial=profile===editorialProfile;
+      const film=profile===filmProfile;
+      const editorial=profile===editorialProfile||film;
       const aster=profile===asterOverviewProfile||editorial;
       const focus=aster?asterOverviewRelease:navigation?navigationRelease:larger?mobilePreview:profile===homeFocusProfile?homeFocus:null;
       const preview=Boolean(focus)||cta||profile===livingPreviewProfile;
@@ -144,7 +148,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const bi=entry||profile===biFirstVisitProfile;
       const firstVisit=bi||profile===firstVisitProfile;
       const customer=firstVisit||profile===customerProfile;
-      const counts=living?{files:editorial?400:aster?398:preview?397:393,aliases:45,omits:20}:customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
+      const counts=living?{files:film?406:editorial?400:aster?398:preview?397:393,aliases:45,omits:20}:customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
       const file=join(out,'manifest.json');
       const manifest=verifyManifest(profile,p.revision,p.payloadSha256,JSON.parse(readFileSync(file,'utf8')));
       if(living){
@@ -232,7 +236,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         const good=await probe(base,manifest);
         assert.equal(good.failures,0);assert.equal(good.files,counts.files);assert.equal(good.aliases,counts.aliases);
         assert.equal(good.exclusions,counts.omits);assert.equal(good.retiredRoutes,customer?0:(delivery||disruption||pilot)?2:1);
-        assert.equal(good.javascriptMimeChecks,editorial?23:aster?22:living?21:bi?15:firstVisit?12:customer?10:delivery?8:disruption?6:pilot?4:0);
+        assert.equal(good.javascriptMimeChecks,film?24:editorial?23:aster?22:living?21:bi?15:firstVisit?12:customer?10:delivery?8:disruption?6:pilot?4:0);
         assert.equal(good.results.find(e=>e.path==='enterprise/production-pilot/').status,pilot||disruption||delivery||customer?200:404);
         if(pilot||disruption||delivery||customer) for(const path of [disruptionRoot,disruptionRoot+'index.html'])
           assert.equal(good.results.find(row=>row.path===path).status,disruption||delivery||customer?200:404);
@@ -243,7 +247,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         if(disruption||delivery||customer) await wrongModuleMime(base,manifest,
           customer?customerModules:delivery?deliveryModules:disruptionModules);
         if(firstVisit){
-          assert.equal(good.cssMimeChecks,editorial?7:aster?6:navigation?5:living?3:cards?2:1);
+          assert.equal(good.cssMimeChecks,film?8:editorial?7:aster?6:navigation?5:living?3:cards?2:1);
           const versions=[deliveryModules[1],customerModules[1]].map(path=>{
             const {sha256}=manifest.files.find(f=>f.path===path);
             const url=path+'?v='+sha256.slice(0,16);
@@ -285,7 +289,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
               assert.equal(proof.stylesheetReferenceVerified,true,html);
             }
           }
-          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...(aster?[asterOverviewRelease.overviewCss,asterOverviewRelease.player]:[]),...(editorial?[editorialRelease.editorialCss,editorialRelease.editorialScript]:[]),...navigationCss,...versionedBi]);
+          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...(aster?[asterOverviewRelease.overviewCss,asterOverviewRelease.player]:[]),...(editorial?[editorialRelease.editorialCss,editorialRelease.editorialScript]:[]),...(film?filmRelease.filmRefs.map(([,ref])=>ref):[]),...navigationCss,...versionedBi]);
+          if(film)assert.equal(good.filmMediaChecks,4);
           if(aster||navigation){
             const overview=await probeAsterOverview(base,manifest);
             assert.equal(overview.active,aster);

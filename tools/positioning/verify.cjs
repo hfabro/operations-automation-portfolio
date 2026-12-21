@@ -6,10 +6,20 @@ const {readFile}=require('node:fs/promises');
 const {once}=require('node:events');
 const playwright=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 async function verifyOpening(page,width,height){
-  const play=page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
+  const hero=page.locator('.opening .portfolio-film-feature');
+  const film=hero.locator('video[data-source][preload="none"]');
+  const box=await hero.boundingBox();
+  assert.equal(await film.count(),1,'one main portfolio film deferred until visible');
+  assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,'main portfolio film visible at entry');
+  const tutorial=page.getByRole('region',{name:'How to play Aster Works',exact:true});
+  const play=tutorial.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
+  assert.equal(await page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true}).count(),1);
   assert.equal(await play.getAttribute('href'),'enterprise/living-plant/');
-  const box=await play.boundingBox();
-  assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height,'Play visible at entry');
+  const button=await play.boundingBox(), preview=await tutorial.locator('.living-teaser').boundingBox();
+  assert.ok(button&&preview&&button.height>=44&&preview.width>=200,'tutorial and play are both visible and usable');
+  assert.ok(button.x>=0&&button.x+button.width<=width+1&&preview.x>=0&&preview.x+preview.width<=width+1);
+  const gapY=Math.max(preview.y-button.y-button.height,button.y-preview.y-preview.height,0);
+  assert.ok(gapY<=24,JSON.stringify({width,button,preview,gapY}));
   assert.equal(await page.locator('.living-teaser').count(),1);
   assert.equal(await page.locator('.secondary a[href="resume/"]').count(),1);
 }

@@ -55,3 +55,11 @@ assets/showcase/living-plant-preview.mp4 binary
 tools/pages-publication/aster-overview-preview-staging.json text eol=lf
 
 tools/pages-publication/portfolio-editorial-staging.json text eol=lf
+
+tools/pages-publication/portfolio-reel-staging.json text eol=lf
+
+tools/pages-publication/portfolio-film-staging.json text eol=lf
+assets/showcase/portfolio-film-home.mp4 binary
+assets/showcase/portfolio-introduction.mp4 binary
+assets/portfolio-film-layout.css text eol=lf
+scripts/home-visible-video.js text eol=lf

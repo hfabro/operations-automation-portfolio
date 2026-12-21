@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
+import { filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
@@ -10,7 +10,8 @@ export const liveBase='https://hfabro.github.io/operations-automation-portfolio/
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
 const isNavigation=m=>m.revision===navigationRelease.revision;
-const isEditorial=m=>m.revision===editorialRelease.revision;
+const isFilm=m=>m.revision===filmRelease.revision;
+const isEditorial=m=>m.revision===editorialRelease.revision||isFilm(m);
 const isAsterOverview=m=>m.revision===asterOverviewRelease.revision||isEditorial(m);
 const focusedPreview=m=>isAsterOverview(m)?asterOverviewRelease:isNavigation(m)?navigationRelease:m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
 const hasPreview=m=>Boolean(focusedPreview(m))||isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
@@ -68,12 +69,15 @@ export async function probe(base, manifest) {
   if(isEditorial(manifest))for(const [ref,kind] of [[editorialRelease.editorialCss,'css'],[editorialRelease.editorialScript,'javascript']]){
     const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
   }
+  if(isFilm(manifest))for(const [,ref,kind] of filmRelease.filmRefs){
+    const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
+  }
   const navigationStyles=isAsterOverview(manifest)?asterOverviewRelease.navigationStyles:isNavigation(manifest)?navigationRelease.navigationStyles:{};
   for(const url of Object.values(navigationStyles)){
     const [path,query]=url.split('?');
     newVersions.push(pinnedQuery(path,'css','?'+query));
   }
-  const editorialReferences=isEditorial(manifest)?{'index.html':['href="'+editorialRelease.editorialCss+'"','src="'+editorialRelease.editorialScript+'"'],'work/index.html':['href="../'+editorialRelease.editorialCss+'"']}:{};
+  const editorialReferences=isEditorial(manifest)?{'index.html':['href="'+editorialRelease.editorialCss+'"','src="'+editorialRelease.editorialScript+'"',...(isFilm(manifest)?filmRelease.filmRefs.map(([attr,url])=>attr+'="'+url+'"'):[])],'work/index.html':['href="../'+editorialRelease.editorialCss+'"']}:{};
   const planned=[...files.map(file=>({...file,
     editorialReferences:editorialReferences[file.path],
     reference:navigationStyles[file.path]?'href="../'+navigationStyles[file.path]+'"':undefined,
@@ -93,13 +97,14 @@ export async function probe(base, manifest) {
           headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
         const data=Buffer.from(await r.arrayBuffer());
         const actual=s.expected?hash(data):undefined;
-        const contentType=s.javascript||s.css?r.headers.get('content-type'):undefined;
+        const contentType=s.javascript||s.css||s.mp4||s.webp?r.headers.get('content-type'):undefined;
         results[j]={path:s.path,status:r.status,expectedStatus:s.status,actualSha256:actual,
           expectedSha256:s.expected,contentType,
           ...(s.reference?{stylesheetReference: s.reference, stylesheetReferenceVerified:data.toString('utf8').includes(s.reference)}:{}),
           ok:r.status===s.status&&(!s.expected||actual===s.expected)&&(!s.editorialReferences||s.editorialReferences.every(ref=>data.toString('utf8').includes(ref)))&&(!s.reference||data.toString('utf8').includes(s.reference))&&
           (!s.javascript||/^(?:text|application)\/javascript(?:\s*;|$)/i.test(contentType??''))&&
-          (!s.css||/^text\/css(?:\s*;|$)/i.test(contentType??''))};
+          (!s.css||/^text\/css(?:\s*;|$)/i.test(contentType??''))&&
+          (!s.mp4||/^video\/mp4(?:\s*;|$)/i.test(contentType??''))&&(!s.webp||/^image\/webp(?:\s*;|$)/i.test(contentType??''))};
       }catch(e){
         results[j]={path:s.path,status:null,expectedStatus:s.status,ok:false,error:e.message};
       }
@@ -109,6 +114,7 @@ export async function probe(base, manifest) {
     files:files.length,aliases:aliases.length,exclusions:exclusions.length,
     retiredRoutes:retirement.length,javascriptMimeChecks:planned.filter(row=>row.javascript).length,
     ...(firstVisit?{cssMimeChecks:planned.filter(row=>row.css).length}:{}),
+    ...(isFilm(manifest)?{filmMediaChecks:planned.filter(row=>row.mp4||row.webp).length}:{}),
     failures:results.filter(r=>!r.ok).length,results};
 }
 export async function probeLivingPlant(base,manifest) {
@@ -133,7 +139,12 @@ export async function probeLivingPlant(base,manifest) {
   const home=(await exact('',expected('index.html'))).body.toString('utf8');
   assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
   assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
-  if(isEditorial(manifest)){
+  if(isFilm(manifest)){
+    const tutorial=home.match(/<section class="aster-tutorial"[^>]*>([\s\S]*?)<\/section>/)?.[1]??'';
+    assert.match(tutorial,/<a class="launch" href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant/);
+    assert.match(tutorial,/<figure class="living-teaser"/);
+    assert.ok(home.indexOf('<figure class="portfolio-film-feature"')>=0&&home.indexOf('<figure class="portfolio-film-feature"')<home.indexOf('id="how-to-play"'));
+  }else if(isEditorial(manifest)){
     const opening=home.match(/<section class="opening"[^>]*>([\s\S]*?)<\/section>/)?.[1]??'';
     const launch=opening.match(/<a class="launch" href="enterprise\/living-plant\/"[^>]*>([\s\S]*?)<\/a>/);
     const label=match=>match?.[1].replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g,'').trim();
@@ -195,7 +206,7 @@ export async function probeLivingPreview(base,manifest) {
   const focus=focusedPreview(manifest);
   for(const path of livingPreview.addedPaths){
     const url=focus&&path==='assets/living-plant-preview.css'?focus.previewStylesheet:path;
-    assert.equal(home.includes('"'+url+'"'),active,'Home preview reference: '+url);
+    assert.equal(home.includes('"'+url+'"'),active&&(!isFilm(manifest)||path.endsWith('.css')),'Home preview reference: '+url);
     const r=await get(url);
     assert.equal(r.status,active?200:404,path);
     const bytes=Buffer.from(await r.arrayBuffer());
@@ -271,12 +282,12 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
       if(isLivingRelease(manifest))result.preview=await probeLivingPreview(liveBase,manifest);
-      if(profile===asterOverviewProfile||profile===editorialProfile||profile===navigationProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
+      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===navigationProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
     }
     catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }
