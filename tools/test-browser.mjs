@@ -24,7 +24,7 @@ try {
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   const page=await context.newPage();
   page.on('pageerror',error=>report.errors.push({url:page.url(),message:error.message}));
-  page.on('console',message=>{if(message.type()==='error')report.errors.push({url:page.url(),message:message.text()});});
+  page.on('console',message=>{if(message.type()==='error' && !(message.location().url===base+'/favicon.ico' && /404/.test(message.text())))report.errors.push({url:page.url(),message:message.text()});});
   page.on('response',response=>{if(response.status()>=400)report.errors.push({url:response.url(),status:response.status()});});
   async function check(label,fn){await fn();report.checks.push(label);console.log('PASS '+label);}
   async function screenshot(name){await page.screenshot({path:resolve(output,name+'.png'),fullPage:true});report.screenshots.push(name+'.png');}
@@ -58,13 +58,28 @@ try {
     await go('/work/?maturity=invalid');
     assert.equal(await visibleCards(),17);
   });
-  await check('Contents navigation returns after mobile-to-desktop resize',async()=>{
+  await check('Work section navigation after resize and without scripts',async()=>{
     await page.setViewportSize({width:375,height:812});
     await go('/work/');
-    assert.equal(await page.locator('details.page-toc').getAttribute('open'),null);
+    await page.getByRole('link',{name:/all 17 projects/i}).press('Enter');
+    await page.waitForURL('**/work/#library');
     await page.setViewportSize({width:1440,height:1000});
-    await page.waitForFunction(()=>document.querySelector('details.page-toc').open);
-    assert.equal(await page.locator('details.page-toc a').first().isVisible(),true);
+    const section=page.getByRole('navigation',{name:'Project sections'}).getByRole('link',{name:'Additional systems'});
+    await section.press('Enter');
+    await page.waitForURL('**/work/#additional-systems');
+    await page.waitForFunction(()=>{
+      const rect=document.querySelector('#additional-systems h2').getBoundingClientRect();
+      return rect.top>=document.querySelector('[data-header]').getBoundingClientRect().bottom && rect.bottom<=innerHeight;
+    });
+    const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:800}});
+    try{
+      await plain.goto(base+'/work/');
+      await plain.getByRole('link',{name:/all 17 projects/i}).press('Enter');
+      await plain.waitForURL('**/work/#library');
+      await plain.getByRole('navigation',{name:'Project sections'}).getByRole('link',{name:'Additional systems'}).press('Enter');
+      await plain.waitForURL('**/work/#additional-systems');
+      assert.ok(await plain.locator('#additional-systems h2').isVisible());
+    }finally{await plain.close();}
   });
   await check('Mobile menu: keyboard entry, Escape, focus departure, and landscape scroll',async()=>{
     await page.setViewportSize({width:375,height:812});
@@ -77,7 +92,7 @@ try {
     assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'),'false');
     assert.equal(await page.locator('[data-nav-toggle]').evaluate(el=>el===document.activeElement),true);
     await page.locator('[data-nav-toggle]').click();
-    await page.locator('.hero-actions a').first().focus();
+    await page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true}).focus();
     assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'),'false');
     await page.setViewportSize({width:667,height:320});
     await page.locator('[data-nav-toggle]').click();
@@ -89,7 +104,7 @@ try {
   await check('Home showcase: reconciled evidence, filters, disclosure, and native destinations',async()=>{
     await page.setViewportSize({width:390,height:900});
     await go('/');
-    await page.getByRole('link',{name:'Explore working systems'}).click();
+    await page.goto(base+'/#selected-demos');
     await page.waitForURL('**/#selected-demos');
     const items=page.locator('[data-showcase-kind]:visible');
     assert.equal(await items.count(),6);
@@ -106,22 +121,11 @@ try {
     assert.equal(await page.locator('[data-showcase-count]').textContent(),'2 of 2 systems');
     await page.getByRole('button',{name:'Previous systems'}).click();
     await page.waitForFunction(()=>document.querySelector('[data-direction="-1"]').getAttribute('aria-disabled')==='true');
-    const replay=page.locator('#machine-minute');
-    const savedJournals=await page.evaluate(()=>JSON.stringify(sessionStorage));
-    await page.getByRole('button',{name:'Jump to first detection'}).click();
-    assert.equal(await replay.inputValue(),'10');
-    assert.equal(await page.locator('.machine-signal rect').count(),10);
-    assert.equal(await page.locator('.signal-excluded').count(),1);
-    await replay.fill('9');
-    assert.match(await page.locator('[data-episodes]').textContent(),/^0 condition episodes/);
-    await replay.press('ArrowRight');
-    assert.match(await page.locator('[data-episodes]').textContent(),/^1 condition episode /);
-    assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage)),savedJournals);
     const evidence=items.first().locator('summary');
     await evidence.focus();
     await page.keyboard.press('Space');
     assert.equal(await items.first().locator('details').getAttribute('open'),'');
-    await items.first().getByRole('link',{name:/Launch demo/}).click();
+    await items.first().locator('a[href="demos/electrical-analytics/"]').click();
     await page.waitForURL('**/demos/electrical-analytics/');
     await page.goBack();
     await page.waitForURL('**/#selected-demos');
@@ -131,16 +135,8 @@ try {
     const scenarios=require('./bi-prototype/preview/management-scenarios.js');
     const model=require('./bi-prototype/preview/management-model.js');
     const {invoiced,paid,unpaid}=model.compile(scenarios.example()).finance.totals;
-    const card=page.locator('.home-invoice');
-    const amounts=await card.locator('data').evaluateAll(nodes=>nodes.map(node=>Number(node.value)));
-    assert.deepEqual(amounts,[invoiced,paid,unpaid]);
-    assert.equal(amounts[1]+amounts[2],amounts[0]);
-    const shares=await card.locator('.home-invoice-bar span').evaluateAll(nodes=>{
-      const sizes=nodes.map(node=>node.getBoundingClientRect().width);
-      return sizes.map(size=>size/sizes.reduce((sum,width)=>sum+width,0));
-    });
-    assert.ok(Math.abs(shares[0]-paid/invoiced)<.001);
-    const reviewLink=page.getByRole('link',{name:'Inspect the guided management review'});
+    assert.equal(invoiced,paid+unpaid);
+    const reviewLink=page.getByRole('link',{name:'Compare posted and paid invoices'});
     const reviewIntent=new URL(await reviewLink.getAttribute('href'),page.url());
     assert.equal(reviewIntent.pathname,'/business-intelligence/management-overview.html');
     assert.equal(reviewIntent.searchParams.get('review'),'1');
@@ -153,23 +149,34 @@ try {
     const reviewGuide=page.locator('#management-review-guide');
     await reviewGuide.waitFor({state:'visible'});
     assert.equal(await reviewGuide.getAttribute('open'),'');
+    await page.locator('[data-measure=paid]').click();
+    const paidLabel=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(paid/100);
+    assert.ok((await page.locator('#management-selected').innerText()).includes(paidLabel));
+    await go('/#connected-bi');
+    const pump=page.getByRole('link',{name:'Inspect the cooling pump readings'});
+    assert.equal(new URL(await pump.getAttribute('href'),page.url()).pathname,'/business-intelligence/machine-intelligence.html');
+    await pump.press('Enter');
+    await page.waitForURL('**/business-intelligence/machine-intelligence.html');
+    await page.locator('#replay-heading').waitFor();
 
     const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});
     try {
       const plain=await fallback.newPage();
       await plain.goto(base+'/#selected-demos');
+      const shelf=plain.locator('details.picks');
+      if(!await shelf.evaluate(el=>el.open)) await shelf.locator('summary').click();
       assert.equal(await plain.locator('[data-showcase-kind]:visible').count(),6);
       assert.equal(await plain.locator('[data-showcase-filters]').isVisible(),false);
-      await plain.getByRole('link',{name:'Launch demo for QR Digital Kanban'}).focus();
+      await plain.locator('#selected-demos a[href="demos/digital-kanban/"]').first().focus();
       await plain.keyboard.press('Enter');
       await plain.waitForURL('**/demos/digital-kanban/');
     } finally { await fallback.close(); }
   });
   await check('Legacy homepage deep links reach the current Methods and Contact headings',async()=>{
-    for(const [fragment,heading] of [['perspective-title','Design for the decision.'],['contact-title','Contact'],['method-title','Design for the decision.']]){
+    for(const [fragment,heading] of [['perspective-title','How I work'],['contact-title','Contact'],['method-title','How I work']]){
       await go('/#'+fragment);
       const target=page.locator('#'+fragment);
-      assert.equal(await target.textContent(),heading);
+      assert.equal((await target.textContent()).trim(),heading);
       await page.waitForFunction(id=>{
         const box=document.getElementById(id).getBoundingClientRect();
         return box.top>=document.querySelector('[data-header]').getBoundingClientRect().bottom

@@ -26,7 +26,7 @@ try{
   for(const width of [375,1440]){
     const context=await browser.newContext({viewport:{width,height:900},locale:'en-US',reducedMotion:'reduce'});const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
     async function check(name,fn){await fn();report.checks.push({width,name});console.log('PASS '+selection.name+' '+width+' '+name);}
-    await check('Card surface and independent case study',async()=>{await page.goto(base+'/');const heading=page.locator('.home-project h3').first();await heading.scrollIntoViewIfNeeded();const box=await heading.boundingBox();assert.ok(box);await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await page.waitForURL('**/demos/plant-operations-hub/');await page.goto(base+'/');await page.locator('.project-case').first().click();await page.waitForURL('**/work/facilities-digital-operations/');});
+    await check('Card surface and independent case study',async()=>{await page.goto(base+'/');await page.goto(base+'/#selected-demos');const heading=page.locator('#showcase-projects h3 a').first();await heading.scrollIntoViewIfNeeded();const box=await heading.boundingBox();assert.ok(box);await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await page.waitForURL('**/demos/plant-operations-hub/');await page.goto(base+'/');await page.locator('#selected-work a[href="work/facilities-digital-operations/"]').click();await page.waitForURL('**/work/facilities-digital-operations/');});
     await check('Homepage filter and native demo return',async()=>{
       await page.goto(base+'/#selected-demos');
       const button=page.getByRole('button',{name:'Reliability',exact:true});
@@ -34,28 +34,35 @@ try{
       await page.keyboard.press('Enter');
       assert.equal(await button.getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
-      assert.equal(await page.locator('.home-project:visible').first().evaluate(element=>getComputedStyle(element).transitionDuration),'0s');
+      assert.equal(await page.locator('[data-showcase-kind]:visible').first().evaluate(element=>getComputedStyle(element).transitionDuration),'0s');
       const track=page.locator('#showcase-projects');
+      const scrollable=await track.evaluate(el=>el.scrollWidth>el.clientWidth+1);
       await track.focus();
       await page.keyboard.press('End');
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
-      assert.match(await page.locator('[data-showcase-count]').textContent(),/3 of 3 systems$/);
-      await page.getByRole('link',{name:'Launch demo for CMMS Lifecycle Control'}).click();
+      assert.equal(await page.locator('[data-showcase-count]').textContent(),scrollable?'3 of 3 systems':'1\u20133 of 3 systems');
+      await page.locator('#selected-demos a[href="demos/cmms-lifecycle/"]').first().click();
       await page.waitForURL('**/demos/cmms-lifecycle/');
       await page.goBack();
       await page.waitForURL('**/#selected-demos');
       assert.equal(await button.getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
-      await page.getByRole('button',{name:'Previous systems'}).click();
-      await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='false');
+      const previous=page.getByRole('button',{name:'Previous systems'});
+      if(scrollable){
+        await previous.click();
+        await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='false');
+      }else{
+        assert.equal(await previous.getAttribute('aria-disabled'),'true');
+        assert.equal(await page.locator('[data-showcase-count]').textContent(),'1\u20133 of 3 systems');
+      }
     });
     await check('Homepage machine fallback without JavaScript',async()=>{
       const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width,height:900}});
       try{
         const imageResponse=plain.waitForResponse(response=>response.url().endsWith('/assets/showcase/machine.webp'));
         await plain.goto(base+'/#connected-bi');
-        const preview=plain.locator('.home-feature img');
+        const preview=plain.locator('#connected-bi img');
         await preview.evaluate(image=>image.scrollIntoView({block:"center"}));
         const response=await imageResponse;
         assert.equal(response.status(),200);

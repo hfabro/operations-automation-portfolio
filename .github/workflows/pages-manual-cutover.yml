@@ -7,7 +7,7 @@ on:
         description: Match the separately approved release or recovery tuple
         required: true
         type: choice
-        options: [aster-overview-preview-release, portfolio-navigation-release, living-plant-mobile-preview-release, portfolio-home-focus-release, aster-living-plant-preview-cta-release, aster-living-plant-preview-release, aster-living-plant-release, aster-production-journey-cards-release, portfolio-entry-placement-release, portfolio-bi-first-visit-release, portfolio-first-visit-release, aster-production-customer-delivery-release, aster-production-delivery-risk-release, aster-production-disruption-release, aster-production-pilot-release, strategy-clarity-release, visitor-copy-release, pr134-cutover, pr133-recovery]
+        options: [portfolio-editorial-release, aster-overview-preview-release, portfolio-navigation-release, living-plant-mobile-preview-release, portfolio-home-focus-release, aster-living-plant-preview-cta-release, aster-living-plant-preview-release, aster-living-plant-release, aster-production-journey-cards-release, portfolio-entry-placement-release, portfolio-bi-first-visit-release, portfolio-first-visit-release, aster-production-customer-delivery-release, aster-production-delivery-risk-release, aster-production-disruption-release, aster-production-pilot-release, strategy-clarity-release, visitor-copy-release, pr134-cutover, pr133-recovery]
       approved_source:
         description: Full source commit SHA explicitly authorized by the owner
         required: true

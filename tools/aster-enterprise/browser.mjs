@@ -43,7 +43,7 @@ async function verifyReadOnlyEntry(browser) {
     await page.goto(base + path);
     const entry = path === 'demos/'
       ? page.getByRole('navigation', {name:'More portfolio routes'}).getByRole('link', {name:'Aster Works overview', exact:true})
-      : page.getByRole('link', {name:'Read the Aster Works overview', exact:true});
+      : page.getByRole('link', {name:'Aster Works overview', exact:true});
     assert.equal(await entry.evaluate(link => link.href), enterprise);
     await entry.tap();
     await page.waitForURL(enterprise);

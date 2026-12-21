@@ -116,10 +116,8 @@ async function workbench(browser) {
   page.on('request',event=>requested.push(event.url()));
   const pathname = '/work/industrial-facility/';
   await page.goto(base+'/');
-  const gallery = page.locator('.home-focus-gallery details');
-  assert.equal(await gallery.getAttribute('open'), null);
-  await gallery.locator('summary').tap();
-  const facility = gallery.locator('a.home-aster');
+  const facility = page.getByRole('link',{name:'Open the facility explorer',exact:true});
+  assert.ok(await facility.isVisible(),'Facility entry is visible without opening a gallery');
   assert.equal(await facility.getAttribute('href'), 'work/industrial-facility/#workbench');
   await facility.tap();
   await page.waitForURL(base+pathname+'#workbench');

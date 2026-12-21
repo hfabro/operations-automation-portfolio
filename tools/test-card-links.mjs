@@ -36,17 +36,20 @@ try {
     }
     await page.goto(base + '/');
     assert.equal((await page.locator('.primary-nav a').allTextContents()).join('|'), 'Work|Demos|Smart Factory|Business Intelligence|About|Resume|Contact');
-    await page.getByRole('link', {name: 'Explore interactive demos'}).first().click();
+    const menu=page.locator('[data-nav-toggle]');
+    if(await menu.isVisible()) await menu.click();
+    await page.getByRole('navigation', {name:'Primary navigation'}).getByRole('link', {name:'Demos',exact:true}).click();
     await page.waitForURL('**/demos/');
     await page.goBack();
     await page.waitForURL(base + '/');
-    await tapSurface('.home-perspective h2');
+    await tapSurface('#method-title');
     await page.waitForURL('**/approach/');
     await page.goto(base + '/');
-    await tapSurface('.home-project h3');
+    await page.locator('.fold.picks > summary').click();
+    await tapSurface(page.locator('#manufacturing-platform').getByRole('link',{name:'Plant Operations Hub',exact:true}));
     await page.waitForURL('**/demos/plant-operations-hub/');
     await page.goto(base + '/');
-    await page.locator('.home-project .project-case').first().click();
+    await tapSurface(page.locator('#selected-work h3 > a[href="work/facilities-digital-operations/"]'));
     await page.waitForURL('**/work/facilities-digital-operations/');
     await page.goto(base + '/demos/');
     const featured=page.locator('.showcase-demo-featured .work-summary-card');
@@ -67,40 +70,43 @@ try {
     await page.locator('#architecture-demos + .hub-card-grid').getByRole('link', {name:'Open planning studio'}).click();
     await page.waitForURL('**/work/workplace-planning/studio.html#workspace');
     await page.goto(base + '/work/');
-    assert.equal(await page.locator('.gallery-card').count(), caseAndDemo.length);
+    const library=page.locator('#more-case-studies article');
+    assert.equal(await library.count(), caseAndDemo.length);
     for (const [casePath, demoPath] of caseAndDemo) {
-      const card = page.locator('.gallery-card').filter({has:page.locator('h3 a[href="' + casePath + '/"]')});
-      const title = card.locator('h3 a');
-      assert.equal(await title.count(), 1);
-      const art = card.locator('.gallery-preview');
-      const expected = base + '/work/' + casePath + '/';
-      await tapSurface(await art.isVisible() ? art : card.locator('.gallery-card-content > p').last());
-      await page.waitForURL(expected);
+      const caseHref='../work/' + casePath + '/', demoHref='../demos/' + demoPath + '/';
+      const card=library.filter({has:page.locator('h3 a[href="' + caseHref + '"]')});
+      const title=card.locator('h3 a');
+      assert.equal(await title.count(),1,casePath);
+      await tapSurface(title);
+      await page.waitForURL(base + '/work/' + casePath + '/');
       await page.goto(base + '/work/');
-      const demo = card.locator('.card-links a');
-      assert.equal(await demo.getAttribute('href'), '../demos/' + demoPath + '/');
+      const demo=card.locator('a[href="' + demoHref + '"]');
+      assert.equal(await demo.count(),1,demoPath);
       assert.ok((await demo.innerText()).trim());
       await tapSurface(demo);
       await page.waitForURL(base + '/demos/' + demoPath + '/');
       await page.goto(base + '/work/');
     }
-    await page.goto(base + '/work/');
-    for (let i = 0; i < conceptPaths.length; i++) {
-      const card = page.locator('.hub-card.has-card-link').nth(i);
-      assert.equal(await card.locator('a').getAttribute('href'), '../demos/' + conceptPaths[i] + '/');
-      await tapSurface(card.locator('h3'));
-      await page.waitForURL('**/demos/' + conceptPaths[i] + '/');
+    const systems=page.locator('#additional-systems article');
+    for(const concept of conceptPaths){
+      const demo=systems.locator('a[href="../demos/'+concept+'/"]');
+      assert.equal(await demo.count(),1,concept);
+      await tapSurface(demo);
+      await page.waitForURL(base + '/demos/' + concept + '/');
       await page.goto(base + '/work/');
     }
-    assert.equal(await page.locator('.hub-card.static-concept').count(), 2);
-    assert.equal(await page.locator('.hub-card.static-concept a').count(), 0);
-    if (width === 1440) {
-      const row = page.locator('.gallery-card-lead .card-links');
-      await row.scrollIntoViewIfNeeded();
-      const box = await row.boundingBox();
-      await page.touchscreen.tap(box.x + box.width - 4, box.y + box.height - 4);
-      await page.waitForURL('**/work/facilities-digital-operations/');
+    for(const name of ['Contractor Service Intake','Condition-to-Action Workflow']){
+      const card=systems.filter({has:page.getByRole('heading',{name,exact:true})});
+      assert.equal(await card.count(),1,name);
+      assert.equal(await card.locator('a').count(),0,name);
     }
+    const lead=page.locator('#featured-work article').first();
+    assert.equal(await page.locator('#featured-work article').count(),3);
+    await tapSurface(lead.locator('h3 > a'));
+    await page.waitForURL(base + '/work/facilities-digital-operations/');
+    await page.goto(base + '/work/');
+    await tapSurface(lead.locator('a[href="../demos/plant-operations-hub/"]'));
+    await page.waitForURL(base + '/demos/plant-operations-hub/');
     await page.goto(base+'/demos/ladder-inspection/');await page.locator('[data-lq-mounted=true]').waitFor();
     assert.equal(await page.locator('[data-lq-answer]').count(),0);await page.locator('#register').click();assert.equal(await page.locator('#lq-heading').innerText(),'Inspection register and evidence');
     await page.locator('[data-lq-view=execute]').click();assert.equal(await page.locator('[data-lq-answer]').count(),0);assert.equal(await page.locator('#lq-stage').innerText(),'Resolve expected asset');
@@ -110,13 +116,14 @@ try {
     await progress.locator('li').last().click();assert.equal(await page.locator('[data-occurrence-status]').innerText(),'Not generated');
     assert.match(await progress.locator('[aria-current=step]').innerText(),/Generate\s*Current/);
     await page.goto(base + '/work/');
-    await page.locator('.gallery-card .gallery-proof summary').first().click();
-    assert.equal(await page.locator('.gallery-card .gallery-proof').first().getAttribute('open'), '');
-    await page.locator('.gallery-card h3 a').first().click();
-    assert.ok(page.url().endsWith('/work/facilities-digital-operations/'));
-    await page.goto(base + '/work/');
-    await page.locator('.gallery-card .card-links a').last().click();
-    assert.ok(page.url().includes('/demos/'));
+    const evidence=page.locator('#more-case-studies .gallery-proof').first();
+    await tapSurface(evidence.locator('summary'));
+    assert.equal(await evidence.getAttribute('open'),'');
+    assert.equal(page.url(),base + '/work/');
+    const evidenceCase=evidence.locator('xpath=ancestor::article').locator('h3 a');
+    const caseHref=await evidenceCase.getAttribute('href');
+    await tapSurface(evidenceCase);
+    await page.waitForURL(new URL(caseHref,base + '/work/').href);
     await context.close();
   }
   const nojs = await browser.newContext({javaScriptEnabled: false});
