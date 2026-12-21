@@ -24,3 +24,5 @@ Owner authorized one run only. [GitHub run 50846883464](https://github.com/hfabr
 ## Protected merge
 
 [PR #157](https://github.com/hfabro/operations-automation-portfolio/pull/157) merged normally at `7ef27ada189bd7cc9d1c876f015903b70e076c3a` after all 12 required [integration jobs](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50857681635) passed on exact head `c18d7147958e079935a3868feaa82f6f39e9be55`. The merge tree `4e81f31e75f6eaf9d13967a9588a77053badbf26` matches the validated preview and both parents were verified. The 400-file release package remains pinned. GitHub Pages still serves deployment `8718887687` (398-file rollback). No deployment was dispatched.
+
+[Post-merge validation](https://github.com/hfabro/operations-automation-portfolio/actions/runs/50861064776) passed all 12 jobs on the exact merge commit. This validation did not deploy the portfolio.
