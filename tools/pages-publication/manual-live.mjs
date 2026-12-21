@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
-const isHomeFocus=m=>m.revision===homeFocus.revision;
-const hasPreview=m=>isHomeFocus(m)||isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
+const focusedPreview=m=>m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
+const hasPreview=m=>Boolean(focusedPreview(m))||isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
 const isLivingRelease=m=>hasPreview(m)||m.revision===profiles[livingPlantProfile].revision;
 const pilotRoot='enterprise/production-pilot/';
 const disruptionRoot=pilotRoot+'disruption/';
@@ -114,7 +114,7 @@ export async function probeLivingPlant(base,manifest) {
   assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
   assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
   if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
-  if(isPreviewCta(manifest)||isHomeFocus(manifest)){
+  if(isPreviewCta(manifest)||focusedPreview(manifest)){
     assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play Aster Works Living Plant<\/a>[\s\S]*?<figure class="living-teaser"/);
     assert.match(home,/href="business-intelligence\/aster-hall-service.html">Try a service decision<\/a>/);
     assert.ok(!home.includes('class="home-simulation"'));
@@ -161,8 +161,9 @@ export async function probeLivingPreview(base,manifest) {
   const home=await homeResponse.text();
   assert.equal(hash(home),manifest.files.find(file=>file.path==='index.html').sha256);
   const proof=[];
+  const focus=focusedPreview(manifest);
   for(const path of livingPreview.addedPaths){
-    const url=isHomeFocus(manifest)&&path==='assets/living-plant-preview.css'?homeFocus.previewStylesheet:path;
+    const url=focus&&path==='assets/living-plant-preview.css'?focus.previewStylesheet:path;
     assert.equal(home.includes('"'+url+'"'),active,'Home preview reference: '+url);
     const r=await get(url);
     assert.equal(r.status,active?200:404,path);
@@ -177,21 +178,21 @@ export async function probeLivingPreview(base,manifest) {
     proof.push({path:url,status:r.status,mime});
   }
   const factoryModules=[];
-  if(isHomeFocus(manifest)){
+  if(focus){
     const overviewPage=await get('enterprise/');
     assert.equal(overviewPage.status,200);
     const html=await overviewPage.text();
     assert.equal(hash(html),manifest.files.find(file=>file.path==='enterprise/index.html').sha256);
-    assert.ok(html.includes('src="../'+homeFocus.factoryBootstrap+'"'),'Versioned bootstrap reference');
-    for(const url of [homeFocus.factoryBootstrap,homeFocus.factoryOverview]){
+    assert.ok(html.includes('src="../'+focus.factoryBootstrap+'"'),'Versioned bootstrap reference');
+    for(const url of [focus.factoryBootstrap,focus.factoryOverview]){
       const r=await get(url);
       assert.equal(r.status,200,url);
       const body=Buffer.from(await r.arrayBuffer());
       const mime=r.headers.get('content-type');
       assert.match(mime,/^(?:text|application)\/javascript\b/,url);
       assert.equal(hash(body),manifest.files.find(file=>file.path===url.split('?')[0]).sha256,url);
-      if(url===homeFocus.factoryBootstrap)
-        assert.ok(body.toString('utf8').includes("'./"+homeFocus.factoryOverview.slice('scripts/'.length)+"'"),'Versioned overview reference');
+      if(url===focus.factoryBootstrap)
+        assert.ok(body.toString('utf8').includes("'./"+focus.factoryOverview.slice('scripts/'.length)+"'"),'Versioned overview reference');
       factoryModules.push({url,mime,sha256:hash(body)});
     }
   }
@@ -203,7 +204,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
