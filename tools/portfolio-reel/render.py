@@ -21,7 +21,7 @@ accent='0x37b4e6'
 clip('plant',['-i',root/'assets/showcase/living-plant-preview.mp4'],
      f'scale=672:378,pad=800:450:64:0:{bg},drawbox=x=22:y=390:w=5:h=38:color={accent}:t=fill,'
      +draw('ASTER WORKS / LIVING PLANT',40,384,28,bold=True)+','
-     +draw('Three fictional sites. Real production and delivery constraints.',40,419,20,blue),16.15)
+     +draw('Run a fictional factory. Make real operating tradeoffs.',40,419,22,blue),3.20)
 chapters=[
  ('decision','01  /  PRODUCTION RECOVERY','Move Batch 4 instead of waiting for repair','The shift journal records who approved the move.',False),
  ('bi','02  /  BUSINESS INTELLIGENCE','Select the Cash paid measure','$1,250 paid, traced to one cost center.',False),
@@ -40,7 +40,20 @@ for key,label,action,outcome,phone in chapters:
         for i,line in enumerate(outcome): filters.append(draw(line,27,179+i*42,32,bold=True,after=after))
     else:
         filters=[f'scale=680:368,pad=800:450:60:0:{bg}',f'drawbox=x=24:y=382:w=5:h=48:color={accent}:t=fill',draw(label,40,377,20,blue,True),draw(action,40,404,27,bold=True,after=before),draw(outcome,40,404,26,bold=True,after=after)]
-    clip(key,inputs,','.join(filters),7)
+    if phone:
+        clip(key,inputs,','.join(filters),7)
+    else:
+        clip(key,inputs,','.join(filters),2.95)
+        # Cut to a tighter evidence insert instead of panning through unrelated UI.
+        crop='crop=900:386:50:52' if key=='decision' else 'crop=950:372:25:72'
+        evidence=[crop,f'scale=760:315,pad=800:450:20:30:{bg}',
+          f'drawbox=x=24:y=374:w=5:h=53:color={accent}:t=fill',
+          draw('RESULT  /  '+label[6:],40,370,21,blue,True),draw(outcome,40,405,26,bold=True)]
+        clip(key+'-evidence',['-loop','1','-i',frames/f'{key}-result.png'],','.join(evidence),4.05)
+clip('network',['-ss',5.65,'-i',root/'assets/showcase/living-plant-preview.mp4'],
+     f'scale=672:378,pad=800:450:64:0:{bg},drawbox=x=22:y=390:w=5:h=38:color={accent}:t=fill,'
+     +draw('THREE SITES. ONE OPERATING PICTURE.',40,384,27,bold=True)+','
+     +draw('Choose Play Aster Works Living Plant to run the full shift.',40,420,20,blue),7.80)
 listing=work/'concat.txt'
-concat_file(listing,[(work/f'{name}.mp4',0) for name in ['plant','decision','bi','kanban','ladder']])
+concat_file(listing,[(work/f'{name}.mp4',0) for name in ['plant','decision','decision-evidence','bi','bi-evidence','kanban','ladder','network']])
 run(['-f','concat','-safe',0,'-i',listing,'-c','copy','-movflags','+faststart',root/'assets/showcase/portfolio-demo-reel.mp4'])
