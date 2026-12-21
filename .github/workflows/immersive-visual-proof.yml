@@ -1,0 +1,45 @@
+name: Immersive composition visual proof
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: immersive-composition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    if: github.head_ref == 'design/immersive-experience' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init
+    env:
+      HOME: /root
+    steps:
+      - name: Check out exact integration revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Prepare existing pinned browser
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-qa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - name: Capture isolated composition fixtures
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/portfolio-qa/node_modules/playwright
+          VISUAL_OUTPUT: ${{ runner.temp }}/immersive-visual
+        run: node tools/immersive-experience/capture.cjs
+      - name: Retain diagnostic screenshots and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: immersive-composition-visuals
+          path: ${{ runner.temp }}/immersive-visual/
+          retention-days: 7
+          if-no-files-found: warn
