@@ -11,7 +11,8 @@ const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
 const basePolicy = readFileSync(allowPath);
 const allow = JSON.parse(basePolicy);
 const [revision, target, mode, ...extra] = process.argv.slice(2);
-const previewStaging = mode === '--living-plant-preview-staging';
+const asterOverviewStaging = mode === '--aster-overview-preview-staging';
+const previewStaging = asterOverviewStaging || mode === '--living-plant-preview-staging';
 const livingStaging = previewStaging || mode === '--living-plant-staging';
 const customerStaging = mode === '--pilot-customer-delivery-staging' || livingStaging;
 const deliveryStaging = mode === '--pilot-delivery-risk-staging' || customerStaging;
@@ -19,7 +20,7 @@ const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStagi
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
 assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
-  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging]');
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging]');
 const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
 assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
 assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
@@ -79,6 +80,13 @@ if (pilotStaging) {
     const bytes=readFileSync(new URL('living-plant-preview-staging.json',import.meta.url));
     const admitted=JSON.parse(bytes);
     assert.deepEqual(admitted,{version:1,files:["assets/living-plant-preview.css","assets/living-plant-preview.js","assets/showcase/living-plant-preview.mp4","assets/showcase/living-plant-preview.webp"]});
+    inventory=[...inventory,...admitted.files].sort();
+    policy.push(bytes);
+  }
+  if (asterOverviewStaging) {
+    const bytes=readFileSync(new URL('aster-overview-preview-staging.json',import.meta.url));
+    const admitted=JSON.parse(bytes);
+    assert.deepEqual(admitted,{version:1,files:['enterprise/gameplay-preview.js']});
     inventory=[...inventory,...admitted.files].sort();
     policy.push(bytes);
   }
