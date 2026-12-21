@@ -290,8 +290,9 @@ async function withoutScript(browser) {
   await page.waitForURL(base+'resume/');
   await page.goBack();
   await page.waitForURL(base);
-  await openModelGallery(page);
-  await page.locator('#industrial-illustration').press('Enter');
+  const facility=page.locator('#industrial-illustration');
+  assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
+  await facility.press('Enter');
   await page.waitForURL(base+'work/industrial-facility/#workbench');
   await page.close();
 }
