@@ -10,6 +10,21 @@ Design two annotated mockups, **Home** and **Selected Work**, at 390 and 1440 px
 2. **Selected Work:** Give the front row to Facilities Digital Operations, Financial, Energy & Capital Decisions, and Ladder Inspection. Make each card say what the visitor can inspect, and distinguish implemented case evidence from fictional exercises. QR Kanban remains a standalone demo with its case and working direct links, not another mechanic inside the plant. Keep the deeper catalog and evidence map; reduce their visual weight rather than deleting them. Make the filter useful for browsing the library, not a prerequisite to seeing featured work.
 3. **Optional next design, separate deliverable:** Replace repeated Smart Factory Strategy copy with a single CA-01 diagram: read the compressor condition → choose Monitor or Release → on Release, record the work and verify it independently. Monitor does not release work; payment does not verify maintenance. Keep the official case link and the private compressor render out of scope.
 
+## Subtract before redesigning
+
+Review the first-visit routes for distinct jobs: **Home** introduces David and offers one flagship experience; **Selected Work** proves the work; **Demos** offers focused hands-on tasks; **Aster Works** is the fictional company and playable shift; **BI** shows transaction and evidence traceability. Do not carry a section forward just because it already exists.
+
+| Finding from the deployed source | Disposition for design review |
+| --- | --- |
+| Two-angle Home exhibition: two views of the same fictional model, explicitly not the working Aster Works geometry | **Cut from the public-facing design.** No relocation or replacement render. The interactive facility explorer already has utility dependencies and an asset inspector. Keep artwork/source in Git; check references before later removing published asset entries. |
+| Home repeats the same destinations in decision cards, quick links, Systems at work, and the Assets/Workflows/Evidence switcher | **Consolidate.** Keep the Living Plant preview and Play, a short Selected Work entry, résumé/contact, and one route to deeper demos. Retire the duplicate switcher if its unique destinations are retained. Don't remove keyboard or no-JS paths without an equivalent. |
+| Home's payment snapshot and pump walkthrough overlap the dedicated BI hub | **Demote to a BI link**, not a second dashboard on Home. Preserve the existing anchor and no-JS poster contract until its successor is tested. The actual examples and temporary-session behavior stay in BI. |
+| Demos leads with Living Plant again even though Home and Aster Works already lead people into the full shift | **Make Demos about short tasks.** Keep the full-shift link as a secondary option. Group focused exercises by what visitors can decide, and label them as separate sessions that do not update the running plant. |
+| The interactive Component Explorer and facility explorer answer different questions | **Keep distinct.** A component visual is worth retaining if it makes an evidence question clearer; the facility explorer answers which systems and loads depend on which utilities. Don't combine them with the retired editorial exhibition. |
+| Ladder and QR Kanban demonstrate specific workflows not replaced by a full-shift game | **Keep standalone.** Feature them through Work or Demos. Bring a decision into Living Plant only if it can change the shift and leave a credible operating record. |
+
+This is a targeted content/route review, not proof that every portfolio page has been dispositioned or that any cut is already shipped. Before implementation, inventory inbound fragments and case links and retain exact direct URLs where possible. Demos changes are a later follow-up, not a third core mockup.
+
 ## Keep visitor paths intact
 
 | Current entry or fragment | Design treatment and fallback |
@@ -17,7 +32,7 @@ Design two annotated mockups, **Home** and **Selected Work**, at 390 and 1440 px
 | Home `#selected-demos` | Retain the fragment and a useful route into the work/demo library. Preserve keyboard filtering and Back restoration, or specify an equivalent tested replacement before moving the gallery. |
 | Home `#connected-bi` | Keep a brief BI entry, the JavaScript-off pump poster and a working direct BI link. Move the longer walkthrough rather than duplicating it. |
 | Home `#evidence` | Preserve the anchor and direct evidence access if replacing the payment snapshot with a shorter BI bridge. Verify the destination actually exposes the intended evidence. |
-| Home `#industrial-illustration` | Candidate to move: the two-angle industrial exhibition. Keep a compact Home anchor/link to the verified destination on the facility case. Label it as an original fictional editorial illustration, not an Aster Works view. |
+| Home `#industrial-illustration` | Retire the two-angle industrial exhibition from the visitor experience. Do not transplant it to the facility case. Point old links at a useful entry to the interactive facility explorer and keep source assets in Git. |
 | Home `#component-explorer` | Separate interactive nine-view exhibit. Keep in place for the first pass. Moving it later requires fixing the document-relative frame URLs and verifying its controls and no-JavaScript fallback. |
 | Aster Works overview and mounted evidence view | Preserve the released first-screen Play and the current preview behavior, including the mounted poster and exit warning. No rework in this pass. |
 
