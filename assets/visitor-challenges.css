@@ -35,3 +35,20 @@
  .showcase-route #demo-library .visitor-challenge--recommended{gap:.4rem}
  .showcase-route #demo-library .visitor-challenge--recommended .visitor-challenge-value{padding-top:.5rem}
 }
+
+/* Demos: one flagship, then discrete production tasks and specialist examples. */
+.demo-feature { display: grid; gap: clamp(1rem, 4vw, 3rem); align-items: center; }
+.demo-feature-image { margin: 0; min-width: 0; }
+.demo-feature-image img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .65rem; }
+.demo-feature-image figcaption { margin-top: .35rem; color: var(--muted); font-size: .8rem; }
+.demo-production-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1.5rem; list-style: none; padding: 0; margin: 1rem 0; }
+.demo-production-list li { display: flex; flex-direction: column; border-top: 1px solid var(--line); padding: .6rem 0 .85rem; min-width: 0; }
+.demo-production-list a { display: flex; align-items: center; min-height: 44px; font-weight: 750; }
+.demo-production-list span { color: var(--muted); font-size: .9rem; }
+.demo-related { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.demo-related a { display: flex; align-items: center; min-height: 44px; }
+.visitor-challenge-value { display: block; }
+.visitor-challenge-value summary { cursor: pointer; min-height: 44px; padding-block: .7rem; color: var(--ink); }
+.visitor-challenge-value[open] summary { margin-bottom: .25rem; }
+@media(min-width: 780px) { .demo-feature { grid-template-columns: 1fr minmax(0,1fr); } }
+@media(max-width: 480px) { .demo-production-list { grid-template-columns: 1fr; } }
