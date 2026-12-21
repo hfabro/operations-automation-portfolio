@@ -133,11 +133,22 @@ export async function probeLivingPlant(base,manifest) {
   const home=(await exact('',expected('index.html'))).body.toString('utf8');
   assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
   assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
-  if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
-  if(isPreviewCta(manifest)||focusedPreview(manifest)){
-    assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play Aster Works Living Plant<\/a>[\s\S]*?<figure class="living-teaser"/);
-    assert.match(home,/href="business-intelligence\/aster-hall-service.html">Try a service decision<\/a>/);
+  if(isEditorial(manifest)){
+    const opening=home.match(/<section class="opening"[^>]*>([\s\S]*?)<\/section>/)?.[1]??'';
+    const launch=opening.match(/<a class="launch" href="enterprise\/living-plant\/"[^>]*>([\s\S]*?)<\/a>/);
+    const label=match=>match?.[1].replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g,'').trim();
+    assert.equal(label(launch),'Play Aster Works Living Plant');
+    assert.ok(opening.indexOf('<figure class="living-teaser"')>launch.index,'The opening preview must follow the Play link');
+    const service=home.match(/<a href="business-intelligence\/aster-hall-service\.html"[^>]*>([\s\S]*?)<\/a>/);
+    assert.equal(label(service),'Try a service decision');
     assert.ok(!home.includes('class="home-simulation"'));
+  }else{
+    if(active)assert.match(home,/href="enterprise\/living-plant\/"[^>]*>Play Aster Works Living Plant<\/a>/);
+    if(isPreviewCta(manifest)||focusedPreview(manifest)){
+      assert.match(home,/<section class="living-preview-band"[\s\S]*?href="enterprise\/living-plant\/">Play Aster Works Living Plant<\/a>[\s\S]*?<figure class="living-teaser"/);
+      assert.match(home,/href="business-intelligence\/aster-hall-service.html">Try a service decision<\/a>/);
+      assert.ok(!home.includes('class="home-simulation"'));
+    }
   }
   const homeCss=await exact(homeStyle,expected(homeStyle.split('?')[0]));
   assert.match(homeCss.mime,/^text\/css(?:\s*;|$)/i);
