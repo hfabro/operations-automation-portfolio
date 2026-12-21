@@ -7,9 +7,9 @@ const {once}=require('node:events');
 const playwright=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 async function verifyOpening(page,width,height){
   const hero=page.locator('.opening .portfolio-film-feature');
-  const film=hero.locator('video[controls][preload="none"]');
+  const film=hero.locator('video[data-source][preload="none"]');
   const box=await hero.boundingBox();
-  assert.equal(await film.count(),1,'one main portfolio film with native controls');
+  assert.equal(await film.count(),1,'one main portfolio film deferred until visible');
   assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,'main portfolio film visible at entry');
   const tutorial=page.getByRole('region',{name:'How to play Aster Works',exact:true});
   const play=tutorial.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});

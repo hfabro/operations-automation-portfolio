@@ -23,10 +23,10 @@
 <script src="scripts/component-motion.js?v=20261214.1" defer></script>
   <link rel="stylesheet" href="assets/component-explorer.css?v=20261217.d31">
   <link rel="stylesheet" href="assets/living-plant-preview.css?v=7d786dd6e4295638">
-  <script src="assets/living-plant-preview.js" defer></script>
+  <script src="scripts/home-visible-video.js?v=cd631e18f9dff127" defer></script>
 <link rel="stylesheet" href="assets/portfolio-editorial.css?v=80a4b5305b0c616f">
 <script defer src="scripts/home-editorial.js?v=273396a6be33da89"></script>
-<link rel="stylesheet" href="assets/portfolio-film-layout.css?v=19a0310397d85e0b">
+<link rel="stylesheet" href="assets/portfolio-film-layout.css?v=08d94a108f9afd44">
 </head>
 <body class="hub-page showcase-page review home-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -45,9 +45,9 @@
    <h1 id="home-title">Better decisions for safer, more reliable operations.</h1>
    <p class="intro-line">I build systems that help teams spot risks, <span>act on evidence and verify results.</span></p>
   </div>
-  <figure class="portfolio-film-feature" aria-label="Main portfolio film">
-   <video controls playsinline preload="none" width="1600" height="900" src="assets/showcase/portfolio-introduction.mp4?v=690dcce48ab50290" poster="assets/showcase/portfolio-introduction-poster.webp?v=3e3750a60c271286" aria-label="David H. Fabro's portfolio film"></video>
-   <figcaption><a href="assets/showcase/portfolio-introduction.mp4?v=690dcce48ab50290">Watch the portfolio film</a><small>1 min 38 sec · On-screen text only</small></figcaption>
+  <figure class="portfolio-film-feature" data-visible-video="portfolio film" aria-label="Main portfolio film">
+   <video muted playsinline preload="none" width="1600" height="900" data-source="assets/showcase/portfolio-introduction.mp4?v=690dcce48ab50290" poster="assets/showcase/portfolio-introduction-poster.webp?v=3e3750a60c271286" aria-hidden="true"></video>
+   <figcaption><a href="assets/showcase/portfolio-introduction.mp4?v=690dcce48ab50290">Watch the portfolio film</a><small>1 min 38 sec · On-screen text only</small><button type="button" data-video-toggle hidden>Play portfolio film</button></figcaption>
   </figure>
   <div class="secondary"><a href="work/">Selected Work <svg class="go" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="resume/">Résumé <svg class="go" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
  </div>
@@ -62,12 +62,12 @@
    <p>Run a fictional factory shift, respond to a line interruption, and check what passed inspection and what actually shipped.</p>
    <a class="launch" href="enterprise/living-plant/" aria-describedby="shift-note">Play Aster Works Living Plant <svg class="go" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </div>
-  <figure class="living-teaser" aria-label="Aster Works how-to video"><div class="teaser-screen">
+  <figure class="living-teaser" data-visible-video="preview" aria-label="Aster Works how-to video"><div class="teaser-screen">
               <img src="assets/showcase/portfolio-home-poster.webp?v=437554a7156aea49" width="1600" height="900" alt="Run a factory shift across three fictional sites. Aster Hall factory floor." loading="eager" decoding="async">
               <video muted loop playsinline preload="none" aria-hidden="true" data-source="assets/showcase/portfolio-film-home.mp4?v=3ddfccd4ec15e7a8"></video>
             </div>
    <figcaption><div><strong>47-second Living Plant preview</strong><small id="shift-note">Fictional scenarios · real workflows</small></div>
-   <button type="button" hidden>Play preview</button></figcaption>
+   <button type="button" data-video-toggle hidden>Play preview</button></figcaption>
   </figure>
  </div>
 </section>

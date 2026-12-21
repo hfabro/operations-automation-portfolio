@@ -40,3 +40,9 @@
   .review .aster-tutorial a.launch {border:2px solid LinkText}
   .review .opening .portfolio-film-feature figcaption a {color:LinkText}
 }
+.review .portfolio-film-feature button {
+  min-height:44px;padding:.35rem .7rem;border:1px solid var(--alloy-metal);border-radius:7px;
+  background:transparent;color:var(--inverse-ink);font:inherit;font-size:.85rem;font-weight:650
+}
+.review .portfolio-film-feature button:hover {background:var(--inverse-ink);color:var(--inverse-bg)}
+.review .portfolio-film-feature button:focus-visible {outline-color:white}

@@ -110,7 +110,7 @@ if (pilotStaging) {
   if (portfolioFilmStaging) {
     const bytes = readFileSync(new URL('portfolio-film-staging.json', import.meta.url));
     const admitted = JSON.parse(bytes);
-    assert.deepEqual(admitted, {version:1,files:['assets/portfolio-film-layout.css','assets/showcase/portfolio-film-home.mp4','assets/showcase/portfolio-home-poster.webp','assets/showcase/portfolio-introduction-poster.webp','assets/showcase/portfolio-introduction.mp4']});
+    assert.deepEqual(admitted, {version:1,files:['assets/portfolio-film-layout.css','assets/showcase/portfolio-film-home.mp4','assets/showcase/portfolio-home-poster.webp','assets/showcase/portfolio-introduction-poster.webp','assets/showcase/portfolio-introduction.mp4','scripts/home-visible-video.js']});
     inventory = [...inventory, ...admitted.files].sort();
     policy.push(bytes);
   }
