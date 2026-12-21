@@ -29,4 +29,10 @@ Living Plant is outside the connected evidence host's route list. The published 
 
 On Ladder mobile, use a stacked HTML sequence as the readable primary visual; the existing assurance SVG can supplement it without relying on small labels after scaling.
 
+## Gameplay preview decision
+
+Keep the homepage loop unchanged. In the Aster Works public and mounted concepts, reuse the existing 16-second visitor MP4 and poster; do not duplicate the asset or present the poster as a district map. Place the **Play Aster Works Living Plant** link immediately above the clip and three labeled workspace links below. Keep separate Play/Pause preview controls, muted inline loop, and a poster when autoplay is blocked, JavaScript is off, or reduced motion is requested. The mounted implementation needs one clip instance and cleanup on exit.
+
+Private proof: Chromium at 320/390/1440 px confirmed muted autoplay, the 16.15-second loop, keyboard pause/resume, no overflow, and button and clip in the first viewport. Reduced-motion and no-JavaScript poster paths passed. Local WebKit autoplay passed at 390 px from a same-origin HTTP media route, but not from the portable HTML file's embedded video. No physical iPhone/Safari test or live change. Verify the actual mounted route and live MIME/cache behavior when independently scoped.
+
 **Next step owner: Dot.** Use this sheet when David directs a Codex session or explicitly assigns implementation; do not start either from this record.
