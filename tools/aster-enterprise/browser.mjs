@@ -76,7 +76,7 @@ async function verifyReadOnlyEntry(browser) {
   const plain = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:850},reducedMotion:'reduce'});
   const native = await plain.newPage();
   await native.goto(enterprise);
-  await native.getByRole('link',{name:'Explore the sites',exact:true}).press('Enter');
+  await native.getByRole('link',{name:'Explore the three sites',exact:true}).press('Enter');
   await native.waitForURL(enterprise+'#sites');
   await native.getByRole('link',{name:/Larkspur Campus.*Open the planning studio/i}).press('Enter');
   await native.waitForURL(base + catalog.sites[1].link.url);
@@ -100,14 +100,25 @@ async function verifyRendering(browser) {
       page.on('request',track);
       await page.setViewportSize({width,height:940});
       const response = await page.goto(enterprise);
-      page.off('request',track);
       assert.equal(response.status(),200);
       assert.equal(await page.getByRole('heading',{name:'Aster Works',level:1}).count(), 1);
       assert.equal(await page.locator('.enterprise-sites a').count(),3);
       assert.equal(await page.locator('.enterprise-roles a').count(),6);
-      assert.ok(await page.locator('.enterprise-visual img').evaluate(image => image.naturalWidth > 0));
+      const hallImage=page.locator('.enterprise-visual img');
+      // The retained hall photo is below the entry points and lazily loaded.
+      assert.equal(await hallImage.count(),1);
+      await hallImage.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>{
+        const image=document.querySelector('.enterprise-visual img');
+        return image?.complete && image.naturalWidth>0;
+      },null,{timeout:8000});
+      assert.equal(await hallImage.evaluate(image=>image.currentSrc),base+'assets/showcase/aster-hall-r2.jpg');
+      page.off('request',track);
+      await page.evaluate(()=>scrollTo(0,0));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),width);
-      assert.ok(await page.getByRole('link',{name:'Run the Lakeside workflow',exact:true}).isVisible());
+      const lakeside=page.locator('#sites').getByRole('link',{name:/Lakeside operations.*Start the Lakeside workflow/i});
+      assert.ok(await lakeside.isVisible());
+      assert.equal(await lakeside.evaluate(link=>link.href),base+catalog.workflow.start.url);
       assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme);
       assert.deepEqual(await page.evaluate(() => window.e1Policy), []);
       assert.ok(requests.every(url=>url.startsWith(base) && !/scene\.bundle|catalog-v1|business-intelligence\//.test(url)),requests.join('\n'));
@@ -313,7 +324,7 @@ async function verifyLakeside(browser) {
     assert.equal(await $('#management-review-guide').getAttribute('open'),'');
     await unchanged();
     await page.goto(enterprise);
-    const facilityLaunch=page.getByRole('link',{name:/Manufacturing hall.*Trace facility utilities/i});
+    const facilityLaunch=page.getByRole('link',{name:/Aster Hall.*Trace facility utilities/i});
     await facilityLaunch.click();
     await page.waitForURL(base+catalog.sites[0].link.url);
     await unchanged();
