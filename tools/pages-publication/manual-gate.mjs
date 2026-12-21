@@ -25,6 +25,8 @@ export const mobilePreviewProfile = 'living-plant-mobile-preview-release';
 export const mobilePreview = Object.freeze(evidence(mobilePreviewProfile));
 export const navigationProfile = 'portfolio-navigation-release';
 export const navigationRelease = Object.freeze(evidence(navigationProfile));
+export const asterOverviewProfile = 'aster-overview-preview-release';
+export const asterOverviewRelease = Object.freeze(evidence(asterOverviewProfile));
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
@@ -50,6 +52,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [homeFocusProfile]:tuple(homeFocus),
   [mobilePreviewProfile]:tuple(mobilePreview),
   [navigationProfile]:tuple(navigationRelease),
+  [asterOverviewProfile]:tuple(asterOverviewRelease),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -69,7 +72,9 @@ const livingInventory=Object.freeze({paths:Object.freeze([...customerDelivery.pa
   omitted:customerDelivery.omitted,htmlPages:livingPlant.htmlPages,fileCount:livingPlant.fileCount,exclusionCount:customerDelivery.exclusionCount});
 const previewInventory=Object.freeze({paths:Object.freeze([...livingInventory.paths,...livingPreview.addedPaths].sort()),
   omitted:livingInventory.omitted,htmlPages:livingPreview.htmlPages,fileCount:livingPreview.fileCount,exclusionCount:livingInventory.exclusionCount});
+const asterOverviewInventory=Object.freeze({...previewInventory,paths:Object.freeze([...previewInventory.paths,'enterprise/gameplay-preview.js'].sort()),fileCount:398});
 function inventory(profile) {
+  if(profile===asterOverviewProfile)return asterOverviewInventory;
   if(profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile)return previewInventory;
   if(profile===livingPlantProfile)return livingInventory;
   return profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;

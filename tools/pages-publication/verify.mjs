@@ -7,14 +7,15 @@ import { readFile, readdir, lstat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const [out, mode, ...extra]=process.argv.slice(2);
-const previewStaging = mode === '--living-plant-preview-staging';
+const asterOverviewStaging = mode === '--aster-overview-preview-staging';
+const previewStaging = asterOverviewStaging || mode === '--living-plant-preview-staging';
 const livingStaging = previewStaging || mode === '--living-plant-staging';
 const customerStaging = mode === '--pilot-customer-delivery-staging' || livingStaging;
 const deliveryStaging = mode === '--pilot-delivery-risk-staging' || customerStaging;
 const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStaging;
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.ok(out && (mode === undefined || pilotStaging) && !extra.length,
- 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging]');
+ 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging]');
 const overlay = pilotStaging ? JSON.parse(await readFile(new URL('production-pilot-staging.json', import.meta.url),'utf8')) : null;
 const extraOverlay = disruptionStaging ? JSON.parse(await readFile(
  new URL('production-pilot-disruption-staging.json', import.meta.url),'utf8')) : null;
@@ -24,7 +25,9 @@ const customerOverlay = customerStaging ? JSON.parse(await readFile(
  new URL('production-pilot-customer-delivery-staging.json', import.meta.url),'utf8')) : null;
 const livingPaths=livingStaging ? JSON.parse(await readFile(new URL('living-plant-staging.json', import.meta.url),'utf8')).files : [];
 const previewPaths=previewStaging ? JSON.parse(await readFile(new URL('living-plant-preview-staging.json',import.meta.url),'utf8')).files : [];
-const modulePaths = [...(overlay?.files ?? []), ...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? [])].filter(p=>p.endsWith('.mjs')).concat([...livingPaths,...previewPaths].filter(p=>p.endsWith('.js')));
+const asterOverviewPaths=asterOverviewStaging ? JSON.parse(await readFile(new URL('aster-overview-preview-staging.json',import.meta.url),'utf8')).files : [];
+if(asterOverviewStaging)assert.deepEqual(asterOverviewPaths,['enterprise/gameplay-preview.js']);
+const modulePaths = [...(overlay?.files ?? []), ...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? [])].filter(p=>p.endsWith('.mjs')).concat([...livingPaths,...previewPaths,...asterOverviewPaths].filter(p=>p.endsWith('.js')));
 const manifest=JSON.parse(await readFile(resolve(out,'manifest.json'),'utf8'));
 const root=resolve(out,'site');
 const sha=data=>createHash('sha256').update(data).digest('hex');
@@ -40,13 +43,13 @@ assert.deepEqual((await walk(root)).sort(),manifest.files.map(f=>f.path));
 assert.equal(sha(JSON.stringify(manifest.files)),manifest.payloadSha256);
 const html=manifest.files.filter(f=>f.path.endsWith('.html'));
 assert.equal(html.length,livingStaging ? 63 : customerStaging ? 62 : deliveryStaging ? 61 : disruptionStaging ? 60 : pilotStaging ? 59 : 58);
-assert.equal(manifest.files.length,previewStaging ? 397 : livingStaging ? 393 : customerStaging ? 381 : deliveryStaging ? 378 : disruptionStaging ? 375 : pilotStaging ? 371 : 367);
+assert.equal(manifest.files.length,asterOverviewStaging ? 398 : previewStaging ? 397 : livingStaging ? 393 : customerStaging ? 381 : deliveryStaging ? 378 : disruptionStaging ? 375 : pilotStaging ? 371 : 367);
 assert.equal(manifest.fileCount,manifest.files.length);
 assert.equal(manifest.htmlPages,html.length);
 assert.equal(manifest.omittedToolHtml.length,pilotStaging ? 20 : 19);
 if (pilotStaging) {
  const accepted = JSON.parse(await readFile(new URL('evidence/pr134-manifest.json', import.meta.url),'utf8'));
- assert.deepEqual(manifest.files.map(f=>f.path),[...accepted.files.map(f=>f.path),...overlay.files,...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? []),...livingPaths,...previewPaths].sort());
+ assert.deepEqual(manifest.files.map(f=>f.path),[...accepted.files.map(f=>f.path),...overlay.files,...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? []),...livingPaths,...previewPaths,...asterOverviewPaths].sort());
  assert.deepEqual(manifest.omittedToolHtml,[...accepted.omittedToolHtml,overlay.omitToolHtml].sort());
 }
 const server=spawn(process.execPath,[fileURLToPath(new URL('serve.mjs',import.meta.url)),out],{stdio:['ignore','pipe','inherit']});
