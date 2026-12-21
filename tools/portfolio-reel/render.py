@@ -3,21 +3,44 @@ import os, subprocess, sys
 root=Path.cwd()
 work=Path(sys.argv[1])
 ff=Path(sys.argv[2])
-font_directory=Path(os.environ['WINDIR'])/'Fonts'
-def draw(s,x,y,size,color='white',bold=False):
-    return f"drawtext=fontfile={'segoeuib.ttf' if bold else 'segoeui.ttf'}:text='{s}':x={x}:y={y}:fontsize={size}:fontcolor={color}"
+fonts=Path(os.environ['WINDIR'])/'Fonts'
+def draw(s,x,y,size,color='white',bold=False,after=None):
+    opt='' if after is None else f":enable='{after}'"
+    return f"drawtext=fontfile={'segoeuib.ttf' if bold else 'segoeui.ttf'}:text='{s}':x={x}:y={y}:fontsize={size}:fontcolor={color}{opt}"
 def run(args):
-    subprocess.run([str(ff),'-nostdin','-hide_banner','-loglevel','error','-y',*map(str,args)],cwd=font_directory,check=True)
+    subprocess.run([str(ff),'-nostdin','-hide_banner','-loglevel','error','-y',*map(str,args)],cwd=fonts,check=True)
 def clip(name, inputs, filters, length):
-    run([*inputs,'-vf',filters+',setsar=1,fps=20,format=yuv420p','-t',length,'-an','-c:v','libx264','-preset','medium','-crf',23,work/f'{name}.mp4'])
-bar="drawbox=x=0:y=356:w=800:h=94:color=0x102639@0.95:t=fill"
-clip('plant',['-i',root/'assets/showcase/living-plant-preview.mp4'],'scale=672:378,pad=800:450:64:0:0x102639,'+draw('01 / ASTER WORKS LIVING PLANT',26,384,27,bold=True)+','+draw('Run a shift across three fictional plants',26,420,20,'0xb8def5'),16.15)
-clip('bi',['-loop','1','-i',work/'frames/bi.png'],'crop=1000:440:25:75,scale=760:334,pad=800:450:20:12:0x102639,'+bar+','+draw('02 / BUSINESS INTELLIGENCE',26,369,29,bold=True)+','+draw('Trace purchasing figures back to records',26,409,22,'0xb8def5'),4)
-for name,num,title,lines in [('kanban',3,'QR KANBAN',['Match a stock point.','Check what can be','replenished.']),('ladder',4,'LADDER INSPECTION',['Verify the asset tag.','Record evidence for','independent review.'])]:
-    filters='crop=434:516:308:114,scale=336:400,pad=800:450:443:25:0x102639'
-    filters+=','+draw(f'0{num} / STAND-ALONE DEMO',28,62,22,'0xb8def5',True)+','+draw(title,28,114,34,bold=True)
-    for i,line in enumerate(lines): filters+=','+draw(line,28,188+i*42,31)
-    clip(name,['-loop','1','-i',work/f'frames/{name}.png'],filters,4)
+    run([*inputs,'-vf',filters+',setsar=1,fps=20,format=yuv420p','-t',length,'-an','-c:v','libx264','-preset','medium','-crf',24,work/f'{name}.mp4'])
+def concat_file(path,entries):
+    path.write_text(''.join("file '"+f.as_posix()+"'\n"+(f"duration {duration}\n" if duration else '') for f,duration in entries),encoding='ascii')
+before="lt(t,2.96)"
+after="gte(t,2.96)"
+bg='0x102639'
+blue='0x9de0fa'
+accent='0x37b4e6'
+clip('plant',['-i',root/'assets/showcase/living-plant-preview.mp4'],
+     f'scale=672:378,pad=800:450:64:0:{bg},drawbox=x=22:y=390:w=5:h=38:color={accent}:t=fill,'
+     +draw('ASTER WORKS / LIVING PLANT',40,384,28,bold=True)+','
+     +draw('Three fictional sites. Real production and delivery constraints.',40,419,20,blue),16.15)
+chapters=[
+ ('decision','01  /  PRODUCTION RECOVERY','Move Batch 4 instead of waiting for repair','The shift journal records who approved the move.',False),
+ ('bi','02  /  BUSINESS INTELLIGENCE','Select the Cash paid measure','$1,250 paid, traced to one cost center.',False),
+ ('kanban','03  /  QR KANBAN',['Scan a fictional','stock-point tag'],['Verify stock and','reorder limits','before requesting','more material.'],True),
+ ('ladder','04  /  LADDER INSPECTION',['Scan the expected','asset tag'],['The matching tag','opens observations','for a separate','review.'],True)
+]
+for key,label,action,outcome,phone in chapters:
+    frames=work/'frames'
+    entries=[(frames/f'{key}-start.png',1.92)]+[(frames/f'{key}-move-{i}.png',0.08) for i in range(1,9)]+[(frames/f'{key}-click.png',0.40),(frames/f'{key}-result.png',4.12),(frames/f'{key}-result.png',0)]
+    path=work/f'{key}.txt'
+    concat_file(path,entries)
+    inputs=['-f','concat','-safe',0,'-i',path]
+    if phone:
+        filters=[f'crop=430:510:0:0,scale=348:412,pad=800:450:432:18:{bg}',f'drawbox=x=27:y=149:w=42:h=4:color={accent}:t=fill',draw(label,27,40,21,blue,True),draw('FICTIONAL TRAINING DATA',27,405,18,blue,True)]
+        for i,line in enumerate(action): filters.append(draw(line,27,179+i*43,34,bold=True,after=before))
+        for i,line in enumerate(outcome): filters.append(draw(line,27,179+i*42,32,bold=True,after=after))
+    else:
+        filters=[f'scale=680:368,pad=800:450:60:0:{bg}',f'drawbox=x=24:y=382:w=5:h=48:color={accent}:t=fill',draw(label,40,377,20,blue,True),draw(action,40,404,27,bold=True,after=before),draw(outcome,40,404,26,bold=True,after=after)]
+    clip(key,inputs,','.join(filters),7)
 listing=work/'concat.txt'
-listing.write_text(''.join("file '"+str((work/f'{name}.mp4').as_posix())+"'\n" for name in ['plant','bi','kanban','ladder']),encoding='ascii')
+concat_file(listing,[(work/f'{name}.mp4',0) for name in ['plant','decision','bi','kanban','ladder']])
 run(['-f','concat','-safe',0,'-i',listing,'-c','copy','-movflags','+faststart',root/'assets/showcase/portfolio-demo-reel.mp4'])
