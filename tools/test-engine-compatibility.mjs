@@ -40,7 +40,7 @@ try{
       await track.focus();
       await page.keyboard.press('End');
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
-      assert.equal(await page.locator('[data-showcase-count]').textContent(),scrollable?'3 of 3 systems':'1-3 of 3 systems');
+      assert.equal(await page.locator('[data-showcase-count]').textContent(),scrollable?'3 of 3 systems':'1\u20133 of 3 systems');
       await page.locator('#selected-demos a[href="demos/cmms-lifecycle/"]').first().click();
       await page.waitForURL('**/demos/cmms-lifecycle/');
       await page.goBack();
@@ -54,7 +54,7 @@ try{
         await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='false');
       }else{
         assert.equal(await previous.getAttribute('aria-disabled'),'true');
-        assert.equal(await page.locator('[data-showcase-count]').textContent(),'1-3 of 3 systems');
+        assert.equal(await page.locator('[data-showcase-count]').textContent(),'1\u20133 of 3 systems');
       }
     });
     await check('Homepage machine fallback without JavaScript',async()=>{
