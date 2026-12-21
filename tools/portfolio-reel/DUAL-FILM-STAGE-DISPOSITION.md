@@ -11,3 +11,9 @@ Local site validator, discovery tests, Chrome positioning at five widths, autopl
 The full 1:38 film now occupies the homepage hero with native, click-to-play controls and its own poster. The 47-second cut is in **How to play Aster Works**, beside the simulator launch on desktop and immediately after it on narrow screens. Its muted autoplay remains limited to viewport visibility. The reviewed video bytes are unchanged. The full film remains on demand; Chrome saw no request before intentional playback. Keyboard, static fallbacks, first-screen fit, adjacent tutorial launch, five-width positioning, and the site validator all passed.
 
 Local candidate `47a347349ad3a94eb6a7cb0df3ede2713e3fde22`, tree `81833ab7bf854c4a1ba4ea35dae03b4be18e895a`: 405 files / 63 pages, payload SHA-256 `4e31ad7f8261c1b2586a28e0274d24cbdbfacfd36460c1efed52c2617d0c2b1f`. Current 400-file live rollback unchanged. Neither candidate nor media was pushed; no hosted validation or deployment started.
+
+## Visibility autoplay successor
+
+Both Home films start muted when at least 35% of the player is in view and pause when scrolled out of view. Explicit pauses persist on return. The tutorial loops; the main portfolio film plays once and can be replayed. Both defer their media request until visible or explicitly started, and default to posters under reduced motion or no JavaScript. The long film and short tutorial stay in the owner-directed positions. The selected video files are byte-identical.
+
+Local candidate `07143bb4a8170f35f1076140afc100930f681b4a`, tree `876b006d5dd7969dc495e3e5d6c7f8196f46637e`: 406 files and 63 pages, payload SHA-256 `61a2a73ef382be041e69ff31e51027a7445a126e92d1106face8e11a6424259e`. Chrome passed both videos' visibility and keyboard controls at 320, 390 and 1440 px, and positioning passed at all five widths. Site validator passed. Production rollback remains the same 400-file package. Nothing pushed, deployed, or sent to Codex.
