@@ -36,19 +36,26 @@ try{
       assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
       assert.equal(await page.locator('[data-showcase-kind]:visible').first().evaluate(element=>getComputedStyle(element).transitionDuration),'0s');
       const track=page.locator('#showcase-projects');
+      const scrollable=await track.evaluate(el=>el.scrollWidth>el.clientWidth+1);
       await track.focus();
       await page.keyboard.press('End');
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
-      assert.match(await page.locator('[data-showcase-count]').textContent(),/3 of 3 systems$/);
-      await page.getByRole('link',{name:'Launch demo for CMMS Lifecycle Control'}).click();
+      assert.equal(await page.locator('[data-showcase-count]').textContent(),scrollable?'3 of 3 systems':'1-3 of 3 systems');
+      await page.locator('#selected-demos a[href="demos/cmms-lifecycle/"]').first().click();
       await page.waitForURL('**/demos/cmms-lifecycle/');
       await page.goBack();
       await page.waitForURL('**/#selected-demos');
       assert.equal(await button.getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('[data-showcase-kind]:visible').count(),3);
       await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='true');
-      await page.getByRole('button',{name:'Previous systems'}).click();
-      await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='false');
+      const previous=page.getByRole('button',{name:'Previous systems'});
+      if(scrollable){
+        await previous.click();
+        await page.waitForFunction(()=>document.querySelector('[data-direction="1"]').getAttribute('aria-disabled')==='false');
+      }else{
+        assert.equal(await previous.getAttribute('aria-disabled'),'true');
+        assert.equal(await page.locator('[data-showcase-count]').textContent(),'1-3 of 3 systems');
+      }
     });
     await check('Homepage machine fallback without JavaScript',async()=>{
       const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width,height:900}});

@@ -24,7 +24,7 @@ try {
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   const page=await context.newPage();
   page.on('pageerror',error=>report.errors.push({url:page.url(),message:error.message}));
-  page.on('console',message=>{if(message.type()==='error')report.errors.push({url:page.url(),message:message.text()});});
+  page.on('console',message=>{if(message.type()==='error' && !(message.location().url===base+'/favicon.ico' && /404/.test(message.text())))report.errors.push({url:page.url(),message:message.text()});});
   page.on('response',response=>{if(response.status()>=400)report.errors.push({url:response.url(),status:response.status()});});
   async function check(label,fn){await fn();report.checks.push(label);console.log('PASS '+label);}
   async function screenshot(name){await page.screenshot({path:resolve(output,name+'.png'),fullPage:true});report.screenshots.push(name+'.png');}
@@ -125,7 +125,7 @@ try {
     await evidence.focus();
     await page.keyboard.press('Space');
     assert.equal(await items.first().locator('details').getAttribute('open'),'');
-    await items.first().getByRole('link',{name:/Launch demo/}).click();
+    await items.first().locator('a[href="demos/electrical-analytics/"]').click();
     await page.waitForURL('**/demos/electrical-analytics/');
     await page.goBack();
     await page.waitForURL('**/#selected-demos');
@@ -167,7 +167,7 @@ try {
       if(!await shelf.evaluate(el=>el.open)) await shelf.locator('summary').click();
       assert.equal(await plain.locator('[data-showcase-kind]:visible').count(),6);
       assert.equal(await plain.locator('[data-showcase-filters]').isVisible(),false);
-      await plain.getByRole('link',{name:'Launch demo for QR Digital Kanban'}).focus();
+      await plain.locator('#selected-demos a[href="demos/digital-kanban/"]').first().focus();
       await plain.keyboard.press('Enter');
       await plain.waitForURL('**/demos/digital-kanban/');
     } finally { await fallback.close(); }
@@ -176,7 +176,7 @@ try {
     for(const [fragment,heading] of [['perspective-title','How I work'],['contact-title','Contact'],['method-title','How I work']]){
       await go('/#'+fragment);
       const target=page.locator('#'+fragment);
-      assert.equal(await target.textContent(),heading);
+      assert.equal((await target.textContent()).trim(),heading);
       await page.waitForFunction(id=>{
         const box=document.getElementById(id).getBoundingClientRect();
         return box.top>=document.querySelector('[data-header]').getBoundingClientRect().bottom

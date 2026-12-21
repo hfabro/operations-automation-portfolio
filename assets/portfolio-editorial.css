@@ -373,3 +373,8 @@ html:has(body.review) {scroll-padding-top:90px}
 @media(max-width:700px){
  .review .primary-nav.is-open{top:100%}
 }
+/* The editorial section index is a disclosure at every width. */
+.review .home-index summary{display:list-item;cursor:pointer}
+
+/* Align native carousel endpoints with card snaps in WebKit. */
+.review .showcase-projects{scroll-padding-inline:0}

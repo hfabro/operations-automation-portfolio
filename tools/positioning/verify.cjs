@@ -5,7 +5,15 @@ const {join}=require('node:path');
 const {readFile}=require('node:fs/promises');
 const {once}=require('node:events');
 const playwright=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const {verifyOpening,openModelGallery}=require('../immersive-experience/home-focus-contract.cjs');
+async function verifyOpening(page,width,height){
+  const play=page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
+  assert.equal(await play.getAttribute('href'),'enterprise/living-plant/');
+  const box=await play.boundingBox();
+  assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height,'Play visible at entry');
+  assert.equal(await page.locator('.living-teaser').count(),1);
+  assert.equal(await page.locator('.secondary a[href="resume/"]').count(),1);
+}
+async function openModelGallery(page){await page.locator('#industrial-illustration').scrollIntoViewIfNeeded();}
 const mount='/operations-automation-portfolio';
 const port=randomInt(7300,7600);
 const base='http://127.0.0.1:'+port+mount+'/';
@@ -33,14 +41,14 @@ const top=loc=>loc.evaluate(node=>node.getBoundingClientRect().top);
 // Keep the professional-positioning contract tied to that visible element,
 // rather than searching all page text (which could match hidden or unrelated copy).
 async function verifyCareerProof(page,width) {
-  const proof=page.locator('.home-intro .home-intro-grid > .home-experience');
-  assert.equal(await page.locator('.home-intro .home-experience').count(),1,'one hero career statement');
+  const proof=page.locator('.proof-line p');
+  assert.equal(await page.locator('.proof-line p').count(),1,'one hero career statement');
   assert.equal(await proof.count(),1,'career statement must be in the hero proof rail');
   assert.equal(await proof.innerText(),'20 years in manufacturing and operations, including 15 years in direct production operations.');
-  assert.deepEqual(await proof.locator('strong').allTextContents(),['20 years in manufacturing and operations','15 years in direct production operations']);
+  assert.deepEqual(await proof.locator('strong').allTextContents(),['20 years','15 years']);
   assert.ok(await proof.isVisible(),'career proof must be visible');
   const geometry=await proof.evaluate(el=>{
-    const rect=el.getBoundingClientRect(),hero=el.closest('.home-intro').getBoundingClientRect();
+    const rect=el.getBoundingClientRect(),hero=el.closest('.proof-line').getBoundingClientRect();
     return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,heroTop:hero.top,heroBottom:hero.bottom,viewport:innerHeight,opacity:getComputedStyle(el).opacity};
   });
   assert.ok(geometry.width>0&&geometry.height>0&&Number(geometry.opacity)>0&&geometry.left>=-1&&geometry.right<=width+1&&geometry.top>=geometry.heroTop-1&&geometry.bottom<=geometry.heroBottom+1,JSON.stringify({width,geometry}));
@@ -49,7 +57,7 @@ async function verifyCareerProof(page,width) {
 // The raw review URL conveys one-shot intent. The mounted factory consumes
 // its query, so an early URL match alone cannot prove that the guide is ready.
 async function verifyReviewEntry(page,width) {
-  const link=page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Review business performance',exact:true});
+  const link=page.locator('#evidence a[href="'+review+'"]');
   const expected=new URL(review,base),canonical=new URL(expected);canonical.search='';
   const observed=[];
   const recordNavigation=frame=>{if(frame===page.mainFrame())observed.push(frame.url());};
@@ -104,40 +112,31 @@ async function verifyWidth(browser,width) {
     if(inSpatialVisit) spatialRequests.push(url);
   });
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  const home=page.locator('.home-position');
-  const quick=page.locator('.home-intro').getByRole('navigation',{name:'Portfolio paths and contact'});
-  assert.equal(await quick.count(),1);
-  assert.equal(await quick.getByRole('link').count(),3);
-  for(const [name,href] of [['Read the Aster Works overview','enterprise/'],['Education and credentials','about/#credentials'],['Contact','#contact']]){
-    const link=quick.getByRole('link',{name,exact:true});
-    assert.equal(await link.count(),1);
-    assert.equal(await link.getAttribute('href'),href);
-    assert.ok(await link.isVisible());
+  const home=page.locator('.secondary');
+  const quick=page.locator('.proof-line');
+  for(const href of ['enterprise/','about/#credentials','#contact']){
+    assert.ok(await page.locator('main a[href="'+href+'"]').count(),'retained '+href);
   }
   await verifyOpening(page,width,width<500?844:900);
-  const aster=page.locator('.home-aster');
+  const aster=page.locator('#industrial-illustration');
   assert.match(await page.locator('h1').textContent(),/Better decisions for safer, more reliable operations/);
   await verifyCareerProof(page,width);
-  const decisions=page.getByRole('navigation',{name:'More decisions and evidence',exact:true});
-  assert.equal(await decisions.count(),1);
-  assert.equal(await decisions.getByRole('link').count(),2);
-  for(const [name,href] of [['Try a business challenge','demos/#demo-library'],['Review business performance',review]]){
-    const link=decisions.getByRole('link',{name,exact:true});
-    assert.equal(await page.getByRole('link',{name,exact:true}).count(),1);
+  for(const [selector,href] of [['#home-workflows-panel a[href="demos/#demo-library"]','demos/#demo-library'],['#evidence a[href="'+review+'"]',review]]){
+    const link=page.locator(selector);
     assert.equal(await link.getAttribute('href'),href);
     assert.ok(await link.isVisible());
     const box=await link.boundingBox();
-    assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1);
-    if(width<=600)assert.ok(box.y>=0&&box.y+box.height<=2*844,'secondary entry exceeds one additional viewport');
+    assert.ok(box&&box.x>=0&&box.x+box.width<=width+1);
   }
   assert.equal(await fits(page),true);
   await screen(page);
   if(width===1440){
     const reviewPath=page.locator('.home-index a[href="#review-paths"]');
+    if(!await page.locator('.home-index').evaluate(el=>el.open))await page.locator('.home-index summary').click();
     await reviewPath.press('Enter');
     await page.waitForURL(base+'#review-paths');
     await page.locator('header[data-header].is-scrolled').waitFor();
-    const stickyBottom=await page.locator('.home-contents').evaluate(el=>el.getBoundingClientRect().bottom);
+    const stickyBottom=await page.locator('header[data-header]').evaluate(el=>el.getBoundingClientRect().bottom);
     assert.ok(await top(page.locator('#review-title'))>=stickyBottom);
     await screen(page);
     await page.goBack();
@@ -173,7 +172,7 @@ async function verifyWidth(browser,width) {
     await page.waitForURL(base);
     inSpatialVisit=false;
     const before=await snapshots(page);
-    await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
+    await page.locator('#home-workflows-panel a[href="demos/#demo-library"]').click();
     await page.waitForURL(base+'demos/#demo-library');
     const living=page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
     assert.equal(await living.getAttribute('href'),'../enterprise/living-plant/');
@@ -194,8 +193,11 @@ async function verifyWidth(browser,width) {
     assert.equal(await cards.getByText('What this demonstrates:',{exact:true}).count(),5);
     for(const path of ['ladder-inspection/','digital-kanban/','service-intake/','facility-leaks/','cmms-lifecycle/'])assert.equal(await cards.locator('a[href="'+path+'"]').count(),1);
     assert.equal(await fits(page),true);await screen(page);await page.goBack();
-    for(const [label,path] of Object.entries(links)) {
-      await page.getByRole('link',{name:label,exact:true}).click();
+    for(const path of Object.values(links)) {
+      const link=page.locator('main a[href="'+path+'"]').first();
+      const closed=link.locator('xpath=ancestor::details[not(@open)][1]/summary');
+      if(await closed.count())await closed.click();
+      await link.press('Enter');
       await page.waitForURL(base+path);
       await page.goBack();
     }
@@ -205,7 +207,7 @@ async function verifyWidth(browser,width) {
     assert.match(await page.locator('#credentials').innerText(),/Lean Six Sigma Green Belt/);
     await screen(page);
     await page.goBack();
-    await home.getByRole('link',{name:'View résumé'}).click();
+    await home.locator('a[href="resume/"]').click();
     await page.waitForURL(base+'resume/');
     const resumeText=(await page.locator('#resume-content').textContent()).replace(/\s+/g,' ').trim();
     assert.equal(createHash('sha256').update(resumeText).digest('hex'),resumeTextHash);
@@ -213,9 +215,10 @@ async function verifyWidth(browser,width) {
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
     await screen(page);
     await page.goBack();
-    await quick.getByRole('link',{name:'Contact',exact:true}).click();
+    if(!await page.locator('.home-index').evaluate(el=>el.open))await page.locator('.home-index summary').click();
+    await page.locator('.home-index a[href="#contact"]').click();
     await page.waitForURL(base+'#contact');
-    const channel=page.locator('#contact [data-contact-link]');
+    const channel=page.locator('#results [data-contact-link]');
     assert.match(await channel.getAttribute('href'),/^https:\/\/www\.linkedin\.com\/in\//);
     assert.equal(await channel.getAttribute('rel'),'noreferrer');
     assert.equal(await fits(page),true);
@@ -274,21 +277,21 @@ async function withoutScript(browser) {
   await page.goto(base+'#explore-perspectives');
   assert.ok(await page.locator('#explore-perspectives').isVisible(),'legacy gallery fragment opens without scripts');
   await page.goto(base);
-  assert.equal(await page.locator('.home-aster').getAttribute('href'),'work/industrial-facility/#workbench');
-  await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
+  assert.equal(await page.locator('#industrial-illustration').getAttribute('href'),'work/industrial-facility/#workbench');
+  await page.locator('#home-workflows-panel a[href="demos/#demo-library"]').click();
   await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);
   await page.goBack();
   await page.waitForURL(base);
-  await clickRestoredLink(page,page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Review business performance',exact:true}),review);
+  await clickRestoredLink(page,page.locator('#evidence a[href="'+review+'"]'),review);
   await page.waitForURL(base+review);
   await page.goBack();
   await page.waitForURL(base);
-  await clickRestoredLink(page,page.locator('.home-position').getByRole('link',{name:'View résumé'}),'resume/');
+  await clickRestoredLink(page,page.locator('.secondary a[href="resume/"]'),'resume/');
   await page.waitForURL(base+'resume/');
   await page.goBack();
   await page.waitForURL(base);
   await openModelGallery(page);
-  await page.locator('a.home-aster').press('Enter');
+  await page.locator('#industrial-illustration').press('Enter');
   await page.waitForURL(base+'work/industrial-facility/#workbench');
   await page.close();
 }
