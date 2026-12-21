@@ -1,0 +1,7 @@
+# Dual-film private staging disposition
+
+The owner liked both exports. Dot staged the shorter 46.5-second Living Plant loop next to the existing Play button. The 98.25-second portfolio film is an explicit same-origin link; it is not preloaded or part of Home autoplay. Both media assets and the poster match the reviewed exports. The visible HTML overview carries the story without playback. The existing career proof and Enterprise preview are intact.
+
+Local candidate `8cf54de7bc1b4605cc7d8d9913d0bbfaf68c20c2`, tree `3b669711eac83d73d3af4032527f89596ba9a40b`; 403 files / 63 visitor pages, payload SHA-256 `a79348b87912a0e99b8709beaa600e43c65221e38095a053b35edf4f90212a18`. Compared with the live 400-file rollback, only the 22 public copy pages already in scope changed; three approved media files were added and 378 files were byte-identical. No removals. Live editorial rollback `16763f62de463304479e9725c9a246926d3d8814` rebuilt and matched its pinned manifest. Previous draft #158 head remains unchanged and is not this candidate.
+
+Local site validator, discovery tests, Chrome positioning at five widths, autoplay and keyboard Pause, reduced-motion/no-JavaScript, and 390 px explicit full-film media response passed. Home requested no full-film bytes. The duplicate career-proof marker in the old draft is resolved in this private successor without changing the positioning assertion. Cross-engine hosted integration, production release profile and publication remain unstarted. Media was not pushed.
