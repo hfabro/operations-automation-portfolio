@@ -4,56 +4,72 @@ root=Path.cwd()
 work=Path(sys.argv[1])
 ff=Path(sys.argv[2])
 fonts=Path(os.environ['WINDIR'])/'Fonts'
-def draw(s,x,y,size,color='white',bold=False,after=None):
-    opt='' if after is None else f":enable='{after}'"
-    return f"drawtext=fontfile={'segoeuib.ttf' if bold else 'segoeui.ttf'}:text='{s}':x={x}:y={y}:fontsize={size}:fontcolor={color}{opt}"
+ink='0xf2faff'
+sub='0xafd5e6'
+cyan='0x45dded'
+amber='0xffbe6a'
+bg='0x0b1b2d'
+panel='0x122a41'
+def text(s,x,y,size,color=ink,bold=False,when=None):
+    suffix='' if when is None else f":enable='{when}'"
+    return f"drawtext=fontfile={'segoeuib.ttf' if bold else 'segoeui.ttf'}:text='{s}':x={x}:y={y}:fontsize={size}:fontcolor={color}{suffix}"
+def box(x,y,w,h,color):
+    return f'drawbox=x={x}:y={y}:w={w}:h={h}:color={color}:t=fill'
 def run(args):
     subprocess.run([str(ff),'-nostdin','-hide_banner','-loglevel','error','-y',*map(str,args)],cwd=fonts,check=True)
-def clip(name, inputs, filters, length):
-    run([*inputs,'-vf',filters+',setsar=1,fps=20,format=yuv420p','-t',length,'-an','-c:v','libx264','-preset','medium','-crf',24,work/f'{name}.mp4'])
+def clip(name,inputs,filters,duration):
+    run([*inputs,'-vf',','.join([*filters,'setsar=1','fps=20','format=yuv420p']),'-t',duration,'-an','-c:v','libx264','-preset','medium','-crf',23,work/f'{name}.mp4'])
 def concat_file(path,entries):
     path.write_text(''.join("file '"+f.as_posix()+"'\n"+(f"duration {duration}\n" if duration else '') for f,duration in entries),encoding='ascii')
-before="lt(t,2.96)"
-after="gte(t,2.96)"
-bg='0x102639'
-blue='0x9de0fa'
-accent='0x37b4e6'
-clip('plant',['-i',root/'assets/showcase/living-plant-preview.mp4'],
-     f'scale=672:378,pad=800:450:64:0:{bg},drawbox=x=22:y=390:w=5:h=38:color={accent}:t=fill,'
-     +draw('ASTER WORKS / LIVING PLANT',40,384,28,bold=True)+','
-     +draw('Run a fictional factory. Make real operating tradeoffs.',40,419,22,blue),3.20)
+def progress(index,y):
+    return [box(645+i*32,y,24,4,cyan if i==index else '0x395168') for i in range(4)]
+plant=root/'assets/showcase/living-plant-preview.mp4'
+clip('hook',['-ss',2.1,'-i',plant],[
+     'scale=800:450',
+     box(0,0,800,450,'0x071423@0.32'),
+     box(24,28,370,306,'0x0b1b2d@0.95'),box(24,28,5,306,amber),
+     text('ASTER WORKS  /  LIVING PLANT',48,54,18,cyan,True),
+     text('THE LINE',46,112,50,bold=True),text('IS DOWN.',46,169,50,amber,True),
+     text('The deadline is not moving.',49,248,24,sub),
+     text('A FICTIONAL PLANT. REAL TRADEOFFS.',49,297,15,cyan,True)
+],2.60)
 chapters=[
- ('decision','01  /  PRODUCTION RECOVERY','Move Batch 4 instead of waiting for repair','The shift journal records who approved the move.',False),
- ('bi','02  /  BUSINESS INTELLIGENCE','Select the Cash paid measure','$1,250 paid, traced to one cost center.',False),
- ('kanban','03  /  QR KANBAN',['Scan a fictional','stock-point tag'],['Verify stock and','reorder limits','before requesting','more material.'],True),
- ('ladder','04  /  LADDER INSPECTION',['Scan the expected','asset tag'],['The matching tag','opens observations','for a separate','review.'],True)
+ ('decision','SHIFT RECOVERY','MOVE BATCH 4','Give the order another path.','APPROVAL LOGGED','Planning can set up the alternate.',False),
+ ('bi','BUSINESS INTELLIGENCE','FOLLOW THE PAYMENT','Select Cash paid, not order value.','$1,250 CASH PAID','Traced to one cost center.',False),
+ ('kanban','QR KANBAN',['SCAN THE','STOCK POINT'],['Check on-hand stock','against its minimum.'],['REORDER','ELIGIBLE'],['A request is not','a delivery.'],True),
+ ('ladder','LADDER INSPECTION',['MATCH THE','ASSET TAG'],['Verify the right','ladder first.'],['ASSET','MATCHED'],['Record observations','for separate review.'],True)
 ]
-for key,label,action,outcome,phone in chapters:
+for i,(key,label,action,why,outcome,consequence,phone) in enumerate(chapters):
     frames=work/'frames'
-    entries=[(frames/f'{key}-start.png',1.92)]+[(frames/f'{key}-move-{i}.png',0.08) for i in range(1,9)]+[(frames/f'{key}-click.png',0.40),(frames/f'{key}-result.png',4.12),(frames/f'{key}-result.png',0)]
+    entries=[(frames/f'{key}-start.png',1.17)]+[(frames/f'{key}-move-{j}.png',0.08) for j in range(1,9)]+[(frames/f'{key}-click.png',0.44),(frames/f'{key}-result.png',3.75),(frames/f'{key}-result.png',0)]
     path=work/f'{key}.txt'
     concat_file(path,entries)
     inputs=['-f','concat','-safe',0,'-i',path]
     if phone:
-        filters=[f'crop=430:510:0:0,scale=348:412,pad=800:450:432:18:{bg}',f'drawbox=x=27:y=149:w=42:h=4:color={accent}:t=fill',draw(label,27,40,21,blue,True),draw('FICTIONAL TRAINING DATA',27,405,18,blue,True)]
-        for i,line in enumerate(action): filters.append(draw(line,27,179+i*43,34,bold=True,after=before))
-        for i,line in enumerate(outcome): filters.append(draw(line,27,179+i*42,32,bold=True,after=after))
+        filters=[f'crop=430:510:0:0,scale=348:412,pad=800:450:433:18:{bg}',
+          box(416,18,4,412,cyan),box(23,35,61,34,cyan),text(f'0{i+1}',40,39,22,bg,True),
+          text(label,100,43,21,sub,True),box(24,111,68,5,cyan),text('FICTIONAL DATA',24,397,17,sub,True),
+          *progress(i,432)]
+        for when,words,desc,color in [("lt(t,2.24)",action,why,ink),("gte(t,2.24)",outcome,consequence,cyan)]:
+            for j,line in enumerate(words):filters.append(text(line,23,150+j*57,49,color,True,when))
+            for j,line in enumerate(desc):filters.append(text(line,24,294+j*37,28,sub,False,when))
+        clip(key,inputs,filters,6)
     else:
-        filters=[f'scale=680:368,pad=800:450:60:0:{bg}',f'drawbox=x=24:y=382:w=5:h=48:color={accent}:t=fill',draw(label,40,377,20,blue,True),draw(action,40,404,27,bold=True,after=before),draw(outcome,40,404,26,bold=True,after=after)]
-    if phone:
-        clip(key,inputs,','.join(filters),7)
-    else:
-        clip(key,inputs,','.join(filters),2.95)
-        # Cut to a tighter evidence insert instead of panning through unrelated UI.
+        title=[box(0,342,800,108,panel),box(0,342,800,3,cyan),
+          text(f'0{i+1}  /  {label}',26,353,17,cyan,True),*progress(i,358)]
+        filters=[f'scale=632:340,pad=800:450:84:0:{bg}',*title,text(action,26,375,34,bold=True),text(why,28,415,20,sub)]
+        clip(key,inputs,filters,2.25)
         crop='crop=900:386:50:52' if key=='decision' else 'crop=950:372:25:72'
-        evidence=[crop,f'scale=760:315,pad=800:450:20:30:{bg}',
-          f'drawbox=x=24:y=374:w=5:h=53:color={accent}:t=fill',
-          draw('RESULT  /  '+label[6:],40,370,21,blue,True),draw(outcome,40,405,26,bold=True)]
-        clip(key+'-evidence',['-loop','1','-i',frames/f'{key}-result.png'],','.join(evidence),4.05)
-clip('network',['-ss',5.65,'-i',root/'assets/showcase/living-plant-preview.mp4'],
-     f'scale=672:378,pad=800:450:64:0:{bg},drawbox=x=22:y=390:w=5:h=38:color={accent}:t=fill,'
-     +draw('THREE SITES. ONE OPERATING PICTURE.',40,384,27,bold=True)+','
-     +draw('Choose Play Aster Works Living Plant to run the full shift.',40,420,20,blue),7.80)
+        evidence=[crop,f'scale=778:322,pad=800:450:11:10:{bg}',*title,text(outcome,26,375,34,cyan,True),text(consequence,28,415,20,sub)]
+        clip(key+'-result',['-loop','1','-i',frames/f'{key}-result.png'],evidence,3.75)
+network=[]
+for name,start in [('lake',6.0),('lark',8.8),('district',14.2)]:
+    clip(name,['-ss',start,'-i',plant],
+         [f'scale=672:378,pad=800:450:64:0:{bg}',box(24,385,4,52,cyan),
+          text('THREE SITES. YOUR CALL.',42,380,32,bold=True),
+          text('Play Aster Works Living Plant.',43,423,19,sub)],1.80)
+    network.append(name)
 listing=work/'concat.txt'
-concat_file(listing,[(work/f'{name}.mp4',0) for name in ['plant','decision','decision-evidence','bi','bi-evidence','kanban','ladder','network']])
+names=['hook','decision','decision-result','bi','bi-result','kanban','ladder',*network]
+concat_file(listing,[(work/f'{name}.mp4',0) for name in names])
 run(['-f','concat','-safe',0,'-i',listing,'-c','copy','-movflags','+faststart',root/'assets/showcase/portfolio-demo-reel.mp4'])
