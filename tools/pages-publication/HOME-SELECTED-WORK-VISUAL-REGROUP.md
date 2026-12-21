@@ -38,6 +38,46 @@ This is a targeted content/route review, not proof that every portfolio page has
 
 Confirm mobile order with an unambiguous Play action beside the preview, readable labels at 320 px, no horizontal overflow in normal content, keyboard focus order, visible focus, text contrast, reduced-motion handling and working links with JavaScript disabled. Verify existing direct links, anchor landing and Back behavior. Keep preview pause and poster fallback. Use no invented outcomes, no private images, no new libraries, and no outside testers. Keep PR #127, CA-01 private work and Living Plant mechanics untouched.
 
+## First-screen wireframes for design review
+
+These are layout sketches, not the final art direction. Use the real portfolio names, not illustrative claims. Do not add a replacement image where a section is cut.
+
+**Home**
+
+```text
+PHONE                                  DESKTOP
+[David H. Fabro]             [Menu]    [David H. Fabro]     Work · Demos · About · Résumé
+Better decisions for safer,            Better decisions for safer,  ┌───────────────────┐
+more reliable operations.              more reliable operations.    │ Existing gameplay │
+[Play Aster Works Living Plant]         [Play Aster Works Living Plant]│ preview + pause   │
+┌───────────────────────────────┐     Selected Work · Résumé        └───────────────────┘
+│ Existing gameplay + pause    │     ───────────────────────────────────────────────────
+└───────────────────────────────┘     Selected work: three case teasers, one library link
+16-second gameplay preview
+Selected Work · Résumé
+```
+
+- Phone order: purpose → Play → existing preview → secondary links. Keep Play visible on arrival and adjacent to the media; let the preview use the available width. Do not make playing the video a condition of launching the simulator.
+- Desktop order: one text column and one preview column, before selected work. Keep Play equally clear with the video blocked, paused or replaced by the reduced-motion poster. Navigation labels above are schematic; the first pass does not remove global routes. Below the hero, keep one short work sample, one BI bridge, and the existing routes to qualifications and contact.
+- Home does not need a new hero render, a second Play prompt in the gallery, or a second decision dashboard.
+
+**Selected Work**
+
+```text
+PHONE                                  DESKTOP
+Selected Work                          Selected Work
+[Brief guide to case vs demo]           [Brief guide to case vs demo]
+[Featured project, one per row]         [Facilities ops] [Energy & capital] [Ladder safety]
+  What I built / what to inspect         Case study       Case study          Case study · Demo
+  [Read case] [Try demo, if relevant]    ─────────────────────────────────────────────────
+[Browse all work]                      [Browse all work: existing filters, evidence map]
+```
+
+- Make the case title the primary link; use a separate **Try the demo** only when the destination is genuinely a different interactive experience. Do not nest one clickable area inside another. Show where data is fictional or outcomes are modeled.
+- Use a real screenshot or a compact explanatory visual only if it helps explain that case. Borrow the hierarchy from utility tracing and repair-or-replace, not their imagery. Featured cases should be visible before filtering; existing project URLs, the full library and the evidence map remain. Keep QR Kanban reachable in the library without forcing it into Living Plant.
+
+**Review checkpoint:** At 390 px, locate Play, identify the clip as a preview and find the qualifications/work paths without a tutorial. On Selected Work, identify what a case proves and tell where the separate demo starts. Compare the first screen at 320, 390 and 1440 px, verify keyboard order and links without scripts, and test reduced motion, camera-gallery legacy anchors, and browser Back. This is a scripted design check, not first-time visitor comprehension testing. The first pair of mockups is the deliverable; defer optional work until both are coherent.
+
 ## Implementation preflight: references verified on the deployed source
 
 - **Do not delete both WebPs when cutting the Home exhibit.** `leadership/index.html` still loads `industrial-gallery.webp` as its opening editorial image. Keep that image and its published entry until Leadership has a separately reviewed replacement or removal. `industrial-gallery-alt.webp` has no other visitor HTML reference in the scanned source; keep the source in Git and consider dropping only its published entry after checking all release and rollback paths. This narrows “retire the exhibit” to the two-angle Home experience, not wholesale deletion of the art.
