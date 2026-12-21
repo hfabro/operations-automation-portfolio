@@ -22,7 +22,7 @@ export function themeMeta(root) {
 
 // Shared CSS cache version. Canonical generators and authored pages consume the same owner.
 export function brandStyleRefs(markup) {
-  return markup.replace(/(href="(?:\.\.\/)*(?:assets\/)?(styles|demo-workspace|bright-home)\.css)(?:\?v=[^"]+)?"/g, (_,prefix,family) => prefix + '?v=' + (family === 'bright-home' ? '117cb73d405df785' : '20261213.ac1') + '"');
+  return markup.replace(/(href="(?:\.\.\/)*(?:assets\/)?(styles|demo-workspace|bright-home)\.css)(?:\?v=[^"]+)?"/g, (_,prefix,family) => prefix + '?v=' + (family === 'bright-home' ? '3521ffd04ca87365' : '20261213.ac1') + '"');
 }
 
 export function demoTheme(root, shellOnly = true) {
