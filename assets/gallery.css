@@ -142,3 +142,19 @@
     visibility: hidden;
   }
 }
+
+/* Keep the case-study route prominent; dense reference stays available on demand. */
+.gallery-page .work-focus-featured .gallery-card-lead { grid-column: 1 / -1; }
+.gallery-page .work-compact-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.gallery-page .work-compact-list .gallery-card { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.gallery-page .work-compact-list .gallery-card-content { padding: 1.15rem 0; }
+.gallery-page .work-compact-list .card-meta { margin-bottom: .5rem; }
+.gallery-page .work-compact-list h3 { font-size: clamp(1.2rem, 3vw, 1.5rem); }
+.gallery-page .work-compact-list .gallery-discipline,
+.gallery-page .work-compact-list .card-tags { display: none; }
+.gallery-page .work-compact-list .gallery-proof { margin-top: .65rem; padding-top: .45rem; }
+.gallery-page .work-evidence > summary { cursor: pointer; padding: .75rem 0; }
+.gallery-page .work-evidence > summary h2 { display: inline; font-size: clamp(1.3rem, 3vw, 2rem); }
+
+@media(min-width: 760px) { .gallery-page .page-content .work-focus-featured { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.gallery-page .work-focus-featured .gallery-card:not(.gallery-card-lead) .gallery-preview { display: grid; }

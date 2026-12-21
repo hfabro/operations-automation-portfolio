@@ -175,6 +175,12 @@ async function verifyWidth(browser,width) {
     const before=await snapshots(page);
     await page.getByRole('navigation',{name:'More decisions and evidence',exact:true}).getByRole('link',{name:'Try a business challenge',exact:true}).click();
     await page.waitForURL(base+'demos/#demo-library');
+    const living=page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
+    assert.equal(await living.getAttribute('href'),'../enterprise/living-plant/');
+    assert.deepEqual(await page.locator('.demo-production-list a').evaluateAll(items=>items.map(el=>el.getAttribute('href'))),[
+      '../enterprise/production-pilot/', '../enterprise/production-pilot/disruption/',
+      '../enterprise/production-pilot/delivery-risk/', '../enterprise/production-pilot/customer-delivery/'
+    ]);
     const production=page.getByRole('link',{name:'Plan a production order',exact:true});
     assert.equal(await production.getAttribute('href'),'../enterprise/production-pilot/');
     const pilot=await page.request.get(base+'enterprise/production-pilot/');
