@@ -452,8 +452,8 @@
     {
       "source": "tools/bi-prototype/preview/showcase.html",
       "output": "business-intelligence/index.html",
-      "sourceSha256": "bb45fcf26add5e151d6d1755d022c6424b677f6bc9b91dee6703e56dcdf94fcc",
-      "sha256": "41c44a22e52ff16f90c557b5b32b388bf2f38b4ad3e48790b121d7e0c8b36c8a"
+      "sourceSha256": "014c9aa67cd2ca8d9d4b9b62ba26d76609d044f63961de5c8ef2ad17e80ad7ed",
+      "sha256": "68ce68896aeaaf78f27e806a76d30037a36451b5edf27923e53018fd1d60e5fa"
     },
     {
       "source": "tools/bi-prototype/preview/invoice-batch-controller.js",

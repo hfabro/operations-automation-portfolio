@@ -83,7 +83,7 @@ const html = `<!doctype html>
           <div class="enterprise-start">
             <p class="showcase-label">Fictional industrial equipment manufacturer</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
-            <p class="enterprise-lead">Run a shift in Living Plant, or explore how the sites make and verify decisions in their own workspaces.</p>
+            <p class="enterprise-lead">Living Plant is a playable simulation of how a manufacturer runs. Its fictional sites follow real operating practices: plan capacity, handle disruptions, check quality and reconcile what can ship. Explore each site to see how its teams decide and verify work.</p>
             <a class="showcase-button enterprise-play" href="living-plant/" aria-describedby="enterprise-play-note">Play Aster Works Living Plant</a>
             <p class="enterprise-note" id="enterprise-play-note">Living Plant is a separate simulation. Leaving ends any temporary evidence session you have open.</p>
             <p class="enterprise-note">${link(executive, 'showcase-link')}</p>
