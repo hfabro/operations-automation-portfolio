@@ -23,4 +23,10 @@ Use with the [one-session design brief](https://github.com/hfabro/operations-aut
 
 The existing Aster enterprise projection check, BI projection test, and discovery provenance tests passed on the current checkout (four tests plus projection). This is baseline evidence, not validation of new designs. Test modified direct and mounted overview at 320/390/1440 px; keyboard paths, ordinary Back, and JS-off links; confirm no duplicate simulator calls to action after mount. Inspect both monitor and release descriptions against the existing records. Keep the visual package bounded to presentation and navigation.
 
+## Mounted overview exit acceptance
+
+Living Plant is outside the connected evidence host's route list. The published bootstrap disposes the temporary session on `pagehide`, including Back/forward-cache recovery. Beside the same-tab Play link in the mounted overview, show “Living Plant is separate. Leaving ends this temporary evidence session.” The public standalone overview can keep its intro simple. On the later implementation, seed a fictional connected record, open the mounted overview, follow the CTA, and verify that Back returns to a fresh connected session; do not change or simulate transfer. This behavior was checked in source, not retested with a seeded record in this design pass.
+
+On Ladder mobile, use a stacked HTML sequence as the readable primary visual; the existing assurance SVG can supplement it without relying on small labels after scaling.
+
 **Next step owner: Dot.** Use this sheet when David directs a Codex session or explicitly assigns implementation; do not start either from this record.
