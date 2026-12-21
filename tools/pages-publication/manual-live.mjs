@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, profiles, verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
 export const liveBase='https://hfabro.github.io/operations-automation-portfolio/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
-const focusedPreview=m=>m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
+const isNavigation=m=>m.revision===navigationRelease.revision;
+const focusedPreview=m=>isNavigation(m)?navigationRelease:m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
 const hasPreview=m=>Boolean(focusedPreview(m))||isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
 const isLivingRelease=m=>hasPreview(m)||m.revision===profiles[livingPlantProfile].revision;
 const pilotRoot='enterprise/production-pilot/';
@@ -50,7 +51,7 @@ export async function probe(base, manifest) {
     assert.ok(file,'Versioned release resource missing: '+path);
     return {...file,path:path+(query??'?v='+file.expected.slice(0,16)),[kind]:true};
   };
-  const [homePath,homeVersion]=(isLiving?livingPlant.homeStylesheet:entryPlacement?entryPlacementHomeCss:firstVisitHomeCss).split('?');
+  const [homePath,homeVersion]=(isLiving?(focusedPreview(manifest)?.homeStylesheet??livingPlant.homeStylesheet):entryPlacement?entryPlacementHomeCss:firstVisitHomeCss).split('?');
   const newVersions=firstVisit?[
     pinnedQuery(deliveryRoot+'view.mjs','javascript'),pinnedQuery(customerRoot+'view.mjs','javascript'),
     pinnedQuery(homePath,'css','?'+homeVersion),
@@ -59,7 +60,14 @@ export async function probe(base, manifest) {
     'scripts/factory-mounted-routes.js','scripts/factory-views/showcase.js','business-intelligence/showcase-controller.js',
   ].map(path=>pinnedQuery(path,'javascript')):[];
   if(journeyCards)newVersions.push(pinnedQuery(pilotRoot+'pilot.css','css'));
-  const planned=[...files.map(file=>({...file,javascript:includesPilot&&pilotMime.has(file.path)
+  const navigationStyles=isNavigation(manifest)?navigationRelease.navigationStyles:{};
+  for(const url of Object.values(navigationStyles)){
+    const [path,query]=url.split('?');
+    newVersions.push(pinnedQuery(path,'css','?'+query));
+  }
+  const planned=[...files.map(file=>({...file,
+    reference:navigationStyles[file.path]?'href="../'+navigationStyles[file.path]+'"':undefined,
+    javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
       || includesCustomer&&customerMime.has(file.path)||isLiving&&livingPlant.addedPaths.includes(file.path)&&file.path.endsWith('.js'),
     css:isLiving&&file.path===livingPlant.entryStylesheet})),
@@ -77,7 +85,9 @@ export async function probe(base, manifest) {
         const actual=s.expected?hash(data):undefined;
         const contentType=s.javascript||s.css?r.headers.get('content-type'):undefined;
         results[j]={path:s.path,status:r.status,expectedStatus:s.status,actualSha256:actual,
-          expectedSha256:s.expected,contentType,ok:r.status===s.status&&(!s.expected||actual===s.expected)&&
+          expectedSha256:s.expected,contentType,
+          ...(s.reference?{stylesheetReference: s.reference, stylesheetReferenceVerified:data.toString('utf8').includes(s.reference)}:{}),
+          ok:r.status===s.status&&(!s.expected||actual===s.expected)&&(!s.reference||data.toString('utf8').includes(s.reference))&&
           (!s.javascript||/^(?:text|application)\/javascript(?:\s*;|$)/i.test(contentType??''))&&
           (!s.css||/^text\/css(?:\s*;|$)/i.test(contentType??''))};
       }catch(e){
@@ -109,7 +119,7 @@ export async function probeLivingPlant(base,manifest) {
   const links=html.match(/href="\.\.\/living-plant\/"/g)??[];
   assert.equal(links.length,active?1:0);
   const cardsStylesheet=await verifyPilotStylesheet(manifest,base);
-  const homeStyle=active?livingPlant.homeStylesheet:entryPlacementHomeCss;
+  const homeStyle=active?(focusedPreview(manifest)?.homeStylesheet??livingPlant.homeStylesheet):entryPlacementHomeCss;
   const home=(await exact('',expected('index.html'))).body.toString('utf8');
   assert.equal(home.split('href="'+homeStyle+'"').length,2,'Home must reference the approved stylesheet version once');
   assert.equal((home.match(/href="enterprise\/living-plant\/"/g)??[]).length,active?1:0,'Home simulator launch must match the package');
@@ -204,7 +214,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;

@@ -23,6 +23,8 @@ export const homeFocusProfile = 'portfolio-home-focus-release';
 export const homeFocus = Object.freeze(evidence(homeFocusProfile));
 export const mobilePreviewProfile = 'living-plant-mobile-preview-release';
 export const mobilePreview = Object.freeze(evidence(mobilePreviewProfile));
+export const navigationProfile = 'portfolio-navigation-release';
+export const navigationRelease = Object.freeze(evidence(navigationProfile));
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
@@ -47,6 +49,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [livingPreviewCtaProfile]:tuple(livingPreviewCta),
   [homeFocusProfile]:tuple(homeFocus),
   [mobilePreviewProfile]:tuple(mobilePreview),
+  [navigationProfile]:tuple(navigationRelease),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -67,7 +70,7 @@ const livingInventory=Object.freeze({paths:Object.freeze([...customerDelivery.pa
 const previewInventory=Object.freeze({paths:Object.freeze([...livingInventory.paths,...livingPreview.addedPaths].sort()),
   omitted:livingInventory.omitted,htmlPages:livingPreview.htmlPages,fileCount:livingPreview.fileCount,exclusionCount:livingInventory.exclusionCount});
 function inventory(profile) {
-  if(profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile)return previewInventory;
+  if(profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile)return previewInventory;
   if(profile===livingPlantProfile)return livingInventory;
   return profile === journeyCardsProfile || profile === entryPlacementProfile || profile === biFirstVisitProfile || profile === firstVisitProfile || profile === customerProfile ? customerDelivery : profile === deliveryProfile ? deliveryRisk : profile === disruptionProfile ? disrupted : profile === pilotProfile ? expanded : legacy;
 }
