@@ -28,19 +28,23 @@ try {
   const visible=()=>page.locator('[data-work-kind]:visible').count();
   async function check(label,fn){await fn();report.checks.push(label);console.log('PASS '+label);}
   await page.goto(base+'/work/');
-  await check('All projects and seven illustrated cases are present; platform leads',async()=>{
+  await check('All projects and seven cases are present; three featured cases are illustrated',async()=>{
     assert.equal(await visible(),17);
-    assert.equal(await page.locator('.gallery-preview').count(),7);
+    assert.equal(await page.locator('#featured-work .gallery-preview').count(),3);
+    assert.equal(await page.locator('#more-case-studies .gallery-card').count(),4);
     assert.match(await page.locator('.gallery-card h3').first().innerText(),/Facilities Digital Operations/);
     const links=await page.locator('.gallery-card h3 a,.gallery-card .card-links a').evaluateAll(nodes=>nodes.map(n=>n.href));
     for(const url of new Set(links)) assert.equal((await context.request.get(url)).status(),200,url);
   });
-  await check('The featured card surface opens its interactive demo',async()=>{
+  await check('The featured card opens its case; the labeled link opens its interactive demo',async()=>{
     const preview=page.locator('.gallery-card-lead .gallery-preview');
     await preview.scrollIntoViewIfNeeded();
     const box=await preview.boundingBox();
     assert.ok(box);
     await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+    await page.waitForURL('**/work/facilities-digital-operations/');
+    await page.goto(base+'/work/');
+    await page.locator('.gallery-card-lead .card-links a').click();
     await page.waitForURL('**/demos/plant-operations-hub/');
     await page.goto(base+'/work/');
   });
@@ -132,7 +136,10 @@ try {
     await p.locator('.gallery-card details.gallery-proof summary').first().click();
     assert.equal(await p.locator('.gallery-card details.gallery-proof dt').first().isVisible(),true);
     await p.locator('.gallery-card h3 a').first().click();
-    assert.ok(p.url().endsWith('/demos/plant-operations-hub/'));
+    await p.waitForURL('**/work/facilities-digital-operations/');
+    await p.goBack();
+    await p.locator('.gallery-card-lead .card-links a').click();
+    await p.waitForURL('**/demos/plant-operations-hub/');
     await nojs.close();
   });
   assert.deepEqual(report.errors,[]);

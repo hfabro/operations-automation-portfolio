@@ -217,7 +217,13 @@ async function discovery(browser) {
       await page.waitForURL(base + studio + '#workspace');
       await page.locator('#studio-app').waitFor();
       await page.goto(base + 'demos/');
-      await page.getByRole('navigation', { name: 'Jump to demo topics' }).getByText('Workplace Planning Studio').click();
+      await page.getByRole('navigation', {name:'More portfolio routes'}).getByRole('link', {name:'Specialist tools', exact:true}).click();
+      await page.waitForURL(base + 'demos/#architecture-demos');
+      const specialist = page.getByText('Architecture & strategy concepts', {exact:true, selector:'summary'});
+      await specialist.click();
+      const planning = page.locator('details[open]').filter({has:specialist}).getByRole('link', {name:'Open planning studio', exact:true});
+      assert.equal(await planning.evaluate(link=>link.href), base + studio + '#workspace');
+      await planning.click();
       await page.waitForURL(base + studio + '#workspace');
       assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
       const toggle = page.locator('[data-theme-toggle]');

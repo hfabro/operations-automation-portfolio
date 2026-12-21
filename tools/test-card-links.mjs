@@ -13,7 +13,15 @@ if (!process.env.SITE_URL) {
   await new Promise((resolve, reject) => {server.stdout.once('data', resolve); server.once('error', reject); server.once('exit', code => reject(Error(`Preview exited ${code}`)));});
 }
 const browser = await chromium.launch({headless: true, ...(process.env.BROWSER_CHANNEL ? {channel: process.env.BROWSER_CHANNEL} : {})});
-const demoPaths = ['plant-operations-hub', 'electrical-analytics', 'toolbox-talks', 'ladder-inspection', 'ehs-control', 'forklift-fleet', 'digital-kanban'];
+const caseAndDemo = [
+  ['facilities-digital-operations', 'plant-operations-hub'],
+  ['facilities-decision-support', 'electrical-analytics'],
+  ['compliance-automation', 'ehs-control'],
+  ['toolbox-talks', 'toolbox-talks'],
+  ['ladder-inspection', 'ladder-inspection'],
+  ['telemetry-energy', 'forklift-fleet'],
+  ['digital-kanban', 'digital-kanban']
+];
 const conceptPaths = ['cmms-lifecycle', 'connected-operations', 'smart-factory-roadmap', 'building-operations'];
 try {
   for (const width of [375, 1440]) {
@@ -59,13 +67,21 @@ try {
     await page.locator('#architecture-demos + .hub-card-grid').getByRole('link', {name:'Open planning studio'}).click();
     await page.waitForURL('**/work/workplace-planning/studio.html#workspace');
     await page.goto(base + '/work/');
-    for (let i = 0; i < 7; i++) {
-      const card = page.locator('.gallery-card').nth(i);
-      const destination = await card.locator('h3 a').getAttribute('href');
-      assert.equal(destination, '../demos/' + demoPaths[i] + '/');
-      const expected = new URL(destination, page.url()).href;
-      await tapSurface(card.locator(i === 0 || width > 640 ? '.gallery-preview' : '.gallery-card-content > p').last());
+    assert.equal(await page.locator('.gallery-card').count(), caseAndDemo.length);
+    for (const [casePath, demoPath] of caseAndDemo) {
+      const card = page.locator('.gallery-card').filter({has:page.locator('h3 a[href="' + casePath + '/"]')});
+      const title = card.locator('h3 a');
+      assert.equal(await title.count(), 1);
+      const art = card.locator('.gallery-preview');
+      const expected = base + '/work/' + casePath + '/';
+      await tapSurface(await art.isVisible() ? art : card.locator('.gallery-card-content > p').last());
       await page.waitForURL(expected);
+      await page.goto(base + '/work/');
+      const demo = card.locator('.card-links a');
+      assert.equal(await demo.getAttribute('href'), '../demos/' + demoPath + '/');
+      assert.ok((await demo.innerText()).trim());
+      await tapSurface(demo);
+      await page.waitForURL(base + '/demos/' + demoPath + '/');
       await page.goto(base + '/work/');
     }
     await page.goto(base + '/work/');
@@ -83,7 +99,7 @@ try {
       await row.scrollIntoViewIfNeeded();
       const box = await row.boundingBox();
       await page.touchscreen.tap(box.x + box.width - 4, box.y + box.height - 4);
-      await page.waitForURL('**/demos/plant-operations-hub/');
+      await page.waitForURL('**/work/facilities-digital-operations/');
     }
     await page.goto(base+'/demos/ladder-inspection/');await page.locator('[data-lq-mounted=true]').waitFor();
     assert.equal(await page.locator('[data-lq-answer]').count(),0);await page.locator('#register').click();assert.equal(await page.locator('#lq-heading').innerText(),'Inspection register and evidence');
@@ -96,7 +112,7 @@ try {
     await page.goto(base + '/work/');
     await page.locator('.gallery-card .gallery-proof summary').first().click();
     assert.equal(await page.locator('.gallery-card .gallery-proof').first().getAttribute('open'), '');
-    await page.locator('.gallery-card .card-links a').first().click();
+    await page.locator('.gallery-card h3 a').first().click();
     assert.ok(page.url().endsWith('/work/facilities-digital-operations/'));
     await page.goto(base + '/work/');
     await page.locator('.gallery-card .card-links a').last().click();
