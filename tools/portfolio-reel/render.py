@@ -25,14 +25,14 @@ def progress(index,y):
     return [box(645+i*32,y,24,4,cyan if i==index else '0x395168') for i in range(4)]
 plant=root/'assets/showcase/living-plant-preview.mp4'
 clip('hook',['-ss',2.1,'-i',plant],[
-     'scale=800:450',
+     'trim=duration=2.6','setpts=PTS*2','scale=800:450',
      box(0,0,800,450,'0x071423@0.32'),
      box(24,28,370,306,'0x0b1b2d@0.95'),box(24,28,5,306,amber),
      text('ASTER WORKS  /  LIVING PLANT',48,54,18,cyan,True),
      text('THE LINE',46,112,50,bold=True),text('IS DOWN.',46,169,50,amber,True),
      text('The deadline is not moving.',49,248,24,sub),
      text('A FICTIONAL PLANT. REAL TRADEOFFS.',49,297,15,cyan,True)
-],2.60)
+],5.00)
 chapters=[
  ('decision','SHIFT RECOVERY','MOVE BATCH 4','Give the order another path.','APPROVAL LOGGED','Planning can set up the alternate.',False),
  ('bi','BUSINESS INTELLIGENCE','FOLLOW THE PAYMENT','Select Cash paid, not order value.','$1,250 CASH PAID','Traced to one cost center.',False),
