@@ -435,3 +435,16 @@
  .home-page .home-canvas .home-position .home-living-entry,
  [data-theme=dark] .home-page .home-canvas .home-position .home-living-entry{forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:CanvasText;border-width:2px}
 }
+
+/* Editorial rhythm below the flagship; the opening controls and preview remain unchanged. */
+.home-page :is(.home-review,.home-evidence,.home-work,.home-bi,.home-method,.home-background) {
+  padding-block: clamp(2rem,5vw,4.25rem);
+}
+.home-page .home-review-grid article { padding-block: .75rem; }
+.home-page .home-review-grid p:not(.showcase-label) { margin-top: .3rem; }
+.home-page .home-review-grid .showcase-label { font-size: .72rem; }
+@media(max-width:600px) {
+  .home-page :is(.home-review,.home-evidence,.home-work,.home-bi,.home-method,.home-background) .showcase-heading h2 {
+    font-size: clamp(1.7rem,7vw,2.2rem);
+  }
+}
