@@ -30,26 +30,24 @@ try {
   await page.goto(base+'/work/');
   await check('All projects and seven cases are present; three featured cases are illustrated',async()=>{
     assert.equal(await visible(),17);
-    assert.equal(await page.locator('#featured-work .gallery-preview').count(),3);
-    assert.equal(await page.locator('#more-case-studies .gallery-card').count(),4);
-    assert.match(await page.locator('.gallery-card h3').first().innerText(),/Facilities Digital Operations/);
-    const links=await page.locator('.gallery-card h3 a,.gallery-card .card-links a').evaluateAll(nodes=>nodes.map(n=>n.href));
+    assert.equal(await page.locator('#featured-work article svg.drawing').count(),3);
+    assert.equal(await page.locator('#more-case-studies article[data-work-kind]').count(),7);
+    assert.match(await page.locator('#featured-work article h3').first().innerText(),/Facilities Digital Operations/);
+    const links=await page.locator('#featured-work article a,#more-case-studies article a').evaluateAll(nodes=>nodes.map(n=>n.href));
     for(const url of new Set(links)) assert.equal((await context.request.get(url)).status(),200,url);
   });
   await check('The featured card opens its case; the labeled link opens its interactive demo',async()=>{
-    const preview=page.locator('.gallery-card-lead .gallery-preview');
-    await preview.scrollIntoViewIfNeeded();
-    const box=await preview.boundingBox();
-    assert.ok(box);
-    await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+    const lead=page.locator('#featured-work article').first();
+    assert.equal(await lead.locator('h3 a').getAttribute('href'),'../work/facilities-digital-operations/');
+    await lead.locator('h3 a').click();
     await page.waitForURL('**/work/facilities-digital-operations/');
     await page.goto(base+'/work/');
-    await page.locator('.gallery-card-lead .card-links a').click();
+    await page.locator('#featured-work article').first().locator('a[href="../demos/plant-operations-hub/"]').click();
     await page.waitForURL('**/demos/plant-operations-hub/');
     await page.goto(base+'/work/');
   });
   await check('Case details expand and collapse with the keyboard',async()=>{
-    const details=page.locator('.gallery-card details.gallery-proof');
+    const details=page.locator('#more-case-studies details.gallery-proof');
     assert.equal(await details.count(),7);
     const first=details.first();
     assert.equal(await first.locator('dt').first().isVisible(),false);
@@ -69,7 +67,9 @@ try {
     await page.locator('[data-work-filter="implemented"]').click();
     assert.equal(await visible(),0);
     assert.equal(await page.locator('[data-work-empty]').isVisible(),true);
-    assert.equal(await page.locator('[data-section-nav] a[href="#featured-work"]').isVisible(),false);
+    assert.equal(await page.locator('[data-section-nav] a[href="#featured-work"]').isVisible(),true);
+    assert.equal(await page.locator('[data-section-nav] a[href="#more-case-studies"]').isVisible(),false);
+    assert.equal(await page.locator('[data-section-nav] a[href="#additional-systems"]').isVisible(),false);
     await page.locator('[data-work-filter="analytics"]').click();
     assert.equal(await visible(),2);
     await page.locator('[data-work-search]').fill('capital');
@@ -112,9 +112,9 @@ try {
         assert.equal(await visible(),17);
         if(width===375 || width===1440) {
           await page.screenshot({path:resolve(output,`gallery-${width}-${theme}.png`)});
-          await page.locator('.gallery-card-lead').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+          await page.locator('#featured-work article').first().evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
           await page.screenshot({path:resolve(output,`gallery-lead-${width}-${theme}.png`)});
-          await page.locator('.gallery-card').nth(1).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+          await page.locator('#more-case-studies article').first().evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
           await page.screenshot({path:resolve(output,`gallery-cases-${width}-${theme}.png`)});
         }
         await page.evaluate(axe);
@@ -133,12 +133,12 @@ try {
     const p=await nojs.newPage();await p.goto(base+'/work/?focus=analytics');
     assert.equal(await p.locator('[data-work-kind]:visible').count(),17);
     assert.equal(await p.locator('[data-work-controls]').isVisible(),false);
-    await p.locator('.gallery-card details.gallery-proof summary').first().click();
-    assert.equal(await p.locator('.gallery-card details.gallery-proof dt').first().isVisible(),true);
-    await p.locator('.gallery-card h3 a').first().click();
+    await p.locator('#more-case-studies details.gallery-proof summary').first().click();
+    assert.equal(await p.locator('#more-case-studies details.gallery-proof dt').first().isVisible(),true);
+    await p.locator('#featured-work article h3 a').first().click();
     await p.waitForURL('**/work/facilities-digital-operations/');
     await p.goBack();
-    await p.locator('.gallery-card-lead .card-links a').click();
+    await p.locator('#featured-work article').first().locator('a[href="../demos/plant-operations-hub/"]').click();
     await p.waitForURL('**/demos/plant-operations-hub/');
     await nojs.close();
   });

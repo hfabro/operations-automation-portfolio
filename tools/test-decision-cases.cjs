@@ -38,7 +38,7 @@ async function verify(page, width, capture) {
   page.on('request', request => requests.push(request.url()));
   for (const path of paths) {
     await page.goto(base+'/work/?maturity=architecture');
-    await page.locator('a[href="'+path.split('/')[2]+'/"]').click();
+    await page.locator('#additional-systems a[href="..'+path+'"]').click();
     assert.equal(page.url(),base+path);
     await page.goto(base+'/demos/');
     const section = page.locator('#architecture-demos');
