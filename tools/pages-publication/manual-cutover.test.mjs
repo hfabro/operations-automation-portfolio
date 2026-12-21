@@ -25,6 +25,8 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   assert.equal(select(asterOverviewProfile,aster.revision,aster.payloadSha256),aster);
   assert.throws(()=>select(asterOverviewProfile,navigationRelease.revision,aster.payloadSha256),/Source commit/);
   assert.throws(()=>select(asterOverviewProfile,aster.revision,navigationRelease.payloadSha256),/Payload digest/);
+  assert.throws(()=>select(asterOverviewProfile,'c5fc38bdda22cc0e6a827bbb533652459c5c17cc',aster.payloadSha256),/Source commit/);
+  assert.throws(()=>select(asterOverviewProfile,aster.revision,'4fa748ec191a07b327b1b5b75868d5e77320502398344f56f63bf18305da8972'),/Payload digest/);
   const copy=profiles['visitor-copy-release'];
   const pilot=profiles[pilotProfile], strategy=profiles['strategy-clarity-release'];
   const delivery=profiles[deliveryProfile], disruption=profiles[disruptionProfile];
