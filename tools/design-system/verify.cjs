@@ -28,7 +28,7 @@ const pages = [
   'enterprise/replenishment/',
   'work/workplace-planning/studio.html'
 ];
-const brightHomeVersion = '117cb73d405df785';
+const brightHomeVersion = '3521ffd04ca87365';
 const light = '#f7fafc';
 const dark = '#101e2c';
 
