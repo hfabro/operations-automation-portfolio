@@ -285,7 +285,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
               assert.equal(proof.stylesheetReferenceVerified,true,html);
             }
           }
-          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...(aster?[asterOverviewRelease.overviewCss,asterOverviewRelease.player]:[]),...navigationCss,...versionedBi,...(editorial?[editorialRelease.editorialCss,editorialRelease.editorialScript]:[])]);
+          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...(aster?[asterOverviewRelease.overviewCss,asterOverviewRelease.player]:[]),...(editorial?[editorialRelease.editorialCss,editorialRelease.editorialScript]:[]),...navigationCss,...versionedBi]);
           if(aster||navigation){
             const overview=await probeAsterOverview(base,manifest);
             assert.equal(overview.active,aster);
