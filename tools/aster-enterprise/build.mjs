@@ -86,6 +86,7 @@ const html = `<!doctype html>
             <p class="enterprise-lead">Run a shift in Living Plant, or explore how the sites make and verify decisions in their own workspaces.</p>
             <a class="showcase-button enterprise-play" href="living-plant/" aria-describedby="enterprise-play-note">Play Aster Works Living Plant</a>
             <p class="enterprise-note" id="enterprise-play-note">Living Plant is a separate simulation. Leaving ends any temporary evidence session you have open.</p>
+            <p class="enterprise-note">${link(executive, 'showcase-link')}</p>
           </div>
           <aster-gameplay-preview class="enterprise-gameplay">
             <figure aria-label="Recorded Living Plant gameplay">
@@ -97,7 +98,7 @@ const html = `<!doctype html>
             </figure>
           </aster-gameplay-preview>
         </div>
-        <div class="enterprise-actions enterprise-secondary-actions"><a class="showcase-link" href="#sites">Explore the three sites</a> <a class="showcase-link" href="production-pilot/">Browse production exercises</a> ${link(executive, 'showcase-link')}</div>
+        <div class="enterprise-actions enterprise-secondary-actions"><a class="showcase-link" href="#sites">Explore the three sites</a> <a class="showcase-link" href="production-pilot/">Browse production exercises</a></div>
         <p class="enterprise-note">${link(hallService, 'showcase-link')}. The compressor service example and the production exercises are separate from Living Plant.</p>
         <ol class="enterprise-journey" aria-label="CA-01 service case sequence">
           <li><strong>01 · Observe</strong><span>Inspect the compressor condition</span></li>
