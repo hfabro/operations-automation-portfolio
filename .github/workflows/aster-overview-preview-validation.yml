@@ -1,0 +1,66 @@
+name: Aster Works overview preview release-profile validation
+on:
+  push:
+    tags: [validate-aster-overview-preview-b1852ff-once]
+permissions:
+  contents: read
+concurrency:
+  group: validate-aster-overview-preview-b1852ff-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.repository_id == '1443678560' &&
+      github.actor == 'hfabro' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/tags/validate-aster-overview-preview-b1852ff-once' &&
+      github.event.created == true &&
+      github.event.deleted == false &&
+      github.event.forced == false &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the exact review parent and validation-only diff
+        shell: bash
+        run: |
+          set -euo pipefail
+          review=b1852ff3d542d069cff3e13ce4d486356d1e01c5
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $review"
+          test "$(git rev-parse "$review^{tree}")" = d7cce0ec24915fc66b6ad3984decd09f205782f2
+          diff -u <(printf '%s\n' .github/workflows/aster-overview-preview-validation.yml tools/pages-publication/validate-aster-overview-preview.mjs) <(git diff --name-only "$review" HEAD)
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify exact filtered packages and rehearse the live audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 022
+          tar --version | tee "$RUNNER_TEMP/tar-version.txt"
+          grep -q '^tar (GNU tar)' "$RUNNER_TEMP/tar-version.txt"
+          node tools/pages-publication/validate-aster-overview-preview.mjs "$RUNNER_TEMP/aster-overview-proof"
+          node --test tools/pages-publication/manual-cutover.test.mjs | tee "$RUNNER_TEMP/aster-overview-proof/evidence/release-gates.txt"
+      - name: Upload ordinary validation artifacts only
+        id: proof
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: portfolio-aster-overview-proof-${{ github.run_id }}
+          path: ${{ runner.temp }}/aster-overview-proof/evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Download the same-run validation artifact by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ steps.proof.outputs.artifact-id }}
+          path: ${{ runner.temp }}/navigation-downloaded
+          digest-mismatch: error
+      - name: Verify both re-downloaded tar archives
+        shell: bash
+        run: node tools/pages-publication/validate-aster-overview-preview.mjs "$RUNNER_TEMP/navigation-downloaded" --recheck
