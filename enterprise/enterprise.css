@@ -173,3 +173,19 @@
  .enterprise-journey{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .75rem}
 }
 @media(forced-colors:active){.enterprise-journey li{border-block-start-color:CanvasText}}
+
+/* Aster Works orientation: the game entry stays next to its recorded preview. */
+.enterprise-start { align-self: start; }
+.enterprise-start .enterprise-play { display: inline-flex; min-height: 46px; align-items: center; }
+.enterprise-start .enterprise-note { margin-block: .55rem 0; }
+.enterprise-gameplay { display: block; min-width: 0; }
+.enterprise-gameplay figure { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); }
+.enterprise-preview-screen { position: relative; aspect-ratio: 16 / 9; background: #101e2c; }
+.enterprise-preview-screen > img, .enterprise-preview-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.enterprise-preview-screen > img { z-index: 1; }
+.enterprise-preview-screen [hidden], .enterprise-preview-caption [hidden] { display: none !important; }
+.enterprise-preview-caption { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .7rem; }
+.enterprise-preview-caption strong, .enterprise-preview-caption small { display: block; }
+.enterprise-preview-caption small { color: var(--muted); }
+.enterprise-preview-caption button { flex: none; min-height: 44px; padding: .35rem .6rem; border: 1px solid var(--accent); border-radius: .35rem; background: var(--paper); color: var(--ink); font: inherit; font-size: .85rem; }
+.enterprise-hall-reference { max-width: 36rem; margin-top: 1.25rem; }

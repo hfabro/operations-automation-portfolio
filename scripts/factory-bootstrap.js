@@ -3,7 +3,7 @@ import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory
 import {createFactorySession} from './factory-session.js';
 import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=8d9eeff14a2cadf7';
 const loaders=Object.freeze({
- overview:()=>import('./factory-views/overview.js?v=170bb04e8bbdf183'),
+ overview:()=>import('./factory-views/overview.js?v=82e50406b37eb826'),
  executive:()=>import('./factory-views/executive.js'),
  purchasing:()=>import('./factory-views/purchasing.js'),
  ladder:()=>import('./factory-views/ladder.js'),

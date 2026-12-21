@@ -18,7 +18,7 @@ const hall = sites.find(site => site.key === 'hall');
 const siteCards = sites.map(site => `<li>
           <a class="enterprise-site" href="${href(site.link.url)}">
             <span class="showcase-label">${text(site.role)}</span>
-            <h3>${text(site.name)}</h3>
+            <h3>${text(site.key === "hall" ? "Aster Hall" : site.name)}</h3>
             <span class="enterprise-place">${text(site.place)}</span>
             <span>${text(site.task)}</span>
             <span class="enterprise-proof">${text(site.evidence)}</span>
@@ -43,7 +43,7 @@ const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; media-src 'self'; worker-src 'none'">
   <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
   <title>Aster Works · Enterprise overview | David H. Fabro</title>
   <meta name="description" content="${text(description)}">
@@ -60,10 +60,11 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="../assets/hubs.css?v=20261203.4">
   <link rel="stylesheet" href="../assets/polish.css?v=20261203.4">
   <link rel="stylesheet" href="../assets/showcase.css?v=20261203.4">
-  <link rel="stylesheet" href="enterprise.css?v=20261216.cf03">
+  <link rel="stylesheet" href="enterprise.css?v=6cf32edb7583ebee">
   <script src="../scripts/site-config.js" defer></script>
   <script src="../scripts/app.js?v=20261203.4" defer></script>
   <link rel="stylesheet" href="../scripts/factory-session.css">
+  <script type="module" src="gameplay-preview.js?v=ae35771850fd0b33"></script>
   <script type="module" src="../${factoryBootstrapPath}"></script>
 </head>
 <body class="hub-page showcase-page enterprise-page">
@@ -79,21 +80,25 @@ const html = `<!doctype html>
       <div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">${text(company.name)}</li></ol></nav>
         <div class="enterprise-intro">
-          <div>
+          <div class="enterprise-start">
             <p class="showcase-label">Fictional industrial equipment manufacturer</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
-            <p class="enterprise-lead">${text(company.industry.name)}. See what each site does, where its work is recorded, and how those records support decisions across the business.</p>
-            <div class="enterprise-actions enterprise-opening-actions">${link(hallService, 'showcase-button')} ${link(executive, 'showcase-link')}</div>
-            <p class="enterprise-note">The service case lets you make a decision. Executive evidence is a read-only review of the records. Opening the facility explorer leaves the temporary factory session; return to begin a fresh case.</p>
-            <p>Illustrative product families: ${text(company.industry.products.join("; "))}.</p>
-            <div class="enterprise-actions enterprise-secondary-actions">${link({ ...workflow.start, label:'Run the Lakeside workflow' }, 'showcase-link')} <a class="showcase-link" href="#sites">Explore the sites</a></div>
-            <p class="enterprise-note"><a class="showcase-link" href="production-pilot/">Browse the production exercises</a>. Pick a short exercise on planning, disruption, delivery, or shipment. Each starts a separate temporary session.</p>
+            <p class="enterprise-lead">Run a shift in Living Plant, or explore how the sites make and verify decisions in their own workspaces.</p>
+            <a class="showcase-button enterprise-play" href="living-plant/" aria-describedby="enterprise-play-note">Play Aster Works Living Plant</a>
+            <p class="enterprise-note" id="enterprise-play-note">Living Plant is a separate simulation. Leaving ends any temporary evidence session you have open.</p>
           </div>
-          <a class="enterprise-visual" href="${href(hall.link.url)}">
-            <img src="../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" fetchpriority="high" decoding="async">
-            <span><strong>Inside the manufacturing hall</strong><span>Open the facility explorer <span aria-hidden="true">↗</span></span></span>
-          </a>
+          <aster-gameplay-preview class="enterprise-gameplay">
+            <figure aria-label="Recorded Living Plant gameplay">
+              <div class="enterprise-preview-screen">
+                <img src="../assets/showcase/living-plant-preview.webp" width="800" height="450" alt="Aster Hall’s 3D floor with workers, batch carts and fabrication equipment" decoding="async">
+                <video muted loop playsinline preload="none" aria-hidden="true"></video>
+              </div>
+              <figcaption class="enterprise-preview-caption"><span><strong>16-second gameplay preview</strong><small>Recorded gameplay from Aster Hall, Lakeside, and Larkspur.</small></span><button type="button" hidden>Play preview</button></figcaption>
+            </figure>
+          </aster-gameplay-preview>
         </div>
+        <div class="enterprise-actions enterprise-secondary-actions"><a class="showcase-link" href="#sites">Explore the three sites</a> <a class="showcase-link" href="production-pilot/">Browse production exercises</a> ${link(executive, 'showcase-link')}</div>
+        <p class="enterprise-note">${link(hallService, 'showcase-link')}. The compressor service example and the production exercises are separate from Living Plant.</p>
         <ol class="enterprise-journey" aria-label="CA-01 service case sequence">
           <li><strong>01 · Observe</strong><span>Inspect the compressor condition</span></li>
           <li><strong>02 · Decide</strong><span>Monitor or release a reviewed scope</span></li>
@@ -109,9 +114,14 @@ const html = `<!doctype html>
 
     <section class="container enterprise-section" id="sites" aria-labelledby="sites-title">
       <div class="showcase-heading"><h2 id="sites-title">Sites and workspaces</h2><p>${text(company.industry.scope)} Each site opens its native workspace and retains its own records and measures.</p></div>
+      <p class="enterprise-note">Illustrative product families: ${text(company.industry.products.join("; "))}.</p>
       <ul class="enterprise-sites" aria-label="Site directory">
         ${siteCards}
       </ul>
+      <a class="enterprise-visual enterprise-hall-reference" href="${href(hall.link.url)}">
+            <img src="../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" loading="lazy" decoding="async">
+            <span><strong>Inside the manufacturing hall</strong><span>Open the facility explorer <span aria-hidden="true">↗</span></span></span>
+          </a>
       <p>Manufacturing hall · Governed handoff. ${link(hallService, 'showcase-link')} to trace a scoped purchase, independent service verification and reconciled evidence.</p>
       <p>Manufacturing hall · Frontline and safety. ${link(hallLadder, 'showcase-link')} to follow a fictional critical finding, returned work and independent verification.</p>
       <p>Manufacturing hall · Supply operations. ${link(hallStock, 'showcase-link')} to trace purchasing, receipt evidence and stock transfer.</p>
