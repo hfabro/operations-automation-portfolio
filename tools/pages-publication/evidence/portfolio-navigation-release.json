@@ -1,0 +1,18 @@
+{
+  "revision": "32f39b738189a79074d3583fa63f529a37a9d2bd",
+  "tree": "b634e6b723a9f4ddfc675dfd1a80cd3e41ac330c",
+  "allowlistSha256": "1ce72861e95aa26a0c3aebf5b96f63c669e9858d1b6931ba319e99e98481ded1",
+  "payloadSha256": "e919ca3b2d9485681f0087817a7a8b79607ce93da4b5cb4a1cc6640cc64fb905",
+  "fileCount": 397,
+  "htmlPages": 63,
+  "manifestSha256": "0c082f584b9058959f343eb566f3706c58cc5c1e0a91c3733af50b10d0e46a4e",
+  "rollbackManifestSha256": "c951b146fe11f4b9dc8db5de375b538ec7aaaacd70208874325676ecc0753db0",
+  "homeStylesheet": "assets/bright-home.css?v=3521ffd04ca87365",
+  "previewStylesheet": "assets/living-plant-preview.css?v=7d786dd6e4295638",
+  "factoryBootstrap": "scripts/factory-bootstrap.js?v=fff126d133aaf4f8",
+  "factoryOverview": "scripts/factory-views/overview.js?v=170bb04e8bbdf183",
+  "navigationStyles": {
+    "work/index.html": "assets/gallery.css?v=20261220.work-focus",
+    "demos/index.html": "assets/visitor-challenges.css?v=20261220.demos-focus"
+  }
+}

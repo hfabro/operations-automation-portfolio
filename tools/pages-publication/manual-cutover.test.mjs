@@ -7,7 +7,7 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
 import { probe, probeLivingPlant, probeLivingPreview } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
@@ -127,7 +127,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const delivery=profile===deliveryProfile;
       const cta=profile===livingPreviewCtaProfile;
       const larger=profile===mobilePreviewProfile;
-      const focus=larger?mobilePreview:profile===homeFocusProfile?homeFocus:null;
+      const navigation=profile===navigationProfile;
+      const focus=navigation?navigationRelease:larger?mobilePreview:profile===homeFocusProfile?homeFocus:null;
       const preview=Boolean(focus)||cta||profile===livingPreviewProfile;
       const living=preview||profile===livingPlantProfile;
       const cards=living||profile===journeyCardsProfile;
@@ -234,7 +235,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         if(disruption||delivery||customer) await wrongModuleMime(base,manifest,
           customer?customerModules:delivery?deliveryModules:disruptionModules);
         if(firstVisit){
-          assert.equal(good.cssMimeChecks,living?3:cards?2:1);
+          assert.equal(good.cssMimeChecks,navigation?5:living?3:cards?2:1);
           const versions=[deliveryModules[1],customerModules[1]].map(path=>{
             const {sha256}=manifest.files.find(f=>f.path===path);
             const url=path+'?v='+sha256.slice(0,16);
@@ -242,7 +243,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
               .includes('src="./'+url.split('/').at(-1)+'"'));
             return url;
           });
-          const homeCss=living?livingPlant.homeStylesheet:entry?entryPlacementHomeCss:firstVisitHomeCss;
+          const homeCss=living?(focus?.homeStylesheet??livingPlant.homeStylesheet):entry?entryPlacementHomeCss:firstVisitHomeCss;
           assert.ok(readFileSync(join(out,'site/index.html'),'utf8').includes('href="'+homeCss+'"'));
           const versionedBi=[];
           if(bi){
@@ -269,7 +270,14 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
             assert.equal(receipt.path,cardCss[0]);
             assert.match(receipt.contentType,/^text\/css/);
           }
-          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...versionedBi]);
+          const navigationCss=navigation?Object.values(navigationRelease.navigationStyles):[];
+          if(navigation){
+            for(const html of Object.keys(navigationRelease.navigationStyles)){
+              const proof=good.results.find(x=>x.path===html);
+              assert.equal(proof.stylesheetReferenceVerified,true,html);
+            }
+          }
+          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...navigationCss,...versionedBi]);
           if(cards){
             const proof=await probeLivingPlant(base,manifest);
             assert.equal(proof.active,living);
@@ -306,7 +314,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
     for(const [want,other] of [[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
       [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
-      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile],[mobilePreviewProfile,homeFocusProfile],[homeFocusProfile,mobilePreviewProfile]]){
+      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile],[mobilePreviewProfile,homeFocusProfile],[homeFocusProfile,mobilePreviewProfile],[navigationProfile,mobilePreviewProfile],[mobilePreviewProfile,navigationProfile]]){
       const p=profiles[want], manifest=JSON.parse(readFileSync(join(scratch,other,'manifest.json'),'utf8'));
       const own=JSON.parse(readFileSync(join(scratch,want,'manifest.json'),'utf8'));
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,manifest),/Manifest mismatch: revision/);
@@ -319,7 +327,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       [firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
       [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
-      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile],[mobilePreviewProfile,homeFocusProfile],[homeFocusProfile,mobilePreviewProfile]]){
+      [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile],[mobilePreviewProfile,homeFocusProfile],[homeFocusProfile,mobilePreviewProfile],[navigationProfile,mobilePreviewProfile],[mobilePreviewProfile,navigationProfile]]){
       const clean=join(scratch,'cross-'+manifestProfile+'-'+archiveProfile);
       mkdirSync(clean);
       run('tar',['--dereference','--hard-dereference','--directory',join(scratch,archiveProfile,'site'),'-cf',join(clean,'artifact.tar'),'.']);
