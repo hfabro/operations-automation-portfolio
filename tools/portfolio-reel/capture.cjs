@@ -33,8 +33,8 @@ const port=Number(process.env.REEL_PORT||7346), base='http://127.0.0.1:'+port+'/
   const r=await target.boundingBox();assert(r&&r.y>=0&&r.y+r.height<=540,'click target must be visible: '+name);
   const x=r.x+r.width*.5,y=r.y+r.height*.5, sx=Math.max(28,x-165),sy=Math.min(480,y+84);
   await cursor(sx,sy,false);await shot(name+'-start');
-  for(let i=1;i<=8;i++){
-   const q=1-Math.pow(1-i/8,3);
+  for(let i=1;i<=38;i++){
+   const q=1-Math.pow(1-i/38,3);
    await cursor(sx+(x-sx)*q,sy+(y-sy)*q,false);
    await shot(name+'-move-'+i);
   }

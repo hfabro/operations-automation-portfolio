@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
   await p.goto('http://127.0.0.1:7388/');
   const v=p.locator('.living-teaser video'), f=p.locator('.living-teaser');
   await p.waitForFunction(()=>{const v=document.querySelector('.living-teaser video');return v.currentTime>0.15&&v.readyState>=2});
-  assert(await v.evaluate(v=>v.muted&&v.loop&&v.playsInline&&v.duration>=34.35&&v.duration<=34.45));
+  assert(await v.evaluate(v=>v.muted&&v.loop&&v.playsInline&&v.duration>=39.35&&v.duration<=39.45));
   const play=p.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
   assert.equal(await play.getAttribute('href'),'enterprise/living-plant/');
   const boxes=await Promise.all([play.boundingBox(),f.boundingBox()]);
