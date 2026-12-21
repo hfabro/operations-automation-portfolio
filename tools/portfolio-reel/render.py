@@ -21,4 +21,3 @@ for name,num,title,lines in [('kanban',3,'QR KANBAN',['Match a stock point.','Ch
 listing=work/'concat.txt'
 listing.write_text(''.join("file '"+str((work/f'{name}.mp4').as_posix())+"'\n" for name in ['plant','bi','kanban','ladder']),encoding='ascii')
 run(['-f','concat','-safe',0,'-i',listing,'-c','copy','-movflags','+faststart',root/'assets/showcase/portfolio-demo-reel.mp4'])
-

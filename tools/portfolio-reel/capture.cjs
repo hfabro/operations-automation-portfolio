@@ -33,5 +33,3 @@ const base='http://127.0.0.1:'+port+'/';
  await shot('ladder');
  } finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
-
-
