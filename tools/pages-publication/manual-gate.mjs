@@ -27,6 +27,8 @@ export const navigationProfile = 'portfolio-navigation-release';
 export const navigationRelease = Object.freeze(evidence(navigationProfile));
 export const asterOverviewProfile = 'aster-overview-preview-release';
 export const asterOverviewRelease = Object.freeze(evidence(asterOverviewProfile));
+export const editorialProfile = 'portfolio-editorial-release';
+export const editorialRelease = Object.freeze(evidence(editorialProfile));
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
 export const entryPlacementProfile = 'portfolio-entry-placement-release';
 const entryPlacement = evidence(entryPlacementProfile);
@@ -53,6 +55,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [mobilePreviewProfile]:tuple(mobilePreview),
   [navigationProfile]:tuple(navigationRelease),
   [asterOverviewProfile]:tuple(asterOverviewRelease),
+  [editorialProfile]:tuple(editorialRelease),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -73,7 +76,9 @@ const livingInventory=Object.freeze({paths:Object.freeze([...customerDelivery.pa
 const previewInventory=Object.freeze({paths:Object.freeze([...livingInventory.paths,...livingPreview.addedPaths].sort()),
   omitted:livingInventory.omitted,htmlPages:livingPreview.htmlPages,fileCount:livingPreview.fileCount,exclusionCount:livingInventory.exclusionCount});
 const asterOverviewInventory=Object.freeze({...previewInventory,paths:Object.freeze([...previewInventory.paths,'enterprise/gameplay-preview.js'].sort()),fileCount:398});
+const editorialInventory=Object.freeze({...asterOverviewInventory,paths:Object.freeze([...asterOverviewInventory.paths,'assets/portfolio-editorial.css','scripts/home-editorial.js'].sort()),fileCount:400});
 function inventory(profile) {
+  if(profile===editorialProfile)return editorialInventory;
   if(profile===asterOverviewProfile)return asterOverviewInventory;
   if(profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile)return previewInventory;
   if(profile===livingPlantProfile)return livingInventory;

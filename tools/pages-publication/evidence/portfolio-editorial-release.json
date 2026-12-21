@@ -1,0 +1,22 @@
+{
+  "revision": "16763f62de463304479e9725c9a246926d3d8814",
+  "tree": "0169b5e64e7e4d12a6bfb89e5785bbea15483fb5",
+  "allowlistSha256": "0a26712ded77bbdce6fd6bce83c6bbfc2eef72227a6e8c23e490dfeb5e7fe82f",
+  "payloadSha256": "87a30cfa42e4f99db784cd622f35613ad2ff71b816cca86666af4b1ba365f141",
+  "fileCount": 400,
+  "htmlPages": 63,
+  "manifestSha256": "69d11d040476e391fa5ad65ff7f17d75149ecb2ba9076aed52e5ae1856a32167",
+  "rollbackManifestSha256": "3293e8a6cf42333b2f9488671c719f6cceb05e153f766cbf969e5ada3c41c91a",
+  "homeStylesheet": "assets/bright-home.css?v=3521ffd04ca87365",
+  "previewStylesheet": "assets/living-plant-preview.css?v=7d786dd6e4295638",
+  "factoryBootstrap": "scripts/factory-bootstrap.js?v=89977060d1abff09",
+  "factoryOverview": "scripts/factory-views/overview.js?v=04efd21d0c8f71ea",
+  "overviewCss": "enterprise/enterprise.css?v=6cf32edb7583ebee",
+  "player": "enterprise/gameplay-preview.js?v=ae35771850fd0b33",
+  "navigationStyles": {
+    "work/index.html": "assets/gallery.css?v=20261220.work-focus",
+    "demos/index.html": "assets/visitor-challenges.css?v=20261220.demos-focus"
+  },
+  "editorialCss": "assets/portfolio-editorial.css?v=80a4b5305b0c616f",
+  "editorialScript": "scripts/home-editorial.js?v=273396a6be33da89"
+}

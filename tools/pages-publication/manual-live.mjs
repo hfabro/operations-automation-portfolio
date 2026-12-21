@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
+import { editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
@@ -10,7 +10,8 @@ export const liveBase='https://hfabro.github.io/operations-automation-portfolio/
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
 const isNavigation=m=>m.revision===navigationRelease.revision;
-const isAsterOverview=m=>m.revision===asterOverviewRelease.revision;
+const isEditorial=m=>m.revision===editorialRelease.revision;
+const isAsterOverview=m=>m.revision===asterOverviewRelease.revision||isEditorial(m);
 const focusedPreview=m=>isAsterOverview(m)?asterOverviewRelease:isNavigation(m)?navigationRelease:m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
 const hasPreview=m=>Boolean(focusedPreview(m))||isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
 const isLivingRelease=m=>hasPreview(m)||m.revision===profiles[livingPlantProfile].revision;
@@ -64,12 +65,17 @@ export async function probe(base, manifest) {
   if(isAsterOverview(manifest))for(const [ref,kind] of [[asterOverviewRelease.overviewCss,'css'],[asterOverviewRelease.player,'javascript']]){
     const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
   }
+  if(isEditorial(manifest))for(const [ref,kind] of [[editorialRelease.editorialCss,'css'],[editorialRelease.editorialScript,'javascript']]){
+    const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
+  }
   const navigationStyles=isAsterOverview(manifest)?asterOverviewRelease.navigationStyles:isNavigation(manifest)?navigationRelease.navigationStyles:{};
   for(const url of Object.values(navigationStyles)){
     const [path,query]=url.split('?');
     newVersions.push(pinnedQuery(path,'css','?'+query));
   }
+  const editorialReferences=isEditorial(manifest)?{'index.html':['href="'+editorialRelease.editorialCss+'"','src="'+editorialRelease.editorialScript+'"'],'work/index.html':['href="../'+editorialRelease.editorialCss+'"']}:{};
   const planned=[...files.map(file=>({...file,
+    editorialReferences:editorialReferences[file.path],
     reference:navigationStyles[file.path]?'href="../'+navigationStyles[file.path]+'"':undefined,
     javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
@@ -91,7 +97,7 @@ export async function probe(base, manifest) {
         results[j]={path:s.path,status:r.status,expectedStatus:s.status,actualSha256:actual,
           expectedSha256:s.expected,contentType,
           ...(s.reference?{stylesheetReference: s.reference, stylesheetReferenceVerified:data.toString('utf8').includes(s.reference)}:{}),
-          ok:r.status===s.status&&(!s.expected||actual===s.expected)&&(!s.reference||data.toString('utf8').includes(s.reference))&&
+          ok:r.status===s.status&&(!s.expected||actual===s.expected)&&(!s.editorialReferences||s.editorialReferences.every(ref=>data.toString('utf8').includes(ref)))&&(!s.reference||data.toString('utf8').includes(s.reference))&&
           (!s.javascript||/^(?:text|application)\/javascript(?:\s*;|$)/i.test(contentType??''))&&
           (!s.css||/^text\/css(?:\s*;|$)/i.test(contentType??''))};
       }catch(e){
@@ -213,7 +219,7 @@ export async function probeLivingPreview(base,manifest) {
   return {active,proof,factoryModules};
 }
 export async function probeAsterOverview(base,manifest){
-  const current=manifest.revision===asterOverviewRelease.revision;
+  const current=isAsterOverview(manifest);
   assert.ok(current||isNavigation(manifest),'Expected Aster overview or its immediate rollback');
   const get=ref=>fetch(new URL(ref,base),{redirect:'manual',signal:AbortSignal.timeout(10000)});
   const exact=async(ref,path,mime)=>{
@@ -254,12 +260,12 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
       if(isLivingRelease(manifest))result.preview=await probeLivingPreview(liveBase,manifest);
-      if(profile===asterOverviewProfile||profile===navigationProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
+      if(profile===asterOverviewProfile||profile===editorialProfile||profile===navigationProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
     }
     catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }
