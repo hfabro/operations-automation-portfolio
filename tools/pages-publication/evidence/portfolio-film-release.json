@@ -1,0 +1,62 @@
+{
+  "revision": "07143bb4a8170f35f1076140afc100930f681b4a",
+  "tree": "876b006d5dd7969dc495e3e5d6c7f8196f46637e",
+  "allowlistSha256": "ff6dc3e0950d25e41c5008fb591a08593e70d55945f4895901358ced73fc7130",
+  "payloadSha256": "61a2a73ef382be041e69ff31e51027a7445a126e92d1106face8e11a6424259e",
+  "fileCount": 406,
+  "htmlPages": 63,
+  "manifestSha256": "64f3d8173186930808405296c3c5545188559a9e888130bb2f82f49de5f3b4b8",
+  "rollbackManifestSha256": "69d11d040476e391fa5ad65ff7f17d75149ecb2ba9076aed52e5ae1856a32167",
+  "homeStylesheet": "assets/bright-home.css?v=3521ffd04ca87365",
+  "previewStylesheet": "assets/living-plant-preview.css?v=7d786dd6e4295638",
+  "factoryBootstrap": "scripts/factory-bootstrap.js?v=89977060d1abff09",
+  "factoryOverview": "scripts/factory-views/overview.js?v=04efd21d0c8f71ea",
+  "overviewCss": "enterprise/enterprise.css?v=6cf32edb7583ebee",
+  "player": "enterprise/gameplay-preview.js?v=ae35771850fd0b33",
+  "navigationStyles": {
+    "work/index.html": "assets/gallery.css?v=20261220.work-focus",
+    "demos/index.html": "assets/visitor-challenges.css?v=20261220.demos-focus"
+  },
+  "editorialCss": "assets/portfolio-editorial.css?v=80a4b5305b0c616f",
+  "editorialScript": "scripts/home-editorial.js?v=273396a6be33da89",
+  "addedPaths": [
+    "assets/portfolio-film-layout.css",
+    "assets/showcase/portfolio-film-home.mp4",
+    "assets/showcase/portfolio-home-poster.webp",
+    "assets/showcase/portfolio-introduction-poster.webp",
+    "assets/showcase/portfolio-introduction.mp4",
+    "scripts/home-visible-video.js"
+  ],
+  "filmRefs": [
+    [
+      "href",
+      "assets/portfolio-film-layout.css?v=59ecd4bc90c12ce8",
+      "css"
+    ],
+    [
+      "src",
+      "scripts/home-visible-video.js?v=cd631e18f9dff127",
+      "javascript"
+    ],
+    [
+      "data-source",
+      "assets/showcase/portfolio-film-home.mp4?v=3ddfccd4ec15e7a8",
+      "mp4"
+    ],
+    [
+      "src",
+      "assets/showcase/portfolio-home-poster.webp?v=437554a7156aea49",
+      "webp"
+    ],
+    [
+      "poster",
+      "assets/showcase/portfolio-introduction-poster.webp?v=3e3750a60c271286",
+      "webp"
+    ],
+    [
+      "data-source",
+      "assets/showcase/portfolio-introduction.mp4?v=690dcce48ab50290",
+      "mp4"
+    ]
+  ]
+}
