@@ -41,6 +41,7 @@ async function verifyReadOnlyEntry(browser) {
   const page = await context.newPage();
   for (const path of ['', 'work/', 'demos/']) {
     await page.goto(base + path);
+    if(path===''){const panel=page.locator('#tour-office details.tour-evidence');if(!(await panel.evaluate(el=>el.open)))await panel.locator(':scope > summary').tap();}
     const entry = path === 'demos/'
       ? page.getByRole('navigation', {name:'More portfolio routes'}).getByRole('link', {name:'Aster Works overview', exact:true})
       : page.getByRole('link', {name:'Aster Works overview', exact:true});
@@ -76,7 +77,7 @@ async function verifyReadOnlyEntry(browser) {
   const plain = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:850},reducedMotion:'reduce'});
   const native = await plain.newPage();
   await native.goto(enterprise);
-  await native.getByRole('link',{name:'Explore the three sites',exact:true}).press('Enter');
+  await native.getByRole('link',{name:'Sites',exact:true}).press('Enter');
   await native.waitForURL(enterprise+'#sites');
   await native.getByRole('link',{name:/Larkspur Campus.*Open the planning studio/i}).press('Enter');
   await native.waitForURL(base + catalog.sites[1].link.url);

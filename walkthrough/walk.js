@@ -128,7 +128,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;priorFrame=0}else schedule()});
   if(inline){
     function revealHash(){
-      const id=decodeURIComponent(location.hash.slice(1));if(!id)return;
+      let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(!id)return;
       const el=document.getElementById(id);if(!el||!container.contains(el))return;
       const details=el.closest('.tour-evidence');if(details&&!details.open){details.open=true;requestAnimationFrame(()=>el.scrollIntoView())}
     }

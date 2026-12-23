@@ -42,13 +42,16 @@ try {
     await page.waitForURL('**/demos/');
     await page.goBack();
     await page.waitForURL(base + '/');
+    await page.getByText('Explore business intelligence and operating methods',{exact:true}).click();
     await tapSurface('#method-title');
     await page.waitForURL('**/approach/');
     await page.goto(base + '/');
-    await page.locator('.fold.picks > summary').click();
+    const demoPanel=page.locator('details.tour-evidence').filter({has:page.getByText('Try the working demos',{exact:true})});if(!(await demoPanel.evaluate(el=>el.open)))await demoPanel.locator(':scope > summary').click();
+    const picks=page.locator('.fold.picks');if(!(await picks.evaluate(el=>el.open)))await picks.locator(':scope > summary').click();
     await tapSurface(page.locator('#manufacturing-platform').getByRole('link',{name:'Plant Operations Hub',exact:true}));
     await page.waitForURL('**/demos/plant-operations-hub/');
     await page.goto(base + '/');
+    await page.getByText('Explore selected professional work',{exact:true}).click();
     await tapSurface(page.locator('#selected-work h3 > a[href="work/facilities-digital-operations/"]'));
     await page.waitForURL('**/work/facilities-digital-operations/');
     await page.goto(base + '/demos/');
