@@ -42,13 +42,16 @@ try {
     await page.waitForURL('**/demos/');
     await page.goBack();
     await page.waitForURL(base + '/');
+    await page.getByText('Explore business intelligence and operating methods',{exact:true}).click();
     await tapSurface('#method-title');
     await page.waitForURL('**/approach/');
     await page.goto(base + '/');
-    await page.locator('.fold.picks > summary').click();
+    const demoPanel=page.locator('details.tour-evidence').filter({has:page.getByText('Try the working demos',{exact:true})});if(!(await demoPanel.evaluate(el=>el.open)))await demoPanel.locator(':scope > summary').click();
+    const picks=page.locator('.fold.picks');if(!(await picks.evaluate(el=>el.open)))await picks.locator(':scope > summary').click();
     await tapSurface(page.locator('#manufacturing-platform').getByRole('link',{name:'Plant Operations Hub',exact:true}));
     await page.waitForURL('**/demos/plant-operations-hub/');
     await page.goto(base + '/');
+    await page.getByText('Explore selected professional work',{exact:true}).click();
     await tapSurface(page.locator('#selected-work h3 > a[href="work/facilities-digital-operations/"]'));
     await page.waitForURL('**/work/facilities-digital-operations/');
     await page.goto(base + '/demos/');
@@ -70,7 +73,7 @@ try {
     await page.locator('#architecture-demos + .hub-card-grid').getByRole('link', {name:'Open planning studio'}).click();
     await page.waitForURL('**/work/workplace-planning/studio.html#workspace');
     await page.goto(base + '/work/');
-    const library=page.locator('#more-case-studies article');
+    const library=page.locator('#featured-work article[data-work-kind],#more-case-studies article[data-work-kind]');
     assert.equal(await library.count(), caseAndDemo.length);
     for (const [casePath, demoPath] of caseAndDemo) {
       const caseHref='../work/' + casePath + '/', demoHref='../demos/' + demoPath + '/';
@@ -133,10 +136,11 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForURL('**/demos/cmms-lifecycle/');
   await page.goto(base + '/demos/');
-  await page.getByText('More workflow examples', {exact: true}).focus();
+  await page.getByText('Supporting technical views', {exact: true}).focus();
   await page.keyboard.press('Enter');
-  assert.equal(await page.getByRole('link', {name: 'Explore system →'}).first().isVisible(), true);
-  await page.getByRole('link', {name: 'Explore system →'}).first().focus();
+  const directory=page.getByRole('link', {name: 'Operations task directory',exact:true});
+  assert.equal(await directory.isVisible(), true);
+  await directory.focus();
   await page.keyboard.press('Enter');
   await page.waitForURL('**/demos/plant-operations-hub/');
   await nojs.close();

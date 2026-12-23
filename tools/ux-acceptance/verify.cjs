@@ -116,8 +116,14 @@ async function workbench(browser) {
   page.on('request',event=>requested.push(event.url()));
   const pathname = '/work/industrial-facility/';
   await page.goto(base+'/');
+  const flagship=page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
+  assert.ok(await flagship.isVisible(),'Flagship entry must remain visible without opening a disclosure');
+  assert.equal(await flagship.getAttribute('href'),'enterprise/living-plant/');
+  const demoDisclosure=page.locator('details.tour-evidence').filter({has:page.getByText('Try the working demos',{exact:true})});
+  assert.ok(await demoDisclosure.locator(':scope > summary').isVisible(),'Focused demo discovery must be visible');
+  if(!(await demoDisclosure.evaluate(el=>el.open)))await demoDisclosure.locator(':scope > summary').tap();
   const facility = page.getByRole('link',{name:'Open the facility explorer',exact:true});
-  assert.ok(await facility.isVisible(),'Facility entry is visible without opening a gallery');
+  assert.ok(await facility.isVisible(),'Facility entry must be visible after opening the single focused-demo disclosure');
   assert.equal(await facility.getAttribute('href'), 'work/industrial-facility/#workbench');
   await facility.tap();
   await page.waitForURL(base+pathname+'#workbench');

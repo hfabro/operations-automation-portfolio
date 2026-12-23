@@ -136,6 +136,7 @@ try {
     const model=require('./bi-prototype/preview/management-model.js');
     const {invoiced,paid,unpaid}=model.compile(scenarios.example()).finance.totals;
     assert.equal(invoiced,paid+unpaid);
+    await page.getByText('Explore business intelligence and operating methods',{exact:true}).click();
     const reviewLink=page.getByRole('link',{name:'Compare posted and paid invoices'});
     const reviewIntent=new URL(await reviewLink.getAttribute('href'),page.url());
     assert.equal(reviewIntent.pathname,'/business-intelligence/management-overview.html');
@@ -153,6 +154,8 @@ try {
     const paidLabel=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(paid/100);
     assert.ok((await page.locator('#management-selected').innerText()).includes(paidLabel));
     await go('/#connected-bi');
+    const evidencePanel=page.locator('#tour-office details.tour-evidence');
+    if(!(await evidencePanel.evaluate(el=>el.open)))await evidencePanel.locator(':scope > summary').click();
     const pump=page.getByRole('link',{name:'Inspect the cooling pump readings'});
     assert.equal(new URL(await pump.getAttribute('href'),page.url()).pathname,'/business-intelligence/machine-intelligence.html');
     await pump.press('Enter');
@@ -229,7 +232,7 @@ try {
     assert.notEqual(await choices.first().getAttribute('open'),null);
     assert.match(await choices.first().innerText(),/Program-calculated energy, estimated cost/);
     await choices.nth(1).locator('summary').click();
-    assert.match(await choices.nth(1).innerText(),/overstate/);
+    assert.match(await choices.nth(1).innerText(),/do not add alternatives addressing the same loss/);
     await page.locator('[data-ledger-item="schedule-a"]').check();
     await page.locator('[data-ledger-item="schedule-b"]').check();
     assert.match(await page.locator('[data-ledger-status]').innerText(),/Overlap warning/);

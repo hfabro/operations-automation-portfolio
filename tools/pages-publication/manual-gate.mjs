@@ -29,6 +29,8 @@ export const asterOverviewProfile = 'aster-overview-preview-release';
 export const asterOverviewRelease = Object.freeze(evidence(asterOverviewProfile));
 export const filmProfile = 'portfolio-film-release';
 export const filmRelease = Object.freeze(evidence(filmProfile));
+export const cinematicProfile = 'portfolio-cinematic-release';
+export const cinematicRelease = Object.freeze(evidence(cinematicProfile));
 export const editorialProfile = 'portfolio-editorial-release';
 export const editorialRelease = Object.freeze(evidence(editorialProfile));
 export const journeyCardsProfile = 'aster-production-journey-cards-release';
@@ -59,6 +61,7 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [asterOverviewProfile]:tuple(asterOverviewRelease),
   [editorialProfile]:tuple(editorialRelease),
   [filmProfile]:tuple(filmRelease),
+  [cinematicProfile]:tuple(cinematicRelease),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -81,7 +84,9 @@ const previewInventory=Object.freeze({paths:Object.freeze([...livingInventory.pa
 const asterOverviewInventory=Object.freeze({...previewInventory,paths:Object.freeze([...previewInventory.paths,'enterprise/gameplay-preview.js'].sort()),fileCount:398});
 const editorialInventory=Object.freeze({...asterOverviewInventory,paths:Object.freeze([...asterOverviewInventory.paths,'assets/portfolio-editorial.css','scripts/home-editorial.js'].sort()),fileCount:400});
 const filmInventory=Object.freeze({...editorialInventory,paths:Object.freeze([...editorialInventory.paths,...filmRelease.addedPaths].sort()),fileCount:406});
+const cinematicInventory=Object.freeze({...filmInventory,paths:Object.freeze([...filmInventory.paths,...cinematicRelease.addedPaths].sort()),htmlPages:64,fileCount:416});
 function inventory(profile) {
+  if(profile===cinematicProfile)return cinematicInventory;
   if(profile===filmProfile)return filmInventory;
   if(profile===editorialProfile)return editorialInventory;
   if(profile===asterOverviewProfile)return asterOverviewInventory;

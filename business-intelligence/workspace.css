@@ -5,3 +5,30 @@
 /* Native menu-list contents can paint beyond their field in WebKit at narrow widths. */
 .field:has(>select),.filter:has(>select){overflow:hidden}select:focus-visible{outline-offset:-3px}
 :root{background:var(--bg);color:var(--ink)}
+
+/* Compact executive analytics frame. Native model controls and source values retain their authority. */
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro{padding-block:clamp(12px,2vw,24px);margin-bottom:0}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro h1{font-size:clamp(2rem,4.2vw,3.55rem);letter-spacing:-.04em;line-height:1.08;max-width:none;margin:.35rem 0 .65rem}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro .lead{font-size:clamp(.96rem,1.38vw,1.16rem);line-height:1.48;margin:0}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .bi-breadcrumbs{padding-top:clamp(12px,1.4vw,18px)}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .source-strip{margin-top:12px;padding:8px 0;gap:4px 14px;justify-content:flex-start;align-items:center}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .source-strip a{font-size:.8rem;display:inline-flex;align-items:center;min-height:36px;text-underline-offset:.18em}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .source-strip strong{font-size:.8rem;line-height:1.4}
+.bi-public-page[data-bi-page="guided-entry.html"] .bi-related{margin:0;padding:0;background:transparent;border:0;flex:1 1 260px}
+.bi-public-page[data-bi-page="guided-entry.html"] .bi-related summary{font-size:.85rem;min-height:44px;padding:9px 0;align-content:center;cursor:pointer;color:var(--accent);font-weight:700}
+.bi-public-page[data-bi-page="guided-entry.html"] .bi-related nav{display:flex;flex-wrap:wrap;gap:0 16px;padding:5px 0}
+.bi-public-page[data-bi-page="guided-entry.html"] .intro .boundary{margin:9px 0 0;font-size:.82rem;line-height:1.45}
+.bi-public-page[data-bi-page="guided-entry.html"] .grid{margin-top:clamp(12px,2vw,24px)}
+.bi-public-page[data-bi-page="management-overview.html"] .management-controls{margin-top:clamp(10px,1.8vw,20px);border-top:4px solid var(--accent)}
+.bi-public-page[data-bi-page="business-report.html"] .bi-story-guide{margin-top:clamp(12px,2vw,24px)}
+@media(min-width:961px){
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0 clamp(24px,4vw,52px);align-items:center}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro>.eyebrow,.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro>.source-strip,.bi-public-page[data-bi-page="guided-entry.html"] .intro>.boundary{grid-column:1/-1}
+}
+@media(max-width:760px){
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .intro h1{font-size:clamp(1.8rem,7.3vw,2.7rem);line-height:1.12;margin:.3rem 0 .55rem}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"]) .intro .source-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"]) .source-strip :is(strong,button){grid-column:1/-1}
+.bi-public-page:is([data-bi-page="management-overview.html"],[data-bi-page="business-report.html"],[data-bi-page="guided-entry.html"]) .source-strip a{min-height:44px;font-size:.77rem}
+.bi-public-page[data-bi-page="guided-entry.html"] .bi-related nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+}

@@ -28,8 +28,10 @@
 }
 .review .aster-tutorial a.launch:hover {background:var(--ink);color:var(--bg)}
 [data-theme=dark] .review .aster-tutorial a.launch {border-color:var(--brand-accent)}
-.review .film-notes summary {min-height:44px;padding-block:.65rem;color:var(--accent);font-weight:650}
-.review .film-notes details>p {margin-bottom:1rem;max-width:78ch;color:var(--muted)}
+.review .portfolio-film-feature .film-notes {flex:1 0 100%;border-top:1px solid color-mix(in srgb,var(--inverse-ink) 22%,transparent)}
+.review .portfolio-film-feature .film-notes summary {min-height:44px;padding-block:.65rem;color:var(--inverse-ink);font-size:.875rem;font-weight:650;cursor:pointer}
+.review .portfolio-film-feature .film-notes details>p {margin:0 0 .85rem;max-width:78ch;color:var(--inverse-ink);font-size:.9rem;line-height:1.55}
+.review .portfolio-film-feature .film-notes summary:focus-visible{outline-color:var(--inverse-ink)}
 @media(max-width:780px){
   .review .portfolio-film-feature {grid-area:auto;margin-top:12px}
   .review .aster-tutorial-grid {grid-template-columns:minmax(0,1fr);gap:12px;max-width:580px}

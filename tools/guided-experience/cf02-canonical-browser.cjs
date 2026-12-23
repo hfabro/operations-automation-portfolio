@@ -92,12 +92,12 @@ const keys=['portfolio-phase2-connected-v1','portfolio-phase2-machines-v1','port
   assert.equal(new URL(invoice.url()).search,'');assert.deepEqual(await invoice.evaluate(()=>history.state),{factoryRoute:'purchasing'});
   const reportLink=i('#invoice-trail-financial a');const beforeURL=invoice.url();
   let release,held;const waiting=new Promise(resolve=>{held=resolve;});const gate=new Promise(resolve=>{release=resolve;});
-  await invoice.route('**/scripts/factory-views/report.js',async route=>{held();await gate;await route.continue();});
-  await reportLink.click();await waiting;
+  await invoice.route(/\/scripts\/factory-views\/report\.js\?v=[a-f0-9]{16}$/,async route=>{held();await gate;await route.continue();});
+  await reportLink.click();await Promise.race([waiting,new Promise((_,reject)=>{const timer=setTimeout(()=>reject(Error('Versioned report request was not intercepted')),15000);timer.unref();})]);
   await i('#journey-role').selectOption('Requester');await i('#journey-request-id').fill('INVOICE-GUARD-2');await confirm('#journey-stage');const changedAudit=await i('#journey-audit').textContent();assert.match(changedAudit,/INVOICE-GUARD-2/);
   release();await invoice.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Handoff held:'));
   assert.equal(invoice.url(),beforeURL);assert.equal(await i('#journey-audit').textContent(),changedAudit);
-  await invoice.unroute('**/scripts/factory-views/report.js');
+  await invoice.unroute(/\/scripts\/factory-views\/report\.js\?v=[a-f0-9]{16}$/);
   await i('#invoice-trail-refresh').click();await i('#invoice-trail-content').waitFor();await reportLink.click();await ready('report',invoice);
   assert.equal(new URL(invoice.url()).search,'');assert.match(await i('#report-document-detail').innerText(),new RegExp(invoiceId));
   await i('#report-workflow').click();await ready('purchasing',invoice);await i('#invoice-trail-content').waitFor();assert.equal(await i('#journey-document-select').inputValue(),invoiceId);

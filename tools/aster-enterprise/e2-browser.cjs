@@ -459,7 +459,8 @@ async function challengeDebrief(browser) {
           await page.goto(base+'enterprise/');
           await page.waitForFunction(()=>history.state?.factoryRoute==='overview'&&document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Temporary fictional simulation'));
           await page.evaluate(()=>{window.ca01AuditMounted=true;});
-          await page.getByRole('link',{name:'Review the CA-01 service journey',exact:true}).first().click();
+          if(!(await page.locator('#site-evidence').evaluate(el=>el.open)))await page.locator('#site-evidence > summary').click();
+ await page.locator('#site-evidence').getByRole('link',{name:'Review the CA-01 service journey',exact:true}).click();
           await page.waitForFunction(()=>history.state?.factoryRoute==='hall'&&document.querySelector('[data-action="monitor"]'));
           assert.equal(await page.evaluate(()=>window.ca01AuditMounted),true,'overview to CA-01 stays in the same document');
         } else await enterCanonical(page);

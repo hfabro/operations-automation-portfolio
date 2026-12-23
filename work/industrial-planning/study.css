@@ -95,3 +95,22 @@
   .chart-allocated { fill: Highlight; }
   .plan-active { stroke: Highlight; }
 }
+
+/* Decision-first composition: use the live scenario measures as the exhibit. */
+.study-page{padding-block:clamp(.85rem,1.7vw,1.5rem) 3rem}
+.study-page .study-hero{max-width:none;margin-bottom:.6rem}
+.study-page .study-hero h1{max-width:none;font-size:clamp(2.1rem,4vw,3.45rem);line-height:1.06;text-wrap:initial;letter-spacing:-.035em;margin:.25rem 0 .45rem}
+.study-page .study-hero .study-kicker{margin:.45rem 0 .25rem}
+.study-page .study-lead{font-size:clamp(.98rem,1.35vw,1.15rem);line-height:1.45;margin:0}
+.study-page .study-boundary{font-size:.83rem;line-height:1.4;margin:.4rem 0 0}
+.study-page .study-headline{background:var(--brand-raised);border:1px solid var(--brand-line);border-radius:8px;overflow:hidden;margin:.7rem 0 .35rem}
+.study-page .study-headline div{padding:clamp(.55rem,1.3vw,.95rem)}
+.study-page .study-headline dd{color:var(--brand-accent);font-size:clamp(1.15rem,3vw,2.2rem);margin:.25rem 0 0}
+.study-page .study-nav{margin-bottom:.35rem;gap:0 15px}
+.study-page .study-nav a{font-size:.86rem;text-underline-offset:.18em}
+.study-page .study-section{margin-top:1rem}
+.study-page .study-heading h2{font-size:clamp(1.3rem,2.5vw,1.85rem);letter-spacing:-.025em}
+.study-page .study-heading p{font-size:.92rem;line-height:1.4;margin:.2rem 0}
+.study-page #capacity>.study-panel,.study-page #decision>.study-panel{border-top:4px solid var(--brand-accent)}
+@media(min-width:901px){.study-page .study-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:0 clamp(24px,4vw,52px);align-items:end}.study-page .study-hero .breadcrumbs,.study-page .study-kicker{grid-column:1/-1}.study-page .study-hero h1{grid-column:1;grid-row:3/5}.study-page .study-lead,.study-page .study-boundary{grid-column:2}.study-page .study-lead{align-self:end}.study-page .study-boundary{align-self:start}}
+@media(max-width:740px){.study-page .study-hero h1{font-size:clamp(1.9rem,7.55vw,2.8rem)}.study-page .study-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.study-page .study-nav a{min-height:40px}.study-page .study-headline div{padding:7px}.study-page .study-headline dt,.study-page .study-headline small{font-size:.74rem}.study-page .study-headline small{margin-top:3px}.study-page .study-section{margin-top:.6rem}}

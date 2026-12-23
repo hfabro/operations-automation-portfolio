@@ -11,7 +11,9 @@ const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
 const basePolicy = readFileSync(allowPath);
 const allow = JSON.parse(basePolicy);
 const [revision, target, mode, ...extra] = process.argv.slice(2);
-const portfolioFilmStaging = mode === '--portfolio-film-staging';
+const routeEditorialStaging = mode === '--route-editorial-staging';
+const walkthroughStaging = routeEditorialStaging || mode === '--cinematic-walkthrough-staging';
+const portfolioFilmStaging = walkthroughStaging || mode === '--portfolio-film-staging';
 const portfolioReelStaging = mode === '--portfolio-reel-staging';
 const editorialStaging = portfolioFilmStaging || portfolioReelStaging || mode === '--portfolio-editorial-staging';
 const asterOverviewStaging = editorialStaging || mode === '--aster-overview-preview-staging';
@@ -23,7 +25,7 @@ const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStagi
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
 assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
-  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-reel-staging|--portfolio-film-staging]');
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-reel-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging]');
 const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
 assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
 assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
@@ -114,6 +116,19 @@ if (pilotStaging) {
     inventory = [...inventory, ...admitted.files].sort();
     policy.push(bytes);
   }
+  if (walkthroughStaging) {
+    const bytes=readFileSync(new URL('cinematic-walkthrough-staging.json',import.meta.url));
+    const admitted=JSON.parse(bytes);
+    const expected=['art/arrival.webp','art/office.webp','art/production.webp','art/quality.webp','art/receiving.webp','art/utilities.webp','index.html','walk.css','walk.js'].map(path=>'walkthrough/'+path);
+    assert.deepEqual(admitted,{version:1,files:expected});
+    inventory=[...inventory,...admitted.files].sort();
+    policy.push(bytes);
+  }
+  if(routeEditorialStaging){
+    const bytes=readFileSync(new URL('route-editorial-staging.json',import.meta.url));
+    const admitted=JSON.parse(bytes);assert.deepEqual(admitted,{version:1,files:['assets/route-editorial.css']});
+    inventory=[...inventory,...admitted.files].sort();policy.push(bytes);
+  }
   policyDigest = sha(Buffer.concat(policy));
 }
 const out = resolve(target);
@@ -123,6 +138,7 @@ const site = resolve(out, 'site');
 const fileSet = new Set(inventory);
 assert.deepEqual([...fileSet].sort(), inventory, 'allowlist must be unique and sorted');
 const roots = new Set(allow.roots), rootFiles = new Set(allow.rootFiles);
+if(walkthroughStaging)roots.add('walkthrough');
 const omissions = new Set(Object.keys(allow.reviewedOmissions));
 assert.ok(git(['cat-file', '-t', revision]).toString().trim() === 'commit', 'revision must identify a commit');
 const tree = git(['rev-parse', revision + '^{tree}']).toString().trim();
