@@ -44,4 +44,3 @@ const routeUrl=p=>p.endsWith('/index.html')?p.slice(0,-10):p==='index.html'?'':p
  fs.writeFileSync(path.join(out,'route-checks.json'),JSON.stringify(results,null,2));fs.writeFileSync(path.join(out,'warm-cache.json'),JSON.stringify(warm,null,2));
  const problems=results.filter(r=>r.overflow||r.failure||r.errors?.length||r.missing?.length||r.policy?.length||r.headingCount!==1||r.mainCount!==1);console.log(JSON.stringify({cases:results.length,problems,warm}));if(!warm.completed)process.exitCode=1;
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
-

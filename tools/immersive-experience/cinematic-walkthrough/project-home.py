@@ -52,5 +52,3 @@ entry='''<!-- BEGIN FACTORY TOUR -->
  <div class="tour-entry"><div><h2 id="factory-tour-title">Explore the factory tour</h2><p>Walk through manufacturing operations, from material flow and production to reliability, quality and executive decisions.</p></div><nav class="tour-links" aria-label="Factory tour options"><a href="walkthrough/">Full-screen view ↗</a></nav>'''+nav+'</div>\n'
 s=s.replace("</main>",entry+story+'\n'+contact+'\n</section>\n<!-- END FACTORY TOUR -->\n</main>',1)
 home.write_text(s,encoding="utf8",newline="\n")
-
-

@@ -25,4 +25,3 @@ export function frontlineEntry(html,slug){
  const entryHtml='<section class="ops-intro"><div class="frontline-story">'+m[1]+'<p>'+lead+'</p><p class="ops-caption">'+(slug==='plant-operations-hub'?'Independent read-only directory · No shared plant data or production connections.':['electrical-analytics','forklift-fleet'].includes(slug)?'Read-only fictional analysis · No production connections.':'Real-world workflow · Fictional session · No production connections.')+'</p></div><div class="frontline-entry"><a class="frontline-launch" href="#'+id+'">'+action+'</a><div class="frontline-help">'+scope+support+'</div></div></section>';
  return html.replace(re,()=>entryHtml);
 }
-

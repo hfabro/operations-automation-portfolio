@@ -62,4 +62,3 @@ with sync_playwright() as p:
     b.close()
 (out/"checks.json").write_text(json.dumps(checks,indent=2))
 print(json.dumps(checks))
-

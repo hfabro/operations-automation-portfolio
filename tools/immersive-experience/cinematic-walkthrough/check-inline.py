@@ -53,4 +53,3 @@ with sync_playwright() as p:
     assert pg.locator("#tour-arrival a.primary").count()==0
     results.append({"no_js":True,"evidence":True,"native_link":True});b.close()
 (out/"inline-results.json").write_text(json.dumps(results,indent=2))
-
