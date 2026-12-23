@@ -421,3 +421,6 @@
 .workspace-planning .plan-inputs{border-top:4px solid var(--brand-accent)}
 .workspace-planning .planning-case .plan-primary{min-height:44px}
 @media(max-width:740px){.workspace-planning .plan-intro h1{font-size:clamp(1.95rem,7.8vw,2.9rem)}.workspace-planning .plan-intro .plan-desktop{display:none}.workspace-planning .plan-intro .plan-primary{min-height:44px}.workspace-planning .plan-request{padding:12px}.workspace-planning .plan-request .plan-kicker{font-size:.72rem}.workspace-planning .plan-request h2{margin:.25rem 0 .45rem}.workspace-planning .plan-request a{font-size:.86rem}.workspace-planning .studio-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}}
+
+/* Keep the footer below the initial viewport while the native studio initializes. */
+.workspace-planning main:has(#studio-app){min-height:100vh;min-height:100svh}

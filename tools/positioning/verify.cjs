@@ -264,7 +264,7 @@ async function clickRestoredLink(page,link,href) {
   });
   const first=await sample();
   let last=first, unchanged=0, wheelInputs=0;
-  for(let i=0;i<100;i++){
+  for(let i=0;i<240;i++){
     const now=await sample();
     unchanged=Math.abs(now.x-last.x)<.5 && Math.abs(now.y-last.y)<.5 && now.hit===last.hit ? unchanged+1 : 0;
     if(unchanged>=2){
@@ -274,7 +274,7 @@ async function clickRestoredLink(page,link,href) {
       }
       // The browser can restore history scroll asynchronously after Back
       // returns. Realign only once the link has stopped moving.
-      if(wheelInputs<3){
+      if(wheelInputs<16){
         await page.mouse.move(now.width/2,now.height/2);
         await page.mouse.wheel(0,now.y-now.height/2);
         wheelInputs++;
