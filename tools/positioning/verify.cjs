@@ -23,7 +23,17 @@ async function verifyOpening(page,width,height){
   assert.equal(await page.locator('.living-teaser').count(),1);
   assert.equal(await page.locator('.secondary a[href="resume/"]').count(),1);
 }
-async function openModelGallery(page){await page.locator('#industrial-illustration').scrollIntoViewIfNeeded();}
+// Open the enclosing native disclosures through visible summary controls, outermost first.
+async function revealLink(link){
+  const closed=link.locator('xpath=ancestor::details[not(@open)]');
+  for(let remaining=await closed.count();remaining>0;remaining=await closed.count()){
+    const outer=link.locator('xpath=ancestor::details[not(@open)][last()]/summary');
+    await outer.click();
+    assert.ok(await closed.count()<remaining,'summary click must reveal its disclosure');
+  }
+  assert.ok(await link.isVisible(),'destination must be visible after opening its disclosures');
+}
+async function openModelGallery(page){const link=page.locator('#industrial-illustration');await revealLink(link);await link.scrollIntoViewIfNeeded();}
 const mount='/operations-automation-portfolio';
 const port=randomInt(7300,7600);
 const base='http://127.0.0.1:'+port+mount+'/';
@@ -68,6 +78,7 @@ async function verifyCareerProof(page,width) {
 // its query, so an early URL match alone cannot prove that the guide is ready.
 async function verifyReviewEntry(page,width) {
   const link=page.locator('#evidence a[href="'+review+'"]');
+  await revealLink(link);
   const expected=new URL(review,base),canonical=new URL(expected);canonical.search='';
   const observed=[];
   const recordNavigation=frame=>{if(frame===page.mainFrame())observed.push(frame.url());};
@@ -134,6 +145,7 @@ async function verifyWidth(browser,width) {
   for(const [selector,href] of [['#home-workflows-panel a[href="demos/#demo-library"]','demos/#demo-library'],['#evidence a[href="'+review+'"]',review]]){
     const link=page.locator(selector);
     assert.equal(await link.getAttribute('href'),href);
+    await revealLink(link);
     assert.ok(await link.isVisible());
     const box=await link.boundingBox();
     assert.ok(box&&box.x>=0&&box.x+box.width<=width+1);
@@ -182,7 +194,7 @@ async function verifyWidth(browser,width) {
     await page.waitForURL(base);
     inSpatialVisit=false;
     const before=await snapshots(page);
-    await page.locator('#home-workflows-panel a[href="demos/#demo-library"]').click();
+    await revealLink(page.locator('#home-workflows-panel a[href="demos/#demo-library"]'));await page.locator('#home-workflows-panel a[href="demos/#demo-library"]').click();
     await page.waitForURL(base+'demos/#demo-library');
     const living=page.getByRole('link',{name:'Play Aster Works Living Plant',exact:true});
     assert.equal(await living.getAttribute('href'),'../enterprise/living-plant/');
@@ -205,8 +217,7 @@ async function verifyWidth(browser,width) {
     assert.equal(await fits(page),true);await screen(page);await page.goBack();
     for(const path of Object.values(links)) {
       const link=page.locator('main a[href="'+path+'"]').first();
-      const closed=link.locator('xpath=ancestor::details[not(@open)][1]/summary');
-      if(await closed.count())await closed.click();
+      await revealLink(link);
       await link.press('Enter');
       await page.waitForURL(base+path);
       await page.goBack();
@@ -288,11 +299,11 @@ async function withoutScript(browser) {
   assert.ok(await page.locator('#explore-perspectives').isVisible(),'legacy gallery fragment opens without scripts');
   await page.goto(base);
   assert.equal(await page.locator('#industrial-illustration').getAttribute('href'),'work/industrial-facility/#workbench');
-  await page.locator('#home-workflows-panel a[href="demos/#demo-library"]').click();
+  await revealLink(page.locator('#home-workflows-panel a[href="demos/#demo-library"]'));await page.locator('#home-workflows-panel a[href="demos/#demo-library"]').click();
   await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);
   await page.goBack();
   await page.waitForURL(base);
-  await clickRestoredLink(page,page.locator('#evidence a[href="'+review+'"]'),review);
+  await revealLink(page.locator('#evidence a[href="'+review+'"]'));await clickRestoredLink(page,page.locator('#evidence a[href="'+review+'"]'),review);
   await page.waitForURL(base+review);
   await page.goBack();
   await page.waitForURL(base);
@@ -302,6 +313,7 @@ async function withoutScript(browser) {
   await page.waitForURL(base);
   const facility=page.locator('#industrial-illustration');
   assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
+  await revealLink(facility);
   await facility.press('Enter');
   await page.waitForURL(base+'work/industrial-facility/#workbench');
   await page.close();

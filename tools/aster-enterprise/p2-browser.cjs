@@ -74,6 +74,7 @@ async function journey(browser) {
   await page.getByRole('link',{name:'Open industrial planning'}).tap();
   await page.waitForURL(url);
   await page.goto(root+'enterprise/#sites');
+  if(!(await page.locator('#site-evidence').evaluate(el=>el.open)))await page.locator('#site-evidence > summary').tap();
   await page.getByRole('link',{name:'Open industrial planning'}).tap();
   await page.waitForURL(url);
   await page.evaluate(names=>names.forEach(key=>sessionStorage.setItem(key,'preserved')),journals);

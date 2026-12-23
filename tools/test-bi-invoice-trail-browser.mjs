@@ -121,13 +121,13 @@ try {
   // Stale asynchronous destination: the source changes while the report view is loading.
   const reportLink=page.getByRole('link',{name:'Open this invoice in the BI report →',exact:true}),beforeURL=page.url();
   let release,held;const waiting=new Promise(resolve=>{held=resolve;}),gate=new Promise(resolve=>{release=resolve;});
-  await page.route('**/scripts/factory-views/report.js',async route=>{held();await gate;await route.continue();});
-  await reportLink.focus();await page.keyboard.press('Enter');await waiting;
+  await page.route(/\/scripts\/factory-views\/report\.js\?v=[a-f0-9]{16}$/,async route=>{held();await gate;await route.continue();});
+  await reportLink.focus();await page.keyboard.press('Enter');await Promise.race([waiting,new Promise((_,reject)=>{const timer=setTimeout(()=>reject(Error('Versioned report request was not intercepted')),15000);timer.unref();})]);
   const p={requestId:'TRAIL-DRIFT',itemId:'ITEM-FILTER',purposeId:'WORK-FILTER',quantity:1};
   await page.selectOption('#journey-role','Requester');await page.fill('#journey-request-id',p.requestId);await page.selectOption('#journey-item',p.itemId);await page.selectOption('#journey-purpose',p.purposeId);await page.fill('#journey-quantity','1');
   await action('stage',p,'stage:'+p.requestId,'#journey-stage');const changedAudit=await page.locator('#journey-audit').textContent();release();
   await page.waitForFunction(()=>document.querySelector('.factory-session-notice [role=status]')?.textContent.startsWith('Handoff held:'));
-  assert.equal(page.url(),beforeURL);assert.equal(await page.locator('#journey-audit').textContent(),changedAudit);await page.unroute('**/scripts/factory-views/report.js');
+  assert.equal(page.url(),beforeURL);assert.equal(await page.locator('#journey-audit').textContent(),changedAudit);await page.unroute(/\/scripts\/factory-views\/report\.js\?v=[a-f0-9]{16}$/);
   await page.locator('#invoice-trail-refresh').click();await ready(page,'Paid');
   checked(theme+': stale async native destination is refused without overwriting current purchasing');
   await reportLink.focus();await page.keyboard.press('Enter');await canonical(page,'report');await page.locator('#report-invoice-entry').waitFor({state:'visible'});

@@ -189,6 +189,7 @@ async function review(browser) {
       assert.equal(new URL(page.url()).search,'');
       assert.equal(await page.evaluate(()=>document.activeElement.id),'review-evidence');
       await page.goto(root);
+      await page.getByText('Try the working demos',{exact:true}).click();
       const decision=page.getByRole('link',{name:'Review executive evidence',exact:true});
       assert.equal(await decision.getAttribute('href'),'enterprise/executive/');
       await decision.tap();

@@ -40,7 +40,8 @@ async function test(engine,name,base){
  await mounted.goBack();await ready(mounted);assert.match(await mounted.locator('#hall-step-heading').innerText(),/Monitoring selected/);
  await mounted.getByRole('link',{name:'Factory overview',exact:true}).click();await ready(mounted);
  assert.equal(media.length,0,'mounted evidence document must not request preview video'); await link.click();await mounted.waitForURL(base+'enterprise/living-plant/');await mounted.goBack();await ready(mounted);
- await mounted.getByRole('link',{name:'Review the CA-01 service journey',exact:true}).first().click();await ready(mounted);await monitor(mounted).waitFor();
+ if(!(await mounted.locator('#site-evidence').evaluate(el=>el.open)))await mounted.locator('#site-evidence > summary').click();
+ await mounted.locator('#site-evidence').getByRole('link',{name:'Review the CA-01 service journey',exact:true}).click();await ready(mounted);await monitor(mounted).waitFor();
  results.push({name,reducedMotion:true,noScript:true,mountedPoster:true,preservedDuringInternalNavigation:true,resetAfterExit:true});await mounted.close();
  }finally{await b.close();}
 }

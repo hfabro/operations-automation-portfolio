@@ -71,6 +71,7 @@ async function journey(browser) {
   const errors = [],transfers=[];
   page.on('pageerror', error => errors.push(error.message));for(const event of ['download','filechooser'])page.on(event,()=>transfers.push(event));
   await page.goto(root + 'enterprise/#sites');
+  if(!(await page.locator('#site-evidence').evaluate(el=>el.open)))await page.locator('#site-evidence > summary').tap();
   await page.getByRole('link', { name: 'Review the stock replenishment case' }).tap();
   await page.waitForURL(url);
   assert.equal(await current(page), null);
