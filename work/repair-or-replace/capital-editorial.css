@@ -32,3 +32,23 @@
 
 /* Tablet retains a full-width analytical chart; use split composition only when both columns fit. */
 @media(min-width:751px) and (max-width:960px){.capital-editorial .grid:not([hidden]){grid-template-columns:minmax(0,1fr)}.capital-editorial .capital-chart svg{max-height:none}}
+
+/* Compact analysis-first entry, retain all existing chart and model controls. */
+.capital-editorial .hub-hero{background:var(--brand-canvas);padding:clamp(.8rem,2vw,1.5rem) 0}
+.capital-editorial .hub-hero h1{font-size:clamp(2rem,3.9vw,3.55rem);line-height:1.055;max-width:none;margin:.25rem 0 .45rem}
+.capital-editorial .hub-hero .eyebrow{margin:.5rem 0 .35rem}
+.capital-editorial .hub-hero .hub-lead{margin:0;font-size:clamp(.98rem,1.3vw,1.12rem);line-height:1.48}
+.capital-editorial .capital-jumps{margin-top:.45rem;gap:6px 14px}
+.capital-editorial .capital-jumps a:first-child{background:#2256d8;color:white;border-radius:8px;padding:0 14px;text-decoration:none}
+.capital-editorial .capital-controls{background:var(--brand-raised);border:1px solid var(--brand-line);border-top:4px solid var(--brand-accent)}
+.capital-editorial .capital-result{background:var(--brand-tint);padding:12px;margin-top:9px;border:1px solid var(--brand-line);border-radius:7px}
+.capital-editorial .panel{padding:clamp(.85rem,1.9vw,1.5rem)}
+.capital-editorial label{line-height:1.35}
+.capital-editorial .capital-controls input[type=range]{min-height:36px;margin:.25rem 0 .2rem}
+.capital-editorial .capital-controls select{min-height:44px}
+@media(min-width:961px){.capital-editorial .hub-hero>.container{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0 clamp(24px,4vw,56px);align-items:end}
+.capital-editorial .hub-hero .breadcrumbs,.capital-editorial .hub-hero .eyebrow{grid-column:1/-1}
+.capital-editorial .hub-hero h1{grid-column:1;grid-row:3/5}
+.capital-editorial .hub-hero .hub-lead,.capital-editorial .capital-jumps{grid-column:2}
+.capital-editorial .capital-jumps{align-self:start}}
+@media(max-width:750px){.capital-editorial .hub-hero h1{font-size:clamp(1.85rem,7.3vw,2.8rem)}.capital-editorial .hub-hero .breadcrumbs{margin-bottom:8px}.capital-editorial .capital-jumps a{font-size:.82rem}.capital-editorial .capital-controls input[type=range]{width:100%}.capital-editorial .capital-result .totals{gap:8px}}

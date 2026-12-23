@@ -31,7 +31,8 @@ try {
   await check('All projects and seven cases are present; three featured cases are illustrated',async()=>{
     assert.equal(await visible(),17);
     assert.equal(await page.locator('#featured-work article svg.drawing').count(),3);
-    assert.equal(await page.locator('#more-case-studies article[data-work-kind]').count(),7);
+    assert.equal(await page.locator('#featured-work article[data-work-kind]').count(),3);
+    assert.equal(await page.locator('#more-case-studies article[data-work-kind]').count(),4);
     assert.match(await page.locator('#featured-work article h3').first().innerText(),/Facilities Digital Operations/);
     const links=await page.locator('#featured-work article a,#more-case-studies article a').evaluateAll(nodes=>nodes.map(n=>n.href));
     for(const url of new Set(links)) assert.equal((await context.request.get(url)).status(),200,url);
@@ -47,7 +48,7 @@ try {
     await page.goto(base+'/work/');
   });
   await check('Case details expand and collapse with the keyboard',async()=>{
-    const details=page.locator('#more-case-studies details.gallery-proof');
+    const details=page.locator('#featured-work details.gallery-proof,#more-case-studies details.gallery-proof');
     assert.equal(await details.count(),7);
     const first=details.first();
     assert.equal(await first.locator('dt').first().isVisible(),false);
@@ -67,7 +68,7 @@ try {
     await page.locator('[data-work-filter="implemented"]').click();
     assert.equal(await visible(),0);
     assert.equal(await page.locator('[data-work-empty]').isVisible(),true);
-    assert.equal(await page.locator('[data-section-nav] a[href="#featured-work"]').isVisible(),true);
+    assert.equal(await page.locator('[data-section-nav] a[href="#featured-work"]').isVisible(),false);
     assert.equal(await page.locator('[data-section-nav] a[href="#more-case-studies"]').isVisible(),false);
     assert.equal(await page.locator('[data-section-nav] a[href="#additional-systems"]').isVisible(),false);
     await page.locator('[data-work-filter="analytics"]').click();

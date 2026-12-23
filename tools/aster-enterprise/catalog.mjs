@@ -233,7 +233,7 @@ const families = [
 
 // Exactly one primary auditing family per public page. Cross-references are declared above.
 const routeGroups = {
-  portfolio:['404.html','about/','approach/','demos/','','leadership/','resume/','work/','work/facilities-digital-operations/'],
+  portfolio:['404.html','about/','approach/','demos/','','leadership/','resume/','walkthrough/','work/','work/facilities-digital-operations/'],
   enterprise:['enterprise/','enterprise/production-pilot/','enterprise/production-pilot/disruption/','enterprise/production-pilot/delivery-risk/','enterprise/production-pilot/customer-delivery/','enterprise/living-plant/'],
   'facility-model':[core.hall],
   'facility-legacy-trace':['work/facility-utility-tracing/'],

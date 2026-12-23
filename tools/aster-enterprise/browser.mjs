@@ -104,6 +104,7 @@ async function verifyRendering(browser) {
       assert.equal(await page.getByRole('heading',{name:'Aster Works',level:1}).count(), 1);
       assert.equal(await page.locator('.enterprise-sites a').count(),3);
       assert.equal(await page.locator('.enterprise-roles a').count(),6);
+      await page.locator('#site-evidence summary').click();
       const hallImage=page.locator('.enterprise-visual img');
       // The retained hall photo is below the entry points and lazily loaded.
       assert.equal(await hallImage.count(),1);

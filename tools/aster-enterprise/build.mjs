@@ -83,7 +83,7 @@ const html = `<!doctype html>
           <div class="enterprise-start">
             <p class="showcase-label">Fictional industrial equipment manufacturer</p>
             <h1 id="enterprise-title">${text(company.name)}</h1>
-            <p class="enterprise-lead">Living Plant is a playable simulation of how a manufacturer runs. Its fictional sites follow real operating practices: plan capacity, handle disruptions, check quality and reconcile what can ship. Explore each site to see how its teams decide and verify work.</p>
+            <p class="enterprise-lead">Run three simulated sites using real manufacturing practices. Their separate evidence workspaces and short exercises remain available below.</p>
             <a class="showcase-button enterprise-play" href="living-plant/" aria-describedby="enterprise-play-note">Play Aster Works Living Plant</a>
             <p class="enterprise-note" id="enterprise-play-note">Living Plant is a separate simulation. Leaving ends any temporary evidence session you have open.</p>
             <p class="enterprise-note">${link(executive, 'showcase-link')}</p>
@@ -98,14 +98,7 @@ const html = `<!doctype html>
             </figure>
           </aster-gameplay-preview>
         </div>
-        <div class="enterprise-actions enterprise-secondary-actions"><a class="showcase-link" href="#sites">Explore the three sites</a> <a class="showcase-link" href="production-pilot/">Browse production exercises</a></div>
-        <p class="enterprise-note">${link(hallService, 'showcase-link')}. The compressor service example and the production exercises are separate from Living Plant.</p>
-        <ol class="enterprise-journey" aria-label="CA-01 service case sequence">
-          <li><strong>01 · Observe</strong><span>Inspect the compressor condition</span></li>
-          <li><strong>02 · Decide</strong><span>Monitor or release a reviewed scope</span></li>
-          <li><strong>03 · Reconcile</strong><span>Request, receipt and settlement if released</span></li>
-          <li><strong>04 · Verify</strong><span>Independent review and scoped executive evidence</span></li>
-        </ol>
+        <div class="enterprise-actions enterprise-secondary-actions"><a class="showcase-link" href="production-pilot/">Quick production challenges</a></div>
       </div>
     </section>
 
@@ -119,6 +112,7 @@ const html = `<!doctype html>
       <ul class="enterprise-sites" aria-label="Site directory">
         ${siteCards}
       </ul>
+      <details id="site-evidence"><summary>Site-specific evidence and examples</summary>
       <a class="enterprise-visual enterprise-hall-reference" href="${href(hall.link.url)}">
             <img src="../assets/showcase/aster-hall-r2.jpg" width="967" height="553" alt="Native 3D view of the fictional filtration fabrication and qualification hall, showing utility routes and the overhead crossing" loading="lazy" decoding="async">
             <span><strong>Inside the manufacturing hall</strong><span>Open the facility explorer <span aria-hidden="true">↗</span></span></span>
@@ -127,6 +121,14 @@ const html = `<!doctype html>
       <p>Manufacturing hall · Frontline and safety. ${link(hallLadder, 'showcase-link')} to follow a fictional critical finding, returned work and independent verification.</p>
       <p>Manufacturing hall · Supply operations. ${link(hallStock, 'showcase-link')} to trace purchasing, receipt evidence and stock transfer.</p>
       <p>Independent site study · Physical site unassigned. ${link(industrialStudy, 'showcase-link')} to compare manufacturing capacity, layout constraints and investment.</p>
+        <p class="enterprise-note">The compressor service example and production exercises remain separate from Living Plant.</p>
+        <ol class="enterprise-journey" aria-label="CA-01 service case sequence">
+          <li><strong>01 · Observe</strong><span>Inspect the compressor condition</span></li>
+          <li><strong>02 · Decide</strong><span>Monitor or release a reviewed scope</span></li>
+          <li><strong>03 · Reconcile</strong><span>Request, receipt and settlement if released</span></li>
+          <li><strong>04 · Verify</strong><span>Independent review and scoped executive evidence</span></li>
+        </ol>
+      </details>
     </section>
 
     <section class="enterprise-workflow" id="workflow" aria-labelledby="workflow-title">
@@ -142,9 +144,9 @@ const html = `<!doctype html>
 
     <section class="container enterprise-section" id="roles" aria-labelledby="roles-title">
       <div class="showcase-heading"><h2 id="roles-title">Find a task by role</h2><p>Open the relevant native system. Roles here describe a visitor’s task.</p></div>
-      <ul class="enterprise-roles">
+      <details id="role-directory"><summary>Open the role directory</summary><ul class="enterprise-roles">
         ${roleCards}
-      </ul>
+      </ul></details>
     </section>
 
     <section class="enterprise-evidence" id="evidence" aria-labelledby="evidence-title">

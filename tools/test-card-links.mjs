@@ -70,7 +70,7 @@ try {
     await page.locator('#architecture-demos + .hub-card-grid').getByRole('link', {name:'Open planning studio'}).click();
     await page.waitForURL('**/work/workplace-planning/studio.html#workspace');
     await page.goto(base + '/work/');
-    const library=page.locator('#more-case-studies article');
+    const library=page.locator('#featured-work article[data-work-kind],#more-case-studies article[data-work-kind]');
     assert.equal(await library.count(), caseAndDemo.length);
     for (const [casePath, demoPath] of caseAndDemo) {
       const caseHref='../work/' + casePath + '/', demoHref='../demos/' + demoPath + '/';
@@ -133,10 +133,11 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForURL('**/demos/cmms-lifecycle/');
   await page.goto(base + '/demos/');
-  await page.getByText('More workflow examples', {exact: true}).focus();
+  await page.getByText('Supporting technical views', {exact: true}).focus();
   await page.keyboard.press('Enter');
-  assert.equal(await page.getByRole('link', {name: 'Explore system →'}).first().isVisible(), true);
-  await page.getByRole('link', {name: 'Explore system →'}).first().focus();
+  const directory=page.getByRole('link', {name: 'Operations task directory',exact:true});
+  assert.equal(await directory.isVisible(), true);
+  await directory.focus();
   await page.keyboard.press('Enter');
   await page.waitForURL('**/demos/plant-operations-hub/');
   await nojs.close();

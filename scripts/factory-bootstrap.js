@@ -3,21 +3,21 @@ import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory
 import {createFactorySession} from './factory-session.js';
 import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=8d9eeff14a2cadf7';
 const loaders=Object.freeze({
- overview:()=>import('./factory-views/overview.js?v=04efd21d0c8f71ea'),
- executive:()=>import('./factory-views/executive.js'),
- purchasing:()=>import('./factory-views/purchasing.js'),
- ladder:()=>import('./factory-views/ladder.js'),
- stock:()=>import('./factory-views/stock.js'),
+ overview:()=>import('./factory-views/overview.js?v=d5f518bd6c19c7ef'),
+ executive:()=>import('./factory-views/executive.js?v=3abbf42736b7f3d5'),
+ purchasing:()=>import('./factory-views/purchasing.js?v=1f05a3eed4235334'),
+ ladder:()=>import('./factory-views/ladder.js?v=a820ac646ba554f8'),
+ stock:()=>import('./factory-views/stock.js?v=bf70b6b6c80f21bc'),
  hall:()=>import('./factory-views/hall.js?v=05967ff30ba121d2'),
- machine:()=>import('./factory-views/machine.js'),
- report:()=>import('./factory-views/report.js'),
- work:()=>import('./factory-views/work.js'),
- inbox:()=>import('./factory-views/inbox.js'),
- batch:()=>import('./factory-views/batch.js'),
- management:()=>import('./factory-views/management.js?v=11b5fa9b678ebab2'),
- finance:()=>import('./factory-views/finance.js'),
- methods:()=>import('./factory-views/methods.js'),
- showcase:()=>import('./factory-views/showcase.js?v=ffd871b8f944c11a')
+ machine:()=>import('./factory-views/machine.js?v=ab998f0a1a403bd4'),
+ report:()=>import('./factory-views/report.js?v=d387a75ad473c68c'),
+ work:()=>import('./factory-views/work.js?v=8705e4ee90449299'),
+ inbox:()=>import('./factory-views/inbox.js?v=66cf2cd926c4a660'),
+ batch:()=>import('./factory-views/batch.js?v=473370414d13cc6f'),
+ management:()=>import('./factory-views/management.js?v=d718059f71523789'),
+ finance:()=>import('./factory-views/finance.js?v=e0cb7dda1b2c83ec'),
+ methods:()=>import('./factory-views/methods.js?v=971c8eda4b7f7dc6'),
+ showcase:()=>import('./factory-views/showcase.js?v=64bc0b519255340f')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);

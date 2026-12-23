@@ -398,3 +398,26 @@
 @media (max-width: 680px) {
   .renovation-controls, .renovation-phases, .renovation-evidence { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Compact case/studio entry; retain native planning shell and controls. */
+.workspace-planning .site-header .brand-mark{border-radius:12px}
+.workspace-planning .site-header .nav-toggle,.workspace-planning .site-header .theme-toggle{border-radius:9px}
+.workspace-planning .plan-hero{padding-block:clamp(.85rem,2.4vw,2rem);background-size:48px 48px}
+.workspace-planning .plan-crumbs{margin-bottom:clamp(.6rem,1.6vw,1.1rem)}
+.workspace-planning .plan-intro{gap:clamp(14px,3vw,40px);align-items:center}
+.workspace-planning .plan-intro h1{font-size:clamp(2.1rem,4.3vw,3.75rem);line-height:1.055;letter-spacing:-.04em;margin:.3rem 0 .65rem}
+.workspace-planning .plan-intro>div>p:not(.plan-kicker){font-size:clamp(.98rem,1.35vw,1.15rem);line-height:1.45;margin:.5rem 0 .85rem}
+.workspace-planning .plan-request{border-radius:10px;padding:clamp(.85rem,2vw,1.25rem)}
+.workspace-planning .plan-request h2{font-size:clamp(1.2rem,2.5vw,1.75rem);line-height:1.23;margin:.35rem 0 .55rem}
+.workspace-planning .plan-request > p:not(.plan-kicker){margin:.5rem 0}
+.workspace-planning .plan-request .plan-context{margin:.45rem 0;border-block:1px solid #506586}
+.workspace-planning .plan-request .plan-context summary{color:#e0e9ff;font-size:.87rem;min-height:44px;display:list-item;align-content:center;cursor:pointer;font-weight:650}
+.workspace-planning .plan-request .plan-context dl{margin:0 0 .55rem}
+.workspace-planning .plan-body{padding-top:clamp(1rem,2.5vw,1.8rem)}
+.workspace-planning .plan-section-title{margin-bottom:.65rem}
+.workspace-planning .plan-section-title h2{font-size:clamp(1.4rem,2.7vw,2.1rem);margin:0;line-height:1.2}
+.workspace-planning .studio-sections{gap:0 14px;margin-block:.25rem .65rem}
+.workspace-planning .studio-sections a{font-size:.86rem}
+.workspace-planning .plan-inputs{border-top:4px solid var(--brand-accent)}
+.workspace-planning .planning-case .plan-primary{min-height:44px}
+@media(max-width:740px){.workspace-planning .plan-intro h1{font-size:clamp(1.95rem,7.8vw,2.9rem)}.workspace-planning .plan-intro .plan-desktop{display:none}.workspace-planning .plan-intro .plan-primary{min-height:44px}.workspace-planning .plan-request{padding:12px}.workspace-planning .plan-request .plan-kicker{font-size:.72rem}.workspace-planning .plan-request h2{margin:.25rem 0 .45rem}.workspace-planning .plan-request a{font-size:.86rem}.workspace-planning .studio-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}}

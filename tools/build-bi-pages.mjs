@@ -47,7 +47,7 @@ function connectedGuide(page){
  const step=BI_STORY[index],next=BI_STORY[index+1],title=hub?'Follow one connected story.':'Step '+(index+1)+' of '+BI_STORY.length+' · '+step.label;
  const instruction=hub?'Start with a fictional pump condition and follow the same request through purchasing, an invoice hold, payment, BI and verified work. Continue at any step within this temporary factory session.':step.instruction;
  const target=hub?BI_STORY[0].route:index===2?step.route:next?.route||'./',cta=hub?'Start or continue with the machine condition →':index===2?'Inspect your current purchasing journal →':next?'Continue: '+next.label+' →':'Return to your simulation overview →';
- return `<section class="bi-story-guide" aria-labelledby="bi-story-heading"><p class="eyebrow">Connected story / Use your current journal</p><h2 id="bi-story-heading">${escape(title)}</h2><p>${escape(instruction)}</p><nav aria-label="Connected story steps"><ol>${BI_STORY.map((item,i)=>`<li><a href="${escape(item.route)}"${i===index?' aria-current="step"':''}><span>${String(i+1).padStart(2,'0')}</span>${escape(item.label)}</a></li>`).join('')}</ol></nav><a class="bi-story-start" href="${escape(target)}">${escape(cta)}</a>${index===2?'<p><a class="bi-story-continue" href="work-execution.html">Continue: Perform and verify →</a></p>':index===3?'<p><a class="bi-story-continue" href="management-overview.html?source=current#work-heading">Review current work in management →</a></p>':''}<p class="boundary">Use your current temporary journals along this path. Separate example controls are optional; replacement requires the applicable native safeguards. Step labels describe your location; the workflow records and evidence establish completion.</p></section>`;
+ return `<section class="bi-story-guide" aria-labelledby="bi-story-heading"><p class="eyebrow">Connected story / Use your current journal</p><h2 id="bi-story-heading">${escape(title)}</h2><p>${escape(instruction)}</p><nav aria-label="Connected story steps"><ol>${BI_STORY.map((item,i)=>`<li><a href="${escape(item.route)}"${i===index?' aria-current="step"':''}><span>${String(i+1).padStart(2,'0')}</span>${escape(item.label)}</a></li>`).join('')}</ol></nav>${hub?'':`<a class="bi-story-start" href="${escape(target)}">${escape(cta)}</a>`}${index===2?'<p><a class="bi-story-continue" href="work-execution.html">Continue: Perform and verify →</a></p>':index===3?'<p><a class="bi-story-continue" href="management-overview.html?source=current#work-heading">Review current work in management →</a></p>':''}<p class="boundary">Use your current temporary journals along this path. Separate example controls are optional; replacement requires the applicable native safeguards. Step labels describe your location; the workflow records and evidence establish completion.</p></section>`;
 }
 
 function header(page){return `<header class="site-header" data-header><div class="container header-inner">
@@ -111,11 +111,15 @@ export function buildPlan(root){
   }
   if(/(?:href|src)="[^\"]*tools\//.test(html))throw Error('Development route leaked into public page: '+page.source);
   if(page.output==='index.html'){
+   html=html.replace('src="../../../assets/showcase/machine.webp','src="../assets/showcase/machine.webp').replace('</head>', '<link rel="stylesheet" href="../assets/route-editorial.css?v='+hash(text(resolve(root,'assets/route-editorial.css'))).slice(0,16)+'"></head>');
    const controller=text(resolve(sourceRoot,'showcase-controller.js'));
    const reference='href="showcase-controller.js"';
    if(html.split(reference).length!==2)throw Error('Unexpected showcase controller preload.');
    html=html.replace(reference,'href="showcase-controller.js?v='+hash(controller.trimEnd()+'\n').slice(0,16)+'"');
   }
+  // Cache the shared workspace stylesheet by its exact projected visitor bytes.
+  const workspaceVersion=hash(text(resolve(sourceRoot,'workspace.css')).trimEnd()+'\n').slice(0,16);
+  html=html.replace('href="workspace.css"','href="workspace.css?v='+workspaceVersion+'"');
   const mounted=html.includes('src="../'+factoryBootstrapPath+'"');
   if(staticBIThemePages.has(page.output)===mounted)throw Error("Unexpected static/mounted BI theme classification: "+page.output);
   if(!mounted){

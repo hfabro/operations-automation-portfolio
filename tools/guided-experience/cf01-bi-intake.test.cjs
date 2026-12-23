@@ -29,7 +29,7 @@ test('preloaded invoice examples, native decisions and on-screen evidence retain
   }else{
    exactImport(entry);
    const boot=read('scripts/factory-bootstrap.js'),mounts=read('scripts/factory-mounted-routes.js');
-   assert.match(boot,/inbox:\(\)=>import\('\.\/factory-views\/inbox\.js'\)/);assert.match(boot,/prepareFactoryMount\(target\.route\)/);
+   assert.ok(boot.includes("inbox:()=>import('./factory-views/inbox.js?v="+require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'scripts/factory-views/inbox.js'))).digest('hex').slice(0,16)+"')"));assert.match(boot,/prepareFactoryMount\(target\.route\)/);
    assert.match(mounts,/inbox:\{load:\(\)=>import\('\.\.\/business-intelligence\/document-inbox-controller\.js'\),mount:'mountInbox'\}/);
    assert.match(mounts,/case 'inbox':return mount\(root,\{native,storage,batch,confirmChange,resolveLink,openReceipt/);
    exactScript(h);
@@ -43,7 +43,7 @@ test('preloaded invoice examples, native decisions and on-screen evidence retain
   }else{
    exactImport(batchEntry);
    const boot=read('scripts/factory-bootstrap.js'),mounts=read('scripts/factory-mounted-routes.js');
-   assert.match(boot,/batch:\(\)=>import\('\.\/factory-views\/batch\.js'\)/);assert.match(boot,/prepareFactoryMount\(target\.route\)/);
+   assert.ok(boot.includes("batch:()=>import('./factory-views/batch.js?v="+require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'scripts/factory-views/batch.js'))).digest('hex').slice(0,16)+"')"));assert.match(boot,/prepareFactoryMount\(target\.route\)/);
    assert.match(mounts,/batch:\{load:\(\)=>import\('\.\.\/business-intelligence\/invoice-batch-controller\.js'\),mount:'mountBatch'\}/);
    assert.match(mounts,/case 'machine':case 'work':case 'batch':return mount\(root,\{native,storage,batch,confirmChange\}\)/);
    exactScript(batch);

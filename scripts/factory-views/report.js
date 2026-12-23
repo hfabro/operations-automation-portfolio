@@ -8,7 +8,7 @@ export default {
   "biPage": "business-report.html",
   "styles": [
     "styles.css?v=20261213.ac1",
-    "business-intelligence/workspace.css",
+    "business-intelligence/workspace.css?v=4b5b0e4c08c05efc",
     "business-intelligence/erp-controls.css",
     "business-intelligence/business-report.css",
     "scripts/factory-session.css",

@@ -2,6 +2,7 @@
 import {fileURLToPath} from 'node:url';
 import {demoTheme,brandStyleRefs} from './design-system/brand.mjs';
 import {renderPlantHub} from './plant-hub-markup.mjs';
+import {frontlineEntry} from './immersive-experience/cinematic-walkthrough/frontline-entry.mjs';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 const root=new URL('../',import.meta.url);
 const check=process.argv.includes('--check');
@@ -53,7 +54,7 @@ ${isFleet?`<link rel="stylesheet" href="../../assets/annex-guide.css?v=20261207.
 ${isEnvironmental||isLearning||isElectrical||isFleet?'':'<p id="ops-live" class="ops-message" role="status" aria-live="polite"></p>'}${slug==='forklift-fleet'?`<aside class="system-relationship" aria-label="System context"><p>Independent teaching example; the historical telemetry and energy case study has its own evidence boundary.</p><nav class="system-context" aria-label="Related systems"><a href="../../work/telemetry-energy/">Read related case study</a><a href="../">View all systems</a></nav></aside>`:slug==='ehs-control'?`<aside class="system-relationship" aria-label="System context"><p>Independent teaching example; the historical compliance automation case study has its own evidence boundary.</p><nav class="system-context" aria-label="Related systems"><a href="../../work/compliance-automation/">Read Compliance Automation case study</a><a href="../">View all systems</a></nav></aside>`:''}${slug==='forklift-fleet'||slug==='ehs-control'?'\n':''}</main><footer class="ops-footer"><a href="../">Back to systems</a><p>${'Independent fictional examples. No equipment commands, uploads, or external services.'}</p></footer><script src="../../scripts/demo-workspace.js?v=20261203.5" defer></script>
 </body></html>`;
  const target=new URL(`demos/${slug}/index.html`,root);
- const expected=brandStyleRefs(html)+'\n';
+ const expected=brandStyleRefs(frontlineEntry(html,slug))+'\n';
  if(check){
    if(!existsSync(target)||normalize(readFileSync(target,'utf8'))!==normalize(expected))stale.push(slug);
  }else{
