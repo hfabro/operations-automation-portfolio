@@ -24,11 +24,11 @@ async function verifyOpening(page,width,height){
   assert.equal(await page.locator('.secondary a[href="resume/"]').count(),1);
 }
 // Open the enclosing native disclosures through visible summary controls, outermost first.
-async function revealLink(link){
+async function revealLink(link,restoredPage){
   const closed=link.locator('xpath=ancestor::details[not(@open)]');
   for(let remaining=await closed.count();remaining>0;remaining=await closed.count()){
     const outer=link.locator('xpath=ancestor::details[not(@open)][last()]/summary');
-    await outer.click();
+    if(restoredPage)await clickRestoredControl(restoredPage,outer);else await outer.click();
     assert.ok(await closed.count()<remaining,'summary click must reveal its disclosure');
   }
   assert.ok(await link.isVisible(),'destination must be visible after opening its disclosures');
@@ -254,9 +254,10 @@ async function verifyWidth(browser,width) {
 // After Back, smooth scrolling can briefly move an off-screen link while the
 // headless no-script click helper waits for animation-frame stability. Use
 // ordinary wheel and mouse input. Click only a visible, stable hit target.
-async function clickRestoredLink(page,link,href) {
+async function clickRestoredControl(page,link,href) {
   assert.equal(await link.count(),1);
-  assert.equal(await link.getAttribute('href'),href);
+  if(href!==undefined)assert.equal(await link.getAttribute('href'),href);
+  else assert.equal(await link.evaluate(node=>node.localName),'summary');
   assert.ok(await link.isVisible());
   const sample=()=>link.evaluate(node=>{
     const b=node.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
@@ -285,7 +286,7 @@ async function clickRestoredLink(page,link,href) {
     // Condition polling, not a blanket delay before activation.
     await new Promise(resolve=>setTimeout(resolve,25));
   }
-  assert.fail('No stable, unobscured Back-restored link: '+JSON.stringify({href,first,last}));
+  assert.fail('No stable, unobscured Back-restored control: '+JSON.stringify({href,first,last}));
 }
 
 async function withoutScript(browser) {
@@ -303,17 +304,17 @@ async function withoutScript(browser) {
   await page.waitForURL(base+'demos/#demo-library');assert.equal(await page.locator('.showcase-demo-featured article').count(),5);
   await page.goBack();
   await page.waitForURL(base);
-  await revealLink(page.locator('#evidence a[href="'+review+'"]'));await clickRestoredLink(page,page.locator('#evidence a[href="'+review+'"]'),review);
+  await revealLink(page.locator('#evidence a[href="'+review+'"]'),page);await clickRestoredControl(page,page.locator('#evidence a[href="'+review+'"]'),review);
   await page.waitForURL(base+review);
   await page.goBack();
   await page.waitForURL(base);
-  await clickRestoredLink(page,page.locator('.secondary a[href="resume/"]'),'resume/');
+  await clickRestoredControl(page,page.locator('.secondary a[href="resume/"]'),'resume/');
   await page.waitForURL(base+'resume/');
   await page.goBack();
   await page.waitForURL(base);
   const facility=page.locator('#industrial-illustration');
   assert.equal(await facility.getAttribute('href'),'work/industrial-facility/#workbench');
-  await revealLink(facility);
+  await revealLink(facility,page);
   await facility.press('Enter');
   await page.waitForURL(base+'work/industrial-facility/#workbench');
   await page.close();
