@@ -1,11 +1,11 @@
 {
-  "revision": "65cdf63fd2d1f9db1da8fd0340142b03230b6361",
-  "tree": "4727b4b4974af06083ffed3988d2359b10e0893c",
+  "revision": "c74b4aaff846581f095a1d33624956ba4a336049",
+  "tree": "9506caef35dcdf87c7466ba909f38361e037b2ca",
   "allowlistSha256": "2bb72efc08f59ce96f53bfeae17aaeae99b0d5dd536f680ba4ccb9084c06948f",
-  "payloadSha256": "6956141b2270f84fc01205a1de7455eb963ffb992ff1607354bf57a5907276fc",
+  "payloadSha256": "896998591054955b1f2f3eb8e9d6c764fc9e897cae59fa736c437c3f54a0d871",
   "fileCount": 416,
   "htmlPages": 64,
-  "manifestSha256": "7b6f2688be3db489011dfe958db6044a6a97115eaaed1175134c0863584af924",
+  "manifestSha256": "61fba7e31afc39eab59d2944d7bc1356e24a3df043052ca5c305b90075358084",
   "rollbackManifestSha256": "64f3d8173186930808405296c3c5545188559a9e888130bb2f82f49de5f3b4b8",
   "rollbackProfile": "portfolio-film-release",
   "rollbackSource": "07143bb4a8170f35f1076140afc100930f681b4a",
@@ -100,7 +100,7 @@
       "css"
     ],
     [
-      "walkthrough/walk.js?v=6e80e14b838bbfdc",
+      "walkthrough/walk.js?v=45cd8a4fe946b344",
       "javascript"
     ],
     [
@@ -111,12 +111,12 @@
   "entryReferences": {
     "index.html": [
       "href=\"walkthrough/walk.css?v=e100da7787c30498\"",
-      "src=\"walkthrough/walk.js?v=6e80e14b838bbfdc\"",
+      "src=\"walkthrough/walk.js?v=45cd8a4fe946b344\"",
       "src=\"walkthrough/art/arrival.webp?v=14b39e550021e78d\""
     ],
     "walkthrough/index.html": [
       "href=\"walk.css?v=e100da7787c30498\"",
-      "src=\"walk.js?v=6e80e14b838bbfdc\""
+      "src=\"walk.js?v=45cd8a4fe946b344\""
     ],
     "work/index.html": [
       "href=\"../assets/route-editorial.css?v=4cd74d216638cd96\""
