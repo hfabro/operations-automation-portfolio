@@ -1,14 +1,14 @@
 # Cinematic portfolio release
 
-The owner reviewed and accepted the consolidated visual candidate. Hosted CI on the original v19 candidate exposed legacy test fixture and navigation expectations; local replay additionally exposed a malformed tour-fragment exception. The first correction was owner-approved. A later hosted run found a reproducible initial footer shift in Workplace Planning, corrected privately in this new payload pending owner approval. Public publication remains separately gated.
+The owner reviewed and accepted the consolidated visual candidate. Hosted CI on the original v19 candidate exposed legacy test fixture and navigation expectations; local replay additionally exposed a malformed tour-fragment exception. The first correction was owner-approved. A later hosted run found a reproducible initial footer shift in Workplace Planning, corrected and approved by the owner. The next hosted run passed 11 of 12 jobs; the only failure was four accessible-name mismatches on the Demos production cards. The final one-file markup correction is pending approval. Public publication remains separately gated.
 
 | | Candidate | Live recovery |
 | --- | --- | --- |
 | Profile | portfolio-cinematic-release | portfolio-film-release |
-| Candidate source for artifact | 9d9579dda4d3dbdf6b37b8d6aac02be95774b9c4 | 07143bb4a8170f35f1076140afc100930f681b4a |
-| Tree | 542fa5b21d3b0c9640dcae88e90e80dc78433a88 | 876b006d5dd7969dc495e3e5d6c7f8196f46637e |
-| Payload SHA256 | 7d307ea1ba0233ca19feb633afb56e08a2c99c2b88888fa77c6b4070291a24c6 | 61a2a73ef382be041e69ff31e51027a7445a126e92d1106face8e11a6424259e |
-| Manifest SHA256 | af8d8144a0781a70c296ecbfcf755b320cef4d5a9ab03afba2f66db07384195c | 64f3d8173186930808405296c3c5545188559a9e888130bb2f82f49de5f3b4b8 |
+| Candidate source for artifact | d2e131b49ca72d65afbbb3a8ebf6037df6a8426f | 07143bb4a8170f35f1076140afc100930f681b4a |
+| Tree | 5087328462a7c5e12379fb187a418ef334ae0a48 | 876b006d5dd7969dc495e3e5d6c7f8196f46637e |
+| Payload SHA256 | ba1b5ed10417160d21f98f923fb68afd7ce72c1adecf46ae3da0dd9261174a0c | 61a2a73ef382be041e69ff31e51027a7445a126e92d1106face8e11a6424259e |
+| Manifest SHA256 | d4541572b178b830fcf560cc2edba14545890bdcee2baaf19f9f47a2aef5c418 | 64f3d8173186930808405296c3c5545188559a9e888130bb2f82f49de5f3b4b8 |
 | Regular visitor files | 416 | 406 |
 | HTML pages | 64 | 63 |
 | Exact author/test exclusion probes | 20 | 20 |
@@ -34,3 +34,8 @@ Successor local evidence: 541 staged HTTP responses (416 files, 64 visitor HTML,
 Successor 9d9579d retains the prior three-fragment correction and differs from the owner-approved c74b4aa payload in only work/workplace-planning/studio.css and the two versioned stylesheet references. At 768 px the original compact studio exposed the footer until the native app mounted; repeated Chromium measurements were 0.10778 in both themes, above the unchanged 0.1 limit. Reserving one viewport for the loading state resulted in CLS 0 in all nine targeted repeated checks at 768 px light/dark and 390 px dark. The existing gate, no-script link, simulations, models and visual layout after initialization are preserved. Browser test adjustments expand existing disclosures, use bounded ordinary scroll to the restored link, and preserve exact destination and hit testing. Firefox positioning and WebKit workflow and Finance policy suites passed locally. Full hosted validation and user approval of this revised three-file payload remain mandatory.
 
 The full Chromium workplace suite subsequently passed: all eight width/theme CLS measurements were 0, with existing Plan, 3D, accessibility, no-JavaScript, interaction, and read-only evidence checks intact. The rebuilt exact candidate manifest gate and 541 staged HTTP probes passed. Publication and rollback profile replay started locally; hosted CI remains required.
+
+
+Successor d2e131b: only demos/index.html differs from the owner-approved 9d9579d payload. The four production challenge links now expose their complete visible titles and descriptions as their accessible names and hide only the decorative arrow from assistive technology. No visible copy, destinations, model behavior, or layout changed. The positioning test asserts the new complete name; all mandatory a11y gates retained. Prior hosted run 51272178690 passed 11/12 jobs, including the corrected Workplace Planning gate, six browser shards and both aggregates. The exact corrected payload remains private until owner approval.
+
+Final local a11y evidence: 56 shell page/viewport/theme checks with zero rule violations, 154 demo accessibility/viewport/theme/state checks passed, Chromium positioning and native no-script paths passed. The revised 416-file manifest gate and 541 staged HTTP checks passed. Full release/rollback regression is running. All prior verified checks remain preserved.
