@@ -106,7 +106,7 @@ try {
    if (modulePaths.includes(test.path)) {
     assert.match(r.headers.get('content-type') ?? '', /^(?:text|application)\/javascript\b/);
    }
-   if([...livingPaths,...previewPaths,...editorialPaths,...filmPaths,...walkthroughPaths].includes(test.path)&&test.path.endsWith('.css'))assert.match(r.headers.get('content-type') ?? '',/^text\/css\b/);
+   if([...livingPaths,...previewPaths,...editorialPaths,...filmPaths,...walkthroughPaths,...routeEditorialPaths].includes(test.path)&&test.path.endsWith('.css'))assert.match(r.headers.get('content-type') ?? '',/^text\/css\b/);
    if([...previewPaths,...filmPaths].includes(test.path)&&test.path.endsWith('.mp4'))assert.match(r.headers.get('content-type') ?? '',/^video\/mp4\b/);
    if([...previewPaths,...filmPaths,...walkthroughPaths].includes(test.path)&&test.path.endsWith('.webp'))assert.match(r.headers.get('content-type') ?? '',/^image\/webp\b/);
    const data=Buffer.from(await r.arrayBuffer());

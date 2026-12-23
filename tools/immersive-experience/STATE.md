@@ -114,3 +114,6 @@ Prior draft 8e537dc478dfd1af9aed3701da5e5641a85aec1f passed standard 49339489821
 
 ## C6 unified positioning correction checkpoint
 Unified homepage eedd99f7a8559c1facb5745a7cd469cc1f5a8e90 had deterministic standard positioning assertion failure in Firefox and WebKit (49348355034); legacy test assumed previous claim container, isolated visual study omitted it. No career claim removed. Isolated test-only correction 2b815445f67ba01c43706ce309f341ade150d5f3 / 49351295407 passed exact three-engine positioning suite, 15 viewport cases plus three no-script sequences. Admit exact test and receipt/state, not temporary workflow. See C6-UNIFIED-HOME.md. Resolve fresh exact full standard/focused runs from Git; preserve 8e537dc478dfd1af9aed3701da5e5641a85aec1f as fully validated fallback until both pass. No runtime or production change; no waiver, parity or release authorization.
+
+## Cinematic portfolio visual refinement
+The owner-reviewed, consolidated walkthrough and professional navigation are staged for release: [exact release and recovery profile](../pages-publication/PORTFOLIO-CINEMATIC-RELEASE.md). Source 65cdf63; 416 visitor files. Verified current recovery 07143bb (406 files). No public deployment authorization inferred from local proofs.

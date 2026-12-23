@@ -1,0 +1,128 @@
+{
+  "revision": "65cdf63fd2d1f9db1da8fd0340142b03230b6361",
+  "tree": "4727b4b4974af06083ffed3988d2359b10e0893c",
+  "allowlistSha256": "2bb72efc08f59ce96f53bfeae17aaeae99b0d5dd536f680ba4ccb9084c06948f",
+  "payloadSha256": "6956141b2270f84fc01205a1de7455eb963ffb992ff1607354bf57a5907276fc",
+  "fileCount": 416,
+  "htmlPages": 64,
+  "manifestSha256": "7b6f2688be3db489011dfe958db6044a6a97115eaaed1175134c0863584af924",
+  "rollbackManifestSha256": "64f3d8173186930808405296c3c5545188559a9e888130bb2f82f49de5f3b4b8",
+  "rollbackProfile": "portfolio-film-release",
+  "rollbackSource": "07143bb4a8170f35f1076140afc100930f681b4a",
+  "rollbackPayload": "61a2a73ef382be041e69ff31e51027a7445a126e92d1106face8e11a6424259e",
+  "addedPaths": [
+    "assets/route-editorial.css",
+    "walkthrough/art/arrival.webp",
+    "walkthrough/art/office.webp",
+    "walkthrough/art/production.webp",
+    "walkthrough/art/quality.webp",
+    "walkthrough/art/receiving.webp",
+    "walkthrough/art/utilities.webp",
+    "walkthrough/index.html",
+    "walkthrough/walk.css",
+    "walkthrough/walk.js"
+  ],
+  "homeStylesheet": "assets/bright-home.css?v=3521ffd04ca87365",
+  "previewStylesheet": "assets/living-plant-preview.css?v=7d786dd6e4295638",
+  "overviewCss": "enterprise/enterprise.css?v=6cf32edb7583ebee",
+  "player": "enterprise/gameplay-preview.js?v=ae35771850fd0b33",
+  "navigationStyles": {
+    "work/index.html": "assets/gallery.css?v=20261220.work-focus",
+    "demos/index.html": "assets/visitor-challenges.css?v=20261220.demos-focus"
+  },
+  "editorialCss": "assets/portfolio-editorial.css?v=80a4b5305b0c616f",
+  "editorialScript": "scripts/home-editorial.js?v=273396a6be33da89",
+  "factoryBootstrap": "scripts/factory-bootstrap.js?v=6c9de7da34dd4935",
+  "factoryOverview": "scripts/factory-views/overview.js?v=d5f518bd6c19c7ef",
+  "filmRefs": [
+    [
+      "href",
+      "assets/portfolio-film-layout.css?v=b4fdfd194e5fc9f1",
+      "css"
+    ],
+    [
+      "src",
+      "scripts/home-visible-video.js?v=cd631e18f9dff127",
+      "javascript"
+    ],
+    [
+      "data-source",
+      "assets/showcase/portfolio-film-home.mp4?v=3ddfccd4ec15e7a8",
+      "mp4"
+    ],
+    [
+      "src",
+      "assets/showcase/portfolio-home-poster.webp?v=437554a7156aea49",
+      "webp"
+    ],
+    [
+      "poster",
+      "assets/showcase/portfolio-introduction-poster.webp?v=3e3750a60c271286",
+      "webp"
+    ],
+    [
+      "data-source",
+      "assets/showcase/portfolio-introduction.mp4?v=690dcce48ab50290",
+      "mp4"
+    ]
+  ],
+  "newRefs": [
+    [
+      "assets/route-editorial.css?v=4cd74d216638cd96",
+      "css"
+    ],
+    [
+      "walkthrough/art/arrival.webp?v=14b39e550021e78d",
+      "webp"
+    ],
+    [
+      "walkthrough/art/office.webp?v=32c5031f7193ee2d",
+      "webp"
+    ],
+    [
+      "walkthrough/art/production.webp?v=b97d6c3fca53884b",
+      "webp"
+    ],
+    [
+      "walkthrough/art/quality.webp?v=47b746897bfecfb2",
+      "webp"
+    ],
+    [
+      "walkthrough/art/receiving.webp?v=066f5e62f18cca58",
+      "webp"
+    ],
+    [
+      "walkthrough/art/utilities.webp?v=fa54bb486cc58655",
+      "webp"
+    ],
+    [
+      "walkthrough/walk.css?v=e100da7787c30498",
+      "css"
+    ],
+    [
+      "walkthrough/walk.js?v=6e80e14b838bbfdc",
+      "javascript"
+    ],
+    [
+      "business-intelligence/workspace.css?v=4b5b0e4c08c05efc",
+      "css"
+    ]
+  ],
+  "entryReferences": {
+    "index.html": [
+      "href=\"walkthrough/walk.css?v=e100da7787c30498\"",
+      "src=\"walkthrough/walk.js?v=6e80e14b838bbfdc\"",
+      "src=\"walkthrough/art/arrival.webp?v=14b39e550021e78d\""
+    ],
+    "walkthrough/index.html": [
+      "href=\"walk.css?v=e100da7787c30498\"",
+      "src=\"walk.js?v=6e80e14b838bbfdc\""
+    ],
+    "work/index.html": [
+      "href=\"../assets/route-editorial.css?v=4cd74d216638cd96\""
+    ],
+    "business-intelligence/index.html": [
+      "href=\"workspace.css?v=4b5b0e4c08c05efc\""
+    ]
+  }
+}
