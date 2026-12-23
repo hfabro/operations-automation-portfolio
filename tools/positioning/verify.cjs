@@ -202,7 +202,7 @@ async function verifyWidth(browser,width) {
       '../enterprise/production-pilot/', '../enterprise/production-pilot/disruption/',
       '../enterprise/production-pilot/delivery-risk/', '../enterprise/production-pilot/customer-delivery/'
     ]);
-    const production=page.getByRole('link',{name:'Plan a production order',exact:true});
+    const production=page.getByRole('link',{name:'Plan a production order Schedule and release a batch.',exact:true});
     assert.equal(await production.getAttribute('href'),'../enterprise/production-pilot/');
     const pilot=await page.request.get(base+'enterprise/production-pilot/');
     assert.equal(pilot.status(),200);
