@@ -63,3 +63,8 @@ assets/showcase/portfolio-film-home.mp4 binary
 assets/showcase/portfolio-introduction.mp4 binary
 assets/portfolio-film-layout.css text eol=lf
 scripts/home-visible-video.js text eol=lf
+
+# Stable public walkthrough publication policies and canonical Home projection.
+tools/pages-publication/cinematic-walkthrough-staging.json text eol=lf
+tools/pages-publication/route-editorial-staging.json text eol=lf
+tools/immersive-experience/cinematic-walkthrough/home-evidence.inc text eol=lf
