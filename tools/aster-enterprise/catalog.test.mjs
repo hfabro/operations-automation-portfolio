@@ -101,6 +101,12 @@ test('Every existing public HTML route is audited and native launches resolve to
   const audit = catalog.routes.filter(row => row.url !== 'enterprise/').map(row => asFile(row.url)).sort();
   assert.deepEqual(audit, otherPages.sort());
   assert.ok(routes.has('enterprise/'));
+  for(const [url,id] of [['demos/contractor-intake/','contractor-intake'],['demos/condition-to-action/','condition-to-action'],['work/facility-utility-tracing/review.html','continuity-review']]) {
+    assert.equal(catalog.routes.find(row=>row.url===url)?.family,id);
+    const source=catalog.families.find(row=>row.id===id);
+    assert.equal(source.mapping,'unmapped'); assert.equal(source.siteId,null);
+    assert.deepEqual(source.journals,['demo-memory']); assert.deepEqual(source.dependencies,[]);
+  }
   const { sites, workflow, roles } = catalog;
   for (const link of [...sites.map(entry=>entry.link), workflow.start, workflow.review, workflow.methods, ...workflow.steps, ...roles]) {
     assert.ok(/^(?:work|demos|smart-factory|business-intelligence)\//.test(link.url), link.url);

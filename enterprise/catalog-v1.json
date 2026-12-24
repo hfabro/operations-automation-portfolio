@@ -899,6 +899,74 @@
       ]
     },
     {
+      "id": "contractor-intake",
+      "name": "Contractor dispatch review",
+      "authority": [
+        "demos/contractor-intake/dispatch-model.mjs",
+        "demos/contractor-intake/dispatch.js"
+      ],
+      "scope": "Independent fictional service request review; no shared site or supplier records.",
+      "scenarios": [
+        "Synthetic dispatch requests"
+      ],
+      "grain": "Local request and review disposition.",
+      "measures": [],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Review intake, ownership and disposition"
+      ]
+    },
+    {
+      "id": "condition-to-action",
+      "name": "Condition-to-action review",
+      "authority": [
+        "demos/condition-to-action/condition-model.mjs",
+        "demos/condition-to-action/condition.js"
+      ],
+      "scope": "Independent fictional review records; no live equipment or shared asset mapping.",
+      "scenarios": [
+        "Synthetic condition records"
+      ],
+      "grain": "Local evidence and review disposition.",
+      "measures": [],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Assign ownership, review evidence and confirm disposition"
+      ]
+    },
+    {
+      "id": "continuity-review",
+      "name": "Service continuity management review",
+      "authority": [
+        "work/facility-utility-tracing/review.js"
+      ],
+      "scope": "Independent synthetic management review, without a facility topology or operational control.",
+      "scenarios": [
+        "Synthetic service evidence summaries"
+      ],
+      "grain": "Local evidence status and review record.",
+      "measures": [],
+      "siteId": null,
+      "mapping": "unmapped",
+      "journals": [
+        "demo-memory"
+      ],
+      "dependencies": [],
+      "controls": [
+        "Inspect summaries and record review disposition"
+      ]
+    },
+    {
       "id": "telemetry",
       "name": "Telemetry explorer",
       "authority": [
@@ -1276,6 +1344,18 @@
     {
       "family": "building-operations",
       "url": "demos/building-operations/"
+    },
+    {
+      "family": "contractor-intake",
+      "url": "demos/contractor-intake/"
+    },
+    {
+      "family": "condition-to-action",
+      "url": "demos/condition-to-action/"
+    },
+    {
+      "family": "continuity-review",
+      "url": "work/facility-utility-tracing/review.html"
     },
     {
       "family": "telemetry",
