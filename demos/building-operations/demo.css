@@ -103,3 +103,6 @@
 
 /* Service review: real-world context, separate from the training record. */
 .demo-workspace-page .demo-intro .intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:center;gap:1.5rem}.bo-service-art{width:100%;height:180px;object-fit:cover;object-position:center 40%;border-radius:6px;border:1px solid #708790}.demo-workspace-page .demo-intro .intro-grid>div{min-width:0}@media(max-width:760px){.demo-workspace-page .demo-intro .intro-grid{grid-template-columns:1fr;gap:.8rem}.bo-service-art{height:128px;object-position:center 24%}}
+
+/* Maintain choice-first opening on small screens; retain the same context art in the oversight card. */
+.bo-service-art-mobile{display:none}@media(max-width:760px){.demo-workspace-page .demo-intro .bo-service-art{display:none}.bo-service-art-mobile{display:block;width:100%;height:128px;object-fit:cover;object-position:center 24%;border-radius:6px}}

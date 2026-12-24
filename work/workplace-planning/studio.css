@@ -442,3 +442,6 @@
 .layout-decision-next [hidden] { display:none!important; }
 @media(max-width:740px) { .layout-decision { padding:.6rem; } .layout-decision-next p { flex-basis:100%; } }
 @media(min-width:1200px) { #spatial-stage.has-scene:not(.has-walkthrough) { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); } }
+
+/* Keep sticky navigation legible over the dark decision panel in every engine. */
+.workspace-planning .site-header {background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}

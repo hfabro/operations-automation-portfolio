@@ -62,12 +62,12 @@ async function navigation(browser,action) {
     // A restored document may preserve the page rather than initialize it again.
     await page.locator('#'+id+'[aria-pressed=true]').waitFor();
     await page.goto(app);
-    await page.getByRole('button',{name:standard,exact:true}).and(page.locator('[aria-pressed=true]')).waitFor();
+    if(route==='toolbox-talks'){await page.locator('[data-la-briefing]').waitFor();assert.equal(await page.locator('[data-la-view][aria-pressed=true]').count(),0);}else await page.getByRole('button',{name:standard,exact:true}).and(page.locator('[aria-pressed=true]')).waitFor();
     await page.evaluate(hash=>{location.hash=hash;},id);
     await landing(page,id,label,content);
     await page.goBack();
     await page.waitForURL(app);
-    await page.waitForFunction(name=>[...document.querySelectorAll('[data-tab]')].some(
+    if(route==='toolbox-talks'){await page.locator('[data-la-briefing]').waitFor();assert.equal(await page.locator('[data-la-view][aria-pressed=true]').count(),0);}else await page.waitForFunction(name=>[...document.querySelectorAll('[data-tab]')].some(
       button=>button.textContent===name && button.getAttribute('aria-pressed')==='true'),standard);
     await page.goForward();
     await page.waitForURL(url);

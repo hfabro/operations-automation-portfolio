@@ -57,3 +57,5 @@
 @media(forced-colors:active){.condition-progress li[aria-current=step]{outline:2px solid Highlight}}
 [hidden]{display:none!important}
 @media(max-width:750px){.condition-progress li{font-size:.69rem;overflow-wrap:anywhere}}
+
+.demo-support {margin:1rem 0;padding:.7rem 1rem;border:1px solid var(--brand-line);border-radius:7px;color:var(--brand-ink)}.demo-support summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}.demo-support p{font-size:.9rem;max-width:75ch;color:var(--brand-muted)}

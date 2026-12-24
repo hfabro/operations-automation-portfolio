@@ -29,9 +29,9 @@ function issues({ routes, pages, entries }) {
   return messages;
 }
 
-for (const url of ["enterprise/production-pilot/", "enterprise/production-pilot/disruption/", "enterprise/production-pilot/delivery-risk/", "enterprise/production-pilot/customer-delivery/", "enterprise/living-plant/"]) test("the audited route stays noindex and out of the sitemap: " + url, () => {
+for (const url of ["enterprise/production-pilot/", "enterprise/production-pilot/disruption/", "enterprise/production-pilot/delivery-risk/", "enterprise/production-pilot/customer-delivery/", "enterprise/living-plant/", "demos/contractor-intake/", "demos/condition-to-action/", "work/facility-utility-tracing/review.html"]) test("the audited route stays noindex and out of the sitemap: " + url, () => {
   const input = fixture();
-  const file = url + "index.html";
+  const file = url.endsWith("/") ? url + "index.html" : url;
   input.routes.push({ url });
   input.pages.set(file, excluded);
   assert.deepEqual(issues(input), []);

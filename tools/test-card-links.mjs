@@ -101,7 +101,7 @@ try {
     for(const name of ['Contractor Service Intake','Condition-to-Action Workflow']){
       const card=systems.filter({has:page.getByRole('heading',{name,exact:true})});
       assert.equal(await card.count(),1,name);
-      assert.equal(await card.locator('a').count(),0,name);
+      const target=name==="Contractor Service Intake"?"contractor-intake":"condition-to-action"; const demo=card.locator(`a[href="../demos/${target}/"]`); assert.equal(await demo.count(),1,name); await tapSurface(demo); await page.waitForURL(base+"/demos/"+target+"/"); await page.goto(base+"/work/");
     }
     const lead=page.locator('#featured-work article').first();
     assert.equal(await page.locator('#featured-work article').count(),3);
