@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { cinematicProfile, cinematicRelease, filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
+import { experienceProfile, experienceRecoveryProfile, experienceRelease, experienceRecovery, cinematicProfile, cinematicRelease, filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
@@ -10,7 +10,9 @@ export const liveBase='https://hfabro.github.io/operations-automation-portfolio/
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
 const isNavigation=m=>m.revision===navigationRelease.revision;
-const isCinematic=m=>m.revision===cinematicRelease.revision;
+const isExperience=m=>m.revision===experienceRelease.revision;
+const isExperienceRecovery=m=>m.revision===experienceRecovery.revision;
+const isCinematic=m=>m.revision===cinematicRelease.revision||isExperience(m)||isExperienceRecovery(m);
 const filmPin=m=>isCinematic(m)?cinematicRelease:filmRelease;
 const isFilm=m=>m.revision===filmRelease.revision||isCinematic(m);
 const isEditorial=m=>m.revision===editorialRelease.revision||isFilm(m);
@@ -282,18 +284,39 @@ export async function probeAsterOverview(base,manifest){
   return {active:true,overviewCss:pin.overviewCss,player:pin.player,mounted:pin.factoryOverview};
 }
 
+// Check new/revised resources' MIME types and exact retirement paths on the pinned recovery.
+export async function probeExperience(base,manifest){
+  assert.ok(isExperience(manifest)||isExperienceRecovery(manifest),'Expected experience or exact recovery manifest');
+  const active=isExperience(manifest),files=new Map(manifest.files.map(f=>[f.path,f]));
+  const types={'.js':/^(?:text|application)\/javascript\b/i,'.mjs':/^(?:text|application)\/javascript\b/i,'.css':/^text\/css\b/i,'.webp':/^image\/webp\b/i};
+  const mime=path=>types[path.slice(path.lastIndexOf('.'))];
+  const added=experienceRelease.addedPaths;
+  const checks=active?[...added,...experienceRelease.changedPaths].filter(p=>mime(p)).map(path=>({path,status:200})):
+    [...added,...added.filter(p=>p.endsWith('/index.html')).map(p=>p.replace(/index\.html$/,''))].map(path=>({path,status:404}));
+  const results=[];
+  for(const check of checks){
+    const resp=await fetch(new URL(check.path,base),{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
+    const bytes=Buffer.from(await resp.arrayBuffer()),contentType=resp.headers.get('content-type')??'';
+    assert.equal(resp.status,check.status,check.path);
+    if(active){assert.match(contentType,mime(check.path),check.path);assert.equal(hash(bytes),files.get(check.path)?.sha256,check.path);}
+    results.push({...check,contentType});
+  }
+  return {active,checks:results.length,results};
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
   assert.equal(extra.length,0,'Unexpected arguments');
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===experienceProfile||profile===experienceRecoveryProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
       if(isLivingRelease(manifest))result.preview=await probeLivingPreview(liveBase,manifest);
-      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===navigationProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
+      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===navigationProfile||profile===experienceProfile||profile===experienceRecoveryProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
+      if(profile===experienceProfile||profile===experienceRecoveryProfile)result.experience=await probeExperience(liveBase,manifest);
     }
     catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }

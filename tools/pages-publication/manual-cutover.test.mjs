@@ -7,8 +7,8 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { cinematicProfile,cinematicRelease,filmProfile,filmRelease,editorialProfile,editorialRelease,asterOverviewProfile,asterOverviewRelease,biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
-import { probe, probeAsterOverview, probeLivingPlant, probeLivingPreview } from './manual-live.mjs';
+import { experienceProfile,experienceRecoveryProfile,experienceRelease,experienceRecovery,cinematicProfile,cinematicRelease,filmProfile,filmRelease,editorialProfile,editorialRelease,asterOverviewProfile,asterOverviewRelease,biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { probe, probeAsterOverview, probeLivingPlant, probeLivingPreview, probeExperience } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
 const known=JSON.parse(readFileSync(join(here,'evidence/pr134-manifest.json'),'utf8'));
@@ -27,6 +27,13 @@ test('the owner must supply the exact profile/source/digest tuple',()=>{
   assert.throws(()=>select(cinematicProfile,cinematicRelease.revision,filmRelease.payloadSha256),/Payload digest/);
   assert.throws(()=>select(filmProfile,editorialRelease.revision,filmRelease.payloadSha256),/Source commit/);
   assert.throws(()=>select(filmProfile,filmRelease.revision,editorialRelease.payloadSha256),/Payload digest/);
+  assert.equal(select(experienceProfile,experienceRelease.revision,experienceRelease.payloadSha256),profiles[experienceProfile]);
+  assert.equal(select(experienceRecoveryProfile,experienceRecovery.revision,experienceRecovery.payloadSha256),profiles[experienceRecoveryProfile]);
+  assert.throws(()=>select(experienceProfile,experienceRecovery.revision,experienceRelease.payloadSha256),/Source commit/);
+  assert.throws(()=>select(experienceProfile,experienceRelease.revision,experienceRecovery.payloadSha256),/Payload digest/);
+  assert.throws(()=>select(experienceRecoveryProfile,experienceRelease.revision,experienceRecovery.payloadSha256),/Source commit/);
+  assert.throws(()=>select(experienceRecoveryProfile,experienceRecovery.revision,experienceRelease.payloadSha256),/Payload digest/);
+  assert.throws(()=>select('--experience-staging',experienceRelease.revision,experienceRelease.payloadSha256),/Unreviewed release profile/);
   const aster=profiles[asterOverviewProfile];
   assert.equal(select(asterOverviewProfile,aster.revision,aster.payloadSha256),aster);
   assert.throws(()=>select(asterOverviewProfile,navigationRelease.revision,aster.payloadSha256),/Source commit/);
@@ -140,7 +147,8 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const cta=profile===livingPreviewCtaProfile;
       const larger=profile===mobilePreviewProfile;
       const navigation=profile===navigationProfile;
-      const cinematic=profile===cinematicProfile;
+      const experience=profile===experienceProfile, exactRecovery=profile===experienceRecoveryProfile;
+      const cinematic=profile===cinematicProfile||experience||exactRecovery;
       const film=profile===filmProfile||cinematic;
       const editorial=profile===editorialProfile||film;
       const aster=profile===asterOverviewProfile||editorial;
@@ -152,7 +160,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const bi=entry||profile===biFirstVisitProfile;
       const firstVisit=bi||profile===firstVisitProfile;
       const customer=firstVisit||profile===customerProfile;
-      const counts=living?{files:cinematic?416:film?406:editorial?400:aster?398:preview?397:393,aliases:cinematic?46:45,omits:20}:customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
+      const counts=living?{files:experience?453:cinematic?416:film?406:editorial?400:aster?398:preview?397:393,aliases:experience?48:cinematic?46:45,omits:20}:customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
       const file=join(out,'manifest.json');
       const manifest=verifyManifest(profile,p.revision,p.payloadSha256,JSON.parse(readFileSync(file,'utf8')));
       if(living){
@@ -250,6 +258,11 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           assert.equal(good.results.find(row=>row.path===path).status,customer?200:404);
         if(disruption||delivery||customer) await wrongModuleMime(base,manifest,
           customer?customerModules:delivery?deliveryModules:disruptionModules);
+        if(experience||exactRecovery){
+          const proof=await probeExperience(base,manifest);
+          assert.equal(proof.active,experience);
+          assert.equal(proof.checks,experience?[...experienceRelease.addedPaths,...experienceRelease.changedPaths].filter(p=>/\.(js|mjs|css|webp)$/.test(p)).length:39);
+        }
         if(firstVisit){
           assert.equal(good.cssMimeChecks,cinematic?11:film?8:editorial?7:aster?6:navigation?5:living?3:cards?2:1);
           const versions=[deliveryModules[1],customerModules[1]].map(path=>{
@@ -334,7 +347,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         assert.match(bad.stderr,/Unexpected, duplicate, or nonregular payload entry: extra/);
       }
     }
-    for(const [want,other] of [[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
+    for(const [want,other] of [[experienceProfile,experienceRecoveryProfile],[experienceRecoveryProfile,experienceProfile],[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
       [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
       [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile],[mobilePreviewProfile,homeFocusProfile],[homeFocusProfile,mobilePreviewProfile],[navigationProfile,mobilePreviewProfile],[mobilePreviewProfile,navigationProfile],[asterOverviewProfile,navigationProfile],[navigationProfile,asterOverviewProfile]]){
@@ -344,7 +357,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const mismatch=own.files.length===manifest.files.length?/Manifest total byte count|do not hash/:/Manifest file row count differs/;
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,{...own,files:manifest.files}),mismatch);
     }
-    for(const [manifestProfile,archiveProfile] of [[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
+    for(const [manifestProfile,archiveProfile] of [[experienceProfile,experienceRecoveryProfile],[experienceRecoveryProfile,experienceProfile],[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
       [disruptionProfile,pilotProfile],[pilotProfile,disruptionProfile],
       [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile],[customerProfile,deliveryProfile],[deliveryProfile,customerProfile],
       [firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
