@@ -9,7 +9,7 @@ export default {
   "styles": [
     "styles.css?v=20261213.ac1",
     "business-intelligence/workspace.css?v=a3c333d85bd987c3",
-    "business-intelligence/document-inbox.css",
+    "business-intelligence/document-inbox.css?v=ebb2d77b3b460868",
     "business-intelligence/invoice-trail.css",
     "scripts/factory-session.css",
     "assets/bi-discovery.css?v=20261115.1",

@@ -12,9 +12,9 @@ const loaders=Object.freeze({
  machine:()=>import('./factory-views/machine.js?v=f34426b940fe2728'),
  report:()=>import('./factory-views/report.js?v=a9aaef3800697a55'),
  work:()=>import('./factory-views/work.js?v=a3985e7791542d59'),
- inbox:()=>import('./factory-views/inbox.js?v=c8093ac0414f38db'),
+ inbox:()=>import('./factory-views/inbox.js?v=262b6250b23c4e91'),
  batch:()=>import('./factory-views/batch.js?v=00f6f499383b6af1'),
- management:()=>import('./factory-views/management.js?v=1d779c3d1b918a6e'),
+ management:()=>import('./factory-views/management.js?v=649537bc6dcbecf6'),
  finance:()=>import('./factory-views/finance.js?v=64cf6d56365b2157'),
  methods:()=>import('./factory-views/methods.js?v=f95edaeeac47c82b'),
  showcase:()=>import('./factory-views/showcase.js?v=b1f1b369c39daf59')

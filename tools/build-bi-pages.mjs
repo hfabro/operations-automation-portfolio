@@ -122,7 +122,9 @@ export function buildPlan(root){
   if(['machine-intelligence.html','work-execution.html','business-report.html','management-overview.html','document-inbox.html'].includes(page.output)){const name=page.output.replace('.html','-controller.js');html=html.replace('href="'+name+'"','href="'+name+'?v='+hash(text(resolve(sourceRoot,name)).trimEnd()+'\n').slice(0,16)+'"');}
   if(page.output==='business-report.html')html=html.replace('href="business-report.css"','href="business-report.css?v='+hash(text(resolve(sourceRoot,'business-report.css')).trimEnd()+'\n').slice(0,16)+'"');
   if(page.output==='connected-journey.html')html=html.replace('href="connected-journey.css"','href="connected-journey.css?v='+hash(text(resolve(sourceRoot,'connected-journey.css')).trimEnd()+'\n').slice(0,16)+'"');
-  const workspaceVersion=hash(text(resolve(sourceRoot,'workspace.css')).trimEnd()+'\n').slice(0,16);
+     for(const name of ['management-overview.css','document-inbox.css','business-trends.css'])if(html.includes('href="'+name+'"'))html=html.replace('href="'+name+'"','href="'+name+'?v='+hash(text(resolve(sourceRoot,name)).trimEnd()+'\n').slice(0,16)+'"');
+   if(page.output==='business-trends.html')html=html.replace('src="business-trends.js"','src="business-trends.js?v='+hash(text(resolve(sourceRoot,'business-trends.js')).trimEnd()+'\n').slice(0,16)+'"');
+const workspaceVersion=hash(text(resolve(sourceRoot,'workspace.css')).trimEnd()+'\n').slice(0,16);
   html=html.replace('href="workspace.css"','href="workspace.css?v='+workspaceVersion+'"');
   const mounted=html.includes('src="../'+factoryBootstrapPath+'"');
   if(staticBIThemePages.has(page.output)===mounted)throw Error("Unexpected static/mounted BI theme classification: "+page.output);

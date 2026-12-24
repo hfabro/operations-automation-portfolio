@@ -10,7 +10,7 @@ export default {
     "styles.css?v=20261213.ac1",
     "business-intelligence/workspace.css?v=a3c333d85bd987c3",
     "business-intelligence/erp-controls.css",
-    "business-intelligence/management-overview.css",
+    "business-intelligence/management-overview.css?v=cb695de9fd36acac",
     "scripts/factory-session.css",
     "assets/bi-discovery.css?v=20261115.1",
     "business-intelligence/bi-shell.css?v=20261224.visual1"
