@@ -25,3 +25,9 @@ The release-staging build remains 453 files / 67 visitor pages, 20 author/test e
 This is staging and hosted validation only. No merge, manual live cutover, or deployment is authorized.
 
 All 60 focused Ladder, Kanban and Annex workflow/viewport/theme cases completed across Chromium, Firefox and WebKit. Physical devices and native assistive technology remain unverified.
+
+## Fourth hosted run: canonical generator synchronization
+
+Hosted run 51483675666 on 4b0397552414f7e5d676b41bb6c3f1d946a116bf completed 11/12 successfully, including the complete responsive/accessibility Chromium job, both compatibility rollups and all six cross-browser shards. The only failing check was generated-page consistency: the condition queue static markup needed to be synchronized into its canonical system-page generator.
+
+Author-only successor aad3d9ebc419bd92193498ea45558ee93a3e6aeb updates that generator to emit the exact already validated visitor markup. All 44 commands from the hosted static validation job passed locally, including regeneration, deliberate drift detection, all model and projection checks and BI checks. The 453-file / 67-page visitor manifest payload remains exactly 6ac375f1f31b3f92da9841847dc409e9f526480776b35e2e5690916ff41dfd7f; no visitor files changed and prior browser, package and rollback evidence remains applicable. Fifth hosted validation is required on the corrected head. No merge or deployment.
