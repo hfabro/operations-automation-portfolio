@@ -8,15 +8,15 @@ const definitions=Object.freeze({
  ladder:{load:()=>import('../enterprise/ladder/ladder-controller.js'),mount:'mountLadder',resetKey:'portfolio-aster-ladder-v1',resetFocus:'#reset-case',resetStatus:'#recovery-status',resetMessage:'Only this ladder case was restarted.'},
  stock:{load:()=>import('../enterprise/replenishment/stock-controller.js'),mount:'mountStock',resetKey:'portfolio-aster-stock-v1',resetFocus:'#stock-reset',resetStatus:'#stock-recovery-status',resetMessage:'Only this stock case was restarted.'},
  hall:{load:()=>import('../business-intelligence/aster-hall-controller.js?v=97ac4e9e65528423'),mount:'mountHall',resetKey:'portfolio-aster-hall-service-v1',resetFocus:'#hall-step-heading',resetStatus:'#hall-status',resetMessage:'Only this CA-01 case was restarted.'},
- machine:{load:()=>import('../business-intelligence/machine-intelligence-controller.js'),mount:'mountMachine'},
- report:{load:()=>import('../business-intelligence/business-report-controller.js'),mount:'mountReport'},
- work:{load:()=>import('../business-intelligence/work-execution-controller.js'),mount:'mountWork'},
- inbox:{load:()=>import('../business-intelligence/document-inbox-controller.js'),mount:'mountInbox'},
+ machine:{load:()=>import('../business-intelligence/machine-intelligence-controller.js?v=608deed361eae013'),mount:'mountMachine'},
+ report:{load:()=>import('../business-intelligence/business-report-controller.js?v=e25a11a6569a07dc'),mount:'mountReport'},
+ work:{load:()=>import('../business-intelligence/work-execution-controller.js?v=0e97e3520e3fb86c'),mount:'mountWork'},
+ inbox:{load:()=>import('../business-intelligence/document-inbox-controller.js?v=74526721d1addb95'),mount:'mountInbox'},
  batch:{load:()=>import('../business-intelligence/invoice-batch-controller.js'),mount:'mountBatch'},
- management:{load:()=>import('../business-intelligence/management-overview-controller.js?v=39808046db16c223'),mount:'mountManagement'},
+ management:{load:()=>import('../business-intelligence/management-overview-controller.js?v=6845b66c2e8178ef'),mount:'mountManagement'},
  finance:{load:()=>import('../business-intelligence/finance-resolution-controller.js'),mount:'mountFinance'},
  methods:{load:()=>import('../business-intelligence/data-and-methods-controller.js'),mount:'mountMethods'},
- showcase:{load:()=>import('../business-intelligence/showcase-controller.js?v=6e8144d0ee9dd34c'),mount:'mountShowcase'}
+ showcase:{load:()=>import('../business-intelligence/showcase-controller.js?v=1a10552dcca923be'),mount:'mountShowcase'}
 });
 export const remainingFactoryRoutes=Object.freeze(Object.keys(definitions));
 export function factoryResetContract(route){

@@ -30,7 +30,8 @@ test('preloaded invoice examples, native decisions and on-screen evidence retain
    exactImport(entry);
    const boot=read('scripts/factory-bootstrap.js'),mounts=read('scripts/factory-mounted-routes.js');
    assert.ok(boot.includes("inbox:()=>import('./factory-views/inbox.js?v="+require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'scripts/factory-views/inbox.js'))).digest('hex').slice(0,16)+"')"));assert.match(boot,/prepareFactoryMount\(target\.route\)/);
-   assert.match(mounts,/inbox:\{load:\(\)=>import\('\.\.\/business-intelligence\/document-inbox-controller\.js'\),mount:'mountInbox'\}/);
+   const inboxDigest=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'business-intelligence/document-inbox-controller.js'))).digest('hex').slice(0,16);
+   assert.ok(mounts.includes("inbox:{load:()=>import('../business-intelligence/document-inbox-controller.js?v="+inboxDigest+"'),mount:'mountInbox'}"));
    assert.match(mounts,/case 'inbox':return mount\(root,\{native,storage,batch,confirmChange,resolveLink,openReceipt/);
    exactScript(h);
   }

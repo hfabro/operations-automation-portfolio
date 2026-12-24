@@ -1,0 +1,137 @@
+{
+  "revision": "2b66842d5233c9e7cebba21fba5f4410397d1e6d",
+  "tree": "38fb11fafbd5fef249c4f850d675d72e6e73d071",
+  "allowlistSha256": "c796e993ade4ee453ceae0a91f035cb0e1406d3687445b104eaa376164cb6193",
+  "payloadSha256": "697361626ec07b3d25e132f639e34d23efcaf401f476de8e6cc968d03098822c",
+  "fileCount": 454,
+  "htmlPages": 67,
+  "manifestSha256": "0c8e4bd3c67ee70eaffb4f31578127b410df179d7fa44945007035611e769a4a",
+  "rollbackProfile": "portfolio-connected-bi-recovery",
+  "rollbackSource": "0cfb1b24fcb196e35a85aeefbacc85d43c59b5bc",
+  "rollbackPayload": "8f0bffbc3c6b2f6ef12a872b79b1a84ecd2d9731522c2752d9e1d11ec4a0ec5e",
+  "rollbackManifestSha256": "cbfa3fbcc4a1222f417bcac6a6537160e6a810974f4024c9e451acfae5eee175",
+  "validationRun": null,
+  "addedPaths": [
+    "assets/showcase/bi-process-pump.webp"
+  ],
+  "removedPaths": [],
+  "changedPaths": [
+    "business-intelligence/aster-hall-service.html",
+    "business-intelligence/aster-hall-workspace.js",
+    "business-intelligence/business-report-controller.js",
+    "business-intelligence/business-report.css",
+    "business-intelligence/business-report.html",
+    "business-intelligence/business-report.js",
+    "business-intelligence/business-trends.css",
+    "business-intelligence/business-trends.html",
+    "business-intelligence/business-trends.js",
+    "business-intelligence/connected-journey-controller.js",
+    "business-intelligence/connected-journey.css",
+    "business-intelligence/connected-journey.html",
+    "business-intelligence/connected-journey.js",
+    "business-intelligence/data-and-methods.html",
+    "business-intelligence/data-and-methods.js",
+    "business-intelligence/document-inbox-controller.js",
+    "business-intelligence/document-inbox.css",
+    "business-intelligence/document-inbox.html",
+    "business-intelligence/document-inbox.js",
+    "business-intelligence/erp-controls.html",
+    "business-intelligence/finance-resolution.html",
+    "business-intelligence/finance-resolution.js",
+    "business-intelligence/guided-entry.html",
+    "business-intelligence/historical-analysis.html",
+    "business-intelligence/index.html",
+    "business-intelligence/invoice-batch.html",
+    "business-intelligence/invoice-batch.js",
+    "business-intelligence/invoice-intake.html",
+    "business-intelligence/machine-intelligence-controller.js",
+    "business-intelligence/machine-intelligence.html",
+    "business-intelligence/machine-intelligence.js",
+    "business-intelligence/management-overview-controller.js",
+    "business-intelligence/management-overview.css",
+    "business-intelligence/management-overview.html",
+    "business-intelligence/management-overview.js",
+    "business-intelligence/policy-review.html",
+    "business-intelligence/showcase-controller.js",
+    "business-intelligence/showcase.css",
+    "business-intelligence/showcase.js",
+    "business-intelligence/work-execution-controller.js",
+    "business-intelligence/work-execution.html",
+    "business-intelligence/work-execution.js",
+    "business-intelligence/workspace.css",
+    "enterprise/executive/executive.js",
+    "enterprise/executive/index.html",
+    "enterprise/index.html",
+    "enterprise/ladder/index.html",
+    "enterprise/ladder/ladder.js",
+    "enterprise/replenishment/index.html",
+    "enterprise/replenishment/stock.js",
+    "scripts/factory-bootstrap.js",
+    "scripts/factory-mounted-routes.js",
+    "scripts/factory-views/batch.js",
+    "scripts/factory-views/finance.js",
+    "scripts/factory-views/inbox.js",
+    "scripts/factory-views/machine.js",
+    "scripts/factory-views/management.js",
+    "scripts/factory-views/methods.js",
+    "scripts/factory-views/purchasing.js",
+    "scripts/factory-views/report.js",
+    "scripts/factory-views/showcase.js",
+    "scripts/factory-views/work.js"
+  ],
+  "artworkRefs": [
+    [
+      "business-intelligence/business-report.html",
+      "work/repair-or-replace/art/capital-review-desktop.webp?v=93ded27c191b5717"
+    ],
+    [
+      "business-intelligence/business-trends.html",
+      "walkthrough/art/production.webp?v=b97d6c3fca53884b"
+    ],
+    [
+      "business-intelligence/connected-journey.html",
+      "walkthrough/art/receiving.webp?v=066f5e62f18cca58"
+    ],
+    [
+      "business-intelligence/document-inbox.html",
+      "demos/contractor-intake/art/service-desk.webp?v=0c67966292cd9026"
+    ],
+    [
+      "business-intelligence/index.html",
+      "walkthrough/art/office.webp?v=32c5031f7193ee2d"
+    ],
+    [
+      "business-intelligence/machine-intelligence.html",
+      "assets/showcase/bi-process-pump.webp?v=e841f78b573d7102"
+    ],
+    [
+      "business-intelligence/management-overview.html",
+      "demos/smart-factory-roadmap/art/transformation-review.webp?v=c1dfff638c13f4c8"
+    ],
+    [
+      "business-intelligence/work-execution.html",
+      "demos/compliance-workflow/art/assurance-bench.webp?v=fcb78c3c45ceed64"
+    ]
+  ],
+  "nativePaths": [
+    "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js",
+    "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js",
+    "enterprise/living-plant/assets/index-Bv-JbWu5.css",
+    "enterprise/living-plant/assets/index-IgaDiQRa.js",
+    "enterprise/living-plant/assets/scene-BX2tKpq1.js",
+    "enterprise/living-plant/assets/scene-DaVbrOC0.js",
+    "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js",
+    "enterprise/living-plant/index.html",
+    "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt",
+    "enterprise/living-plant/notices/REACT-LICENSE.txt",
+    "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt",
+    "enterprise/living-plant/notices/THREE-LICENSE.txt"
+  ],
+  "entryScript": "enterprise/living-plant/assets/index-IgaDiQRa.js",
+  "entryStylesheet": "enterprise/living-plant/assets/index-Bv-JbWu5.css",
+  "overviewCss": "enterprise/enterprise.css?v=62f140d65e401761",
+  "routeEditorial": "assets/route-editorial.css?v=e53adc91861ea88e",
+  "factoryBootstrap": "scripts/factory-bootstrap.js?v=9eca632b2a9fc6eb",
+  "factoryOverview": "scripts/factory-views/overview.js?v=d4f04076f73aba01",
+  "workspaceCss": "business-intelligence/workspace.css?v=b237dc20c7ddd1f8"
+}

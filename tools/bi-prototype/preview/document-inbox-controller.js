@@ -169,6 +169,12 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
   }
   function render() {
     const c = model.counts;
+    $('inbox-desk-context').textContent=(mode==='current'?'Captured purchasing preview':'Independent guided inbox')+' / '+c.sourceItems+' files / '+c.documents+' distinct original invoices';
+    const selector=$('inbox-desk-source'),prior=selector.value;selector.replaceChildren(...model.sourceItems.map(row=>new Option(row.name+' / '+row.disposition,row.id)));if(model.sourceItems.some(row=>row.id===prior))selector.value=prior;$('inbox-desk-open').disabled=!model.sourceItems.length;
+    const candidateRows=[...model.sourceItems].sort((a,b)=>Number(['Ready for AP review','Exact copy','Already staged'].includes(a.disposition))-Number(['Ready for AP review','Exact copy','Already staged'].includes(b.disposition)));
+    const quick=[];for(const row of candidateRows)if(quick.length<3&&!quick.some(r=>r.disposition===row.disposition))quick.push(row);
+    $('inbox-desk-list').replaceChildren(...quick.map(row=>{const item=button('',()=>inspect(row.id),'review-tile');item.dataset.sourceId=row.id;item.append(node('span',row.owner),node('strong',row.disposition),node('small',row.name));return item;}));
+
     $('inbox-existing').hidden = mode !== 'current';
     if (mode === 'current') {
       $('inbox-existing-summary').textContent = model.baselineDocuments.length + ' existing documents retained in matching; ' + model.affectedExisting.length + ' would change status, queue, owner or reasons. New hypothetical documents: ' + c.documents + '.';
@@ -223,7 +229,7 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
   }
   function inspect(id, move = true) {
     const row = model.sourceItems.find(row => row.id === id); if (!row) return;
-    selected = id; $('inbox-detail').hidden = false;
+    selected = id; $('inbox-desk-source').value=id; $('inbox-detail').hidden = false;
     $('inbox-xml-source').hidden = true;
     $('inbox-detail-heading').textContent = 'Source ' + row.id + ' · ' + row.name;
     $('inbox-selected-summary').textContent = row.disposition + ' · ' + row.owner + '. ' + row.reasons.join(' ');
@@ -267,6 +273,7 @@ export function mountInbox(root,{native,storage,batch,confirmChange,resolveLink=
     const item = {sourceId: row.id, sha256: row.sha256, actor: $('inbox-role').value, decision, reason: $('inbox-review-reason').value};
     await calculate(sources, [...reviews, item], 'Supplier revision decision retained; matching rerun.');
   }
+  on($('inbox-desk-open'),'click',()=>{if(!busy&&model)inspect($('inbox-desk-source').value);});
   on($('inbox-example'),'click', () => guided(() => S.sources(), 'Fictional inbox loaded.'));
   on($('inbox-ubl-example'),'click', () => guided(() => native.UBLInvoiceSamples.sources(), 'Fictional UBL XML inbox loaded.'));
   on($('inbox-capture'),'click', capturePurchasing);

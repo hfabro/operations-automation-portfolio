@@ -1,23 +1,23 @@
 // D3h canonical factory host. Static views are generated from trusted source.
 import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory-routes.js';
 import {createFactorySession} from './factory-session.js';
-import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=68f2a0117528929b';
+import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=24bca07f4c946cf4';
 const loaders=Object.freeze({
  overview:()=>import('./factory-views/overview.js?v=d4f04076f73aba01'),
  executive:()=>import('./factory-views/executive.js?v=94e2cb9a6e07c8c3'),
- purchasing:()=>import('./factory-views/purchasing.js?v=bfb2714d724402aa'),
+ purchasing:()=>import('./factory-views/purchasing.js?v=29de5f1ee16307c2'),
  ladder:()=>import('./factory-views/ladder.js?v=87ca9e34d12abe70'),
  stock:()=>import('./factory-views/stock.js?v=f4c15b80abc2c494'),
  hall:()=>import('./factory-views/hall.js?v=46fd0ff353679fdf'),
- machine:()=>import('./factory-views/machine.js?v=c2fb755e0964b94e'),
- report:()=>import('./factory-views/report.js?v=f58189d282fde7fa'),
- work:()=>import('./factory-views/work.js?v=2ca888b7d7494227'),
- inbox:()=>import('./factory-views/inbox.js?v=3b3289d996160663'),
- batch:()=>import('./factory-views/batch.js?v=47305cbb19feacc1'),
- management:()=>import('./factory-views/management.js?v=dee1bdd48f01838c'),
- finance:()=>import('./factory-views/finance.js?v=aff85c2a32cac79d'),
- methods:()=>import('./factory-views/methods.js?v=e853642c19d855ea'),
- showcase:()=>import('./factory-views/showcase.js?v=a1c7a3e17cbed16f')
+ machine:()=>import('./factory-views/machine.js?v=b9d91f2dc7bdc4b4'),
+ report:()=>import('./factory-views/report.js?v=44066615177920a0'),
+ work:()=>import('./factory-views/work.js?v=4293b4f1a5fdc208'),
+ inbox:()=>import('./factory-views/inbox.js?v=4c924ab9d8a00c4b'),
+ batch:()=>import('./factory-views/batch.js?v=e0a73548d54c3e1e'),
+ management:()=>import('./factory-views/management.js?v=9de959be5d7292ee'),
+ finance:()=>import('./factory-views/finance.js?v=4abb84a1832ac24d'),
+ methods:()=>import('./factory-views/methods.js?v=0c787db589709829'),
+ showcase:()=>import('./factory-views/showcase.js?v=b6fff913a5cebdcd')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);
@@ -122,7 +122,7 @@ async function prepare(target){
    const {mountExecutive}=await import('../enterprise/executive/executive-controller.js');
    mount=(lease,entrySearch)=>mountExecutive(root,{native:globalThis,read:lease.read,assertSnapshot:expected=>lease.batch(expected,{}),entrySearch,reportBase:'https://hfabro.github.io/operations-automation-portfolio/enterprise/executive/',resolveLink:href=>new URL(href,canonical).href});
   }else if(target.route==='purchasing'){
-   const [{mountJourney},{mountDocuments},{mountInvoiceTrail}]=await Promise.all([import('../business-intelligence/connected-journey-controller.js'),import('../business-intelligence/connected-documents.js'),import('../business-intelligence/invoice-trail.js')]);
+   const [{mountJourney},{mountDocuments},{mountInvoiceTrail}]=await Promise.all([import('../business-intelligence/connected-journey-controller.js?v=9c35aa3dc1c19fef'),import('../business-intelligence/connected-documents.js'),import('../business-intelligence/invoice-trail.js')]);
    mount=(lease,entrySearch,context)=>{
     const confirmChange=message=>win.confirm(message),native=globalThis,storage=lease.storage;
     const journey=mountJourney(root,{native,storage,batch:lease.batch,confirmChange,entrySearch,reload:()=>{throw Error('Refresh the temporary context explicitly.');},resetCase:raw=>context.reset(raw)});

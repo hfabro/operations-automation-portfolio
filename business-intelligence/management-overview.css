@@ -12,3 +12,5 @@
 #management-source-invoices-heading{scroll-margin-top:110px}
 .management-source-invoice-filter{max-width:300px;margin:20px 0}
 .management-controls button[aria-pressed=true]:hover,#management-owners button[aria-pressed=true]:hover{background:var(--accent);color:var(--bg)}
+
+.management-controls{margin-bottom:12px}.management-controls h2{margin-bottom:10px}.management-review-guide{margin-bottom:12px}.management-sources{gap:10px}

@@ -1,0 +1,31 @@
+{
+  "revision": "0cfb1b24fcb196e35a85aeefbacc85d43c59b5bc",
+  "tree": "ae9e931d3c1f6289c938784da4747e6c7caf792a",
+  "allowlistSha256": "e0b1e52ceb44bf5bc3e8f5ab515efc7149b113f7cc5329f89bcb7c9a2a78177a",
+  "payloadSha256": "8f0bffbc3c6b2f6ef12a872b79b1a84ecd2d9731522c2752d9e1d11ec4a0ec5e",
+  "fileCount": 453,
+  "htmlPages": 67,
+  "manifestSha256": "cbfa3fbcc4a1222f417bcac6a6537160e6a810974f4024c9e451acfae5eee175",
+  "liveDeployment": 8813876512,
+  "nativePaths": [
+    "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js",
+    "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js",
+    "enterprise/living-plant/assets/index-Bv-JbWu5.css",
+    "enterprise/living-plant/assets/index-IgaDiQRa.js",
+    "enterprise/living-plant/assets/scene-BX2tKpq1.js",
+    "enterprise/living-plant/assets/scene-DaVbrOC0.js",
+    "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js",
+    "enterprise/living-plant/index.html",
+    "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt",
+    "enterprise/living-plant/notices/REACT-LICENSE.txt",
+    "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt",
+    "enterprise/living-plant/notices/THREE-LICENSE.txt"
+  ],
+  "entryScript": "enterprise/living-plant/assets/index-IgaDiQRa.js",
+  "entryStylesheet": "enterprise/living-plant/assets/index-Bv-JbWu5.css",
+  "overviewCss": "enterprise/enterprise.css?v=62f140d65e401761",
+  "routeEditorial": "assets/route-editorial.css?v=e53adc91861ea88e",
+  "factoryBootstrap": "scripts/factory-bootstrap.js?v=beb242794b5d1ca5",
+  "factoryOverview": "scripts/factory-views/overview.js?v=d4f04076f73aba01",
+  "workspaceCss": "business-intelligence/workspace.css?v=4b5b0e4c08c05efc"
+}

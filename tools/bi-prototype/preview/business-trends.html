@@ -35,7 +35,7 @@
 <div id="trend-results" hidden aria-busy="false">
 <section class="workspace" aria-labelledby="position-heading">
 <div class="section-title"><h2 id="position-heading">Activity and position.</h2><p id="trend-scope" class="muted"></p></div>
-<div id="trend-metrics" class="trend-metrics"></div>
+<div id="trend-metrics" class="trend-metrics"></div><section class="review-console" aria-labelledby="trend-attention-heading"><div class="review-console-head"><p class="eyebrow">Cutoff review / Independent dated cohort</p><h3 id="trend-attention-heading">Where should management look first?</h3><p id="trend-attention-summary"></p><figure class="bi-context-art "><img src="../../../walkthrough/art/production.webp" width="1672" height="941" alt="Enclosed production equipment along a marked factory aisle" loading="lazy" decoding="async"></figure></div><div id="trend-attention" class="review-grid"></div></section>
 <div class="trend-columns">
 <section class="panel"><h3>Unpaid balance roll-forward</h3><p class="muted">Opening balance + posted activity − payments = closing balance. All amounts are net USD.</p><dl id="trend-rollforward" class="trend-reconciliation"></dl><p class="boundary">Open commitment and unpaid invoices describe different stages. Received-not-invoiced remains within open commitment. Do not add these stages together.</p></section>
 <section class="panel"><h3>What is due at the cutoff?</h3><p class="muted">Posted, unpaid documents only. A due date equal to the cutoff is not overdue.</p><div id="trend-due" class="trend-due"></div><p class="boundary">Unknown due dates remain in the unpaid balance. They are excluded from known overdue amounts, never treated as zero age.</p></section>
@@ -51,7 +51,7 @@
 <div class="section-title"><h2 id="aging-heading">Put invoice holds with an owner.</h2><p id="trend-held-summary" class="muted"></p></div>
 <p class="muted">One row per held document at the cutoff, regardless of how many reasons it has. Receipt age is measured from the original inbox date; a correction does not restart the clock.</p>
 <div class="trend-filters"><label class="filter" for="trend-owner">Primary owner<select id="trend-owner"><option value="all">All owners</option></select></label><label class="filter" for="trend-age">Receipt age<select id="trend-age"><option value="all">All ages</option><option value="0-7">0–7 days</option><option value="8-30">8–30 days</option><option value="31-60">31–60 days</option><option value="61+">61+ days</option><option value="unknown">Unknown receipt date</option></select></label></div>
-<p id="trend-held-filtered" class="muted"></p>
+<div id="trend-owner-matrix" class="trend-owner-matrix"></div><p id="trend-held-filtered" class="muted"></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Held documents by owner and receipt age"><table><thead><tr><th scope="col">Document / supplier</th><th scope="col">Primary owner / reasons</th><th scope="col">Receipt date / age</th><th scope="col">Declared net · source currency</th></tr></thead><tbody id="trend-held"></tbody></table></div>
 <p class="boundary">Unsupported currencies can appear in review queues. Their declared amounts are not converted or included in USD financial totals. An unposted hold is not an unpaid posted balance.</p>
 </section>

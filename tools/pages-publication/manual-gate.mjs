@@ -37,6 +37,10 @@ export const visualProfile = 'portfolio-remaining-visual-release';
 export const visualRecoveryProfile = 'portfolio-remaining-visual-recovery';
 export const visualRelease = Object.freeze(evidence(visualProfile));
 export const visualRecovery = Object.freeze(evidence(visualRecoveryProfile));
+export const connectedBIProfile = 'portfolio-connected-bi-release';
+export const connectedBIRecoveryProfile = 'portfolio-connected-bi-recovery';
+export const connectedBIRelease = Object.freeze(evidence(connectedBIProfile));
+export const connectedBIRecovery = Object.freeze(evidence(connectedBIRecoveryProfile));
 export const cinematicProfile = 'portfolio-cinematic-release';
 export const cinematicRelease = Object.freeze(evidence(cinematicProfile));
 export const editorialProfile = 'portfolio-editorial-release';
@@ -70,6 +74,8 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [editorialProfile]:tuple(editorialRelease),
   [filmProfile]:tuple(filmRelease),
   [cinematicProfile]:tuple(cinematicRelease),
+  [connectedBIProfile]:tuple(connectedBIRelease),
+  [connectedBIRecoveryProfile]:tuple(connectedBIRecovery),
   [visualProfile]:tuple(visualRelease),
   [visualRecoveryProfile]:tuple(visualRecovery),
   [experienceProfile]:tuple(experienceRelease),
@@ -99,7 +105,9 @@ const filmInventory=Object.freeze({...editorialInventory,paths:Object.freeze([..
 const cinematicInventory=Object.freeze({...filmInventory,paths:Object.freeze([...filmInventory.paths,...cinematicRelease.addedPaths].sort()),htmlPages:64,fileCount:416});
 const experienceInventory=Object.freeze({...cinematicInventory,paths:Object.freeze([...cinematicInventory.paths,...experienceRelease.addedPaths].sort()),htmlPages:67,fileCount:453});
 function inventory(profile) {
-  if(profile===visualProfile)return {...experienceInventory,paths:Object.freeze([...experienceInventory.paths.filter(p=>!visualRelease.removedPaths.includes(p)),...visualRelease.addedPaths].sort())};
+  const visualInventory={...experienceInventory,paths:Object.freeze([...experienceInventory.paths.filter(p=>!visualRelease.removedPaths.includes(p)),...visualRelease.addedPaths].sort())};
+  if(profile===connectedBIProfile)return {...visualInventory,paths:Object.freeze([...visualInventory.paths,...connectedBIRelease.addedPaths].sort()),fileCount:connectedBIRelease.fileCount};
+  if(profile===connectedBIRecoveryProfile||profile===visualProfile)return visualInventory;
   if(profile===visualRecoveryProfile||profile===experienceProfile)return experienceInventory;
   if(profile===experienceRecoveryProfile)return cinematicInventory;
   if(profile===cinematicProfile)return cinematicInventory;

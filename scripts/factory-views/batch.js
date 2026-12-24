@@ -8,7 +8,7 @@ export default {
   "biPage": "invoice-batch.html",
   "styles": [
     "styles.css?v=20261213.ac1",
-    "business-intelligence/workspace.css?v=4b5b0e4c08c05efc",
+    "business-intelligence/workspace.css?v=b237dc20c7ddd1f8",
     "business-intelligence/erp-controls.css",
     "business-intelligence/invoice-batch.css",
     "scripts/factory-session.css",

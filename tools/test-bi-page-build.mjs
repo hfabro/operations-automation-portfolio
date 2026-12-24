@@ -11,10 +11,10 @@ const root=fileURLToPath(new URL('../',import.meta.url)),expected=buildPlan(root
 assert.deepEqual(checkPlan(root,expected),[],'Checked-in BI artifacts must match canonical source.');
 assert.equal(BI_PAGES.length,17);assert.equal(BI_STORY.length,4);
 const digest=createHash('sha256').update(readFileSync(join(root,'scripts/factory-bootstrap.js'))).digest('hex');
-assert.equal(digest,'beb242794b5d1ca53acf483872b2463e1c3d996de784d67bf5dad5824006ff0c');
+assert.equal(digest,'9eca632b2a9fc6eb98ae25a1560eb61f6e2407af6b94e337115188e12d46f1c9');
 assert.equal(factoryBootstrapPath,'scripts/factory-bootstrap.js?v='+digest.slice(0,16));
 const managementView=readFileSync(join(root,'scripts/factory-views/management.js'),'utf8'),managementDigest=createHash('sha256').update(managementView).digest('hex');
-assert.equal(managementDigest,'dee1bdd48f01838ca453570f9e4c4bfa7aafea30cf782ca508196fdc6a26eed9');
+assert.equal(managementDigest,'9de959be5d7292ee8bcccb01ed0f876aaab9ab71b25fedccdb3befaa8488f57d');
 const bootSource=readFileSync(join(root,'scripts/factory-bootstrap.js'),'utf8'),viewRefs=[...bootSource.matchAll(/import\('\.\/factory-views\/management\.js([^']*)'\)/g)].map(m=>m[1]);
 const assetVersion=path=>createHash('sha256').update(readFileSync(join(root,path))).digest('hex').slice(0,16);
 const hallView=assetVersion('scripts/factory-views/hall.js'),mounts=assetVersion('scripts/factory-mounted-routes.js');
@@ -52,6 +52,8 @@ try{
  copyFileSync(join(root,'styles.css'),join(temporary,'styles.css'));
  mkdirSync(join(temporary,'assets'),{recursive:true});
  copyFileSync(join(root,'assets/route-editorial.css'),join(temporary,'assets/route-editorial.css'));
+ const contextArtwork=['assets/showcase/bi-process-pump.webp','walkthrough/art/office.webp','demos/smart-factory-roadmap/art/transformation-review.webp','walkthrough/art/receiving.webp','demos/contractor-intake/art/service-desk.webp','work/repair-or-replace/art/capital-review-desktop.webp','walkthrough/art/production.webp','demos/compliance-workflow/art/assurance-bench.webp'];
+ for(const asset of contextArtwork){mkdirSync(dirname(join(temporary,asset)),{recursive:true});copyFileSync(join(root,asset),join(temporary,asset));const version=createHash('sha256').update(readFileSync(join(root,asset))).digest('hex').slice(0,16);assert.ok([...expected.values()].some(body=>body.includes('src="../'+asset+'?v='+version+'"')),asset+' must be content-versioned');}
  const plan=buildPlan(temporary);assert.deepEqual([...plan],[...expected]);writePlan(temporary,plan);assert.deepEqual(checkPlan(temporary,plan),[]);
  for(const page of BI_PAGES){const html=readFileSync(join(temporary,'business-intelligence',page.output),'utf8');assert.match(html,/name="robots" content="index, follow"/);assert.match(html,/rel="canonical"/);assert.match(html,/primary-nav/);assert.match(html,/connect-src 'none'/);assert.doesNotMatch(html,/(?:href|src)="[^\"]*tools\//);if(page.output!=='index.html')assert.match(html,/<noscript>/);if(page.output==='aster-hall-service.html'){assert.match(html,/JavaScript is required to run the guided CA-01 decisions/);assert.match(html,/open “Case sources, completed decisions and full reconciliation” below/);assert.match(html,/No journal action runs without your confirmation/);assert.match(html,/<details id="hall-case-record"/);}}
  const staticThemePages=new Set(["policy-review.html","business-trends.html","guided-entry.html","invoice-intake.html","erp-controls.html","historical-analysis.html"]);
