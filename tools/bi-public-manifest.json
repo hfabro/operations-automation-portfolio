@@ -230,8 +230,8 @@
     {
       "source": "tools/bi-prototype/preview/business-trends.js",
       "output": "business-intelligence/business-trends.js",
-      "sourceSha256": "a2b36134cbdae0d008f9ee41a4b652e3c80c01343457df446832995d2ba820eb",
-      "sha256": "a2b36134cbdae0d008f9ee41a4b652e3c80c01343457df446832995d2ba820eb"
+      "sourceSha256": "da963d4f1d877962d3373f2609d6474bf259f2c719de4dd1eff8a17a89ffb6e4",
+      "sha256": "da963d4f1d877962d3373f2609d6474bf259f2c719de4dd1eff8a17a89ffb6e4"
     },
     {
       "source": "tools/bi-prototype/preview/coding-rules.js",
