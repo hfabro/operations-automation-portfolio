@@ -8,7 +8,7 @@ export async function openManagementFixture(page,url,{initial={},writable=false,
  const writable=${JSON.stringify(writable)};
  const values=new Map(Object.entries(JSON.parse(${JSON.stringify(JSON.stringify(initial))})));
  const key='portfolio-phase2-connected-v1';
- const views={management:(await import('./factory-views/management.js?v=1777be88b518e300')).default,purchasing:(await import('./factory-views/purchasing.js')).default,report:(await import('./factory-views/report.js')).default,finance:(await import('./factory-views/finance.js')).default};
+ const views={management:(await import('./factory-views/management.js?v=1d779c3d1b918a6e')).default,purchasing:(await import('./factory-views/purchasing.js')).default,report:(await import('./factory-views/report.js')).default,finance:(await import('./factory-views/finance.js')).default};
  const foundation=(await import('./factory-views/executive.js')).default;
  for(const ref of new Set([...foundation.scripts,...Object.values(views).flatMap(v=>v.scripts)])){
   const el=document.createElement('script');el.src=new URL('../'+ref,import.meta.url).href;el.async=false;

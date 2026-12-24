@@ -119,7 +119,7 @@ export function buildPlan(root){
    html=html.replace('href="showcase.css"','href="showcase.css?v='+hash(text(resolve(sourceRoot,'showcase.css')).trimEnd()+'\n').slice(0,16)+'"');
   }
   // Cache the shared workspace stylesheet by its exact projected visitor bytes.
-  if(['machine-intelligence.html','work-execution.html','business-report.html'].includes(page.output)){const name=page.output.replace('.html','-controller.js');html=html.replace('href="'+name+'"','href="'+name+'?v='+hash(text(resolve(sourceRoot,name)).trimEnd()+'\n').slice(0,16)+'"');}
+  if(['machine-intelligence.html','work-execution.html','business-report.html','management-overview.html','document-inbox.html'].includes(page.output)){const name=page.output.replace('.html','-controller.js');html=html.replace('href="'+name+'"','href="'+name+'?v='+hash(text(resolve(sourceRoot,name)).trimEnd()+'\n').slice(0,16)+'"');}
   if(page.output==='business-report.html')html=html.replace('href="business-report.css"','href="business-report.css?v='+hash(text(resolve(sourceRoot,'business-report.css')).trimEnd()+'\n').slice(0,16)+'"');
   if(page.output==='connected-journey.html')html=html.replace('href="connected-journey.css"','href="connected-journey.css?v='+hash(text(resolve(sourceRoot,'connected-journey.css')).trimEnd()+'\n').slice(0,16)+'"');
   const workspaceVersion=hash(text(resolve(sourceRoot,'workspace.css')).trimEnd()+'\n').slice(0,16);

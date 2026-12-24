@@ -103,6 +103,15 @@
       const item = button('', () => inspect('due', state)); item.dataset.due = state;
       item.append(node('span', label), node('strong', money(cents))); $('trend-due').append(item);
     }
+    const attention=$('trend-attention'),due=f.unpaidDuePartition;
+    $('trend-attention-summary').textContent=m.heldAging.documentCount+' held documents at '+m.period.asOf+'. Posted balances and unposted holds are separate.';
+    attention.replaceChildren();
+    for(const [state,label,cents] of [['overdue','Known overdue',due.overdueCents],['unknown-due-date','Unknown due date',due.unknownDueCents]]){
+      const item=button('',()=>inspect('due',state),'review-tile');const bar=node('meter');bar.min=0;bar.max=Math.max(1,f.closing.unpaid/100);bar.value=cents/100;bar.setAttribute('aria-label',label+' portion of unpaid USD');item.append(node('span','Posted unpaid balance'),node('strong',money(cents)),node('small',label),bar);attention.append(item);
+    }
+    const oldest=['61+','31-60','8-30','0-7','unknown'].find(bucket=>m.heldAging.rows.some(row=>row.bucket===bucket))||'all';
+    const aged=m.heldAging.rows.filter(row=>oldest==='all'||row.bucket===oldest).length;
+    const ageTile=button('',()=>{$('trend-owner').value='all';$('trend-age').value=oldest;renderHeld();$('trend-age').focus();},'review-tile');ageTile.append(node('span','Oldest recorded receipt group'),node('strong',String(aged)),node('small',oldest==='unknown'?'Unknown receipt date':oldest==='all'?'No held documents':oldest+' days'));attention.append(ageTile);
     renderTrends();
     const priorOwner = $('trend-owner').value;
     $('trend-owner').replaceChildren(new Option('All owners', 'all'));
@@ -158,6 +167,9 @@
     if (!bundle) return;
     const owner = $('trend-owner').value, age = $('trend-age').value, m = bundle.model;
     const rows = m.heldAging.rows.filter(row => (owner === 'all' || row.owner === owner) && (age === 'all' || row.bucket === age));
+    const matrix=$('trend-owner-matrix');matrix.replaceChildren();
+    for(const group of m.heldAging.owners){const line=node('div',undefined,'trend-owner-line');line.append(node('strong',group.owner));for(const bucket of ['0-7','8-30','31-60','61+','unknown']){const count=m.heldAging.rows.filter(row=>row.owner===group.owner&&row.bucket===bucket).length;const cell=button('',()=>{$('trend-owner').value=group.owner;$('trend-age').value=bucket;renderHeld();$('trend-age').focus();},'trend-owner-cell');cell.disabled=!count;cell.setAttribute('aria-pressed',String(owner===group.owner&&age===bucket));cell.setAttribute('aria-label',(bucket==='unknown'?'Unknown':bucket+'d')+' '+count+' documents, '+group.owner+' receipt age');cell.append(node('small',bucket==='unknown'?'Unknown':bucket+'d'),node('strong',String(count)));line.append(cell);}matrix.append(line);}
+    if(!m.heldAging.owners.length)matrix.append(node('p','No owners with held documents at the cutoff.','muted'));
     $('trend-held-filtered').textContent = 'Showing ' + rows.length + ' of ' + m.heldAging.documentCount + ' held documents. Age and owner filters apply to this queue only.';
     fillRows($('trend-held'), rows, row => {
       const doc = m.financial.documents.find(document => document.id === row.documentId);

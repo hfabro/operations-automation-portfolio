@@ -11,9 +11,9 @@ const definitions=Object.freeze({
  machine:{load:()=>import('../business-intelligence/machine-intelligence-controller.js?v=608deed361eae013'),mount:'mountMachine'},
  report:{load:()=>import('../business-intelligence/business-report-controller.js?v=e25a11a6569a07dc'),mount:'mountReport'},
  work:{load:()=>import('../business-intelligence/work-execution-controller.js?v=0e97e3520e3fb86c'),mount:'mountWork'},
- inbox:{load:()=>import('../business-intelligence/document-inbox-controller.js'),mount:'mountInbox'},
+ inbox:{load:()=>import('../business-intelligence/document-inbox-controller.js?v=74526721d1addb95'),mount:'mountInbox'},
  batch:{load:()=>import('../business-intelligence/invoice-batch-controller.js'),mount:'mountBatch'},
- management:{load:()=>import('../business-intelligence/management-overview-controller.js?v=39808046db16c223'),mount:'mountManagement'},
+ management:{load:()=>import('../business-intelligence/management-overview-controller.js?v=6845b66c2e8178ef'),mount:'mountManagement'},
  finance:{load:()=>import('../business-intelligence/finance-resolution-controller.js'),mount:'mountFinance'},
  methods:{load:()=>import('../business-intelligence/data-and-methods-controller.js'),mount:'mountMethods'},
  showcase:{load:()=>import('../business-intelligence/showcase-controller.js?v=1a10552dcca923be'),mount:'mountShowcase'}

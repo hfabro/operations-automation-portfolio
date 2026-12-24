@@ -1,23 +1,23 @@
 // D3h canonical factory host. Static views are generated from trusted source.
 import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory-routes.js';
 import {createFactorySession} from './factory-session.js';
-import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=8610b2a1e5d3f8bd';
+import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=24bca07f4c946cf4';
 const loaders=Object.freeze({
  overview:()=>import('./factory-views/overview.js?v=d4f04076f73aba01'),
  executive:()=>import('./factory-views/executive.js?v=94e2cb9a6e07c8c3'),
- purchasing:()=>import('./factory-views/purchasing.js?v=cc910aeb17b89fd6'),
+ purchasing:()=>import('./factory-views/purchasing.js?v=321f186036d7594e'),
  ladder:()=>import('./factory-views/ladder.js?v=87ca9e34d12abe70'),
  stock:()=>import('./factory-views/stock.js?v=f4c15b80abc2c494'),
  hall:()=>import('./factory-views/hall.js?v=46fd0ff353679fdf'),
- machine:()=>import('./factory-views/machine.js?v=0ddcb5709b31a9d5'),
- report:()=>import('./factory-views/report.js?v=427614ef14c87006'),
- work:()=>import('./factory-views/work.js?v=eaac4e8d3080fedf'),
- inbox:()=>import('./factory-views/inbox.js?v=58069312753ae345'),
- batch:()=>import('./factory-views/batch.js?v=61a8236e9ddef003'),
- management:()=>import('./factory-views/management.js?v=1777be88b518e300'),
- finance:()=>import('./factory-views/finance.js?v=e43c74b26ccb57bb'),
- methods:()=>import('./factory-views/methods.js?v=54ca8c6c511bf7a5'),
- showcase:()=>import('./factory-views/showcase.js?v=f8a0952bc1a429f6')
+ machine:()=>import('./factory-views/machine.js?v=f34426b940fe2728'),
+ report:()=>import('./factory-views/report.js?v=a9aaef3800697a55'),
+ work:()=>import('./factory-views/work.js?v=a3985e7791542d59'),
+ inbox:()=>import('./factory-views/inbox.js?v=c8093ac0414f38db'),
+ batch:()=>import('./factory-views/batch.js?v=00f6f499383b6af1'),
+ management:()=>import('./factory-views/management.js?v=1d779c3d1b918a6e'),
+ finance:()=>import('./factory-views/finance.js?v=64cf6d56365b2157'),
+ methods:()=>import('./factory-views/methods.js?v=f95edaeeac47c82b'),
+ showcase:()=>import('./factory-views/showcase.js?v=b1f1b369c39daf59')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);
