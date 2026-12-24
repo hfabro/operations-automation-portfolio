@@ -45,6 +45,9 @@ export function mountMachine(root,{storage,batch,confirmChange,native}={}){
   $('#monitor-maintenance').disabled=maintenanceLoadError||!c||role!=='Maintenance reviewer'||linked;
   $('#stage-maintenance').disabled=maintenanceLoadError||!c||role!=='Maintenance planner'||latestReview(c.id)?.decision!=='release'||!purchasing;
   $('#stage-maintenance').textContent=linked?'Check existing coded request':'Stage coded purchasing request';
+  const desk=$('#machine-desk-status'),actions=$('#machine-desk-actions');if(desk&&actions){actions.replaceChildren();const review=c&&latestReview(c.id);desk.textContent=maintenanceLoadError?'Maintenance source unavailable. Refresh the journal before deciding.':!c?'No qualifying condition at this replay position.':linked?'A purchasing request is already staged for this condition.':review?.decision==='release'?(purchasing?'Release recorded. The planner may stage the coded request.':'Release recorded; refresh the unavailable purchasing context before staging.'):review?.decision==='monitor'?'Monitoring disposition recorded. Review new evidence before changing it.':'Qualifying condition needs Maintenance review before purchasing.';
+   if(!maintenanceLoadError&&c){if(linked){const a=node('a','Open purchasing workspace');a.href='connected-journey.html';actions.append(a);}else if(review?.decision!=='release'||purchasing){const nextRole=review?.decision==='release'?'Maintenance planner':'Maintenance reviewer',target=nextRole==='Maintenance planner'?'#stage-maintenance':'#maintenance-note',b=node('button',nextRole==='Maintenance planner'?'Open planner desk':'Open reviewer desk');b.type='button';on(b,'click',()=>{$('#machine-role').value=nextRole;renderCondition();const el=$(target);if(el&&!el.disabled){el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});actions.append(b);}}
+  }
  }
  function renderBridge(){
   const target=$('#maintenance-bridge');target.replaceChildren();
