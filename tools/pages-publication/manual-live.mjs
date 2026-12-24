@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { visualProfile, visualRecoveryProfile, visualRelease, visualRecovery, experienceProfile, experienceRecoveryProfile, experienceRelease, experienceRecovery, cinematicProfile, cinematicRelease, filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
+import { connectedBIProfile, connectedBIRecoveryProfile, connectedBIRelease, connectedBIRecovery, visualProfile, visualRecoveryProfile, visualRelease, visualRecovery, experienceProfile, experienceRecoveryProfile, experienceRelease, experienceRecovery, cinematicProfile, cinematicRelease, filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
@@ -12,9 +12,13 @@ const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
 const isNavigation=m=>m.revision===navigationRelease.revision;
 const isVisual=m=>m.revision===visualRelease.revision;
 const isVisualRecovery=m=>m.revision===visualRecovery.revision;
-const nativePin=m=>isVisual(m)?{addedPaths:visualRelease.nativePaths,entryScript:visualRelease.entryScript,entryStylesheet:visualRelease.entryStylesheet}:livingPlant;
-const cinematicPin=m=>isVisual(m)?{...cinematicRelease,...Object.fromEntries(['factoryBootstrap','factoryOverview','overviewCss'].map(k=>[k,visualRelease[k]])),newRefs:cinematicRelease.newRefs.map(([url,kind])=>[url.startsWith('assets/route-editorial.css?')?visualRelease.routeEditorial:url,kind]),entryReferences:{...cinematicRelease.entryReferences,'work/index.html':['href="../'+visualRelease.routeEditorial+'"']}}:cinematicRelease;
-const isExperience=m=>m.revision===experienceRelease.revision||isVisualRecovery(m)||isVisual(m);
+const isConnectedBIRelease=m=>m.revision===connectedBIRelease.revision;
+const isConnectedBIRecovery=m=>m.revision===connectedBIRecovery.revision;
+const isConnectedBI=m=>isConnectedBIRelease(m)||isConnectedBIRecovery(m);
+const visualNativePin=m=>isConnectedBIRelease(m)?connectedBIRelease:isConnectedBIRecovery(m)?connectedBIRecovery:isVisual(m)?visualRelease:null;
+const nativePin=m=>visualNativePin(m)?{addedPaths:visualNativePin(m).nativePaths,entryScript:visualNativePin(m).entryScript,entryStylesheet:visualNativePin(m).entryStylesheet}:livingPlant;
+const cinematicPin=m=>visualNativePin(m)?{...cinematicRelease,...Object.fromEntries(['factoryBootstrap','factoryOverview','overviewCss'].map(k=>[k,visualNativePin(m)[k]])),newRefs:cinematicRelease.newRefs.map(([url,kind])=>[url.startsWith('assets/route-editorial.css?')?visualNativePin(m).routeEditorial:url.startsWith('business-intelligence/workspace.css?')&&isConnectedBI(m)?visualNativePin(m).workspaceCss:url,kind]),entryReferences:{...cinematicRelease.entryReferences,'work/index.html':['href="../'+visualNativePin(m).routeEditorial+'"'],...(isConnectedBI(m)?{'business-intelligence/index.html':['href="'+visualNativePin(m).workspaceCss.split('/').at(-1)+'"']}: {})}}:cinematicRelease;
+const isExperience=m=>m.revision===experienceRelease.revision||isVisualRecovery(m)||isVisual(m)||isConnectedBI(m);
 const isExperienceRecovery=m=>m.revision===experienceRecovery.revision;
 const isCinematic=m=>m.revision===cinematicRelease.revision||isExperience(m)||isExperienceRecovery(m)||isVisual(m);
 const filmPin=m=>isCinematic(m)?cinematicRelease:filmRelease;
@@ -71,7 +75,7 @@ export async function probe(base, manifest) {
     'scripts/factory-mounted-routes.js','scripts/factory-views/showcase.js','business-intelligence/showcase-controller.js',
   ].map(path=>pinnedQuery(path,'javascript')):[];
   if(journeyCards)newVersions.push(pinnedQuery(pilotRoot+'pilot.css','css'));
-  if(isAsterOverview(manifest))for(const [ref,kind] of [[isVisual(manifest)?visualRelease.overviewCss:asterOverviewRelease.overviewCss,'css'],[asterOverviewRelease.player,'javascript']]){
+  if(isAsterOverview(manifest))for(const [ref,kind] of [[visualNativePin(manifest)?visualNativePin(manifest).overviewCss:asterOverviewRelease.overviewCss,'css'],[asterOverviewRelease.player,'javascript']]){
     const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
   }
   if(isEditorial(manifest))for(const [ref,kind] of [[editorialRelease.editorialCss,'css'],[editorialRelease.editorialScript,'javascript']]){
@@ -326,20 +330,45 @@ export async function probeRemainingVisual(base,manifest){
   return {active,checks:results.length,results};
 }
 
+export async function probeConnectedBI(base,manifest){
+  assert.ok(isConnectedBI(manifest),'Expected exact Connected BI release or recovery');
+  const active=isConnectedBIRelease(manifest),files=new Map(manifest.files.map(f=>[f.path,f])),results=[];
+  const exact=async(ref,path,mime,status=200)=>{
+    const response=await fetch(new URL(ref,base),{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
+    const bytes=Buffer.from(await response.arrayBuffer()),contentType=response.headers.get('content-type')??'';
+    assert.equal(response.status,status,ref);
+    if(status===200){assert.match(contentType,mime,ref);assert.equal(hash(bytes),files.get(path)?.sha256,ref);}
+    results.push({path:ref,status,contentType});return bytes.toString('utf8');
+  };
+  const types={js:/^(?:text|application)\/javascript\b/i,mjs:/^(?:text|application)\/javascript\b/i,css:/^text\/css\b/i};
+  for(const path of connectedBIRelease.changedPaths.filter(p=>types[p.split('.').at(-1)])){
+    const row=files.get(path);assert.ok(row,path);
+    await exact(path+'?v='+row.sha256.slice(0,16),path,types[path.split('.').at(-1)]);
+  }
+  for(const [page,ref] of connectedBIRelease.artworkRefs){
+    const html=await exact(page,page,/^text\/html\b/i);
+    if(active){assert.ok(html.includes('src="../'+ref+'"'),page+' artwork pin');await exact(ref,ref.split('?')[0],/^image\/webp\b/i);}
+    else assert.ok(!html.includes('class="bi-context-art'),page+' must return to accepted presentation');
+  }
+  if(!active)for(const path of connectedBIRelease.addedPaths)await exact(path,path,/^image\/webp\b/i,404);
+  return {active,checks:results.length,results};
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
   assert.equal(extra.length,0,'Unexpected arguments');
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualProfile||profile===visualRecoveryProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualProfile||profile===visualRecoveryProfile||profile===connectedBIProfile||profile===connectedBIRecoveryProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
       if(isLivingRelease(manifest))result.preview=await probeLivingPreview(liveBase,manifest);
-      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===navigationProfile||profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualProfile||profile===visualRecoveryProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
-      if(profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualRecoveryProfile||profile===visualProfile)result.experience=await probeExperience(liveBase,manifest);
+      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===navigationProfile||profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualProfile||profile===visualRecoveryProfile||profile===connectedBIProfile||profile===connectedBIRecoveryProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
+      if(profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualRecoveryProfile||profile===visualProfile||profile===connectedBIProfile||profile===connectedBIRecoveryProfile)result.experience=await probeExperience(liveBase,manifest);
       if(profile===visualProfile||profile===visualRecoveryProfile)result.visual=await probeRemainingVisual(liveBase,manifest);
+       if(profile===connectedBIProfile||profile===connectedBIRecoveryProfile)result.connectedBI=await probeConnectedBI(liveBase,manifest);
     }
     catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }
