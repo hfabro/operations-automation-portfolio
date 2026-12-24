@@ -1,6 +1,6 @@
 // Presentation-only challenge and device controls; the native guide owns all records.
 // Fictional observation card is not a physical inspection standard or equipment clearance.
-import {mountSafetyWalk} from "./ladder-safety-walk.mjs?v=20261223.field-art2";
+import {mountSafetyWalk} from "./ladder-safety-walk.mjs?v=20261224.field-art2-stable";
 import {mountDeviceShell} from './device-shell.mjs?v=20261209.d3';
 import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr2";
 export const missionCase=Object.freeze({id:"LAQ-FX-21",period:"2027-05",responses:Object.freeze({frame:"defect",standing:"clear",contact:"clear",marking:"clear",connection:"clear",hold:"no"})});

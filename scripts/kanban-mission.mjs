@@ -1,5 +1,5 @@
 // Presentation-only mission; the native inventory journal is the authority.
-import {mountStockroom} from "./kanban-stockroom.mjs?v=20261223.stockroom-art2";
+import {mountStockroom} from "./kanban-stockroom.mjs?v=20261224.stockroom-art2-stable";
 import {mountDeviceShell} from "./device-shell.mjs?v=20261209.d3";
 import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr2";
 import * as model from "./kanban-assurance.mjs?v=20261208.kb1";

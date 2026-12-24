@@ -1,18 +1,10 @@
 // Presentation-only field scene. The existing guide owns every inspection and review command.
 import * as model from './ladder-assurance.mjs?v=20261208.laq2';
 export function mountSafetyWalk(root,host,missionCase){
- const doc=root.ownerDocument,section=doc.createElement('section'),asset=model.assets.find(a=>a.id===missionCase.id);
- section.className='lq-field';section.setAttribute('aria-labelledby','lq-field-title');
- section.innerHTML=`<header class="lq-field-header"><div><p class="lq-field-eyebrow">Frontline experience / assurance</p><h2 id="lq-field-title">The safety walk.</h2><p>One asset. One reported exception. One accountable record.</p></div><span>Sample preparation studio</span></header>
- <div class="lq-field-grid"><div class="lq-field-picture">
- <div class="lq-field-photo"><img class="lq-field-image" src="art/safety-walk-scene.webp" alt="Representative portable step ladder in a review alcove; not a depiction of the reported condition." width="1050" height="700" decoding="async">
- <div class="lq-field-hotspots"><button type="button" class="lq-field-pin lq-tag-pin" data-lq-field-tagpoint aria-label="01 Match ladder tag">01</button><button type="button" class="lq-field-pin lq-report-pin" data-lq-field-reportpoint aria-label="02 Read reported observation">02</button></div></div><div class="lq-photo-record"><span><small>Asset record</small><strong>LAQ-FX-21</strong></span><span data-lq-field-tag hidden class="lq-photo-disposition"><small>Recorded disposition</small><strong data-lq-field-tag-label></strong></span><span class="lq-photo-observation">Reported observation in the record</span></div>
- </div><aside class="lq-field-rail" aria-label="Mission asset evidence">
- <div class="lq-field-record"><span class="lq-field-label">01 / Asset identification</span><strong>LAQ-FX-21</strong><small>Swatch review alcove · May 2027</small><button data-lq-field-select type="button">Match the fictional tag</button></div>
- <div class="lq-field-record"><span class="lq-field-label">02 / Source observation</span><strong>Frame defect reported</strong><small>Use the existing fictional observation card.</small><button type="button" data-lq-field-report>Read observation</button></div>
- <div class="lq-field-record lq-field-decision"><span class="lq-field-label">Confirmed asset disposition</span><strong data-lq-field-state>No recorded hold</strong><p data-lq-field-summary>Awaiting inspection record. No clearance is provided.</p><button type="button" data-lq-field-review>Review inventory of evidence</button></div></aside></div>
- <p class="lq-field-foot">Representative equipment image. Reported conditions and disposition come from the existing fictional record; not a physical ladder inspection method or equipment authorization.</p>`;
- host.before(section);const q=s=>section.querySelector(s),tag=q('[data-lq-field-tagpoint]'),report=q('[data-lq-field-reportpoint]'),select=q('[data-lq-field-select]'),reportButton=q('[data-lq-field-report]'),review=q('[data-lq-field-review]');
+ const doc=root.ownerDocument,section=host.previousElementSibling,asset=model.assets.find(a=>a.id===missionCase.id);
+ // Older cached HTML has no static panel; preserve the native app until navigation refreshes.
+ if(!section?.classList.contains('lq-field'))return {update(){},dispose(){}};
+ const q=s=>section.querySelector(s),tag=q('[data-lq-field-tagpoint]'),report=q('[data-lq-field-reportpoint]'),select=q('[data-lq-field-select]'),reportButton=q('[data-lq-field-report]'),review=q('[data-lq-field-review]');
  let state=null,record=null,disposition=null;
  const nativeClick=sel=>{const n=root.querySelector(sel);if(n&&!n.disabled){n.click();return true}return false};
  const nativeFocus=sel=>{const n=root.querySelector(sel);if(n&&!n.disabled){n.focus({preventScroll:true});n.scrollIntoView({block:'center',behavior:'instant'});return true}return false};
@@ -36,5 +28,5 @@ export function mountSafetyWalk(root,host,missionCase){
  for(const n of [tag,report,select,reportButton,review])n.disabled=!!s.pending;
  tag.setAttribute('aria-label','01 '+select.textContent);report.setAttribute('aria-label','02 '+reportButton.textContent);
  }
- return {update,dispose(){section.remove();tag.removeEventListener('click',match);select.removeEventListener('click',match);report.removeEventListener('click',observe);reportButton.removeEventListener('click',observe);review.removeEventListener('click',showReview)}};
+ return {update,dispose(){section.querySelectorAll('button').forEach(b=>b.disabled=true);tag.removeEventListener('click',match);select.removeEventListener('click',match);report.removeEventListener('click',observe);reportButton.removeEventListener('click',observe);review.removeEventListener('click',showReview)}};
 }

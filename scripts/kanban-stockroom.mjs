@@ -1,20 +1,8 @@
 // Read-only visual projection of the existing Kanban session; native controls own actions.
 export function mountStockroom(root,host,missionCase,model){
- const doc=root.ownerDocument,section=doc.createElement('section');
- section.className='kb-stockroom';section.setAttribute('aria-labelledby','kb-stockroom-title');
- section.innerHTML=`<div class="kb-scene-top"><div><p class="kb-scene-kicker">Operational experience / materials</p><h2 id="kb-stockroom-title">Keep the shipping station supplied.</h2><p>Follow the separator pads from central stores to the point of use.</p></div><span class="kb-scene-badge">Training scenario</span></div>
- <div class="kb-scene-grid">
- <div class="kb-scene-view">
- <div class="kb-scene-photo"><img class="kb-scene-image" src="art/stockroom-scene.webp" alt="Representative stockroom shelving and shipping workbench." width="1050" height="700" decoding="async">
- <div class="kb-scene-overlay"><button type="button" class="kb-scene-pin central-pin" data-kb-scene-central-hotspot aria-label="01 Open central stores">01</button><button type="button" class="kb-scene-pin local-pin" data-kb-scene-local-hotspot aria-label="02 Locate shipping stock point">02</button></div></div>
- <div class="kb-photo-balances"><div><span>01 / Central stores</span><strong data-kb-photo-central>–</strong><svg viewBox="0 0 88 16" aria-hidden="true"><g data-kb-central-bundles></g></svg></div><div><span>02 / Shipping station</span><strong data-kb-photo-local>–</strong><svg viewBox="0 0 88 16" aria-hidden="true"><g data-kb-local-bundles></g></svg></div></div><p class="kb-photo-request" data-kb-photo-request>No open request</p>
- </div>
- <div class="kb-scene-controls">
- <div class="kb-scene-status"><span>01 / Central stores</span><strong data-kb-central-count>—</strong><small>Separator pad bundles available</small><button type="button" data-kb-scene-restock>Open restocker view</button></div>
- <div class="kb-scene-status"><span>02 / Shipping station</span><strong data-kb-local-count>—</strong><small>Separator pad bundles at point of use</small><button type="button" data-kb-scene-locate>Locate stock point</button></div>
- <div class="kb-scene-record"><span>Replenishment record</span><strong data-kb-scene-request>No confirmed request</strong><p data-kb-scene-summary>Inspect the shipping stock point to start.</p><button type="button" data-kb-scene-evidence>Review inventory evidence</button></div>
- </div></div><p class="kb-scene-foot">Representative environment; stock quantities and request signals follow the confirmed session. No live equipment, stock or purchases.</p>`;
- host.before(section);
+ const doc=root.ownerDocument,section=host.previousElementSibling;
+ // Older cached HTML has no static panel; preserve the native app until navigation refreshes.
+ if(!section?.classList.contains('kb-stockroom'))return {update(){},dispose(){}};
  const q=s=>section.querySelector(s),locate=q('[data-kb-scene-locate]'),restock=q('[data-kb-scene-restock]'),evidence=q('[data-kb-scene-evidence]');
  let state=null,request=null;
  const clickControl=selector=>{const el=root.querySelector(selector);if(el&&!el.disabled){el.click();return true}return false};
@@ -29,5 +17,5 @@ export function mountStockroom(root,host,missionCase,model){
  locate.textContent=s.view!=='requester'?'Return to shipping station':s.point.id!==missionCase.point?'Locate stock point':!s.resolved?'Scan the fictional tag':'Review request in app';locate.disabled=!!s.pending||(s.view==='requester'&&s.point.id===missionCase.point&&s.resolved&&!root.querySelector('[data-kb-prepare=request]:not([disabled])'));
  restock.textContent=request&&due?'Review replenishment':'Open restocker view';restock.disabled=!!s.pending;evidence.disabled=!!s.pending;localHot.disabled=locate.disabled;centralHot.disabled=restock.disabled;localHot.setAttribute('aria-label','02 '+locate.textContent+' (shipping station)');centralHot.setAttribute('aria-label','01 '+restock.textContent+' (central stores)');
  }
- return {update,dispose(){section.remove();locate.removeEventListener('click',onLocate);restock.removeEventListener('click',onRestock);evidence.removeEventListener('click',onEvidence)}};
+ return {update,dispose(){section.querySelectorAll('button').forEach(b=>b.disabled=true);locate.removeEventListener('click',onLocate);restock.removeEventListener('click',onRestock);evidence.removeEventListener('click',onEvidence)}};
 }
