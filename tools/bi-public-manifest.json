@@ -452,7 +452,7 @@
     {
       "source": "tools/bi-prototype/preview/showcase.html",
       "output": "business-intelligence/index.html",
-      "sourceSha256": "2038d1e3333dc48f74bde2141fc4c148273a7c6e729c53415bdc49f64556d0eb",
+      "sourceSha256": "2a0b5819e8dbae64d26b4bf91930a61a1b7910c683d8d2387e631972764a3284",
       "sha256": "e9931343665491da8ac8fe1901d3a5b9d2103f2ac2328bbe9840ab89e1e650b1"
     },
     {
