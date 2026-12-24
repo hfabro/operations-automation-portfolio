@@ -4,7 +4,7 @@ import { connectArchitecture } from './architecture-ui.js';
 import { architectureReport, evidenceColumns, formatArchitectureArea } from './architecture-report.js';
 import { brief, evaluate, evaluateDraft, money } from './model.js';
 import { catalog, changesFrom, isWorkstation, stripDepth, stripY } from './spatial.js';
-import { createEditor } from './editor.js?v=20261214.cf01';
+import { createEditor } from './editor.js?v=20261223.workplace-furniture';
 import { connectRenovation } from './renovation-ui.js?v=20261214.cf01';
 
 const get = id => document.getElementById(id);
@@ -152,6 +152,24 @@ function draw(layout, target = map, highlighted = new Set()) {
     '" y="' + (depth + 3.1) + '">' + width + ' m</text>' + (target === map ? '<g id="plan-ghost"></g>' : '');
 }
 
+function renderPlanningDecision() {
+  const demand = analysis.demand;
+  const failures = selected.gates.filter(g => g.status === 'FAIL').length;
+  const unresolved = selected.gates.filter(g => g.status === 'UNKNOWN').length;
+  const next = analysis.next;
+  put('decision-option', selected.label);
+  html('decision-state', tag(selected.status));
+  put('decision-desks', selected.total + ' / ' + demand.total);
+  put('decision-gap', deskResult(selected, demand));
+  put('decision-gates', failures + ' blocked / ' + unresolved + ' open');
+  put('decision-cost', selected.edited ? 'Draft cost unresolved' : money(selected.financial.pv) + ' five-year present cost');
+  put('decision-next', next
+    ? 'Next: ' + next.label + ' for due diligence. ' + (next.status === 'UNKNOWN' ? 'Specialist checks still open.' : 'Approval remains separate.')
+    : 'No built-in option clears mandatory failures. Revise demand or layout scope.');
+  const button = get('decision-inspect');
+  button.hidden = !next || next.id === selected.id;
+  button.textContent = next ? 'Inspect ' + next.label : 'Inspect next option';
+}
 function showLayout(id) {
   const draft = editor.find(id);
   selected = draft ? evaluateDraft(fixture, analysis, draft) : analysis.options.find(l => l.id === id);
@@ -183,6 +201,7 @@ function showLayout(id) {
     table('Undiscounted cash flows in USD', ['Year', 'Cost'],
       c.flow.map(f => [String(f.year), money(f.amount)])));
   showDraftComparison();
+  renderPlanningDecision();
   editor.present(selected);
   refreshArchitecture(selected);
   renovation.demandChanged();
@@ -348,6 +367,11 @@ form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', () => update());
 form.addEventListener('reset', event => { event.preventDefault(); if (editor.reset()) { reset(); editor.startDefaultView(); } });
 layoutControl.addEventListener('change', () => showLayout(layoutControl.value));
+get('decision-inspect').addEventListener('click', () => {
+  if (!analysis.next) return;
+  showLayout(analysis.next.id);
+  layoutControl.focus();
+});
 zoneControl.addEventListener('change', () => showZone(zoneControl.value));
 get('option-cards').addEventListener('click', event => {
   const button = event.target.closest('[data-layout]');

@@ -18,10 +18,10 @@
   <link rel="stylesheet" href="../../styles.css?v=20261213.ac1">
   <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
   <link rel="stylesheet" href="../../assets/polish.css?v=20261203.4">
-  <link rel="stylesheet" href="study.css?v=fb814f2daf1aa5d7">
+  <link rel="stylesheet" href="study.css?v=20261223.capacity-art2">
   <script src="../../scripts/site-config.js" defer></script>
   <script src="../../scripts/app.js?v=20261203.4" defer></script>
-  <script type="module" src="studio.js?v=20261207.p2r2"></script>
+  <script type="module" src="studio.js?v=20261223.capacity-pilot"></script>
 </head>
 <body class="hub-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -36,20 +36,30 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../">Work</a></li><li aria-current="page">Industrial planning</li></ol></nav>
       <p class="study-kicker"><a href="../../enterprise/">Aster Works</a> · Fictional site study</p>
       <h1>Industrial capacity and investment</h1>
-      <p class="study-lead">Plan frame rails, access panels and duct transition panels for a fictional filtration-equipment supply cell. Test capacity changes against the conceptual floor plan, material flows and investment case.</p>
-      <p class="study-boundary">Conceptual study. Physical site unassigned. Figures describe a representative modeled week.</p>
+      <p class="study-lead">Make an investment decision for a modeled filtration-equipment supply cell. Compare output, cost and evidence.</p>
+      <p class="study-boundary">Fictional, physically unassigned study. Representative modeled week.</p>
     </header>
     <p id="study-startup">The interactive comparison requires JavaScript. <a href="../industrial-facility/">Explore the separate Aster Works manufacturing hall</a>.</p>
     <div id="study-app" hidden>
-      <dl id="study-headline" class="study-headline" aria-label="Selected scenario summary"></dl>
+      <section class="capacity-pilot" aria-labelledby="pilot-title">
+        <div class="pilot-intro"><div><p class="pilot-kicker">Investment committee / 01</p><h2 id="pilot-title">Which investment earns further review?</h2><p>Choose a capacity approach. Test demand, cash and evidence before advancing it.</p><p class="pilot-note">A modeled screen is not capital approval.</p></div><div class="pilot-intro-context"><img class="pilot-equipment-art" src="art/capital-equipment.webp" width="1000" height="667" alt="" decoding="async"><small>Representative equipment</small></div></div>
+        <div class="pilot-options" aria-label="Compare planning approaches">
+          <button type="button" data-pilot-option="S00" aria-pressed="false"><span>01 / Reference</span><strong>Maintain baseline</strong><small id="pilot-S00"></small></button>
+          <button type="button" data-pilot-option="S01" aria-pressed="false"><span>02 / Improve process</span><strong>Improve finishing rate</strong><small id="pilot-S01"></small></button>
+          <button type="button" data-pilot-option="S02" aria-pressed="false"><span>03 / Extend capacity</span><strong>Add operating hours</strong><small id="pilot-S02"></small></button>
+          <button type="button" data-pilot-option="S07" aria-pressed="false"><span>04 / Add equipment</span><strong>Screen equipment investment</strong><small id="pilot-S07"></small></button>
+        </div>
+        <div class="pilot-review"><div><p class="pilot-kicker">Management disposition</p><div id="pilot-verdict" role="status" aria-atomic="true"></div></div><div class="pilot-actions"><a href="#decision">Review cash and gates</a><button type="button" id="pilot-open-brief">Inspect decision record</button></div></div>
+        <dl id="study-headline" class="study-headline" aria-label="Selected scenario summary"></dl>
+        <div class="pilot-controls"><div><label for="sensitivity">Test demand and cost assumptions</label><select id="sensitivity"></select></div>
+          <div><label for="scenario">All native alternatives</label><select id="scenario"></select></div></div>
+      </section>
       <nav class="study-nav" aria-label="Planning sections"><a href="#capacity">Capacity</a><a href="#space">Space and materials</a><a href="#decision">Investment</a><a href="#evidence">Evidence</a></nav>
 
       <section id="capacity" class="study-section" aria-labelledby="capacity-title">
         <div class="study-heading"><h2 id="capacity-title">Demand and qualified capacity</h2><p>Trace final-good demand through yields, cycle times and shared machine availability.</p></div>
         <div class="study-panel">
           <div class="study-controls">
-            <div><label for="scenario">Scenario</label><select id="scenario"></select></div>
-            <div><label for="sensitivity">Demand and cost assumptions</label><select id="sensitivity"></select></div>
             <div><label for="setup">M4 setup reserve</label><select id="setup"><option value="0">0 hours</option><option value="3">3 hours</option><option value="6">6 hours</option></select></div>
           </div>
           <p id="study-status" class="study-status" role="status" aria-atomic="true"></p>

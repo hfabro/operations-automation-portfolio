@@ -1,0 +1,37 @@
+/* Route-local management view of the existing independent condition workflow. */
+.fd-queue{width:min(1220px,calc(100% - 28px));margin:0 auto 18px;padding:clamp(12px,2.4vw,24px);background:var(--brand-raised,#fff);color:var(--brand-ink,#152b42);border:1px solid var(--brand-control-line,#a9b9c9);border-radius:10px;min-width:0}
+.fd-queue[hidden],.fd-queue [hidden]{display:none!important}
+.fd-queue-intro{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(14px,3vw,30px);align-items:center}
+.fd-art{margin:0;border:1px solid var(--brand-line,#a9b9c9);border-radius:8px;overflow:hidden}
+.fd-art picture{display:block}.fd-art img{display:block;width:100%;height:auto;aspect-ratio:1200/690;object-fit:cover}
+.fd-art figcaption{font-size:.74rem;color:var(--brand-muted,#486074);padding:.35rem .6rem}
+.fd-kicker{font-size:.72rem;letter-spacing:.09em;font-weight:850;color:var(--brand-accent,#2256d8);margin:0 0 .35rem}
+.fd-queue-copy h2{font-size:clamp(1.5rem,3.3vw,2.7rem);letter-spacing:-.04em;line-height:1.1;margin:.2rem 0 .6rem}
+.fd-queue-copy p:not(.fd-kicker){font-size:.93rem;line-height:1.5;margin:.4rem 0}
+.fd-queue .fd-scope{color:var(--brand-muted,#486074);font-size:.77rem;margin:.6rem 0 0;line-height:1.45}
+.fd-directory{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:var(--brand-accent,#2256d8);font-size:.86rem;font-weight:750}
+.fd-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:1rem 0}
+.fd-counts>div{display:flex;flex-direction:column;justify-content:space-between;background:var(--brand-surface,#e4eef5);border:1px solid var(--brand-line,#a9b9c9);border-radius:7px;padding:.65rem .8rem;min-width:0}
+.fd-counts dt{font-size:.75rem;font-weight:700;color:var(--brand-muted,#486074);overflow-wrap:anywhere}
+.fd-counts dd{font-size:1.8rem;font-weight:800;margin:.15rem 0 0;font-variant-numeric:tabular-nums;line-height:1.1}
+.fd-list-heading{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:baseline;justify-content:space-between;margin:.6rem 0}
+.fd-list-heading h3{font-size:1.2rem;margin:0}.fd-list-heading p{color:var(--brand-muted,#486074);font-size:.8rem;margin:0}
+.fd-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fd-case{background:var(--brand-surface,#e4eef5);border:1px solid var(--brand-line,#a9b9c9);border-left:4px solid #2256d8;border-radius:8px;padding:.9rem;min-width:0;overflow-wrap:anywhere}
+.fd-case[data-fd-state=needs-follow-up],.fd-case[data-fd-state=open]{border-left-color:#815100}
+.fd-case[data-fd-state=verified-closed]{border-left-color:#176344}
+.fd-case-title{display:grid;gap:2px}
+.fd-case-title p{font-size:.72rem;font-weight:750;margin:0;color:var(--brand-muted,#486074)}
+.fd-case-title h4{font-size:1.14rem;margin:0;line-height:1.25}
+.fd-state{font-size:.85rem;color:var(--brand-ink,#152b42);font-weight:800;margin:.2rem 0}
+.fd-case>p{font-size:.86rem;line-height:1.4;margin:.55rem 0}
+.fd-case dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.7rem 0}
+.fd-case dt{font-size:.72rem;color:var(--brand-muted,#486074);font-weight:650}
+.fd-case dd{font-size:.84rem;font-weight:700;color:var(--brand-ink,#152b42);margin:.15rem 0}
+.fd-queue button{min-height:44px;cursor:pointer;font:inherit;font-size:.85rem;line-height:1.3;font-weight:750;border:1px solid var(--brand-control-line,#486074);border-radius:7px;padding:.6rem .85rem;color:var(--brand-ink,#152b42);background:var(--brand-raised,#fff)}
+.fd-case button{width:100%}.fd-case button[aria-pressed=true]{background:#2256d8;color:#fff;border-color:#2256d8}
+.fd-queue button:disabled{opacity:.72;cursor:default}.fd-queue button:focus-visible,.fd-directory:focus-visible{outline:3px solid var(--brand-accent,#2256d8);outline-offset:2px}
+.fd-queue [data-fd-history]{margin-top:.8rem}
+@media(max-width:800px){.fd-queue-intro{grid-template-columns:1fr;gap:12px}.fd-art img{max-height:240px;object-fit:cover}.fd-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.fd-cases{grid-template-columns:1fr;gap:8px}.fd-art img{aspect-ratio:5/3;max-height:none}.fd-queue-copy h2{font-size:1.75rem}.fd-queue-copy p:not(.fd-kicker){font-size:.85rem}.fd-queue [data-fd-history]{width:100%}}
+@media(forced-colors:active){.fd-case{border:1px solid CanvasText}.fd-case button[aria-pressed=true]{border:2px solid Highlight}}

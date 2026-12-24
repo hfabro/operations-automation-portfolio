@@ -21,15 +21,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/smart-factory-roadmap/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="demo.css?v=20261205.2">
+  <link rel="stylesheet" href="demo.css?v=20261223.roadmap-art2">
   <link rel="stylesheet" href="../../assets/canvas-sim.css?v=20260925.10">
   <link rel="stylesheet" href="../../assets/demo-guide.css?v=20260924.5">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
   <script src="demo-data.js" defer></script>
   <script src="../../scripts/canvas-sim.js?v=20260925.11" defer></script>
-  <script src="demo.js?v=20260926.2" defer></script>
+  <script src="demo.js?v=20261223.roadmap-pilot" defer></script>
   <script src="../../scripts/demo-guide.js?v=20260926.2" defer></script>
-  <script src="../../scripts/demo-series.js?v=20261208.fa1" defer></script>
+  <script src="../../scripts/demo-series.js?v=20261224.exp17" defer></script>
   <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-workspace.css?v=20261213.ac1">
@@ -114,6 +114,15 @@
         </fieldset>
         <div class="context-readout" aria-live="polite"><span>Current decision lens</span><strong data-context-title>—</strong><small data-context-note>—</small></div>
       </div>
+      <section class="roadmap-decision" aria-labelledby="roadmap-decision-title">
+        <header class="roadmap-decision-header"><div><p class="roadmap-kicker">TRANSFORMATION COMMITTEE / DECISION DESK</p><h2 id="roadmap-decision-title">Choose what moves forward.</h2><p>Compare a proposed initiative with the plant’s actual modeled readiness. Capture a recommendation, not an approval.</p><span class="roadmap-session">Scenario / session only</span></div><div class="roadmap-header-context"><img class="roadmap-review-art" src="art/transformation-review.webp" width="1000" height="667" alt="" decoding="async"></div></header>
+        <div class="roadmap-decision-grid">
+          <div class="roadmap-evidence"><p class="roadmap-kicker">01 / REVIEW EVIDENCE</p><label for="roadmap-initiative">Initiative to review</label><select id="roadmap-initiative"></select><div class="roadmap-metrics"><div><span>RANK</span><strong data-decision-rank>—</strong></div><div><span>PRIORITY / 100</span><strong data-decision-score>—</strong></div><div><span>READINESS / 5</span><strong data-decision-readiness>—</strong></div></div><h3>Readiness dependencies</h3><ul class="roadmap-dependencies" data-decision-dependencies></ul></div>
+          <div class="roadmap-gate"><p class="roadmap-kicker">02 / APPLY THE GATE</p><h3 data-decision-phase>—</h3><p data-decision-reason>—</p><p class="roadmap-kicker">RECOMMENDED NEXT STEP</p><p data-decision-step>—</p><button type="button" data-decision-preview>Preview recommendation</button><div data-decision-confirmation hidden><p>Record this recommendation for review in this scenario? No funding, implementation or actual approval is implied.</p><div class="roadmap-actions"><button type="button" data-decision-confirm>Record recommendation</button><button type="button" data-decision-cancel>Cancel</button></div></div></div>
+        </div>
+        <div class="roadmap-record" aria-live="polite"><p class="roadmap-kicker">03 / REVIEW RECORD</p><h3 data-decision-record-title>No recommendation recorded</h3><p data-decision-record>Review a use case and record the next step. Change the plant, strategic priority or initiative to compare alternatives.</p><button type="button" data-decision-reset hidden>Clear recommendation</button></div>
+        <noscript><p>JavaScript is needed to compare the modeled initiatives and create a session-only recommendation. The planning and governance framework below remains available.</p></noscript>
+      </section>
     </section>
 
     <section class="panel-section shell" id="assessment" aria-labelledby="assessment-title">

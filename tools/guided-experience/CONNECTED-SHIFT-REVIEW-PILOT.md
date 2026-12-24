@@ -1,0 +1,19 @@
+# Connected Operations / private shift review pilot 10
+
+Parent 59f588c. Preserves the established two independent synthetic assets, four scenarios, rate/interval table, native rule evaluation, loss chart, event stream, OEE assumptions, guide and original canvas navigation. Scenario selectors show the existing assumed OEE; they do not compute it from the independently illustrative loss records. A new review surface reads the dominant supplied loss, native rule outcome and authored human-review focus. Evidence shortcuts focus the original loss and event headings. Preview and explicit confirmation record one temporary review note using precisely the current model scope, with no changes to model metrics or operations. Cancel preserves prior note; changed selection/evidence marks it stale; invalid evidence prevents recording, and reload clears it. The note is not corrective work, a real diagnosis, a PLC/SCADA/MES connection, authorization, a production/schedule change or an integration with Aster Works.
+
+## Art
+
+Original generated industrial editorial photograph, 2026-12-23. Conceptual general manufacturing packaging line in a segregated aisle, full-size guarded equipment, clean steel framing, blue columns and daylight. This does not assert the actual location, configuration or state of either asset in the source. No production connection, readable credentials, brand, real equipment identifiers or employer site. Original PNG 1536 x 1024, 2413965 bytes, SHA-256 7e828719abd9f280c1f67e5929ce3a00b5be719fec2ae4081d5ebcf7c45077ae; master retained privately in private-art-masters/connected-production outside Git. Derivative generation uses Pillow 13.0.0, quality 87, method 6, recipe connected-shift-art.py.
+
+| Asset | Dimensions | Bytes | SHA-256 |
+|---|---:|---:|---|
+| production-review-desktop.webp | 1200 x 690 | 157032 | 21b0e7931322b264e23f2178fccaa69953614ee8edd77f96174d1bd7589d2571 |
+| production-review-phone.webp | 720 x 432 | 75938 | 8ff5632c4c7356d70f14cbc65c28225075add03711d751bf9d4cc86894a86c7c |
+
+## Reproduce
+
+node tools/test-connected-rules.mjs; node tools/test-connected-logic.mjs with PLAYWRIGHT_MODULE and BROWSER_CHANNEL. Set PLAYWRIGHT_MODULE, AXE_CORE_PATH, BROWSER_CHANNEL, PLAYWRIGHT_BROWSERS_PATH, CONNECTED_CAPTURE and optional CONNECTED_PORTABLE. Run node tools/guided-experience/connected-shift-browser.cjs. Portable build with actual source and original canvas shell: node tools/guided-experience/kanban-stockroom-review.cjs ABSOLUTE_ESBUILD_MODULE ABSOLUTE_OUTPUT_HTML connected. Native route retains the shared guided help and series; the file review omits unrelated shared navigation/help scripts. No new external dependencies, storage or network requests. Private visual review only; no production merge, deployment, public ref or release approval.
+
+
+Final local validation: original eight asset/scenario native rule cases and boundary assertions passed; original 375/1440 Edge scenarios/OEE/missing-data regression passed. All 24 focused Chromium (Edge), Firefox and WebKit width/theme cases passed, including both native assets and all four scenarios, exact native rule/assumed OEE/leading loss, chart legend and pixel parity, keyboard evidence shortcuts, review/cancel/confirmation, changed selection and evidence stale guards, blocked insufficient-evidence review notes, no horizontal overflow, scoped axe, no-script and session reset. Portable offline Edge journey passed from 450664-byte HTML. Actual 390/1440 opening, recorded review and production evidence captures inspected. Sticky duplicate bars were removed from this route after observing an overlay, and chart/decision columns adjusted; final screenshots show no overlap. Model/fixture byte-identical; no hosted, physical device, field-performance, native AT or independent acceptance.

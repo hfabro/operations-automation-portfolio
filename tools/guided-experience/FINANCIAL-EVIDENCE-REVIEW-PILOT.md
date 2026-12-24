@@ -1,0 +1,4 @@
+# Financial evidence review pilot
+The original repair/replace sample arithmetic and illustration remain intact. The private evidence ledger classifies selection types, prevents overlap and empty selections, and creates a temporary review note only after preview and confirmation. Calculations, modeled alternatives and service are separate. No approval or realized outcome is claimed.
+Validation: all 16 selection combinations plus tamper/overlap/empty cases; 24 width/theme browser configurations across Chromium, Firefox and WebKit, three no-JS checks, scoped accessibility and offline Edge decision. The original three expandable case disclosures and overlap text remain.
+Run financial-review-pilot-browser.cjs with the existing Playwright and axe paths. Visitor production and source publication remain unchanged.

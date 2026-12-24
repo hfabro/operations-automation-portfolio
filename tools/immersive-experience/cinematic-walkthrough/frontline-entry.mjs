@@ -5,7 +5,7 @@ const version=createHash('sha256').update(css.toString('utf8').replace(/\r\n/g,'
 const entries={
  'ladder-inspection':['Verify the asset identity, record inspection observations and route exceptions for independent review.','demo','Try the inspection'],
  'digital-kanban':['Match the stock card, request supplies, confirm a transfer and keep outstanding quantities visible.','kanban-console','Try replenishment'],
- 'toolbox-talks':['Choose a bilingual lesson, complete a five-question knowledge check and reconcile completion records.','system','Try the lesson'],
+ 'toolbox-talks':['Lead a bilingual crew briefing, check individual understanding and reconcile completion evidence.','briefing','Start the briefing'],
  'ehs-control':['Record evidence for a scheduled control, resolve exceptions and obtain independent review.','system','Try the control workflow'],
  'electrical-analytics':['Inspect the coverage and reliability of fictional energy records before comparing costs and opportunities.','system','Explore electrical analytics'],
  'forklift-fleet':['Review fictional fleet readiness, charging comparisons and the evidence required for a management decision.','system','Explore fleet analytics'],

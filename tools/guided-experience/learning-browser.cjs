@@ -13,7 +13,7 @@ const focus=async(p,selector)=>assert.equal(await p.locator(selector).evaluate(e
  let browser;try{
  if(server)await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
  for(const f of ['learning-guide.mjs','learning-assurance.mjs']){const response=await fetch(base+'/scripts/'+f);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/javascript/)}
- browser=await playwright[engine].launch({headless:true});
+ browser=await playwright[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
  for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<768,reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(route+'#admin');await p.locator('[data-la-mounted=true]').waitFor();const before=await storage(p),fragment=await p.locator('#admin').elementHandle();await p.waitForFunction(()=>{const x=document.getElementById('admin'),b=x.getBoundingClientRect();return x===document.activeElement&&x.matches(':target')&&scrollY>0&&b.top>=-1&&b.bottom<=innerHeight+1});

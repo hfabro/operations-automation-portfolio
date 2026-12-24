@@ -172,11 +172,30 @@ function drawInvestments() {
       .map(row=>[row.label,n(row.demand),n(row.output),n(row.shortfall),row.bindingMachines.slice().sort().join(', ') || 'None on this basis',money(row.npvCents)])));
 }
 
+
+function drawPilot() {
+  for (const button of document.querySelectorAll('[data-pilot-option]')) {
+    const row = study.alternatives.find(item => item.id === button.dataset.pilotOption);
+    button.setAttribute('aria-pressed', String(row.id === selected.id));
+    put('pilot-'+row.id, decisions[row.decision]+' / '+money(row.finances.npvCents)+' NPV');
+  }
+  const delta = selected.capacity.totalOutput - study.baseline.totalOutput;
+  const failed = selected.gates.filter(row => row.status === 'FAIL').length;
+  const unresolved = selected.gates.filter(row => row.status === 'UNRESOLVED').length;
+  const next = { INVESTIGATE:'Advance to evidence review, not approval.', BLOCKED:'Hold the proposal; resolve failed screening gates.',
+    DEMAND_SHORT:'Revisit the capacity approach; demand remains unmet.', HOLD_FOR_EVIDENCE:'Hold until the required evidence is verified.',
+    WEAK_CASE:'Revisit the investment economics.', BASELINE:'Use as the reference for incremental decisions.' }[selected.decision];
+  html('pilot-verdict','<strong>'+esc(decisions[selected.decision]+' / '+selected.label)+'</strong><p>'+
+    esc((delta >= 0 ? '+' : '')+n(delta)+' good units/week vs. reference · '+money(selected.finances.npvCents)+' modeled NPV · '+
+      failed+' failed / '+unresolved+' unresolved checks')+'</p><p>'+esc(next)+'</p>');
+}
+
 function update(recompute = true) {
   if (recompute) study = evaluateStudy(settings());
   selected = study.alternatives.find(row=>row.id===get('scenario').value);
   get('decision-scenario').value = selected.id;
   drawCapacity();
+  drawPilot();
   drawSpace();
   drawInvestments();
   html('source-note','<p>'+esc(source.id+' · '+source.effective+' · '+source.period+' · '+source.owner+'. '+source.quality+'.')+'</p><p>'+
@@ -196,6 +215,16 @@ for (const row of [...geometry.zones,...geometry.envelopes,...geometry.component
 get('plan-focus').add(new Option('Hypothetical M7 envelope','M7'));
 for (const id of ['sensitivity','delay','setup','wip','warehouse','panel']) get(id).onchange = () => update();
 get('scenario').onchange = () => update(false);
+for (const button of document.querySelectorAll('[data-pilot-option]')) {
+  button.addEventListener('click', () => { get('scenario').value = button.dataset.pilotOption; update(false); });
+}
+get('pilot-open-brief').addEventListener('click', () => {
+  const brief = get('decision-brief');
+  brief.open = true;
+  drawBrief();
+  brief.querySelector('summary').focus();
+  brief.scrollIntoView({block:'start',behavior:'instant'});
+});
 get('decision-scenario').onchange = event => { get('scenario').value = event.target.value; update(false); };
 get('operation').onchange = drawRoute;
 get('plan-focus').onchange = drawing;

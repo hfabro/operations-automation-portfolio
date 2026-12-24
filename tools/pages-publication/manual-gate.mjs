@@ -29,6 +29,10 @@ export const asterOverviewProfile = 'aster-overview-preview-release';
 export const asterOverviewRelease = Object.freeze(evidence(asterOverviewProfile));
 export const filmProfile = 'portfolio-film-release';
 export const filmRelease = Object.freeze(evidence(filmProfile));
+export const experienceProfile = 'portfolio-experience-release';
+export const experienceRecoveryProfile = 'portfolio-experience-recovery';
+export const experienceRelease = Object.freeze(evidence(experienceProfile));
+export const experienceRecovery = Object.freeze(evidence(experienceRecoveryProfile));
 export const cinematicProfile = 'portfolio-cinematic-release';
 export const cinematicRelease = Object.freeze(evidence(cinematicProfile));
 export const editorialProfile = 'portfolio-editorial-release';
@@ -62,6 +66,8 @@ export const profiles = Object.freeze(Object.assign(Object.create(null),{
   [editorialProfile]:tuple(editorialRelease),
   [filmProfile]:tuple(filmRelease),
   [cinematicProfile]:tuple(cinematicRelease),
+  [experienceProfile]:tuple(experienceRelease),
+  [experienceRecoveryProfile]:tuple(experienceRecovery),
   [journeyCardsProfile]:tuple(evidence(journeyCardsProfile)),
   'strategy-clarity-release':tuple(evidence('strategy-clarity-release')), 'visitor-copy-release':tuple(evidence('visitor-copy-release')), 'pr134-cutover':tuple(current), 'pr133-recovery':tuple(recovery),
 }));
@@ -85,7 +91,10 @@ const asterOverviewInventory=Object.freeze({...previewInventory,paths:Object.fre
 const editorialInventory=Object.freeze({...asterOverviewInventory,paths:Object.freeze([...asterOverviewInventory.paths,'assets/portfolio-editorial.css','scripts/home-editorial.js'].sort()),fileCount:400});
 const filmInventory=Object.freeze({...editorialInventory,paths:Object.freeze([...editorialInventory.paths,...filmRelease.addedPaths].sort()),fileCount:406});
 const cinematicInventory=Object.freeze({...filmInventory,paths:Object.freeze([...filmInventory.paths,...cinematicRelease.addedPaths].sort()),htmlPages:64,fileCount:416});
+const experienceInventory=Object.freeze({...cinematicInventory,paths:Object.freeze([...cinematicInventory.paths,...experienceRelease.addedPaths].sort()),htmlPages:67,fileCount:453});
 function inventory(profile) {
+  if(profile===experienceProfile)return experienceInventory;
+  if(profile===experienceRecoveryProfile)return cinematicInventory;
   if(profile===cinematicProfile)return cinematicInventory;
   if(profile===filmProfile)return filmInventory;
   if(profile===editorialProfile)return editorialInventory;

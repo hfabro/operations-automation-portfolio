@@ -134,7 +134,7 @@
     var ranked = prioritizedUseCases();
     var phases = [
       { number: "01", title: "Foundation", gate: "Readiness gate", items: ["Confirm loss baseline and owner", "Close critical data / security gaps", "Define target architecture and support model"] },
-      { number: "02", title: "Validate", gate: "Pilot value gate", items: ranked.slice(0, 2).map(function (entry) { return entry.item.name; }).concat(["Test adoption, controls, and support response"]) },
+      { number: "02", title: "Validate", gate: "Pilot value gate", items: ranked.slice(0, 2).map(function (entry, index) { return entry.item.name + " — " + phaseFor(entry.item, index) + "; no automatic authorization"; }).concat(["Test adoption, controls, and support response"]) },
       { number: "03", title: "Standardize", gate: "Scale gate", items: ["Document reusable pattern", "Confirm integration and cybersecurity controls", "Validate lifecycle cost and site prerequisites"] },
       { number: "04", title: "Scale & sustain", gate: "Benefits gate", items: ["Deploy by readiness—not calendar pressure", "Track adoption and realized benefit", "Assign operating and technical ownership"] }
     ];
@@ -153,8 +153,86 @@
     document.querySelector("[data-context-note]").textContent = state.plant.context + " Priority: " + priority.note;
   }
 
+  // Session-only executive decision desk uses the same native ranking and gate.
+  var initiative = document.querySelector('#roadmap-initiative');
+  var preview = document.querySelector('[data-decision-preview]');
+  var confirmation = document.querySelector('[data-decision-confirmation]');
+  var confirm = document.querySelector('[data-decision-confirm]');
+  var cancel = document.querySelector('[data-decision-cancel]');
+  var reset = document.querySelector('[data-decision-reset]');
+  var recommendation = null;
+  function put(selector, value) { document.querySelector(selector).textContent = value; }
+  function reviewSelection() {
+    var ranked = prioritizedUseCases();
+    var rank = ranked.findIndex(function (entry) { return entry.item.id === initiative.value; });
+    if (rank < 0) rank = 0;
+    var entry = ranked[rank], item = entry.item, phase = phaseFor(item, rank);
+    var reason, step;
+    if (phase === 'Gate / prerequisites') {
+      reason = (entry.readiness < 2.45 ? 'Readiness is below 2.45 / 5. ' : '') + (item.risk >= 5 ? 'Risk is 5 / 5. ' : '') + 'The initiative cannot advance past the prerequisites gate.';
+      step = 'Close and verify prerequisites; reassess risk, operating ownership and controls before considering a pilot.';
+    } else if (phase === 'Pilot candidate') {
+      reason = 'The initiative ranks in the first two and meets the 2.8 / 5 readiness threshold. It is eligible for pilot review, not rollout.';
+      step = 'Confirm the loss baseline, business owner, controls and pilot evidence before making a funding decision.';
+    } else if (phase === 'Develop next') {
+      reason = 'The initiative is not gated, but does not meet both conditions for the current pilot-candidate phase.';
+      step = 'Define the business case, close remaining evidence gaps and return for sequencing review.';
+    } else {
+      reason = 'Higher-ranked initiatives take precedence in this strategic context.';
+      step = 'Keep the initiative on the backlog and reassess when readiness or the strategic priority changes.';
+    }
+    return {key: [state.plant.id,state.priority,item.id].join('|'), plant: state.plant.name, priority: data.priorities[state.priority].title, item: item, rank: rank + 1, score: entry.score, readiness: entry.readiness, phase: phase, reason: reason, step: step};
+  }
+  function showRecord(current) {
+    if (!recommendation) {
+      put('[data-decision-record-title]', 'No recommendation recorded');
+      put('[data-decision-record]', 'Review a use case and record the next step. Change the plant, strategic priority or initiative to compare alternatives.');
+      reset.hidden = true;
+      return;
+    }
+    put('[data-decision-record-title]', recommendation.key === current.key ? 'Recommendation recorded / session only' : 'Prior recommendation / context changed');
+    put('[data-decision-record]', recommendation.plant + ' • ' + recommendation.priority + ' • ' + recommendation.item.name + ' • Rank ' + recommendation.rank + ', score ' + recommendation.score + '/100, readiness ' + recommendation.readiness.toFixed(2) + '/5. ' + recommendation.phase + '. ' + recommendation.step + (recommendation.key === current.key ? '' : ' Review the current context before recording another recommendation.'));
+    reset.hidden = false;
+  }
+  function closePreview() { confirmation.hidden = true; preview.hidden = false; }
+  function renderDecision(rebuild) {
+    if (rebuild) {
+      initiative.replaceChildren();
+      prioritizedUseCases().forEach(function (entry, index) {
+        var option = document.createElement('option');
+        option.value = entry.item.id;
+        option.textContent = '#' + (index + 1) + ' · ' + entry.item.name;
+        initiative.appendChild(option);
+      });
+    }
+    closePreview();
+    var current = reviewSelection();
+    put('[data-decision-rank]', '#' + current.rank);
+    put('[data-decision-score]', current.score);
+    put('[data-decision-readiness]', current.readiness.toFixed(2));
+    put('[data-decision-phase]', current.phase);
+    put('[data-decision-reason]', current.reason);
+    put('[data-decision-step]', current.step);
+    var list = document.querySelector('[data-decision-dependencies]');
+    list.replaceChildren();
+    current.item.requires.forEach(function (id) {
+      var domain = data.domains.find(function (d) { return d.id === id; });
+      var li = document.createElement('li'), name = document.createElement('span'), value = document.createElement('strong'), meter = document.createElement('meter');
+      name.textContent = domain.label; value.textContent = state.plant.maturity[id].toFixed(1) + ' / 5';
+      meter.min = 0; meter.max = 5; meter.value = state.plant.maturity[id]; meter.setAttribute('aria-label', domain.label + ' readiness');
+      li.append(name, value, meter); list.appendChild(li);
+    });
+    showRecord(current);
+  }
+  initiative.addEventListener('change', function () { renderDecision(false); });
+  preview.addEventListener('click', function () { preview.hidden = true; confirmation.hidden = false; confirm.focus(); });
+  cancel.addEventListener('click', function () { closePreview(); preview.focus(); });
+  confirm.addEventListener('click', function () { recommendation = reviewSelection(); renderDecision(false); preview.focus(); });
+  reset.addEventListener('click', function () { recommendation = null; renderDecision(false); preview.focus(); });
+  window.addEventListener('pageshow', function (event) { if (event.persisted) { recommendation = null; renderDecision(false); } });
+
   function render() {
-    renderContext(); renderAssessment(); renderBacklog(); renderRoadmap();
+    renderContext(); renderAssessment(); renderBacklog(); renderRoadmap(); renderDecision(true);
   }
 
   plantSelect.addEventListener("change", function () {

@@ -45,3 +45,44 @@ body .skip-link:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:h
 .cm-debrief[hidden]{display:none}.cm-debrief{margin:12px 0;padding:12px;border:1px solid var(--brand-line);border-radius:10px;background:var(--brand-surface);overflow-wrap:anywhere}.cm-debrief h4{font-size:.95rem;margin:0 0 6px}.cm-debrief p{font-size:.84rem;margin:0 0 8px}.cm-result-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.cm-result-metrics>div{padding:7px 5px;border:1px solid var(--brand-line);border-radius:6px;min-width:0}.cm-result-metrics dt{font-size:.7rem;color:var(--muted)}.cm-result-metrics dd{margin:4px 0 0;font-size:1rem;font-weight:700}.cm-debrief .cm-debrief-capability{margin:0;color:var(--muted)}
 
 .cm-debrief .cm-debrief-label{font-size:.73rem;letter-spacing:.045em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 6px}.cm-result-actions{display:grid;gap:6px;margin-top:10px}.cm-result-actions button,.cm-result-actions a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:.82rem;font-weight:650;text-align:center;line-height:1.3;overflow-wrap:anywhere}.cm-result-actions button{color:#fff;background:#2457e6;border-color:#2457e6}.cm-result-actions a{color:var(--accent)}
+/* Private planner workbench. It projects native plan records; no new schedule engine. */
+.cm-planner{margin:0 auto 1rem;padding:clamp(.8rem,2vw,1.2rem);background:var(--panel);border:1px solid var(--brand-line);border-radius:10px}
+.cm-planner-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.cm-planner-heading h2{font-size:clamp(1.3rem,2.4vw,2rem);letter-spacing:-.03em;line-height:1.1;margin:0}
+.cm-planner-heading>p{font-size:.85rem;color:var(--muted);margin:0;max-width:32ch}
+.cm-planner-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1rem;align-items:start}
+.cm-planner-grid h3{font-size:1rem;margin:0 0 .4rem;line-height:1.2}
+.cm-due-list{display:grid;gap:.35rem}
+.cm-due-row{display:grid;grid-template-columns:3.5rem minmax(0,1fr) minmax(5rem,7rem);gap:.5rem;align-items:center;padding:.5rem .6rem;background:var(--brand-surface);border:1px solid var(--brand-line);border-radius:.35rem}
+.cm-due-row[data-selected=true]{border:1px solid var(--accent);border-left:4px solid var(--accent)}
+.cm-due-date{font-size:.85rem;color:var(--accent);font-weight:750}
+.cm-due-row strong{display:block;font-size:.9rem;line-height:1.25}
+.cm-due-row small{display:block;font-size:.75rem;color:var(--muted)}
+.cm-due-tag{font-size:.72rem;font-weight:650;color:var(--muted);text-align:right}
+.cm-planner-grid .cm-capacity-heading{margin-top:.8rem}
+.cm-capacity-bars{display:grid;gap:.45rem}
+.cm-capacity-row{display:grid;grid-template-columns:3.4rem minmax(0,1fr) minmax(6.6rem,max-content);gap:.45rem;align-items:center;font-size:.8rem}
+.cm-capacity-track{height:.64rem;background:var(--brand-tint);border:1px solid var(--brand-control-line);border-radius:.2rem;overflow:hidden}
+.cm-capacity-track i{display:block;height:100%;background:#2256d8}
+:root[data-theme=dark] .cm-capacity-track i{background:#61a0ff}
+.cm-capacity-row strong{font-size:.78rem;white-space:nowrap}
+.cm-planner-small{font-size:.74rem;color:var(--muted);margin:.6rem 0 0}
+.cm-planner-focus{border:1px solid var(--brand-line);border-top:4px solid var(--accent);background:var(--brand-surface);padding:.8rem;border-radius:.45rem}
+.cm-planner-focus h3{font-size:clamp(1.2rem,2vw,1.6rem)}
+.cm-planner-ref{color:var(--accent);font-weight:700;font-size:.82rem;margin:.2rem 0 .65rem}
+.cm-planner-facts{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .6rem;margin:0}
+.cm-planner-facts div{border-top:1px solid var(--brand-line);padding:.35rem 0;min-width:0}
+.cm-planner-facts dt{font-size:.72rem;color:var(--muted)}
+.cm-planner-facts dd{font-size:.88rem;font-weight:700;margin:.1rem 0 0;overflow-wrap:anywhere}
+.cm-planner-focus [data-cm-planner-note]{font-size:.83rem;margin:.4rem 0;color:var(--muted)}
+.cm-planner-actions{display:grid;gap:.35rem;margin-top:.65rem}
+.cm-planner-actions button{min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:.35rem;padding:.5rem .65rem;text-align:left;font-weight:700}
+.cm-planner-actions button:first-child{background:#2256d8;color:#fff;border-color:#2256d8}
+.cm-planner-actions button:hover{border-color:var(--accent)}
+@media(max-width:750px){.cm-planner-heading{display:block}.cm-planner-heading>p{margin:.45rem 0 0}.cm-planner-grid{grid-template-columns:1fr;gap:.65rem}.cm-due-row{grid-template-columns:3rem minmax(0,1fr) minmax(4.2rem,5.1rem);padding:.4rem .45rem;gap:.4rem}.cm-due-date{font-size:.77rem}.cm-due-tag{font-size:.67rem}.cm-capacity-row{gap:.3rem;grid-template-columns:3rem minmax(0,1fr) minmax(6.3rem,max-content)}}
+
+/* Contextual planning surface; actual schedules remain model records. */
+.cm-planner-context{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,.8fr);align-items:start;gap:12px;margin-bottom:.7rem}.cm-planner-context>div{min-width:0}.cm-planner-context .cm-planner-ref{overflow-wrap:anywhere}.cm-planner-art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border:1px solid var(--brand-line);border-radius:.4rem}.cm-planner-context h3{overflow-wrap:anywhere}
+@media(max-width:420px){.cm-planner-context{grid-template-columns:minmax(0,1fr) minmax(96px,.66fr);gap:8px}.cm-planner-art{aspect-ratio:4/3}}
+/* On narrow screens, expose the actionable plan before reference-only workload rows. */
+@media(max-width:750px){.cm-planner-grid .cm-planner-focus{grid-row:1}}

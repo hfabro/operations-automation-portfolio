@@ -1,0 +1,26 @@
+/* Route-specific bilingual delivery presentation; native model remains authoritative. */
+[data-system="toolbox-talks"] .annex-guide [hidden]{display:none!important}
+[data-system="toolbox-talks"] .la-brief-launch{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:center}
+.la-brief-image{display:block;overflow:hidden;border-radius:9px;border:1px solid var(--annex-line);background:var(--annex-bg)}
+.la-brief-image img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.la-brief-copy{min-width:0;padding:.5rem 0}
+.la-brief-kicker{font-size:.7rem;letter-spacing:.09em;font-weight:800;color:var(--annex-accent);margin:0 0 .45rem!important}
+[data-system="toolbox-talks"] .la-brief-copy h2,[data-system="toolbox-talks"] #la-group-heading{font-size:clamp(1.7rem,3vw,2.7rem);line-height:1.06;letter-spacing:-.038em;margin:.3rem 0 .7rem}
+.la-brief-copy>p:not(.la-brief-kicker){color:var(--annex-muted);font-size:.95rem}
+.la-brief-actions{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0 .7rem}
+#briefing .la-brief-actions button{display:grid;grid-template-columns:1fr;justify-items:start;align-content:center;text-align:left;flex:1 1 42%;min-width:0}
+#briefing .la-brief-actions button.annex-primary{color:#fff;background:#2256d8;border-color:#2256d8}
+#briefing .la-brief-actions button.annex-primary:hover{background:#1945c5;border-color:#1945c5}
+.la-brief-actions button strong,.la-brief-actions button span{display:block}
+.la-brief-actions button span{font-size:.73rem;line-height:1.35;font-weight:500;margin-top:3px}
+.la-brief-boundary{font-size:.77rem!important;color:var(--annex-muted)}
+.la-group-head{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:end;border-bottom:1px solid var(--annex-line);padding-bottom:.6rem}
+.la-group-head .annex-field{font-size:.85rem;margin:.3rem 0}
+.la-group-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:1rem}
+.la-group-reading article{min-width:0;padding:clamp(12px,2vw,22px);background:var(--annex-bg);border:1px solid var(--annex-line);border-top:3px solid var(--annex-accent);border-radius:6px;overflow-wrap:anywhere}
+.la-group-reading h3{font-size:clamp(1.05rem,2vw,1.35rem)}
+.la-group-reading article p:last-child{line-height:1.65;margin-bottom:0}
+[data-la-brief-back]{font-size:.82rem!important;margin:0 0 1rem}
+#briefing{scroll-margin-top:12px}
+@media(max-width:800px){[data-system="toolbox-talks"] .la-brief-launch{grid-template-columns:1fr;gap:12px}.la-brief-copy{padding:0}.la-group-head,.la-group-reading{grid-template-columns:1fr;gap:8px}.la-brief-image img{max-height:240px;object-fit:cover}}
+@media(max-width:650px){.la-brief-image img{aspect-ratio:5/3;max-height:none}.la-brief-actions{gap:7px;margin:.65rem 0 .4rem}#briefing .la-brief-actions button{flex-basis:100%;width:100%}.la-brief-copy h2{font-size:1.6rem!important}.la-brief-copy>p{font-size:.86rem!important}.la-group-head .annex-field{margin:0}}

@@ -103,3 +103,47 @@ footer { padding:28px 0; border-top:1px solid #283a34; background:#0b1411; color
 @media (max-width:980px) { .intro-grid,.section-heading,.architecture-heading,.console-grid { grid-template-columns:1fr; }.control-deck { grid-template-columns:1fr; }.control-deck > * { border-right:0; border-bottom:1px solid var(--line); }.control-deck > *:last-child { border-bottom:0; }.kpi-grid { grid-template-columns:repeat(2,1fr); }.kpi-grid article:nth-child(2) { border-right:0; }.kpi-grid article { border-bottom:1px solid var(--line); }.analysis-grid { grid-template-columns:1fr; }.architecture-flow { grid-template-columns:1fr; }.architecture-arrow { transform:rotate(90deg); }.design-grid { grid-template-columns:repeat(2,1fr); }.design-grid article:nth-child(2) { border-right:0; } }
 @media (max-width:640px) { .shell{width:min(100% - 24px,1220px)}.header-inner{min-height:64px}.brand small{display:none}.back-link{font-size:.62rem}.demo-intro{padding:58px 0}.intro-grid{gap:34px}h1{font-size:clamp(3rem,16vw,4.8rem)}.console-section,.architecture-section{padding:58px 0}.kpi-grid{grid-template-columns:1fr}.kpi-grid article{border-right:0}.card-heading,.subheading{display:grid}.legend{justify-content:start}.production-card,.decision-panel,.loss-card,.event-card{padding:18px}.state-timeline{grid-template-columns:repeat(6,1fr)}.canvas-wrap{height:260px}.pareto-row{grid-template-columns:1fr 48px}.pareto-row>span{grid-column:1/-1}.design-grid{grid-template-columns:1fr}.design-grid article{border-right:0;border-bottom:1px solid rgba(255,255,255,.12)}footer .shell{display:grid}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pulse{box-shadow:none}}
+
+/* Private Connected Operations shift review; existing domain colors preserved. */
+.demo-workspace-page .intro-grid:has(.co-intro-art){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(14px,3vw,34px);align-items:center}
+.co-intro-art{margin:0;position:relative;background:var(--demo-surface,#fff);border:1px solid var(--demo-line,#ccd5d0);border-radius:8px;overflow:hidden}
+.co-intro-art picture{display:block}.co-intro-art img{display:block;width:100%;height:auto;aspect-ratio:1200/690;object-fit:cover}
+.co-intro-art figcaption{font-size:.72rem;padding:.3rem .6rem;color:var(--demo-muted,#486074)}
+.co-intro-copy{min-width:0}.co-intro-copy .demo-guardrails{padding:0;margin:.6rem 0 0}
+.co-intro-copy .demo-guardrails li::before{color:var(--demo-muted,#486074)}
+.scenario-control button[data-scenario]{display:grid;align-content:center;gap:2px;flex:1 1 43%;min-height:49px;padding:7px 10px;line-height:1.22;text-align:left;color:#152b42;background:#f7fafc}
+.scenario-control button[data-scenario] small{font-size:.68rem;font-weight:600;color:inherit}
+.scenario-control button[data-scenario][aria-pressed=true]{background:#2256d8;color:#fff;border-color:#2256d8}
+.co-review{padding:clamp(14px,2vw,24px);border:1px solid #a9b9c9;border-top:4px solid #2256d8;background:#fff;border-radius:9px;margin:.9rem 0 1rem;color:#152b42;min-width:0}
+.co-review[hidden],.co-record [hidden]{display:none!important}
+.co-review-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:.8rem}
+.co-kicker{font-size:.72rem;font-weight:850;letter-spacing:.09em;color:#2256d8;margin:0 0 .2rem}
+.co-review-heading h3{font-size:clamp(1.35rem,2.5vw,2rem);letter-spacing:-.035em;line-height:1.15;margin:0}
+.co-review-heading>p{font-size:.82rem;font-weight:650;color:#486074;margin:0}
+.co-review-overview{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr);gap:8px}
+.co-review-overview>div{min-width:0;background:#e4eef5;border:1px solid #a9b9c9;border-radius:6px;padding:.8rem;overflow-wrap:anywhere}
+.co-review-overview>div>span{font-size:.7rem;font-weight:700;color:#486074;display:block;margin-bottom:.4rem}
+.co-review-overview strong{font-size:clamp(1.03rem,1.8vw,1.45rem);line-height:1.25;display:block;margin:.15rem 0}
+.co-review-overview small{font-size:.75rem;color:#486074;display:block}
+.co-next p{font-size:.9rem;font-weight:600;margin:0;line-height:1.45}
+.co-review[data-rule="review"] .co-rule{border-left:4px solid #815100}.co-review[data-rule="review"] .co-rule strong{color:#815100}
+.co-review[data-rule="unavailable"] .co-rule{border-left:4px solid #9a3827}.co-review[data-rule="unavailable"] .co-rule strong{color:#9a3827}
+.co-review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:.8rem}
+.co-review-actions button{min-height:44px;border:1px solid #486074;background:#f7fafc;color:#152b42;font-size:.83rem;font-weight:750;cursor:pointer;padding:8px 12px;border-radius:7px}
+.co-review-actions button.co-primary{background:#2256d8;color:#fff;border-color:#2256d8}
+.co-review-actions button:disabled{opacity:.65;cursor:default}
+.co-review-actions button:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #2256d8;outline-offset:2px}
+.co-record{border-top:1px solid #a9b9c9;margin-top:.8rem;padding-top:.6rem}
+.co-record p{font-size:.82rem;line-height:1.45;margin:.25rem 0;font-weight:650}
+.co-record small{font-size:.73rem;color:#486074}
+.co-dialog{border:1px solid #a9b9c9;border-radius:10px;color:#152b42;background:white;width:min(100% - 28px,540px);padding:20px;max-height:calc(100% - 28px);overflow:auto}
+.co-dialog::backdrop{background:#152b4299}.co-dialog h3{margin:0 0 .6rem}.co-dialog p{font-size:.9rem}
+#loss-title,#event-title{scroll-margin-top:100px}
+@media(max-width:800px){.co-review-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.co-next{grid-column:1/-1}}
+@media(max-width:640px){.demo-workspace-page .intro-grid:has(.co-intro-art){grid-template-columns:1fr;gap:12px}.co-intro-art img{aspect-ratio:5/3}.co-review-actions button{flex:1 1 100%}.co-review-overview>div{padding:.55rem}.co-next p{font-size:.82rem}.co-review-heading>p{font-size:.76rem}}
+
+/* Keep this single-route navigation in flow; sticky duplicate bars obscured evidence on phones. */
+.demo-workspace-page [data-canvas-app]>.canvas-app-bar,
+.demo-workspace-page [data-canvas-app]>.canvas-bottom-nav.canvas-top-nav{position:static!important}
+.console-grid{align-items:start}
+@media(min-width:981px){.console-grid{grid-template-columns:minmax(0,1.42fr) minmax(340px,.8fr)}}

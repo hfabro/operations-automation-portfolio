@@ -22,7 +22,11 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');const engine=proce
    }
 
    assert.equal(await page.locator('[data-markers] [aria-current=true]').getAttribute('data-select'),id);
-   assert.equal(await page.locator('[data-markers] [aria-current=true]').evaluate(n=>{const r=n.getBoundingClientRect(),m=n.closest('[data-map]').getBoundingClientRect();return r.left>=m.left&&r.right<=m.right}),true,'selected spatial marker is located in the pannable viewport');
+   // The management-first experience deliberately leaves the optional legacy visual closed.
+   assert.equal(await page.locator('.bo-legacy-inspection').evaluate(n=>n.open),false,'optional inspection remains collapsed during management decisions');
+   assert.equal(await page.locator('[data-board-case]').innerText(),'Case '+id,'selected management record matches the decision');
+   assert.equal(await page.locator('[data-board-state]').innerText(),'Open','management record state is visible');
+   assert.equal(await page.locator('[data-oversight],.bo-oversight').first().isVisible(),true);
    const otherQueue=await page.locator('[data-queue] [data-select]').evaluateAll((nodes,id)=>nodes.filter(n=>n.dataset.select!==id).map(n=>({id:n.dataset.select,text:n.textContent})),id);
 
    await decide(page,'acknowledge',true);assert.match(await page.locator('[data-case-facts]').innerText(),/Open$/);

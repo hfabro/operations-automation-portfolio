@@ -10,6 +10,8 @@
  function facts(item){return item.id+' · '+item.zone+' / '+item.asset+' · '+item.severity+' priority · '+item.owner+' · '+item.status;}
  function select(id,origin){const markers=origin.closest('[data-markers]');state=M.inspect(state,id);message('');render();const target=$(markers?'[data-markers] [data-select="'+id+'"]':'[data-queue] [data-select="'+id+'"]');target?.focus({preventScroll:true});}
  function choose(id){try{state=M.choose(state,id);message('');render();}catch(error){message(error.message);}}
+ function centerExistingInspection(item){const map=$('[data-map]'),canvas=map.querySelector('.cad-canvas');if(item)map.scrollLeft=item.x/100*canvas.clientWidth-map.clientWidth/2;}
+ $('.bo-legacy-inspection').addEventListener('toggle',event=>{if(event.currentTarget.open)centerExistingInspection(M.selected(state));});
  function render(){
   const item=M.selected(state),record=state.reports.find(r=>r.id===state.caseId),list=M.visible(state),metrics=M.metrics(state);
   const view=source.views.find(v=>v.id===state.view);
@@ -17,7 +19,7 @@
   $('[data-zones]').innerHTML=state.view==='machine'?machinePlan():buildingPlan();
   $('[data-markers]').innerHTML=list.map(r=>'<button type="button" class="report-marker severity-'+r.severity+'" style="left:'+r.x+'%;top:'+r.y+'%" data-select="'+r.id+'" aria-label="'+escapeHtml(facts(r))+'" aria-current="'+(r.id===state.selectedId)+'"></button>').join('');
   $('[data-queue]').innerHTML=list.length?list.map(r=>'<button type="button" class="queue-item" data-select="'+r.id+'" aria-current="'+(r.id===state.selectedId)+'"><div><strong>'+escapeHtml(r.id+' · '+r.summary)+'</strong><small>'+escapeHtml(facts(r))+'</small></div></button>').join(''):'<p class="empty-state">No records match these filters. Return to the guided case to continue.</p>';
-  const map=$('[data-map]'),canvas=map.querySelector('.cad-canvas');if(item)map.scrollLeft=item.x/100*canvas.clientWidth-map.clientWidth/2;
+  centerExistingInspection(item);
   document.querySelectorAll('[data-select]').forEach(button=>button.addEventListener('click',()=>select(button.dataset.select,button)));
   $('[data-queue-count]').textContent=list.length+' shown';
   for(const name of ['active','priority','work'])$('[data-kpi-'+name+']').textContent=metrics[name];
@@ -33,7 +35,7 @@
   $('[data-step-heading]').textContent=!record?'Choose a condition to review':resolved?'Verified synthetic closure':!eligible?'Guided case is outside the current selection':record.status==='Open'?'Acknowledge the condition':record.status==='Acknowledged'?'Request corrective work':'Review the modeled follow-up';
   $('[data-case-facts]').textContent=record?facts(record):'Building: AHU-02 · Machine: PKG-04-SL. Both begin as high-priority open observations.';
   $('[data-case-condition]').textContent=record?record.summary:'';
-  $('[data-step-copy]').textContent=!record?'Choose a case, inspect its schematic and review one decision at a time.':resolved?'The case is resolved with a retained verification note. This is a scenario outcome, not a real inspection or equipment command.':!eligible?'No action can target a hidden or different record. Return to the guided case to restore its view and selection.':record.status==='Open'?record.detail:record.status==='Acknowledged'?'Record a Work requested state for '+record.owner+'. This does not create a CMMS transaction or actuate equipment.':'Scenario verification evidence: '+M.verificationNote+' This supplied note is fictional, not a real inspection result.';
+  $('[data-step-copy]').textContent=!record?'Choose a case, confirm ownership and review one decision at a time.':resolved?'The case is resolved with a retained verification note. This is a scenario outcome, not a real inspection or equipment command.':!eligible?'No action can target a hidden or different record. Return to the guided case to restore its view and selection.':record.status==='Open'?record.detail:record.status==='Acknowledged'?'Record a Work requested state for '+record.owner+'. This does not create a CMMS transaction or actuate equipment.':'Scenario verification evidence: '+M.verificationNote+' This supplied note is fictional, not a real inspection result.';
   $('[data-guided-note]').textContent=resolved?record.verificationNote:'';
   const host=$('[data-step-actions]');host.replaceChildren();
   function button(label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);host.append(b);return b;}
@@ -42,6 +44,21 @@
   else if(!resolved){const action=record.status==='Open'?'acknowledge':record.status==='Acknowledged'?'work':'resolve';const b=button({acknowledge:'Review acknowledgment',work:'Review work request',resolve:'Review verification'}[action],()=>begin(action,b));b.dataset.action=action;}
   $('[data-progress]').replaceChildren(...['Acknowledge','Request work','Verify closure'].map((name,i)=>{const li=document.createElement('li');const step=!record?0:record.status==='Open'?0:record.status==='Acknowledged'?1:record.status==='Work requested'?2:3;li.textContent=name+' · '+(i<step?'Complete':i===step?'Current':'Upcoming');if(i===step)li.setAttribute('aria-current','step');return li;}));
   $('[data-history]').textContent=state.history.filter(r=>r.id===state.caseId).map(r=>r.status).join(' → ')||'No confirmed lifecycle decisions.';
+  // Project the existing case and confirmed model history; no separate state or write path.
+  const decisions=state.history.filter(entry=>entry.id===state.caseId);
+  $('[data-board-case]').textContent=record?'Case '+record.id:'No case selected';
+  $('[data-board-owner]').textContent=record?'Responsible team: '+record.owner:'Choose a case to identify its responsible team.';
+  $('[data-board-state]').textContent=record?record.status:'Awaiting selection';
+  const checkpointActions=['acknowledge','work','resolve'];
+  document.querySelectorAll('[data-board-check]').forEach((checkpoint,index)=>{
+   const completed=decisions.some(entry=>entry.action===checkpointActions[index]);
+   const current=!!record&&!resolved&&((record.status==='Open'&&index===0)||(record.status==='Acknowledged'&&index===1)||(record.status==='Work requested'&&index===2));
+   checkpoint.dataset.phase=completed?'complete':current?'current':'pending';
+   checkpoint.querySelector('[data-board-label]').textContent=completed?'Confirmed':current?'Next decision':'Not started';
+   if(current)checkpoint.setAttribute('aria-current','step');else checkpoint.removeAttribute('aria-current');
+  });
+  $('[data-board-evidence]').textContent=decisions.length+' confirmed '+(decisions.length===1?'decision':'decisions');
+  $('[data-board-verification]').textContent=resolved&&record.verificationNote?'Supplied scenario verification accepted and retained. Not a real inspection result.':'Closure requires a supplied scenario verification record; a work request alone is not closure.';
   $('[data-case-switch]').hidden=!record;
   $('[data-view-filter]').value=state.view;$('[data-type-filter]').value=state.type;$('[data-status-filter]').value=state.status;
  }

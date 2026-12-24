@@ -113,7 +113,7 @@ const demoRequirements = [
   ['property="og:url"', "Open Graph URL"],
   ['property="og:image"', "Open Graph image"],
   ["demo-series.css", "shared demo navigation styles"],
-  ['src="../../scripts/demo-series.js?v=20261208.fa1"', "current shared demo navigation script"]
+  ['src="../../scripts/demo-series.js?v=20261224.exp17"', "current shared demo navigation script"]
 ];
 
 for (const file of demoFiles) {
@@ -139,7 +139,7 @@ const expectedDemoOrder = [
   "plant-operations-hub", "facility-leaks", "ladder-inspection", "digital-kanban",
   "toolbox-talks", "ehs-control", "electrical-analytics", "forklift-fleet",
   "cmms-lifecycle", "connected-operations", "smart-factory-roadmap",
-  "compliance-workflow", "telemetry-explorer", "building-operations"
+  "compliance-workflow", "telemetry-explorer", "building-operations", "contractor-intake", "condition-to-action"
 ];
 const demoSeriesFile = join(root, "scripts/demo-series.js");
 const demoSeriesText = readFileSync(demoSeriesFile, "utf8");
@@ -314,7 +314,7 @@ for (const [page, links] of [
   for (const href of links) if (!source.includes(`href="${href}"`)) report(join(root,page),'missing contextual navigation route');
 }
 const series=readFileSync(join(root,'scripts/demo-series.js'),'utf8');
-if ((series.match(/category: "/g)||[]).length!==14) report(root,'system series maturity coverage changed');
+if ((series.match(/category: "/g)||[]).length!==16) report(root,'system series maturity coverage changed');
 
 if (errors.length) {
   console.error(`Site validation failed with ${errors.length} issue${errors.length === 1 ? "" : "s"}:`);

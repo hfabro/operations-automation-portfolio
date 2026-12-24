@@ -62,3 +62,47 @@
 @media(max-width:980px){.bo-guided-grid,.bo-inspection{grid-template-columns:1fr}.bo-decision{padding:1rem}.bo-evidence .control-deck{grid-template-columns:1fr}.bo-decision .bo-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.bo-metrics div{padding:.5rem}.demo-intro{padding:.8rem 0}.bo-decision h3{font-size:1.4rem}.bo-decision p{font-size:.9rem}.bo-decision .bo-metrics dt{font-size:.72rem}.bo-progress{font-size:.8rem}.map-card{padding:1rem}}
 
 .bo-metrics[hidden],.bo-scope[hidden]{display:none}.demo-workspace-page .demo-intro{padding:12px 0}.demo-workspace-page .command-section{padding-top:12px}
+
+/* Service assurance pilot: state-derived operating record, no physical detail. */
+.bo-oversight{border:1px solid #526e83;background:#172b3b;color:#f5f8fa;min-width:0;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgb(22 44 63 / .13)}
+.bo-board-head{padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #4b6274;background:#213c50}
+.bo-board-head h3{color:#fff;margin:.25rem 0 0;font-size:clamp(1.35rem,2.2vw,1.9rem);font-weight:750;letter-spacing:-.03em}
+.bo-overline{font-size:.74rem!important;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;font-weight:750;color:#b8d1df!important;margin:0!important}
+.bo-board-badge{font-size:.69rem;letter-spacing:.06em;font-weight:750;border:1px solid #91b1c6;border-radius:4px;padding:.45rem .55rem;color:#e5f3fc;white-space:nowrap}
+.bo-board-body{padding:20px 22px;display:grid;gap:16px}
+.bo-record-panel,.bo-board-foot{background:#21394b;border:1px solid #567287;padding:15px 16px;display:grid;gap:.45rem;border-radius:8px;min-width:0}
+.bo-record-panel>strong{font-size:1.17rem;color:#fff}
+.bo-record-panel>p:not(.bo-overline),.bo-board-foot>p{color:#d1e1ec;margin:0;font-size:.85rem;line-height:1.5}
+.bo-state{justify-self:start;color:#e4f1ff;background:#3f5e77;border:1px solid #92b7cf;font-size:.75rem;font-weight:700;padding:.26rem .55rem;border-radius:4px}
+.bo-checkpoints{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:8px}
+.bo-checkpoints li{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:12px;min-height:56px;padding:10px 12px;border:1px solid #526e83;border-radius:7px;background:#172b3b;color:#f5f8fa}
+.bo-checkpoints li>span{display:grid;place-items:center;color:#e6eff7;font-weight:750;font-variant-numeric:tabular-nums;border:1px solid #65869f;width:2rem;height:2rem;border-radius:50%;font-size:.75rem}
+.bo-checkpoints li div{display:grid;gap:.15rem}
+.bo-checkpoints strong{color:#f5f8fa;font-size:.89rem;font-weight:700}
+.bo-checkpoints small{color:#bcd0dd;font-size:.76rem;font-weight:600}
+.bo-checkpoints [data-phase=current]{border-color:#9ec9f5;background:#24455e}
+.bo-checkpoints [data-phase=current]>span{background:#a9d3f7;color:#13283a}
+.bo-checkpoints [data-phase=complete]{border-color:#83bbaa;background:#23443f}
+.bo-checkpoints [data-phase=complete]>span{background:#9cd5be;color:#16342c}
+.bo-board-foot{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:.8rem;align-items:center;-webkit-font-smoothing:antialiased}
+.bo-board-foot strong{font-size:1rem;color:#f8fcff}
+.bo-legacy-inspection{margin-top:1rem;border:1px solid var(--line);padding:.8rem 1rem}
+.bo-legacy-inspection>summary{cursor:pointer;min-height:44px;font-weight:700;display:list-item;padding:.6rem 0}
+.bo-legacy-inspection .map-card{margin-top:1rem}
+@media(max-width:980px){.bo-oversight{max-width:none}
+.bo-board-body{padding:16px}
+.bo-board-head{padding:16px}
+}
+@media(max-width:430px){.bo-board-foot{grid-template-columns:1fr}
+.bo-board-head{gap:8px}
+.bo-board-badge{font-size:.62rem;padding:.35rem .4rem}
+.bo-checkpoints li{gap:10px}
+.bo-board-body{padding:12px}
+.bo-board-head{padding:12px}
+}
+
+/* Service review: real-world context, separate from the training record. */
+.demo-workspace-page .demo-intro .intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:center;gap:1.5rem}.bo-service-art{width:100%;height:180px;object-fit:cover;object-position:center 40%;border-radius:6px;border:1px solid #708790}.demo-workspace-page .demo-intro .intro-grid>div{min-width:0}@media(max-width:760px){.demo-workspace-page .demo-intro .intro-grid{grid-template-columns:1fr;gap:.8rem}.bo-service-art{height:128px;object-position:center 24%}}
+
+/* Maintain choice-first opening on small screens; retain the same context art in the oversight card. */
+.bo-service-art-mobile{display:none}@media(max-width:760px){.demo-workspace-page .demo-intro .bo-service-art{display:none}.bo-service-art-mobile{display:block;width:100%;height:128px;object-fit:cover;object-position:center 24%;border-radius:6px}}

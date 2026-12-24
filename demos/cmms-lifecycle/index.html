@@ -22,7 +22,7 @@
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/cmms-lifecycle/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/device-shell.css?v=20261208.d1">
-  <link rel="stylesheet" href="demo.css?v=20261209.vf3">
+  <link rel="stylesheet" href="demo.css?v=cm-planner-art2">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
   <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
@@ -69,6 +69,16 @@
       <h1 id="demo-heading">Can you catch a problem before it becomes a breakdown?</h1>
       <p class="cm-lede">You are responsible for a piece of equipment. Review the maintenance checks, decide how to handle any warning signs and see what the record proves. No technical background required.</p>
       <p class="cm-boundary">Fictional records model real CMMS practices: inspect equipment, assign the response and verify the work. No real equipment, work authorization or measured savings.</p>
+    </section>
+
+    <section class="cm-planner shell" id="cm-planner" hidden aria-labelledby="cm-planner-title">
+      <div class="cm-planner-heading"><div><p class="eyebrow">Planner workbench / illustrative schedule</p><h2 id="cm-planner-title">Preventive maintenance worklist</h2></div><p>Review scheduled work and planning capacity, then open the selected inspection.</p></div>
+      <div class="cm-planner-grid">
+        <section aria-labelledby="cm-planner-due"><h3 id="cm-planner-due">Upcoming plans</h3><div class="cm-due-list" data-cm-due></div><h3 class="cm-capacity-heading">Weekly planned workload</h3><div class="cm-capacity-bars" data-cm-planner-capacity></div><p class="cm-planner-small">Existing sample plan totals. Not a live assignment or staffing recommendation.</p></section>
+        <section class="cm-planner-focus" aria-labelledby="cm-planner-focus"><div class="cm-planner-context"><div><p class="eyebrow">Selected plan</p><h3 id="cm-planner-focus" data-cm-planner-name></h3><p class="cm-planner-ref" data-cm-planner-template></p></div><img class="cm-planner-art" src="art/planning-desk.webp" width="1000" height="667" decoding="async" alt=""></div><dl class="cm-planner-facts"><div><dt>Due</dt><dd data-cm-planner-date></dd></div><div><dt>Estimated duration</dt><dd data-cm-planner-hours></dd></div><div><dt>Occurrence</dt><dd data-cm-planner-packet></dd></div><div><dt>Record status</dt><dd data-cm-planner-status></dd></div></dl><p data-cm-planner-note></p>
+          <div class="cm-planner-actions"><button type="button" data-cm-planner-case="routine">Open routine PM</button><button type="button" data-cm-planner-case="exception">Open warning-sign PM</button><button type="button" data-cm-planner-resume hidden>Resume native workflow</button><button type="button" data-cm-planner-record hidden>Inspect occurrence record</button></div>
+        </section>
+      </div>
     </section>
     <section class="cm-workspace shell" id="cmms-device" aria-labelledby="cm-workspace-title">
       <h2 id="cm-workspace-title" class="cm-section-label">Your maintenance challenge</h2>
@@ -132,7 +142,7 @@
 
   <script src="demo-data.js" defer></script>
   <script src="model.js?v=20261207.g4b3" defer></script>
-  <script src="demo.js?v=20261209.dt1" defer></script>
-  <script src="../../scripts/demo-series.js?v=20261208.fa1" defer></script>
+  <script src="demo.js?v=cm-planner-pilot1" defer></script>
+  <script src="../../scripts/demo-series.js?v=20261224.exp17" defer></script>
 </body>
 </html>

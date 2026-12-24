@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="../../assets/bi-discovery.css?v=20261115.1">
 <link rel="stylesheet" href="../../assets/showcase.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/decision-cases.css">
-<link rel="stylesheet" href="capital-editorial.css?v=bca540fe6b5cfea2">
-<script type="module" src="capital.js?v=20261214.1"></script>
+<link rel="stylesheet" href="capital-editorial.css?v=capital-review-art1">
+<script type="module" src="capital.js?v=capital-review-pilot1"></script>
 </head><body class="hub-page showcase-page showcase-route showcase-case"><a class="skip-link" href="#main">Skip to main content</a><header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
 <main id="main" class="decision-case capital-editorial"><section class="hub-hero" id="top"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Work</a></li><li aria-current="page">Repair or replace?</li></ol></nav>
       <p class="eyebrow">Independent fictional case / Capital decision</p>
@@ -19,16 +19,31 @@
     <noscript><p>At USD 250 an hour the two options tie at 42 repair downtime hours per year, at USD 97,500 each.</p></noscript>
     <section class="grid" id="decision-controls" hidden aria-label="Capital decision calculator">
       <div class="panel capital-controls">
-        <p class="capital-kicker">01 / SET THE SCENARIO</p>
-        <h2>What does downtime cost?</h2>
+        <p class="capital-kicker">01 / MAINTENANCE PERSPECTIVE</p>
+        <h2>Set the operating assumption</h2>
         <label for="hours">Expected annual repair downtime <output id="hours-value" for="hours">42 h</output></label>
         <input type="range" id="hours" min="0" max="120" value="42">
+        <div class="capital-presets" aria-label="Example downtime cases"><button type="button" data-review-hours="30">30 h</button><button type="button" data-review-hours="42">42 h</button><button type="button" data-review-hours="60">60 h</button></div>
         <label for="rate">Lost contribution per downtime hour</label>
         <select id="rate">
           <option value="100">USD 100</option>
           <option value="250" selected>USD 250</option>
           <option value="500">USD 500</option>
         </select>
+
+        <p class="capital-context">Repair preserves the existing asset. Replacement trades a higher initial investment for lower modeled upkeep and downtime.</p>
+        <a class="capital-review-jump" href="#capital-review-title">View cost comparison</a>
+      </div>
+      <section class="capital-review panel" aria-labelledby="capital-review-title">
+        <p class="capital-kicker">02 / FINANCE PERSPECTIVE</p>
+        <h2 id="capital-review-title">Compare the investment</h2>
+        <figure class="capital-review-art">
+          <picture>
+            <source media="(max-width: 750px)" srcset="art/capital-review-phone.webp" width="720" height="430">
+            <img src="art/capital-review-desktop.webp" width="1200" height="450" alt="" decoding="async">
+          </picture>
+          <figcaption>Capital review <span>Operating context</span></figcaption>
+        </figure>
         <div class="capital-result"><p class="capital-kicker">MODELED COST OUTCOME</p><p class="decision" id="decision" role="status"></p>
         <p class="muted">Modeled undiscounted five-year cost · USD</p>
         <dl class="totals">
@@ -36,9 +51,11 @@
           <div><dt>Replace, 5 years</dt><dd id="replace"></dd></div>
         </dl>
         </div>
-      </div>
+        <div class="capital-review-bars"><p class="capital-kicker">FIVE-YEAR COST COMPOSITION</p><div id="component-bars" aria-hidden="true"></div><div class="capital-review-key"><span class="component-0">Upfront</span><span class="component-1">Upkeep</span><span class="component-2">Lost contribution</span></div></div>
+        <div class="capital-record"><button id="capital-record" type="button">Record modeled recommendation</button><p id="capital-record-status" role="status">No recommendation recorded.</p><p id="capital-record-detail" hidden></p><small>Session-only review note. Not a purchase approval.</small></div>
+      </section>
       <div class="panel capital-chart">
-        <p class="capital-kicker">02 / FIND THE CROSSOVER</p>
+        <p class="capital-kicker">03 / FIND THE CROSSOVER</p>
         <h2>Where the decision changes</h2>
         <p class="capital-threshold"><strong id="capital-break-even"></strong> <span>repair downtime per year at the selected hourly loss</span></p>
         <p class="muted">Five-year repair cost minus replacement cost. Above zero, replacement costs less; below zero, repair costs less.</p>
@@ -51,10 +68,9 @@
       </div>
       <div class="capital-evidence">
       <section class="capital-detail" aria-labelledby="capital-cost-title">
-        <p class="capital-kicker">03 / TRACE THE COST</p>
+        <p class="capital-kicker">04 / TRACE THE COST</p>
         <h2 id="capital-cost-title">What drives the difference?</h2>
-        <p>Compare the three cost components using a common total-cost scale.</p>
-        <div id="component-bars" aria-hidden="true"></div>
+        <p>Trace the cost breakdown behind the recommendation.</p>
         <table>
           <caption>Modeled cost components · USD</caption>
           <thead><tr><th scope="col">Component</th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead>
@@ -62,7 +78,7 @@
         </table>
       </section>
       <section class="capital-detail" aria-labelledby="capital-sensitivity-title">
-        <p class="capital-kicker">04 / TEST THE ASSUMPTION</p>
+        <p class="capital-kicker">05 / TEST THE ASSUMPTION</p>
         <h2 id="capital-sensitivity-title">If hourly losses change</h2>
         <p>Compare each supported loss rate at the same selected repair downtime.</p>
         <table>

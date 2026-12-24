@@ -22,7 +22,8 @@ createServer(async(req,res)=>{
    (/^\/enterprise\/production-pilot\/(?:pilot|model|(?:disruption|delivery-risk|customer-delivery)\/(?:view|model))\.mjs$/.test(path)?'text/javascript; charset=utf-8':null)||
    (['/assets/showcase/living-plant-preview.mp4','/assets/showcase/portfolio-demo-reel.mp4','/assets/showcase/portfolio-film-home.mp4','/assets/showcase/portfolio-introduction.mp4'].includes(path)?'video/mp4':null)||
    (path==='/assets/showcase/aster-hall-r2.jpg'?'image/jpeg':null)||
-   (/^\/scripts\/(?:annex-(?:guide|workflows|mission)|environmental-(?:guide|controls)|learning-(?:guide|assurance)|ladder-(?:guide|assurance|mission)|device-shell|mission-outcome|kanban-(?:guide|assurance|mission)|electrical-(?:guide|assurance)|fleet-(?:guide|assurance))\.mjs$/.test(path)?'text/javascript; charset=utf-8':null)||
+   (['/demos/contractor-intake/dispatch-model.mjs','/demos/condition-to-action/condition-model.mjs'].includes(path)?'text/javascript; charset=utf-8':null)||
+   (/^\/scripts\/(?:annex-(?:guide|workflows|mission)|environmental-(?:guide|controls)|learning-(?:guide|assurance)|ladder-(?:guide|assurance|mission|safety-walk)|device-shell|mission-outcome|kanban-(?:guide|assurance|mission|stockroom)|electrical-(?:guide|assurance)|fleet-(?:guide|assurance))\.mjs$/.test(path)?'text/javascript; charset=utf-8':null)||
    (/^\/work\/workplace-planning\/layout-(schema(?:-v2)?|example)\.json$/.test(path) || path==='/enterprise/catalog-v1.json'?'application/json; charset=utf-8':null);
   if(!contentType)throw Error('blocked');
   const body=await readFile(target);res.writeHead(200,{'Content-Type':contentType,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body);
