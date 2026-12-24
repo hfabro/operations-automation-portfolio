@@ -1,7 +1,7 @@
 // D3h canonical factory host. Static views are generated from trusted source.
 import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory-routes.js';
 import {createFactorySession} from './factory-session.js';
-import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=68f2a0117528929b';
+import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=236aad6aeb470d74';
 const loaders=Object.freeze({
  overview:()=>import('./factory-views/overview.js?v=d4f04076f73aba01'),
  executive:()=>import('./factory-views/executive.js?v=94e2cb9a6e07c8c3'),
@@ -17,7 +17,7 @@ const loaders=Object.freeze({
  management:()=>import('./factory-views/management.js?v=dee1bdd48f01838c'),
  finance:()=>import('./factory-views/finance.js?v=aff85c2a32cac79d'),
  methods:()=>import('./factory-views/methods.js?v=e853642c19d855ea'),
- showcase:()=>import('./factory-views/showcase.js?v=a1c7a3e17cbed16f')
+ showcase:()=>import('./factory-views/showcase.js?v=c8b0910ccc53508f')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);

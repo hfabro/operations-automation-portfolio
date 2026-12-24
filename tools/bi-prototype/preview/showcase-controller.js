@@ -4,6 +4,34 @@ export function mountShowcase(root,{native,read,assertSnapshot,resolveLink=href=
  const doc=root.ownerDocument,events=new AbortController();let active=true;
  const J=native.Journey,M=native.Machines,R=native.BusinessReport,W=native.WorkExecution,C=native.WorkContext,$=s=>root.querySelector(s),node=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n;},money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
  const journalKeys={purchasing:'portfolio-phase2-connected-v1',maintenance:'portfolio-phase2-machines-v1',work:'portfolio-phase2-work-v1'};let purchasing=null,maintenance=null,work=null,errors=[],presence={},raws={};
+ let opsSource=null,opsMeasure='openCommitment';
+ const figureMeasures=['ordered','openCommitment','invoiced','paid'];
+ const makeLink=(label,href)=>{const a=node('a',label);a.href=resolveLink(href);return a;};
+ function renderCenter(){
+  const scope=$('#ops-center-heading');if(!scope)return;
+  const G=native.Management,S=native.ManagementScenarios;if(!G||!S)return;
+  if(opsSource===null)opsSource=Object.values(presence).some(Boolean)||errors.length?'current':'example';
+  const current=opsSource==='current',sourceErrors={};
+  for(const name of Object.keys(journalKeys))if(presence[name]&&!({purchasing,maintenance,work}[name])||errors.some(e=>e.toLowerCase().startsWith(name)))sourceErrors[name]='Journal unavailable.';
+  const input=current?{purchasing:presence.purchasing?purchasing:null,maintenance:presence.maintenance?maintenance:null,work:presence.work?work:null}:S.example();
+  const model=G.compile(input,current?sourceErrors:{}),f=model.finance,proc=model.procurement,maint=model.maintenance,exec=model.execution;
+  $('#ops-example').disabled=false;$('#ops-current').disabled=false;$('#ops-example').setAttribute('aria-pressed',String(!current));$('#ops-current').setAttribute('aria-pressed',String(current));
+  $('#ops-source').textContent=current?'My session · '+(model.complete?'Validated current journals':'Only available journals shown; missing records are not zero.'):'Guided example · Read-only simulated company position';
+  const management= current?'management-overview.html?source=current':'management-overview.html';
+  $('#ops-finance-link').href=resolveLink(management+'#finance-heading');$('#ops-management-link').href=resolveLink(management);
+  const items=figureMeasures.map(key=>{const b=node('button');b.type='button';b.className='ops-figure';b.disabled=!f;b.dataset.measure=key;b.setAttribute('aria-pressed',String(key===opsMeasure));b.append(node('span',R.measures[key].label),node('strong',f?money(f.totals[key]):'Unavailable'));b.addEventListener('click',()=>{opsMeasure=key;renderCenter();$('[data-measure="'+key+'"].ops-figure').focus();},{signal:events.signal});return b;});$('#ops-figures').replaceChildren(...items);
+  $('#ops-definition').textContent=R.measures[opsMeasure].definition;
+  const groups=f?R.group(R.select(f.model),'costCenter',opsMeasure):[];const max=Math.max(1,...groups.map(g=>g.value));
+  $('#ops-allocation-detail').replaceChildren(node('p',groups.length?'Select a cost center to inspect its PO lines and originating requests.':'No readable approved allocation in this context.'));
+  $('#ops-allocation').replaceChildren(...groups.map(g=>{const b=node('button');b.type='button';b.className='ops-bar';const top=node('span');top.append(node('b',g.label),node('strong',money(g.value)));const bar=doc.createElement('progress');bar.max=max;bar.value=g.value;bar.setAttribute('aria-hidden','true');b.append(top,bar);b.addEventListener('click',()=>{const rows=f.model.costRows.filter(row=>row.costCenter===g.key),list=node('ul');for(const row of rows){const li=node('li');li.append(node('strong',row.lineId+' · '+money(row[opsMeasure])),node('small','Request '+row.sourceRequestId+' · '+row.costCenter+' / '+row.account));list.append(li);}$('#ops-allocation-detail').replaceChildren(node('h4',g.label+' · '+money(g.value)),list,makeLink('Inspect the full allocation',management+'#finance-heading'));},{signal:events.signal});return b;}));
+  const exceptions=[];for(const d of f?.heldDocuments||[])exceptions.push({title:d.reference,owner:d.owner||'Unassigned',state:'Invoice held',detail:d.currency==='USD'?money(d.headerNetCents)+' net · '+d.primaryQueue:'Source currency '+d.currency,href:current?'connected-journey.html':management+'#management-invoice-review-heading'});
+  for(const r of proc?.codingHolds||[])exceptions.push({title:r.id,owner:r.owner||'Finance',state:'Coding hold',detail:r.reason,href:management+'#management-coding-heading'});
+  for(const w of exec?.records||[])if(w.verificationStatus!=='Verified complete in simulation')exceptions.push({title:w.reference,owner:'Maintenance verifier',state:w.verificationStatus,detail:w.context==='current'?'Linked work record':'Retained or unavailable context',href:current?'work-execution.html':management+'#work-heading'});
+  const list=node('ul');list.className='ops-exception-list';for(const x of exceptions.slice(0,12)){const li=node('li'),a=makeLink('',x.href),top=node('span');top.append(node('strong',x.title),node('span',x.state));a.append(top,node('small',x.owner+' · '+x.detail));li.append(a);list.append(li);}$('#ops-exceptions').replaceChildren(exceptions.length?list:node('p',model.complete?'No matching exceptions in the selected journals.':'No readable exception records in this context.'));
+  const ledger=[['Maintenance',maint?maint.reviewedCases+' reviewed case(s)':'Not available','machine-intelligence.html'],['Procurement',proc?proc.requestCount+' requisition(s)':'Not available','connected-journey.html'],['Finance',f?f.invoiceCount+' document(s)':'Not available','business-report.html?source=current&measure=paid'],['Work verification',exec?exec.records.length+' latest work record(s)':'Not available','work-execution.html']];
+  $('#ops-ledger').replaceChildren(...ledger.map(([label,value,href])=>{const li=node('li'),a=makeLink('',current?href:management);a.append(node('span',label),node('strong',value));li.append(a);return li;}));
+ }
+ $('#ops-example')?.addEventListener('click',()=>{opsSource='example';renderCenter();},{signal:events.signal});$('#ops-current')?.addEventListener('click',()=>{opsSource='current';renderCenter();},{signal:events.signal});
  function refresh(){
   if(!active)return;errors=[];purchasing=null;maintenance=null;work=null;presence={};raws={};
   try{const raw=read(journalKeys.purchasing);raws.purchasing=raw;presence.purchasing=raw!==null;purchasing=raw===null?J.create():J.restore(raw);}catch(e){errors.push('Purchasing journal unavailable: '+e.message);}
@@ -12,7 +40,7 @@ export function mountShowcase(root,{native,read,assertSnapshot,resolveLink=href=
   const model=purchasing?R.compile(purchasing):null,total=model?R.select(model).totals:null;
   const cards=[['Governed requisitions',purchasing?String(purchasing.requests.length):'Unavailable','connected-journey.html','Inspect request and approval history','purchasing'],['Approved PO lines',purchasing?String(purchasing.erp.lines.length):'Unavailable','connected-journey.html','Inspect inherited coding and receipts','purchasing'],['Reviewed conditions',maintenance?String(new Set(maintenance.reviews.map(r=>r.caseId)).size):'Unavailable','machine-intelligence.html','Inspect maintenance disposition','maintenance'],['Cash paid',total?money(total.paid):'Unavailable','business-report.html?source=current&measure=paid','Inspect the current paid allocation evidence','purchasing']];
   $('#showcase-progress').replaceChildren(...cards.map(([label,value,href,hint,name])=>{const a=node('a');a.href=resolveLink(href);a.append(node('small',label),node('strong',value),sourceLabel(name,{purchasing,maintenance}[name]),node('small',hint+' →'));return a;}));
-  const entryStatus=$('#showcase-entry-status');
+  renderCenter();const entryStatus=$('#showcase-entry-status');
   if(entryStatus){
    entryStatus.textContent=errors.length?'Some session records are unavailable.':purchasing.revision||maintenance.revision||work.revision?'This session has records.':'No records yet.';
    entryStatus.hidden=false;

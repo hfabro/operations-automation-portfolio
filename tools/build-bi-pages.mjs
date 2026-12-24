@@ -100,7 +100,7 @@ export function buildPlan(root){
    :`<noscript><p class="bi-noscript">JavaScript is needed to operate this simulation. The business scenario and methods remain readable. <a href="./">Explore all BI demonstrations</a>.</p></noscript>`;
   if(!html.includes('<main id="main">'))throw Error('Unexpected main landmark: '+page.source);
   html=html.replace('<main id="main">','<main id="main">'+crumbs+fallback);
-  const guide=connectedGuide(page);if(guide)html=html.replace('</section>','</section>'+guide);
+  const guide=connectedGuide(page);if(guide){if(page.output==='index.html'){const anchor='<!-- native-story-guide-anchor -->';if(html.split(anchor).length!==2)throw Error('Unexpected showcase guide anchor');html=html.replace(anchor,guide);}else html=html.replace('</section>','</section>'+guide);}
   if(page.output==='connected-journey.html')html=html.replace('<script type="module" src="connected-journey.js"></script>','<link rel="stylesheet" href="../scripts/factory-session.css"><script type="module" src="../'+factoryBootstrapPath+'"></script>');
   const factoryEntries={'aster-hall-service.html':'aster-hall-workspace.js','machine-intelligence.html':'machine-intelligence.js','business-report.html':'business-report.js','work-execution.html':'work-execution.js','document-inbox.html':'document-inbox.js','invoice-batch.html':'invoice-batch.js','management-overview.html':'management-overview.js','finance-resolution.html':'finance-resolution.js','data-and-methods.html':'data-and-methods.js','index.html':'showcase.js'};
   if(Object.hasOwn(factoryEntries,page.output)){
@@ -116,6 +116,7 @@ export function buildPlan(root){
    const reference='href="showcase-controller.js"';
    if(html.split(reference).length!==2)throw Error('Unexpected showcase controller preload.');
    html=html.replace(reference,'href="showcase-controller.js?v='+hash(controller.trimEnd()+'\n').slice(0,16)+'"');
+   html=html.replace('href="showcase.css"','href="showcase.css?v='+hash(text(resolve(sourceRoot,'showcase.css')).trimEnd()+'\n').slice(0,16)+'"');
   }
   // Cache the shared workspace stylesheet by its exact projected visitor bytes.
   const workspaceVersion=hash(text(resolve(sourceRoot,'workspace.css')).trimEnd()+'\n').slice(0,16);
