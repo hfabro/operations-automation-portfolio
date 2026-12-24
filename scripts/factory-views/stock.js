@@ -10,7 +10,7 @@ export default {
     "styles.css?v=20261213.ac1",
     "assets/hubs.css?v=20261203.4",
     "assets/polish.css?v=20261203.4",
-    "enterprise/replenishment/stock.css",
+    "enterprise/replenishment/stock.css?v=1f23f872cd90ac9a",
     "scripts/factory-session.css"
   ],
   "scripts": [

@@ -13,7 +13,7 @@ export default {
     "business-intelligence/invoice-batch.css",
     "scripts/factory-session.css",
     "assets/bi-discovery.css?v=20261115.1",
-    "business-intelligence/bi-shell.css?v=20261203.4"
+    "business-intelligence/bi-shell.css?v=20261224.visual1"
   ],
   "scripts": [
     "business-intelligence/coding-rules.js",

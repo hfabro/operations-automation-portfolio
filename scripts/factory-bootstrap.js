@@ -1,23 +1,23 @@
 // D3h canonical factory host. Static views are generated from trusted source.
 import {factoryRoutes,projectBase,resolveFactoryTarget,routeURL} from './factory-routes.js';
 import {createFactorySession} from './factory-session.js';
-import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=8d9eeff14a2cadf7';
+import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes.js?v=68f2a0117528929b';
 const loaders=Object.freeze({
- overview:()=>import('./factory-views/overview.js?v=d5f518bd6c19c7ef'),
- executive:()=>import('./factory-views/executive.js?v=3abbf42736b7f3d5'),
- purchasing:()=>import('./factory-views/purchasing.js?v=1f05a3eed4235334'),
- ladder:()=>import('./factory-views/ladder.js?v=a820ac646ba554f8'),
- stock:()=>import('./factory-views/stock.js?v=bf70b6b6c80f21bc'),
- hall:()=>import('./factory-views/hall.js?v=05967ff30ba121d2'),
- machine:()=>import('./factory-views/machine.js?v=ab998f0a1a403bd4'),
- report:()=>import('./factory-views/report.js?v=d387a75ad473c68c'),
- work:()=>import('./factory-views/work.js?v=8705e4ee90449299'),
- inbox:()=>import('./factory-views/inbox.js?v=66cf2cd926c4a660'),
- batch:()=>import('./factory-views/batch.js?v=473370414d13cc6f'),
- management:()=>import('./factory-views/management.js?v=d718059f71523789'),
- finance:()=>import('./factory-views/finance.js?v=e0cb7dda1b2c83ec'),
- methods:()=>import('./factory-views/methods.js?v=971c8eda4b7f7dc6'),
- showcase:()=>import('./factory-views/showcase.js?v=64bc0b519255340f')
+ overview:()=>import('./factory-views/overview.js?v=d4f04076f73aba01'),
+ executive:()=>import('./factory-views/executive.js?v=94e2cb9a6e07c8c3'),
+ purchasing:()=>import('./factory-views/purchasing.js?v=bfb2714d724402aa'),
+ ladder:()=>import('./factory-views/ladder.js?v=87ca9e34d12abe70'),
+ stock:()=>import('./factory-views/stock.js?v=f4c15b80abc2c494'),
+ hall:()=>import('./factory-views/hall.js?v=46fd0ff353679fdf'),
+ machine:()=>import('./factory-views/machine.js?v=c2fb755e0964b94e'),
+ report:()=>import('./factory-views/report.js?v=f58189d282fde7fa'),
+ work:()=>import('./factory-views/work.js?v=2ca888b7d7494227'),
+ inbox:()=>import('./factory-views/inbox.js?v=3b3289d996160663'),
+ batch:()=>import('./factory-views/batch.js?v=47305cbb19feacc1'),
+ management:()=>import('./factory-views/management.js?v=dee1bdd48f01838c'),
+ finance:()=>import('./factory-views/finance.js?v=aff85c2a32cac79d'),
+ methods:()=>import('./factory-views/methods.js?v=e853642c19d855ea'),
+ showcase:()=>import('./factory-views/showcase.js?v=a1c7a3e17cbed16f')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);

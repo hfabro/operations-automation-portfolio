@@ -11,7 +11,7 @@ export default {
     "assets/hubs.css?v=20261203.4",
     "assets/polish.css?v=20261203.4",
     "assets/showcase.css?v=20261203.4",
-    "enterprise/enterprise.css?v=6cf32edb7583ebee",
+    "enterprise/enterprise.css?v=62f140d65e401761",
     "scripts/factory-session.css"
   ],
   "scripts": [],
