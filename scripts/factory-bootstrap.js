@@ -5,19 +5,19 @@ import {prepareFactoryMount,factoryResetContract} from './factory-mounted-routes
 const loaders=Object.freeze({
  overview:()=>import('./factory-views/overview.js?v=d4f04076f73aba01'),
  executive:()=>import('./factory-views/executive.js?v=94e2cb9a6e07c8c3'),
- purchasing:()=>import('./factory-views/purchasing.js?v=321f186036d7594e'),
+ purchasing:()=>import('./factory-views/purchasing.js?v=29de5f1ee16307c2'),
  ladder:()=>import('./factory-views/ladder.js?v=87ca9e34d12abe70'),
  stock:()=>import('./factory-views/stock.js?v=f4c15b80abc2c494'),
  hall:()=>import('./factory-views/hall.js?v=46fd0ff353679fdf'),
- machine:()=>import('./factory-views/machine.js?v=f34426b940fe2728'),
- report:()=>import('./factory-views/report.js?v=a9aaef3800697a55'),
- work:()=>import('./factory-views/work.js?v=a3985e7791542d59'),
- inbox:()=>import('./factory-views/inbox.js?v=262b6250b23c4e91'),
- batch:()=>import('./factory-views/batch.js?v=00f6f499383b6af1'),
- management:()=>import('./factory-views/management.js?v=649537bc6dcbecf6'),
- finance:()=>import('./factory-views/finance.js?v=64cf6d56365b2157'),
- methods:()=>import('./factory-views/methods.js?v=f95edaeeac47c82b'),
- showcase:()=>import('./factory-views/showcase.js?v=b1f1b369c39daf59')
+ machine:()=>import('./factory-views/machine.js?v=b9d91f2dc7bdc4b4'),
+ report:()=>import('./factory-views/report.js?v=44066615177920a0'),
+ work:()=>import('./factory-views/work.js?v=4293b4f1a5fdc208'),
+ inbox:()=>import('./factory-views/inbox.js?v=4c924ab9d8a00c4b'),
+ batch:()=>import('./factory-views/batch.js?v=e0a73548d54c3e1e'),
+ management:()=>import('./factory-views/management.js?v=9de959be5d7292ee'),
+ finance:()=>import('./factory-views/finance.js?v=4abb84a1832ac24d'),
+ methods:()=>import('./factory-views/methods.js?v=0c787db589709829'),
+ showcase:()=>import('./factory-views/showcase.js?v=b6fff913a5cebdcd')
 });
 const root=document.getElementById('main'),doc=document,win=window;
 const resolve=(href,from=location.href)=>resolveFactoryTarget(href,from,projectBase);

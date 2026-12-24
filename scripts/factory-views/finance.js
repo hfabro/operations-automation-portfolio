@@ -8,7 +8,7 @@ export default {
   "biPage": "finance-resolution.html",
   "styles": [
     "styles.css?v=20261213.ac1",
-    "business-intelligence/workspace.css?v=a3c333d85bd987c3",
+    "business-intelligence/workspace.css?v=b237dc20c7ddd1f8",
     "business-intelligence/erp-controls.css",
     "business-intelligence/finance-resolution.css",
     "scripts/factory-session.css",

@@ -8,7 +8,7 @@ export default {
   "biPage": "data-and-methods.html",
   "styles": [
     "styles.css?v=20261213.ac1",
-    "business-intelligence/workspace.css?v=a3c333d85bd987c3",
+    "business-intelligence/workspace.css?v=b237dc20c7ddd1f8",
     "business-intelligence/erp-controls.css",
     "business-intelligence/data-and-methods.css",
     "scripts/factory-session.css",
