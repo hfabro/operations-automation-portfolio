@@ -7,7 +7,9 @@ const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const mount = '/operations-automation-portfolio';
 const port = randomInt(4900, 5400);
 const base = 'http://127.0.0.1:' + port + mount;
-const paths = ['/work/repair-or-replace/', '/work/facility-utility-tracing/'];
+const capital = '/work/repair-or-replace/';
+const continuity = '/work/facility-utility-tracing/review.html';
+const paths = [capital, continuity];
 
 async function models() {
   const { compare, costComponents } = await import('../work/repair-or-replace/capital-model.js');
@@ -19,11 +21,7 @@ async function models() {
   assert.equal(compare(42,500).delta, 45000);
   assert.throws(() => compare(Infinity,250), RangeError);
   assert.throws(() => compare(42,251), RangeError);
-  const { simulate } = await import('../work/facility-utility-tracing/facility-model.js');
-  for (const [station, total] of [['',0],['machining',50],['packaging',24],['header',74]]) {
-    assert.equal(simulate(station).filter(n => !n.supplied && n.demand).reduce((sum,n) => sum + n.demand,0), total);
-  }
-  assert.throws(() => simulate('cell'), RangeError);
+
 }
 async function screen(page) {
   if (!process.env.AXE_CORE_PATH) return;
@@ -38,34 +36,46 @@ async function verify(page, width, capture) {
   page.on('request', request => requests.push(request.url()));
   for (const path of paths) {
     await page.goto(base+'/work/?maturity=architecture');
-    await page.locator('#additional-systems a[href="..'+path+'"]').click();
-    assert.equal(page.url(),base+path);
+    if(path===capital){
+      await page.locator('#additional-systems a[href="..'+capital+'"]').click();
+      assert.equal(page.url(),base+capital);
+    }else{
+      // Selected Work retains its professional evidence entry; Demos opens the safe management exercise.
+      assert.equal(await page.locator('#additional-systems a[href="../work/facility-utility-tracing/"]').count(),1);
+    }
     await page.goto(base+'/demos/');
-    const section = page.locator('#architecture-demos');
-    if (!(await section.evaluate(element => element.parentElement.open))) await section.click();
-    await page.locator('a[href="..'+path+'#workbench"]').click();
-    await page.waitForURL(base+path+'#workbench');
-    await page.locator('#decision-controls').waitFor();
-    const saved = await page.evaluate(() => Object.entries(sessionStorage));
-    if (path === paths[0]) {
+    const section=page.locator('#architecture-demos');
+    if(!(await section.evaluate(element=>element.parentElement.open))) await section.click();
+    const destination=path===capital?capital+'#workbench':continuity;
+    await page.locator('a[href="..'+destination+'"]').click();
+    await page.waitForURL(base+destination);
+    await page.locator(path===capital?'#decision-controls':'.workspace').waitFor();
+    const saved=await page.evaluate(()=>Object.entries(sessionStorage));
+    if(path===capital){
       assert.equal(await page.locator('#repair').textContent(),'$97,500');
       await page.locator('#rate').selectOption('500');
       assert.match(await page.locator('#decision').textContent(),/\$45,000/);
       assert.equal(await page.locator('#cost-components tr').count(),3);
-    } else {
-      assert.equal(await page.locator('#plan').getAttribute('aria-pressed'),'true');
-      await page.locator('#station').selectOption('machining');
-      assert.match(await page.locator('#impact').textContent(),/50 kWth/);
-      await page.locator('#spatial').press('Enter');
-      assert.equal(await page.locator('#spatial').getAttribute('aria-pressed'),'true');
-      await page.locator('#rotate').press('Enter');
-      assert.match(await page.locator('#asset-detail').textContent(),/4.0 m.*2.64 m/);
+    }else{
+      assert.equal(await page.locator('h1').innerText(),'Service continuity review');
+      assert.match(await page.locator('#scope').innerText(),/Incomplete/);
+      await page.locator('input[value=record]').check();
+      await page.locator('#submit').click();
+      assert.match(await page.locator('#feedback').innerText(),/Not recorded/);
+      assert.match(await page.locator('#journal').innerText(),/Nothing recorded/);
+      await page.locator('#scenario').selectOption('updated');
+      await page.locator('#submit').click();
+      assert.match(await page.locator('#journal').innerText(),/Reviewed status recorded/);
+      await page.locator('#reset').click();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'scenario');
+      assert.match(await page.locator('#journal').innerText(),/Nothing recorded/);
+      assert.match(await page.locator('.boundary').innerText(),/not operation of equipment or facility systems/);
       assert.equal(await page.locator('canvas').count(),0);
     }
     assert.deepEqual(await page.evaluate(() => Object.entries(sessionStorage)),saved);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
     await screen(page);
-    if (capture) await page.locator('#workbench').screenshot({path:'tmp/'+path.split('/')[2]+'-'+width+'.jpg',quality:82});
+    if (capture) await page.locator(path===capital?'#workbench':'main').screenshot({path:'tmp/'+path.split('/')[2]+'-'+width+'.jpg',quality:82});
   }
   assert.ok(requests.every(url => url.startsWith(base+'/') && !/three|vendor|webgl/i.test(url)));
   assert.deepEqual(errors,[]);
@@ -93,7 +103,7 @@ async function verify(page, width, capture) {
         }
         const plain = await browser.newPage({javaScriptEnabled:false});
         for (const path of paths) {
-          await plain.goto(base+path+'#workbench');
+          await plain.goto(base+path+(path===capital?'#workbench':''));
           assert.equal(await plain.locator('noscript p').isVisible(),true);
         }
         await plain.close();
