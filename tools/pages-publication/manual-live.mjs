@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { experienceProfile, experienceRecoveryProfile, experienceRelease, experienceRecovery, cinematicProfile, cinematicRelease, filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
+import { visualProfile, visualRecoveryProfile, visualRelease, visualRecovery, experienceProfile, experienceRecoveryProfile, experienceRelease, experienceRecovery, cinematicProfile, cinematicRelease, filmProfile, filmRelease, editorialProfile, editorialRelease, asterOverviewProfile, asterOverviewRelease, biFirstVisitProfile, entryPlacementHomeCss, entryPlacementProfile, firstVisitHomeCss, firstVisitProfile, homeFocus, homeFocusProfile, journeyCardsProfile, livingPlant, livingPlantProfile, livingPreview, livingPreviewCtaProfile, livingPreviewProfile, mobilePreview, mobilePreviewProfile, navigationProfile, navigationRelease, profiles, verifyManifest } from './manual-gate.mjs';
 
 import { verifyPilotStylesheet } from './verify-pilot-stylesheet.mjs';
 
@@ -10,14 +10,18 @@ export const liveBase='https://hfabro.github.io/operations-automation-portfolio/
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const isPreviewCta=m=>m.revision===profiles[livingPreviewCtaProfile].revision;
 const isNavigation=m=>m.revision===navigationRelease.revision;
-const isExperience=m=>m.revision===experienceRelease.revision;
+const isVisual=m=>m.revision===visualRelease.revision;
+const isVisualRecovery=m=>m.revision===visualRecovery.revision;
+const nativePin=m=>isVisual(m)?{addedPaths:visualRelease.nativePaths,entryScript:visualRelease.entryScript,entryStylesheet:visualRelease.entryStylesheet}:livingPlant;
+const cinematicPin=m=>isVisual(m)?{...cinematicRelease,...Object.fromEntries(['factoryBootstrap','factoryOverview','overviewCss'].map(k=>[k,visualRelease[k]])),newRefs:cinematicRelease.newRefs.map(([url,kind])=>[url.startsWith('assets/route-editorial.css?')?visualRelease.routeEditorial:url,kind]),entryReferences:{...cinematicRelease.entryReferences,'work/index.html':['href="../'+visualRelease.routeEditorial+'"']}}:cinematicRelease;
+const isExperience=m=>m.revision===experienceRelease.revision||isVisualRecovery(m)||isVisual(m);
 const isExperienceRecovery=m=>m.revision===experienceRecovery.revision;
-const isCinematic=m=>m.revision===cinematicRelease.revision||isExperience(m)||isExperienceRecovery(m);
+const isCinematic=m=>m.revision===cinematicRelease.revision||isExperience(m)||isExperienceRecovery(m)||isVisual(m);
 const filmPin=m=>isCinematic(m)?cinematicRelease:filmRelease;
 const isFilm=m=>m.revision===filmRelease.revision||isCinematic(m);
 const isEditorial=m=>m.revision===editorialRelease.revision||isFilm(m);
 const isAsterOverview=m=>m.revision===asterOverviewRelease.revision||isEditorial(m);
-const focusedPreview=m=>isCinematic(m)?cinematicRelease:isAsterOverview(m)?asterOverviewRelease:isNavigation(m)?navigationRelease:m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
+const focusedPreview=m=>isCinematic(m)?cinematicPin(m):isAsterOverview(m)?asterOverviewRelease:isNavigation(m)?navigationRelease:m.revision===mobilePreview.revision?mobilePreview:m.revision===homeFocus.revision?homeFocus:null;
 const hasPreview=m=>Boolean(focusedPreview(m))||isPreviewCta(m)||m.revision===profiles[livingPreviewProfile].revision;
 const isLivingRelease=m=>hasPreview(m)||m.revision===profiles[livingPlantProfile].revision;
 const pilotRoot='enterprise/production-pilot/';
@@ -67,7 +71,7 @@ export async function probe(base, manifest) {
     'scripts/factory-mounted-routes.js','scripts/factory-views/showcase.js','business-intelligence/showcase-controller.js',
   ].map(path=>pinnedQuery(path,'javascript')):[];
   if(journeyCards)newVersions.push(pinnedQuery(pilotRoot+'pilot.css','css'));
-  if(isAsterOverview(manifest))for(const [ref,kind] of [[asterOverviewRelease.overviewCss,'css'],[asterOverviewRelease.player,'javascript']]){
+  if(isAsterOverview(manifest))for(const [ref,kind] of [[isVisual(manifest)?visualRelease.overviewCss:asterOverviewRelease.overviewCss,'css'],[asterOverviewRelease.player,'javascript']]){
     const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
   }
   if(isEditorial(manifest))for(const [ref,kind] of [[editorialRelease.editorialCss,'css'],[editorialRelease.editorialScript,'javascript']]){
@@ -76,7 +80,7 @@ export async function probe(base, manifest) {
   if(isFilm(manifest))for(const [,ref,kind] of filmPin(manifest).filmRefs){
     const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
   }
-  if(isCinematic(manifest))for(const [ref,kind] of cinematicRelease.newRefs){
+  if(isCinematic(manifest))for(const [ref,kind] of cinematicPin(manifest).newRefs){
     const [path,query]=ref.split('?');newVersions.push(pinnedQuery(path,kind,'?'+query));
   }
   const retiredWalkthrough=manifest.revision===filmRelease.revision?['walkthrough/','walkthrough/art/arrival.webp','walkthrough/walk.js','assets/route-editorial.css'].map(path=>({path,status:404})):[];
@@ -87,12 +91,12 @@ export async function probe(base, manifest) {
   }
   const editorialReferences=isEditorial(manifest)?{'index.html':['href="'+editorialRelease.editorialCss+'"','src="'+editorialRelease.editorialScript+'"',...(isFilm(manifest)?filmPin(manifest).filmRefs.map(([attr,url])=>attr+'="'+url+'"'):[])],'work/index.html':['href="../'+editorialRelease.editorialCss+'"']}:{};
   const planned=[...files.map(file=>({...file,
-    editorialReferences:[...(editorialReferences[file.path]??[]),...(isCinematic(manifest)?cinematicRelease.entryReferences[file.path]??[]:[])],
+    editorialReferences:[...(editorialReferences[file.path]??[]),...(isCinematic(manifest)?cinematicPin(manifest).entryReferences[file.path]??[]:[])],
     reference:navigationStyles[file.path]?'href="../'+navigationStyles[file.path]+'"':undefined,
     javascript:includesPilot&&pilotMime.has(file.path)
       || includesDisruption&&disruptionMime.has(file.path) || includesDelivery&&deliveryMime.has(file.path)
-      || includesCustomer&&customerMime.has(file.path)||isLiving&&livingPlant.addedPaths.includes(file.path)&&file.path.endsWith('.js'),
-    css:isLiving&&file.path===livingPlant.entryStylesheet})),
+      || includesCustomer&&customerMime.has(file.path)||isLiving&&nativePin(manifest).addedPaths.includes(file.path)&&file.path.endsWith('.js'),
+    css:isLiving&&file.path===nativePin(manifest).entryStylesheet})),
     ...aliases,...exclusions,...retirement,...retiredWalkthrough,...versioned,...newVersions,...biVersions];
   const results=new Array(planned.length);
   const deadline=AbortSignal.timeout(90000);
@@ -174,7 +178,7 @@ export async function probeLivingPlant(base,manifest) {
   const homeStylesheet={path:homeStyle,mime:homeCss.mime,sha256:hash(homeCss.body)};
   const guided='?start=guided';
   const simulatorRoutes=[prefix,prefix+'index.html',prefix+guided,prefix+'index.html'+guided];
-  const routes=[prefix,prefix.slice(0,-1),...livingPlant.addedPaths,...simulatorRoutes.slice(2),prefix.slice(0,-1)+guided];
+  const routes=[prefix,prefix.slice(0,-1),...nativePin(manifest).addedPaths,...simulatorRoutes.slice(2),prefix.slice(0,-1)+guided];
   if(!active){
     for(const route of routes){
       const r=await get(route);
@@ -191,11 +195,11 @@ export async function probeLivingPlant(base,manifest) {
     app=entry.body.toString('utf8');
     routesVerified.push({path:route,mime:entry.mime,sha256:hash(entry.body)});
   }
-  assert.ok(app.includes('src="./'+livingPlant.entryScript.slice(prefix.length)+'"'));
-  assert.ok(app.includes('href="./'+livingPlant.entryStylesheet.slice(prefix.length)+'"'));
+  assert.ok(app.includes('src="./'+nativePin(manifest).entryScript.slice(prefix.length)+'"'));
+  assert.ok(app.includes('href="./'+nativePin(manifest).entryStylesheet.slice(prefix.length)+'"'));
   assert.match(app,/<noscript>[\s\S]*href="\.\.\/production-pilot\/"/);
   const assets=[];
-  for(const path of livingPlant.addedPaths.filter(path=>path.startsWith(prefix+'assets/'))){
+  for(const path of nativePin(manifest).addedPaths.filter(path=>path.startsWith(prefix+'assets/'))){
     const {mime}=await exact(path);
     assert.match(mime,path.endsWith('.css')?/^text\/css\b/:/^(?:text|application)\/javascript\b/,path);
     assets.push({path,mime});
@@ -261,7 +265,7 @@ export async function probeAsterOverview(base,manifest){
     return body.toString('utf8');
   };
   const html=await exact('enterprise/','enterprise/index.html',/^text\/html\b/);
-  const pin=isCinematic(manifest)?cinematicRelease:asterOverviewRelease, playerPath=pin.player.split('?')[0];
+  const pin=isCinematic(manifest)?cinematicPin(manifest):asterOverviewRelease, playerPath=pin.player.split('?')[0];
   if(!current){
     assert.doesNotMatch(html,/enterprise-gameplay|enterprise-play|gameplay-preview\.js/);
     for(const ref of [playerPath,pin.player]){
@@ -304,19 +308,38 @@ export async function probeExperience(base,manifest){
   return {active,checks:results.length,results};
 }
 
+export async function probeRemainingVisual(base,manifest){
+  assert.ok(isVisual(manifest)||isVisualRecovery(manifest),'Expected exact visual release or recovery');
+  const active=isVisual(manifest),files=new Map(manifest.files.map(f=>[f.path,f]));
+  const changed=[...visualRelease.changedPaths,...(active?visualRelease.addedPaths:visualRelease.removedPaths)];
+  const retired=active?visualRelease.removedPaths:visualRelease.addedPaths;
+  const types={js:/^(?:text|application)\/javascript\b/i,mjs:/^(?:text|application)\/javascript\b/i,css:/^text\/css\b/i};
+  const checks=[...changed.filter(p=>types[p.split('.').at(-1)]).map(path=>({path,status:200})),...retired.map(path=>({path,status:404}))];
+  const results=[];
+  for(const check of checks){
+    const response=await fetch(new URL(check.path,base),{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
+    const bytes=Buffer.from(await response.arrayBuffer()),contentType=response.headers.get('content-type')??'';
+    assert.equal(response.status,check.status,check.path);
+    if(check.status===200){assert.match(contentType,types[check.path.split('.').at(-1)],check.path);assert.equal(hash(bytes),files.get(check.path)?.sha256,check.path);}
+    results.push({...check,contentType});
+  }
+  return {active,checks:results.length,results};
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [profile,source,digest,file,reportedUrl,...extra]=process.argv.slice(2);
   assert.equal(extra.length,0,'Unexpected arguments');
   assert.ok(reportedUrl===liveBase||reportedUrl+'/'===liveBase,'Deployment URL is not the approved site');
   const manifest=verifyManifest(profile,source,digest,JSON.parse(readFileSync(file,'utf8')));
   const result=await probe(liveBase,manifest);
-  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===experienceProfile||profile===experienceRecoveryProfile)&&!result.failures){
+  if((profile===journeyCardsProfile||profile===livingPlantProfile||profile===livingPreviewProfile||profile===livingPreviewCtaProfile||profile===homeFocusProfile||profile===mobilePreviewProfile||profile===navigationProfile||profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualProfile||profile===visualRecoveryProfile)&&!result.failures){
     try{
       result.livingPlant=await probeLivingPlant(liveBase,manifest);
       result.pilotStylesheet=result.livingPlant.cardsStylesheet;
       if(isLivingRelease(manifest))result.preview=await probeLivingPreview(liveBase,manifest);
-      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===navigationProfile||profile===experienceProfile||profile===experienceRecoveryProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
-      if(profile===experienceProfile||profile===experienceRecoveryProfile)result.experience=await probeExperience(liveBase,manifest);
+      if(profile===asterOverviewProfile||profile===editorialProfile||profile===filmProfile||profile===cinematicProfile||profile===navigationProfile||profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualProfile||profile===visualRecoveryProfile)result.asterOverview=await probeAsterOverview(liveBase,manifest);
+      if(profile===experienceProfile||profile===experienceRecoveryProfile||profile===visualRecoveryProfile||profile===visualProfile)result.experience=await probeExperience(liveBase,manifest);
+      if(profile===visualProfile||profile===visualRecoveryProfile)result.visual=await probeRemainingVisual(liveBase,manifest);
     }
     catch(error){result.livingPlant={ok:false,error:error.message};result.failures++;}
   }

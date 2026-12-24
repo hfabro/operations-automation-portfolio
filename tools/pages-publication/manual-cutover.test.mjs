@@ -7,8 +7,8 @@ import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { experienceProfile,experienceRecoveryProfile,experienceRelease,experienceRecovery,cinematicProfile,cinematicRelease,filmProfile,filmRelease,editorialProfile,editorialRelease,asterOverviewProfile,asterOverviewRelease,biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
-import { probe, probeAsterOverview, probeLivingPlant, probeLivingPreview, probeExperience } from './manual-live.mjs';
+import { visualProfile,visualRecoveryProfile,visualRelease,visualRecovery,experienceProfile,experienceRecoveryProfile,experienceRelease,experienceRecovery,cinematicProfile,cinematicRelease,filmProfile,filmRelease,editorialProfile,editorialRelease,asterOverviewProfile,asterOverviewRelease,biFirstVisitProfile,customerProfile,deliveryProfile,disruptionProfile,entryPlacementHomeCss,entryPlacementProfile,firstVisitHomeCss,firstVisitProfile,homeFocus,homeFocusProfile,journeyCardsProfile,livingPlant,livingPlantProfile,livingPreviewCtaProfile,livingPreviewProfile,mobilePreview,mobilePreviewProfile,navigationProfile,navigationRelease,pilotProfile,profiles,select,verifyManifest } from './manual-gate.mjs';
+import { probe, probeAsterOverview, probeLivingPlant, probeLivingPreview, probeExperience, probeRemainingVisual } from './manual-live.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const current=profiles['pr134-cutover'], recovery=profiles['pr133-recovery'];
 const known=JSON.parse(readFileSync(join(here,'evidence/pr134-manifest.json'),'utf8'));
@@ -21,6 +21,10 @@ const deliveryModules=[deliveryRoot+'model.mjs',deliveryRoot+'view.mjs'];
 const disruptionModules=[disruptionRoot+'model.mjs',disruptionRoot+'view.mjs'];
 
 test('the owner must supply the exact profile/source/digest tuple',()=>{
+  assert.equal(select(visualProfile,visualRelease.revision,visualRelease.payloadSha256),profiles[visualProfile]);
+  assert.equal(select(visualRecoveryProfile,visualRecovery.revision,visualRecovery.payloadSha256),profiles[visualRecoveryProfile]);
+  assert.throws(()=>select(visualProfile,visualRecovery.revision,visualRelease.payloadSha256),/Source commit/);
+  assert.throws(()=>select(visualRecoveryProfile,visualRecovery.revision,visualRelease.payloadSha256),/Payload digest/);
   assert.equal(select(filmProfile,filmRelease.revision,filmRelease.payloadSha256),profiles[filmProfile]);
   assert.equal(select(cinematicProfile,cinematicRelease.revision,cinematicRelease.payloadSha256),profiles[cinematicProfile]);
   assert.throws(()=>select(cinematicProfile,filmRelease.revision,cinematicRelease.payloadSha256),/Source commit/);
@@ -147,12 +151,13 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const cta=profile===livingPreviewCtaProfile;
       const larger=profile===mobilePreviewProfile;
       const navigation=profile===navigationProfile;
-      const experience=profile===experienceProfile, exactRecovery=profile===experienceRecoveryProfile;
-      const cinematic=profile===cinematicProfile||experience||exactRecovery;
+      const visual=profile===visualProfile, visualRollback=profile===visualRecoveryProfile;
+      const experience=profile===experienceProfile||visualRollback||visual, exactRecovery=profile===experienceRecoveryProfile;
+      const cinematic=profile===cinematicProfile||experience||exactRecovery||visual;
       const film=profile===filmProfile||cinematic;
       const editorial=profile===editorialProfile||film;
       const aster=profile===asterOverviewProfile||editorial;
-      const focus=cinematic?cinematicRelease:aster?asterOverviewRelease:navigation?navigationRelease:larger?mobilePreview:profile===homeFocusProfile?homeFocus:null;
+      const focus=visual?{...cinematicRelease,...Object.fromEntries(['factoryBootstrap','factoryOverview','overviewCss'].map(k=>[k,visualRelease[k]])),newRefs:cinematicRelease.newRefs.map(([url,kind])=>[url.startsWith('assets/route-editorial.css?')?visualRelease.routeEditorial:url,kind])}:cinematic?cinematicRelease:aster?asterOverviewRelease:navigation?navigationRelease:larger?mobilePreview:profile===homeFocusProfile?homeFocus:null;
       const preview=Boolean(focus)||cta||profile===livingPreviewProfile;
       const living=preview||profile===livingPlantProfile;
       const cards=living||profile===journeyCardsProfile;
@@ -160,7 +165,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
       const bi=entry||profile===biFirstVisitProfile;
       const firstVisit=bi||profile===firstVisitProfile;
       const customer=firstVisit||profile===customerProfile;
-      const counts=living?{files:experience?453:cinematic?416:film?406:editorial?400:aster?398:preview?397:393,aliases:experience?48:cinematic?46:45,omits:20}:customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
+      const counts=living?{files:(experience||visual)?453:cinematic?416:film?406:editorial?400:aster?398:preview?397:393,aliases:(experience||visual)?48:cinematic?46:45,omits:20}:customer?{files:381,aliases:44,omits:20}:delivery?{files:378,aliases:43,omits:20}:disruption?{files:375,aliases:42,omits:20}:pilot?{files:371,aliases:41,omits:20}:{files:367,aliases:40,omits:19};
       const file=join(out,'manifest.json');
       const manifest=verifyManifest(profile,p.revision,p.payloadSha256,JSON.parse(readFileSync(file,'utf8')));
       if(living){
@@ -168,7 +173,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         const gate=m=>verifyManifest(profile,p.revision,p.payloadSha256,m);
         assert.throws(()=>gate({...manifest,allowlistSha256:bogus}),/Manifest mismatch: allowlist/);
         const paths=structuredClone(manifest.files);
-        paths.find(row=>row.path===livingPlant.entryScript).path='enterprise/living-plant/src/main.tsx';
+        paths.find(row=>row.path===(visual?visualRelease.entryScript:livingPlant.entryScript)).path='enterprise/living-plant/src/main.tsx';
         assert.throws(()=>gate({...manifest,files:paths}),/Manifest path set differs/);
         const catalog=JSON.parse(readFileSync(join(out,'site','enterprise/catalog-v1.json'),'utf8'));
         assert.deepEqual(catalog.routes.filter(x=>x.url==='enterprise/living-plant/'),[{family:'enterprise',url:'enterprise/living-plant/'}]);
@@ -263,6 +268,12 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
           assert.equal(proof.active,experience);
           assert.equal(proof.checks,experience?[...experienceRelease.addedPaths,...experienceRelease.changedPaths].filter(p=>/\.(js|mjs|css|webp)$/.test(p)).length:39);
         }
+        if(visual||visualRollback){
+          const proof=await probeRemainingVisual(base,manifest);
+          assert.equal(proof.active,visual);
+          assert.equal(proof.results.filter(r=>r.status===404).length,4);
+          assert.equal(proof.results.filter(r=>r.status===200).length,visualRelease.changedPaths.filter(p=>/\.(js|mjs|css)$/.test(p)).length+4);
+        }
         if(firstVisit){
           assert.equal(good.cssMimeChecks,cinematic?11:film?8:editorial?7:aster?6:navigation?5:living?3:cards?2:1);
           const versions=[deliveryModules[1],customerModules[1]].map(path=>{
@@ -306,7 +317,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
               assert.equal(proof.stylesheetReferenceVerified,true,html);
             }
           }
-          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...(aster?[asterOverviewRelease.overviewCss,asterOverviewRelease.player]:[]),...(editorial?[editorialRelease.editorialCss,editorialRelease.editorialScript]:[]),...(film?(cinematic?cinematicRelease:filmRelease).filmRefs.map(([,ref])=>ref):[]),...(cinematic?cinematicRelease.newRefs.map(([ref])=>ref):[]),...navigationCss,...versionedBi]);
+          await wrongModuleMime(base,manifest,[...versions,homeCss,...cardCss,...(aster?[visual?visualRelease.overviewCss:asterOverviewRelease.overviewCss,asterOverviewRelease.player]:[]),...(editorial?[editorialRelease.editorialCss,editorialRelease.editorialScript]:[]),...(film?(cinematic?cinematicRelease:filmRelease).filmRefs.map(([,ref])=>ref):[]),...(cinematic?focus.newRefs.map(([ref])=>ref):[]),...navigationCss,...versionedBi]);
           if(film)assert.equal(good.filmMediaChecks,cinematic?10:4);
           if(cinematic){assert.equal(good.results.find(row=>row.path==='walkthrough/').status,200);assert.equal(good.results.find(row=>row.path==='assets/route-editorial.css').status,200);}
           if(aster||navigation){
@@ -329,7 +340,7 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
                   assert.deepEqual(clip.factoryModules.map(x=>x.url),focus?[focus.factoryBootstrap,focus.factoryOverview]:[]);
                   if(focus)assert.ok(clip.proof.some(x=>x.path===focus.previewStylesheet));
                 assert.ok(clip.proof.every(row=>row.status===(preview?200:404)));
-              await wrongModuleMime(base,manifest,[livingPlant.entryStylesheet,livingPlant.entryScript].sort());
+              await wrongModuleMime(base,manifest,(visual?[visualRelease.entryStylesheet,visualRelease.entryScript]:[livingPlant.entryStylesheet,livingPlant.entryScript]).sort());
             }else assert.equal(proof.routeAndAsset404,17);
           }
         }
@@ -347,17 +358,17 @@ test('all exact filtered payloads pass; bad bytes, headers and archive members f
         assert.match(bad.stderr,/Unexpected, duplicate, or nonregular payload entry: extra/);
       }
     }
-    for(const [want,other] of [[experienceProfile,experienceRecoveryProfile],[experienceRecoveryProfile,experienceProfile],[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
+    for(const [want,other] of [[visualProfile,visualRecoveryProfile],[visualRecoveryProfile,visualProfile],[experienceProfile,experienceRecoveryProfile],[experienceRecoveryProfile,experienceProfile],[firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],
       [biFirstVisitProfile,firstVisitProfile],[firstVisitProfile,biFirstVisitProfile],
       [entryPlacementProfile,biFirstVisitProfile],[biFirstVisitProfile,entryPlacementProfile],
       [journeyCardsProfile,entryPlacementProfile],[entryPlacementProfile,journeyCardsProfile],[livingPlantProfile,journeyCardsProfile],[journeyCardsProfile,livingPlantProfile],[livingPreviewProfile,livingPlantProfile],[livingPlantProfile,livingPreviewProfile],[livingPreviewCtaProfile,livingPreviewProfile],[livingPreviewProfile,livingPreviewCtaProfile],[homeFocusProfile,livingPreviewProfile],[livingPreviewProfile,homeFocusProfile],[mobilePreviewProfile,homeFocusProfile],[homeFocusProfile,mobilePreviewProfile],[navigationProfile,mobilePreviewProfile],[mobilePreviewProfile,navigationProfile],[asterOverviewProfile,navigationProfile],[navigationProfile,asterOverviewProfile]]){
       const p=profiles[want], manifest=JSON.parse(readFileSync(join(scratch,other,'manifest.json'),'utf8'));
       const own=JSON.parse(readFileSync(join(scratch,want,'manifest.json'),'utf8'));
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,manifest),/Manifest mismatch: revision/);
-      const mismatch=own.files.length===manifest.files.length?/Manifest total byte count|do not hash/:/Manifest file row count differs/;
+      const mismatch=want===visualProfile||want===visualRecoveryProfile?/Manifest path set differs/:own.files.length===manifest.files.length?/Manifest total byte count|do not hash/:/Manifest file row count differs/;
       assert.throws(()=>verifyManifest(want,p.revision,p.payloadSha256,{...own,files:manifest.files}),mismatch);
     }
-    for(const [manifestProfile,archiveProfile] of [[experienceProfile,experienceRecoveryProfile],[experienceRecoveryProfile,experienceProfile],[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
+    for(const [manifestProfile,archiveProfile] of [[visualProfile,visualRecoveryProfile],[visualRecoveryProfile,visualProfile],[experienceProfile,experienceRecoveryProfile],[experienceRecoveryProfile,experienceProfile],[pilotProfile,'strategy-clarity-release'],['strategy-clarity-release',pilotProfile],
       [disruptionProfile,pilotProfile],[pilotProfile,disruptionProfile],
       [deliveryProfile,disruptionProfile],[disruptionProfile,deliveryProfile],[customerProfile,deliveryProfile],[deliveryProfile,customerProfile],
       [firstVisitProfile,customerProfile],[customerProfile,firstVisitProfile],

@@ -1,0 +1,10 @@
+{
+  "revision": "64b96ef12299b76e982b25abb2b0fffe2f49c179",
+  "tree": "669c4ebcaf687134318ec650d01e8f4ed2ceee39",
+  "allowlistSha256": "044e2a2b45528ece3137c35b0f6bcf9d8c07558c799b4c32e942e8952ecac2f7",
+  "payloadSha256": "a9487697b8df96ca8846d91edfaa9e4748a99d5a0338f2e144412acb320c9d39",
+  "fileCount": 453,
+  "htmlPages": 67,
+  "manifestSha256": "43d398071a60d94cd9a89d688b6167788dfe0e6b870af4a380fac3ca1326408e",
+  "liveDeployment": 8811569561
+}
