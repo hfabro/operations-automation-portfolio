@@ -11,6 +11,9 @@
   var canvas = document.querySelector("[data-output-chart]");
   var context = canvas.getContext("2d");
   var resizeFrame = null;
+  var currentReview = null, pendingReview = null, recordedReview = null;
+  var reviewPanel = document.querySelector("[data-co-context]").closest(".co-review");
+  var reviewDialog = document.querySelector("[data-co-dialog]"), previewButton = document.querySelector("[data-co-preview]");
 
   function escapeHtml(value) { return String(value).replace(/[&<>\"]/g, function (character) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[character]; }); }
   function asset() { return source.assets.find(function (item) { return item.id === state.assetId; }) || source.assets[0]; }
@@ -27,7 +30,7 @@
 
   function setupControls() {
     assetSelect.innerHTML = source.assets.map(function (item) { return '<option value="' + item.id + '">' + escapeHtml(item.label) + "</option>"; }).join("");
-    document.querySelector("[data-scenarios]").innerHTML = source.scenarios.map(function (item) { return '<button type="button" data-scenario="' + item.id + '" aria-pressed="' + String(item.id === state.scenarioId) + '">' + escapeHtml(item.label) + "</button>"; }).join("");
+    document.querySelector("[data-scenarios]").innerHTML = source.scenarios.map(function (item) { return '<button type="button" data-scenario="' + item.id + '" aria-pressed="' + String(item.id === state.scenarioId) + '"><strong>' + escapeHtml(item.label) + '</strong><small>' + oee(item).toFixed(1) + '% assumed OEE</small></button>'; }).join("");
     assetSelect.addEventListener("change", function () { state.assetId = assetSelect.value; render(); });
     document.querySelectorAll("[data-scenario]").forEach(function (button) {
       button.addEventListener("click", function () {
@@ -112,7 +115,56 @@
     document.querySelector("[data-production-title]").textContent = assetItem.label + " · " + item.label;
     document.querySelector("[data-chart-description]").textContent = assetItem.label + " modeled output for the " + item.label.toLowerCase() + " scenario. The dashed line represents the synthetic target rate; bar color represents the contextualized machine state.";
     canvas.setAttribute("aria-label", document.querySelector("[data-chart-description]").textContent);
+    return evaluation;
   }
+
+  // Read-only projection of the existing loss assumptions and native rule result.
+  function reviewSnapshot(assetItem,item,evaluation) {
+    var dominant = item.losses.reduce(function (best,loss) { return !best || loss.minutes > best.minutes ? loss : best; }, null);
+    var detail = assetItem.label + " · " + item.label + " | " + (dominant ? dominant.name + ", " + dominant.minutes + " modeled min" : "No loss evidence") + " | " + evaluation.status + " | " + item.decision;
+    return Object.freeze({ signature: JSON.stringify([assetItem,source.intervals,item.id,item.availability,item.performance,item.quality,item.rates,item.states,item.signals,item.losses,item.events,evaluation.status,evaluation.note,item.decision]), asset:assetItem.label, scenario:item.label, loss:dominant ? dominant.name : "No loss evidence", minutes:dominant ? dominant.minutes : null, rule:evaluation.status, focus:item.decision, detail:detail });
+  }
+
+  function renderReview(assetItem,item,evaluation) {
+    currentReview=reviewSnapshot(assetItem,item,evaluation);
+    reviewPanel.hidden=false;
+    reviewPanel.dataset.rule=evaluation.status==="Review triggered"?"review":evaluation.status==="Insufficient data"?"unavailable":"monitor";
+    document.querySelector("[data-co-context]").textContent=currentReview.asset+" · "+currentReview.scenario;
+    document.querySelector("[data-co-loss]").textContent=currentReview.loss;
+    document.querySelector("[data-co-loss-minutes]").textContent=currentReview.minutes===null?"Not available":currentReview.minutes+" modeled minutes";
+    document.querySelector("[data-co-rule]").textContent=currentReview.rule;
+    document.querySelector("[data-co-next]").textContent=currentReview.focus;
+    previewButton.disabled=currentReview.rule==="Insufficient data"||currentReview.minutes===null;
+    var status=document.querySelector("[data-co-record-status]"),detail=document.querySelector("[data-co-record-detail]");
+    status.textContent=!recordedReview?"No review note recorded.":recordedReview.signature===currentReview.signature?"Review note recorded for this selection.":"Selection or evidence changed. Prior note retained.";
+    detail.hidden=!recordedReview;
+    detail.textContent=recordedReview?recordedReview.detail:"";
+    previewButton.textContent=recordedReview?"Review / replace note":"Review note";
+  }
+
+  function dismissReview() {
+    pendingReview=null;reviewDialog.close();render();(previewButton.disabled?document.querySelector("#co-review-title"):previewButton).focus();
+  }
+  previewButton.addEventListener("click",function(){
+    if(previewButton.disabled||!currentReview||reviewDialog.open)return;
+    pendingReview=currentReview;
+    document.querySelector("[data-co-preview-copy]").textContent=pendingReview.detail;
+    document.querySelector("[data-co-preview-replacement]").textContent=recordedReview?"Confirmation replaces the one temporary note. Cancel preserves the prior note.":"Nothing is recorded until confirmed.";
+    document.querySelector("[data-co-preview-message]").textContent="";
+    reviewDialog.showModal();document.querySelector("[data-co-cancel]").focus();
+  });
+  document.querySelector("[data-co-cancel]").addEventListener("click",dismissReview);
+  reviewDialog.addEventListener("cancel",function(e){e.preventDefault();dismissReview()});
+  document.querySelector("[data-co-confirm]").addEventListener("click",function(){
+    var fresh=reviewSnapshot(asset(),scenario(),rules.evaluate(asset(),scenario(),source.intervals.length));
+    if(!pendingReview||pendingReview.signature!==fresh.signature||fresh.rule==="Insufficient data"||fresh.minutes===null){
+      document.querySelector("[data-co-preview-message]").textContent="Evidence changed. Cancel and review the current selection.";return;
+    }
+    recordedReview=pendingReview;dismissReview();
+  });
+  reviewPanel.querySelectorAll("[data-co-inspect]").forEach(function(button){
+    button.addEventListener("click",function(){var h=document.querySelector(button.dataset.coInspect==="loss"?"#loss-title":"#event-title");h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"auto"})});
+  });
 
   function renderPareto(item) {
     var max = Math.max.apply(null, item.losses.map(function (loss) { return loss.minutes; }));
@@ -140,7 +192,8 @@
     var scenarioItem = scenario();
     renderKpis(scenarioItem);
     renderTimeline(scenarioItem);
-    renderDecision(assetItem, scenarioItem);
+    var evaluation=renderDecision(assetItem, scenarioItem);
+    renderReview(assetItem, scenarioItem, evaluation);
     renderPareto(scenarioItem);
     renderEvents(scenarioItem);
     renderTable(assetItem, scenarioItem);

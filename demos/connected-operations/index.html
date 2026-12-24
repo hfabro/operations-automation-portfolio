@@ -24,16 +24,16 @@
   <meta name="twitter:description" content="A safe synthetic proof of concept for Industry 4.0 production intelligence.">
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/connected-operations/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="demo.css?v=20261102.1">
+  <link rel="stylesheet" href="demo.css?v=shift-review1">
   <link rel="stylesheet" href="../../assets/canvas-sim.css?v=20260925.10">
   <link rel="stylesheet" href="../../assets/demo-guide.css?v=20260924.5">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
   <script src="demo-data.js?v=20261103.1" defer></script>
   <script src="demo-rules.js?v=20261103.1" defer></script>
   <script src="../../scripts/canvas-sim.js?v=20260925.11" defer></script>
-  <script src="demo.js?v=20261103.2" defer></script>
+  <script src="demo.js?v=shift-review1" defer></script>
   <script src="../../scripts/demo-guide.js?v=20260926.2" defer></script>
-  <script src="../../scripts/demo-series.js?v=20261208.fa1" defer></script>
+  <script src="../../scripts/demo-series.js?v=20261224.exp17" defer></script>
   <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
 <link rel="stylesheet" href="../../assets/demo-workspace.css?v=20261213.ac1">
@@ -77,8 +77,8 @@
 
 <section class="demo-intro" aria-labelledby="demo-title">
       <div class="shell intro-grid">
-        <div><p class="eyebrow">Manufacturing 4.0 proof / synthetic data</p><h1 id="demo-title">Connected Operations Console</h1><p class="lede">Compare a fictional production scenario using real shop-floor concepts: machine states, production losses and when a person needs to review an exception.</p><a class="demo-jump-link" href="#console">Jump to interactive system ↓</a></div>
-        <ul class="demo-guardrails" aria-label="Demo guardrails"><li>Concept / interactive prototype</li><li>No PLC, SCADA, MES, or historian connection</li><li>All equipment and events are synthetic</li><li>No autonomous production decisions</li></ul>
+        <div class="co-intro-copy"><p class="eyebrow">Manufacturing / production intelligence</p><h1 id="demo-title">Connected Operations Console</h1><p class="lede">Compare production scenarios, identify modeled losses and review the evidence before proposing a response.</p><a class="demo-jump-link" href="#console">Explore the shift review</a><ul class="demo-guardrails" aria-label="Demo guardrails"><li>Independent fictional scenarios</li><li>No production system connections</li><li>No autonomous production decisions</li></ul></div>
+        <figure class="co-intro-art"><picture><source media="(max-width:640px)" srcset="art/production-review-phone.webp" width="720" height="432"><img src="art/production-review-desktop.webp" width="1200" height="690" alt="" decoding="async"></picture><figcaption>Illustrative manufacturing environment</figcaption></figure>
       </div>
     </section>
 
@@ -100,6 +100,18 @@
         </div>
 
         <p class="chart-description">OEE components are scenario assumptions shared by both assets; interval and loss examples are separate and do not calculate those components. The starvation rule uses the scenario’s assumed loss minutes.</p>
+        <section class="co-review" id="co-shift-review" aria-labelledby="co-review-title" hidden>
+          <div class="co-review-heading"><div><p class="co-kicker">SHIFT LOSS REVIEW</p><h3 id="co-review-title" tabindex="-1">From loss to a human review</h3></div><p data-co-context></p></div>
+          <div class="co-review-overview">
+            <div class="co-driver"><span>Largest modeled loss</span><strong data-co-loss></strong><small data-co-loss-minutes></small></div>
+            <div class="co-rule"><span>Native rule outcome</span><strong data-co-rule></strong><small>Review status, not a diagnosis or authorization.</small></div>
+            <div class="co-next"><span>Suggested focus</span><p data-co-next></p></div>
+          </div>
+          <div class="co-review-actions"><button type="button" data-co-inspect="loss">Inspect loss evidence</button><button type="button" data-co-inspect="event">Inspect event evidence</button><button type="button" class="co-primary" data-co-preview disabled>Review note</button></div>
+          <div class="co-record"><p data-co-record-status role="status">No review note recorded.</p><p data-co-record-detail hidden></p><small>Temporary review note only. No work order, schedule change or equipment command.</small></div>
+          <dialog class="co-dialog" data-co-dialog aria-labelledby="co-dialog-title"><h3 id="co-dialog-title">Review proposed note</h3><p data-co-preview-copy></p><p data-co-preview-replacement></p><p data-co-preview-message role="status"></p><div class="co-review-actions"><button type="button" data-co-cancel>Cancel</button><button type="button" class="co-primary" data-co-confirm>Confirm review note</button></div></dialog>
+        </section>
+
         <div class="console-grid">
           <section class="production-card" aria-labelledby="production-title">
             <div class="card-heading"><div><span>Production intelligence</span><h3 id="production-title" data-production-title>—</h3></div><div class="legend" aria-label="Machine-state legend"><span><i class="run"></i>Run</span><span><i class="idle"></i>Idle / starved</span><span><i class="stop"></i>Stop / fault</span><span><i class="planned"></i>Planned</span></div></div>
@@ -119,8 +131,8 @@
         </div>
 
         <div class="analysis-grid">
-          <section class="loss-card" aria-labelledby="loss-title"><div class="subheading"><div><p class="eyebrow">Loss model</p><h2 id="loss-title">Where did the shift go?</h2></div><p data-loss-summary></p></div><div class="pareto" data-pareto></div></section>
-          <section class="event-card" aria-labelledby="event-title"><div class="subheading"><div><p class="eyebrow">Contextualized event stream</p><h2 id="event-title">Signals with operating meaning.</h2></div><span data-event-count>—</span></div><ol class="event-stream" data-events></ol></section>
+          <section class="loss-card" aria-labelledby="loss-title"><div class="subheading"><div><p class="eyebrow">Loss model</p><h2 id="loss-title" tabindex="-1">Where did the shift go?</h2></div><p data-loss-summary></p></div><div class="pareto" data-pareto></div></section>
+          <section class="event-card" aria-labelledby="event-title"><div class="subheading"><div><p class="eyebrow">Contextualized event stream</p><h2 id="event-title" tabindex="-1">Signals with operating meaning.</h2></div><span data-event-count>—</span></div><ol class="event-stream" data-events></ol></section>
         </div>
       </div>
       <noscript><div class="shell"><p class="no-script">JavaScript is required to operate this synthetic console. The portfolio case study remains available without it.</p></div></noscript>

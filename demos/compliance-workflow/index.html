@@ -24,15 +24,15 @@
   <meta name="twitter:description" content="A safe proof of concept for a governed recurring compliance workflow.">
   <link rel="canonical" href="https://hfabro.github.io/operations-automation-portfolio/demos/compliance-workflow/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="demo.css?v=20261207.g4bqa1">
+  <link rel="stylesheet" href="demo.css?v=assurance-register-art2">
   <link rel="stylesheet" href="../../assets/demo-series.css?v=20261112.3">
   <link rel="stylesheet" href="../../assets/microsoft-surfaces.css?v=20261203.4">
   <link rel="stylesheet" href="../../assets/demo-polish.css?v=20261203.4">
   <link rel="stylesheet" href="../../assets/demo-workspace.css?v=20261213.ac1">
   <script src="independent-fixture.js?v=20261207.g4bqa1" defer></script>
   <script src="model.js?v=20261207.g4bqa1" defer></script>
-  <script src="demo.js?v=20261207.g4bqa2" defer></script>
-  <script src="../../scripts/demo-series.js?v=20261208.fa1" defer></script>
+  <script src="demo.js?v=assurance-register-pilot1" defer></script>
+  <script src="../../scripts/demo-series.js?v=20261224.exp17" defer></script>
 <!-- portfolio theme start --><meta name="theme-color" content="#f7fafc" data-dark="#101e2c"><script>// Apply system appearance before paint; overrides live only in this document.
 (function () {
   "use strict";
@@ -72,20 +72,27 @@
       <p class="qa-boundary">Fictional records illustrate real internal-control practices: record evidence, resolve exceptions and close only after review. Not a regulatory requirement, calibration standard or equipment release.</p>
     </section>
     <section class="shell qa-workspace" id="demo" aria-labelledby="workspace-title">
-      <h2 class="eyebrow" id="workspace-title">Guided requirement lifecycle</h2>
+      <h2 class="eyebrow" id="workspace-title">Assurance register / quarterly cycle</h2>
       <div class="qa-grid" id="compliance-device">
         <section class="qa-decision" aria-labelledby="app-title">
+          <div class="qa-cycle-summary" data-cycle-summary hidden><span data-cycle-due></span><span data-cycle-count></span></div>
           <p class="eyebrow" data-step-context>01 / Planner</p><h3 id="app-title" data-step-heading tabindex="-1">Choose an evidence case</h3>
           <p data-step-copy>Compare an acceptable instrument report with a failed comparison.</p>
           <div data-comparison></div>
           <div class="qa-actions" data-step-actions></div>
           <p data-validation role="status" aria-live="polite"></p>
+          <button class="qa-record-link" type="button" data-cycle-record hidden>Inspect decision and follow-up</button>
           <ol class="qa-progress" data-progress aria-label="Requirement lifecycle progress"></ol>
+          <figure class="qa-review-scene"><img class="qa-master-art" src="art/assurance-bench.webp" width="1000" height="667" decoding="async" alt=""><figcaption>Representative quality evidence workspace</figcaption></figure>
         </section>
         <aside class="qa-context" aria-labelledby="system-title">
           <p class="eyebrow">Requirement master</p><h3 id="system-title">Quarterly reference-instrument verification</h3>
+          <section class="qa-cycle" data-cycle hidden aria-labelledby="qa-cycle-title">
+            <div class="qa-cycle-heading"><h4 id="qa-cycle-title">Occurrence calendar</h4><span data-cycle-year></span></div>
+            <ol class="qa-cycle-list" data-cycle-list></ol>
+            <div class="qa-status qa-cycle-current" data-cycle-state=""><small>Current occurrence</small><strong data-occurrence-status>Not generated</strong><p data-ownership></p><p data-cycle-obligation></p></div>
+          </section>
           <dl class="qa-facts" data-facts></dl>
-          <div class="qa-status"><small>Current occurrence</small><strong data-occurrence-status>Not generated</strong><p data-ownership></p></div>
           <p class="qa-small">A stable master generates a separate occurrence. Its evidence and submitted result stay locked in this demonstration session.</p>
         </aside>
       </div>

@@ -105,7 +105,7 @@ async function condition(page){
     const response=await fetch(base+'/scripts/'+file);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/javascript/);
   }
   assert.equal((await fetch(base+'/tools/guided-experience/annex-guide.test.mjs')).status,404);
-  browser=await playwright[engine].launch({headless:true});
+  browser=await playwright[engine].launch({headless:true,...(engine==="chromium"&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
   for(const width of [320,390,768,1440]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',hasTouch:width<768});
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));

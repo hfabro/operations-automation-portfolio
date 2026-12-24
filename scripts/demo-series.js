@@ -15,7 +15,9 @@
     { slug: "smart-factory-roadmap", short: "Smart Factory roadmap", title: "Smart Factory Roadmap", category: "Strategy concept" },
     { slug: "compliance-workflow", short: "Requirement lifecycle", title: "Requirement Lifecycle Architecture", category: "Supporting technical view" },
     { slug: "telemetry-explorer", short: "Telemetry model", title: "Telemetry Model Explorer", category: "Supporting technical view" },
-    { slug: "building-operations", short: "Spatial concept", title: "Building Operations Concept", category: "Spatial concept" }
+    { slug: "building-operations", short: "Spatial concept", title: "Building Operations Concept", category: "Spatial concept" },
+    { slug: "contractor-intake", short: "Contractor intake", title: "Contractor Service Intake", category: "Independent guided example" },
+    { slug: "condition-to-action", short: "Condition to action", title: "Condition to Action", category: "Independent guided example" }
   ];
 
   var parts = window.location.pathname.split("/").filter(Boolean);

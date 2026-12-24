@@ -185,3 +185,40 @@ footer a { font-weight: 800; }
   .hero::before, .portfolio-section::before, .architecture-section::before { display: none; }
   .guardrails, .backlog article, .architecture-flow article { border-color: #bbb; background: #fff; color: #111; }
 }
+
+/* Native transformation committee desk: actual ranking evidence, not decorative dashboards. */
+.roadmap-decision { margin-top: 1rem; color: var(--brand-ink,#152b42); border: 1px solid var(--brand-line,#a9b9c9); background: var(--brand-raised,#fff); border-radius: 16px; overflow: hidden; }
+.roadmap-decision .roadmap-decision-header { display:flex; gap: 1rem; justify-content:space-between; align-items:start; padding: clamp(1rem,3vw,1.65rem); background:#152b42; color:#fff; border-bottom:4px solid #2256d8; }
+.roadmap-decision .roadmap-decision-header h2 { margin: .3rem 0; font-size:clamp(1.35rem,3vw,2rem); letter-spacing:-.035em; color:#fff; line-height:1.18; }
+.roadmap-decision .roadmap-decision-header p { margin:.15rem 0; color:#d8e6f1; font-size:.87rem; }
+.roadmap-decision .roadmap-kicker { margin:0 0 .65rem; color:var(--brand-muted,#486074); font-size:.68rem; letter-spacing:.10em; font-weight:800; }
+.roadmap-decision .roadmap-decision-header .roadmap-kicker { color:#8bd9ef; }
+.roadmap-session { flex:none; border:1px solid #9cb5c8; color:#fff; font-size:.7rem; padding:.35rem .55rem; border-radius:4px; }
+.roadmap-decision-grid { display:grid; grid-template-columns: 1.1fr 1fr; }
+.roadmap-decision .roadmap-evidence,.roadmap-decision .roadmap-gate { min-width:0; padding:clamp(1rem,3vw,1.6rem); }
+.roadmap-decision .roadmap-gate { background:var(--brand-surface,#e4eef5); border-left:1px solid var(--brand-line,#a9b9c9); }
+.roadmap-decision label { display:block; font-size:.86rem; font-weight:700; }
+.roadmap-decision select { width:100%; padding:.65rem .5rem; min-height:44px; border:1px solid var(--brand-control-line,#486074); border-radius:6px; background:var(--brand-raised,#fff); color:var(--brand-ink,#152b42); font-size:.84rem; }
+.roadmap-decision .roadmap-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:1rem 0; border-block:1px solid var(--brand-line,#a9b9c9); }
+.roadmap-metrics div { padding:.7rem .35rem; display:grid; align-content:center; }
+.roadmap-metrics div+div { border-left:1px solid var(--brand-line,#a9b9c9); padding-left:.65rem; }
+.roadmap-metrics span { font-size:.61rem; color:var(--brand-muted,#486074); font-weight:700; }
+.roadmap-metrics strong { font-size:clamp(1.3rem,3vw,2.1rem); line-height:1.25; font-variant-numeric:tabular-nums; }
+.roadmap-decision h3 { font-size:1rem; margin:.3rem 0; color:var(--brand-ink,#152b42); }
+.roadmap-decision .roadmap-gate h3 { font-size:1.35rem; letter-spacing:-.02em; }
+.roadmap-decision .roadmap-gate p,.roadmap-decision .roadmap-record p { font-size:.85rem; color:var(--brand-ink,#152b42); margin:.3rem 0 .8rem; }
+.roadmap-decision .roadmap-gate p.roadmap-kicker,.roadmap-decision .roadmap-record p.roadmap-kicker { font-size:.68rem; color:var(--brand-muted,#486074); }
+.roadmap-dependencies { margin:.6rem 0 0; padding:0; list-style:none; display:grid; gap:.65rem; }
+.roadmap-dependencies li { display:grid; grid-template-columns:1fr auto; gap:.2rem .5rem; font-size:.81rem; }
+.roadmap-dependencies meter { width:100%; height:.7rem; grid-column:1/-1; accent-color:#2256d8; }
+.roadmap-decision button { min-height:44px; padding:.6rem .8rem; border:1px solid #2256d8; border-radius:7px; background:#2256d8; color:#fff; cursor:pointer; font-size:.82rem; font-weight:760; text-align:center; }
+.roadmap-decision button[data-decision-cancel],.roadmap-decision button[data-decision-reset] { background:var(--brand-raised,#fff); color:var(--brand-ink,#152b42); border-color:var(--brand-control-line,#486074); }
+.roadmap-decision :is(button,select):focus-visible { outline:3px solid var(--brand-accent,#2256d8); outline-offset:3px; }
+.roadmap-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+.roadmap-record { border-top:1px solid var(--brand-line,#a9b9c9); padding:1rem clamp(1rem,3vw,1.6rem); }
+.roadmap-decision [hidden] { display:none !important; }
+@media(max-width:700px) { .roadmap-decision-grid { grid-template-columns:1fr; } .roadmap-decision .roadmap-gate { border-left:0; border-top:1px solid var(--brand-line,#a9b9c9); } .roadmap-decision .roadmap-decision-header { flex-direction:column; gap:.5rem; } }
+
+/* Editorial transformation-committee context, not decision evidence. */
+.roadmap-decision .roadmap-decision-header{align-items:center}.roadmap-decision-header>div:first-child{min-width:0;flex:1}.roadmap-header-context{flex:0 0 clamp(145px,20vw,220px);min-width:0}.roadmap-review-art{display:block;width:100%;aspect-ratio:2/1;height:auto;object-fit:cover;object-position:center 37%;border-radius:6px;border:1px solid #a9b9c9}.roadmap-decision-header .roadmap-session{display:inline-block;margin-top:.5rem;white-space:normal}
+@media(max-width:700px){.roadmap-decision .roadmap-decision-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,128px);gap:.3rem .65rem;align-items:center}.roadmap-decision-header>div:first-child{display:contents}.roadmap-decision-header h2,.roadmap-decision-header>div:first-child>p{grid-column:1/-1}.roadmap-decision-header .roadmap-session{grid-column:1;justify-self:start;font-size:.67rem}.roadmap-header-context{grid-column:2}.roadmap-review-art{aspect-ratio:16/9;object-position:50% 42%}}

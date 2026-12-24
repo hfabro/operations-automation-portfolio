@@ -12,9 +12,9 @@
 <meta name="theme-color" content="#f7fafc" data-dark="#101e2c"><script src="../../scripts/theme.js?v=20261203.4"></script>
 <link rel="stylesheet" href="../../styles.css?v=20261213.ac1">
 <link rel="stylesheet" href="../../assets/hubs.css?v=20261203.4">
-<link rel="stylesheet" href="studio.css?v=7d2811b8e0f246ea">
+<link rel="stylesheet" href="studio.css?v=20261223.workplace-pilot1">
 <script src="../../scripts/site-config.js" defer></script><script src="../../scripts/app.js?v=20261203.4" defer></script>
-<script type="module" src="studio.js?v=20261214.cf01"></script>
+<script type="module" src="studio.js?v=20261223.workplace-furniture"></script>
 </head><body class="hub-page workspace-planning">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header><div class="container header-inner"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">DF</span><span class="brand-copy"><strong>David H. Fabro</strong><small>Operations Automation &amp; Digital Transformation</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-nav><a href="../../work/">Work</a><a href="../../demos/">Demos</a><a href="../../smart-factory/">Smart Factory</a><a href="../../business-intelligence/">Business Intelligence</a><a href="../../about/">About</a><a href="../../resume/">Resume</a><a href="../../#contact">Contact</a></nav><button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="nav-toggle-icon" aria-hidden="true"><i></i><i></i></span><span class="nav-toggle-label" data-nav-label>Menu</span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button></div></header>
@@ -63,6 +63,11 @@
           <section class="plan-blueprint" aria-labelledby="floor-title">
             <div class="plan-map-head"><div><p class="plan-kicker">North Building · Level 01</p><h3 id="floor-title">Floor plan</h3></div>
               <div class="plan-field"><label for="layout">Layout revision</label><select id="layout"></select></div></div>
+            <section class="layout-decision" aria-label="Current planning decision">
+              <div class="layout-decision-head"><div><p class="plan-kicker">Current option</p><h4 id="decision-option"></h4></div><span id="decision-state"></span></div>
+              <div class="layout-decision-balance"><div><span>Desks provided / needed</span><strong id="decision-desks"></strong><small id="decision-gap"></small></div><div><span>Mandatory gates</span><strong id="decision-gates"></strong><small id="decision-cost"></small></div></div>
+              <div class="layout-decision-next"><p id="decision-next"></p><button class="plan-secondary" type="button" id="decision-inspect">Inspect next option</button><a href="#comparison">Compare all four</a></div>
+            </section>
             <div class="layout-toolbar" aria-label="Layout controls" role="group">
               <div class="layout-actions">
                 <button class="plan-secondary" type="button" id="duplicate-layout">Duplicate layout</button>

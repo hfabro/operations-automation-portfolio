@@ -1,0 +1,417 @@
+{
+  "candidate": "b339a71f039be2200d77de89e64dc4afaa0a77a9",
+  "rollback": "c9ec35bef810c5fa1b7fd0a335cc274dc0b94a8a",
+  "scope": "same-origin no-store local switch",
+  "records": [
+    {
+      "path": "assets/facilities-desk.css",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "assets/learning-briefing.css",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/building-operations/art/service-review.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/cmms-lifecycle/art/planning-desk.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/compliance-workflow/art/assurance-bench.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/condition-to-action/art/packing-workstation.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/condition-to-action/condition-model.mjs",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/condition-to-action/condition.css",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/condition-to-action/condition.js",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/condition-to-action/index.html",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/connected-operations/art/production-review-desktop.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/connected-operations/art/production-review-phone.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/contractor-intake/art/service-desk.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/contractor-intake/dispatch-model.mjs",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/contractor-intake/dispatch.css",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/contractor-intake/dispatch.js",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/contractor-intake/index.html",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/digital-kanban/art/stockroom-scene.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/facility-leaks/art/facilities-desk-desktop.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/facility-leaks/art/facilities-desk-phone.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/forklift-fleet/art/fleet-staging-desktop.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/forklift-fleet/art/fleet-staging-phone.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/ladder-inspection/art/safety-walk-scene.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/smart-factory-roadmap/art/transformation-review.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/toolbox-talks/art/crew-briefing-desktop.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/toolbox-talks/art/crew-briefing-phone.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "scripts/kanban-stockroom.mjs",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "scripts/ladder-safety-walk.mjs",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/facilities-decision-support/decision-review-model.js",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/facilities-decision-support/financial-review.css",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/facility-utility-tracing/art/review-handover.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/facility-utility-tracing/review.css",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/facility-utility-tracing/review.html",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/facility-utility-tracing/review.js",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/industrial-planning/art/capital-equipment.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/repair-or-replace/art/capital-review-desktop.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/repair-or-replace/art/capital-review-phone.webp",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "index.html",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "work/index.html",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "demos/index.html",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "scripts/demo-series.js",
+      "status": 200,
+      "phase": "candidate"
+    },
+    {
+      "path": "assets/facilities-desk.css",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "assets/learning-briefing.css",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/building-operations/art/service-review.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/cmms-lifecycle/art/planning-desk.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/compliance-workflow/art/assurance-bench.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/condition-to-action/art/packing-workstation.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/condition-to-action/condition-model.mjs",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/condition-to-action/condition.css",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/condition-to-action/condition.js",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/condition-to-action/index.html",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/connected-operations/art/production-review-desktop.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/connected-operations/art/production-review-phone.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/contractor-intake/art/service-desk.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/contractor-intake/dispatch-model.mjs",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/contractor-intake/dispatch.css",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/contractor-intake/dispatch.js",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/contractor-intake/index.html",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/digital-kanban/art/stockroom-scene.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/facility-leaks/art/facilities-desk-desktop.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/facility-leaks/art/facilities-desk-phone.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/forklift-fleet/art/fleet-staging-desktop.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/forklift-fleet/art/fleet-staging-phone.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/ladder-inspection/art/safety-walk-scene.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/smart-factory-roadmap/art/transformation-review.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/toolbox-talks/art/crew-briefing-desktop.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/toolbox-talks/art/crew-briefing-phone.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "scripts/kanban-stockroom.mjs",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "scripts/ladder-safety-walk.mjs",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/facilities-decision-support/decision-review-model.js",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/facilities-decision-support/financial-review.css",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/facility-utility-tracing/art/review-handover.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/facility-utility-tracing/review.css",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/facility-utility-tracing/review.html",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/facility-utility-tracing/review.js",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/industrial-planning/art/capital-equipment.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/repair-or-replace/art/capital-review-desktop.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/repair-or-replace/art/capital-review-phone.webp",
+      "status": 404,
+      "phase": "rollback"
+    },
+    {
+      "path": "index.html",
+      "status": 200,
+      "phase": "rollback"
+    },
+    {
+      "path": "work/index.html",
+      "status": 200,
+      "phase": "rollback"
+    },
+    {
+      "path": "demos/index.html",
+      "status": 200,
+      "phase": "rollback"
+    },
+    {
+      "path": "scripts/demo-series.js",
+      "status": 200,
+      "phase": "rollback"
+    }
+  ]
+}

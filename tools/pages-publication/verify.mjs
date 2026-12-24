@@ -7,7 +7,8 @@ import { readFile, readdir, lstat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const [out, mode, ...extra]=process.argv.slice(2);
-const routeEditorialStaging = mode === '--route-editorial-staging';
+const experienceStaging = mode === '--experience-staging';
+const routeEditorialStaging = experienceStaging || mode === '--route-editorial-staging';
 const walkthroughStaging = routeEditorialStaging || mode === '--cinematic-walkthrough-staging';
 const filmStaging = walkthroughStaging || mode === '--portfolio-film-staging';
 const editorialStaging = filmStaging || mode === '--portfolio-editorial-staging';
@@ -19,7 +20,7 @@ const deliveryStaging = mode === '--pilot-delivery-risk-staging' || customerStag
 const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStaging;
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.ok(out && (mode === undefined || pilotStaging) && !extra.length,
- 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging]');
+ 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging|--experience-staging]');
 const overlay = pilotStaging ? JSON.parse(await readFile(new URL('production-pilot-staging.json', import.meta.url),'utf8')) : null;
 const extraOverlay = disruptionStaging ? JSON.parse(await readFile(
  new URL('production-pilot-disruption-staging.json', import.meta.url),'utf8')) : null;
@@ -36,7 +37,8 @@ const routeEditorialPaths=routeEditorialStaging ? JSON.parse(await readFile(new 
 const walkthroughPaths=walkthroughStaging ? JSON.parse(await readFile(new URL('cinematic-walkthrough-staging.json',import.meta.url),'utf8')).files : [];
 if(editorialStaging)assert.deepEqual(editorialPaths,['assets/portfolio-editorial.css','scripts/home-editorial.js']);
 if(asterOverviewStaging)assert.deepEqual(asterOverviewPaths,['enterprise/gameplay-preview.js']);
-const modulePaths = [...(overlay?.files ?? []), ...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? [])].filter(p=>p.endsWith('.mjs')).concat([...livingPaths,...previewPaths,...asterOverviewPaths,...editorialPaths,...filmPaths,...walkthroughPaths].filter(p=>p.endsWith('.js')));
+const experiencePaths=experienceStaging ? JSON.parse(await readFile(new URL('experience-staging.json',import.meta.url),'utf8')).files : [];
+const modulePaths = [...(overlay?.files ?? []), ...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? [])].filter(p=>p.endsWith('.mjs')).concat([...livingPaths,...previewPaths,...asterOverviewPaths,...editorialPaths,...filmPaths,...walkthroughPaths,...experiencePaths].filter(p=>p.endsWith('.js')||p.endsWith('.mjs')));
 const manifest=JSON.parse(await readFile(resolve(out,'manifest.json'),'utf8'));
 const root=resolve(out,'site');
 const sha=data=>createHash('sha256').update(data).digest('hex');
@@ -51,14 +53,14 @@ async function walk(dir) {
 assert.deepEqual((await walk(root)).sort(),manifest.files.map(f=>f.path));
 assert.equal(sha(JSON.stringify(manifest.files)),manifest.payloadSha256);
 const html=manifest.files.filter(f=>f.path.endsWith('.html'));
-assert.equal(html.length,walkthroughStaging ? 64 : livingStaging ? 63 : customerStaging ? 62 : deliveryStaging ? 61 : disruptionStaging ? 60 : pilotStaging ? 59 : 58);
-assert.equal(manifest.files.length,routeEditorialStaging ? 416 : walkthroughStaging ? 415 : filmStaging ? 406 : editorialStaging ? 400 : asterOverviewStaging ? 398 : previewStaging ? 397 : livingStaging ? 393 : customerStaging ? 381 : deliveryStaging ? 378 : disruptionStaging ? 375 : pilotStaging ? 371 : 367);
+assert.equal(html.length,experienceStaging ? 67 : walkthroughStaging ? 64 : livingStaging ? 63 : customerStaging ? 62 : deliveryStaging ? 61 : disruptionStaging ? 60 : pilotStaging ? 59 : 58);
+assert.equal(manifest.files.length,experienceStaging ? 453 : routeEditorialStaging ? 416 : walkthroughStaging ? 415 : filmStaging ? 406 : editorialStaging ? 400 : asterOverviewStaging ? 398 : previewStaging ? 397 : livingStaging ? 393 : customerStaging ? 381 : deliveryStaging ? 378 : disruptionStaging ? 375 : pilotStaging ? 371 : 367);
 assert.equal(manifest.fileCount,manifest.files.length);
 assert.equal(manifest.htmlPages,html.length);
 assert.equal(manifest.omittedToolHtml.length,pilotStaging ? 20 : 19);
 if (pilotStaging) {
  const accepted = JSON.parse(await readFile(new URL('evidence/pr134-manifest.json', import.meta.url),'utf8'));
- assert.deepEqual(manifest.files.map(f=>f.path),[...accepted.files.map(f=>f.path),...overlay.files,...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? []),...livingPaths,...previewPaths,...asterOverviewPaths,...editorialPaths,...filmPaths,...walkthroughPaths,...routeEditorialPaths].sort());
+ assert.deepEqual(manifest.files.map(f=>f.path),[...accepted.files.map(f=>f.path),...overlay.files,...(extraOverlay?.files ?? []), ...(deliveryOverlay?.files ?? []), ...(customerOverlay?.files ?? []),...livingPaths,...previewPaths,...asterOverviewPaths,...editorialPaths,...filmPaths,...walkthroughPaths,...routeEditorialPaths,...experiencePaths].sort());
  assert.deepEqual(manifest.omittedToolHtml,[...accepted.omittedToolHtml,overlay.omitToolHtml].sort());
 }
 const server=spawn(process.execPath,[fileURLToPath(new URL('serve.mjs',import.meta.url)),out],{stdio:['ignore','pipe','inherit']});
@@ -95,6 +97,7 @@ try {
     {path:'enterprise/production-pilot/customer-delivery/unknown.mjs',status:404},
   ] : []),
   ...(livingStaging ? ['tools/pages-publication/living-plant-staging.json','enterprise/living-plant/src/main.tsx','enterprise/living-plant/package.json','enterprise/living-plant/package-lock.json'].map(path=>({path,status:404})) : []),
+  ...(experienceStaging ? [{path:'tools/pages-publication/experience-staging.json',status:404}] : []),
   ...['tools/pages-publication/build.mjs','tools/bi-prototype/preview/aster-hall-workspace.js','.github/workflows/validate.yml','README.md','resume/david-h-fabro-resume.pdf','manifest.json','a-missing-page'].map(path=>({path,status:404})),
  ];
  let index=0;
@@ -106,9 +109,9 @@ try {
    if (modulePaths.includes(test.path)) {
     assert.match(r.headers.get('content-type') ?? '', /^(?:text|application)\/javascript\b/);
    }
-   if([...livingPaths,...previewPaths,...editorialPaths,...filmPaths,...walkthroughPaths,...routeEditorialPaths].includes(test.path)&&test.path.endsWith('.css'))assert.match(r.headers.get('content-type') ?? '',/^text\/css\b/);
+   if([...livingPaths,...previewPaths,...editorialPaths,...filmPaths,...walkthroughPaths,...routeEditorialPaths,...experiencePaths].includes(test.path)&&test.path.endsWith('.css'))assert.match(r.headers.get('content-type') ?? '',/^text\/css\b/);
    if([...previewPaths,...filmPaths].includes(test.path)&&test.path.endsWith('.mp4'))assert.match(r.headers.get('content-type') ?? '',/^video\/mp4\b/);
-   if([...previewPaths,...filmPaths,...walkthroughPaths].includes(test.path)&&test.path.endsWith('.webp'))assert.match(r.headers.get('content-type') ?? '',/^image\/webp\b/);
+   if([...previewPaths,...filmPaths,...walkthroughPaths,...experiencePaths].includes(test.path)&&test.path.endsWith('.webp'))assert.match(r.headers.get('content-type') ?? '',/^image\/webp\b/);
    const data=Buffer.from(await r.arrayBuffer());
    if(test.sha256)assert.equal(sha(data),test.sha256,test.path);
    results[i]={path:'/'+test.path,status:r.status};

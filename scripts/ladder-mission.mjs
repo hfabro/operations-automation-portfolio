@@ -1,5 +1,6 @@
 // Presentation-only challenge and device controls; the native guide owns all records.
 // Fictional observation card is not a physical inspection standard or equipment clearance.
+import {mountSafetyWalk} from "./ladder-safety-walk.mjs?v=20261223.field-art2";
 import {mountDeviceShell} from './device-shell.mjs?v=20261209.d3';
 import {mountOutcome} from "./mission-outcome.mjs?v=20261209.vr2";
 export const missionCase=Object.freeze({id:"LAQ-FX-21",period:"2027-05",responses:Object.freeze({frame:"defect",standing:"clear",contact:"clear",marking:"clear",connection:"clear",hold:"no"})});
@@ -28,14 +29,15 @@ export function mountMission(root){
  bar.addEventListener("click",click);setMode(mode);
  const brief=panel.querySelector("[data-lq-brief]"),explore=panel.querySelector("[data-lq-explore]"),feedback=panel.querySelector("[data-lq-mission-feedback]"),milestones=[...panel.querySelectorAll("[data-lq-milestone]")];
  const launch=panel.querySelector("[data-lq-mission-launch]"),outcome=mountOutcome(brief,root,device);
+ const safetyWalk=mountSafetyWalk(root,host,missionCase);
  function launchAction(){const target=stage.querySelector("[data-lq-qr]");if(target&&!target.disabled){if(!device.focusWithin(target,"center")){target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"instant"})}}}
  launch.addEventListener("click",launchAction);
- function update(s){
+ function update(s){safetyWalk.update(s);
   panel.hidden=s.view!=="execute";outcome.update(panel.hidden?null:missionOutcome(s));if(panel.hidden)return;
   const p=missionProgress(s);brief.hidden=!p.active;explore.hidden=p.active;launch.hidden=!p.active||p.identified||!!s.pending||!s.eligible.includes("inspect");if(!p.active)return;
   for(const el of milestones){const key=el.dataset.lqMilestone,done=p[key],title={identified:"Identify",matched:"Evidence",reviewed:"Review"}[key];el.dataset.done=String(done);el.textContent=title+" · "+(done?"Done":"Open")}
   let message=p.complete?"Mission complete: the safety decision and its independent review are recorded. See what this achieved below.":p.mismatch?"The confirmed observation differs from this mission briefing. Your native record is retained; compare the evidence. This is not a mission completion.":p.matched?"The native rule issued a hold. The defect is now on record; a separate reviewer must decide whether to retain the hold or retire the ladder.":p.identified?"Expected identity matched. Record the six observations so the decision is based on the right equipment, not an assumption.":s.record?.status==="Not found"?"Missing observation recorded; this is not an inspection. Locate and match the expected asset to continue.":"Match the fictional tag first. This prevents an inspection from being recorded against the wrong ladder.";
   if(feedback.textContent!==message)feedback.textContent=message;
  }
- return {update,presentOutcome:outcome.present,reveal:device.reveal,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){outcome.dispose();device.dispose();launch.removeEventListener("click",launchAction);bar.removeEventListener("click",click);bar.remove();chrome.remove();panel.remove();root.classList.remove("lq-framed-app");root.removeAttribute("data-lq-device");host.classList.remove("lq-device-host")}};
+ return {update,presentOutcome:outcome.present,reveal:device.reveal,focusWithin:device.focusWithin,ensureVisible:device.ensureVisible,dispose(){safetyWalk.dispose();outcome.dispose();device.dispose();launch.removeEventListener("click",launchAction);bar.removeEventListener("click",click);bar.remove();chrome.remove();panel.remove();root.classList.remove("lq-framed-app");root.removeAttribute("data-lq-device");host.classList.remove("lq-device-host")}};
 }

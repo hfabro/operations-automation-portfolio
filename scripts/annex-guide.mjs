@@ -99,7 +99,7 @@ function renderGuide(s,{includeNav=true}={}){
  const choose=api.scenarios[s.kind].map(c=>{const rec=api.findRecord(s.session,c.id);return '<button type="button" data-annex-case="'+esc(c.id)+'" aria-pressed="'+(c.id===s.id)+'"'+(p?' disabled':'')+'><strong>'+esc(api.locations.find(l=>l.id===c.location).name)+'</strong><span>'+esc(c.id+' · '+stateLabels[rec.state])+'</span></button>'}).join("");
  const nav=s.kind==="condition"?'<nav class="annex-views" aria-label="Condition views"><button type="button" data-annex-view="observe" data-tab="0" aria-pressed="'+(s.view==="observe")+'"'+(p?' disabled':'')+'>Observation</button><button id="admin" type="button" data-annex-view="review" data-tab="1" aria-pressed="'+(s.view==="review")+'"'+(p?' disabled':'')+'>Review queue</button></nav>':'';
  const map=s.kind==="condition"?'<details class="annex-details"><summary>Conceptual annex map · 12 × 8 m</summary><div class="annex-map" role="group" aria-label="Six fictional locations">'+api.locations.map(l=>'<div'+(l.id===f.location?' data-selected="true"':'')+'><strong>'+esc(l.name)+'</strong><span>'+esc(l.id===f.location?'Selected case location':'Conceptual area')+'</span></div>').join("")+'</div><p>Illustrative location partition only, not a surveyed facility or verified travel route.</p></details>':'';
- const history='<details class="annex-details"><summary>Case history · '+r.history.length+' recorded '+(r.history.length===1?'event':'events')+'</summary>'+(r.history.length?'<ol>'+r.history.map(h=>'<li><strong>'+esc(roleLabels[h.actor]+' · '+actionLabels[h.action])+'</strong><span>'+esc(evidenceLabels[h.evidence]||h.evidence)+'</span><small>'+esc(stateLabels[h.state])+'</small></li>').join("")+'</ol>':'<p>No committed events yet.</p>')+'</details>';
+ const history='<details class="annex-details" data-annex-history><summary>Case history · '+r.history.length+' recorded '+(r.history.length===1?'event':'events')+'</summary>'+(r.history.length?'<ol>'+r.history.map(h=>'<li><strong>'+esc(roleLabels[h.actor]+' · '+actionLabels[h.action])+'</strong><span>'+esc(evidenceLabels[h.evidence]||h.evidence)+'</span><small>'+esc(stateLabels[h.state])+'</small></li>').join("")+'</ol>':'<p>No committed events yet.</p>')+'</details>';
  let work="";
  if(p){
   const details=p.action==="restart"?'<p>Restore '+esc(f.id)+' to its original fictional state. Other cases remain unchanged.</p>':p.action==="submit"?'<p>'+esc(p.observation)+'</p><dl><dt>Accountable role</dt><dd>'+esc(f.owner)+'</dd><dt>Reference</dt><dd>'+esc(p.reference||'None')+'</dd></dl>':'<p>'+esc(evidenceLabels[p.evidence])+'</p><p>Recorded by: '+esc(roleLabels[p.actor])+'</p>';
@@ -136,6 +136,28 @@ function mountAnnexGuide(root,{kind,win=window}={}){
  body.className="annex-content";live.className="annex-message";live.setAttribute("role","status");live.setAttribute("aria-live","polite");live.setAttribute("aria-atomic","true");
  if(persistent)root.append(live);else root.replaceChildren(body,live);
  root.classList.add("annex-guide");const mission=root.hasAttribute("data-annex-mission-enabled")?mountMission(root,body,kind):null;
+ const desk=kind==="condition"?doc.querySelector("[data-fd-queue]"):null;
+ // A management projection of the same native records; no new record authority.
+ function paintDesk(s){
+  if(!desk)return;
+  const states=s.session.cases.map(r=>r.state),groups=[["Awaiting owner",states.filter(v=>v==="open").length],["Response or follow-up",states.filter(v=>v==="owned"||v==="needs-follow-up").length],["Independent review",states.filter(v=>v==="response-recorded").length],["Verified closed",states.filter(v=>v==="verified-closed").length]];
+  desk.querySelector("[data-fd-counts]").innerHTML=groups.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+value+'</dd></div>').join("");
+  desk.querySelector("[data-fd-cases]").innerHTML=api.scenarios.condition.map(f=>{
+   const r=api.findRecord(s.session,f.id),loc=api.locations.find(l=>l.id===f.location),next=api.nextAction(s.session,f.id);
+   return '<article class="fd-case" data-fd-record="'+esc(f.id)+'" data-fd-state="'+esc(r.state)+'"><div class="fd-case-title"><p>'+esc(f.id)+'</p><h4>'+esc(loc.name)+'</h4><strong class="fd-state">'+esc(stateLabels[r.state])+'</strong></div><p>'+esc(f.observation)+'</p><dl><div><dt>Owner</dt><dd>'+esc(r.owner||"Not assigned")+'</dd></div><div><dt>Evidence events</dt><dd>'+r.history.length+'</dd></div></dl><button type="button" data-fd-case="'+esc(f.id)+'" aria-pressed="'+(s.id===f.id)+'"'+(s.pending?' disabled':'')+'>'+esc(next?actionLabels[next]:"Inspect closed case")+'</button></article>';
+  }).join("");
+  const history=desk.querySelector("[data-fd-history]");history.hidden=!s.record.history.length;history.disabled=!!s.pending;
+  desk.hidden=false;
+ }
+ function openDeskCase(id,historyOnly=false){
+  if(!desk||guide.snapshot().pending||!guide.selectCase(id))return;
+  guide.setView("review");const u=new URL(win.location.href);u.hash="admin";if(u.href!==win.location.href)win.history.pushState(null,"",u);
+  paint(null);mission?.ensureVisible();
+  if(historyOnly){const h=body.querySelector("[data-annex-history]");if(h){h.open=true;focusControl("[data-annex-history] summary");return}}
+  focusControl("#annex-stage");
+ }
+ function onDeskClick(event){const b=event.target.closest("button");if(!b||b.disabled||!desk?.contains(b))return;if(b.hasAttribute("data-fd-case"))openDeskCase(b.dataset.fdCase);else if(b.hasAttribute("data-fd-history"))openDeskCase(guide.snapshot().id,true)}
+ desk?.addEventListener("click",onDeskClick);
  let landingFrame=0;
  function focusControl(selector,contextual=false){
   const target=body.querySelector(selector);if(!target)return;
@@ -152,7 +174,7 @@ function mountAnnexGuide(root,{kind,win=window}={}){
    observe.hidden=false;review.textContent="Review queue";
    for(const control of [observe,review]){control.disabled=!!s.pending;control.setAttribute("aria-pressed",String(control.dataset.annexView===s.view))}
   }
-  stage.innerHTML=renderGuide(s,{includeNav:!persistent});live.textContent=s.notice;mission?.update(s);
+  stage.innerHTML=renderGuide(s,{includeNav:!persistent});live.textContent=s.notice;mission?.update(s);paintDesk(s);
   if(completionEvent&&mission?.presentOutcome?.(completionEvent))return;
   if(focus)focusControl(focus,focus==="#admin"||focus==='[data-annex-view="observe"]');
  }
@@ -183,7 +205,7 @@ function mountAnnexGuide(root,{kind,win=window}={}){
   scheduleLanding();
  }
  root.dataset.annexMounted="true";
- return Object.freeze({getSnapshot:guide.snapshot,dispose(){mission?.dispose();if(landingFrame)win.cancelAnimationFrame(landingFrame);doc.removeEventListener("DOMContentLoaded",scheduleLanding);body.removeEventListener("change",onChange);body.removeEventListener("click",onClick);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-annex-mounted")}});
+ return Object.freeze({getSnapshot:guide.snapshot,dispose(){desk?.removeEventListener("click",onDeskClick);mission?.dispose();if(landingFrame)win.cancelAnimationFrame(landingFrame);doc.removeEventListener("DOMContentLoaded",scheduleLanding);body.removeEventListener("change",onChange);body.removeEventListener("click",onClick);win.removeEventListener("popstate",historyChanged);win.removeEventListener("hashchange",historyChanged);root.removeAttribute("data-annex-mounted")}});
 }
 
 export {createGuide,renderGuide,mountAnnexGuide};

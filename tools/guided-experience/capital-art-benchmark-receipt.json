@@ -1,0 +1,284 @@
+{
+  "baselineRevision": "dfcb717ca1aa84959130053489744a3acbd8d9b7",
+  "candidateScope": "This commit, no model or control change",
+  "baseline": {
+    "browser": "159.0.4402.78",
+    "environment": "fresh contexts, Edge local loopback, no throttling, DPR 1, reduced motion, light mode, ready = load plus visible controls and optional art decoded",
+    "runs": [
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 1,
+        "readyMs": 279.89999997615814,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 2,
+        "readyMs": 220,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 3,
+        "readyMs": 213.10000002384186,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 4,
+        "readyMs": 221,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 5,
+        "readyMs": 222.59999990463257,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 1,
+        "readyMs": 216.60000002384186,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 2,
+        "readyMs": 207.19999992847443,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 3,
+        "readyMs": 208.19999992847443,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 4,
+        "readyMs": 222.20000004768372,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 5,
+        "readyMs": 213.60000002384186,
+        "decodedArt": null,
+        "bodyBytes": 173609,
+        "transferBytes": 177809,
+        "artBytes": 0
+      }
+    ]
+  },
+  "candidateResults": {
+    "browser": "159.0.4402.78",
+    "environment": "fresh contexts, Edge local loopback, no throttling, DPR 1, reduced motion, light mode, ready = load plus visible controls and optional art decoded",
+    "runs": [
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 1,
+        "readyMs": 288.10000002384186,
+        "decodedArt": {
+          "width": 720,
+          "height": 430,
+          "source": "capital-review-phone.webp"
+        },
+        "bodyBytes": 241219,
+        "transferBytes": 245719,
+        "artBytes": 69106
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 2,
+        "readyMs": 233.79999995231628,
+        "decodedArt": {
+          "width": 720,
+          "height": 430,
+          "source": "capital-review-phone.webp"
+        },
+        "bodyBytes": 241219,
+        "transferBytes": 245719,
+        "artBytes": 69106
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 3,
+        "readyMs": 246.10000002384186,
+        "decodedArt": {
+          "width": 720,
+          "height": 430,
+          "source": "capital-review-phone.webp"
+        },
+        "bodyBytes": 241219,
+        "transferBytes": 245719,
+        "artBytes": 69106
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 4,
+        "readyMs": 241.60000002384186,
+        "decodedArt": {
+          "width": 720,
+          "height": 430,
+          "source": "capital-review-phone.webp"
+        },
+        "bodyBytes": 241219,
+        "transferBytes": 245719,
+        "artBytes": 69106
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "trial": 5,
+        "readyMs": 262.7000000476837,
+        "decodedArt": {
+          "width": 720,
+          "height": 430,
+          "source": "capital-review-phone.webp"
+        },
+        "bodyBytes": 241219,
+        "transferBytes": 245719,
+        "artBytes": 69106
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 1,
+        "readyMs": 227.70000004768372,
+        "decodedArt": {
+          "width": 1200,
+          "height": 450,
+          "source": "capital-review-desktop.webp"
+        },
+        "bodyBytes": 277985,
+        "transferBytes": 282485,
+        "artBytes": 105872
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 2,
+        "readyMs": 242.5,
+        "decodedArt": {
+          "width": 1200,
+          "height": 450,
+          "source": "capital-review-desktop.webp"
+        },
+        "bodyBytes": 277985,
+        "transferBytes": 282485,
+        "artBytes": 105872
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 3,
+        "readyMs": 231.89999997615814,
+        "decodedArt": {
+          "width": 1200,
+          "height": 450,
+          "source": "capital-review-desktop.webp"
+        },
+        "bodyBytes": 277985,
+        "transferBytes": 282485,
+        "artBytes": 105872
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 4,
+        "readyMs": 218.30000007152557,
+        "decodedArt": {
+          "width": 1200,
+          "height": 450,
+          "source": "capital-review-desktop.webp"
+        },
+        "bodyBytes": 277985,
+        "transferBytes": 282485,
+        "artBytes": 105872
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "trial": 5,
+        "readyMs": 208.70000004768372,
+        "decodedArt": {
+          "width": 1200,
+          "height": 450,
+          "source": "capital-review-desktop.webp"
+        },
+        "bodyBytes": 277985,
+        "transferBytes": 282485,
+        "artBytes": 105872
+      }
+    ]
+  },
+  "browserReceipt": [
+    "CAPITAL_MODEL_PASS",
+    "CAPITAL_REVIEW_PASS chromium 320 light",
+    "CAPITAL_REVIEW_PASS chromium 320 dark",
+    "CAPITAL_REVIEW_PASS chromium 390 light",
+    "CAPITAL_REVIEW_PASS chromium 390 dark",
+    "CAPITAL_REVIEW_PASS chromium 768 light",
+    "CAPITAL_REVIEW_PASS chromium 768 dark",
+    "CAPITAL_REVIEW_PASS chromium 1440 light",
+    "CAPITAL_REVIEW_PASS chromium 1440 dark",
+    "CAPITAL_OFFLINE_PASS",
+    "CAPITAL_REVIEW_PASS firefox 320 light",
+    "CAPITAL_REVIEW_PASS firefox 320 dark",
+    "CAPITAL_REVIEW_PASS firefox 390 light",
+    "CAPITAL_REVIEW_PASS firefox 390 dark",
+    "CAPITAL_REVIEW_PASS firefox 768 light",
+    "CAPITAL_REVIEW_PASS firefox 768 dark",
+    "CAPITAL_REVIEW_PASS firefox 1440 light",
+    "CAPITAL_REVIEW_PASS firefox 1440 dark",
+    "CAPITAL_REVIEW_PASS webkit 320 light",
+    "CAPITAL_REVIEW_PASS webkit 320 dark",
+    "CAPITAL_REVIEW_PASS webkit 390 light",
+    "CAPITAL_REVIEW_PASS webkit 390 dark",
+    "CAPITAL_REVIEW_PASS webkit 768 light",
+    "CAPITAL_REVIEW_PASS webkit 768 dark",
+    "CAPITAL_REVIEW_PASS webkit 1440 light",
+    "CAPITAL_REVIEW_PASS webkit 1440 dark"
+  ]
+}

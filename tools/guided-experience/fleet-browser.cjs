@@ -11,7 +11,7 @@ const audit=async p=>{assert.equal(await p.evaluate(()=>document.documentElement
  try{
  if(server)await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
  for(const f of ['fleet-guide.mjs','fleet-assurance.mjs']){const response=await fetch(base+'/scripts/'+f);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/javascript/)}
- browser=await playwright[engine].launch({headless:true});
+ browser=await playwright[engine].launch({headless:true,...(engine==="chromium"&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
  for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<768,reducedMotion:'reduce',acceptDownloads:false,colorScheme:width===320||width===768?'dark':'light'}),p=await context.newPage(),errors=[],transfers=[];p.on('pageerror',e=>errors.push(e.message));for(const event of ['download','filechooser'])p.on(event,()=>transfers.push(event));
   await p.goto(route+'#readiness');await p.locator('[data-fa-mounted=true]').waitFor();const before=await storage(p),fragment=await p.locator('#readiness').elementHandle();

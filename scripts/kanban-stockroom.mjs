@@ -1,0 +1,33 @@
+// Read-only visual projection of the existing Kanban session; native controls own actions.
+export function mountStockroom(root,host,missionCase,model){
+ const doc=root.ownerDocument,section=doc.createElement('section');
+ section.className='kb-stockroom';section.setAttribute('aria-labelledby','kb-stockroom-title');
+ section.innerHTML=`<div class="kb-scene-top"><div><p class="kb-scene-kicker">Operational experience / materials</p><h2 id="kb-stockroom-title">Keep the shipping station supplied.</h2><p>Follow the separator pads from central stores to the point of use.</p></div><span class="kb-scene-badge">Training scenario</span></div>
+ <div class="kb-scene-grid">
+ <div class="kb-scene-view">
+ <div class="kb-scene-photo"><img class="kb-scene-image" src="art/stockroom-scene.webp" alt="Representative stockroom shelving and shipping workbench." width="1050" height="700" decoding="async">
+ <div class="kb-scene-overlay"><button type="button" class="kb-scene-pin central-pin" data-kb-scene-central-hotspot aria-label="01 Open central stores">01</button><button type="button" class="kb-scene-pin local-pin" data-kb-scene-local-hotspot aria-label="02 Locate shipping stock point">02</button></div></div>
+ <div class="kb-photo-balances"><div><span>01 / Central stores</span><strong data-kb-photo-central>–</strong><svg viewBox="0 0 88 16" aria-hidden="true"><g data-kb-central-bundles></g></svg></div><div><span>02 / Shipping station</span><strong data-kb-photo-local>–</strong><svg viewBox="0 0 88 16" aria-hidden="true"><g data-kb-local-bundles></g></svg></div></div><p class="kb-photo-request" data-kb-photo-request>No open request</p>
+ </div>
+ <div class="kb-scene-controls">
+ <div class="kb-scene-status"><span>01 / Central stores</span><strong data-kb-central-count>—</strong><small>Separator pad bundles available</small><button type="button" data-kb-scene-restock>Open restocker view</button></div>
+ <div class="kb-scene-status"><span>02 / Shipping station</span><strong data-kb-local-count>—</strong><small>Separator pad bundles at point of use</small><button type="button" data-kb-scene-locate>Locate stock point</button></div>
+ <div class="kb-scene-record"><span>Replenishment record</span><strong data-kb-scene-request>No confirmed request</strong><p data-kb-scene-summary>Inspect the shipping stock point to start.</p><button type="button" data-kb-scene-evidence>Review inventory evidence</button></div>
+ </div></div><p class="kb-scene-foot">Representative environment; stock quantities and request signals follow the confirmed session. No live equipment, stock or purchases.</p>`;
+ host.before(section);
+ const q=s=>section.querySelector(s),locate=q('[data-kb-scene-locate]'),restock=q('[data-kb-scene-restock]'),evidence=q('[data-kb-scene-evidence]');
+ let state=null,request=null;
+ const clickControl=selector=>{const el=root.querySelector(selector);if(el&&!el.disabled){el.click();return true}return false};
+ const showRequester=()=>{if(state.view!=='requester')clickControl('[data-kb-view=requester]')};
+ const onLocate=()=>{if(!state||state.pending)return;showRequester();const select=root.querySelector('#kb-point');if(!select)return;if(select.value!==missionCase.point){select.value=missionCase.point;select.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));return}if(!state.resolved)clickControl('[data-kb-scan]');else{const target=root.querySelector('[data-kb-prepare=request]');if(target&&!target.disabled){target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'})}}};
+ const onRestock=()=>{if(!state||state.pending)return;const id=request?.id;if(state.view!=='restocker')clickControl('[data-kb-view=restocker]');if(id)clickControl('[data-kb-request="'+id+'"]')};
+ const onEvidence=()=>{if(state&&!state.pending)clickControl('#inventory')};
+ const localHot=q('[data-kb-scene-local-hotspot]'),centralHot=q('[data-kb-scene-central-hotspot]');localHot.addEventListener('click',onLocate);centralHot.addEventListener('click',onRestock);locate.addEventListener('click',onLocate);restock.addEventListener('click',onRestock);evidence.addEventListener('click',onEvidence);
+ function bundles(group,count){const ns='http://www.w3.org/2000/svg',nodes=[];for(let i=0;i<count;i++){const g=doc.createElementNS(ns,'g'),x=4+(i%4)*21,y=6+Math.floor(i/4)*12;g.setAttribute('transform','translate('+x+' '+y+')');g.innerHTML='<path d="M0 0 8 -4 19 -4 11 0Z" fill="#77c3bf"/><path d="M0 0H11V7H0Z" fill="#4d9593"/><path d="M11 0 19 -4V3L11 7Z" fill="#286d71"/><path d="M4 -2H15" stroke="#d2e8e3" stroke-width=".9"/>';nodes.push(g)}group.ownerSVGElement.setAttribute('viewBox','0 0 88 '+Math.max(16,Math.ceil(count/4)*12+4));group.replaceChildren(...nodes)}
+ function update(s){state=s;request=[...s.session.requests].reverse().find(r=>r.slotId===missionCase.slot)||null;const local=s.session.balances[missionCase.slot],central=s.session.central[missionCase.item];q('[data-kb-local-count]').textContent=local;q('[data-kb-central-count]').textContent=central;q('[data-kb-photo-central]').textContent=central;q('[data-kb-photo-local]').textContent=local;bundles(q('[data-kb-local-bundles]'),local);bundles(q('[data-kb-central-bundles]'),central);const due=request?model.outstanding(request):null;const signal=q('[data-kb-photo-request]');signal.textContent=request?(due?'Request open':'Request fulfilled')+' · '+request.fulfilled+' delivered · '+due+' outstanding':'No open request';signal.dataset.open=String(!!due);
+ q('[data-kb-scene-request]').textContent=request?request.id+' / '+(due?'Open':'Fulfilled'):'No confirmed request';q('[data-kb-scene-summary]').textContent=request?request.fulfilled+' of '+request.quantity+' delivered · '+due+' still needed':'Stock-point minimum: '+model.slots.find(x=>x.id===missionCase.slot).minimum+' bundle.';
+ locate.textContent=s.view!=='requester'?'Return to shipping station':s.point.id!==missionCase.point?'Locate stock point':!s.resolved?'Scan the fictional tag':'Review request in app';locate.disabled=!!s.pending||(s.view==='requester'&&s.point.id===missionCase.point&&s.resolved&&!root.querySelector('[data-kb-prepare=request]:not([disabled])'));
+ restock.textContent=request&&due?'Review replenishment':'Open restocker view';restock.disabled=!!s.pending;evidence.disabled=!!s.pending;localHot.disabled=locate.disabled;centralHot.disabled=restock.disabled;localHot.setAttribute('aria-label','02 '+locate.textContent+' (shipping station)');centralHot.setAttribute('aria-label','01 '+restock.textContent+' (central stores)');
+ }
+ return {update,dispose(){section.remove();locate.removeEventListener('click',onLocate);restock.removeEventListener('click',onRestock);evidence.removeEventListener('click',onEvidence)}};
+}

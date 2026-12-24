@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{randomInt}=require('node:crypto'),{join}=require('node:path'),{readFile}=require('node:fs/promises');
 const engine=process.env.BROWSER_ENGINE||'chromium',playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright'),port=randomInt(9801,9998),mount='/operations-automation-portfolio',base=process.env.SITE_URL||'http://127.0.0.1:'+port+mount;
 (async()=>{const server=process.env.SITE_URL?null:spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:mount},stdio:['ignore','pipe','inherit']});let browser;try{if(server)await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
-browser=await playwright[engine].launch();
+browser=await playwright[engine].launch(engine==="chromium"&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
 for(const width of [320,390,768,1440])for(const kind of ['intake','condition']){
  const c=await browser.newContext({viewport:{width,height:900},colorScheme:width===320||width===768?'dark':'light',reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  const root=p.locator('[data-annex-root]'),shell=p.locator('.sim-device-shell'),storage=()=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)])),measure=()=>shell.evaluate(e=>{const r=e.getBoundingClientRect(),s=e.querySelector('.sim-device-screen');return {w:r.width,h:r.height,scroll:s.scrollTop,extent:s.scrollHeight,client:s.clientHeight,y:scrollY,overflow:getComputedStyle(s).overflowY,contain:getComputedStyle(s).overscrollBehaviorY}});

@@ -1,6 +1,6 @@
 import { wallGeometry } from '../../work/workplace-planning/wall-geometry.js';
 import {
-  BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight,
+  BoxGeometry, BufferGeometry, CylinderGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight,
   InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, OrthographicCamera, PerspectiveCamera, PCFShadowMap, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer
 } from 'three';
@@ -28,6 +28,7 @@ export function createOfficeScene(host, onLoss) {
   const floorPlane = new Plane(new Vector3(0, 1, 0), 0);
   const input = new AbortController();
   const box = new BoxGeometry();
+  const cylinder = new CylinderGeometry(.5, .5, 1, 12);
   const surfaces = new Map();
   const meshList = [];
   let renderer, canvas, resize, intersection, theme, raf, frameCount = 0;
@@ -85,6 +86,7 @@ export function createOfficeScene(host, onLoss) {
     theme?.disconnect();
     dropMeshes([...meshList]);
     box.dispose();
+    cylinder.dispose();
     for (const surface of surfaces.values()) surface.dispose();
     clearanceLines.geometry.dispose();
     activeLines.geometry.dispose();
@@ -106,8 +108,8 @@ export function createOfficeScene(host, onLoss) {
   }
 
   function batches(specs) {
-    return specs.map(([color, blocks]) => {
-      const mesh = new InstancedMesh(box, material(color), blocks.length);
+    return specs.map(([color, blocks, profile]) => {
+      const mesh = new InstancedMesh(profile === "round" ? cylinder : box, material(color), blocks.length);
       blocks.forEach((block, index) => mesh.setMatrixAt(index, dimensions(block)));
       mesh.castShadow = blocks.some(block => block.y > 0);
       mesh.receiveShadow = true;
@@ -207,41 +209,87 @@ export function createOfficeScene(host, onLoss) {
   function furnishings(layout) {
     const parts = [];
     const desks = layout.objects.filter(isWorkstation);
-    const partsFor = (items, color, width, height, depth, lx, y, lz, pick = false, primary = false) => {
+    const partsFor = (items, color, width, height, depth, lx, y, lz, pick = false, primary = false, profile = "box", turn = 0) => {
       if (!items.length) return;
       const blocks = items.map(item => {
         const { x, z, yaw } = toScene(item, layout);
         const c = Math.cos(yaw), s = Math.sin(yaw);
-        return { x: x + lx * c + lz * s, z: z - lx * s + lz * c, y, yaw, w: width, h: height, d: depth };
+        return { x: x + lx * c + lz * s, z: z - lx * s + lz * c, y, yaw: yaw + turn, w: width, h: height, d: depth };
       });
-      parts.push({ items, color, blocks, pick, primary });
+      parts.push({ items, color, blocks, pick, primary, profile });
     };
+    // Generic furniture styling only: the model retains authoritative furniture,
+    // orientation, capacity and clearance. Added trim is not a new object.
     const desk = catalog['generic-desk'];
-    partsFor(desks, 0xd3ac81, desk.width, .065, desk.depth, 0, .76, 0, true, true);
-    partsFor(desks, 0x495661, .08, .72, .47, -.42, .36, 0);
-    partsFor(desks, 0x495661, .08, .72, .47, .42, .36, 0);
-    partsFor(desks, 0x35495c, .44, .10, .36, 0, .46, .49, true);
-    partsFor(desks, 0x35495c, .44, .36, .085, 0, .65, .63, true);
-    partsFor(desks, 0x475662, .12, .46, .12, 0, .23, .49);
-    partsFor(desks, 0x243848, .43, .27, .05, 0, .98, -.19);
-    partsFor(desks, 0x3f5365, .15, .10, .09, 0, .84, -.19);
+    const wood = 0xc49768, edge = 0xa9774c, metal = 0x535c61;
+    const upholstery = 0x3e5966, cushion = 0x536e77, dark = 0x27383e;
+    partsFor(desks, wood, desk.width, .065, desk.depth, 0, .76, 0, true, true);
+    partsFor(desks, edge, .98, .018, .58, 0, .72, 0);
+    for (const x of [-.42, .42]) for (const z of [-.23, .23]) {
+      partsFor(desks, metal, .045, .70, .045, x, .35, z);
+      partsFor(desks, dark, .055, .025, .055, x, .018, z);
+    }
+    partsFor(desks, metal, .85, .05, .06, 0, .68, -.22);
+    partsFor(desks, edge, .72, .22, .025, 0, .55, -.25);
+    // Managerial workstation accessories: screen, stand, keyboard and mouse.
+    partsFor(desks, dark, .40, .25, .038, 0, .973, -.19);
+    partsFor(desks, 0x829fa9, .364, .214, .008, 0, .973, -.166);
+    partsFor(desks, metal, .045, .115, .035, 0, .84, -.19);
+    partsFor(desks, dark, .19, .018, .135, 0, .801, -.16);
+    partsFor(desks, dark, .31, .014, .115, 0, .802, .105);
+    partsFor(desks, 0xa9b8bc, .275, .006, .085, 0, .811, .105);
+    partsFor(desks, dark, .05, .018, .075, .22, .804, .10);
+    // Office seat remains part of the workstation's visual representation.
+    partsFor(desks, upholstery, .43, .090, .39, 0, .46, .49, true);
+    partsFor(desks, cushion, .39, .026, .35, 0, .518, .49);
+    partsFor(desks, upholstery, .40, .33, .060, 0, .68, .65, true);
+    partsFor(desks, cushion, .35, .28, .027, 0, .68, .616);
+    partsFor(desks, metal, .053, .36, .053, 0, .24, .49, false, false, 'round');
+    for (const x of [-.205, .205]) {
+      partsFor(desks, metal, .035, .15, .035, x, .56, .51);
+      partsFor(desks, dark, .055, .035, .20, x, .64, .49);
+    }
+    for (let n = 0; n < 5; n++) {
+      const a = n * Math.PI * 2 / 5, x = Math.sin(a), z = Math.cos(a);
+      partsFor(desks, metal, .042, .037, .176, x * .085, .075, .49 + z * .085, false, false, 'box', a);
+      partsFor(desks, dark, .047, .048, .047, x * .17, .035, .49 + z * .17, false, false, 'round');
+    }
 
     const itemsFor = id => layout.objects.filter(item => item.catalogId === id);
     const tables = itemsFor('meeting-table'), table = catalog['meeting-table'];
-    partsFor(tables, 0xb78658, table.width, .08, table.depth, 0, table.height - .04, 0, true, true);
-    for (const side of [-.77, .77]) partsFor(tables, 0x445468, .11, .66, .72, side, .33, 0);
+    partsFor(tables, wood, table.width, .08, table.depth, 0, table.height - .04, 0, true, true);
+    partsFor(tables, edge, table.width - .035, .02, table.depth - .035, 0, table.height - .09, 0);
+    for (const side of [-.77, .77]) {
+      for (const z of [-.36, .36]) partsFor(tables, metal, .07, .66, .07, side, .33, z);
+      partsFor(tables, metal, .05, .05, .72, side, .64, 0);
+    }
     const chairs = itemsFor('meeting-chair'), chair = catalog['meeting-chair'];
-    partsFor(chairs, 0x426c60, chair.width, .09, chair.depth, 0, .45, 0, true, true);
-    partsFor(chairs, 0x426c60, chair.width, .41, .07, 0, chair.height - .205, .23, true);
-    partsFor(chairs, 0x445468, .12, .41, .12, 0, .205, 0);
+    partsFor(chairs, upholstery, chair.width - .06, .09, chair.depth - .06, 0, .45, 0, true, true);
+    partsFor(chairs, cushion, .44, .028, .44, 0, .51, 0);
+    partsFor(chairs, upholstery, .46, .32, .052, 0, chair.height - .16, .23, true);
+    for (const x of [-.20, .20]) for (const z of [-.20, .20]) partsFor(chairs, metal, .035, .40, .035, x, .20, z);
     const cabinets = itemsFor('storage-cabinet'), cabinet = catalog['storage-cabinet'];
     partsFor(cabinets, 0x758da8, cabinet.width, cabinet.height, cabinet.depth, 0, cabinet.height / 2, 0, true, true);
-    partsFor(cabinets, 0x33465d, .34, .025, .025, 0, .81, .25);
+    for (const x of [-.292, .292]) {
+      partsFor(cabinets, 0x8fa6b5, .565, .93, .025, x, .545, .25);
+      partsFor(cabinets, metal, .035, .18, .030, x > 0 ? .065 : -.065, .60, .27);
+    }
 
-    const meshes = batches(parts.map(({ color, blocks }) => [color, blocks]));
+    // Merge decorative parts by shared geometry/material; keep pickable groups
+    // independent so instance IDs and the primary selection surface are intact.
+    const selectable = parts.filter(p => p.pick || p.primary);
+    const decorative = new Map();
+    for (const part of parts.filter(p => !p.pick && !p.primary)) {
+      const key = part.profile + ':' + part.color;
+      const group = decorative.get(key);
+      if (group) group.blocks.push(...part.blocks);
+      else decorative.set(key, { ...part, blocks: [...part.blocks] });
+    }
+    const renderParts = [...selectable, ...decorative.values()];
+    const meshes = batches(renderParts.map(({ color, blocks, profile }) => [color, blocks, profile]));
     pickIds.clear();
     primaryPart.clear();
-    parts.forEach(({ items, pick, primary }, index) => {
+    renderParts.forEach(({ items, pick, primary }, index) => {
       const mesh = meshes[index];
       if (pick) pickIds.set(mesh, items.map(item => item.id));
       if (primary) items.forEach((item, instance) => primaryPart.set(item.id, { mesh, instance }));

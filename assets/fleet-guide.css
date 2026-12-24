@@ -17,3 +17,45 @@
 .fleet-assurance .fa-json{max-width:100%;max-height:25rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--annex-line);padding:12px}
 .fleet-assurance [aria-invalid=true]{border-color:#9a3827}
 @media(max-width:480px){.fleet-assurance .ops-bar-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}.fleet-assurance .ops-bar-track{grid-column:1/-1;grid-row:2}.fleet-assurance .ops-bar-row strong{text-align:right}}
+
+/* Private dispatch readiness pilot. All statuses/values remain model-projected. */
+.fa-dispatch,.fa-delivery{margin:1rem 0;padding:clamp(10px,2vw,18px);border:1px solid var(--annex-line);border-radius:9px;background:var(--annex-bg);min-width:0}
+.fa-dispatch-intro{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:center}
+.fa-dispatch-photo{margin:0;border:1px solid var(--annex-line);border-radius:7px;overflow:hidden;background:var(--annex-bg)}
+.fa-dispatch-photo picture{display:block}.fa-dispatch-photo img{display:block;width:100%;height:auto;aspect-ratio:1200/690;object-fit:cover}
+.fa-dispatch-photo figcaption{padding:.35rem .55rem;font-size:.73rem;color:var(--annex-muted)}
+.fa-dispatch-kicker{font-size:.7rem;letter-spacing:.08em;font-weight:800;color:var(--annex-accent)}
+.fleet-assurance .fa-dispatch-copy h3{font-size:clamp(1.4rem,2.7vw,2.35rem);line-height:1.08;letter-spacing:-.035em;margin:.3rem 0 .55rem}
+.fa-dispatch-copy p{font-size:.9rem;color:var(--annex-muted)}
+.fa-dispatch-copy .fa-dispatch-summary{font-weight:750;color:var(--annex-fg)}
+.fa-board-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:1rem}
+.fa-board-head h4,.fa-board-head h3{font-size:1rem;margin:0}.fa-board-head p{font-size:.78rem;color:var(--annex-muted);margin:0}
+.fa-vehicle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:.6rem 0}
+.fleet-assurance .fa-vehicle{display:grid;grid-template-columns:1fr;gap:.3rem;text-align:left;align-content:start;align-items:start;padding:.7rem;border:1px solid var(--annex-line);border-left:4px solid #176344;background:var(--annex-bg);min-width:0}
+.fleet-assurance .fa-vehicle[data-fa-readiness=held]{border-left-color:#9a3827}
+.fleet-assurance .fa-vehicle[data-fa-readiness=attention]{border-left-color:#815100}
+.fleet-assurance .fa-vehicle[aria-pressed=true]{border:2px solid #2256d8;border-left-width:4px;background:#eaf3f9}
+.fa-vehicle-title,.fa-vehicle-reading{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.fa-vehicle-title strong{font-size:.9rem}.fa-vehicle-title small,.fa-vehicle-reading small{font-size:.72rem;color:var(--annex-muted)}
+.fa-vehicle-reading strong{font-size:clamp(1rem,2vw,1.55rem);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.fa-soc-track,.fa-delivery-track{height:7px;background:#d8e2eb;border-radius:4px;overflow:hidden;display:block}
+.fa-soc-track i,.fa-delivery-track span{height:100%;display:block;background:#2256d8}
+.fa-vehicle[data-fa-readiness=held] .fa-soc-track i{background:#9a3827}
+.fa-vehicle-state{font-weight:750;font-size:.82rem;color:#176344}
+.fa-vehicle[data-fa-readiness=held] .fa-vehicle-state{color:#9a3827}.fa-vehicle[data-fa-readiness=attention] .fa-vehicle-state{color:#815100}
+.fa-vehicle-note{font-size:.71rem;color:var(--annex-muted);line-height:1.3}
+.fa-dispatch-actions{display:flex;flex-wrap:wrap;gap:7px}.fa-dispatch-actions button{flex:0 1 auto}
+.fa-dispatch-boundary{font-size:.75rem;color:var(--annex-muted);margin:.5rem 0 0!important}
+.fa-delivery .fa-board-head{margin-top:0}
+.fa-delivery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:.7rem 0}
+.fa-delivery-plan{border:1px solid var(--annex-line);padding:.7rem;border-radius:7px;min-width:0}
+.fa-delivery-plan h4{margin:0;font-size:.9rem}.fa-delivery-plan>strong{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;margin:.2rem 0}.fa-delivery-plan p{font-size:.8rem;margin:.25rem 0}
+.fa-delivery-track{height:9px;margin:.45rem 0}.fa-delivery-plan[data-fa-plan=staggered] .fa-delivery-track span{background:#486074}
+.fa-delivery-plan[data-fa-unmet-state=yes] .fa-delivery-track{background:#efd6ac}
+.fa-delivery-plan[data-fa-unmet-state=yes] [data-fa-unmet]{color:#815100}
+.fa-vehicle[data-fa-soc=missing] .fa-soc-track{background:repeating-linear-gradient(135deg,#cbd8e2 0 4px,#f3f7fa 4px 8px)}
+.fa-delivery-plan [data-fa-unmet]{font-weight:700}
+.fleet-assurance .fa-dispatch .annex-primary,.fleet-assurance .fa-delivery .annex-primary{background:#2256d8;color:white;border-color:#2256d8}
+@media(max-width:900px){.fa-vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.fa-dispatch-intro{grid-template-columns:1fr;gap:10px}.fa-dispatch-photo img{aspect-ratio:5/3}.fa-dispatch-actions button{width:100%}.fa-vehicle-title,.fa-vehicle-reading{display:grid;gap:0}.fa-vehicle-grid{gap:6px}.fleet-assurance .fa-vehicle{padding:.55rem}.fa-dispatch-summary{font-size:.82rem!important}}
+@media(forced-colors:active){.fleet-assurance .fa-vehicle{border:1px solid CanvasText}.fleet-assurance .fa-vehicle[aria-pressed=true]{border:2px solid Highlight}}

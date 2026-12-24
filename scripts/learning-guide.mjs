@@ -53,13 +53,30 @@ export function mountGuide(root,{win=window}={}){
  if(root.dataset.laMounted==="true")throw Error("Already mounted");
  const doc=root.ownerDocument,nav=root.querySelector("[data-la-nav]"),stage=root.querySelector("[data-la-stage]"),live=root.querySelector("[data-la-live]"),views=nav&&[...nav.querySelectorAll("[data-la-view]")];
  if(!stage||!live||!views||views.length!==2||!nav.querySelector("#admin"))throw Error("Learning guide markup incompatible; reload.");
- const hashView=()=>win.location.hash==="#admin"?"admin":"materials",guide=createGuide(hashView());root.classList.add("annex-guide");let frame=0;
+ const brief=root.querySelector("[data-la-briefing]"),launch=root.querySelector("[data-la-launch]"),group=root.querySelector("[data-la-group]"),groupReading=root.querySelector("[data-la-group-reading]"),groupTopic=root.querySelector("#la-brief-topic"),back=root.querySelector("[data-la-brief-back]");
+ const hashTarget=()=>win.location.hash==="#admin"?"admin":win.location.hash==="#system"?"materials":!brief?"materials":win.location.hash==="#crew"?"crew":win.location.hash==="#briefing"||!win.location.hash?"briefing":"materials";
+ const hashView=()=>hashTarget()==="admin"?"admin":"materials",guide=createGuide(hashView());root.classList.add("annex-guide");let frame=0,presentation=hashTarget();
  function focus(selector,contextual=false){const node=root.querySelector(selector);if(!node)return;node.focus({preventScroll:true});(contextual?nav:node).scrollIntoView({block:contextual?"start":"nearest",behavior:"instant"})}
  function schedule(){if(frame)win.cancelAnimationFrame(frame);frame=win.requestAnimationFrame(()=>{frame=0;if(hashView()==="admin"&&guide.snapshot().view==="admin")focus("#admin",true)})}
- function paint(selector){const s=guide.snapshot();for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.laView==="admin"?"Completion administration":"Materials & quiz";b.setAttribute("aria-pressed",String(b.dataset.laView===s.view))}stage.innerHTML=renderGuide(s);live.lang=s.view==="admin"?"en":s.language;live.textContent=s.notice;if(selector)focus(selector,selector==="#admin")}
- function route(view,history){if(history){const u=new URL(win.location.href);u.hash=view==="admin"?"admin":"system";if(u.href!==win.location.href)win.history.pushState(null,"",u)}guide.setView(view);paint(view==="admin"?"#admin":'[data-la-view="materials"]');if(view==="admin")schedule()}
- function historyChanged(){const v=hashView();if(guide.snapshot().view!==v)route(v,false);else if(v==="admin")schedule()}
+ function paint(selector){
+  const s=guide.snapshot(),showBrief=!!brief&&(presentation==="briefing"||presentation==="crew");
+  for(const b of views){b.hidden=false;b.disabled=!!s.pending;b.textContent=b.dataset.laView==="admin"?"Completion administration":"Materials & quiz";b.setAttribute("aria-pressed",String(!showBrief&&b.dataset.laView===s.view))}
+  if(brief){brief.hidden=!showBrief;launch.hidden=presentation!=="briefing";group.hidden=presentation!=="crew";back.hidden=showBrief||s.view!=="materials";back.disabled=!!s.pending;
+   if(presentation==="crew"){
+    groupTopic.innerHTML=model.topics.map(t=>option(t.id,t.title.en,s.id===t.id)).join("");
+    groupReading.innerHTML=["en","es"].map(l=>'<article lang="'+l+'"><p class="la-brief-kicker">'+(l==="en"?"ENGLISH":"ESPAÑOL")+'</p><h3>'+esc(s.topic.title[l])+'</h3><p>'+esc(s.topic.reading[l])+'</p></article>').join("");
+   }else{groupTopic.replaceChildren();groupReading.replaceChildren()}
+  }
+  stage.hidden=showBrief;stage.innerHTML=showBrief?"":renderGuide(s);live.lang=s.view==="admin"?"en":s.language;live.textContent=showBrief?"":s.notice;if(selector)focus(selector,selector==="#admin");
+ }
+ function route(target,history){
+  if(history){const u=new URL(win.location.href);u.hash=({admin:"admin",materials:"system",briefing:"briefing",crew:"crew"})[target];if(u.href!==win.location.href)win.history.pushState(null,"",u)}
+  if((target==="briefing"||target==="crew")&&guide.snapshot().pending)guide.cancel();
+  presentation=target;guide.setView(target==="admin"?"admin":"materials");paint(target==="admin"?"#admin":target==="crew"?"#la-group-heading":target==="briefing"?"#la-brief-title":'[data-la-view="materials"]');if(target==="admin")schedule();
+ }
+ function historyChanged(){const v=hashTarget();if(presentation!==v||guide.snapshot().view!==hashView())route(v,false);else if(v==="admin")schedule()}
  function change(e){const x=e.target;if(!root.contains(x))return;
+  if(x.id==="la-brief-topic"){if(presentation==="crew"&&guide.selectTopic(x.value))paint("#la-brief-topic");return}
   if(x.id==="la-topic"){if(guide.selectTopic(x.value))paint("#la-topic");return}
   if(x.id==="la-language"){if(guide.selectLanguage(x.value))paint("#la-language");return}
   if(x.id==="la-report-topic"){if(guide.reportTopic(x.value))paint("#la-report-topic");return}
@@ -74,6 +91,9 @@ export function mountGuide(root,{win=window}={}){
   if(result.code==="acknowledgment-required")focus("[data-la-ack]");
  }
  function click(e){const b=e.target.closest("button");if(!b||!root.contains(b)||b.disabled)return;
+  if(b.hasAttribute("data-la-brief-action")){
+   const target=b.dataset.laBriefAction;if(target==="individual"){route("materials",true);focus("#la-stage");return}if(target==="crew"||target==="briefing")return route(target,true);
+  }
   if(b.hasAttribute("data-la-view"))return route(b.dataset.laView,true);
   if(b.hasAttribute("data-la-open")){const r=guide.open();if(r.ok)paint("#la-stage");else notify(r);return}
   if(b.hasAttribute("data-la-prepare")||b.hasAttribute("data-la-restart")){const r=guide.begin(b.hasAttribute("data-la-restart"));if(r.ok)paint("#la-stage");else notify(r);return}

@@ -9,7 +9,7 @@ for(const e of ['firefox','webkit']){
  test(e+' rejects null result',()=>{const x=good(e);x[e+'_bi']=null;assert.throws(()=>verify(e,x));});
 }
 test('reject invalid engine and malformed needs',()=>{assert.throws(()=>verify('chromium',good('chromium')));assert.throws(()=>verify('firefox',null));assert.throws(()=>verify('firefox',[]));});
-const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 test('workflow explicitly maps all six shard calls and both fail-closed gates',()=>{
  const w=read('.github/workflows/validate.yml');
  for(const e of ['firefox','webkit']){

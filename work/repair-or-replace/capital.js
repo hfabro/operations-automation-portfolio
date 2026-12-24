@@ -6,6 +6,8 @@ const format = value => dollars.format(value);
 const hours = get('hours');
 const rate = get('rate');
 const plot = get('plot');
+let recorded = null;
+let current = null;
 const x = value => 66 + value / maxHours * 475;
 const y = value => 215 - (value + 75000) / 350000 * 195;
 
@@ -77,6 +79,7 @@ function render() {
   const selectedRate = Number(rate.value);
   const selected = compare(selectedHours, selectedRate);
   get('hours-value').value = selectedHours + ' h';
+  for (const button of document.querySelectorAll('[data-review-hours]')) button.setAttribute('aria-pressed', String(Number(button.dataset.reviewHours) === selectedHours));
   hours.setAttribute('aria-valuetext', selectedHours + ' hours per year');
   get('repair').textContent = format(selected.repairCost);
   get('replace').textContent = format(selected.replacementCost);
@@ -84,6 +87,13 @@ function render() {
   get('decision').textContent = selected.delta === 0
     ? 'The two options break even at this setting.'
     : (selected.delta > 0 ? 'Replacement' : 'Repair') + ' costs ' + format(Math.abs(selected.delta)) + ' less.';
+
+  current = { selectedHours, selectedRate, ...selected };
+  document.querySelector('.capital-review').dataset.outcome = selected.delta === 0 ? 'tie' : selected.delta > 0 ? 'replace' : 'repair';
+  if (recorded) {
+    const stale = recorded.selectedHours !== selectedHours || recorded.selectedRate !== selectedRate;
+    get('capital-record-status').textContent = stale ? 'Assumptions changed. Review and record again.' : 'Recommendation recorded for these assumptions.';
+  }
   renderComponents(selectedHours, selectedRate, selected);
   const legend = get('series-legend');
   legend.replaceChildren();
@@ -107,6 +117,17 @@ function render() {
   draw(selectedHours, selectedRate, selected);
 }
 
+
+for (const button of document.querySelectorAll('[data-review-hours]')) {
+  button.addEventListener('click', () => { hours.value = button.dataset.reviewHours; render(); });
+}
+get('capital-record').addEventListener('click', () => {
+  recorded = { ...current };
+  const option = recorded.delta === 0 ? 'Equal modeled cost — investigate non-cost factors' : recorded.delta > 0 ? 'Replacement has lower modeled cost' : 'Repair has lower modeled cost';
+  get('capital-record-detail').textContent = option + ' | ' + recorded.selectedHours + ' h/yr at ' + format(recorded.selectedRate) + '/h | Repair ' + format(recorded.repairCost) + ' / Replace ' + format(recorded.replacementCost) + '.';
+  get('capital-record-detail').hidden = false;
+  get('capital-record-status').textContent = 'Recommendation recorded for these assumptions.';
+});
 hours.addEventListener('input', render);
 rate.addEventListener('change', render);
 render();

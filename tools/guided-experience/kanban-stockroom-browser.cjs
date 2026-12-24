@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{randomInt}=require('node:crypto'),{join}=require('node:path'),{readFile,mkdir}=require('node:fs/promises');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium',port=randomInt(9801,9998),base='http://127.0.0.1:'+port+'/operations-automation-portfolio';
+(async()=>{const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
+try{await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+browser=await pw[engine].launch(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
+const out=process.env.STOCKROOM_CAPTURE;if(out)await mkdir(out,{recursive:true});
+for(const width of [320,390,768,1440])for(const colorScheme of ['light','dark']){
+const c=await browser.newContext({viewport:{width,height:900},colorScheme,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto(base+'/demos/digital-kanban/');await p.locator('[data-kb-mounted=true]').waitFor();const scene=p.locator('.kb-stockroom');const count=async(sel)=>Number(await scene.locator(sel).textContent());
+assert.equal(await count('[data-kb-local-count]'),1);assert.equal(await count('[data-kb-central-count]'),3);assert.equal(await count('[data-kb-photo-local]'),1);assert.equal(await count('[data-kb-photo-central]'),3);assert.equal(await scene.locator('[data-kb-photo-request]').textContent(),'No open request');
+assert.equal(await scene.locator('[data-kb-local-bundles] > g').count(),1);assert.equal(await scene.locator('[data-kb-central-bundles] > g').count(),3);
+assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await scene.locator('.kb-scene-image').evaluate(async e=>{await e.decode();if(!e.naturalWidth)throw Error('Image unavailable')});
+if(out&&colorScheme==='light'&&(width===390||width===1440))await scene.screenshot({path:join(out,'stockroom-opening-'+width+'.png')});
+await scene.locator('[data-kb-scene-local-hotspot]').press('Enter');assert.equal(await p.locator('#kb-point').inputValue(),'KB-FX-43');
+await scene.locator('[data-kb-scene-local-hotspot]').click();assert.equal(await p.locator('[data-kb-milestone=identified]').getAttribute('data-done'),'true');
+await p.locator('[data-kb-prepare=request]').click();assert.ok(await scene.locator('[data-kb-scene-locate]').isDisabled());assert.equal(await count('[data-kb-local-count]'),1);
+await p.locator('[data-kb-cancel]').click();assert.match(await scene.locator('[data-kb-scene-request]').textContent(),/No confirmed request/);assert.equal(await scene.locator('[data-kb-photo-request]').textContent(),'No open request');
+await p.locator('[data-kb-prepare=request]').click();await p.locator('[data-kb-confirm]').click();assert.match(await scene.locator('[data-kb-scene-summary]').textContent(),/0 of 5 delivered · 5 still needed/);
+assert.match(await scene.locator('[data-kb-photo-request]').textContent(),/Request open · 0 delivered · 5 outstanding/);assert.ok(await scene.locator('[data-kb-scene-local-hotspot]').isDisabled());await scene.locator('[data-kb-scene-central-hotspot]').click();assert.equal(await p.locator('#kb-transfer-qty').inputValue(),'3');
+await p.locator('[data-kb-prepare=refill]').click();assert.equal(await count('[data-kb-central-count]'),3);assert.equal(await count('[data-kb-local-count]'),1);
+await p.locator('[data-kb-confirm]').click();assert.equal(await count('[data-kb-central-count]'),0);assert.equal(await count('[data-kb-local-count]'),4);assert.equal(await scene.locator('[data-kb-local-bundles] > g').count(),4);assert.match(await scene.locator('[data-kb-scene-summary]').textContent(),/3 of 5 delivered · 2 still needed/);assert.match(await scene.locator('[data-kb-scene-request]').textContent(),/Open/);assert.equal(await count('[data-kb-photo-central]'),0);assert.equal(await count('[data-kb-photo-local]'),4);assert.equal(await scene.locator('[data-kb-photo-request]').textContent(),'Request open · 3 delivered · 2 outstanding');
+if(out&&colorScheme==='light'&&(width===390||width===1440))await scene.screenshot({path:join(out,'stockroom-partial-'+width+'.png')});
+await scene.locator('[data-kb-scene-evidence]').click();const d=JSON.parse(await p.locator('[data-kb-json]').textContent());assert.ok(d.inventory.rows.every(x=>x.reconciled));assert.equal(d.inventory.rows.find(x=>x.id==='KB-M03').outstanding,2);
+if(process.env.AXE_CORE_PATH){await p.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const findings=await p.evaluate(async()=> (await axe.run(document.querySelector('.kb-stockroom'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));assert.deepEqual(findings,[])}
+await p.reload();await p.locator('[data-kb-mounted=true]').waitFor();assert.equal(await count('[data-kb-local-count]'),1);assert.equal(await count('[data-kb-central-count]'),3);assert.equal(await count('[data-kb-photo-local]'),1);assert.equal(await count('[data-kb-photo-central]'),3);assert.equal(await scene.locator('[data-kb-photo-request]').textContent(),'No open request');assert.deepEqual(errors,[]);
+console.log('STOCKROOM_PASS '+engine+' '+width+' '+colorScheme);await c.close();}
+}finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});

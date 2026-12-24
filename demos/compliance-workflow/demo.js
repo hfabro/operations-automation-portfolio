@@ -37,8 +37,30 @@
   const stage=!p?0:!p.owner?1:!p.evidence?2:!p.submitted?3:4;
   $('[data-progress]').replaceChildren(...['Generate','Ownership','Evidence','Decision'].map((label,i)=>{const n=el('li');n.append(el('b',label),el('span',i<stage?'Complete':i===stage?'Current':'Pending'));if(i<stage)n.dataset.complete='';if(i===stage)n.setAttribute('aria-current','step');return n;}));
  }
+ // Read-only register projection. Archived dates and current disposition come from M.report.
+ function calendar(r,m){
+  const p=r.current,active=$('[data-cycle-state]'),format=date=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+  const status=p?p.status:'Not generated';
+  const rows=r.prior.map(h=>({due:h.due,status:h.status,record:h.id,detail:h.report+' / Closed '+format(h.completed),state:'complete'}));
+  rows.push({due:m.due,status,record:p?p.id:m.id,detail:p?.followUp?'Follow-up '+p.followUp.id:p?.evidence?p.evidence.report+' / Reviewed':p?.owner?'Evidence not reviewed':'Due occurrence',state:p?.status==='Complete'?'complete':p?.status==='Exception open'?'exception':'pending',current:true});
+  $('[data-cycle-list]').replaceChildren(...rows.map(row=>{
+   const li=el('li',undefined,'qa-cycle-row');li.dataset.state=row.state;if(row.current)li.dataset.current='';
+   const date=el('time',format(row.due),'qa-cycle-date');date.dateTime=row.due;
+   const info=el('div',undefined,'qa-cycle-info');
+   if(row.current){info.append(active,el('span',row.record),el('small',row.detail));}else{info.append(el('strong',row.status),el('span',row.record),el('small',row.detail));}
+   li.append(date,info);return li;
+  }));
+  set('[data-cycle-year]',state.source.asOf.slice(0,4));
+  set('[data-cycle-due]','Due '+format(m.due));
+  set('[data-cycle-count]',r.prior.length+' archived / '+(p?p.status:'Not generated'));
+  set('[data-cycle-obligation]',!p?'Generate the due occurrence to begin.':p.status==='Complete'?'Reviewed obligation closed.':p.followUp?'Obligation unresolved; linked follow-up open.':'Obligation remains unresolved until a valid decision.');
+  $('[data-cycle-state]').dataset.cycleState=rows.at(-1).state;
+  $('[data-cycle-record]').hidden=!p?.submitted;
+  $('[data-cycle]').hidden=false;$('[data-cycle-summary]').hidden=false;
+ }
+ $('[data-cycle-record]').addEventListener('click',()=>{const evidence=$('.qa-evidence');evidence.open=true;const summary=evidence.querySelector('summary');summary.focus();summary.scrollIntoView({block:'start',behavior:'auto'});});
  function render(move=false){
-  const r=M.report(state),p=r.current,m=p?p.master:state.source.master;actions.replaceChildren();facts(p,m);progress(p);comparison(p);
+  const r=M.report(state),p=r.current,m=p?p.master:state.source.master;actions.replaceChildren();facts(p,m);progress(p);comparison(p);calendar(r,m);
   set('[data-occurrence-status]',p?p.status:'Not generated');set('[data-ownership]',p?.owner?'Owner: '+p.owner:'Owner not assigned');
   set('[data-record-summary]',p?p.id+' · '+p.status+' · '+(p.evidence?'Report '+p.evidence.report+' dated '+p.evidence.date:'No reviewed report'):'No occurrence generated.');
   set('[data-note]',p?.evidence?.note||'No exception explanation recorded.');

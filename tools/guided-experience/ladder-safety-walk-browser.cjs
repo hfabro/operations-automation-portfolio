@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{randomInt}=require('node:crypto'),{join}=require('node:path'),{readFile,mkdir}=require('node:fs/promises');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER_ENGINE||'chromium',port=randomInt(9801,9998),base='http://127.0.0.1:'+port+'/operations-automation-portfolio';
+(async()=>{const server=spawn(process.execPath,[join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:String(port),BASE_PATH:'/operations-automation-portfolio'},stdio:['ignore','pipe','inherit']});let browser;
+try{await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)))});
+browser=await pw[engine].launch(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
+const out=process.env.SAFETY_CAPTURE;if(out)await mkdir(out,{recursive:true});
+for(const width of [320,390,768,1440])for(const colorScheme of ['light','dark']){
+ const c=await browser.newContext({viewport:{width,height:900},colorScheme,reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(base+'/demos/ladder-inspection/');await p.locator('[data-lq-mounted=true]').waitFor();const scene=p.locator('.lq-field'),state=scene.locator('[data-lq-field-state]'),summary=scene.locator('[data-lq-field-summary]');
+ assert.match(await state.textContent(),/No recorded hold/);assert.equal(await scene.locator('[data-lq-field-tag]').isVisible(),false);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await scene.locator('.lq-field-image').evaluate(async e=>{await e.decode();if(!e.naturalWidth)throw Error('Image unavailable')});assert.match(await scene.locator('.lq-photo-record').textContent(),/LAQ-FX-21/);
+ if(out&&colorScheme==='light'&&(width===390||width===1440))await scene.screenshot({path:join(out,'safety-walk-opening-'+width+'.png')});
+ // Navigate away, then let the hotspot choose the exact mission asset and cycle.
+ await p.locator('#lq-group').selectOption('archive');await p.locator('#lq-period').selectOption('2027-06');await scene.locator('[data-lq-field-reportpoint]').click();
+ assert.equal(await p.locator('#lq-asset').inputValue(),'LAQ-FX-21');assert.equal(await p.locator('#lq-period').inputValue(),'2027-05');assert.equal(await p.locator('.lq-mission-clue').getAttribute('open'),'');
+ await scene.locator('[data-lq-field-tagpoint]').press('Enter');assert.match(await summary.textContent(),/identity matched/);
+ for(const [field,value] of Object.entries({frame:'defect',standing:'clear',contact:'clear',marking:'clear',connection:'clear',hold:'no'}))await p.locator('[data-lq-answer="'+field+'"][value="'+value+'"]').check();
+ await p.locator('[data-lq-ack]').check();await p.locator('[data-lq-evidence]').check();await p.locator('[data-lq-prepare=inspect]').click();assert.match(await state.textContent(),/No recorded hold/);assert.ok(await scene.locator('[data-lq-field-tagpoint]').isDisabled());
+ await p.locator('[data-lq-cancel]').click();assert.match(await state.textContent(),/No recorded hold/);assert.equal(await scene.locator('[data-lq-field-tag]').isVisible(),false);
+ await p.locator('[data-lq-prepare=inspect]').click();await p.locator('[data-lq-confirm]').click();assert.equal(await state.textContent(),'Held');assert.match(await summary.textContent(),/independent disposition required/);assert.ok(await scene.locator('[data-lq-field-tag]').isVisible());
+ if(out&&colorScheme==='light'&&(width===390||width===1440))await scene.screenshot({path:join(out,'safety-walk-held-'+width+'.png')});
+ await scene.locator('[data-lq-field-review]').click();assert.ok(await p.locator('[data-lq-decision]').first().evaluate(e=>document.activeElement===e));
+ const retirement=colorScheme==='dark',decision=retirement?'retire':'retain-hold';await p.locator('[data-lq-decision][value="'+decision+'"]').check();await p.locator('[data-lq-prepare=review]').click();assert.equal(await state.textContent(),'Held');await p.locator('[data-lq-confirm]').click();assert.equal(await state.textContent(),retirement?'Retired':'Held');assert.match(await summary.textContent(),/Independent .* recorded. No equipment clearance/);assert.equal(await scene.locator('[data-lq-field-tag-label]').textContent(),retirement?'RETIRED':'HELD');assert.match(await scene.locator('.lq-photo-record').textContent(),/LAQ-FX-21/);
+ await scene.locator('[data-lq-field-review]').click();const ev=JSON.parse(await p.locator('[data-lq-json]').textContent());assert.equal(ev.occurrences.find(x=>x.assetId==='LAQ-FX-21').review.decision,decision);
+ if(process.env.AXE_CORE_PATH){await p.evaluate(await readFile(process.env.AXE_CORE_PATH,'utf8'));const findings=await p.evaluate(async()=> (await axe.run(document.querySelector('.lq-field'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));assert.deepEqual(findings,[])}
+ await p.reload();await p.locator('[data-lq-mounted=true]').waitFor();assert.equal(await state.textContent(),'No recorded hold');assert.deepEqual(errors,[]);console.log('SAFETY_WALK_PASS '+engine+' '+width+' '+colorScheme+' '+decision);await c.close();
+}
+}finally{await browser?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
