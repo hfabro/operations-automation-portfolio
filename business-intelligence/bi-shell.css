@@ -30,6 +30,55 @@
   background: var(--brand-editorial) no-repeat top center / 100% 34rem, var(--brand-workspace), var(--bg);
 }
 
+/* Connected BI visual refinement: current location, source and decision, not decorative KPIs. */
+.bi-public-page:not([data-bi-page="index.html"]) .intro{padding-block:clamp(14px,2.5vw,28px) 12px}
+.bi-public-page:not([data-bi-page="index.html"]) .intro h1{font-size:clamp(1.85rem,4.4vw,3.5rem);line-height:1.08;letter-spacing:-.04em;margin:.28em 0 .4em}
+.bi-public-page:not([data-bi-page="index.html"]) .intro .lead{font-size:clamp(.95rem,1.45vw,1.12rem);line-height:1.5;margin:0}
+.bi-public-page .intro .source-strip{border-block:1px solid var(--line);margin:14px 0 0;padding:7px 0;gap:4px 16px;align-items:center}
+.bi-public-page .intro .source-strip>a{font-size:.83rem;text-decoration-thickness:1px;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:36px}
+.bi-public-page .intro .source-strip>strong{font-size:.8rem;line-height:1.4}
+.bi-public-page .bi-story-guide{border-top:4px solid var(--accent);border-radius:10px;background:var(--paper);padding:clamp(12px,2vw,22px);margin:14px 0 22px;box-shadow:0 4px 16px color-mix(in srgb,var(--ink) 5%,transparent)}
+.bi-public-page .bi-story-guide h2{font-size:clamp(1.15rem,2vw,1.5rem);margin-bottom:6px;line-height:1.2}
+.bi-public-page .bi-story-guide>p:not(.eyebrow){font-size:.86rem;line-height:1.45;margin-block:6px}
+.bi-public-page .bi-story-guide nav ol{gap:6px;margin:12px 0}
+.bi-public-page .bi-story-guide nav a{min-height:52px;border-radius:6px;padding:8px;align-items:center;background:var(--soft)}
+.bi-public-page .bi-story-guide nav a[aria-current=step]{border:2px solid var(--accent);background:var(--paper);font-weight:750;}
+.bi-public-page .bi-story-guide nav a span{font-weight:750;font-size:.9rem}
+.bi-public-page .bi-story-start{color:#fff;background:#2256d8;border-radius:6px;min-height:44px;text-decoration:none}
+.bi-public-page .bi-story-guide .boundary{margin-top:10px;font-size:.8rem}
+.bi-public-page .workspace,.bi-public-page .machine-section,.bi-public-page .panel{border-radius:10px}
+.bi-public-page .workspace>.section-title,.bi-public-page .machine-section>.section-title{border-bottom:1px solid var(--line);padding-bottom:10px}
+.bi-public-page .workspace>.section-title h2,.bi-public-page .machine-section>.section-title h2{letter-spacing:-.025em;line-height:1.16}
+.bi-public-page .workspace .table-wrap,.bi-public-page .panel .table-wrap{border-radius:6px}
+.bi-public-page .management-controls{border-top:4px solid var(--accent);border-radius:12px}
+.bi-public-page .management-invoice-button{border-radius:6px;padding:10px;text-align:start}
+.bi-public-page .management-invoice-button small{display:block;margin-top:.22rem;font-size:.78rem;color:var(--muted)}
+.bi-public-page[data-bi-page="index.html"] .showcase-intro{padding-block:clamp(12px,2vw,24px);gap:clamp(16px,3vw,34px)}
+.bi-public-page[data-bi-page="index.html"] .showcase-intro h1{font-size:clamp(2.15rem,5vw,4.5rem);line-height:1.04}
+.bi-public-page[data-bi-page="index.html"] .showcase-intro nav{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;background:var(--paper);padding:clamp(14px,2vw,28px)}
+.bi-public-page[data-bi-page="index.html"] .route-bi-visual{border-radius:10px;overflow:hidden;background:var(--paper)}
+.bi-public-page[data-bi-page="index.html"] .progress-cards a{border-radius:8px;border-top:3px solid var(--accent)}
+.bi-public-page[data-bi-page="index.html"] .management-view-cards .research-link{border-radius:10px;border-top:3px solid var(--accent)}
+@media(max-width:760px){
+  .bi-public-page .bi-breadcrumbs{padding-top:10px}
+  .bi-public-page:not([data-bi-page="index.html"]) .intro h1{font-size:clamp(1.8rem,7vw,2.55rem)}
+  .bi-public-page .intro .source-strip{display:flex;flex-wrap:wrap;gap:0 12px}
+  .bi-public-page .intro .source-strip>a{min-height:40px}
+  .bi-public-page .bi-story-guide nav ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bi-public-page .bi-story-guide nav a{font-size:.79rem;line-height:1.25}
+  .bi-public-page .bi-story-guide .boundary{font-size:.75rem}
+}
+@media(max-width:359px){.bi-public-page .bi-story-guide nav a{padding:7px 5px}}
+
+/* Keep the guided action ahead of secondary cross-links; avoid a repeated link wall. */
+.bi-public-page .intro .bi-source-context{display:flex;flex-wrap:wrap;gap:8px 12px;border-block-end:0}
+.bi-public-page .bi-source-context strong{flex:1 1 190px}
+.bi-public-page .bi-related-links{margin:-9px 0 24px;border-bottom:1px solid var(--line);padding:8px 0 12px;display:grid;gap:8px}
+.bi-public-page .bi-related-links>span{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.bi-public-page .bi-related-links>div{display:flex;flex-wrap:wrap;gap:4px 16px}
+.bi-public-page .bi-related-links a{min-height:40px;display:inline-flex;align-items:center;font-size:.82rem;line-height:1.3;text-underline-offset:.2em}
+@media(max-width:760px){.bi-public-page .bi-related-links>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.bi-public-page .bi-related-links a{min-height:44px}}
+
 /* Generated static BI system appearance from canonical brand and shell roles. */
 @media (prefers-color-scheme: dark) {
 :root[data-static-bi]:not([data-theme]):not([data-brand-theme]) {

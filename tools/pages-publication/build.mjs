@@ -11,7 +11,8 @@ const allowPath = fileURLToPath(new URL('allowlist.json', import.meta.url));
 const basePolicy = readFileSync(allowPath);
 const allow = JSON.parse(basePolicy);
 const [revision, target, mode, ...extra] = process.argv.slice(2);
-const experienceStaging = mode === '--experience-staging';
+const experienceVisualStaging = mode === '--experience-visual-staging';
+const experienceStaging = experienceVisualStaging || mode === '--experience-staging';
 const routeEditorialStaging = experienceStaging || mode === '--route-editorial-staging';
 const walkthroughStaging = routeEditorialStaging || mode === '--cinematic-walkthrough-staging';
 const portfolioFilmStaging = walkthroughStaging || mode === '--portfolio-film-staging';
@@ -26,7 +27,7 @@ const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStagi
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'supply one full lowercase Git commit SHA');
 assert.ok(target && (mode === undefined || pilotStaging) && !extra.length,
-  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-reel-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging|--experience-staging]');
+  'usage: node tools/pages-publication/build.mjs COMMIT NEW_OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-reel-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging|--experience-staging|--experience-visual-staging]');
 const countHtml = paths => paths.filter(p => p.endsWith('.html')).length;
 assert.ok(allow.version === 1 && countHtml(allow.files) === 58);
 assert.deepEqual([...new Set(allow.files)].sort(), allow.files, 'base allowlist must be unique and sorted');
@@ -68,7 +69,7 @@ if (pilotStaging) {
     policy.push(bytes);
   }
   if (livingStaging) {
-    const bytes=readFileSync(new URL('living-plant-staging.json', import.meta.url));
+    const bytes=readFileSync(new URL(experienceVisualStaging ? 'living-plant-visual-staging.json' : 'living-plant-staging.json', import.meta.url));
     const admitted=JSON.parse(bytes);
     assert.equal(admitted.version,1);
     const prefix='enterprise/living-plant/';

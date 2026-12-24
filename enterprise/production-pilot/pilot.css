@@ -132,3 +132,14 @@ thead { background: var(--surface); overflow-wrap: anywhere; }
 @media (min-width: 44rem) {
   .journey-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* A visual decision sequence, with each scenario retaining its own session. */
+.production-journey{border-top:1px solid var(--rule);padding-top:1rem}
+.journey-steps a{border-left:4px solid var(--accent);padding:clamp(.65rem,1.5vw,1rem);border-radius:.65rem}
+.journey-steps a strong{font-size:clamp(1rem,1.55vw,1.18rem);line-height:1.24}
+.journey-steps a span:not(.journey-icon){font-size:.86rem;line-height:1.35}
+.journey-steps a:hover{border-color:var(--accent);box-shadow:0 4px 15px color-mix(in srgb,var(--ink) 8%,transparent)}
+#pilot>section{background:var(--surface);border:1px solid var(--rule);border-radius:.65rem;margin-block:1rem;padding:clamp(.85rem,2vw,1.25rem)}
+#pilot>section h2{line-height:1.2}
+@media(min-width:780px){.journey-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:.8rem}header{padding-block:.7rem}h1{font-size:clamp(1.85rem,8vw,2.4rem);margin-bottom:.65rem}}

@@ -37,7 +37,7 @@ try{
   assert.match(await page.locator('#management-source-invoice-count').innerText(),/2 source-receipted documents/);
   assert.equal(await page.locator('#management-download,input[type=file],a[download]').count(),0);assert.match(await page.locator('#management-status').innerText(),/Incomplete source set/);assert.match(await page.locator('#management-work').innerText(),/No readable work source/);checked(theme+': paid and held source invoices available with purchasing alone and incomplete work sources');
   await page.locator('#management-finance [data-measure=paid]').click();await page.locator('#management-owners button').last().click();
-  await page.getByRole('button',{name:'Inspect invoice '+heldId,exact:true}).click();await page.locator('#management-allocations button').first().click();
+  await page.locator('#management-documents').getByRole('button',{name:new RegExp('^'+heldId+'\\s')}).click();await page.locator('#management-allocations button').first().click();
   const allocationText=await page.locator('#management-record-detail').innerText(),invoiceText=await page.locator('#management-invoice-content').innerText(),owner=await page.locator('#management-owners [aria-pressed=true]').getAttribute('data-owner');
   await page.locator('#management-source-invoice-filter').selectOption('Paid');
   assert.equal(await page.locator('#management-source-invoice-rows tr').count(),1);assert.match(await page.locator('#management-source-invoice-rows').innerText(),new RegExp(paidId));

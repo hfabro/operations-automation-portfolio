@@ -7,7 +7,8 @@ import { readFile, readdir, lstat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const [out, mode, ...extra]=process.argv.slice(2);
-const experienceStaging = mode === '--experience-staging';
+const experienceVisualStaging = mode === '--experience-visual-staging';
+const experienceStaging = experienceVisualStaging || mode === '--experience-staging';
 const routeEditorialStaging = experienceStaging || mode === '--route-editorial-staging';
 const walkthroughStaging = routeEditorialStaging || mode === '--cinematic-walkthrough-staging';
 const filmStaging = walkthroughStaging || mode === '--portfolio-film-staging';
@@ -20,7 +21,7 @@ const deliveryStaging = mode === '--pilot-delivery-risk-staging' || customerStag
 const disruptionStaging = mode === '--pilot-disruption-staging' || deliveryStaging;
 const pilotStaging = mode === '--pilot-staging' || disruptionStaging;
 assert.ok(out && (mode === undefined || pilotStaging) && !extra.length,
- 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging|--experience-staging]');
+ 'usage: node tools/pages-publication/verify.mjs OUTPUT_DIR [--pilot-staging|--pilot-disruption-staging|--pilot-delivery-risk-staging|--pilot-customer-delivery-staging|--living-plant-staging|--living-plant-preview-staging|--aster-overview-preview-staging|--portfolio-editorial-staging|--portfolio-film-staging|--cinematic-walkthrough-staging|--route-editorial-staging|--experience-staging|--experience-visual-staging]');
 const overlay = pilotStaging ? JSON.parse(await readFile(new URL('production-pilot-staging.json', import.meta.url),'utf8')) : null;
 const extraOverlay = disruptionStaging ? JSON.parse(await readFile(
  new URL('production-pilot-disruption-staging.json', import.meta.url),'utf8')) : null;
@@ -28,7 +29,7 @@ const deliveryOverlay = deliveryStaging ? JSON.parse(await readFile(
  new URL('production-pilot-delivery-risk-staging.json', import.meta.url),'utf8')) : null;
 const customerOverlay = customerStaging ? JSON.parse(await readFile(
  new URL('production-pilot-customer-delivery-staging.json', import.meta.url),'utf8')) : null;
-const livingPaths=livingStaging ? JSON.parse(await readFile(new URL('living-plant-staging.json', import.meta.url),'utf8')).files : [];
+const livingPaths=livingStaging ? JSON.parse(await readFile(new URL(experienceVisualStaging ? 'living-plant-visual-staging.json' : 'living-plant-staging.json', import.meta.url),'utf8')).files : [];
 const previewPaths=previewStaging ? JSON.parse(await readFile(new URL('living-plant-preview-staging.json',import.meta.url),'utf8')).files : [];
 const asterOverviewPaths=asterOverviewStaging ? JSON.parse(await readFile(new URL('aster-overview-preview-staging.json',import.meta.url),'utf8')).files : [];
 const editorialPaths=editorialStaging ? JSON.parse(await readFile(new URL('portfolio-editorial-staging.json',import.meta.url),'utf8')).files : [];
@@ -98,6 +99,7 @@ try {
   ] : []),
   ...(livingStaging ? ['tools/pages-publication/living-plant-staging.json','enterprise/living-plant/src/main.tsx','enterprise/living-plant/package.json','enterprise/living-plant/package-lock.json'].map(path=>({path,status:404})) : []),
   ...(experienceStaging ? [{path:'tools/pages-publication/experience-staging.json',status:404}] : []),
+  ...(experienceVisualStaging ? [{path:'tools/pages-publication/living-plant-visual-staging.json',status:404}] : []),
   ...['tools/pages-publication/build.mjs','tools/bi-prototype/preview/aster-hall-workspace.js','.github/workflows/validate.yml','README.md','resume/david-h-fabro-resume.pdf','manifest.json','a-missing-page'].map(path=>({path,status:404})),
  ];
  let index=0;

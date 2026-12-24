@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "files": [
+    "enterprise/living-plant/assets/OrbitControls-CZ29z2rk.js",
+    "enterprise/living-plant/assets/campus-scene-B2LxVjbo.js",
+    "enterprise/living-plant/assets/index-Bv-JbWu5.css",
+    "enterprise/living-plant/assets/index-IgaDiQRa.js",
+    "enterprise/living-plant/assets/scene-BX2tKpq1.js",
+    "enterprise/living-plant/assets/scene-DaVbrOC0.js",
+    "enterprise/living-plant/assets/scene-look-Bt1Bj5pe.js",
+    "enterprise/living-plant/index.html",
+    "enterprise/living-plant/notices/REACT-DOM-LICENSE.txt",
+    "enterprise/living-plant/notices/REACT-LICENSE.txt",
+    "enterprise/living-plant/notices/SCHEDULER-LICENSE.txt",
+    "enterprise/living-plant/notices/THREE-LICENSE.txt"
+  ]
+}

@@ -320,3 +320,23 @@
 .frontline-demo[data-system="plant-operations-hub"] .portal-link strong{font-size:.98rem}
 .frontline-demo[data-system="plant-operations-hub"] .portal-link small{font-size:.78rem;line-height:1.35}
 .frontline-demo[data-system="plant-operations-hub"] .ops-cards{gap:8px}
+
+/* Contextual art for remaining workflow entries. Real controls retain first priority. */
+.frontline-demo:is([data-system="ehs-control"],[data-system="service-intake"],[data-system="plant-operations-hub"]) .frontline-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,.5fr);gap:8px 12px;align-items:center}
+.frontline-demo .frontline-context{margin:0;display:grid;min-width:0;grid-column:2;grid-row:1 / span 2;align-self:stretch;border:1px solid var(--brand-line);border-radius:8px;overflow:hidden;background:var(--brand-raised)}
+.frontline-demo .frontline-context img{display:block;width:100%;height:100%;min-height:80px;max-height:132px;object-fit:cover}
+.frontline-demo .frontline-context figcaption{font-size:.69rem;line-height:1.3;padding:5px;color:var(--brand-muted)}
+.frontline-demo:has(.frontline-context) .frontline-launch{grid-column:1;align-self:end}
+.frontline-demo:has(.frontline-context) .frontline-help{grid-column:1;margin-top:0}
+.frontline-demo[data-system="electrical-analytics"] .ops-app,.frontline-demo[data-system="ehs-control"] .ops-app{border-top:3px solid var(--brand-accent);border-radius:10px}
+.frontline-demo[data-system="plant-operations-hub"] .ops-app{border-top:3px solid var(--brand-accent);border-radius:10px}
+.frontline-demo[data-system="service-intake"] .ops-caption{font-size:.8rem}
+@media(max-width:800px){
+ .frontline-demo:is([data-system="ehs-control"],[data-system="plant-operations-hub"],[data-system="service-intake"]) .frontline-entry{grid-template-columns:minmax(0,1fr) 94px;gap:3px 8px}
+ .frontline-demo .frontline-context{grid-row:1 / span 2}
+ .frontline-demo .frontline-context img{height:62px;min-height:62px}
+ .frontline-demo .frontline-context figcaption{font-size:.61rem;padding:3px 5px}
+ .frontline-demo:has(.frontline-context) .frontline-launch{width:100%;padding:9px 10px;min-height:44px}
+ .frontline-demo:has(.frontline-context) .frontline-help{gap:0 6px}
+ .frontline-demo:has(.frontline-context) .frontline-help details summary{font-size:.73rem}
+}

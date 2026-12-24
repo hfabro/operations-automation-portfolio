@@ -34,3 +34,10 @@
  .utility-editorial .facility-controls{gap:.35rem}
 }
 @media(forced-colors:active){.utility-editorial .panel,.utility-editorial .assumptions,.utility-editorial #facility-view{background:Canvas;color:CanvasText;border-top:1px solid CanvasText}}
+
+/* Case study emphasis: bring modeled evidence into the opening view. */
+.utility-editorial .hub-hero{padding-block:clamp(.9rem,2vw,1.75rem)}
+.utility-editorial .hub-hero h1{font-size:clamp(1.85rem,4vw,3.65rem);letter-spacing:-.04em}
+.utility-editorial .panel{border:1px solid var(--brand-line,var(--line));border-top:3px solid var(--brand-accent,var(--accent));border-radius:10px}
+.utility-editorial .utility-jumps{gap:2px 14px}
+@media(max-width:600px){.utility-editorial .hub-lead{line-height:1.45;font-size:.96rem}.utility-editorial #workbench{padding-top:.65rem}}

@@ -178,3 +178,10 @@
  .plant-journey-entry p{flex:1 1 9.5rem}
  .plant-material-path{padding:.5rem .65rem}
 }
+
+/* Compact visitor orientation; no changes to spatial model, layers or geometry. */
+.plant-intro{padding:clamp(12px,2vw,24px) 0 clamp(14px,2vw,26px)}
+.plant-intro .breadcrumbs{margin-bottom:clamp(8px,1.5vw,18px)}
+.plant-lead h1{font-size:clamp(2.1rem,4.5vw,4.3rem);letter-spacing:-.05em}
+.plant-workspace{padding-top:clamp(12px,2vw,24px)}
+@media(max-width:760px){.plant-lead{gap:14px}.plant-lead h1{font-size:clamp(2rem,8vw,3rem);margin:.2em 0}.plant-lead>div:first-child>p:last-child{font-size:.93rem;line-height:1.4}.plant-outcome{padding-left:.8rem}.plant-figure strong{font-size:clamp(2.45rem,11vw,3.75rem)}}

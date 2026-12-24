@@ -189,3 +189,11 @@
 .enterprise-preview-caption small { color: var(--muted); }
 .enterprise-preview-caption button { flex: none; min-height: 44px; padding: .35rem .6rem; border: 1px solid var(--accent); border-radius: .35rem; background: var(--paper); color: var(--ink); font: inherit; font-size: .85rem; }
 .enterprise-hall-reference { max-width: 36rem; margin-top: 1.25rem; }
+
+/* Flagship orientation: compact entry and generous, bounded preview. */
+.enterprise-intro h1{font-size:clamp(2.3rem,6vw,5.3rem)}
+.enterprise-start .enterprise-play{border-radius:8px}
+.enterprise-gameplay figure{border-radius:12px;box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 8%,transparent)}
+.enterprise-preview-caption{padding:12px 14px;background:var(--brand-raised)}
+.enterprise-section .enterprise-journey li{border-block-start:3px solid var(--brand-accent)}
+@media(max-width:760px){.enterprise-hero{padding-bottom:1rem}.enterprise-intro{gap:.6rem}.enterprise-start .enterprise-note{font-size:.8rem;line-height:1.4}.enterprise-preview-caption{padding:8px 10px}}

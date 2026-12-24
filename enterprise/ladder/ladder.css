@@ -54,3 +54,12 @@
 @media (max-width: 420px) {
   .ladder-checks { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Management disposition shown alongside the source evidence. */
+.ladder-main{padding-block:clamp(12px,2vw,22px) 2rem}
+.ladder-kicker{margin:.4rem 0}
+.ladder-hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:-.04em}
+.ladder-panel{border-radius:10px}
+.ladder-main #workspace{border-top:4px solid var(--brand-accent);background:var(--brand-raised)}
+.ladder-jumps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+@media(max-width:600px){.ladder-hero{margin-bottom:.8rem}.ladder-hero p{font-size:.91rem;line-height:1.4}}
