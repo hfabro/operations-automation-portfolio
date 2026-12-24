@@ -1,0 +1,54 @@
+{
+  "visitorSource": "d4a8623b2b18697d3d8e4a26bca4f5591382ade9",
+  "visitorPayload": "8f0bffbc3c6b2f6ef12a872b79b1a84ecd2d9731522c2752d9e1d11ec4a0ec5e",
+  "previousHead": "4ed4d3befc7a42f731d5b2aa75a02f7b44fbfbc2",
+  "hostedRun": 51521671977,
+  "attempt1": {
+    "job": 159226711283,
+    "findings": "Roadmap dark 768 and 1440, white background reported"
+  },
+  "attempt2": {
+    "job": 159232735386,
+    "findings": "Building operations dark 320, support summary white background reported"
+  },
+  "diagnosis": "Changing findings in two unchanged surfaces; suspected compositor readiness. Same axe rules and required states retained. Explicit painted viewport, positive/negative contrast control and diagnostics added; no retry or exclusion of findings.",
+  "local": [
+    {
+      "engine": "chromium",
+      "browser": "159.0.4402.78",
+      "cases": 174,
+      "failures": 0,
+      "errors": [],
+      "contrastControl": {
+        "badDetected": true,
+        "goodAccepted": true
+      },
+      "axe": "4.14.0"
+    },
+    {
+      "engine": "firefox",
+      "browser": "153.0",
+      "cases": 174,
+      "failures": 0,
+      "errors": [],
+      "contrastControl": {
+        "badDetected": true,
+        "goodAccepted": true
+      },
+      "axe": "4.14.0"
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.5",
+      "cases": 174,
+      "failures": 0,
+      "errors": [],
+      "contrastControl": {
+        "badDetected": true,
+        "goodAccepted": true
+      },
+      "axe": "4.14.0"
+    }
+  ],
+  "qualification": "Windows local browser results. Linux hosted rerun required."
+}
