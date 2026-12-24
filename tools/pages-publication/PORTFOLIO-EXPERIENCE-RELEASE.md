@@ -22,3 +22,9 @@ The complete local manual-cutover regression suite passed all three top-level te
 ## Portable policy seal correction
 
 The first hosted cutover (51494872397) rejected the package before publishing: Windows had checked out experience-staging.json with CRLF while Linux uses LF. The literal policy hash therefore differed. Pin LF with .gitattributes and replace only the release-policy digest with 044e2a2b45528ece3137c35b0f6bcf9d8c07558c799b4c32e942e8952ecac2f7. Rebuilt manifest matches every field of the original sealed manifest except allowlistSha256, including all 453 file rows and the original approved source, tree and payload. Recovery is unchanged. No gate removed.
+
+## Approved Roadmap contrast correction (supersedes release tuple above)
+
+The owner approved correction, validation and deployment on 2026-12-24 at 03:38 UTC. Main check 51497310231 attempts 1 and 2 reported the same WebKit dark-entry contrast issue at 1440 px. Local WebKit/axe 4.14 measured the intended dark surface and zero violations in fresh and reused contexts. The correction explicitly paints the evidence and record using the existing brand raised surface; the stylesheet URL is versioned to avoid stale cache. No logic or layout changes.
+
+Corrected source: 2f68a00ef1b0c084d34239d250b68660858aecf2. Tree: afc3e18253ad49a979bdc23219433b679388d437. Payload: a9487697b8df96ca8846d91edfaa9e4748a99d5a0338f2e144412acb320c9d39. Manifest SHA-256: 113809f537c9963ee48a3a0da4b2968bde0d8d0e8f41445a43786b85d5c5314b. All 453 paths, 67 pages and publication exclusions remain unchanged; precisely two file rows changed (Roadmap CSS and HTML cache version); the other 451 are identical. The canonical policy seal and exact 416-file recovery are unchanged. The original tuple and manifests remain recoverable in Git. Corrected exact-head and merged-main validation must pass before dispatch. No gate skipped or relaxed.

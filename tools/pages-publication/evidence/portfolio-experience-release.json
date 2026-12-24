@@ -1,12 +1,12 @@
 {
-  "revision": "a1c961352e8265e1d618b0507faa209c9dccf260",
-  "tree": "bffb1b238c1e19030127ded8b49bdcefc995c090",
+  "revision": "2f68a00ef1b0c084d34239d250b68660858aecf2",
+  "tree": "afc3e18253ad49a979bdc23219433b679388d437",
   "allowlistSha256": "044e2a2b45528ece3137c35b0f6bcf9d8c07558c799b4c32e942e8952ecac2f7",
-  "payloadSha256": "6ac375f1f31b3f92da9841847dc409e9f526480776b35e2e5690916ff41dfd7f",
+  "payloadSha256": "a9487697b8df96ca8846d91edfaa9e4748a99d5a0338f2e144412acb320c9d39",
   "fileCount": 453,
   "htmlPages": 67,
-  "manifestSha256": "d02f1c46cb8fdda84b565a901eb7ff17d6577334ca8f0ac481f410644363a9b8",
-  "validationRun": 51485333490,
+  "manifestSha256": "113809f537c9963ee48a3a0da4b2968bde0d8d0e8f41445a43786b85d5c5314b",
+  "validationRun": null,
   "rollbackProfile": "portfolio-experience-recovery",
   "rollbackSource": "c9ec35bef810c5fa1b7fd0a335cc274dc0b94a8a",
   "rollbackPayload": "ba1b5ed10417160d21f98f923fb68afd7ce72c1adecf46ae3da0dd9261174a0c",
@@ -108,5 +108,15 @@
     "work/workplace-planning/studio.css",
     "work/workplace-planning/studio.html",
     "work/workplace-planning/studio.js"
+  ],
+  "priorApprovedCandidate": {
+    "source": "a1c961352e8265e1d618b0507faa209c9dccf260",
+    "tree": "bffb1b238c1e19030127ded8b49bdcefc995c090",
+    "payload": "6ac375f1f31b3f92da9841847dc409e9f526480776b35e2e5690916ff41dfd7f",
+    "validationRun": 51485333490
+  },
+  "correctionPaths": [
+    "demos/smart-factory-roadmap/demo.css",
+    "demos/smart-factory-roadmap/index.html"
   ]
 }
