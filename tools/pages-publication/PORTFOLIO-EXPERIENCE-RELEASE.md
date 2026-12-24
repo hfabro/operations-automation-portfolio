@@ -18,3 +18,7 @@ Use the existing main-only manual cutover workflow, exact profile, source and pa
 All demonstrations remain independent fictional management exercises; no real systems or data are connected. This release does not replace the native Living Plant simulator or the approved homepage videos.
 
 The complete local manual-cutover regression suite passed all three top-level tests, covering all 24 pinned profiles, rejected invalid tuples, corrupt archives and cross-profile substitution, existing media and MIME checks, new experience resource checks, and candidate-only retirement on recovery. Browser evidence remains on the pinned visitor commit.
+
+## Portable policy seal correction
+
+The first hosted cutover (51494872397) rejected the package before publishing: Windows had checked out experience-staging.json with CRLF while Linux uses LF. The literal policy hash therefore differed. Pin LF with .gitattributes and replace only the release-policy digest with 044e2a2b45528ece3137c35b0f6bcf9d8c07558c799b4c32e942e8952ecac2f7. Rebuilt manifest matches every field of the original sealed manifest except allowlistSha256, including all 453 file rows and the original approved source, tree and payload. Recovery is unchanged. No gate removed.
