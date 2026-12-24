@@ -38,3 +38,14 @@ button:focus-visible, :focus-visible { outline: 3px solid #923c12; outline-offse
   .batch + .batch { margin-top: .55rem; }
   .controls { display: grid; grid-template-columns: minmax(0,1fr); }
 }
+
+/* Shared visual identity for the independent production decision challenges. */
+:root{background:#f7fafc;color:#152b42}
+.masthead{background:#152b42;border-bottom-color:#2256d8}
+.workbench,.panel{border-color:#a9b9c9;border-radius:.85rem;box-shadow:0 3px 14px rgba(21,43,66,.045)}
+.workbench{border-top:.3rem solid #2256d8}
+.eyebrow{color:#2256d8}
+button:not(:disabled){background:#2256d8;border-color:#2256d8;color:#fff}
+button:focus-visible,:focus-visible{outline-color:#2256d8}
+.batch{border-color:#a9b9c9;background:#e4eef5}
+@media(max-width:480px){main{padding:.8rem}.workbench,.panel{margin-top:.75rem;padding:.8rem}.masthead p{padding:.65rem .8rem}h1{line-height:1.08}}

@@ -1,0 +1,310 @@
+[
+  {
+    "route": "business-intelligence/management-overview.html",
+    "width": 390,
+    "colorScheme": "light",
+    "result": [
+      {
+        "target": [
+          "tr:nth-child(1) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-CAPITAL-INVOICE\nSYN-SUP-01 / MGMT-CAPITAL-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-CAPITAL-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(2) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-FILTER-PRICE\nSYN-SUP-02 / MGMT-FILTER-PRICE",
+        "ariaLabel": "Inspect invoice MGMT-FILTER-PRICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(3) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-SERVICE-INVOICE\nSYN-SUP-03 / MGMT-SERVICE-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-SERVICE-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "business-intelligence/management-overview.html",
+    "width": 390,
+    "colorScheme": "dark",
+    "result": [
+      {
+        "target": [
+          "tr:nth-child(1) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-CAPITAL-INVOICE\nSYN-SUP-01 / MGMT-CAPITAL-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-CAPITAL-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(2) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-FILTER-PRICE\nSYN-SUP-02 / MGMT-FILTER-PRICE",
+        "ariaLabel": "Inspect invoice MGMT-FILTER-PRICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(3) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-SERVICE-INVOICE\nSYN-SUP-03 / MGMT-SERVICE-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-SERVICE-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "business-intelligence/management-overview.html",
+    "width": 1440,
+    "colorScheme": "light",
+    "result": [
+      {
+        "target": [
+          "tr:nth-child(1) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-CAPITAL-INVOICE\nSYN-SUP-01 / MGMT-CAPITAL-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-CAPITAL-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(2) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-FILTER-PRICE\nSYN-SUP-02 / MGMT-FILTER-PRICE",
+        "ariaLabel": "Inspect invoice MGMT-FILTER-PRICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(3) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-SERVICE-INVOICE\nSYN-SUP-03 / MGMT-SERVICE-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-SERVICE-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "business-intelligence/management-overview.html",
+    "width": 1440,
+    "colorScheme": "dark",
+    "result": [
+      {
+        "target": [
+          "tr:nth-child(1) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-CAPITAL-INVOICE\nSYN-SUP-01 / MGMT-CAPITAL-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-CAPITAL-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(2) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-FILTER-PRICE\nSYN-SUP-02 / MGMT-FILTER-PRICE",
+        "ariaLabel": "Inspect invoice MGMT-FILTER-PRICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "tr:nth-child(3) > td:nth-child(1) > .management-invoice-button[aria-controls=\"management-invoice-detail\"]"
+        ],
+        "text": "MGMT-SERVICE-INVOICE\nSYN-SUP-03 / MGMT-SERVICE-INVOICE",
+        "ariaLabel": "Inspect invoice MGMT-SERVICE-INVOICE",
+        "labelledBy": null,
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "enterprise/production-pilot/",
+    "width": 390,
+    "colorScheme": "light",
+    "result": [
+      {
+        "target": [
+          "a[href$=\"#plan-a-shift\"]"
+        ],
+        "text": "Plan a shift\nSchedule and release batches",
+        "ariaLabel": null,
+        "labelledBy": "journey-plan-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[aria-labelledby=\"journey-recover-title\"]"
+        ],
+        "text": "Recover from a disruption\nPause one batch and keep work moving",
+        "ariaLabel": null,
+        "labelledBy": "journey-recover-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"delivery-risk/\"]"
+        ],
+        "text": "Protect the deadline\nWait or switch work centers",
+        "ariaLabel": null,
+        "labelledBy": "journey-deadline-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"customer-delivery/\"]"
+        ],
+        "text": "Decide what ships\nDispatch part of the order or hold it",
+        "ariaLabel": null,
+        "labelledBy": "journey-ship-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "enterprise/production-pilot/",
+    "width": 390,
+    "colorScheme": "dark",
+    "result": [
+      {
+        "target": [
+          "a[href$=\"#plan-a-shift\"]"
+        ],
+        "text": "Plan a shift\nSchedule and release batches",
+        "ariaLabel": null,
+        "labelledBy": "journey-plan-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[aria-labelledby=\"journey-recover-title\"]"
+        ],
+        "text": "Recover from a disruption\nPause one batch and keep work moving",
+        "ariaLabel": null,
+        "labelledBy": "journey-recover-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"delivery-risk/\"]"
+        ],
+        "text": "Protect the deadline\nWait or switch work centers",
+        "ariaLabel": null,
+        "labelledBy": "journey-deadline-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"customer-delivery/\"]"
+        ],
+        "text": "Decide what ships\nDispatch part of the order or hold it",
+        "ariaLabel": null,
+        "labelledBy": "journey-ship-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "enterprise/production-pilot/",
+    "width": 1440,
+    "colorScheme": "light",
+    "result": [
+      {
+        "target": [
+          "a[href$=\"#plan-a-shift\"]"
+        ],
+        "text": "Plan a shift\nSchedule and release batches",
+        "ariaLabel": null,
+        "labelledBy": "journey-plan-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[aria-labelledby=\"journey-recover-title\"]"
+        ],
+        "text": "Recover from a disruption\nPause one batch and keep work moving",
+        "ariaLabel": null,
+        "labelledBy": "journey-recover-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"delivery-risk/\"]"
+        ],
+        "text": "Protect the deadline\nWait or switch work centers",
+        "ariaLabel": null,
+        "labelledBy": "journey-deadline-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"customer-delivery/\"]"
+        ],
+        "text": "Decide what ships\nDispatch part of the order or hold it",
+        "ariaLabel": null,
+        "labelledBy": "journey-ship-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  },
+  {
+    "route": "enterprise/production-pilot/",
+    "width": 1440,
+    "colorScheme": "dark",
+    "result": [
+      {
+        "target": [
+          "a[href$=\"#plan-a-shift\"]"
+        ],
+        "text": "Plan a shift\nSchedule and release batches",
+        "ariaLabel": null,
+        "labelledBy": "journey-plan-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[aria-labelledby=\"journey-recover-title\"]"
+        ],
+        "text": "Recover from a disruption\nPause one batch and keep work moving",
+        "ariaLabel": null,
+        "labelledBy": "journey-recover-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"delivery-risk/\"]"
+        ],
+        "text": "Protect the deadline\nWait or switch work centers",
+        "ariaLabel": null,
+        "labelledBy": "journey-deadline-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      },
+      {
+        "target": [
+          "a[href$=\"customer-delivery/\"]"
+        ],
+        "text": "Decide what ships\nDispatch part of the order or hold it",
+        "ariaLabel": null,
+        "labelledBy": "journey-ship-title",
+        "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    ]
+  }
+]

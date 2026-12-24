@@ -13,7 +13,7 @@ const definitions=Object.freeze({
  work:{load:()=>import('../business-intelligence/work-execution-controller.js'),mount:'mountWork'},
  inbox:{load:()=>import('../business-intelligence/document-inbox-controller.js'),mount:'mountInbox'},
  batch:{load:()=>import('../business-intelligence/invoice-batch-controller.js'),mount:'mountBatch'},
- management:{load:()=>import('../business-intelligence/management-overview-controller.js'),mount:'mountManagement'},
+ management:{load:()=>import('../business-intelligence/management-overview-controller.js?v=39808046db16c223'),mount:'mountManagement'},
  finance:{load:()=>import('../business-intelligence/finance-resolution-controller.js'),mount:'mountFinance'},
  methods:{load:()=>import('../business-intelligence/data-and-methods-controller.js'),mount:'mountMethods'},
  showcase:{load:()=>import('../business-intelligence/showcase-controller.js?v=6e8144d0ee9dd34c'),mount:'mountShowcase'}

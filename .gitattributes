@@ -71,3 +71,4 @@ tools/immersive-experience/cinematic-walkthrough/home-evidence.inc text eol=lf
 
 # Seal literal experience publication policy bytes consistently on all hosts.
 tools/pages-publication/experience-staging.json text eol=lf
+tools/pages-publication/living-plant-visual-staging.json text eol=lf

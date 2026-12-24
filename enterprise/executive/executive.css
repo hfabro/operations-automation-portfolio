@@ -97,3 +97,13 @@
   color:GrayText;background:Canvas;border-color:GrayText;
  }
 }
+
+/* Executive review is a decision ledger, not a dashboard of unrelated cards. */
+.exec-main{padding-top:clamp(12px,2vw,22px)}
+.exec-hero{margin-bottom:0;padding-bottom:12px}
+.exec-kicker{margin-top:.65rem}
+.exec-hero h1{font-size:clamp(1.9rem,4.8vw,3.5rem);letter-spacing:-.045em}
+.exec-basis{background:var(--brand-raised);border:1px solid var(--brand-line);border-left:4px solid var(--brand-accent);padding:clamp(12px,2vw,20px);border-radius:10px}
+.exec-case-focus{border-top:4px solid var(--brand-accent);border-radius:10px}
+#queue li,#sources li{background:var(--brand-raised);border-color:var(--brand-line);border-radius:8px}
+@media(max-width:600px){.exec-section{margin-top:1.6rem}.exec-hero>p:last-child{font-size:.96rem}.exec-basis .exec-actions{gap:8px}}

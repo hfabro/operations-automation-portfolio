@@ -60,7 +60,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="../assets/hubs.css?v=20261203.4">
   <link rel="stylesheet" href="../assets/polish.css?v=20261203.4">
   <link rel="stylesheet" href="../assets/showcase.css?v=20261203.4">
-  <link rel="stylesheet" href="enterprise.css?v=6cf32edb7583ebee">
+  <link rel="stylesheet" href="enterprise.css?v=62f140d65e401761">
   <script src="../scripts/site-config.js" defer></script>
   <script src="../scripts/app.js?v=20261203.4" defer></script>
   <link rel="stylesheet" href="../scripts/factory-session.css">
@@ -182,10 +182,10 @@ pilotHtml = replaceOnce(pilotHtml, '    <noscript>', `    <nav class="production
       <h2 id="production-journey-title">From shift plan to shipment</h2>
       <p>Start anywhere.</p>
       <ol class="journey-steps" role="list">
-        <li><a href="#plan-a-shift" aria-labelledby="journey-plan-title" aria-describedby="journey-plan-help"><span class="journey-icon journey-plan" aria-hidden="true"></span><strong id="journey-plan-title">Plan a shift</strong><span id="journey-plan-help">Schedule and release batches</span></a></li>
-        <li><a href="disruption/" aria-labelledby="journey-recover-title" aria-describedby="journey-recover-help"><span class="journey-icon journey-recover" aria-hidden="true"></span><strong id="journey-recover-title">Recover from a disruption</strong><span id="journey-recover-help">Pause one batch and keep work moving</span></a></li>
-        <li><a href="delivery-risk/" aria-labelledby="journey-deadline-title" aria-describedby="journey-deadline-help"><span class="journey-icon journey-deadline" aria-hidden="true"></span><strong id="journey-deadline-title">Protect the deadline</strong><span id="journey-deadline-help">Wait or switch work centers</span></a></li>
-        <li><a href="customer-delivery/" aria-labelledby="journey-ship-title" aria-describedby="journey-ship-help"><span class="journey-icon journey-ship" aria-hidden="true"></span><strong id="journey-ship-title">Decide what ships</strong><span id="journey-ship-help">Dispatch part of the order or hold it</span></a></li>
+        <li><a href="#plan-a-shift"><span class="journey-icon journey-plan" aria-hidden="true"></span><strong id="journey-plan-title">Plan a shift</strong> <span id="journey-plan-help">Schedule and release batches</span></a></li>
+        <li><a href="disruption/"><span class="journey-icon journey-recover" aria-hidden="true"></span><strong id="journey-recover-title">Recover from a disruption</strong> <span id="journey-recover-help">Pause one batch and keep work moving</span></a></li>
+        <li><a href="delivery-risk/"><span class="journey-icon journey-deadline" aria-hidden="true"></span><strong id="journey-deadline-title">Protect the deadline</strong> <span id="journey-deadline-help">Wait or switch work centers</span></a></li>
+        <li><a href="customer-delivery/"><span class="journey-icon journey-ship" aria-hidden="true"></span><strong id="journey-ship-title">Decide what ships</strong> <span id="journey-ship-help">Dispatch part of the order or hold it</span></a></li>
       </ol>
       <p class="note">Each exercise starts a separate temporary session.</p>
     </nav>
@@ -204,6 +204,7 @@ disruptionHtml = replaceOnce(disruptionHtml, 'Aster Works prototype', 'Aster Wor
 disruptionHtml = replaceOnce(disruptionHtml, 'AUTHORING PROTOTYPE', 'PRODUCTION PILOT');
 disruptionHtml = replaceOnce(disruptionHtml, 'PRODUCTION PLANNING / INCREMENT 4', 'PRODUCTION PLANNING / POST-RELEASE DISRUPTION');
 disruptionHtml = replaceOnce(disruptionHtml, 'src="./disruption/view.mjs"', 'src="./view.mjs"');
+disruptionHtml = replaceOnce(disruptionHtml, 'href="./preview.css"', 'href="./preview.css?v=' + createHash('sha256').update(disruptionRead('preview.css')).digest('hex').slice(0,16) + '"');
 disruptionHtml = replaceOnce(disruptionHtml, '    <noscript><p class="notice">Enable JavaScript to run this local exercise. No work or material issue has been recorded.</p></noscript>',
   '    <p><a href="../">Back to the Aster Works production pilot</a></p>\n' +
   '    <noscript><p class="notice">This exercise shows how a fabrication interruption pauses one batch while other work continues. You need JavaScript to record recovery steps. No work or material issue has been recorded.</p></noscript>');
@@ -220,7 +221,7 @@ deliveryHtml = replaceOnce(deliveryHtml, '  <title>', '  <meta http-equiv="Conte
 deliveryHtml = replaceOnce(deliveryHtml, 'Aster Works prototype', 'Aster Works');
 deliveryHtml = replaceOnce(deliveryHtml, 'AUTHORING PROTOTYPE', 'PRODUCTION PILOT');
 deliveryHtml = replaceOnce(deliveryHtml, 'PRODUCTION PLANNING / INCREMENT 5', 'PRODUCTION PLANNING / DELIVERY RISK');
-deliveryHtml = replaceOnce(deliveryHtml, 'href="./preview.css"', 'href="../disruption/preview.css"');
+deliveryHtml = replaceOnce(deliveryHtml, 'href="./preview.css"', 'href="../disruption/preview.css?v=' + createHash('sha256').update(disruptionRead('preview.css')).digest('hex').slice(0,16) + '"');
 deliveryHtml = replaceOnce(deliveryHtml, 'src="./delivery-risk/view.mjs"', 'src="' + versionedView(deliveryRead) + '"');
 deliveryHtml = replaceOnce(deliveryHtml, '    <noscript>', '    <p><a href="../disruption/">Back to the disruption exercise</a>. This is a separate temporary session. No prior exercise records are carried over.</p>\n    <noscript>');
 deliveryHtml = replaceOnce(deliveryHtml, 'JavaScript is needed to run the exercise.', 'This exercise compares waiting for the primary work center with moving a batch to an alternate. JavaScript is needed to record a decision.');
@@ -233,7 +234,7 @@ customerHtml = replaceOnce(customerHtml, '<!doctype html>',
   '<!doctype html>\n<!-- Generated by tools/aster-enterprise/build.mjs from the reviewed customer-delivery preview. -->');
 customerHtml = replaceOnce(customerHtml, 'Aster Works prototype', 'Aster Works');
 customerHtml = replaceOnce(customerHtml, 'AUTHORING PROTOTYPE', 'PRODUCTION PILOT');
-customerHtml = replaceOnce(customerHtml, 'href="./preview.css"', 'href="../disruption/preview.css"');
+customerHtml = replaceOnce(customerHtml, 'href="./preview.css"', 'href="../disruption/preview.css?v=' + createHash('sha256').update(disruptionRead('preview.css')).digest('hex').slice(0,16) + '"');
 customerHtml = replaceOnce(customerHtml, 'src="./customer-delivery/view.mjs"', 'src="' + versionedView(customerRead) + '"');
 customerHtml = replaceOnce(customerHtml, '    <noscript>', '    <p id="scenario">Fixed starting point: 18 accepted units, six still in assembly, and zero shipped. This is a separate exercise, regardless of which recovery you chose.</p>\n    <p><a href="../delivery-risk/">Back to the delivery-risk exercise</a></p>\n    <noscript>');
 customerHtml = replaceOnce(customerHtml, '  <title>', '  <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'none\'; object-src \'none\'; form-action \'none\'; connect-src \'none\'">\n  <title>');
